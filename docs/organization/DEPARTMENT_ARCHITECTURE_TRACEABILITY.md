@@ -6,7 +6,7 @@
 
 | Department | Relevant architecture IDs | Why relevant |
 |---|---|---|
-| D01 Operations & Organizational Management | AD-002, AD-007, AD-009, AD-011, AD-012, AD-013, AD-014, AD-015, AD-020, AD-034, AD-037, AD-041, AD-064, AD-073 | Operating model, workflow, integration, monitoring, quality, continuity, change, capacity, process optimization, service operations, performance, crisis coordination and shared-service delivery |
+| D01 Operations & Organizational Management | AD-002, AD-007, AD-009, AD-011, AD-012, AD-013, AD-014, AD-015, AD-020, AD-034, AD-037, AD-041, AD-042, AD-064, AD-073 | Operating model, workflow, integration, monitoring, quality, continuity, change, capacity, process optimization, service operations, performance, crisis coordination and shared-service delivery |
 | D02 Technology & AI Systems | AD-003, AD-005, AD-006, AD-007, AD-008, AD-011, AD-012, AD-013, AD-014, AD-015, AD-033, AD-034, AD-035, AD-036, AD-037, AD-038, AD-041, AD-042, AD-045 | Data, identity/security, infrastructure, integration, application systems, observability, QA, resilience, change/release, capacity/cost, cybersecurity, IT service, AI governance, data governance, records, analytics, quality and architecture governance |
 | D03 AI Research, Innovation & Technology Intelligence | AD-018, AD-019, AD-020, AD-035, AD-041, AD-052, AD-063, AD-065, AD-066 | Knowledge/intelligence, strategic decision support, portfolio context, process innovation, AI governance, analytics, market entry, disinformation risk, geopolitical/macro intelligence and new-venture research support |
 | D04 Learning, Development & Knowledge Management | AD-003, AD-018, AD-031, AD-035, AD-036, AD-037, AD-038, AD-041, AD-042 | Data lifecycle, knowledge/intelligence, workforce development, agent lifecycle, data quality, documents/records, learning analytics and quality improvement |
@@ -77,3 +77,7 @@ This is future design scope only; it does not assert a current Group facility or
 
 ## AD-037 ownership and boundary note — DEC-GROUP-009
 AD-037 is Group-wide. D01 owns collaboration workflow and coordination standards; D02 technical platform/adapters/security enforcement; D04 knowledge curation; D05 legal/privacy/retention policy; D08 external-communications boundary; D09 workforce identity/assignment context. Every department, CEO, Owner, VP, authorized human and AI participant consumes the workplace within its active scope. AD-037 does not own canonical tasks, meetings, documents, identity, notification transport or enterprise metrics where those already belong to other architectures.
+
+
+## AD-042 functional ownership clarification
+AD-042 — Unified Enterprise Quality Management, Assurance & Continuous Quality Improvement is Enterprise-wide. Functional relevance: D01 Operations coordinates cross-department quality processes and continuous improvement; D02 Technology supports quality-system engineering, testing/validation integration and secure enforcement; D04 Learning & Knowledge curates lessons learned and prevention knowledge; D03 supports evaluation methods/evidence analysis where required. Product, supplier, manufacturing, legal, financial and service quality remain with their domain owners. This is a functional mapping, not a new department, implementation claim or independent-audit appointment. AD-040 retains independent assurance boundaries.

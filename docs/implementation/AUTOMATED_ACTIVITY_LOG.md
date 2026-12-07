@@ -21075,3 +21075,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/proposed-tia-data-ownership-register-2026-12-07:75fac08e5aecab28cea1d395a93d3cb5ddd8a84c -->
+
+## 2026-12-07T12:29:41.793Z — Push to refs/heads/docs/proposed-tia-data-ownership-register-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `565d33e0c020` docs: draft TIA data domain ownership register for Owner decision
+
+<!-- activity-event:push:565d33e0c0205cfd7666a15590ca3139ee1c8a35 -->

@@ -2625,3 +2625,74 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-058 is **PARTIALLY IMPLEMENTED at a narrow external-business interaction foundation** through TIA counterparty profiles, RFQ draft lifecycle, approval references and controlled tool contracts. No Group-wide external stakeholder portal or partner collaboration environment is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No external account, portal, SSO, partner workspace, live messaging provider, document exchange, external permission, outreach dispatch, paid service, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.56 AD-059 — Unified Enterprise Fraud Prevention, Financial Crime, Anti-Money Laundering & Trade-Based Financial Crime Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-059 row:
+- **Title:** Unified Enterprise Fraud Prevention, Financial Crime, Anti-Money Laundering & Trade-Based Financial Crime Management Architecture.
+- **Summary:** fraud prevention, financial crime, AML and trade-based financial crime risks involving invoices/flows.
+- **Scope:** Enterprise-wide.
+- **Related architectures:** AD-016 (Enterprise Risk Management & Internal Control), AD-028 (International Trade, Import, Export & Customs) and AD-060 (Credit Risk, Trade Credit, Receivables & Trade Finance).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row provides the recovered AD-059 scope. The bounded search found general TIA evidence/verification and reviewer-entered offer risk reviews, but no dedicated financial-crime or AML system.
+
+### Adjacent evidence that exists
+
+1. **TIA counterparty verification**:
+   - `src/tia/verification/models.py` defines criterion-level verification outcomes (Confirmed, Not Confirmed, Inconclusive, Conflicting, Outdated, Rejected) linked to exact Business scope, counterparty, criterion, evidence, reviewer and time.
+   - `src/tia/verification/service.py` requires evidence to match the exact counterparty and criterion; it does not perform independent screening or issue legal clearance.
+2. **TIA manual risk review**:
+   - `src/tia/analysis/risk.py` defines reviewer-entered `RiskFlag` with severity, rationale, evidence and mitigation, and `RiskReview` with disposition and reviewer.
+   - Its module documentation explicitly states severity/disposition are entered by a reviewer; it does not calculate a hidden score or make legal/compliance determinations.
+   - The review service links flags to evidence about the exact offer counterparty and Business scope. `tests/test_tia_risk_review.py` and `tests/test_tia_analysis_risk_application.py` provide reference test coverage; tests were inspected, not executed in this review.
+3. **TIA agent boundaries** in `src/tia/agents/catalog.py` prohibit the verification role from finalizing legal determinations or sanctions clearance. Agent roles are declarative profiles, not live sanctions-screening services or permissions.
+4. **Legal/governance reference records** in `src/group_operating_systems/legal/models.py` support legal entities, contracts and compliance obligations with jurisdiction, competent authority, official source, dates, reviewer and approval evidence. They do not establish beneficial ownership, KYC/AML or suspicious-activity case management.
+5. **Finance controls** provide budget, commitment, invoice and settlement evidence. They do not provide transaction monitoring, fraud detection or AML reporting.
+6. **AD-016** is partially implemented at the generic risk/control reference level (§6.27). It lacks a Group-wide risk/control register, complete treatment/remediation and effectiveness lifecycle. AD-028/029/060 are adjacent trade, finance and credit domains.
+7. **D05 Legal & Governance design** explicitly states that the reference system is not a law practice, legal opinion engine, registry integration or signature service; government/legal data sources and counsel workflow remain unconnected.
+
+### Gaps not evidenced in this inspection
+
+- Customer/counterparty due diligence and risk-tiering lifecycle with verified legal identity, control/ownership, authorized representatives and business purpose.
+- Beneficial ownership and control-chain collection, validation, change monitoring and jurisdiction-specific threshold logic.
+- KYC/KYB onboarding, periodic refresh, event-driven review and risk-based enhanced due diligence.
+- Sanctions, watchlist, politically exposed person (PEP), adverse-media and enforcement-list screening with source coverage, matching, false-positive resolution, reviewer evidence and list version/effective dates.
+- Jurisdiction- and activity-specific AML/CFT, anti-bribery, anti-corruption, fraud and trade-finance control requirements.
+- Transaction and trade-document monitoring across invoices, purchase orders, shipping, customs, payment, counterparties, goods, quantities, prices, routes and settlement.
+- Trade-based financial crime typology rules and explainable anomaly detection, including quantity/price mismatch, duplicate or altered documents, unusual routing, phantom shipment, multiple invoicing and inconsistent parties.
+- Payment fraud, account takeover, impersonation, business email compromise, invoice redirection and beneficiary-change verification.
+- Alert triage, case management, investigation plans, evidence preservation, escalation, decision, closure and independent review.
+- Suspicious activity/transaction reporting determination, legal reporting deadlines, confidentiality/tipping-off controls and authorized filing workflow.
+- Fraud loss, recovery, restitution, freezing/hold, customer remediation and regulatory notification workflows.
+- Risk appetite, typology taxonomy, control mapping, detection-rule governance, model validation, tuning, false-positive/negative metrics and effectiveness testing.
+- Integration with banks/payment providers, sanctions/watchlist providers, company registries, trade-document sources, customs, insurers and specialist due-diligence services.
+- Group-wide cross-company transaction correlation under explicitly authorized Group Intelligence read scope; ordinary company agents do not inherit cross-company access.
+- No actual KYC file, beneficial owner, sanctions result, PEP result, AML alert, suspicious transaction report, frozen asset, fraud case or regulatory filing is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-059 owns the enterprise financial-crime/fraud/AML risk framework, detection/alert/case lifecycle and trade-based financial-crime monitoring.
+- AD-016 owns enterprise risk/control semantics, risk appetite and control effectiveness; AD-059 supplies specialist financial-crime typologies, assessments, alerts and case evidence.
+- AD-028 owns trade/customs transaction and document execution; AD-029 owns accounting, payments, treasury and settlement records; AD-060 owns credit, receivables and trade-finance exposure. AD-059 monitors these sources without replacing their systems of record.
+- AD-021 owns counterparties/relationships; AD-030 owns legal entities/contracts/obligations; AD-017 owns policies/approvals; AD-038 owns evidence/records; AD-041 owns analytics.
+- TIA counterparty verification and manual risk review are evidence inputs only. They do not clear a counterparty for AML, sanctions, export control or legal eligibility.
+- Separate sanctions/export-control determinations from AML risk assessments and fraud suspicion; a generic risk score or alert cannot substitute for jurisdiction-specific legal classification.
+- Alerts, holds, case decisions, legal determinations, regulatory reports, asset freezes and payment blocks are distinct actions with their own legal authority and approval requirements.
+- Sensitive AML/investigation data requires purpose-bound access, strict need-to-know, protected audit and applicable confidentiality/retention rules. Group Intelligence read authority does not grant investigation access to privileged or legally protected material.
+- No suspicious-activity report, external disclosure, account freeze, payment block, rejection or counterparty clearance is automatically made by an Agent without the applicable authority and legal process.
+- No new central department is created. D05 owns legal/regulatory interpretation; D06 financial control/accounting; D01 operational case workflow; D02 technical/security enforcement; relevant Business Owners retain transaction accountability.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Counterparty evidence verification | Implemented, Not Fully Verified | Exact-scope criterion/evidence review exists; no KYC/KYB or sanctions screening |
+| TIA offer risk review | Implemented, Not Fully Verified | Manual reviewer-entered risk flags/disposition linked to evidence; no automated financial-crime detection |
+| Legal entity/contract/obligation records | Partially Implemented in adjacent AD-030/017 scope | Governance metadata and evidence exist; no beneficial ownership or AML lifecycle |
+| Finance/trade records | Partially Implemented in adjacent AD-028/029/060 scope | Transaction-related records exist; no integrated monitoring or case correlation |
+| AD-059 financial crime/AML system | **PARTIALLY IMPLEMENTED — foundational evidence/risk review only** | Reusable evidence, counterparty and manual risk-review components exist; dedicated KYC/KYB, beneficial ownership, sanctions/PEP screening, transaction monitoring, case management and reporting remain unproven. |
+
+**Assessment conclusion:** AD-059 is **PARTIALLY IMPLEMENTED only at the foundational evidence-linked counterparty and manual offer-risk-review layer**. No dedicated enterprise fraud prevention, AML/CFT, sanctions-screening, transaction-monitoring or trade-based financial-crime operating system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No sanctions/PEP/watchlist provider, KYC/beneficial-ownership service, transaction-monitoring engine, case management system, payment block, asset freeze, suspicious-activity report, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

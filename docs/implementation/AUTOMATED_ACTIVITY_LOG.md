@@ -24705,3 +24705,14 @@
 - `1393422955f4` docs(w1): record EC-11 exact recovery mapping in execution plan
 
 <!-- activity-event:push:1393422955f4c0cb6e99cd815b2bf1813ce4f097 -->
+
+## 2026-12-07T19:11:21.923Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1393422955f4c0cb6e99cd815b2bf1813ce4f097
+- Base: main
+- Merged: false
+- Merge commit: 89e2c27f9913c81a7fe7fc70a8ad1d65b893dfbb
+
+<!-- activity-event:pull_request:synchronize:5694979227:1393422955f4c0cb6e99cd815b2bf1813ce4f097 -->

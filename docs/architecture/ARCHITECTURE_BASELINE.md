@@ -29,3 +29,7 @@ AD-037 is the Group-wide internal collaboration experience and coordination laye
 
 ## Group structure and shared intelligence — DEC-GROUP-005 / DEC-GROUP-013
 AI Group is one Holding with multiple subsidiary Companies/Businesses, not a federation of independent Holding companies. The Group Core provides reusable institutional capabilities and knowledge; versioned Industry/Commodity Specialist Packs extend domain-specific knowledge and workflows; Company Factory selects and configures the relevant capabilities for each approved Company operating model. Funding & Capital Access Intelligence is a shared Group capability documented at `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`, reusing AD-018/019/029/030/050/059/060/066/072. These are approved design directions, not implementation or production-readiness claims.
+
+
+## Online-first, offline-capable operation — DEC-GROUP-014
+The platform must support authorized offline read and draft work, optional bounded local intelligence, and controlled bidirectional synchronization after reconnect. Conflict handling, provenance, idempotency, current authorization revalidation and pending-only treatment of external/legal/financial actions are required. Canonical design: `docs/architecture/ONLINE_FIRST_OFFLINE_CAPABLE_BIDIRECTIONAL_SYNC.md`. This is an approved direction, not evidence of an implemented offline client or synchronization runtime.

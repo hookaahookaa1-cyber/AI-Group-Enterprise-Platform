@@ -165,6 +165,42 @@ class TaxEvidenceServiceAcceptanceTests(unittest.TestCase):
         with self.assertRaises(JurisdictionContextError):
             replace(self.draft(), jurisdiction_code="SA")
 
+    def test_tax_rule_read_denial_occurs_before_read_audit(self):
+        self.service.create_draft(
+            trusted("EMP-PREPARER", "p-preparer"), self.draft(), correlation_id="read-setup"
+        )
+        self.audit.events.clear()
+
+        class _Deny:
+            def require_scope(self, employee, permission, scope):
+                raise PermissionError("tax evidence read denied")
+
+        self.service.authorizer = _Deny()
+        with self.assertRaisesRegex(PermissionError, "tax evidence read denied"):
+            self.service.list_rules(
+                trusted("EMP-READER", "p-reader"), self.scope,
+                jurisdiction_code="EG", legal_entity_ref="LEGAL-ENTITY-UNCONFIRMED",
+                tax_period="2026", correlation_id="tax-read-denied",
+            )
+        self.assertEqual(self.audit.events, [])
+
+    def test_tax_rule_read_audit_failure_is_propagated(self):
+        self.service.create_draft(
+            trusted("EMP-PREPARER", "p-preparer"), self.draft(), correlation_id="read-setup"
+        )
+
+        class _FailingAudit:
+            def record_tax_evidence_read(self, **event):
+                raise RuntimeError("tax evidence read audit unavailable")
+
+        self.service.audit_sink = _FailingAudit()
+        with self.assertRaisesRegex(RuntimeError, "tax evidence read audit unavailable"):
+            self.service.list_rules(
+                trusted("EMP-READER", "p-reader"), self.scope,
+                jurisdiction_code="EG", legal_entity_ref="LEGAL-ENTITY-UNCONFIRMED",
+                tax_period="2026", correlation_id="tax-read-audit-failure",
+            )
+
 
 if __name__=="__main__":
     unittest.main()

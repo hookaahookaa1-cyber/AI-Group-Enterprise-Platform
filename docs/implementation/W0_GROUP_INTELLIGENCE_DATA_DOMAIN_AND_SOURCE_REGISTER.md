@@ -5054,3 +5054,29 @@ A focused implementation correction is proposed in PR #1052, based on main `6c7d
 - Budget-report overflow remains a separate existing fail-closed path. Tax evidence and ledger read completeness remain open for their own bounded review.
 
 **Disposition:** implementation correction ready for exact-head review/merge. Complete pagination, snapshot/high-water semantics, export workflows and durable audit acknowledgement remain OPEN. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+**Post-merge disposition — PR #1052 (2026-12-07):** merged to main as `1ce6c1606b74b2ba05cfbf4c954624888f3881ad`. Exact PR head `3f679b77556bf8fcf717c9d89273294ee535c6ff` passed Final Enterprise Batch (998 tests, 0 failures/errors/skips), Group Task Contract Tests and both Append Event checks. The correction is now in main. It does not close pagination/snapshot/export or durable audit acknowledgement requirements.
+
+
+## 6.134 TIA vision-to-code commercial domain gap crosswalk — 2026-12-07
+
+This bounded code search compares the approved Group/TIA Vision Baseline §§5–8 and §10, Appendix A §§2–9 and §§12–13, the Implementation Master Blueprint §§6 and 9, and the approved architecture/traceability records with the inspected current-main TIA models and services. It identifies implementation gaps; it does not reduce the approved vision or authorize every future capability for Day-One.
+
+### Source-backed current state and gaps
+1. **Product/Service identity and portfolio (AD-023/024/056/057; TR-BASE-046):** `TradeRequest.product` embeds `ProductRequirements` in `src/tia/requests/models.py`. The inspected TIA domain tree has no canonical Product or Service master with stable identity, taxonomy/version, aliases and reusable specification revisions. `ProductMarketingBrief` is a marketing artifact, not a product master. Do not create a second product/document master outside the approved AD-023/057 boundaries.
+2. **Counterparty and service-provider capability network (AD-021/027/058; TR-BASE-022/039):** `CounterpartyRole` in `src/tia/companies/models.py` currently includes buyer, supplier, manufacturer, exporter, importer, distributor and a broad logistics-provider role. The inspected model has no separate evidence-backed capability profile for typed services, geographic coverage, operating limits/capacity, relevant ports/sites/equipment and field-specific last-verified state. The vision's customs, inspection, certification, insurance and other specialist provider network is therefore not represented as a complete capability lifecycle.
+3. **Capability-driven opportunity intake (AD-018/022/053/065/066; TR-BASE-033):** `DiscoveryIngestionService.run` and `run_with_provider` require a `TradeRequest` in `IN_DISCOVERY`; `DiscoveryCandidate` is request-bound. No capability-led intake/opportunity aggregate was found in the inspected `src/tia` model/service tree. A capability-led opportunity must not be forced into a fabricated buyer request; it should share downstream evidence, verification, deduplication, tasks, audit and reporting with demand-driven work.
+4. **Opportunity-level commercial structure (AD-021/022/028/030/050/060; TR-BASE-041/042/043):** the inspected request/offer/analysis/legal records do not, by themselves, prove a complete opportunity-level model separating transaction type, ongoing relationship type, TIA's actual role, granted rights (product/party/territory/term), and potential remuneration (payer, basis, trigger, timing, expenses and conflicts). Complete the full code/test crosswalk before asserting total absence; do not infer rights or fees from a counterparty, offer or contract reference alone.
+5. **Legal and contractual analysis (AD-017/030/038/040; TR-BASE-044/045):** Group Legal reference records exist, but their existence does not establish a complete TIA opportunity-to-contract/document/obligation workflow, clause extraction/version lifecycle or qualified legal-review integration.
+
+### Existing traceability and design controls
+- The gaps are already anticipated by the approved vision, AD catalogue and TR-BASE-022/033/039/041/042/043/044/045/046. Do not invent new AD numbers or duplicate canonical registries.
+- Owner-directed reconciliation identifies AD-021/023/027 and adjacent capabilities as partial reference evidence, not complete operating systems.
+- Data classification for TIA commercial network/capability data remains UNASSESSED in the working matrix. Product taxonomy, source hierarchy, field ownership, System of Record, freshness and legal/regulatory classification need the designated owners' review.
+- No automatic customs code, license, certification, export eligibility or market-access conclusion is allowed without authoritative, jurisdiction/product/date-specific evidence and qualified review.
+
+### Remediation tracking
+Issue #1053, **TIA commercial domain completion: Product/Service, capability-led discovery and transaction model**, tracks the source-to-code design review and bounded implementation work packages. First deliverable is a field-level domain/SoR/owner/classification/authorization/audit/test crosswalk; then implement one migration-safe slice at a time. Preserve modular-monolith boundaries and existing shared services. No standalone Contract & Entity Intelligence Agent, parallel master, Principal Trading activation, live provider, paid usage, external transfer or production rollout is authorized by this crosswalk.
+
+**Disposition:** vision-to-code gap review complete for the named source paths; capability implementation remains OPEN and is tracked in #1053. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

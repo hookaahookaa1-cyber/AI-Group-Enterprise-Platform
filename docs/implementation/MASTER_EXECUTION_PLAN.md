@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.29 — W1 cross-department evidence crosswalk for GAP-06/GAP-07 and D05 source ports (2026-12-07)
+**Version:** 3.30 — W1 D02 cross-class denial-preservation reconciliation (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
@@ -2743,7 +2743,7 @@ EC-11 production recovery proof remains NOT PROVEN pending an independently admi
 
 ### 17.68 D02 exact EC-12 Secret Access & Credential Material Lifecycle source mapping — 2026-12-07
 
-Added `docs/implementation/W1_D02_EC12_SECRET_ACCESS_CREDENTIAL_LIFECYCLE_EXACT_SOURCE_MAPPING_2026-12-07.md` from D05-W1-EC12-001, D02-W1-EC12-001 v1.1, bounded D01/D04/Architecture-Security reviews, current SecretAccessService/TIA gateway source and focused tests.
+Reviewed D05-W1-EC12-001, `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` v1.1, `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_ASSESSMENT.md`, bounded D01/D04/Architecture-Security reviews, current SecretAccessService/TIA gateway source and focused tests. **Correction:** the separately named EC-12 exact-source-mapping file referenced in the prior plan entry is not present at the stated path; EC-12 has a D02 contract and technical assessment, but still requires a dedicated exact producer/action/outcome/actor/scope/identity/transaction/acknowledgement matrix. Do not count EC-12 as a completed dedicated source map until that file is created and reconciled.
 
 - Mapped current `SecretAccessAuditEvent` fields and `SecretAuditPort.record`; confirmed no event/stream/sequence/schema/operation/correlation identity, typed append acknowledgement, same-identity lookup or read-only completeness enumeration. `InMemorySecretAuditStore` is test/development only.
 - Mapped `secret.write/staged`, `secret.activate/active`, `secret.read/allowed|not_found`, `secret.list_versions/allowed`, `secret.retire/retired`, and SecretAccessService policy `denied`; identified that provider failures are not consistently recorded.
@@ -2762,7 +2762,7 @@ EC-12 exact source mapping recorded only. Cross-department D02 contract and prod
 
 ### 17.69 D02 cross-class integration reconciliation EC-01–EC-12 and Owner-decision correction — 2026-12-07
 
-Added `docs/implementation/W1_D02_CROSS_CLASS_INTEGRATION_RECONCILIATION_EC01_EC12_2026-12-07.md`.
+Added `docs/implementation/W1_D02_CROSS_CLASS_INTEGRATION_RECONCILIATION_EC01_EC12_2026-12-07.md`. **Superseded mapping-status note:** EC-08 and EC-09 exact source maps were subsequently added in §§17.70–17.71; the older statement that they remained missing is historical, not current.
 
 - Reconciled the three core event sources (Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent and SecretAccessAuditEvent), three distinct provider/model source outboxes and their Foundation relay copies, and separate witness/anchor/recovery/incident/notification proof objects.
 - Confirmed the D02 envelope is a typed correlation/link proposal only; source identities, operation identities, producer actions, actor IDs, scopes, outcomes and acknowledgements remain source-specific. Correlation does not merge records or transfer witness/recovery proof.
@@ -2816,4 +2816,26 @@ Added `docs/implementation/W1_D02_CROSS_CLASS_ACTOR_SCOPE_IDENTITY_TRANSACTION_A
 - Reaffirmed DEC-GROUP-004 and DEC-TIA-DATA-001: permitted Group commercial knowledge remains reusable by authorized Agents without routine per-record approval. Audit-witness eligibility and history completeness do not gate ordinary authorized research/read/analysis/coordination.
 - Reaffirmed DEC-GROUP-003 correction: AD-040 external reviewer appointment is not an internal delivery gate; Owner-led internal verification remains required and no independent certification is claimed.
 
-All twelve D02 maps now exist; this is documentary mapping completeness, not D02 contract acceptance, W1 exit or production evidence. No runtime/schema/API/permission/provider/key/retention/history/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+Dedicated exact source maps exist for EC-01–EC-11. EC-12 is represented by its D02 v1.1 technical contract and source assessment but still needs a separately filed exact producer/source matrix. This is documentary mapping progress, not D02 contract acceptance, W1 exit or production evidence. No runtime/schema/API/permission/provider/key/retention/history/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.73 D02 cross-class denial-preservation source reconciliation — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_DENIAL_PRESERVATION_SOURCE_RECONCILIATION_2026-12-07.md` and updated the cross-class D02 draft §12 / Gate F.
+
+- Reconciled EC-01 human/workload authentication and RequestAuthenticationGuard: Foundation append failure can replace AuthenticationError or AccessDeniedError; workload replay-marker consumption is a separate earlier commit and is not undone by preserving the denial.
+- Reconciled EC-02 AccessController and ScopedAccessMixin: denied access-evaluation branches append inline before raising; append failure can replace AccessDeniedError. Missing/inconsistent targets remain RecordNotFoundError, not a denial. Allowed-path append failures are separate and must not be relabelled as denied.
+- Reconciled EC-12 SecretAccessService `_authorize`: SecretAuditPort failure can replace AccessDeniedError. TIA pre-service local/Foundation denial is not a SecretAccess event; TIA-local source coverage remains UNKNOWN / NOT_PROVABLE where no authoritative event path is established.
+- Defined a result/evidence separation proposal: DENIED remains DENIED, NOT_FOUND remains NOT_FOUND, authentication failure remains its original result, and a possibly completed external effect with uncertain terminal evidence remains UNKNOWN. This is not a shared accepted enum/API.
+- D01 EC-12 requires a separate bounded operational exception and explicit UNKNOWN if that channel is unavailable. No single concrete production exception channel is established by reviewed source. Do not create a parallel queue or claim alert delivery without acknowledgement evidence.
+- Added source-specific append-failure fault cases. Existing tests were inspected, not executed; bounded searches did not identify the exact denial-append fault tests for EC-01/EC-02/EC-12.
+- Corrected D02 Gate F: Owner-led internal source review, adversarial analysis, test design/execution, integration checks and evidence reconciliation remain required. Under DEC-GROUP-003, AD-040/external independent reviewer appointment is not an internal W1 delivery prerequisite; no independent certification is claimed.
+
+### 17.74 Cross-class mapping count and status correction — 2026-12-07
+
+Corrected prior entries to avoid overstating documentary completion:
+- EC-01–EC-11 have dedicated exact D02 source-map documents in the current PR branch.
+- EC-12 has the D02 v1.1 technical contract and source assessment, but the separately referenced exact-source-mapping file was not found at the previously stated path. A dedicated EC-12 producer/action/outcome/actor/scope/identity/transaction/ack matrix remains required.
+- EC-08 and EC-09 maps are present (§§17.70–17.71); older §17.69 text saying they were still missing is superseded.
+
+This correction is material: a contract/assessment is not a substitute for the exact source matrix. No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production action is authorized. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

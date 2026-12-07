@@ -19684,3 +19684,11 @@
 - Merge commit: 3085cdaf39c52672b08d006190f903f2e6856981
 
 <!-- activity-event:pull_request:synchronize:5685279703:93c320a9d5d5f92e1ffd7ab934317c2bbafd9920 -->
+
+## 2026-12-07T05:22:23.465Z — Push to refs/heads/docs/w0-post-1032-evidence-sync-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bdcc6bf6c332` docs(architecture): distinguish approved catalogue from unratified adaptations
+
+<!-- activity-event:push:bdcc6bf6c332f98e84e3bb29d27c57a9cda46fb2 -->

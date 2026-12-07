@@ -24667,3 +24667,11 @@
 - First line: ## EC-10 D02 exact source mapping — 2026-12-07
 
 <!-- activity-event:comment:7493161120 -->
+
+## 2026-12-07T19:11:04.658Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7d376187f85` docs(w1): map EC-11 recovery proof sources and gaps
+
+<!-- activity-event:push:d7d376187f85fcfa8e3b6b97eca520ee4d52a890 -->

@@ -2891,3 +2891,16 @@ Added `docs/implementation/W1_EC01_EC02_DENIAL_APPEND_FAULT_TEST_INVENTORY_2026-
 - Reaffirmed that no trusted D01 incident/notification exception channel is established; no direct low-level persistence or parallel queue is approved.
 
 Source/test inspection only. No tests were executed and no runtime behavior changed. D02 v0.2 remains DRAFT / NOT ACCEPTED; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.79 Architecture/Security A1–A10 closure evidence crosswalk — 2026-12-07
+
+Added `docs/implementation/W1_ARCHSEC_A1_A10_CLOSURE_EVIDENCE_CROSSWALK_2026-12-07.md` from the exact A1–A10 conditions in `SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` §§10.1–10.10 and the bounded Architecture/Security disposition.
+
+- Separates documented, partially evidenced, open and Owner-reserved work; no A1–A10 item is marked closed merely because a draft defines the target behavior.
+- Records current evidence and remaining closure requirements for TIA-local denial provenance, trusted actor/scope, durable intent/idempotency, Secret and Foundation denial preservation, provider UNKNOWN semantics, caller wrappers, historical read, common-mode failure domains and metadata minimization.
+- Recognizes historical PR #961 Secret denial fault characterization as defect evidence, not a passing fix. A10 Foundation fault coverage and A1/A6 TIA source classification remain incomplete.
+- Confirms DEC-GROUP-003: external independent reviewer appointment is not an internal prerequisite; Owner-led internal verification remains mandatory and no independent certification is claimed.
+- Preserves commercial throughput: audit witness/history completeness is not an access-control rule; ordinary authorized Group commercial knowledge sharing remains low-friction.
+
+Documentation-only; no tests were run and no runtime or production changes were made. A1–A10 remain OPEN; D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

@@ -24605,3 +24605,14 @@
 - `c2390d1efce0` docs(w1): map EC-10 Group Tool witness sources and blockers
 
 <!-- activity-event:push:c2390d1efce04eb25e9cab17d5a39a933b8683b4 -->
+
+## 2026-12-07T19:08:23.755Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c2390d1efce04eb25e9cab17d5a39a933b8683b4
+- Base: main
+- Merged: false
+- Merge commit: 04f628f497b12f439523edd2368625ed4af3660c
+
+<!-- activity-event:pull_request:synchronize:5694979227:c2390d1efce04eb25e9cab17d5a39a933b8683b4 -->

@@ -3780,3 +3780,32 @@ Dependency-safe implementation order:
 
 **W0 status remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2.** This source inspection creates no new architecture ID, department or phase and authorizes no provider, credentials, permission widening, runtime deployment or production activation.
 
+## 6.73 Existing evidence/document storage versus the approved Document Center — source-backed inspection (2026-12-07)
+
+**Inspection baseline:** repository `main` tree `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; exact source and tests opened directly.
+
+### 6.73.1 Existing evidence registry and content adapters
+
+- `src/group_foundation/evidence.py` contains the evidence metadata/content-store port and registration/integrity service. It separates evidence metadata and audit from content bytes, supports scoped content operations, validates byte count/digest receipts, and performs compensation/orphan discovery in the inspected reference path.
+- `src/group_foundation/filesystem_evidence_store.py` (blob `1e34f54d193bfeb4b1ae798b9a11e110864e9e82`) is a POSIX descriptor-relative scoped filesystem adapter with path/symlink protections and restart persistence. Its declared capabilities explicitly state `durable=True`, `encryption_at_rest=False`, `retention_enforced=False`, and `signed_download_urls=False`; its module explicitly says it is not a production object-storage decision.
+- `docs/security/EVIDENCE_REGISTRY_DESIGN.md` (blob `d23fc16c36ce965b7f17f0098c99f546f95fa531`) documents the Phase 1 evidence registry scope and limitations: no HTTP multipart upload, malware scanner/content sniffing, production object storage, retention/immutability policy, encryption/key-management integration, external URL fetcher or evidence download API; metadata inspection/integrity checks are uploader/enrolled-Owner scoped in the described baseline.
+- `tests/test_filesystem_evidence_store.py` (blob `2e18fdf0ee0cd4c6ff54a16c80a414817f2d7f62`) exercises scoped isolation, restart persistence, non-overwrite, traversal/symlink rejection, missing content, idempotent delete and POSIX file permissions.
+- `tests/test_evidence_registry.py` is separately mapped in §6.72/related W1 EC-05 source reconciliation; its reference tests do not establish the production document lifecycle or cross-store independent durability.
+
+### 6.73.2 Classification against DEC-GROUP-015
+
+**Implemented/reference evidence:** scoped evidence metadata and content storage ports; SQLite/reference metadata/audit path; local filesystem content adapter; digest/size integrity verification; bounded storage safety tests; approval workflow can link verified evidence references.
+
+**Not established by inspected sources:** a general Group Document Center; document taxonomy/library and cross-domain discovery; office/PDF/image secure preview or browser viewer; HTTP/web/mobile upload; document version comparison/review lifecycle for general documents; content sniffing and malware scanning; production encryption/retention/legal-hold enforcement; secure download/export endpoint; Telegram-to-production document ingestion; document thumbnail/OCR/extraction pipeline; unified document access across Company/Business and department views.
+
+An evidence attachment is not equivalent to a complete document-management platform. A local filesystem content adapter with `durable=True` is not, by itself, an approved production store or independent recovery boundary.
+
+### 6.73.3 Dependency-safe implementation consequence
+
+1. Reuse AD-038 and the existing evidence metadata/content contracts; do not create a second document/evidence repository.
+2. W1 must first resolve exact-scope registration/read/verify authorization, content/metadata split-store UNKNOWN semantics, audit acknowledgement/completeness, and the independent recovery/administrative/retention gates.
+3. The Document Center, secure upload/preview/download, malware/content inspection, version/review workflows and Telegram file adapter must be delivered through existing W3/W5/W6/W7 dependencies with D04/D05 and Architecture/Security review and Owner approval for any reserved retention/provider/security decision.
+4. Until those gates are met, classify the general Document Center as **Designed Only / Missing by capability**, while classifying the narrower evidence registry and filesystem adapter according to their reference implementation evidence. Do not infer general document-management readiness from evidence attachment tests.
+
+**W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.** This inspection authorizes no storage provider, encryption/key custody, retention/legal-hold/deletion policy, malware-scanning vendor, download endpoint, production permission or deployment.
+

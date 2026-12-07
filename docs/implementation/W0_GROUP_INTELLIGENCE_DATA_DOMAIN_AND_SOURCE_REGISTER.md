@@ -1432,3 +1432,75 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 | AD-041 BI, Analytics & Performance Measurement | Partially Implemented: scoped task performance snapshots and traceable operational reports plus domain-specific metrics | Enterprise metric registry/semantic layer, consolidated cross-company analytics, full commercial outcome measures, live BI/Owner dashboard and governed refresh/alerts |
 
 **W0 disposition:** AD-039 and AD-041 have bounded reference components but no complete enterprise ethics or BI/performance operation is accepted. AD-040 has documented assurance design/handoff but no independent reviewer or assurance conclusion; internal review and CI are not substitutes. Tests were not executed in this review. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no ethics channel, investigation, HR declaration, audit appointment, assurance conclusion, control acceptance, KPI target, analytics provider, dashboard, permission, schema/API, deployment or production behavior was activated or changed.
+
+## 6.36 AD-037 — Unified Enterprise Collaboration, Communication & Digital Workplace Architecture (Owner-supplied proposal; assessment update)
+
+**Source update:** The Owner supplied the missing detailed AD-037 proposal in the project conversation on 2026-12-07, titled *Unified Enterprise Collaboration, Communication & Digital Workplace Architecture*. This corrects §6.34's earlier statement that AD-037's original detailed scope was unavailable. The supplied proposal is marked **“مقترح معماري للاعتماد” (proposed architecture for approval)**; this entry assesses it but does not record formal approval or alter the Architecture Master Register's decision status.
+
+### A. Proposal scope received
+
+The proposal defines a Group-wide internal collaboration and digital workplace spanning Owner/Chairman, CEO, department directors, human/virtual workforce, AI agents and business activities. It covers:
+- Enterprise internal communication, direct/group conversations, channels and message/thread metadata.
+- Digital workspaces, department/team and cross-department collaboration.
+- Meeting/conference coordination, agendas, minutes, decisions and action follow-up.
+- Shared document collaboration, co-authoring, comments/reviews and version control.
+- Internal knowledge exchange and links to institutional knowledge.
+- Corporate calendar, events and schedule coordination.
+- Communication routing, notifications, delivery and acknowledgements.
+- Workspace/conversation/document access control, permission-aware search and retrieval.
+- Collaboration analytics, workplace optimization and mobile-first access.
+- Online/offline continuity, 24/7 service expectations, channel fallback, and preference for secure/free options without automatic paid commitments.
+
+The proposal identifies nine functional domains (A–I), 18 functional systems, 30 proposed registers, a ten-step collaboration lifecycle, five workspace types, five confidentiality labels, governance responsibilities, KPIs, integration boundaries and Day-One readiness expectations.
+
+### B. Current-main source evidence inspected
+
+Baseline: `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`.
+
+1. **Meetings:** `src/group_operating_systems/meetings/models.py` defines scoped immutable meeting records with organizer, schedule, participants, agenda, minutes, task/decision references and transition history. `lifecycle.py` supports scheduled → in-progress → completed/cancelled transitions and requires minutes plus task/decision references at completion. `sqlite_repository.py` is explicitly a local/reference SQLite adapter. This is a meaningful meeting/minutes/action foundation, not a complete enterprise collaboration or conferencing system.
+2. **Mobile command/dashboard contracts:** `src/group_operating_systems/mobile/contracts.py` defines Telegram, mobile-web and internal command sources plus command outcomes, task/approval/audit references and a transport-neutral dashboard snapshot. `mobile/dashboard.py` builds a compact scoped projection of open/overdue tasks, pending approvals, incidents and report references; its docstring requires callers to authorize source reads. These contracts do not establish a finished mobile-first workplace UI, full conversation interface or authorization boundary.
+3. **Knowledge exchange:** `src/group_operating_systems/knowledge/models.py` and `service.py` provide scoped knowledge metadata, classifications/audiences, source/evidence/document references, version/lifecycle, qualified independent review, approval-gated publication and audit-sink integration. The knowledge repository stores metadata; document bytes remain a separate adapter. This is a knowledge lifecycle component, not a chat/thread/channel system or universal collaboration search.
+4. **Tasks/workflows:** Existing D01 task and handoff services provide a governed operational work boundary and task references. Messages/discussions must not become a parallel task engine; collaboration actions should create/link canonical task, approval and decision records through existing contracts.
+5. **Notifications/events:** Existing platform internal-notification, event/outbox and incident components are documented as local/reference capabilities. They do not prove external message delivery, end-user notification routing, channel failover or production availability.
+6. **Department ownership:** The departmental capability register already names collaboration and communication (internal messages, announcements, meetings, decisions and notifications), with Operations governing workflow and Technology providing adapters. This establishes an organizational capability statement, not a complete AD-037 implementation.
+
+### C. Coverage against the supplied proposal
+
+| Proposal capability | Current evidence | Assessment |
+|---|---|---|
+| Meeting records, agendas, minutes, action/task and decision links | Meeting domain model, lifecycle and SQLite reference repository | Partially implemented |
+| Mobile access foundation | Transport-neutral Telegram/mobile-web/internal command and dashboard contracts | Partially implemented; no complete workplace UI proven |
+| Internal knowledge exchange | Scoped knowledge metadata, evidence, classification, review and publication | Partially implemented |
+| Task-linked collaboration | Canonical task/workflow/handoff references | Partial integration primitives; no conversation-linked collaboration layer proven |
+| Enterprise messaging, channels, direct/group conversations, threads and message history | No dedicated collaboration messaging/channel/thread domain identified in bounded inspection | Not proven |
+| Digital workplace/workspace/team membership and cross-department collaboration spaces | No dedicated workspace/membership/collaboration-team domain identified | Not proven |
+| Document co-authoring, comments, concurrent editing, version conflict resolution and review collaboration | Knowledge/document references exist; no co-authoring/session/comment/merge-conflict domain identified | Not proven |
+| Corporate calendar, event and schedule coordination | Meeting scheduling field exists; no unified calendar/event/schedule domain identified | Not proven |
+| Communication routing, delivery receipts, acknowledgements and deduplicated notifications | Internal notification/event reference components exist; no complete collaboration routing/delivery/acknowledgement lifecycle identified | Partially evidenced at platform primitive level; end-user capability not proven |
+| Permission-aware conversation/document search and retrieval | Knowledge classification/audience and scoped services exist; W1 evidence access remains a blocker; no unified collaboration search identified | Not proven |
+| Collaboration analytics and workplace optimization | AD-041 task metrics and operational reports exist, not collaboration-specific analytics | Not proven |
+| Offline collaboration, synchronization and resilient channel fallback | Online-first/offline-capable direction is approved elsewhere; no AD-037 collaboration sync/conflict/failover operation identified | Designed direction only; not implemented/proven |
+| 24/7 availability, production mobile workplace and channel continuity | No production hosting, delivery provider, live mobile workplace or failover evidence | Not proven |
+
+### D. Architectural reconciliation and design constraints
+
+1. AD-037 should own the internal collaboration experience and collaboration-domain records; it must not duplicate the authoritative domains already owned by AD-003 (data), AD-004/005 (workforce/identity/access), AD-007 (event/communication integration transport), AD-009 (workflow/tasks), AD-011 (health/notifications/incident platform), AD-018 (knowledge), AD-019 (portfolio/projects), AD-030 (legal/contracts), AD-031 (HR), AD-033 (security/privacy), AD-034 (IT service management), AD-036 (data governance), AD-041 (analytics), or AD-038 (records/content).
+2. Meeting records remain in the existing meeting domain. A collaboration meeting view links to them; it does not create a second Meeting Register of record. Meeting actions become canonical task/decision/approval records; a message or meeting minute alone is not an execution or approval.
+3. Shared files/documents remain governed by AD-038 and the evidence/content boundaries; AD-037 owns collaboration sessions, comments, review coordination and references, not a competing file/content store. Co-authoring must define version identity, concurrent edit/merge/conflict handling, review/approval separation and immutable audit evidence before implementation.
+4. Messages and channels are communication records, not official decisions, tasks, contracts or approvals. Explicit conversion/linking must preserve provenance, actor, exact Group/Company/Business scope, correlation and source message/thread references.
+5. Workspace/channel labels are not access grants. Enforce trusted identity and authorization at each read/write/search/export and at the backend boundary; validate membership, audience, classification and business scope. Restricted Executive and Confidential spaces must not rely on UI filtering alone.
+6. Telegram is a transport/notification adapter only, never the canonical message, identity, approval, evidence or records authority. External customer/supplier/marketing communications remain with AD-022/032 and their governed external communication workflows.
+7. Notification delivery, acknowledgement and read status are distinct events; acknowledgement is not agreement or approval. Delivery retries need stable identities, idempotency and explicit UNKNOWN outcomes. Channel outage must not silently lose or duplicate official work.
+8. Search must preserve source permissions, exact scope, classification, retention/hold and provenance; indexing must not create a wider access path than source records. W1 EC-05 evidence authorization/completeness remains a blocker for sensitive evidence/document history.
+9. Offline-created drafts and messages may sync as drafts, but must not automatically send external communications, create legal/financial commitments or exercise approval authority after reconnect without fresh authorization and applicable approval.
+10. The proposal's 18 systems and 30 registers are a functional decomposition proposal, not an instruction to create 18 microservices or 30 duplicate databases. First map each functional responsibility to canonical records and shared services; consolidate registers where they are views/projections of existing authoritative records.
+11. The proposal's five confidentiality labels (Public Internal, Department Restricted, Project Restricted, Confidential, Restricted Executive) need mapping to the existing AD-036/AD-038 classification and AD-005 permission model. Do not create a second incompatible classification vocabulary or infer rights from a label.
+12. The proposal's Day-One operational readiness target must be evaluated under the existing W0–W7 gates and AD-012-A; it does not authorize skipping W1, selecting paid providers, external integrations, credentials or production deployment.
+
+### E. Classification and approval disposition
+
+**AD-037 evidence classification: PARTIALLY IMPLEMENTED.** Existing meeting management, scoped knowledge exchange, canonical task/workflow references and mobile command/dashboard contracts provide reusable components. The defining collaboration layer—enterprise messaging/channels/threads, digital workspaces and memberships, cross-department collaboration sessions, document co-authoring, corporate calendar/events, end-user routing/acknowledgement, permission-aware collaboration search, collaboration analytics and offline continuity—is not established by the inspected current-main evidence.
+
+**Proposal status: PENDING OWNER APPROVAL.** No formal approval decision is inferred from submission of the proposal. Before adoption, reconcile the 18 functional systems and 30 proposed registers against existing authoritative records and approve AD-037's exact scope, ownership, classification mapping, provider-neutral boundaries and acceptance criteria. This source review did not execute tests; it does not claim implementation, integration, operational acceptance or production readiness.
+
+**W0 disposition:** This entry supersedes only the earlier AD-037 “NOT ASSESSABLE / original specification unavailable” classification. AD-037 is now assessable against the Owner-supplied proposal and is classified Partially Implemented on bounded source evidence. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. Documentation only: no architecture decision approval, runtime schema/API, messaging provider, Telegram integration, workspace, calendar, co-authoring service, notification provider, paid service, credentials, deployment or production behavior was activated or changed.

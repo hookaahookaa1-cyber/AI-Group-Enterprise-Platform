@@ -1343,3 +1343,92 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 | AD-038 Document, Content & Records Management | Partially Implemented: scoped Knowledge metadata/lifecycle, evidence registry and local scoped content adapter, with historical automated acceptance | Production content storage/security/scanning, complete records/retention/legal-hold/disposition, universal retrieval and W1 EC-05 authorization/completeness |
 
 **W0 disposition:** AD-036 and AD-038 have substantive reference components but no production enterprise data-governance or document/records-service acceptance is established by this bounded review. AD-037 remains approved but cannot be assessed until its original specification is recovered. Tests were not executed in this review; the historical D04 acceptance report is cited only as historical evidence. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no data owner/steward assignment, master-data merge, reference-data feed, quality rule, content provider, document permission, retention/deletion policy, cross-company read, schema/API, deployment or production behavior was activated or changed.
+
+## 6.35 AD-039..AD-041 — Ethics & Integrity, Independent Assurance, Business Intelligence & Performance Measurement
+
+**Inspection baseline:** current `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. Inspected Architecture Master Register, HR talent models/repository/service, D05 Legal & Governance DOS, AD-040 W1 independent-assurance handoffs, W1 audit/witness gap matrix, D01 Operations DOS, task performance and operational-report modules. Tests were identified in repository specifications/workflow references but were not executed in this documentation review.
+
+### A. AD-039 — Unified Enterprise Ethics, Integrity & Responsible Conduct Management Architecture
+
+**Approved source scope**
+- Ethics, integrity, responsible conduct, conflict of interest and reporting/whistleblowing mechanisms.
+- Enterprise-wide architecture linked to AD-016 Risk/Internal Control, AD-017 Governance/Policy/Compliance and AD-033 Cybersecurity/Privacy.
+- D05 Legal & Governance DOS assigns governance/authority, policy/exception, conflict and responsible-conduct coordination, including the need to identify matters requiring qualified legal review.
+- AD-061 separately owns responsible business conduct, human rights and supply-chain due diligence. Do not collapse AD-039 internal ethics/integrity with AD-061 supply-chain/human-rights due diligence.
+
+**Evidence in current-main code**
+- `src/group_operating_systems/hr/models.py` defines `ConflictOfInterest` with stable conflict reference, status (active/cleared/expired), optional department/task linkage and review timestamp.
+- `HumanTalentProfile` carries conflict references in a privacy-minimized HR profile; `SQLiteHumanTalentProfileRepository` persists versioned profiles and their conflict references.
+- HR talent matching and workforce-fit assessment can exclude a person with an active conflict; the matching tests include active-conflict ineligibility. This is a workforce allocation control, not a complete ethics case-management service.
+- Competency, qualification, experience and performance evidence models require provenance and verification for claims marked verified; this supports integrity of workforce records but does not establish general misconduct investigation.
+- D05 Legal & Governance DOS specifies governance incident/exception review, conflict/exception escalation, responsible conduct and human-rights/IP review coordination as departmental capabilities.
+
+**Boundaries and gaps**
+- The bounded source search did not identify an enterprise Ethics Case / Speak-Up / Whistleblowing intake and protected reporting channel, anonymous/confidential intake handling, reporter protection, triage, investigation assignment, evidence custody, findings, disciplinary recommendation/decision or appeal lifecycle.
+- No enterprise-wide conflict-of-interest declaration, periodic attestation, gifts/hospitality, related-party transaction, outside employment, recusal, reviewer independence or conflict remediation workflow was identified. HR conflict references are narrow task/department eligibility signals.
+- No complete Code of Conduct/policy acknowledgement and training attestation, ethics risk assessment, conduct monitoring, case confidentiality controls, non-retaliation monitoring, investigation SLA or aggregate ethics reporting is established.
+- No evidence was identified for a live speak-up provider, secure intake portal, independent ombudsperson, investigation case system or external reporting integration.
+- AD-039 is **Partially Implemented**: conflict references and conflict-aware workforce eligibility plus D05 governance capability definitions exist; a complete ethics/integrity and protected reporting operating system remains NOT PROVEN.
+
+### B. AD-040 — Unified Enterprise Internal Audit, Independent Assurance & Control Evaluation Management Architecture
+
+**Approved source scope**
+- Internal audit, independent assurance, evaluation of control design/implementation/operating effectiveness and follow-up of remediation.
+- Group-level architecture linked to AD-016 risk/internal control, AD-017 governance/compliance and AD-042 quality management.
+- DEC-W1-001 assigns AD-040 independent assurance with reviewer personnel/reporting separated from D05 policy authors, D02 technical implementers and D01 operators.
+
+**Evidence in current-main repository**
+- `docs/assurance/AD040_W1_EC12_INDEPENDENT_ASSURANCE_HANDOFF.md` provides a detailed W1 EC-12 independent-review request: objective, independence gate, source/test evidence index, A1–A10 challenge matrix, cross-review conditions, exclusions and required report format.
+- `docs/assurance/AD040_W1_ALL_EVENT_CLASSES_ASSURANCE_SCOPE_SUPPLEMENT.md` expands the evidence index to W1 event classes EC-01..EC-12 and explicitly distinguishes conditional D05 policy decisions from D02 technical acceptance, D01 operational acceptance, D04 records review, Architecture/Security review, AD-040 assurance and production authorization.
+- The handoff explicitly records **reviewer not assigned; no assurance conclusion recorded**. It states the assistant who prepared technical and cross-department reviews is not eligible to act as the independent assurance reviewer for this work.
+- The W1 audit/witness gap matrix inventories reference-path tests and explicitly leaves Foundation-to-witness bridge, cross-store completeness reconciliation, production trust/receipt evidence, independent durability and operational alert/incident lifecycle open.
+- Shared primitives exist elsewhere: risk/control/policy/approval/decision records (AD-016/017), scoped evidence/audit records, independent review separation in selected workflows, and technology finding verification. These are reusable inputs, not a complete AD-040 audit management system.
+
+**Boundaries and gaps**
+- No operating audit engagement register/planner, risk-based annual audit universe, approved audit plan, audit program/workpaper/evidence sampling store, finding grading, management response, remediation follow-up and closure verification service was identified.
+- No enterprise control catalogue with a complete design/implementation/operating-effectiveness test history and independently verified control-owner remediation lifecycle was established.
+- The W1 handoff is a prepared request package, not an audit report, reviewer appointment, assurance conclusion, certification, W1 acceptance or production approval.
+- Internal Architecture/Security review, assistant source inspection, successful CI and unit tests are not AD-040 independent assurance.
+- The independent witness/recovery reference code does not establish a production-independent audit evidence service or separate administrative/failure domain. The W1 gap matrix explicitly records the remaining integration and operational proof gaps.
+- AD-040 is **Designed Only** as an independent assurance operating architecture in this bounded assessment: governance allocation and detailed W1 assurance handoff/scope are documented, and shared control/evidence primitives exist, but no independent reviewer has been assigned and no AD-040 assurance engagement/report or complete audit lifecycle is evidenced.
+
+### C. AD-041 — Unified Enterprise Business Intelligence, Analytics & Performance Measurement Architecture
+
+**Approved source scope**
+- Enterprise-wide business intelligence, analytics, KPI definitions, dashboards and measurement linked to AD-003 data architecture, AD-011 observability and AD-036 data governance.
+- Specialist domain metrics remain owned by their departments/businesses; shared reporting/BI infrastructure is supplied by D02. D01 owns Group operational KPI semantics and operational reporting coordination; D03/D07/D08 own relevant research, strategy and marketing analytical outputs. These role mappings do not themselves grant permissions or prove implementation.
+
+**Evidence in current-main code**
+- `src/group_operating_systems/performance/task_metrics.py` computes a bounded Task Performance Snapshot from scoped task records/history: task totals, completed/cancelled/open/blocked tasks, overdue open tasks, completion and on-time rates, due-date evidence counts, source task IDs and quality notes. It does not invent targets.
+- `src/group_operating_systems/reports/models.py` defines immutable, scoped operational report snapshots with report type (task status, meeting summary, performance, executive), period, preparer, summary, findings, recommendations, source references, quality notes, version and review/archive history.
+- `OperationalReportBuilder.from_task_performance()` converts the task snapshot to a traceable performance report; missing rates remain “not available” rather than fabricated.
+- Report lifecycle supports draft → reviewed and archive, with reviewer identity/history. A report review is not a formal Owner approval or independent audit conclusion.
+- D01 Operations DOS maps performance/report modules to source files and tests, and explicitly states the current task metrics are a limited subset, not the full operational KPI suite. It also states the dashboard builder consumes already-authorized source snapshots and is not the authorization boundary or a finished live Owner UI.
+- Other bounded domain metrics exist (for example, marketing campaign performance snapshots and Finance/Strategy business-case measures) but do not establish a unified enterprise semantic metric catalogue or consolidated analytics platform.
+
+**Boundaries and gaps**
+- No Group-wide KPI/metric registry with stable definitions, owner, formula, unit, grain, dimensions, source-of-truth, target approval, effective dates, freshness, quality threshold and versioned change history was identified.
+- No complete cross-company/department analytical warehouse or governed semantic layer with reconciled dimensions, business calendar, currency conversion provenance, metric lineage, row-level authorization and reproducible snapshots was established.
+- Current task performance is one narrow operational metric family; it does not cover full commercial lifecycle outcomes (confirmed sales vs orders, collections vs invoices, delivery vs shipment, actual costs/margins/profit), company portfolio, finance, customer funnel, procurement, inventory, logistics, quality, risk, workforce, model/agent and governance performance in a unified model.
+- No live BI/dashboard provider, scheduled refresh/orchestration, data-quality freshness alert, drill-through, forecasting/advanced analytics or production Owner dashboard is proven by the inspected files.
+- Report source references and quality notes improve traceability but do not prove complete source lineage, correctness of upstream business facts or authorized access at the dashboard boundary.
+- No target or aggregate maturity score should be invented; each metric requires a defined baseline, owner, measurement method, data-quality assessment and approved target where applicable.
+- AD-041 is **Partially Implemented**: scoped task metrics and traceable operational report snapshots exist, alongside bounded domain performance records; Group-wide KPI semantics, unified analytics/BI, commercial outcome measurement and live dashboard operations remain NOT PROVEN.
+
+### D. Cross-architecture ownership and non-duplication
+
+1. Reuse AD-016/017/033/035/040/042/059/061/064 as applicable. AD-039 is ethics/integrity and protected conduct; AD-040 is independent assurance; AD-041 is analytics/performance. They are distinct from risk management, legal compliance, cybersecurity incident response and quality management.
+2. D05 owns ethics/governance policy, conflict escalation, investigation/legal boundary and assurance policy coordination; D09 HR owns workforce conflict declarations and task-eligibility references; D02 provides secure technical systems; D01 coordinates operational task/incident routing; AD-040 reviewer must remain independently appointed and separate from policy authors, implementers and operators.
+3. Each department/business owns its domain metric definitions and source facts. D01 governs Group operational KPI semantics; D02 provides shared data/BI platform; D03/D07/D08 provide specialist analytical outputs; D06 validates financial metric semantics and source reconciliation. Do not create duplicate metric stores in every department.
+4. An active HR conflict reference is not an ethics investigation; a control review is not independent assurance; a report snapshot is not a validated KPI target; a dashboard is not the authorization boundary; a successful CI run is not a control-effectiveness conclusion.
+5. No ethics hotline/provider, investigation service, audit engagement, independent reviewer, production witness service, BI provider, warehouse, metric registry, scheduled analytics job or live Owner dashboard was activated by this review.
+
+### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-039 Ethics, Integrity & Responsible Conduct | Partially Implemented: HR conflict references and conflict-aware workforce eligibility; D05 governance capabilities documented | Protected speak-up channel, ethics case/investigation lifecycle, declarations/attestations, recusal and remediation governance |
+| AD-040 Internal Audit & Independent Assurance | Designed Only: approved independence allocation and detailed W1 assurance handoff/scope; shared evidence/control primitives | Independent reviewer appointment, completed assurance engagement/report, audit plan/workpapers, control effectiveness testing and remediation follow-up |
+| AD-041 BI, Analytics & Performance Measurement | Partially Implemented: scoped task performance snapshots and traceable operational reports plus domain-specific metrics | Enterprise metric registry/semantic layer, consolidated cross-company analytics, full commercial outcome measures, live BI/Owner dashboard and governed refresh/alerts |
+
+**W0 disposition:** AD-039 and AD-041 have bounded reference components but no complete enterprise ethics or BI/performance operation is accepted. AD-040 has documented assurance design/handoff but no independent reviewer or assurance conclusion; internal review and CI are not substitutes. Tests were not executed in this review. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no ethics channel, investigation, HR declaration, audit appointment, assurance conclusion, control acceptance, KPI target, analytics provider, dashboard, permission, schema/API, deployment or production behavior was activated or changed.

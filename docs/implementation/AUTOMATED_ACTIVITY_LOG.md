@@ -18937,3 +18937,11 @@
 - `3dfa6b8e6966` docs(w0): refine AD-047 to AD-058 source evidence
 
 <!-- activity-event:push:3dfa6b8e696657a88dc13d5eed5ca6bdfde8369f -->
+
+## 2026-12-07T04:50:43.662Z — Push to refs/heads/docs/w0-ad047-048-057-058-source-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6651f89f6eec` docs(governance): distinguish AD-047 catalogue and full spec
+
+<!-- activity-event:push:6651f89f6eec4275beecbe64e3e0eb8f734ac3f5 -->

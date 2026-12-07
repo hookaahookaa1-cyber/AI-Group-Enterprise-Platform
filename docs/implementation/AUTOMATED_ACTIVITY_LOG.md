@@ -18574,3 +18574,14 @@
 - `4d4732a94969` docs(dependencies): map Group Intelligence read dependencies
 
 <!-- activity-event:push:4d4732a949697cf1265d7aa0154c6f1560ffb5e7 -->
+
+## 2026-12-07T04:29:39.726Z — PR #1024 opened: docs(w0): audit DEC-GROUP-004 Group Intelligence read-path boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4d4732a949697cf1265d7aa0154c6f1560ffb5e7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5684754777:4d4732a949697cf1265d7aa0154c6f1560ffb5e7 -->

@@ -23093,3 +23093,13 @@
 - First line: ## W1 continuation checkpoint after W0 AD-067–AD-073 reconciliation — 2026-12-07
 
 <!-- activity-event:comment:7486676286 -->
+
+## 2026-12-07T15:47:58.341Z — PR #949 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/949#issuecomment-7487526678
+- First line: Closed as superseded, not merged. The PR was based on an older main and was no longer a safe merge candidate. Its source/test findings are being revalidated against the current main head and will be carried forward in a fresh, narrowly scop
+
+<!-- activity-event:comment:7487526678 -->

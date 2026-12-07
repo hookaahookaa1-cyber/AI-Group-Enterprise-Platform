@@ -367,3 +367,14 @@ This section supersedes earlier catalog-status summaries where later implementat
 - Company Factory Blueprint, role-package set, workflow-spec set and preflight remain a distinct company-scoped planning chain. The inspected contracts do not bind typed Department Capability Catalog package IDs/fingerprints or DEC-GROUP-005 Group Core/Industry/Commodity Specialist Pack versions. The preflight verifies artifact/scope/coverage consistency and remains non-authorizing.
 
 See W0 source register §6.81, Master Execution Plan §31 and Dependency Map §23 for the exact source/test references, classification and required reconciliation. No catalog promotion, permission grant, pack activation, Company provisioning, production operation or launch is inferred.
+
+
+## 27. Provider lifecycle specification versus current adapter implementation — W0 evidence update (2026-12-07)
+
+- DEC-ARCH-002 and the External Provider Integration Catalog & Adapter Lifecycle specification require capability-first, versioned provider-neutral contracts; provider pool/adapter registries; policy routing; conformance; secret/credential boundaries; usage/audit; pause/switch/rollback/retirement; and a nine-department integration matrix.
+- Current code contains `GovernedProviderExecutor` for Business-scoped usage reservation/settlement and TIA-specific Discovery/Website provider registry/ToolBroker adapters plus TIA model provider registry/routing. These are concrete reusable reference patterns but do not establish the Group-wide provider lifecycle or all-department integration matrix.
+- TIA model routing supports local/free targets in the inspected increment; paid targets are disabled. Typed provider usage receipts are identity-checked but are not cryptographically authenticated/billing-grade evidence. Issue #455 remains open for receipt trust, Foundation approval, production persistence, audit and recovery.
+- No Group-wide ProviderPoolRegistry, shared Capability Contract/Adapter Manifest catalogue or IntegrationMatrix implementation symbols were identified in the bounded code search. Do not interpret TIA registries as the universal Group provider system.
+- Reconcile through the existing provider integration specification and DEC-ARCH-002; reuse current TIA patterns where appropriate. W3 creates the P0 integration matrix, W5 tests end-to-end conformance/switching, W6 proves operations, and W7 accepts. TIA production-specific integrations remain after W7.
+
+See W0 source register §6.82, Master Execution Plan §32 and Dependency Map §24 for source/test references and the exact status classification. No provider, credential, paid usage, external data transfer or production activation is approved or performed.

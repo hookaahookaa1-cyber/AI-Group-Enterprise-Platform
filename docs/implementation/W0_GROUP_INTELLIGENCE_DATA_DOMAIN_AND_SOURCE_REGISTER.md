@@ -2358,3 +2358,69 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-054 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. TIA requests/offers, D08 leads, Finance invoices and D01 tasks are adjacent inputs/services, not an implemented customer order and fulfillment system.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No customer order, fulfillment service, warehouse, inventory reservation, carrier, shipment tracking, proof-of-delivery integration, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.52 AD-055 — Unified Enterprise Returns, Reverse Logistics, Warranty & After-Sales Service Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-055 row:
+- **Title:** Unified Enterprise Returns, Reverse Logistics, Warranty & After-Sales Service Management Architecture.
+- **Summary:** returns, reverse logistics, warranty and after-sales services.
+- **Scope:** Business.
+- **Related architectures:** AD-027 (Logistics, Transportation & Distribution) and AD-054 (Customer Order Management, Fulfillment & Delivery Coordination).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the recovered AD-055-specific scope. Searches of repository source/docs for return authorization, reverse logistics, warranty claims, repairs, replacements and after-sales service did not locate a dedicated AD-055 implementation or detailed specification.
+
+### Adjacent evidence that exists
+
+1. **AD-054** has only catalogue-level scope and no established customer order/fulfillment lifecycle in the current bounded review (§6.51). Returns/warranty depend on order, product, delivery and customer records, none of which can be assumed from adjacent records.
+2. **TIA requests and supplier offers** preserve buyer requirements and supplier quotation/quality/terms. They do not represent customer purchases, delivered goods, return authorizations, warranty entitlements or reverse shipment.
+3. **D08 Marketing** has lead capture, campaign performance and marketplace listing reference workflows. A lead, complaint message or marketing interaction is not a service case, RMA, warranty claim or after-sales resolution.
+4. **AD-042** is now approved as the Group-wide quality framework and logically covers customer quality feedback, quality complaints, nonconformities and CAPA. Its approval is design-only for the enterprise QMS; it does not establish a customer service case or returns system. Quality nonconformity and commercial return authorization are distinct linked records.
+5. **AD-048** covers insurance claims and risk financing; insurance claims are not product warranty claims, customer returns or seller refunds.
+6. **AD-029 Finance** has invoice and settlement evidence records. They do not establish customer refund eligibility, credit notes, refund execution or settlement reconciliation for returns.
+7. **AD-027 Logistics** is the separate transport/shipment architecture; its catalogue presence does not prove reverse pickup, carrier booking or return shipment tracking.
+
+### Gaps not evidenced in this inspection
+
+- Customer service case intake, classification, priority, ownership, response commitments and escalation.
+- Return eligibility rules by product, order, seller, geography, channel, delivery date, condition and contractual/statutory rights.
+- Return Merchandise Authorization (RMA), return reasons, return windows, evidence, approval, denial and appeal.
+- Reverse pickup, shipping labels, carrier booking, tracking, custody handoff, receipt and inspection.
+- Returned-goods inspection, condition grading, quarantine, restock, refurbishment, repair, disposal or supplier return.
+- Warranty policy, product coverage, serial/lot linkage, start/end dates, exclusions, proof of purchase and transferability.
+- Warranty claim intake, technical diagnosis, repair/replacement decision, service partner, parts, labor, service history and completion verification.
+- Refund, replacement, exchange, store credit, credit note and compensation decisions with customer/order/invoice/settlement linkage.
+- Seller/manufacturer/service-provider responsibility, cost allocation, recourse, supplier recovery and contractual warranty enforcement.
+- Customer communications, status tracking, service knowledge base, satisfaction/complaint feedback and closure confirmation.
+- Quality feedback to AD-042, supplier corrective action to AD-024, product/lot traceability to AD-057 and product compliance to AD-056.
+- Reverse logistics cost, disposition, recovery value, warranty reserve, service cost and customer/product profitability analytics.
+- Jurisdiction-specific consumer rights, statutory warranties, refund deadlines, product safety recalls, data/privacy and record-retention rules.
+- Live service desk, CRM/customer portal, RMA, warranty, carrier, repair-provider, refund/payment or returns-platform integrations.
+- No customer order, delivered product, warranty policy, RMA, return shipment, repair network, after-sales service contract or refund is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-055 owns Business-level returns, reverse logistics, warranty and after-sales lifecycle.
+- AD-054 owns the forward customer order/fulfillment/delivery lifecycle; AD-055 links each return/warranty case to the original order, product and delivery evidence.
+- AD-022 owns customer/sales relationship and customer communication; AD-055 owns the after-sales service case and resolution workflow.
+- AD-023 owns product/service master; AD-056 product regulatory compliance/certification; AD-057 provenance/serialization/chain of custody.
+- AD-024 owns supplier procurement/returns-to-supplier; AD-025 owns inventory and returned-stock disposition; AD-026 owns manufacturing quality/repair operations where applicable; AD-027 owns physical reverse transport; AD-028 owns cross-border trade/customs for returned goods.
+- AD-042 owns quality management, nonconformity/CAPA and quality feedback; AD-055 owns customer return/warranty case. Link the records; do not collapse them.
+- AD-048 owns insurance claims; AD-029 owns financial credit-note/refund/accounting evidence; AD-030 owns legal contracts/obligations/disputes; AD-017 owns policy/obligation governance.
+- AD-009 owns canonical task/workflow; AD-038 owns records/evidence; AD-041 owns performance analytics.
+- Activate capabilities according to actual seller-of-record, product ownership, customer promise, contract, product type, delivery responsibility and jurisdiction. A broker or facilitator must not assume warranty/return liability that belongs to the principal or seller.
+- No new central Customer Service or Logistics department is created; the operating Business owns its customer promise and specialist departments provide existing services.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Marketing lead/customer interaction | Partially Implemented | D08 lead and campaign workflows exist; not customer support or after-sales case management |
+| Quality feedback/nonconformity framework | Designed Only at enterprise QMS boundary | AD-042 is approved; implementation of the customer complaint/CAPA lifecycle is not established |
+| Finance invoice/settlement evidence | Partially Implemented | AP/AR invoice and settlement records exist; no refund/credit-note lifecycle proven in this inspection |
+| Forward order/fulfillment | Designed Only / AD-054 catalogue boundary | No established customer order/fulfillment record or delivery evidence lifecycle |
+| AD-055 returns, warranty and after-sales | **Designed Only — catalogue-level scope; detailed specification not assessable** | No dedicated AD-055 specification, RMA/warranty/case model, reverse-logistics workflow, test suite or operational evidence was found in this bounded review. |
+
+**Assessment conclusion:** AD-055 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Existing marketing, quality, finance, logistics and order-adjacent capabilities are dependencies, not an implemented returns/warranty/after-sales system.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No customer service case, RMA, warranty policy, reverse shipment, repair provider, refund, compensation, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

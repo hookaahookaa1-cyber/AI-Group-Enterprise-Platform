@@ -667,3 +667,8 @@ This is test-only evidence of exception propagation, not durable audit acknowled
 ## W0 catalogue integrity checkpoint — 2026-12-07
 
 W0 §6.117 verifies that the Owner-supplied Architecture Master Register and repository Owner crosswalk §12 each contain 73 unique architecture IDs (AD-001..AD-073), with no missing or duplicate rows. AD-012-A remains a principle, not an additional architecture. This confirms catalogue mapping completeness only, not per-AD implementation or operational acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## W0 per-domain test coverage checkpoint — 2026-12-07
+
+W0 §6.118 maps the exact D01–D09 modules executed by the canonical Enterprise Batch. PR #1036 run [47756701946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47756701946) passed 995 tests. The runner includes Operations, Research, Knowledge, Legal, Finance, Strategy/Company Factory, Marketing, HR and shared enterprise modules; TIA tests are explicitly excluded. This proves test execution only, not per-AD or operational acceptance. AD-065 specialist geopolitical/macro tests, AD-066 W4 operational acceptance, AD-073 complete service delivery, and dedicated AD-067–072 lifecycle tests remain open.

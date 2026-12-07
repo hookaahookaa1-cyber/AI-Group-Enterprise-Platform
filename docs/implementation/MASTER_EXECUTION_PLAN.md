@@ -2490,3 +2490,16 @@ The interim departmental decision-surrogate authority under DEC-AUTH-001 and DEC
 - These are internal delegated determinations, not external legal advice, independent certification, technical implementation or phase acceptance. Material architecture/scope changes, trust-root/key custody, provider/cost, production permissions, lifecycle decisions reserved to Owner/legal process, restore/cutover and deployment remain gated.
 
 **Next dependency-safe action:** D02 prepares source-specific GAP-06 mapping and GAP-07 enumeration contract proposals against the approved guardrails; Architecture/Security then review those concrete proposals. D01 and D04 review the resulting operational and records implications. No runtime/schema/API/permission/provider/credential/retention/replay/restore/production changes are authorized by this documentation decision. GAP-06 and GAP-07 remain OPEN for contract/evidence; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.50 D02 source-specific GAP-06/GAP-07 contract proposal — 2026-12-07
+
+Added `docs/architecture/W1_GAP06_GAP07_D02_SOURCE_SPECIFIC_CONTRACT_PROPOSAL_2026-12-07.md` as a D02 design proposal for internal Architecture/Security review.
+
+- **GAP-06:** Defines exact D05 schedule eligibility; preserves Foundation AuditEvent identity and opaque scope; proposes a separate Foundation-source witness mapping/stream rather than coercing Foundation records into `PreparedGroupToolAuditEvent`; leaves the immutable fingerprint preimage (especially `reason`) and stream namespace for D05/D04 and Architecture/Security disposition.
+- **GAP-07:** Defines immutable source snapshot semantics, stable deterministic pagination, counts/root/terminal proof and fail-closed PARTIAL/UNKNOWN/CONFLICT outcomes. It rejects `occurred_at,rowid`, timestamp-derived cursors and EOF as completeness evidence. A pinned SQLite read transaction plus event-ID ordering is recorded only as a reference-adapter candidate, not runtime authorization.
+- The proposal reuses the existing History-Proof and Independent Recovery-Source contracts and carries forward their unresolved trust-bootstrap, checkpoint namespace, key lifecycle, receipt/manifest coverage and common-mode failure-domain questions.
+- It explicitly records that D05-W1-SOURCE-PORT-002 applies only to the 11 injected Protocol ports and does not classify the full Foundation AuditEvent catalogue. No Foundation action is automatically eligible for witness coverage.
+- This is design documentation only. No code, schema, API, permission, provider, key, retention, export, replay/restore or production change is authorized.
+
+**Next dependency-safe action:** review the exact §7 checklist internally, resolve the D05/D04 fingerprint and producer/action questions, then Architecture/Security disposition stream/scope/snapshot/trust boundaries. Only after those contract gates may a separately scoped implementation proposal be considered. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

@@ -4752,3 +4752,42 @@ All seven were confirmed by live PR inspection as `draft=true`, `mergeable=false
 ### Current phase and authorization state
 
 W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. W2–W7 are not accepted. TIA production integration remains after accepted W7. The three mandatory production gates remain NOT PROVEN. No stale PR or open issue changes this sequencing or authorizes runtime/production action.
+
+
+## 6.120 Owner approval and canonical specification recovery for AD-047 and AD-057 — 2026-12-07
+
+The Owner explicitly approved the concise proposed specifications for AD-047 and AD-057 in the project conversation on 2026-12-07. The approval authorizes these two documents as the canonical architecture specifications within the scope stated in each document; it does not authorize implementation, expenditure, provider activation, external commitments or phase advancement.
+
+- AD-047: `docs/architecture/AD-047_UNIFIED_ENTERPRISE_TRAVEL_MOBILITY_BUSINESS_VISITS_FIELD_OPERATIONS.md`
+- AD-057: `docs/architecture/AD-057_UNIFIED_ENTERPRISE_PRODUCT_TRACEABILITY_SERIALIZATION_PROVENANCE_CHAIN_OF_CUSTODY.md`
+
+This is Owner-approved specification completion, not recovery of the missing historical verbatim source text. The approved documents are newly authored canonical specifications based on the approved catalogue titles/scopes and the expressly approved concise proposals. They do not claim to reproduce unavailable originals.
+
+AD-047 retains catalogue dependencies AD-046/AD-048. AD-057 retains AD-003/AD-038/AD-056. No new architecture ID is created. The separate AD-048 and AD-058 adaptation proposals remain unratified; this approval does not extend to them.
+
+**Evidence boundary:** specification approval only. No per-AD code mapping, dedicated test evidence, integration, operational readiness or production acceptance is inferred. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.121 AD-047 / AD-057 implementation and test evidence baseline after specification approval — 2026-12-07
+
+A focused repository path inventory was performed against the current main tree after the Owner-approved specifications were prepared.
+
+### AD-047 — travel, mobility, visits and field operations
+
+- The repository tree contains no dedicated `src/` module path named for travel, mobility, business visits or field operations, and no dedicated `tests/` path for `TravelRequest`, `BusinessVisit` or `FieldOperation` was found in the focused path/name inspection.
+- Existing generic task/workforce, expense/finance, legal, site/facilities and records capabilities may be reusable integration points; their presence does not establish an AD-047 travel/visit lifecycle.
+- The Owner/VP dual-dashboard atomic-claim rule remains an existing task-assignment decision and must be mapped to the canonical task engine; this inspection does not prove that travel-specific workflows are implemented.
+- **Disposition:** canonical specification APPROVED; dedicated travel/visit implementation NOT EVIDENCED in inspected paths; dedicated AD-047 test suite NOT IDENTIFIED in the focused path inventory; integration and operational acceptance OPEN.
+
+### AD-057 — product traceability, serialization, provenance and chain of custody
+
+- The current `src/tia/` tree includes counterparties, discovery, evidence, offers, requests, verification, analysis, outreach and reporting modules. The inspected path inventory contains no dedicated product traceability, serialization, lot/batch genealogy or custody-event module.
+- `src/tia/evidence/` and related evidence records support evidence references/verification, not a complete product/lot/unit identity or physical chain-of-custody lifecycle.
+- The repository contains no dedicated `TraceabilityRecord`, `CustodyEvent` or serialization test module in the focused path/name inspection.
+- **Disposition:** canonical specification APPROVED; partial evidence/provenance capabilities exist; complete serialization, genealogy and custody implementation NOT EVIDENCED in inspected paths; dedicated AD-057 test suite NOT IDENTIFIED in the focused path inventory; integration and operational acceptance OPEN.
+
+**Inspection limitation:** this was a repository tree/path and focused symbol-name inventory, not a line-by-line audit of every source file or proof that no related reusable behavior exists under generic names. It must not be represented as an exhaustive negative code audit.
+
+**Next W0 work:** map reusable task, finance, evidence, product, counterparty, logistics and records components to the approved specifications; inspect exact candidate files and their tests; record per-capability implemented/partial/not-implemented/not-applicable dispositions. Do not create new runtime models or services merely to make the architecture appear complete.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

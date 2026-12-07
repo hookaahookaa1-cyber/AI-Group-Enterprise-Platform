@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.17 — post-PR #1037 live-stack and per-domain test coverage synchronization (2026-12-07)
+**Version:** 3.18 — Owner-approved AD-047/AD-057 canonical specifications (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at post-PR #1037 W0 synchronization:** f773e0056790bfa9354ad643ee71e5905f273119 (2026-12-07; PR #1037 mapped exact-head D01–D09 test modules to the AD evidence crosswalk; documentation-only, no runtime or phase acceptance implied)
+**Current main HEAD before AD-047/AD-057 documentation PR:** e6bd42a665c169280bac5030a44ecbcf93ea3c25 (2026-12-07; PR #1038 merged; subsequent branch changes record Owner-approved specifications only)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2241,5 +2241,26 @@ W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA
 W0 §6.119 records live main `f773e0056790bfa9354ad643ee71e5905f273119`, recent merged W0 increments #1032–#1037, the seven older OPEN/DRAFT/non-mergeable PRs (#958/#950/#949/#910/#904/#902/#169) with exact base/head SHAs, and open blocker issues #510/#521/#455/#417/#518/#507. The older PRs must not be merged wholesale; preserve them for their owning workstreams to refresh or dispose.
 
 PR #1037 exact-head Enterprise Batch run `47757092490` passed 995 tests, zero failures/errors/skips; Project Activity Ledger run `47757092649` succeeded. These results do not accept W0, W1, any AD implementation or production readiness.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.25 Owner approval and canonical specifications for AD-047 and AD-057 — 2026-12-07
+
+The Owner explicitly approved the concise proposals for AD-047 and AD-057. Canonical architecture specifications are now recorded at:
+
+- `docs/architecture/AD-047_UNIFIED_ENTERPRISE_TRAVEL_MOBILITY_BUSINESS_VISITS_FIELD_OPERATIONS.md`
+- `docs/architecture/AD-057_UNIFIED_ENTERPRISE_PRODUCT_TRACEABILITY_SERIALIZATION_PROVENANCE_CHAIN_OF_CUSTODY.md`
+
+The approval completes the missing detailed-specification workstream for these two catalogue entries. It does not reproduce the unavailable historical originals; it approves newly authored specifications within the catalogue scopes and the concise proposals reviewed by the Owner. AD-048 and AD-058 adaptations remain unratified.
+
+This is documentation/governance evidence only. Per-AD implementation, tests, integration and operational acceptance remain to be established separately. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.26 AD-047 / AD-057 implementation and test evidence baseline — 2026-12-07
+
+W0 §6.121 records a focused current-tree path/name inventory after Owner approval of the canonical specifications. No dedicated AD-047 travel/visit module or dedicated test suite was identified in the inspected paths. AD-057 has TIA evidence/provenance components, but no dedicated product traceability, serialization, lot genealogy or custody-event module/test suite was identified in the focused inventory.
+
+This is a bounded path/name inspection, not an exhaustive line-by-line negative code audit. Generic task, finance, evidence, product, counterparty, logistics and records capabilities require exact-file mapping before any implementation claim. Specification approval does not imply implementation or test acceptance.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

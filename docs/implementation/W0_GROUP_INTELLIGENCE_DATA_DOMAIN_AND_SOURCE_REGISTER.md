@@ -4284,3 +4284,46 @@ PRs #985 and #988 are closed without merge. PRs #1012, #1016 and #1017 are close
 - W0 remains ACTIVE / NOT CLOSED. W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 **Next W0 work:** continue the remaining source/read-path and per-AD implementation/test/integration/operational evidence review; resolve the third-party inventory source/model/freshness inspection; reconcile audit producer and read/search/bulk completeness without treating incomplete enumeration as absence; preserve unapproved/unknown architecture details as such. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior is authorized by this inventory.
+
+
+## 6.97 TIA third-party inventory contract versus current source implementation — 2026-12-07
+
+**Inspection baseline:** `main` at `ec366f589917cf8f67132a7561c8a19894092fd5`. This is a bounded source-tree and content search plus canonical-contract review; it is not a full formal absence proof or implementation acceptance.
+
+### Canonical design source
+
+`docs/architecture/TIA_THIRD_PARTY_INVENTORY_DOMAIN_CONTRACT.md` is titled **TIA Third-Party Inventory — Domain Contract & Acceptance Matrix (Proposal)**. Its document status is **W0 design proposal; not an approved runtime contract**. It explicitly distinguishes external-party stock observations from supplier quotations and from Group-owned stock/warehouses. PR #1011 merged this document as a documentation/domain-contract increment; it did not implement the domain.
+
+The proposal defines:
+- `ThirdPartyStockObservation`: immutable/versioned, exact Group/Company/Business scope; Business-local product/specification reference; separate stock-owner and physical-custodian counterparty references; external location; source/evidence; observed/as-of and recorded timestamps; observation method/actor; optional source-reported quantities with explicit UOM and quantity basis.
+- `StockLocationReference`: an external location reference with source-backed precision (exact, approximate, undisclosed or unknown); it is not a Group warehouse record or access grant.
+- `StockAuthorityAssessment`: a separate evidence-backed assessment of title, marketing/quote, sale, allocation/reservation, custodian instruction and release/dispatch authority. It is not a platform permission.
+- `StockAllocationEvent`: a possible future event family, explicitly disabled by default and outside the current read-only observation scope.
+
+### Bounded implementation search
+
+The recursive current-main repository tree was inspected for TIA source/test paths containing inventory, stock, availability, warehouse, reservation or third-party terms; no matching `src/tia/` or `tests/` paths were found. Targeted source-content searches for `inventory`, `stock`, `availability`, `warehouse`, `reserved_quantity` and `custodian_id` returned no TIA source/test matches. Existing counterparty, offer, request and evidence code remains reusable, but no dedicated third-party stock observation model, repository, service, migration, application facade or focused tests were identified in this bounded scan.
+
+This finding is consistent with the prior W0 source inspection in §6.16: an Offer's quoted quantity is a commercial term, not a stock balance or present availability assertion. Counterparty role does not prove ownership/custody; a logistics-provider record does not prove a warehouse/location or stock capacity.
+
+### Design invariants retained from the proposal
+
+1. Stock owner and physical custodian are separate roles and may be different or unknown.
+2. Quote quantity, buyer-request quantity, observed quantity, source-reported available quantity, reserved quantity and committed quantity remain distinct facts.
+3. Missing values are UNKNOWN, never zero; only a source-explicit zero is numeric zero.
+4. No derived available balance, aggregation across non-equivalent products/owners/locations/times, or implicit UOM conversion.
+5. Preserve source publication, observed/as-of, collected/recorded and assessment times separately.
+6. If no applicable freshness policy exists, freshness is UNKNOWN; do not present the observation as current availability.
+7. Verification of an observation does not prove title or authority to sell/allocate; those are separate assessments.
+8. No stock reservation, allocation, sale, release, dispatch, external instruction or Group-owned inventory is created by the observation model.
+9. Reuse existing TIA counterparty, offer, request and evidence sources; do not create a parallel product/counterparty/evidence master.
+
+The proposal contains acceptance cases INV-001 through INV-036, but these are design scenarios only; no corresponding implementation or test execution is claimed.
+
+### Open design decisions and safe disposition
+
+The proposal deliberately leaves product/SKU identity, UOM catalogue/conversion authority, lot/batch/serial applicability, location taxonomy/precision, source/product/decision-specific freshness thresholds, verification methods, legal/contract authority evidence, retention and whether allocation tracking is needed open for explicit design review. No value, threshold, legal conclusion or provider protocol is inferred here.
+
+For W0, retain the bounded read-only observation direction and preserve UNKNOWN for every unresolved field/policy. Keep allocation/reservation and external provider actions out of scope. Do not implement a runtime model, schema, API, permission, agent tool or live feed in this W0 review. Any future implementation must pass the existing W1 exact-scope authorization, evidence-content and durable audit gates, and TIA production integration remains after accepted W7.
+
+**W0 disposition:** design proposal and bounded implementation gap confirmed; no runtime or focused tests identified. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

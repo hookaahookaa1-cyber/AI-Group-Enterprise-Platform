@@ -4,7 +4,7 @@
 **Version:** 3.9 — W0 source/approval refinement and live-baseline refresh (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 source/approval refinement:** 9460b423ca9c365c42f05cf3415c1e34accdc0c6 (2026-12-07; PR #1026 added the W0 exit-readiness checklist and synchronized continuation state; documentation-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0 source/approval refinement:** e41078133e8978ceafe7a4d4391ac6337b3d0230 (2026-12-07; PR #1026 added the W0 exit-readiness checklist and PR #1027 refined AD-047–AD-058 source/approval evidence; documentation-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2169,3 +2169,10 @@ W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integ
 The Owner-supplied register contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but separate Owner ratification remains unconfirmed. Bounded implementation-oriented searches did not identify dedicated application services/repositories or focused tests for these four domains; shared primitives are reuse candidates, not evidence of complete domain lifecycles.
 
 The W0 exit checklist baseline is refreshed to main `9460b423ca9c365c42f05cf3415c1e34accdc0c6`. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; later phases and TIA production remain gated. No runtime or approval state is changed.
+
+
+### 17.16 Post-PR #1027 current-main and continuation synchronization — 2026-12-07
+
+**Current main:** `e41078133e8978ceafe7a4d4391ac6337b3d0230`. PR #1027 merged the AD-047–AD-058 source-catalogue and bounded implementation-search refinement. Exact-head Enterprise Batch run `47752091384` and Project Activity Ledger check `47752068708` succeeded.
+
+The W0 Exit Readiness Checklist baseline is now this main commit; detailed source evidence is in W0 §§6.1–6.109. The merge changes documentation/governance evidence only. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

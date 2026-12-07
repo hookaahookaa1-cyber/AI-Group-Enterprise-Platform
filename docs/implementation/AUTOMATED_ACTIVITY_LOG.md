@@ -18047,3 +18047,11 @@
 - `e0cf83725fa7` docs(w0): reconcile current main PRs and merged governance evidence
 
 <!-- activity-event:push:e0cf83725fa7427c5adbd5c8a064b3d6dbff15ca -->
+
+## 2026-12-07T04:11:47.184Z — Push to refs/heads/docs/w0-post-merge-live-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d8e749cc47ef` docs(architecture): refresh owner-directed capability reconciliation
+
+<!-- activity-event:push:d8e749cc47efbb4564dcd9c42925897f074c3269 -->

@@ -862,3 +862,7 @@ Detailed classifications are in W0 source register §§6.62–6.70. W3/W5/W6/W7 
 ## 31. W0 dependency — trusted Finance and Legal read paths (2026-12-07)
 
 Reuse D06 invoice/budget/ledger and D05 legal records, but complete authorized/audited read, exact-scope search, pagination and bulk contracts before relying on them as Group intelligence inputs. Bind source provenance and freshness consistently. Keep repository methods separate from application authorization/audit services. Reconcile within AD-003/018/036/038/041 and existing Finance/Legal services; no duplicate read model. W1 shared authorization/audit exit evidence remains a prerequisite to W2.
+
+## 32. W0 audit completeness dependency (2026-12-07)
+
+W0 can identify current source read paths and known gaps, but cannot claim a complete audit producer/read/search/bulk inventory until W1 supplies the approved D05 event classes, D02 producer/envelope/correlation contract and stable enumeration completeness boundary, with D01 operational handling and AD-040 assurance. Preserve UNKNOWN / NOT_PROVABLE for incomplete lists. Issue #521 and W1 GAP-06–GAP-10 remain the governing work; W1 acceptance blocks W2.

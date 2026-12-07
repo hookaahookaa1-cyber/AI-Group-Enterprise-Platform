@@ -1,0 +1,50 @@
+# W0 Exit Readiness Checklist — 7 December 2026
+
+**Status:** Working readiness assessment — **NOT READY TO CLOSE**  
+**Baseline:** `main` at `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`  
+**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.8  
+**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.106  
+**Architecture crosswalk:** [Owner-directed enterprise capability reconciliation](OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md) §12
+
+This checklist consolidates the existing W0 work and exit dependencies. It does not create a new phase, change the approved W0–W7 order, or itself constitute W0 acceptance.
+
+## 1. Exit-readiness matrix
+
+| Workstream | Current disposition | Evidence / remaining work |
+|---|---|---|
+| Source and Owner-decision reconciliation | **PARTIAL** | DEC-GROUP-001..015, DEC-ARCH-001, DEC-AUTH-001 and other canonical decisions are reconciled. AD-047 is approved under DEC-ARCH-001, but its full source specification remains to be recovered. AD-048/AD-057/AD-058 approval remains unconfirmed; do not represent them as ratified. |
+| AD-001..AD-073 catalogue and department crosswalk | **CATALOGUE MAPPED; PER-AD ACCEPTANCE OPEN** | The approved catalogue contains 73 IDs; AD-012-A is a principle, not AD-074. The crosswalk is in Owner reconciliation §12. Every AD still requires exact implementation/test/integration/operational evidence or an explicit source-backed “not implemented/not applicable” disposition. |
+| Physical warehouse and Company asset sources | **CURRENT-STATE QUESTION RESOLVED; FUTURE CAPABILITY NOT IMPLEMENTED** | Owner confirmed no Group physical warehouse exists or needs to be established now. Company Factory/Blueprint/digital-asset scan found no operational Company Digital Asset Inventory or live asset/stock/warehouse/capacity repository. Future Group warehouse capability remains conditional on real business need. |
+| TIA third-party inventory | **PROPOSAL ONLY** | The domain contract is not an approved runtime contract. No dedicated TIA stock-observation model/service/repository/migration/focused tests were found. Product identity, UOM, lot/serial, location, freshness, verification, legal evidence, retention and allocation decisions remain open. Keep owner and custodian separate; do not imply Group-owned stock or stock authority. |
+| D05/D06 read paths | **BOUNDED SOURCE REVIEW COMPLETE; COMPLETENESS/TEST GAPS OPEN** | Invoice and legal due-obligation lists cap at 500 without completeness markers; budget report fails closed at 500. D06 invoice/budget/ledger read facades lack focused service-level read tests; D05 due-obligations has one happy-path read test. Legal entity/contract/document content retrieval, pagination, bulk and snapshot completeness remain incomplete. |
+| TIA evidence and offer freshness | **BOUNDED SOURCE REVIEW COMPLETE; POLICY/ENFORCEMENT OPEN** | Timestamp fields and caller-supplied OUTDATED states exist, but no common freshness evaluator or offer-expiry enforcement was found in the inspected services. Define source-specific age, stale/unknown behavior, refresh triggers and audit evidence before implementation. |
+| DEC-GROUP-004 Group Intelligence | **APPROVED DESIGN; CROSS-COMPANY RUNTIME NOT IMPLEMENTED** | Knowledge/Research services are exact-scope, purpose-bound and audited. They do not implement Group-wide knowledge discovery/reuse or the dedicated cross-company Group Intelligence principal. W1 must define and prove task/purpose binding, exact source scope, classification, evidence access, provenance and durable audit. |
+| Audit producer, read/search/bulk completeness | **BOUNDED INVENTORY; NOT EXHAUSTIVE** | W1 audit producer inventory is representative, not a complete source/consumer census. Reconcile direct Foundation producers, domain-specific audit sinks, TIA relays, dynamic action values, acknowledgements, complete history and exact-scope read paths under W1/D02. |
+| Data ownership and sensitivity | **OPEN** | Named Data Owner/Steward/Custodian assignments and the applicable sensitivity/classification policy remain unresolved where not yet formally assigned. Preserve OPEN/UNKNOWN; do not infer roles or permissions. |
+| Live repository and issue stack | **REFRESHED; OPEN WORK REMAINS** | Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable and must not be merged wholesale. Issues #510/#521/#455 remain OPEN. The current state is in W0 §6.106 and Master Execution Plan §17.14. |
+| Formal W0 exit review and acceptance | **NOT STARTED — W0 NOT READY** | Complete the open evidence workstreams, reconcile the current PR/issue stack, then perform a formal W0 exit review and obtain the required Owner acceptance. |
+
+## 2. Required evidence before W0 can be considered for closure
+
+1. **Complete AD crosswalk:** each AD-001..AD-073 has source authority, department owner/reuse boundary, exact code paths, named tests, exact-head CI and operational evidence where applicable; missing implementation is explicitly documented rather than inferred.
+2. **Read-path completeness:** D05/D06 and other Group Intelligence inputs have purpose-bound exact-scope authorization, stable pagination/snapshot/high-water semantics, explicit incomplete/unknown results, bulk/search boundaries, audit acknowledgement and focused denial/failure tests.
+3. **Source/evidence freshness:** source-published, observed/collected, reviewed and analysis timestamps remain distinct; source-specific freshness and expiry policy is explicit; stale/unknown data cannot be presented as current.
+4. **Group Intelligence boundary:** the approved DEC-GROUP-004 design is mapped to a dedicated principal and controlled read path without widening ordinary Company Agent scopes; W1 authorization, evidence-access and durable audit gates are accepted first.
+5. **Third-party inventory scope:** the read-only observation contract and acceptance matrix are reviewed; unknown owner/custodian/location/quantity/UOM/freshness/authority remain explicit; no reservation/allocation or Group-owned inventory is implied.
+6. **Audit coverage:** the producer/consumer/event-class inventory is complete enough to prove source, actor, scope, correlation, acknowledgement, complete-history and recovery evidence across relevant domains.
+7. **Data governance:** required Data Owner/Steward/Custodian and sensitivity/classification assignments are resolved through the authorized process.
+8. **Decision and repository reconciliation:** approved, proposed, rejected, deferred and source-limited architecture decisions remain distinct; stale PRs/issues are closed, refreshed or explicitly retained with a disposition.
+9. **Owner acceptance:** the formal W0 exit review is presented with evidence and unresolved risks; W0 is not closed by documentation completion or test passes alone.
+
+## 3. Phase and production boundary
+
+- W0 remains **ACTIVE / NOT CLOSED**.
+- W1 remains **OPEN / BLOCKING W2**.
+- W2–W7 are not accepted.
+- TIA production integration remains after accepted W7.
+- The three mandatory production gates remain NOT PROVEN.
+- This checklist authorizes no runtime code change, schema/API, permission widening, provider, credential, paid service, external communication, deployment, legal/financial commitment or production activation.
+
+## 4. Immediate W0 continuation
+
+Continue per-AD evidence validation, complete the bounded D05/D06 and audit-producer inventories, preserve the TIA freshness and third-party inventory design gaps, and resolve source/approval distinctions. Return to the Owner only for a genuinely reserved Owner decision or missing source/approval that cannot be established from existing authority records.

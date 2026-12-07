@@ -1782,11 +1782,11 @@ This section supersedes older checkpoint status only where the live repository e
 
 ## Current continuation checkpoint — W0-first post-merge re-review (2026-12-07)
 
-**Current main:** \`92131450ceece3e7aaee0f30185c465b41243b8f\`.
+**Current main at this W0 exit-readiness checkpoint:** `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`.
 
-**Controlling order:** return to W0 first because the latest Owner-approved decisions and architecture updates may change the direction of later phases. W0 is ACTIVE / NOT CLOSED; W1 is OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+**Controlling order:** return to W0 first because the latest Owner-approved decisions and architecture updates may change the direction of later phases. W0 is ACTIVE / NOT CLOSED; W1 is OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. The [W0 Exit Readiness Checklist](W0_EXIT_READINESS_CHECKLIST_2026-12-07.md) consolidates the current exit gaps; W0 is not ready to close.
 
-**Merged documentation/governance work:** PR #1012 merged the decision and AD-001..AD-073 reconciliation; #1016 removed a duplicate DEC-TIA-DATA-001 row (Final Enterprise Batch 983/983); #1017 corrected W0 section numbering; #1018 refreshed the live PR/issue baseline; #1019 recorded the third-party inventory source gap; #1020 clarified AD-047 approval trace; #1021 corrected the AD crosswalk; #1022 documented D05/D06 read completeness and focused-test gaps; #1023 documented the TIA freshness enforcement gap; #1024 reconciled DEC-GROUP-004 with current Knowledge/Research services. PR #1024 exact-head Final Enterprise Batch run \`47749645290\` passed 983 tests, 0 failures, 0 errors, 0 skipped. These changes are documentation/evidence work, not runtime implementation or W0/W1 acceptance.
+**Merged documentation/governance work:** PR #1012 merged the decision and AD-001..AD-073 reconciliation; #1016 removed a duplicate DEC-TIA-DATA-001 row (Final Enterprise Batch 983/983); #1017 corrected W0 section numbering; #1018 refreshed the live PR/issue baseline; #1019 recorded the third-party inventory source gap; #1020 clarified AD-047 approval trace; #1021 corrected the AD crosswalk; #1022 documented D05/D06 read completeness and focused-test gaps; #1023 documented the TIA freshness enforcement gap; #1024 reconciled DEC-GROUP-004 with current Knowledge/Research services. PR #1024 exact-head Final Enterprise Batch run `47749645290` passed 983 tests, 0 failures, 0 errors, 0 skipped. These changes are documentation/evidence work, not runtime implementation or W0/W1 acceptance.
 
 **Current W0 findings:**
 - TIA third-party inventory remains a proposal; no dedicated runtime model/service/repository/tests were found.
@@ -1798,3 +1798,10 @@ This section supersedes older checkpoint status only where the live repository e
 **Current repository stack:** seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; #985/#988 are closed unmerged. Issues #510/#521/#455 remain OPEN. No runtime permissions, providers, credentials, deployments, external communications or production behaviors were activated by the W0 documentation work.
 
 **Next dependency-safe action:** continue W0 per-AD source/test/integration/operational evidence reconciliation, then perform a formal W0 exit review. Do not progress W2 or TIA production integration while W1/W7 acceptance gates remain unmet.
+
+
+## W0 exit readiness assessment — 2026-12-07
+
+Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.106 and Master Execution Plan v3.8. The checklist is not W0 acceptance.
+
+Current open/partial items: per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and service-level tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; DEC-GROUP-004 cross-company Group Intelligence implementation under W1 gates; TIA third-party inventory contract decisions; data-owner/steward/custodian and sensitivity assignments; AD-047 full specification source recovery; and AD-048/AD-057/AD-058 approval status. W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2.

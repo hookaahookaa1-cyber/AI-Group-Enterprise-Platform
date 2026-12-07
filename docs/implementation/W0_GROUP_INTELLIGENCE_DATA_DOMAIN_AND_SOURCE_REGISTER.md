@@ -4461,10 +4461,23 @@ PR #1023 merged the TIA freshness enforcement audit at this commit. Current open
 The next W0 pass is to reconcile the DEC-GROUP-004 Group Intelligence design with the exact-scope Knowledge/Research services and remaining per-AD evidence, without widening ordinary Company Agent permissions. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this checkpoint.
 
 
-## 6.105 Current W0-first resume checkpoint — 2026-12-07
+## 6.105 Historical W0-first resume checkpoint — 2026-12-07 (main baseline 92131450; superseded by §6.106)
 
-**Inspection baseline:** \`main\` at \`92131450ceece3e7aaee0f30185c465b41243b8f\`. PR #1024 merged the DEC-GROUP-004 Group Intelligence read-path boundary audit; its exact-head Final Enterprise Batch run \`47749645290\` passed 983 tests, 0 failures, 0 errors, 0 skipped.
+**Inspection baseline:** `main` at `92131450ceece3e7aaee0f30185c465b41243b8f`. PR #1024 merged the DEC-GROUP-004 Group Intelligence read-path boundary audit; its exact-head Final Enterprise Batch run `47749645290` passed 983 tests, 0 failures, 0 errors, 0 skipped.
 
 The canonical continuation order is W0 first. Current evidence includes the AD-001..AD-073 crosswalk, third-party inventory source gap, D05/D06 read completeness/test gaps, TIA freshness enforcement gap and DEC-GROUP-004 Knowledge/Research read-path gap. AD-047 is approved under DEC-ARCH-001 but its full specification remains a source-recovery gap; AD-048/AD-057/AD-058 ratification remains unconfirmed.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; Issues #510/#521/#455 remain open. No runtime, permission, provider, credential, deployment, external communication or production behavior changed in this documentation synchronization.
+
+
+## 6.106 W0 exit-readiness disposition — 2026-12-07
+
+The consolidated exit-readiness matrix is in `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md`. It is a working assessment, not a new acceptance gate or W0 closure.
+
+**Completed bounded W0 questions:** current Group physical-warehouse status (Owner confirmed none exist today; current TIA stock is third-party-held); Company Factory/Blueprint/digital-asset source scan; catalogue-level AD-001..AD-073 and department crosswalk; source/decision reconciliation for the merged decisions.
+
+**Bounded reviews complete, implementation/acceptance still open:** TIA third-party inventory contract versus runtime; D05/D06 read-path completeness and focused-test coverage; TIA freshness/offer expiry enforcement; DEC-GROUP-004 Knowledge/Research read-path boundary.
+
+**Still open:** final per-AD exact code/test/integration/operational evidence; complete audit producer/read/search/bulk census and W1 acceptance; source-specific freshness policy; third-party inventory product/UOM/location/verification/retention/allocation decisions; named Data Owner/Steward/Custodian and sensitivity/classification assignments; recovery of the full AD-047 specification; Owner ratification status for AD-048/AD-057/AD-058; formal W0 exit review and Owner acceptance.
+
+**Disposition:** W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Do not progress later phases on the basis of documentation or reference tests alone.

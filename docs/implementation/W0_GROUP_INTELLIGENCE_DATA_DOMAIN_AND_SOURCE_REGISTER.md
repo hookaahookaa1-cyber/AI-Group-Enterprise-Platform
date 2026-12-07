@@ -1633,3 +1633,64 @@ No implementation status, compliance status, environmental performance, emission
 - Preserve AD-044. Do not infer its title, create a placeholder architecture scope, assign a department, or classify it as Missing/Designed Only/Implemented based on the absent specification.
 
 **W0 conclusion:** AD-043 and AD-044 remain approved catalogue entries; the documentation gap is source recovery and assessability, not evidence that the Owner's approvals are invalid. No code or runtime changes were made by this source reconciliation.
+
+
+## 6.41 AD-045 — Unified Enterprise Architecture, Business Capability & Architecture Governance Management
+
+**Source authority:** Owner-uploaded `Architecture_Master_Register.md`, AD-045 row.  
+**Approved scope:** Group architecture governance, enterprise business-capability management, architecture alignment and change/compliance governance.  
+**Related architectures:** AD-001 (Group Architecture), AD-019 (Planning, Portfolio & Strategic Execution), AD-066 (Company Factory).  
+**Assessment baseline:** current-main source at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`, including source inspection of the files listed below.  
+**Disposition:** **PARTIALLY IMPLEMENTED** — architecture records, traceability, modularity guidance and a reference department-capability catalog exist, but a complete governed enterprise architecture/capability-management operating system is not established.
+
+### Evidence that exists
+1. **Architecture catalogue and baseline documentation**
+   - Owner-provided `Architecture_Master_Register.md` defines the fixed AD-001..AD-073 catalogue, titles, scope and relationships.
+   - `docs/architecture/ARCHITECTURE_BASELINE.md` records the approved catalogue and implementation principles, but explicitly acts as a navigation/implementation note rather than the complete Architecture Master Register.
+   - Architecture-specific ADRs document bounded technical decisions, rationale, alternatives, consequences and acceptance boundaries, e.g. `docs/architecture/ADR-001-FASTAPI-API-SERVICE-LAYER.md`.
+
+2. **Architecture and department traceability**
+   - `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md` maps architecture IDs to functional department relevance and states that mapping does not imply implementation or create separate applications.
+   - `docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md`, `docs/implementation/PHASE3_DELIVERY_AND_MODULARITY_REFACTOR_PLAN.md` and `docs/implementation/MASTER_EXECUTION_PLAN.md` establish dependency, modularity, sequencing and source-traceability disciplines.
+   - These are useful governance artifacts, but not a complete architecture repository with lifecycle, compliance and impact workflows.
+
+3. **Department capability catalogue reference**
+   - `src/group_operating_systems/catalog/models.py` defines immutable/versioned metadata contracts for department services, task definitions, prompts, tools and evaluation suites, including scope, owner, competencies, capabilities, permissions, approval policy and acceptance criteria.
+   - `src/group_operating_systems/catalog/task_binding.py` binds an execution envelope to one exact task type/version and checks consistency of approved service, prompt, evaluation and tool references, scope policy, owner, competencies, capabilities, permissions, acceptance criteria and reviewer/approval references.
+   - `docs/architecture/DEPARTMENT_CAPABILITY_CATALOG_REFERENCE.md` explicitly classifies this as a reference implementation, not integrated into production runtime. It records in-memory composition only, no persistence/API, no schema-registry integration, no populated approved live catalogues, and no runtime authorization or activation.
+   - `tests/test_department_capability_catalog.py` supplies unit-test source coverage for catalog composition and validation. Tests were not executed in this assessment.
+
+4. **Architecture governance roles and engineering lifecycle**
+   - D02 Technology DOS defines architecture/technical design, source traceability, discovery, design, approval, implementation, review, verification, release readiness and controlled deployment.
+   - D07 Strategy DOS defines strategic objectives, portfolio, capability/business model coordination and Company Factory-related business direction.
+   - Existing governance and Owner decision records define reserved authority and approval constraints.
+
+### Gaps not evidenced in this inspection
+- A single governed enterprise architecture repository linking business strategy, capability maps, value streams, processes, information/data, applications, integrations, technology, security and organizational ownership.
+- Complete capability hierarchy, definitions, ownership, dependencies, maturity/operational status, business outcomes and Company Factory activation mappings across all AD-001..AD-073.
+- A canonical architecture lifecycle for proposal, review, approval, baseline, implementation conformance, exception/waiver, supersession, retirement and historical comparison.
+- Automated architecture conformance checks and traceability from source decision/requirement through capability, architecture, implementation, tests, integration and operational acceptance.
+- Architecture impact/dependency analysis for changes, cross-company reuse, version compatibility, migration, deprecation and rollback.
+- A governed architecture decision/exception register integrated with policy, risk, change, approval and audit records.
+- Portfolio-wide architecture roadmaps, capability gaps, technical debt, duplication detection, standards catalogues and architecture health reporting.
+- Production persistence, APIs, authorized review/approval workflows, populated canonical capability catalogue and integration of the reference catalog with Foundation identity, permissions, audit and task runtime.
+- Evidence of enterprise-wide architecture review cadence, conformance enforcement, measured outcomes or operational acceptance.
+
+### Boundary and non-duplication rules
+- AD-045 governs enterprise architecture and business-capability architecture; it does not replace AD-001 Group structure, AD-019 strategy/portfolio execution, AD-066 Company Factory or AD-003/036/038/041 data/governance/records/analytics.
+- The department capability catalog is a reusable metadata/reference component, not a second identity, task, prompt runtime, tool broker or permission system.
+- Architecture IDs remain catalogue references, not a one-to-one microservice plan.
+- Strategic capability selection belongs with approved Group strategy/Company Factory decisions; implementation authority and technical standards remain within existing governance and D02 engineering controls.
+- Architecture conformance review does not grant authority to deploy, spend, create legal entities or override Owner-reserved decisions.
+
+### Functional relevance
+D02 Technology: enterprise technical architecture, standards, architecture implementation and conformance evidence.  
+D07 Strategy: Group strategic capability alignment, portfolio and Company Factory capability mapping.  
+D01 Operations: operating-model/process architecture alignment and change adoption.  
+D05 Legal & Governance: policy, authority, control and exception governance where applicable.  
+These are functional relevance mappings, not new departments or unilateral authority appointments.
+
+### Verification and status
+This is a bounded source inspection. The capability-catalog unit tests were inspected but **not executed**. The catalog documentation explicitly identifies reference-only limitations. No live enterprise architecture management platform, integrated architecture approval service, automated conformance engine or production capability registry was verified. No code/runtime change was made.
+
+**Assessment conclusion:** AD-045 is **PARTIALLY IMPLEMENTED** through architecture catalogue/ADR documentation, department traceability, implementation dependency governance and a reference capability catalog/binder. Full enterprise architecture governance, lifecycle, impact/conformance management and integrated capability registry remain unproven.

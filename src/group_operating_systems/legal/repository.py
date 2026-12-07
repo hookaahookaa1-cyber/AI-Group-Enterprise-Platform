@@ -132,3 +132,23 @@ class SQLiteLegalRepository:
             WHERE record_type=? AND group_id=? AND company_id IS ? AND business_id IS ?
             ORDER BY record_id LIMIT ?""",(record_type,scope.group_id,scope.company_id,scope.business_id,limit)).fetchall()
         return tuple(self._deserialize(record_type,row[0]) for row in rows)
+
+    def list_due_obligations_for_scope(self, scope: Scope, *, through_date: str, limit: int = 501):
+        """Return a bounded, date-filtered due-obligation probe for fail-closed reads."""
+        if not isinstance(scope, Scope):
+            raise TypeError("Foundation scope required")
+        if not isinstance(through_date, str) or len(through_date) != 10:
+            raise ValueError("through_date must be an ISO date (YYYY-MM-DD)")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 501:
+            raise ValueError("limit must be an integer between 1 and 501")
+        rows = self.connection.execute(
+            """SELECT record_json FROM group_legal_records
+               WHERE record_type='obligation'
+                 AND group_id=? AND company_id IS ? AND business_id IS ?
+                 AND status='active'
+                 AND substr(json_extract(record_json, '$.due_at'), 1, 10) <= ?
+               ORDER BY json_extract(record_json, '$.due_at'), record_id
+               LIMIT ?""",
+            (scope.group_id, scope.company_id, scope.business_id, through_date, limit),
+        ).fetchall()
+        return tuple(self._deserialize("obligation", row[0]) for row in rows)

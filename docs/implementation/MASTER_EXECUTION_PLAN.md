@@ -2065,3 +2065,7 @@ D06 has authorized/audited invoice, budget and trial-balance reads, but bounded 
 ## 39. W0 audit enumeration — known boundary and W1 dependency (2026-12-07)
 
 DEC-W1-001 assigns D05 policy classes, D02 producer/envelope mapping, D01 operational acknowledgement/recovery, D04 records advice and AD-040 independent assurance. The event taxonomy, complete producer inventory, versioned envelope, stable cursor/high-water completeness and Foundation-to-witness bridge remain unapproved/unproven. Incomplete enumeration must remain UNKNOWN / NOT_PROVABLE, never a confirmed absence. Track under W1 GAP-06–GAP-10 and Issue #521; no runtime change or replay/retention/provider authorization is implied. W0 remains ACTIVE / NOT CLOSED.
+
+## 40. W0 source freshness boundary — 2026-12-07
+
+TIA offers retain quote/validity timestamps; evidence retains collection/publication times; claim assessments and verification retain assessment/review times; analysis retains immutable inputs and analysis time. The third-party inventory contract defines richer temporal semantics, but its runtime record is not established. No common cross-domain freshness policy/refresh enforcement is proven. Preserve historical evidence and treat missing policy as UNKNOWN; do not equate a timestamp with current validity. W0 remains ACTIVE / NOT CLOSED.

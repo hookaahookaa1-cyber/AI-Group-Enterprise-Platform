@@ -15165,3 +15165,14 @@
 - `f8e2e95f0b6f` docs(w0): assess AD-071 government and institutional relations evidence
 
 <!-- activity-event:push:f8e2e95f0b6fa9abc8305cd36d71cc2928d3bd15 -->
+
+## 2026-12-07T01:04:31.729Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f8e2e95f0b6fa9abc8305cd36d71cc2928d3bd15
+- Base: main
+- Merged: false
+- Merge commit: bfc0bdd9de88bb573f639788837ef61d6ce19736
+
+<!-- activity-event:pull_request:synchronize:5680597484:f8e2e95f0b6fa9abc8305cd36d71cc2928d3bd15 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.2 — post-merge W0 reconciliation and TIA third-party inventory source audit (2026-12-07)
+**Version:** 3.3 — AD crosswalk correction and current W0 repository checkpoint (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 third-party inventory source audit:** ec366f589917cf8f67132a7561c8a19894092fd5 (2026-12-07; PRs #1012, #1016, #1017 and #1018 merged; changes are documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0 crosswalk refresh:** 511e3ce8583f6272417ad2271d51c720395dc5bc (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019 and #1020 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1928,9 +1928,9 @@ W1 remains OPEN / BLOCKING W2. This source inventory authorizes no runtime permi
 
 ## 20. W0 AD-001–AD-073 evidence crosswalk and source recovery — 2026-12-07
 
-The Owner-supplied `Architecture_Master_Register.md` was reopened directly. Its approved catalogue is AD-001..AD-073; AD-012-A remains a principle. The full catalogue crosswalk is recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7 and linked to the department relevance map. It separates source scope, initial repository evidence class, reuse boundary and remaining dependency.
+The Owner-supplied `Architecture_Master_Register.md` was reopened directly. Its approved catalogue is AD-001..AD-073; AD-012-A remains a principle. The full catalogue crosswalk is recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12 and linked to the department relevance map. It separates source scope, initial repository evidence class, reuse boundary and remaining dependency.
 
-**Important W0 status:** this completes the first catalogue-level pass, not the per-AD implementation audit and not W0 closure. The matrix explicitly marks AD-037/AD-044 as unresolved source detail and AD-043/AD-057 as source-limited. “Reference evidence” does not mean integrated/operational/production. Every AD still needs exact code paths, named tests, exact-head CI and operational acceptance evidence where applicable; “not evidenced in inspected paths” requires a bounded repository search before being treated as a confirmed gap.
+**Important W0 status:** this completes the first catalogue-level pass, not the per-AD implementation audit and not W0 closure. The crosswalk now reflects recovered Owner-approved canonical specifications for AD-037/AD-042/AD-043/AD-044; AD-047 approval is recorded under DEC-ARCH-001 but its full detail remains a source-recovery gap; AD-048/AD-057/AD-058 ratification remains unconfirmed, and AD-057 detailed source remains limited. “Reference evidence” does not mean integrated/operational/production. Every AD still needs exact code paths, named tests, exact-head CI and operational acceptance evidence where applicable; “not evidenced in inspected paths” requires a bounded repository search before being treated as a confirmed gap.
 
 **Execution consequence:** do not implement all 73 architectures as 73 standalone systems. Reuse the existing Foundation, Group task/workforce, finance, D07 strategy, TIA commercial, evidence/knowledge, platform operations and AD-066 Company Factory components. Activate business-specific capabilities only through Company Factory classification. Preserve no-rebuild rules and unknown states.
 
@@ -2089,3 +2089,12 @@ The canonical `TIA_THIRD_PARTY_INVENTORY_DOMAIN_CONTRACT.md` remains a **proposa
 The proposed domain correctly separates stock owner, physical custodian, external location, observation, source-reported quantities/UOM, freshness and authority assessment. Unknown values remain UNKNOWN; no derived availability, implicit unit conversion, reservation, allocation or external instruction is authorized. The proposal's 36 acceptance cases are not implementation evidence.
 
 The open design choices listed in the proposal remain unfilled. For W0, preserve a read-only, evidence-backed observation scope and defer unresolved product/UOM/location/freshness/verification/retention/allocation choices rather than guessing. No runtime work is started in this review. Any later implementation remains subject to W1 authorization/audit/evidence gates and the TIA-after-W7 production sequence. See W0 §6.97.
+
+
+### 17.7 Current W0 crosswalk and repository refresh — 2026-12-07
+
+**Current main:** `511e3ce8583f6272417ad2271d51c720395dc5`. PR #1019 recorded the bounded TIA third-party inventory implementation gap; PR #1020 clarified the AD-047 approval trace. Both were documentation-only and changed no runtime behavior or phase acceptance.
+
+The Owner-directed AD crosswalk is now §12 of `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md`. It corrects the recovered AD-037/042/043/044 design specifications and distinguishes AD-047's approved-but-incomplete source specification from AD-048/057/058 proposals whose Owner ratification remains unconfirmed. These statuses must not be collapsed into a single “approved” label.
+
+Current live PR inventory remains seven stale Draft PRs (#958/#950/#949/#910/#904/#902/#169), all diverged/unmergeable against current main; PRs #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Continue W0 per-AD evidence validation; no W2 or TIA production integration before accepted W1/W7 gates.

@@ -17391,3 +17391,14 @@
 - `c8246d47d4d2` docs(w0): assess D05 D06 trusted read paths
 
 <!-- activity-event:push:c8246d47d4d299e8e5d6f130da874e8a56067fa6 -->
+
+## 2026-12-07T03:36:32.285Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c8246d47d4d299e8e5d6f130da874e8a56067fa6
+- Base: main
+- Merged: false
+- Merge commit: 81e088d6df5dfe0d53ce20ef2601fce1ae6a2f2e
+
+<!-- activity-event:pull_request:synchronize:5680597484:c8246d47d4d299e8e5d6f130da874e8a56067fa6 -->

@@ -19980,3 +19980,11 @@
 - `d3c029504950` test(w0): prove read audit failures propagate
 
 <!-- activity-event:push:d3c02950495022b115b72b6786ea8212eb99b974 -->
+
+## 2026-12-07T05:25:58.164Z — Push to refs/heads/test/w0-read-audit-failure-propagation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d25150c0553` test(w0): prove read audit failures propagate
+
+<!-- activity-event:push:8d25150c05534ab02433f72d986149619d7edd66 -->

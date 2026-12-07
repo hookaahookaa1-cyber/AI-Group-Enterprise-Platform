@@ -810,3 +810,10 @@ See W0 source register §6.79. TIA already reuses Foundation trusted identity, e
 No typed TIA-to-D07 opportunity/counterparty/evidence adapter was established in the inspected code. D07 `OpportunityRecord` carries generic source/evidence references; venture evaluation describes D07 reconciliation but does not itself consume TIA commercial records. The required handoff is therefore a W0 gap to be specified against existing AD-003/018/036/041, AD-009, AD-072 and Group execution/outbox services—not a reason to create a parallel opportunity or counterparty system.
 
 Dependencies: W1 Foundation authorization/audit/evidence/outbox boundaries; W2 canonical shared execution and event services; W3 D03/D04/D07 approved capability packages; W5 end-to-end cross-department opportunity scenarios; W6 retry/recovery/observability; W7 enterprise acceptance. Preserve source-domain ownership, typed references, exact scope, idempotency, provenance and independent authority gates. No new phase or AD ID.
+
+
+## 22. W0 dependency — Company Factory specialist-pack selection and activation boundary (2026-12-07)
+
+See W0 source register §6.80. The inspected Company Blueprint/Operating Plan/Preflight path supports descriptive company-specific capability planning and exact cross-artifact coverage checks, but does not establish typed Group Core capability selection or versioned Industry/Commodity Specialist Pack resolution. Existing test fixtures prove non-activating planning consistency, not pack catalogue resolution.
+
+Dependencies: preserve DEC-GROUP-005 and AD-066; W1 identity, scope, audit and durable evidence controls; W3 approved department capability packages; W4 Company Factory; W5 company-model and cross-company scenarios; W6 pack-version change, rollback and activation safety; W7 enterprise acceptance. Preflight must validate exact pack/version compatibility and dependency closure while remaining non-authorizing. Pack activation, workforce/agent assignment, permissions, systems/integrations and launch remain separate governed stages. No parallel catalogue, new AD ID or phase.

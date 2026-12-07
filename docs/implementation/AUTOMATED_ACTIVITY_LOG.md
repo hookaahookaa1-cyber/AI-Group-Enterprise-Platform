@@ -20239,3 +20239,11 @@
 - `61d210c2e939` docs(w0): add exact-head per-domain test coverage evidence
 
 <!-- activity-event:push:61d210c2e939bcbf2321e407b83da3879118581c -->
+
+## 2026-12-07T05:32:33.923Z — Push to refs/heads/docs/w0-enterprise-batch-per-ad-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36dd038b515a` docs(w0): sync plan after per-AD batch coverage mapping
+
+<!-- activity-event:push:36dd038b515adf89d683e557dc641ab410b6edbd -->

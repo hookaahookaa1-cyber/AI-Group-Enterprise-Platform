@@ -65,3 +65,8 @@ PR #1045 merged at `352fd3a81ea3f3a8fbee365c3e916ae3966fba8e`. Exact-head Final 
 ### Data classification responsibility boundary — W0 §6.128 (2026-12-07)
 
 Source reconciliation confirms D05 as policy owner for classification/privacy/retention rules; D04 stewards classification within the knowledge lifecycle; the relevant Data Owner applies approved rules to its record family; and D02 provides technical custody/enforcement. D04's Public/Internal/Confidential/Restricted categories are evidenced for its knowledge capability only and are not a universal TIA data classification policy. The TIA-wide field/record matrix, audience/transfer rules, retention/legal-hold basis and enforcement tests remain open. No classification values or access behavior are activated by this reconciliation.
+
+
+### TIA classification working matrix — W0 §6.129 (2026-12-07)
+
+A source-mapped working matrix covers the eleven record families in the approved TIA Data Domain Ownership Register. Field groups are discovery prompts only; no existing schema field is asserted without D02 verification. All classifications remain UNASSESSED pending D05 policy review. The audience/recipient, cross-company, provider transfer, jurisdiction, retention/legal-hold and production control decisions remain OPEN. See [TIA Data Classification Working Matrix](../governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md).

@@ -689,3 +689,8 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. TIA data sensitiv
 ## Latest W0 continuation — TIA data classification boundary (2026-12-07)
 
 W0 §6.128 maps D05 as classification/privacy/retention policy owner, D04 as knowledge-artifact classification steward, each domain Data Owner as accountable for applying approved rules, and D02 as technical custodian. D04's Public/Internal/Confidential/Restricted taxonomy is not automatically a universal TIA classification policy. The TIA-wide field/record matrix, audience/transfer rules, retention/legal-hold basis and production enforcement remain open. No new classification policy or access behavior is activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## Latest W0 continuation — TIA data classification working matrix prepared (2026-12-07)
+
+W0 §6.129 adds [TIA Data Classification Working Matrix](docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md), a source-mapped review instrument for the eleven approved TIA record families. All classifications remain UNASSESSED pending D02 schema inventory and D05 policy review. It assigns no access, disclosure, retention or production behavior. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

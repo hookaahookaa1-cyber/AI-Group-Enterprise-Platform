@@ -21776,3 +21776,11 @@
 - Merge commit: 0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb
 
 <!-- activity-event:pull_request:closed:5692572655:38670c2c3b7f20957f6633bffb7a018d768de37d -->
+
+## 2026-12-07T13:43:36.215Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a90082ef5ec` docs(w0): map TIA source freshness and offer validity (#1050)
+
+<!-- activity-event:push:0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb -->

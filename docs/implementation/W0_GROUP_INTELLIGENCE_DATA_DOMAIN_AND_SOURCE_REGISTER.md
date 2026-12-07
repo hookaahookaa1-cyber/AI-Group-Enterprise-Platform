@@ -4201,3 +4201,10 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - **Controls:** an alert is not proof of wrongdoing; no final legal determination by AI; jurisdiction-specific obligations and thresholds require validation; preserve source, reviewer and decision history; reserved financial/legal actions remain approval-gated.
 - **Evidence boundary:** adjacent TIA, D05 and D06 controls are reusable inputs, not proof that AD-059 is implemented. No production screening, transaction monitoring, investigation or reporting capability is established by this approval.
 - **Status:** Owner-approved architecture scope; implementation and operational readiness remain unverified. No provider, credential, data transfer or external action is authorized.
+
+## 6.84 AD-060 — credit, receivables and trade-finance evidence boundary (2026-12-07)
+
+- **Evidence:** D06 reference workflows cover budgeting, ledger, AP/AR invoice and settlement evidence, tax-source controls and funding analysis.
+- **Gap:** a complete AD-060 credit assessment/limit, exposure/overdue monitoring, underwriting, facility/guarantee or trade-finance instrument workflow was not established in the inspected scope.
+- **Boundary:** invoices, settlements and funding opportunities are supporting records, not a complete credit/trade-finance system. No lending, guarantee, payment or facility execution is established.
+- **Status:** supporting Finance capabilities exist in reference form; AD-060-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED. Do not invent credit rules, thresholds or jurisdictional obligations.

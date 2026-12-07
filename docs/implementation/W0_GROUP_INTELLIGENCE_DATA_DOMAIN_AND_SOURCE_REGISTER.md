@@ -2903,3 +2903,71 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-062 is **PARTIALLY IMPLEMENTED at a narrow rights-evidence foundation** through marketing creative asset rights and legal contract/clause records. No enterprise IP and intangible-asset portfolio or complete rights lifecycle is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No IP registry, patent/trademark filing, software license scanner, royalty calculation, IP transfer, external counsel, paid provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.60 AD-063 — Unified Enterprise Information Manipulation, Disinformation & Coordinated Influence Risk Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-063 row:
+- **Title:** Unified Enterprise Information Manipulation, Disinformation & Coordinated Influence Risk Management Architecture.
+- **Summary:** risks from disinformation, information manipulation and coordinated influence, including source verification.
+- **Scope:** Enterprise-wide.
+- **Related architectures:** AD-018 (Unified Enterprise Knowledge, Intelligence & Strategic Decision Support), AD-033 (Cybersecurity, Privacy & Data Protection) and AD-065 (Geopolitical, Macroeconomic & Global External Environment Intelligence).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the recovered AD-063 scope. Existing research-source governance, TIA claim evidence and criterion-level verification provide general information-provenance foundations, but no dedicated disinformation/coordinated-influence risk system was located.
+
+### Adjacent evidence that exists
+
+1. **D03 AI Research & Intelligence design** requires explicit research question/decision context, source hierarchy, method, publication/update and retrieval dates, source type, claim-level evidence, confidence/rationale and limitations. It is a source-governed research foundation, not a coordinated influence detection system.
+2. **TIA evidence records** in `src/tia/evidence/models.py` preserve source URL/name, collection/publication times, observation, claim key, subject, evidence polarity and claim assessment metadata.
+3. **TIA criterion-level verification** in `src/tia/verification/models.py` and `service.py` records Confirmed, Not Confirmed, Inconclusive, Conflicting, Outdated and Rejected outcomes against exact-scope evidence. It validates evidence/claim alignment but does not authenticate media, identify a bot network or attribute an influence operation.
+4. **TIA reports** in `src/tia/reporting/service.py` explicitly state that source statements do not independently prove legal identity, factory capability, export eligibility or market access; report freshness depends on recorded evidence.
+5. **AD-033 Cybersecurity** provides digital security/privacy and security-finding remediation references. Its cyber controls are not an information integrity, narrative analysis or coordinated influence monitoring system.
+6. **AD-065** is the separate geopolitical/macro external environment intelligence architecture. Its catalogue relationship does not establish live influence-operation intelligence, attribution or campaign monitoring.
+7. **AD-018** owns enterprise research/knowledge/evidence and strategic decision support; the earlier W0 assessment identifies partial implementation in research/evidence/knowledge metadata and strategy records, with live source providers and unified Group Intelligence still unproven.
+
+### Gaps not evidenced in this inspection
+
+- Information integrity and manipulation threat taxonomy, risk appetite, impact categories and decision-use scope.
+- Source authenticity and provenance verification for text, image, audio, video, documents, websites and social content.
+- Synthetic media/deepfake detection and uncertainty-calibrated forensic review.
+- Coordinated behavior/campaign detection across accounts, domains, channels, content reuse, timing, infrastructure and network relationships.
+- Bot/inauthentic account behavior assessment and platform/source coverage limitations.
+- Narrative/claim propagation tracking, origin/first-seen history, amplification and cross-platform diffusion.
+- Cross-source corroboration, contradiction mapping, source independence and common-origin detection.
+- Adversarial manipulation indicators, impersonation, fabricated documents, altered records and context stripping.
+- Monitoring, alert triage, case management, evidence preservation, analysis, escalation, response decision and post-incident review.
+- Attribution standards and confidence levels distinguishing observed coordination, likely coordination, state-linked attribution and unverified allegation.
+- Geopolitical context, actor capability/intent/means assessment and external intelligence-source validation.
+- Protection against internal confirmation bias, political preference or pressure; transparent alternative hypotheses and confidence limitations.
+- Public-communications response coordination with AD-032/D08, cyber response with AD-033, crisis response with AD-064 and research/knowledge records with AD-018.
+- Legal/privacy/human-rights safeguards for monitoring individuals, public content, personal data and cross-border information collection.
+- Live platform, threat-intelligence, media-forensics, domain/URL reputation, social analytics or external intelligence-provider integrations.
+- No current disinformation incident, influence campaign, state actor, bot network, deepfake, attribution finding or active monitoring coverage is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-063 owns enterprise information-integrity, disinformation, manipulation and coordinated-influence risk assessment, evidence analysis, case coordination and risk reporting.
+- AD-018 owns research/knowledge and evidence management; AD-063 defines specialist information-manipulation analysis and consumes the shared source/evidence lifecycle.
+- AD-033 owns cybersecurity, privacy and digital threat response; AD-063 covers manipulation of information and influence activity, which may intersect with cyber incidents but is not reducible to cybersecurity.
+- AD-065 owns geopolitical/macro intelligence and external-environment context; AD-063 assesses information manipulation/influence risks within that context. Do not infer actor attribution from geopolitical alignment or narrative similarity alone.
+- AD-032/D08 owns marketing/public communication and content claims; AD-063 supplies evidence-backed risk findings, not a public messaging authority.
+- AD-064 owns crisis/emergency command; AD-016 owns enterprise risk/control; AD-017 owns policy/obligation; AD-038 owns records/evidence; AD-041 owns analytics.
+- TIA evidence and verification are source/claim-level commercial foundations, not a public-source authenticity or influence-attribution service.
+- Separate misinformation, disinformation, propaganda, satire, error, fraud, cyber compromise and legitimate disagreement. A claim being false or unpopular does not alone establish coordinated manipulation or malicious intent.
+- Findings must distinguish observation, inference, hypothesis and attribution; preserve contrary evidence, uncertainty and source limitations. No automatic public accusation, account action, takedown request, legal conclusion or external disclosure follows from a risk flag.
+- Monitoring and analysis must have a legitimate purpose, lawful source access, data minimization, privacy and applicable jurisdictional controls.
+- No new central department is created; D03 leads research/analysis methods, D02 cyber/technical support, D05 legal/privacy interpretation, D08 communications, D01 incident workflow and D07 strategic context.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Source provenance and claim evidence | Implemented, Not Fully Verified | TIA evidence records and research-source metadata preserve source/time/claim details; not source authenticity |
+| Claim-level verification | Implemented, Not Fully Verified | Exact-scope evidence-linked criterion outcomes exist; not deepfake, network or influence attribution |
+| Cybersecurity/security findings | Partially Implemented in AD-033 scope | Digital security controls and remediation references; not information manipulation risk |
+| Geopolitical/macro intelligence | Designed Only / AD-065 catalogue boundary in this assessment | No dedicated live influence-intelligence evidence found |
+| AD-063 manipulation/disinformation/coordinated influence | **PARTIALLY IMPLEMENTED — source/claim evidence foundation only** | General evidence and claim-verification capabilities exist; dedicated source authenticity, coordinated behavior detection, influence analysis, case management and response remain unproven. |
+
+**Assessment conclusion:** AD-063 is **PARTIALLY IMPLEMENTED only at the source-provenance and claim-verification foundation** through AD-018/TIA evidence services. No dedicated enterprise information-manipulation, disinformation or coordinated-influence risk management system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No social/platform monitoring provider, media-forensics service, threat-intelligence feed, influence detection engine, actor attribution, account action, takedown request, public accusation, external disclosure, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

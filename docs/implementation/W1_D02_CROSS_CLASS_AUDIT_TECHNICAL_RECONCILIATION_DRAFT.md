@@ -165,3 +165,17 @@ This draft does not authorize:
 ## 10. Current status
 
 D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is policy classification only. D02 cross-class technical reconciliation is this draft and remains unaccepted. D01/D04/Architecture-Security bounded reviews for EC-01–EC-11 are recorded with conditions. EC-12 bounded reviews remain separate. None of these internal reviews is AD-040 or accepted technical/production assurance. AD-040 remains NOT_ASSIGNED / NOT_STARTED. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.
+
+
+
+## 11. Owner-decision supersession and cross-class integration update — 2026-12-07
+
+The cross-class integration reconciliation is recorded in `W1_D02_CROSS_CLASS_INTEGRATION_RECONCILIATION_EC01_EC12_2026-12-07.md`. It identifies EC-08 and EC-09 as the two classes without dedicated exact D02 source maps on the current branch, and groups the remaining cross-class blockers around actor/scope provenance, source/operation identity, boundary-specific acknowledgement, denial preservation, complete enumeration and incident/notification creation.
+
+**DEC-GROUP-003 correction:** Earlier text in this draft describing AD-040 external independent assurance or reviewer appointment as a mandatory internal delivery/acceptance gate is superseded by the explicit Owner-approved DEC-GROUP-003 in `docs/governance/DECISION_REGISTER.md`. Internal development, W0–W7 progress, technical acceptance and operational learning do not depend on an external company, third-party assessor, independent human reviewer or separate assurance agent. The assistant performs documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation; Owner retains final approval and reserved authority. No independent certification is claimed. External independent assessment is deferred until the Owner separately decides to explore commercialization.
+
+This correction does not waive internal verification, tests, evidence, security, failure-domain separation, exact-scope authorization, durable recovery, Owner-reserved decisions or production gates. AD-040 may remain a documented assurance scope/reference; its reviewer appointment is not a W1/D02 internal delivery prerequisite. Conflicting wording in §§6, 7, 8 or 10 must be read subject to this Owner decision.
+
+Commercial throughput guardrail: DEC-GROUP-004 and DEC-TIA-DATA-001 establish Group-wide sharing/reuse of permitted commercial knowledge by authorized Agents without routine per-record approval. Audit-witness eligibility and historical proof completeness are not access-control rules and must not obstruct ordinary authorized research, reads, comparison, analysis or coordination. Historical audit-log read/export remains separately governed. No additional internal silo or repeated approval is introduced by this D02 draft.
+
+No runtime implementation or production authorization follows from this update.

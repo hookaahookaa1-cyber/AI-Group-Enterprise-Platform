@@ -2372,3 +2372,9 @@ A bounded review of current TIA models/services against the approved Vision Base
 ## 3.1.5 W0 §6.135 — D06 tax read audit coverage (2026-12-07)
 
 PR #1055 adds tests proving tax evidence list denial occurs before read audit and that a tax read-audit sink failure propagates rather than returning records. Exact tested head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise Batch, Group Task Contract Tests and Append Event; merged as `55a5d69e4eb3672ef7d1b3765553407d029857e5`. This is test-only evidence. The tax list remains unbounded and lacks a declared pagination/snapshot/completeness contract; no policy or runtime limit is invented.
+
+### 17.37 AD-065 research foundation exact-test evidence — 2026-12-07
+
+W0 §6.137 maps the reusable D03 research model/service/repository to the exact test module `tests/test_research_intelligence_workflows.py` and its two focused tests. The canonical enterprise batch runner explicitly includes this module and the D07 strategy workflow module. PR #1057 exact tested head `9d01f24158f57ab3106eb6d78669641a10fc4cb3` passed Final Enterprise Batch (998 tests, zero failures/errors/skips) and merged as `26d79552089c40ccf2f021bfe58f7a7babd44465`; the research source/test files are unchanged from that tested head.
+
+This strengthens test traceability for the **general research foundation only**. It does not establish AD-065 geopolitical/macro models, live source ingestion, watchlists/alerts, country-risk/scenario analysis, impact propagation or operational acceptance. AD-065 remains PARTIALLY IMPLEMENTED. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Continue per-AD evidence and W1 audit/read-path work; do not activate providers or infer policy.

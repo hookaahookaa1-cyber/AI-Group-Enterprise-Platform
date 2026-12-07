@@ -81,3 +81,9 @@ AD-037 is Group-wide. D01 owns collaboration workflow and coordination standards
 
 ## AD-042 functional ownership clarification
 AD-042 — Unified Enterprise Quality Management, Assurance & Continuous Quality Improvement is Enterprise-wide. Functional relevance: D01 Operations coordinates cross-department quality processes and continuous improvement; D02 Technology supports quality-system engineering, testing/validation integration and secure enforcement; D04 Learning & Knowledge curates lessons learned and prevention knowledge; D03 supports evaluation methods/evidence analysis where required. Product, supplier, manufacturing, legal, financial and service quality remain with their domain owners. This is a functional mapping, not a new department, implementation claim or independent-audit appointment. AD-040 retains independent assurance boundaries.
+
+
+## AD-043 / AD-044 source-recovery boundary
+- **AD-043:** Enterprise-wide, fully approved; available source summary describes a broader corporate environmental sustainability framework and links AD-015/AD-049. Detailed scope and implementation status are not assessable from the available source. Do not collapse AD-043 into AD-049.
+- **AD-044:** Enterprise-wide, fully approved; exact title, scope, relationships and owner are only referenced as present in original project conversations, not reproduced in the available source. Do not invent them.
+These are source/assessment limitations, not new architecture proposals or changes to the approved catalogue.

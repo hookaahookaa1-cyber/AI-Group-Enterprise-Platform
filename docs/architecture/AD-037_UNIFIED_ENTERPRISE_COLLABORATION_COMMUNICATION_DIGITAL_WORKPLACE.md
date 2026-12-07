@@ -151,3 +151,15 @@ No tenth department, employee, legal entity, architecture ID, phase, duplicate t
 
 ## 16. Approval
 Owner-approved under DEC-GROUP-009 on 7 December 2026. This approves AD-037 title, purpose, Group-wide scope, domains, ownership boundaries, canonical-record reuse, security/continuity principles and acceptance criteria. Preserve AD-001..AD-073; changes follow existing architecture and decision governance.
+
+## 17. Group Command Center and multimodal interaction refinement — DEC-GROUP-015
+
+AD-037 is the user-facing collaboration and workplace foundation for the Group Command Center specified in `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`. The Command Center is the comprehensive Group management and operating experience, not merely a chat page or KPI dashboard. It presents authorized canonical views across Group structure, Companies/Businesses, departments/workforce, tasks/workflows, decisions/approvals, documents/records, commercial operations, finance, integrations/providers, risk/compliance, knowledge/intelligence, system operations and reports.
+
+A persistent command/intake surface accepts typed instructions, voice/audio and file/document uploads from web/mobile clients. Original audio and files remain preserved under AD-038; transcripts, OCR and extracted facts are derived artifacts linked to the original, with provenance, correction and version history. Transcription is not identity proof or approval. Group Core classifies and routes input through the same governed application services regardless of channel.
+
+Telegram is a Group-wide companion interaction and notification adapter, not only a TIA alert bot. It must support text, voice/audio and supported document/image attachments, status and clarification exchanges, task/approval notifications and secure links into the Command Center. Web/mobile and Telegram share backend identity, authorization, intake, task, document, event and audit services; Telegram does not create separate business logic or become the system of record. Rich document browsing, full dashboards and complex workflows remain in the Command Center.
+
+The Command Center must expose the document itself through authorized preview/open/download where supported, plus metadata, provenance, versions, review state and linked records. Every operation enforces current trusted identity, active assignment, exact scope, source-object authorization, classification, retention and audit. Sensitive actions require their existing action-specific authorization and any required step-up authentication; message receipt, voice content, a Telegram button or read acknowledgement is not automatically approval.
+
+This refinement reuses AD-001/003/004/005/007/009/011/018/022/030/032/035/036/038/041/058/066/073 and DEC-GROUP-008. It creates no new department, employee, architecture ID, duplicate task/document/approval store, or new phase. Full requirements and acceptance cases are in the canonical product specification. Approval is design-only and does not claim implementation, provider activation or production readiness.

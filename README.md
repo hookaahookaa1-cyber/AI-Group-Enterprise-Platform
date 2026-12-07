@@ -684,3 +684,8 @@ Main: `f773e0056790bfa9354ad643ee71e5905f273119`. PRs #1032–#1037 are merged; 
 PR #1045 merged at `352fd3a81ea3f3a8fbee365c3e916ae3966fba8e`, recording DEC-TIA-DATA-002. EMP-001 (AI Group CEO) is temporarily designated TIA Operating Business Owner / commercial Data Owner. The approved department/function boundaries and technical custody are in [TIA Data Domain Ownership Register](docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md); the prior proposal is superseded. Exact-head Enterprise Batch run [47829805886](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47829805886) and both Append Event checks succeeded. This is documentation/governance only; no runtime permission or production assignment was created.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. TIA data sensitivity/classification and retention/legal-hold controls remain open. Continue W0 per-AD evidence reconciliation and remaining D05/D06/audit-producer coverage; do not advance W2 or TIA production integration.
+
+
+## Latest W0 continuation — TIA data classification boundary (2026-12-07)
+
+W0 §6.128 maps D05 as classification/privacy/retention policy owner, D04 as knowledge-artifact classification steward, each domain Data Owner as accountable for applying approved rules, and D02 as technical custodian. D04's Public/Internal/Confidential/Restricted taxonomy is not automatically a universal TIA classification policy. The TIA-wide field/record matrix, audience/transfer rules, retention/legal-hold basis and production enforcement remain open. No new classification policy or access behavior is activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

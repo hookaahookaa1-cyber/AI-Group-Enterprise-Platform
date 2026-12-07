@@ -1851,3 +1851,12 @@ Current baseline: main `2651f007acf9e294272731abc7bf13c65d23decd`; Master Execut
 W0 §6.117 records a structural validation of the Owner-supplied Architecture Master Register v1.0 and Owner reconciliation §12: both contain exactly 73 unique IDs, AD-001..AD-073, with no missing or duplicate rows. AD-012-A remains a principle, not an additional architecture. This confirms catalogue/crosswalk completeness only; per-AD implementation, test, integration and operational acceptance remain open.
 
 Current baseline before this documentation increment: main `4468becf382abb2cc2c67715cabd6796385c0720`; Master Execution Plan v3.15; W0 source register through §6.117. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## Current continuation checkpoint — D01–D09 test-module coverage mapped (2026-12-07)
+
+W0 §6.118 records the exact modules loaded by `tests/run_enterprise_department_acceptance.py`. PR #1036 Final Enterprise Batch run `47756701946` passed 995 tests (0 failures, 0 errors, 0 skipped), including D01 Operations, D03 Research, D04 Knowledge, D05 Legal, D06 Finance, D07 Strategy/Company Factory, D08 Marketing, D09 HR and shared enterprise tests. TIA tests are explicitly excluded from this runner.
+
+This verifies execution of the listed reference test modules, not per-AD or operational acceptance. AD-065 has general Research tests but no dedicated geopolitical/macro scenario suite; AD-066 remains W4-gated; AD-073 lacks full shared-service delivery acceptance; AD-067–072 retain their documented dedicated-lifecycle gaps.
+
+Current baseline before this documentation increment: main `22e059b16dbcfd183348f212d2d34e055b721c67`; Master Execution Plan v3.16; W0 source register through §6.118. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

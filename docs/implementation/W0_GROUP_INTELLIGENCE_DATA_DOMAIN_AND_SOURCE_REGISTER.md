@@ -4679,3 +4679,29 @@ The tests prove that an exception from the injected audit sink is not swallowed 
 **What this establishes:** the approved catalogue and the Owner-directed repository crosswalk are structurally complete and aligned by architecture ID. It does **not** establish that every architecture is implemented, integrated, tested, operationally accepted or applicable to every Company. Per-AD evidence and acceptance remain governed by the individual source reviews and the W0 exit checklist.
 
 **W0 disposition:** catalogue structural coverage is VERIFIED (73/73); per-AD implementation/test/integration/operational acceptance remains OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.118 Exact-head D01–D09 Enterprise Batch module coverage — 2026-12-07
+
+The canonical runner `tests/run_enterprise_department_acceptance.py` was inspected directly. It defines `DEPARTMENT_TEST_MODULES` across D01–D09 and shared enterprise controls; it explicitly excludes TIA tests. This confirms which existing reference test modules are actually executed by the Final Enterprise Batch, rather than assuming that every repository test is included.
+
+**Exact-head evidence:** PR #1036 Final Enterprise Batch run `47756701946` passed **995 tests, 0 failures, 0 errors, 0 skipped**. PR #1034 run `47756233327` independently passed the same 995-test suite. Both were run on their respective exact PR heads. The runner's module list establishes that the following domain suites are included:
+
+- **D01 / AD-009, AD-073 adjacent foundations:** `test_d01_integrated_task_cycle`, task lifecycle/output/review/handoff/SLA modules, Operations catalog/tool adapters, operational reports and Group task performance.
+- **D03 / AD-018, AD-052, AD-063, AD-065 research foundations:** `test_research_intelligence_workflows`, `test_research_jurisdiction_context`, and shared `test_model_research_sources`.
+- **D04 / AD-018, AD-036, AD-038, AD-041 knowledge foundations:** `test_group_knowledge` and `test_knowledge_learning_management`.
+- **D05 / AD-030 and legal foundations:** `test_legal_governance_workflows` and jurisdiction-context tests.
+- **D06 / AD-029, AD-050, AD-060 finance foundations:** budget planning/service, financial model, double-entry ledger/repository migrations, tax evidence, invoice lifecycle and Group finance-control modules.
+- **D07 / AD-019, AD-045, AD-066 Company Factory:** venture classification/intake/evaluation, Company Blueprint, provisioning, operating plan, role/workflow/environment packages, readiness, preflight, lifecycle, Owner decision, workforce preparation and D09 assessment/e2e modules.
+- **D08 / AD-032 Marketing:** `test_marketing_communications_workflows`.
+- **D09 / AD-031 workforce foundations:** human talent, agent capability, competency taxonomy, HR lifecycle and separation-of-duties modules.
+
+**Per-AD interpretation limits:**
+
+1. AD-065 execution proves the general Research workflow and source/jurisdiction test modules run; it does not prove dedicated geopolitical/macro datasets, event monitoring, scenario/early-warning or cross-company synthesis.
+2. AD-066 execution proves the Company Factory reference test modules run; it does not prove legal incorporation, production provisioning, live workforce/system activation, operational Company readiness or W4 acceptance.
+3. AD-073 has D01 catalogue/task/handoff/operational modules in the batch, but no complete Group-wide provider/consumer service contract, SLA/OLA, capacity, chargeback or intercompany service-delivery acceptance.
+4. AD-067/068/069/070/071/072 do not gain dedicated architecture acceptance merely because adjacent D07, D05, D08 or TIA-like concepts exist. The runner contains no dedicated complete strategic-partnership/JV, M&A, platform-business, franchise, government-relations or tender/bid lifecycle test module.
+5. TIA-specific test modules are explicitly excluded from this D01–D09 runner. TIA test evidence must come from the applicable TIA workflows and must not be inferred from this Enterprise Batch.
+
+**W0 disposition:** exact-head Enterprise Batch coverage for the listed D01–D09 reference modules is VERIFIED. This is regression/test evidence, not per-AD implementation acceptance or operational acceptance. AD-specific gaps above remain OPEN; W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

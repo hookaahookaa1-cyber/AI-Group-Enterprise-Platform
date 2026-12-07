@@ -4235,3 +4235,12 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - **Not yet established:** the approved event-class catalogue; complete source producer inventory; versioned event envelope/correlation contract; stable audit-list snapshot/cursor/high-water/completeness contract; and proven Foundation-to-independent-witness bridge.
 - **Read/search/bulk implication:** existing source services emit selected read/audit events, but incomplete enumeration cannot prove that no event or record exists. The W1 contract explicitly classifies incomplete enumeration as UNKNOWN / NOT_PROVABLE, not CONFIRMED_GAP.
 - **Status:** responsibility allocation approved; detailed taxonomy and technical/operational contracts remain DRAFT / NOT APPROVED. W0 has a bounded list of known read paths and gaps, not a complete audit producer census. Continue via Issue #521 and W1 GAP-06–GAP-10; no runtime implementation, replay, retention, witness provider or permission change is authorized.
+
+## 6.89 TIA source timestamps and freshness policy — bounded evidence review (2026-12-07)
+
+- **Offer:** stores `quoted_at`, `valid_until`, `created_at` and `updated_at`; offer validity is distinct from current stock availability.
+- **Evidence:** stores `collected_at` and optional `source_published_at`; claim assessments store `assessed_at`. Verification checks store `reviewed_at` and can be `OUTDATED`.
+- **Analysis:** preserves immutable scenario inputs and `analyzed_at`; it does not make old inputs current merely because a report is regenerated.
+- **Inventory design:** the approved third-party inventory contract requires separate source-published, observed/as-of, recorded and assessment times, with policy-specific freshness and UNKNOWN when no applicable policy exists. The inspected TIA code does not establish that inventory observation model/runtime yet.
+- **Gap:** no common implemented freshness policy was established across buyer activity, supplier offers, verification, landed-cost inputs and stock observations. A timestamp alone is not a freshness decision.
+- **Status:** provenance/time fields exist in several TIA records; unified freshness evaluation, refresh triggers and stale-data enforcement remain NOT ESTABLISHED. Preserve historical values and do not present expired/unknown/stale information as current.

@@ -3697,3 +3697,27 @@ The Owner-approved operating direction is online-first with offline-capable read
 
 ## 6.47 Project conversation decision reconciliation
 The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 must not be promoted to formal Owner-approved status without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
+
+
+## 6.48 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
+
+The Owner confirmed the Group-wide commercial operating principle: commercial knowledge and reusable source/evidence discovered by any Company, department or Agent should be available for reuse across the Group by default, according to the receiving Agent's business domain and task. The originating Company/Agent must remain visible in provenance; discovery does not confer exclusive ownership of reusable commercial knowledge. This expands the practical interpretation of DEC-GROUP-004 and DEC-GROUP-005 and is aligned with the original Group vision.
+
+**Required behavior**
+- Agents query the institutional knowledge/source layer before repeating external research; reuse valid findings and refresh only stale, missing or contextually different information.
+- Preserve original source/evidence, originating Company/Agent, discovery and observation time, verification/freshness, commercial context, and append-only version history including actor, reason, evidence and before/after values.
+- Keep distinct dated offers, prices, terms, capacities and commitments; do not overwrite historical values or compare non-equivalent terms.
+- Group Core connects information and resources across Companies/Businesses to discover opportunities that are not visible within one Company alone.
+- Example: match a Commodity Company's transport demand with another Group Company's existing transport provider, negotiated rates, fleet suitability, available capacity, delivery performance and project commitments; compare internal and external options using feasibility, equivalent service scope and total cost before recommending.
+- Learn from actual transaction and operational outcomes, retaining context, dates, evidence, sample limitations and contrary results. Do not convert isolated observations into unsupported universal supplier/provider ratings.
+- Commercial sharing is the default. Apply narrow, documented restrictions only to classified, privileged, personal, contractual-confidential or otherwise protected information. If raw source access is restricted, share the maximum permitted facts, provenance and appropriately redacted/derived evidence.
+- Sharing knowledge does not merge company source records, contracts, budgets, legal obligations or transaction authority.
+- Avoid routine approvals for permitted read/search/compare/synthesis/internal recommendation work. External communications, RFQs/offers where controlled, contracts, payments, regulated/legal actions, production changes and Owner-reserved matters retain their existing approval and authority rules.
+
+**Cross-company synergy scope:** suppliers, buyers/customers, products/specifications, demand, price/offer history, inventory, transport/fleet and warehouse capacity, logistics, assets, customer channels, specialist capabilities, costs, funding opportunities, operating commitments and actual performance/outcomes. D07 coordinates opportunity synthesis; D03 researches; D04 curates institutional learning; D02 supports data/integration; D01 contributes operating capacity; D06 analyzes financial impact; D05 determines applicable confidentiality/classification/legal restrictions; relevant Companies validate their own source records and execute approved transactions.
+
+**Commercial Friction & Opportunity Loss Assessment:** any new or existing restriction affecting knowledge reuse or internal coordination should identify the concrete risk/obligation, commercial opportunity it may block, narrower alternative, duplicate-work impact and whether automatic enforcement can protect the risk without interrupting permitted work. Controls that create friction without a substantiated protection purpose should be redesigned or removed.
+
+**Architecture reuse:** DEC-GROUP-004/005; AD-003/018/019/025/027/036/038/041/066 and existing task, source, evidence, records, workflow and audit services. No new department, architecture ID, phase or parallel system of record.
+
+**Evidence classification:** Owner-approved design direction / documentation-only in this PR. No runtime Group knowledge graph, search reuse engine, source synchronization, cross-company provider matching, performance-learning model, permissions change, provider integration, external action or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

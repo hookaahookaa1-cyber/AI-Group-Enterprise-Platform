@@ -3624,6 +3624,27 @@ This addendum refreshes the AD-070 source search and adjacent-test mapping again
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No government account, official relationship, concession, license, public mandate, public contract, grant, tender award, public official engagement, portal, external communication, payment, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline 2e9f4621d83e4eac2052175cbc391900b0dcc275)
+
+This addendum refreshes the AD-071 source and test mapping against current main. The recovered Owner catalogue row provides the approved title/summary/scope; no detailed AD-071 specification or government-relations lifecycle was found.
+
+**Current source evidence:**
+- Current recursive repository-tree search found no dedicated government/public-sector/institutional-relations stakeholder, engagement, correspondence, mandate, concession, government-account or public-official lifecycle source/test path. The paths containing authority/government terms are governance/approval records, not a government affairs system.
+- `src/group_operating_systems/legal/models.py` defines `ComplianceObligation` with jurisdiction, competent-authority text, official-source reference, publication/effective/due dates, responsible employee, review/Owner approval and completion evidence. This is an obligation register, not a government stakeholder relationship or engagement history.
+- The same Legal models define scoped legal entity and contract metadata; they do not verify an official representative mandate, concession, public procurement award or public-sector relationship.
+- `src/group_operating_systems/research/models.py` defines general research source/project/evidence/finding/report records. It supports governed research provenance, not an authority directory, engagement plan, meeting/correspondence log or government interaction workflow.
+- D07 `OpportunityRecord` and BusinessCase are generic strategic opportunity records; they do not classify public authority types or establish government mandate/authorization.
+- The TIA counterparty role model is commercial (buyer/supplier/manufacturer/exporter/importer/distributor/logistics provider); it does not establish regulator, ministry, municipality, sovereign authority or public institution identities.
+
+**Exact test and runner evidence:**
+- `tests.test_research_intelligence_workflows` is included in the canonical Enterprise Batch. Its two tests cover separate source-policy/evidence/finding/report gates and the primary-source/independent-corroboration requirement for high-confidence findings. Neither tests government relations or official authority interactions.
+- `tests.test_legal_governance_workflows` is included and covers legal entity verification/activation, contract review/approval/execution evidence, compliance-obligation source/review/Owner approval, jurisdiction and exact-scope/read-audit safeguards. It does not test official stakeholder mandates, engagement/correspondence, concessions or public-sector account lifecycle.
+- `tests.test_strategy_business_development_workflows` is included and covers generic objectives, opportunities, market sizing, business-case review, revenue stages and jurisdiction/scope. It does not test government/public-sector institutional relationships.
+- No dedicated AD-071 source or test module was found; adjacent D03/D05/D07 tests are not counted as AD-071 acceptance.
+
+**Disposition and boundary:** AD-071 remains **DESIGNED ONLY — catalogue-level scope; detailed requirements NOT ASSESSABLE from currently recovered source**. Recover the detailed AD-071 Owner specification and obtain D05/D07/D06/D01/D08 review before designing stakeholder types, official authority verification, engagement, public-sector compliance or correspondence workflows. No public mandate, official relationship, concession, license, grant, procurement award, public contract, endorsement, payment, external communication or production permission is inferred or activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.69 AD-072 — Unified Enterprise Tender, Bid, Proposal & Competitive Opportunity Management Architecture — 2026-12-07
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-072 row:

@@ -3946,3 +3946,42 @@ Integrate through existing shared task/event/tool/authorization services rather 
 **Classification:** TIA queued task contracts, local durable store, bounded worker and recovery policy are **Implemented in reference form with focused test suites present**. Production dispatch, provider activation, Group-wide worker orchestration and operational recovery are **Not Established by the inspected sources**.
 
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No worker, model provider, queue, production permission or external effect was activated by this review.
+## 6.78 Opportunity-to-venture and Company Factory source-chain reconciliation (2026-12-07)
+
+**Inspection baseline:** `main` tree `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; reviewed D07 venture intake/classification/evaluation/Owner decision/task-package binding and Company Factory blueprint/provisioning/operating plan/readiness/preflight/Owner decision/D09 workforce preparation, plus focused and integrated tests.
+
+### 6.78.1 Opportunity and venture intake
+
+- `VentureIntakeBrief` is a versioned pre-evidence idea/brief with problem, customer, solution, geography and revenue hypotheses, assumptions, unknowns and unverified source references. It is explicitly distinct from an evidence-backed OpportunityRecord.
+- Classification is explainable and versioned: Idea, Bounded Project, Continuing Operating Business or Platform Company Proposal. The classification record keeps assumptions/unknowns and forces legal-entity status to `not_determined`; submitted source references are not represented as independently verified.
+- Venture evaluation builds a draft department/work-package plan with conditional D01–D09 selection, deliverable/evidence contracts, dependencies and independent review. Its contract expressly prohibits task dispatch, spending and external commitments.
+- Evaluation reports and Owner decision records preserve recommendation, risk acceptance/override rationale and decision provenance. The Owner decision record explicitly does not itself authorize task dispatch, spend, company formation or external commitments.
+- Task package binding is a distinct proposal/review chain: checks department catalog readiness, creates a draft preview, proposes explicit mappings to approved task packages and requires independent review. It does not create tasks, activate catalogs or dispatch work.
+
+### 6.78.2 Company Factory planning and registry provisioning
+
+- Company Blueprint is a versioned design artifact linked to the venture brief, evaluation report, classification and Owner decision. It defines proposition, customers, products/services, value streams, workflows, functions, roles, systems, interfaces, data domains, integrations, risks, dependencies, budget assumptions, evidence, assumptions and unknowns.
+- Blueprint is not a legal entity, permission grant, resource allocation, contract or launch authorization.
+- Company provisioning creates platform Group/Company/Business registry records in `registered_planned` state under an explicit registry approval. Its persisted contract enforces false for legal entity created, permissions granted, workforce provisioned, systems provisioned and launch authorized.
+- Company Operating Plan composes the approved blueprint with exact planned registry records, then defines role packages, workflow specs, environment/data/system/integration/interface plans and shared-service dependencies. It remains DRAFT and forbids assignments, permission grants, deployments, published interfaces, legal formation or launch.
+- Readiness is evidence-backed across Digital, Operational, Commercial and Legal/Regulatory dimensions. READY requires evidence, independent reviewer and approval reference; assessor cannot review own readiness.
+- Factory preflight checks exact consistency across blueprint/provisioning/operating plan/role packages/workflows/environment/readiness and returns only BLOCKED or READY_FOR_OWNER_DECISION. It is explicitly non-authorizing and performs no activation side effects.
+- Post-preflight Owner decision revalidates the persisted source chain and authorizes one named next stage only; the inspected contract is specifically the D09 workforce operating-model preparation stage, not company launch.
+- D09 workforce preparation and D09 fit-assessment E2E tests compose role/competency requirements, candidate evidence, workload/capacity and separation-of-duties controls. Preparation is explicitly non-activating: it does not create employees/assignments/identities/grants. Fit assessment is a bounded workforce selection/verification workflow, not proof of an automatically staffed operating company.
+
+### 6.78.3 Material implementation boundary
+
+This is a substantial, evidence-backed venture-to-Company-Factory planning and controlled registry-preparation chain, with focused and integrated tests. It is **not** a complete autonomous company-creation/launch engine. The reviewed contracts intentionally stop before legal-entity formation, workforce assignment/identity and permission provisioning, systems deployment, integration connection, interface publication and operational launch. The next-stage Owner decision currently permits only D09 workforce operating-model preparation. Do not interpret a READY preflight as readiness to trade or as authorization to create a legal entity.
+
+### 6.78.4 Required reconciliation with approved Group operating model
+
+1. **VP authority:** reconcile the existing Owner-only venture/factory approval assumptions with approved DEC-GROUP-007 VP delegated executive authority for lawful company formation and ordinary commercial execution within Board-approved strategy, budgets and law. Keep reserved governance and statutory-signature boundaries. Do not silently widen a current Owner-only code path; record exact decision/action/scope changes for the relevant implementation gate.
+2. **Entity distinction:** preserve Idea / Bounded Project / Continuing Operating Business / Platform Company Record / Legal Entity as distinct records and transitions. Current classification deliberately keeps legal status undetermined; a platform registry Company/Business record is not proof of statutory incorporation.
+3. **Activation chain:** define separately governed, evidence-backed next stages for legal formation where authorized, capability/industry pack activation, workforce/agent assignment, permissions, systems/integrations, customer-facing channels and launch. Each stage must revalidate the latest blueprint, approvals, budget, legal jurisdiction and readiness; no single blanket launch switch.
+4. **Reusable capability selection:** blueprint must bind selected Group Core and relevant Industry/Commodity Specialist Packs, with states Selected/Required, Not Applicable (reason), Deferred, Unknown/To Be Validated. Existing blueprint functions/workflows/integrations are descriptive lists; the inspected code does not prove dynamic pack resolution/activation against the approved DEC-GROUP-005 model.
+5. **Commercial outcomes:** connect post-launch actual operating and commercial outcomes to §6.75 institutional learning, and to task execution/handoffs in §6.76/§6.77.
+6. **Acceptance:** demonstrate a complete source-backed path from intake → discovery/evidence → classification → evaluation → Owner/authorized VP decision → blueprint → planned registry record → readiness/preflight → correctly authorized next stage; test rejection/defer/changes to source version, expired evidence, budget/jurisdiction changes, distinct legal entity vs platform record, VP/Owner action-specific authority, and prevention of premature launch or permissions.
+
+**Classification:** venture intake/classification/evaluation and Company Factory blueprint/planned registry/readiness/preflight/Owner decision/D09 workforce preparation are **Implemented in reference/application form with focused/integrated test suites present**. Dynamic industry-pack selection, full lawful activation chain, autonomous live company operations and complete Group-wide capability activation are **Designed Only / Not Established by inspected paths**.
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No legal entity, permission, employee, agent, system, integration, customer channel or launch was created/activated by this review.

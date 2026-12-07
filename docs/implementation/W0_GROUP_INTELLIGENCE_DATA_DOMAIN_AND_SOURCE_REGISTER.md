@@ -4221,3 +4221,10 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - **AD-063:** D03 Research defines source trust, licensing, provenance and evidence-integrity controls. A dedicated disinformation/coordinated-influence risk workflow was not established in the inspected scope.
 - **AD-064:** D02 has reference health/incident records and incident-response responsibilities. Enterprise crisis command, cross-company emergency coordination and continuity exercises were not established by those components.
 - **Status:** useful departmental primitives exist; AD-specific end-to-end coverage and operational readiness remain unverified. Do not equate marketing rights checks, research source controls or IT incidents with complete AD-062/063/064 systems.
+
+## 6.87 D05/D06 trusted read-service coverage — source-backed review (2026-12-07)
+
+- **D06 Finance evidence:** invoice listing, budget report and ledger trial-balance reads pass exact-scope authorization and record read-audit events. Invoice reads require a purpose; invoice/budget queries are bounded to 500 records, and budget report rejects a full 500-record result as incomplete. No general paginated/search/bulk read contract was established in these services.
+- **D05 Legal evidence:** `due_obligations` is an authorized, audited, exact-scope read. Repository `get`/`list_for_scope` methods exist, but the inspected application service exposes no equivalent authorized/audited contract/entity search or bulk-read workflow. Repository access alone is not a trusted user-facing read service.
+- **Freshness/provenance:** Legal obligation records retain official source reference, publication date and effective/due dates. The inspected contracts do not establish a general retrieved-at/last-verified/freshness-expiry policy across Finance and Legal read outputs.
+- **Status:** scoped read primitives exist; complete D05/D06 trusted read/search/pagination/bulk coverage, cross-domain evidence freshness and production operations remain NOT ESTABLISHED in this inspection. Reconcile within existing AD-003/018/036/038/041 and D05/D06 services; no parallel read system.

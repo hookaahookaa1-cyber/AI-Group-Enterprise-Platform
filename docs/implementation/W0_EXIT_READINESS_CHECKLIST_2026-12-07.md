@@ -1,9 +1,9 @@
 # W0 Exit Readiness Checklist — 7 December 2026
 
 **Status:** Working readiness assessment — **NOT READY TO CLOSE**  
-**Baseline before this documentation increment:** `main` at `51fd321d59deef44d41c5ffdf08c9ab8d406583a`  
-**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.23  
-**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.131  
+**Baseline before this documentation increment:** `main` at `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb`  
+**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.24  
+**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.132  
 **Architecture crosswalk:** [Owner-directed enterprise capability reconciliation](OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md) §12
 
 This checklist consolidates the existing W0 work and exit dependencies. It does not create a new phase, change the approved W0–W7 order, or itself constitute W0 acceptance.
@@ -21,7 +21,7 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 | DEC-GROUP-004 Group Intelligence | **APPROVED DESIGN; CROSS-COMPANY RUNTIME NOT IMPLEMENTED** | AD-018 Knowledge exposes exact-scope, purpose/classification/audit-bound single-record reads; AD-019 Strategy exposes exact-scope audited portfolio reads without an explicit purpose parameter; AD-036 provides scoped registries/local provenance; AD-041 has bounded task metrics/reports. None implements the dedicated cross-company Group Intelligence principal, discovery index or cross-company TIA-to-D07 feed. W1 must define and prove task/purpose binding, exact source scope, classification, evidence access, provenance, complete enumeration and durable audit. |
 | Audit producer, read/search/bulk completeness | **BOUNDED INVENTORY; NOT EXHAUSTIVE** | W1 audit producer inventory is representative, not a complete source/consumer census. Reconcile direct Foundation producers, domain-specific audit sinks, TIA relays, dynamic action values, acknowledgements, complete history and exact-scope read paths under W1/D02. |
 | Data ownership and sensitivity | **PARTIAL — TIA ACCOUNTABILITY ASSIGNED; CLASSIFICATION OPEN** | DEC-TIA-DATA-002 and the approved TIA Data Domain Ownership Register temporarily designate EMP-001 as TIA Operating Business Owner / commercial Data Owner, confirm D01/D03/D04/D05/D06 functional responsibilities and D02 technical custody. The assignment creates no permissions. D05 is the policy owner for classification/privacy/retention rules; D04 stewards knowledge-artifact classification; each domain Data Owner applies approved rules; D02 is the technical custodian. A TIA-wide record/field matrix, universal default class, audience/transfer rules, retention/legal-hold basis and production enforcement remain open; preserve UNKNOWN where evidence is incomplete. See W0 §6.128. |
-| Live repository and issue stack | **REFRESHED; OPEN WORK REMAINS** | PRs #1045–#1049 are merged to main in sequence; #1045–#1047 and #1049 passed exact-head Enterprise Batch plus Append Event checks, and #1048 passed the same checks. Current main is `51fd321d59deef44d41c5ffdf08c9ab8d406583a`. PR #1050 is the current documentation-only freshness/offer-validity matrix increment and remains under CI review. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain OPEN and stale/diverged; do not merge them wholesale. Issues #510/#521/#455/#417/#518 remain OPEN; #507 remains explicitly DEFERRED. Current live stack must be refreshed before any further merge. |
+| Live repository and issue stack | **REFRESHED; OPEN WORK REMAINS** | PRs #1045–#1050 are merged to main in sequence. PR #1050 merged at `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb` after enterprise-batch-tests and both append-event checks succeeded on exact head `38670c2c3b7f20957f6633bffb7a018d768de37d`. This checklist update is on a new documentation-only branch based on that main HEAD. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain OPEN and stale/diverged; do not merge them wholesale. Issues #510/#521/#455/#417/#518 remain OPEN; #507 remains explicitly DEFERRED. Current live stack must be refreshed before any further merge. |
 | Formal W0 exit review and acceptance | **NOT STARTED — W0 NOT READY** | Complete the open evidence workstreams, reconcile the current PR/issue stack, then perform a formal W0 exit review and obtain the required Owner acceptance. |
 
 ## 2. Required evidence before W0 can be considered for closure
@@ -47,7 +47,7 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 
 ## 4. Immediate W0 continuation
 
-Continue per-AD evidence validation and complete the remaining bounded D05/D06 and audit-producer inventories. Keep the TIA freshness/offer-expiry and third-party inventory design gaps explicit. Follow the newly approved temporary TIA ownership register when assigning data-governance work; do not treat the appointment as a permission grant or as completion of sensitivity/classification policy. The AD-047–AD-058 catalogue and bounded implementation-search refinement is recorded in W0 §§6.107–6.108; Owner-approved AD-047/AD-057 specifications and exact code/test mapping are in §§6.120–6.122. Return to the Owner only for a genuinely reserved Owner decision or missing source/approval that cannot be established from existing authority records.
+Continue per-AD evidence validation; define D05/D06 read completeness and pagination semantics from W0 §6.132; complete the W1 audit-producer/call-site census and concrete sink/acknowledgement mapping. Keep the TIA freshness/offer-expiry and third-party inventory design gaps explicit. Follow the newly approved temporary TIA ownership register when assigning data-governance work; do not treat the appointment as a permission grant or as completion of sensitivity/classification policy. The AD-047–AD-058 catalogue and bounded implementation-search refinement is recorded in W0 §§6.107–6.108; Owner-approved AD-047/AD-057 specifications and exact code/test mapping are in §§6.120–6.122. Return to the Owner only for a genuinely reserved Owner decision or missing source/approval that cannot be established from existing authority records.
 
 
 ### Source freshness / offer expiry evidence refinement — 2026-12-07
@@ -80,3 +80,10 @@ A bounded inspection of the named TIA and Group reference models identified curr
 ### TIA source freshness / offer validity — W0 §6.131 (2026-12-07)
 
 See [TIA Source Freshness and Offer Validity Working Matrix](../governance/TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_WORKING_MATRIX.md). It distinguishes source publication, collection/observation, claim review, quote validity and analysis timestamps. Offer intake and commercial analysis do not enforce expiry in the inspected paths; verification OUTDATED is caller-supplied. No threshold or automatic enforcement is approved.
+
+
+### D05/D06 read-path and audit-boundary review — W0 §6.132 (2026-12-07)
+
+The current-main review found: legal due-obligations and invoice lists use fixed 500-row limits without pagination/completeness markers; budget reporting fails closed when 500 finance-control records are returned; tax-rule listing is exact-scope/jurisdiction/entity/period filtered but has no declared limit/page contract; ledger trial balance aggregates matching journals without a page/snapshot contract. Tested facades authorize before audit and propagate audit-sink exceptions, but this is not proof of durable production acknowledgement. General authorized list facades for legal entities/contracts and several finance resources were not established by the inspected service surface. Exact details and test names are in W0 §6.132.
+
+**Disposition:** source review complete for named paths; pagination/snapshot, >500 handling, completeness signalling, tax/legal read failure coverage, and concrete durable audit composition remain OPEN. No code, schema, API, permission or production behavior changed.

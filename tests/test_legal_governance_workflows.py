@@ -228,5 +228,15 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.audit.events,[])
 
 
+    def test_due_obligations_read_audit_failure_is_propagated(self):
+        class _FailingAudit:
+            def record_legal_read(self,**event):
+                raise RuntimeError("legal read audit unavailable")
+        self.service.audit_sink=_FailingAudit()
+        with self.assertRaisesRegex(RuntimeError,"legal read audit unavailable"):
+            self.service.due_obligations(_legal_actor("EMP-LEGAL","p-legal"),self.scope,
+                through_date="2027-01-01",correlation_id="legal-read-audit-failure")
+
+
 if __name__=="__main__":
     unittest.main()

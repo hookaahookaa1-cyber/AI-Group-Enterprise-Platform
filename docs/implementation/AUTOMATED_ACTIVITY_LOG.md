@@ -25424,3 +25424,14 @@
 - `b93593bf29ac` docs(w1): update A5 provider outcome crosswalk
 
 <!-- activity-event:push:b93593bf29ac1384b91d7a475039683ec1d11d26 -->
+
+## 2026-12-07T20:14:43.444Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b93593bf29ac1384b91d7a475039683ec1d11d26
+- Base: main
+- Merged: false
+- Merge commit: f912f7d9f6309202be0d328764192d4efd34fcd4
+
+<!-- activity-event:pull_request:synchronize:5694979227:b93593bf29ac1384b91d7a475039683ec1d11d26 -->

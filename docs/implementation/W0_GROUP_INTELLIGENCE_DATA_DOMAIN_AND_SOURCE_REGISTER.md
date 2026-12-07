@@ -2971,3 +2971,72 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-063 is **PARTIALLY IMPLEMENTED only at the source-provenance and claim-verification foundation** through AD-018/TIA evidence services. No dedicated enterprise information-manipulation, disinformation or coordinated-influence risk management system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No social/platform monitoring provider, media-forensics service, threat-intelligence feed, influence detection engine, actor attribution, account action, takedown request, public accusation, external disclosure, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.61 AD-064 — Unified Enterprise Crisis Management, Emergency Response & Strategic Incident Command Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-064 row:
+- **Title:** Unified Enterprise Crisis Management, Emergency Response & Strategic Incident Command Architecture.
+- **Summary:** crisis management, emergencies, incidents, response leadership and escalation.
+- **Scope:** Group.
+- **Related architectures:** AD-013 (Business Continuity, Disaster Recovery & Resilience), AD-016 (Enterprise Risk Management & Internal Control) and AD-051 (Physical Security, Site Safety & Protective Operations).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue supplies the AD-064-specific scope. The repository contains general operational incident coordination and a D02 technology-service incident lifecycle, but no dedicated Group crisis command/emergency response system was located.
+
+### Evidence that exists
+
+1. **D02 Technology incident lifecycle**:
+   - `src/group_operating_systems/technology/models.py` defines `IncidentRecord` with service, Group/Company/Business scope, severity, impact summary, detection/open timestamps, opener, timeline evidence, mitigation evidence, recovery evidence, postmortem reference and version.
+   - `src/group_operating_systems/technology/service.py` supports opening an incident, recording evidence-backed mitigation, recording evidence-backed recovery and closing only with verified postmortem evidence.
+   - `src/group_operating_systems/technology/repository.py` provides scoped reference persistence.
+   - `tests/test_technology_operations_workflows.py` exercises the IT service incident lifecycle using synthetic fixtures. Tests were inspected, not executed in this review.
+2. **D01 Operations DOS** includes incident coordination, triage, escalation, service-owner coordination, operational status and continuity handoffs as service/process responsibilities. It is a general operating specification, not a Group crisis command center.
+3. **AD-013** provides business continuity, disaster recovery, backup/restore and resilience architecture. Earlier W0 evidence shows local/reference backup/restore tools but no independent durable recovery store, approved restore policy or production drills.
+4. **AD-016** provides risk/control reference models and governance boundaries; it is not an emergency command or incident response workflow.
+5. **AD-051** is the separate physical security/protective operations architecture. Its detailed scope/implementation remains catalogue-level only in §6.48.
+6. **AD-046** covers facilities/workplace/occupational safety; its earlier assessment found only a synthetic workplace-safety training example, not operational emergency response.
+7. **AD-033/034** provide cybersecurity and IT service operations references, including security findings and technical incidents. These do not establish enterprise-wide crisis management, public emergency coordination or physical response.
+
+### Gaps not evidenced in this inspection
+
+- Group crisis governance, crisis authority, incident command structure, succession/deputy roles and activation/deactivation criteria.
+- Enterprise crisis taxonomy, severity thresholds, escalation matrix and cross-company impact classification.
+- Crisis declaration, command log, objectives, situation reports, decision log, action tracking and shift/command handover.
+- Emergency response plans for physical safety, fire, medical emergency, violence, environmental release, severe weather, civil unrest, cyberattack, supply-chain disruption, financial failure, reputational crisis and other relevant threats.
+- Crisis communication plans, approved spokespersons, employee/Owner updates, customer/supplier notices, regulator/authority liaison and media coordination.
+- Emergency contact trees, emergency service/authority contacts, external response partner roster and contact verification.
+- Evacuation, shelter, assembly, accountability, medical support, site isolation, access restriction and protective measures.
+- Cross-company operational continuity coordination, alternate sites/providers, critical process prioritization and recovery dependencies.
+- Crisis resource mobilization, workforce availability, travel/site safety and family/affected-person support where applicable.
+- Legal, insurance, regulatory, privacy and evidence-preservation obligations during incidents.
+- Business impact assessment, crisis thresholds, recovery priorities, return-to-normal criteria and post-crisis remediation.
+- Exercises, tabletop simulations, drills, lessons learned, corrective action and effectiveness measurement.
+- Integrated command dashboard, real-time status, geospatial/site visibility, external incident feeds and secure crisis communications.
+- 24/7 on-call/command coverage, escalation acknowledgements and resilient communication channels.
+- No active crisis plan, emergency team, emergency service agreement, incident command roster, crisis facility, emergency contact directory, drill, or operational response capability is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-064 owns Group-level crisis governance, crisis activation, strategic incident command, emergency response coordination, cross-company prioritization, command decisions and recovery-to-normal oversight.
+- AD-013 owns business continuity, disaster recovery, resilience architecture and recovery capabilities; AD-064 activates and coordinates them during a crisis.
+- AD-016 owns risk/control framework and risk treatment; AD-064 coordinates live incident/crisis response, not a parallel risk register.
+- AD-051 owns physical security/protective operations; AD-046 owns facilities/workplace/occupational safety; AD-064 receives escalated events and coordinates Group-level response.
+- AD-033 owns cybersecurity response controls; AD-034 owns IT service management and technical incidents; D02 technical incidents escalate to AD-064 only when their impact meets approved Group crisis thresholds.
+- AD-009 owns canonical tasks/workflows; AD-011 observability/alerting; AD-038 evidence/records; AD-041 analytics; AD-017 policies/authority.
+- Legal, financial, customer, supplier, workforce and public communication decisions remain with their specialist owners and applicable approval authority; crisis command does not bypass Owner-reserved, statutory or professional authority.
+- Incident, emergency, crisis, business continuity event, security finding, risk, task and corrective action are distinct linked records. A technical service incident is not automatically a Group crisis.
+- No new central department is created; D01 coordinates operational incident workflows, D02 technical incident response, D05 legal/regulatory authority, D06 financial impacts, D09 workforce safety/availability and the CEO/Owner exercise command authority under approved governance.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Technical service incident lifecycle | Implemented, Not Fully Verified | Scoped IncidentRecord with mitigation/recovery/postmortem evidence and focused synthetic tests |
+| General operational incident coordination | Partially Implemented / designed | D01 service catalogue and playbooks specify triage/escalation/handoffs; full integrated workflow not proven |
+| Business continuity and disaster recovery | Partially Implemented / Designed Only in adjacent AD-013 scope | Reference backup/restore tools exist; mandatory durable recovery and approved operational policy remain unproven |
+| Physical/emergency protective response | Designed Only / AD-046/051 catalogue boundaries | No site security or emergency response operations established |
+| AD-064 Group crisis command and emergency response | **PARTIALLY IMPLEMENTED — technical incident foundation only** | Technical incidents and general operational coordination exist; Group crisis command, emergency plans, communication, drills and cross-company response remain unproven. |
+
+**Assessment conclusion:** AD-064 is **PARTIALLY IMPLEMENTED only at the technical service incident and general operations coordination foundation**. No Group-wide crisis command, emergency response or strategic incident management system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No crisis command roster, emergency provider, on-call service, emergency communication, public notice, site response, evacuation, external authority liaison, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

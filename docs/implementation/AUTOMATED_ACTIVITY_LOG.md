@@ -21204,3 +21204,11 @@
 - `35c4ba156152` docs(resume): refresh TIA continuation after owner decision
 
 <!-- activity-event:push:35c4ba1561522498d367f3e4b858e3e74781dea9 -->
+
+## 2026-12-07T13:21:26.886Z — Push to refs/heads/docs/owner-approved-tia-data-owner-dec-002-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de1f33a2e9e2` docs(governance): finalize approved TIA domain assignments
+
+<!-- activity-event:push:de1f33a2e9e29f73ba22599d286e21f06fdf467f -->

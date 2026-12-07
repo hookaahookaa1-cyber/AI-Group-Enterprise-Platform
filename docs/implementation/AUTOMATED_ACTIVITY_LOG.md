@@ -25553,3 +25553,14 @@
 - `65bd3ce76b14` docs(w1): add A8 failure-domain threat model
 
 <!-- activity-event:push:65bd3ce76b14dd33bdd01a94144590ec03218c92 -->
+
+## 2026-12-07T23:09:09.032Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 65bd3ce76b14dd33bdd01a94144590ec03218c92
+- Base: main
+- Merged: false
+- Merge commit: 0eb32dee4ed2699f22e6ba03cb9f9b858133eb35
+
+<!-- activity-event:pull_request:synchronize:5694979227:65bd3ce76b14dd33bdd01a94144590ec03218c92 -->

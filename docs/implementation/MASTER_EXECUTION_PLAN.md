@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.24 — D05/D06 read-path completeness and audit-boundary review (2026-12-07)
+**Version:** 3.25 — D05/D06 bounded-read completeness correction (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb (2026-12-07; PR #1050 merged)
+**Current main HEAD before this documentation increment:** 6c7df3446d84cae8778590b37e661d7307ac94c0 (2026-12-07; PR #1051 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2357,3 +2357,8 @@ No universal TTL, source age threshold, offer extension, or new enum/state trans
 ## 3.1.2 W0 §6.132 — D05/D06 read-path completeness and audit review (2026-12-07)
 
 Current-main inspection maps legal due-obligations, invoice list, budget report, finance-control, tax-rule and ledger trial-balance reads to their repositories, authorization, bounds and tests. Exact findings and file-level paths are recorded in W0 §6.132. The review confirms that several list paths apply a fixed SQL limit without pagination or a completeness marker; budget reporting rejects results at 500, while legal obligations and invoice reads can return limited sets without signalling truncation. Tax evidence and ledger reads do not expose a page/snapshot contract in the inspected paths. Audit exceptions propagate in the tested facades, but this is not durable production acknowledgement or independent witness evidence. Next: D05/D06/D01 define required read completeness semantics; D02 maps concrete audit composition and recovery under W1. No thresholds, permissions or runtime behavior are approved.
+
+
+## 3.1.3 W0 §6.133 — D05/D06 bounded-read correction (2026-12-07)
+
+PR #1052 corrects two silent-incompleteness paths without changing the existing 500-record bound: legal due obligations are filtered by exact scope/status/date before limiting and probed to 501; invoice listing is likewise probed to 501. More than 500 matches cause an audited fail-closed error, never a partial list. Regression coverage includes 501-record overflow and due records hidden behind 500 future obligations. Exact PR head `f9af7910ccd5e851a70e0021ed8de9a7a8c83523` passed Final Enterprise Batch (998 tests, 0 failures/errors/skips), Group Task Contract Tests and both Append Event checks. PR remains subject to merge review; this does not close broader pagination/snapshot/export or durable audit acknowledgement requirements.

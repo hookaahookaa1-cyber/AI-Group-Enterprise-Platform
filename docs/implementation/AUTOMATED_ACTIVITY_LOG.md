@@ -25124,3 +25124,14 @@
 - `ec08e46270f1` docs(w1): record A2 identity scope review
 
 <!-- activity-event:push:ec08e46270f1015cbf23aff3fb140ecb72dde024 -->
+
+## 2026-12-07T20:05:15.939Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ec08e46270f1015cbf23aff3fb140ecb72dde024
+- Base: main
+- Merged: false
+- Merge commit: 4b96a48edf2695eb8101baacea0e75d55f68089e
+
+<!-- activity-event:pull_request:synchronize:5694979227:ec08e46270f1015cbf23aff3fb140ecb72dde024 -->

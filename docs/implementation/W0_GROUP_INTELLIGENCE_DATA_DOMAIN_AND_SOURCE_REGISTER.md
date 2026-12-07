@@ -5127,3 +5127,24 @@ Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise
 4. Keep classification UNASSESSED and freshness/expiry policy OPEN. No permission, retention rule, TTL, status transition, schema, API, production behavior or provider activation is approved by this inventory.
 
 **Disposition:** this completes the bounded service/repository/authorization/test crosswalk for the inspected TIA model families requested by W0 §17.35. Remaining work is to reconcile any other approved API/agent entrypoints and tests, then obtain the accountable domain decisions and map only approved controls. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted.
+
+## 6.137 AD-065 exact research foundation test mapping and remaining domain-specific evidence — 2026-12-07
+
+**Current-main source baseline:** `26d79552089c40ccf2f021bfe58f7a7babd44465`. This increment narrows the earlier AD-065 assessment to exact reusable implementation/test evidence; it does not assert that the missing geopolitical/macro capabilities have been implemented.
+
+### Exact reusable source and test evidence
+- `src/group_operating_systems/research/models.py` defines governed ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport records, including source type/trust tier, terms/license/access/robots references, permitted use, geography/period/methodology/jurisdiction, publication and retrieval timestamps, content hash/source version, evidence references, confidence rationale, limitations and report assumptions.
+- `src/group_operating_systems/research/service.py` defines `ResearchIntelligenceApplicationService` with trusted-context verification, exact-scope permission checks, source-policy verification, evidence-capture/document-storage verification, qualified review, Owner approval gates and audit recording across source/project/evidence/finding/report workflows.
+- `src/group_operating_systems/research/repository.py` provides the SQLite reference persistence for those five record families. It is a persistence adapter; it does not establish production durability or independent audit witnessing.
+- `tests/test_research_intelligence_workflows.py` contains two focused tests:
+  1. `test_source_policy_evidence_finding_and_report_require_separate_gates` exercises source/project/evidence/finding/report approval gates, trusted report read and read-audit evidence.
+  2. `test_high_confidence_finding_requires_primary_source_or_independent_corroboration` proves that a high-confidence credit-risk assertion cannot be created from a single low-trust community source.
+- `tests/run_enterprise_department_acceptance.py` explicitly includes `tests.test_research_intelligence_workflows` and `tests.test_strategy_business_development_workflows` in the enterprise batch. PR #1057's exact tested head `9d01f24158f57ab3106eb6d78669641a10fc4cb3` passed Final Enterprise Batch (998 tests, zero failures/errors/skips); that head contains the same research source/test files now on main, and PR #1057 merged as `26d79552089c40ccf2f021bfe58f7a7babd44465`.
+
+### What that evidence does and does not prove
+- Proven at reference-test level: governed research source/evidence/finding/report workflow tests are part of the exact-head enterprise batch, and the two focused cases above passed as part of that successful run.
+- Not proven: a dedicated AD-065 country/event/macro indicator model, official-source live ingestion, watchlists/change detection/alerting, country/sovereign risk methodology, geopolitical/macro scenario and stress testing, cross-company impact propagation, or operational monitoring.
+- The existing tests are generic research-governance tests, not geopolitical or macroeconomic scenario tests. D07 strategy/opportunity workflows are adjacent market/opportunity components, not an AD-065 early-warning engine.
+- No external provider, subscription, paid data, alert, country score, risk classification, forecast, investment/trade action, permission or production behavior is activated or approved.
+
+**Disposition:** the general research foundation's exact source/test mapping is now stronger; AD-065 remains **PARTIALLY IMPLEMENTED — general research foundation only**. Dedicated geopolitical/macro capability and operational evidence remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

@@ -24291,3 +24291,14 @@
 - `af909ef620eb` docs(w1): record D02 EC05 evidence mapping
 
 <!-- activity-event:push:af909ef620eb6813b74cc8923538dfc14ed836af -->
+
+## 2026-12-07T18:50:57.418Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af909ef620eb6813b74cc8923538dfc14ed836af
+- Base: main
+- Merged: false
+- Merge commit: d7a8a5d54186c974f17c08cde45e42a9b78ace14
+
+<!-- activity-event:pull_request:synchronize:5694979227:af909ef620eb6813b74cc8923538dfc14ed836af -->

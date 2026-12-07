@@ -21107,3 +21107,14 @@
 - `456f894c6d68` docs: add TIA data ownership proposal to resume state
 
 <!-- activity-event:push:456f894c6d68d4c99e93eeb68041a9c543a12fb9 -->
+
+## 2026-12-07T12:30:23.644Z — PR #1044 opened: docs: propose TIA data domain ownership register
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 456f894c6d68d4c99e93eeb68041a9c543a12fb9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5691426766:456f894c6d68d4c99e93eeb68041a9c543a12fb9 -->

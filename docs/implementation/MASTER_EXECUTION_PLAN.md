@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.4 — D05/D06 read-path completeness and current W0 checkpoint (2026-12-07)
+**Version:** 3.5 — TIA freshness enforcement audit and current W0 checkpoint (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at D05/D06 read-path audit:** b30a964ba04f139dd3caea590c7b8e6b95b27e69 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020 and #1021 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at TIA freshness audit:** de35694b9015b7d1731c169a8235d297198f6902 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020, #1021 and #1022 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2100,10 +2100,23 @@ The Owner-directed AD crosswalk is now §12 of `OWNER_DIRECTED_ENTERPRISE_CAPABI
 Current live PR inventory remains seven stale Draft PRs (#958/#950/#949/#910/#904/#902/#169), all diverged/unmergeable against current main; PRs #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Continue W0 per-AD evidence validation; no W2 or TIA production integration before accepted W1/W7 gates.
 
 
-### 17.8 Current W0 repository and D05/D06 read-path checkpoint — 2026-12-07
+### 17.8 Historical W0 repository and D05/D06 read-path snapshot — 2026-12-07 (main baseline b30a964b; superseded by §17.10)
 
 **Current main:** `b30a964ba04f139dd3caea590c7b8e6b95b27e69`. PR #1021 corrected the AD crosswalk section numbering/status and refreshed the live W0 repository baseline. The current detailed status is W0 §6.100.
 
 A source/test audit recorded in W0 §6.99 confirms selected D06 Finance and D05 Legal trusted read methods, but found no focused test invocation for D06 invoice listing, budget reporting or service-level trial-balance reads; D05 due-obligations has one happy-path invocation only. Budget reporting rejects a 500-record result, while invoice listing and due-obligation listing can silently return capped results without a completeness marker. No general search/pagination/bulk/snapshot contract exists.
 
 These are W0 evidence and completeness findings, not authorization to implement or expose cross-company reads. W1 remains OPEN / BLOCKING W2; exact-scope authorization, purpose-bound Group Intelligence access, evidence retrieval and durable audit remain prerequisites. W0 remains ACTIVE / NOT CLOSED; no runtime changes or phase acceptance.
+
+
+### 17.9 TIA source freshness enforcement audit — 2026-12-07
+
+The TIA source model has useful timestamps and manual status values, but the inspected code does not implement a common freshness evaluator. Evidence and verification models expose caller-supplied `OUTDATED` states; the verification service does not derive freshness from source dates. Offers store optional `valid_until`, but the inspected intake and commercial-analysis services do not enforce expiry. Analysis `analyzed_at` records calculation time, not source refresh time. Reporting displays collection times and disclaims independent freshness.
+
+W0 records this as a design/control gap, not as permission to add automatic refresh or source polling. A future policy must define source-specific max age, UTC/clock semantics, stale/unknown handling, refresh triggers and audit evidence before implementation. See W0 §6.101.
+
+### 17.10 Current W0 repository and freshness checkpoint — 2026-12-07
+
+**Current main:** `de35694b9015b7d1731c169a8235d297198f6902`. PR #1022 merged the D05/D06 read-path completeness and focused-test audit; the current detailed W0 status is §§6.99–6.102.
+
+W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. No runtime or production behavior changed in the source audit. Continue the W0 per-AD evidence and source/decision reconciliation before any phase progression.

@@ -25041,3 +25041,11 @@
 - First line: Architecture/Security A1–A10 closure crosswalk added:
 
 <!-- activity-event:comment:7494293293 -->
+
+## 2026-12-07T20:00:18.058Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3afcc7c6247` docs(w1): correct A1 A6 evidence crosswalk
+
+<!-- activity-event:push:b3afcc7c6247b074c4d8e29b0dba33ed98cffec5 -->

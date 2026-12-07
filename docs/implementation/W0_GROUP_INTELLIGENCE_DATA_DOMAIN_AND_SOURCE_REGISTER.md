@@ -2556,3 +2556,72 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-057 is **NOT ASSESSABLE at detailed architecture level pending recovery of its approved specification**. Adjacent TIA source provenance, product/offer records and third-party inventory design do not establish a product serialization, genealogy or chain-of-custody system. Do not invent the missing detailed AD-057 requirements.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No serialization registry, product passport, lot/batch ledger, custody event store, scanning hardware, provider, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.55 AD-058 — Unified Enterprise External Stakeholder Collaboration, Partner Portals & Business Interaction Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-058 row:
+- **Title:** Unified Enterprise External Stakeholder Collaboration, Partner Portals & Business Interaction Management Architecture.
+- **Summary:** external-party collaboration, partner portals and governed business interactions.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-007 (Enterprise Integration & Event Management), AD-021 (Relationship, Stakeholder & Ecosystem Management) and AD-067 (Strategic Partnerships, Alliances, Joint Ventures & Collaboration).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-058-specific title, summary and relationships. TIA counterparty and RFQ records provide a limited existing external-business interaction capability.
+
+### Evidence that exists
+
+1. **TIA counterparty profiles** in `src/tia/companies/models.py` and `sqlite_repository.py` record external buyer/supplier/manufacturer/exporter/importer/distributor/logistics-provider roles, legal name, country, source references, website and Business-scoped status. These are internal records about external counterparties, not external user accounts or partner workspaces.
+2. **TIA RFQ drafting**:
+   - `src/tia/outreach/models.py` defines versioned, Business-scoped `RFQDraft` records with counterparty/request links, subject/body, quantity, delivery terms, destination, requested documents, open questions and approval request reference.
+   - `src/tia/outreach/lifecycle.py` and `src/tia/outreach/sqlite_repository.py` provide draft lifecycle and local/reference persistence.
+   - `src/tia/application.py` exposes trusted application operations for creating RFQ drafts; tests include `tests/test_tia_rfq_drafting.py`, `tests/test_tia_phase5_end_to_end.py` and request-to-report acceptance.
+   - Agent role/tool profiles explicitly prohibit message dispatch without approval, offer acceptance, price commitment, contract signing and payment. This is a bounded RFQ preparation/approval path, not a general portal or partner collaboration system.
+3. **TIA Tool Broker and approval boundary** provide provider-neutral tool invocation, capability/approval and audit contracts. A tool-effect contract does not establish a live messaging adapter, external identity, partner login or portal.
+4. **D08 Marketing** supports marketplace listing preparation, lead capture, campaign records and publication evidence. These are internal marketing workflows, not partner portal access or shared external workspaces.
+5. **AD-021** has TIA Business-scoped counterparty profiles and lead contact references. Earlier W0 assessment identifies gaps in Group contact/account master, relationship graph, interaction history, partner lifecycle and portals.
+6. **AD-037** is the separate Unified Enterprise Collaboration, Communication & Digital Workplace architecture approved under DEC-GROUP-009 and documented in PR #1012 branch. Its scope concerns the Group's internal collaboration/workplace capabilities; it does not replace AD-058's external-party identity, portal and business interaction boundaries. PR #1012 remains open/unmerged at this review point; branch documentation is not current-main runtime implementation.
+7. **AD-067** is the separate strategic partnerships/alliances/JV architecture. Its catalogue relationship does not establish external portal or transactional collaboration implementation.
+
+### Gaps not evidenced in this inspection
+
+- External stakeholder identity registration, invitation, proofing, account recovery, MFA and lifecycle.
+- External principal organization affiliation, authorized representative/mandate and beneficial/role relationships.
+- Partner/customer/supplier portal tenancy and organization-level data isolation.
+- Role- and relationship-based portal permissions, scoped to exact Company/Business/contract/project/order/workspace.
+- External workspace, case, project, deal-room, document exchange and controlled co-authoring.
+- Shared forms, RFQ/RFP response submission, supplier quotation upload, order/status visibility and approval workflows.
+- Secure external messaging, threads, notifications, delivery/read receipts and channel preferences.
+- Contract/NDA acceptance, consent, permitted-use, terms version and access expiry.
+- Document versioning, malware scanning, classification, download controls, watermarking, legal hold and retention integration.
+- External API/webhook, partner SSO/federation, identity verification and delegated administration.
+- Portal audit, access analytics, suspicious behavior detection, revocation and incident response.
+- External participant support, onboarding, offboarding, relationship termination and data export/disposition.
+- Multi-party interaction governance, conflict-of-interest and disclosure boundaries.
+- Integration with AD-021 relationship master, AD-067 partnership lifecycle, AD-022 customer/sales, AD-024 procurement, AD-030 contracts, AD-038 records and AD-007 integration.
+- No active external partner account, portal, external workspace, SSO provider, partner API, shared document space or live external messaging provider is evidenced.
+
+### Boundary and non-duplication rules
+
+- AD-058 owns the external stakeholder access and collaboration experience: partner portals, external workspace access, governed business interactions and external participant lifecycle.
+- AD-021 owns relationship/stakeholder/counterparty master and relationship history; AD-058 consumes those records and manages controlled interaction surfaces.
+- AD-067 owns strategic partnership, alliance, JV and collaboration lifecycle/strategy; AD-058 supplies the collaboration channel and shared interaction controls.
+- AD-007 owns integration/event contracts and delivery semantics; AD-038 owns document/content/records lifecycle; AD-005 owns identity/security; AD-017 owns policy/approval/obligation; AD-030 owns contracts and legal rights.
+- AD-022 owns customer/sales operations; AD-024 supplier/procurement; AD-054 customer orders/fulfillment; AD-056/057 product regulatory/traceability. AD-058 does not replace their domain records.
+- AD-037 owns internal Group collaboration and digital workplace; external stakeholder identities and portals remain AD-058.
+- TIA RFQDraft is a Business-scoped internal draft record; it is not an external message, portal submission or evidence of supplier receipt. Approval is not dispatch; dispatch is not receipt; receipt is not acceptance.
+- External access never inherits internal Group employee permissions. External users require separate identity, scope, relationship, consent/terms and authorization boundaries.
+- No new central department is created. Relevant Business Owners own the external relationship; D01/D02/D05/D06/D08 provide process, technical, legal, financial and communication support.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Counterparty master and roles | Partially Implemented | TIA scoped counterparty records exist; no Group-wide relationship graph or external user accounts |
+| RFQ draft and approval preparation | Implemented, Not Fully Verified | Versioned RFQ draft/lifecycle and trusted application tests exist; no live external dispatch or receipt proof |
+| Marketing listings/leads | Partially Implemented | Internal campaign/listing/lead reference workflows; no partner portal |
+| Internal collaboration | Designed Only / AD-037 branch specification | Approved design is in PR #1012, open/unmerged; no portal or external identity capability |
+| AD-058 external stakeholder collaboration and partner portals | **PARTIALLY IMPLEMENTED — narrow TIA interaction foundation only** | Counterparty and RFQ draft/approval foundations exist; external identity, portals, shared workspaces, secure document exchange and live partner collaboration remain unproven. |
+
+**Assessment conclusion:** AD-058 is **PARTIALLY IMPLEMENTED at a narrow external-business interaction foundation** through TIA counterparty profiles, RFQ draft lifecycle, approval references and controlled tool contracts. No Group-wide external stakeholder portal or partner collaboration environment is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No external account, portal, SSO, partner workspace, live messaging provider, document exchange, external permission, outreach dispatch, paid service, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

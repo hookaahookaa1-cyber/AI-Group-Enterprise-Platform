@@ -13630,3 +13630,14 @@
 - `8cc831cb90a8` docs(w0): record AD-033..AD-035 source evidence
 
 <!-- activity-event:push:8cc831cb90a83609f8a95ecedc9ea4fa30ca6562 -->
+
+## 2026-12-07T00:06:59.457Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8cc831cb90a83609f8a95ecedc9ea4fa30ca6562
+- Base: main
+- Merged: false
+- Merge commit: 36c554ed212622f2b16224919125dd39b3856696
+
+<!-- activity-event:pull_request:synchronize:5680597484:8cc831cb90a83609f8a95ecedc9ea4fa30ca6562 -->

@@ -3809,3 +3809,27 @@ An evidence attachment is not equivalent to a complete document-management platf
 
 **W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.** This inspection authorizes no storage provider, encryption/key custody, retention/legal-hold/deletion policy, malware-scanning vendor, download endpoint, production permission or deployment.
 
+## 6.74 TIA claim-provenance evidence versus Foundation file evidence — source-backed distinction (2026-12-07)
+
+**Inspection baseline:** repository `main` tree `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; exact source and test files opened directly.
+
+### 6.74.1 TIA source/claim evidence records
+
+- `src/tia/evidence/models.py` (blob `65114e1ed2a1fa13b7e0d1bcd4d4df06d3cdf810`) defines `EvidenceItem` for a source observation tied to an exact Group+Business scope, subject, claim key, source URL/name, collection time, observation, polarity and optional publication/context. `ClaimAssessment` records a classification (CONFIRMED, CORROBORATED, UNVERIFIED, CONFLICTING, OUTDATED, REJECTED), linked evidence IDs, rationale and assessor/time.
+- `src/tia/evidence/sqlite_repository.py` (blob `8cb091e9f608a330ffb25bbc612cc1b6867e64e8`) stores source metadata and claim assessments in SQLite JSON records. It requires a caller-managed SQLite connection, checks claim evidence references against the same Business/subject/claim and returns bounded assessment history.
+- The repository class docstring explicitly states that it stores source metadata and assessments and does not fetch or validate websites. This package is not a file-byte/object store and has no document upload/viewer contract.
+- `tests/test_tia_evidence.py` (blob `ab8a358a8b3d60ee34da3917a3e823fdf7544b44`) tests required provenance, HTTP(S) URL validation, assessment rationale/evidence references, SQLite round-trip, same-Business isolation, duplicate IDs and the rule that adding contradictory source evidence does not silently change a prior assessment classification.
+
+### 6.74.2 Foundation evidence is a separate record family
+
+Foundation `EvidenceRecord` and `EvidenceContentStore` manage resource-scoped file bytes, storage metadata, integrity checks and access audit. TIA `EvidenceItem`/ `ClaimAssessment` represent source observations and assessed claims. These are complementary but non-interchangeable contracts. A TIA source URL/observation is not proof that a captured document or page bytes are retained; a Foundation file digest is not proof that a commercial claim is true or corroborated.
+
+### 6.74.3 Command Center / institutional knowledge implications
+
+1. The Document Center must surface actual registered document/evidence objects and preserve source/claim links, not mistake a TIA evidence observation for a downloadable document.
+2. Group knowledge and commercial intelligence may link Foundation file evidence, TIA source observations, claim assessments and derived artifacts through explicit typed references and provenance; do not collapse them into one generic evidence record or duplicate their source authority.
+3. Cross-company knowledge sharing must preserve the originating Business scope, source context, classification, assessor and assessment history. A source addition alone must not silently upgrade/downgrade a claim; reassessment is a separately attributable action.
+4. Any cross-company retrieval/aggregation still depends on W1 exact identity/scope authorization, audit and approved Group-sharing policy; this inspection grants no read permission.
+
+**Classification:** TIA source/claim provenance has a bounded reference implementation and focused tests. It is not a general document repository, live web verification service or automatically self-updating truth engine. No runtime changes or new record families were created by this inspection. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+

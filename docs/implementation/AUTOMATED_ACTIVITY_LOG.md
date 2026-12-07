@@ -18691,3 +18691,11 @@
 - `3cbc5b2ae676` docs(plan): synchronize W0-first resume state
 
 <!-- activity-event:push:3cbc5b2ae676f5b9f7189b5d40097743d18ae166 -->
+
+## 2026-12-07T04:33:38.182Z — Push to refs/heads/docs/w0-first-resume-and-plan-sync-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1523534468c8` docs(w0): mark prior checkpoint historical
+
+<!-- activity-event:push:1523534468c8bae0f6af879245fcaba25154e4da -->

@@ -17882,3 +17882,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w0-decision-register-deduplicate-20261207:6d192871cc6c911d6f41999301a80769c955cd6e -->
+
+## 2026-12-07T04:04:26.456Z — Push to refs/heads/docs/w0-decision-register-deduplicate-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `721934deb339` docs(governance): remove duplicate DEC-TIA-DATA-001 row
+
+<!-- activity-event:push:721934deb339c9da8e404e4e47d29f1ef14f15c3 -->

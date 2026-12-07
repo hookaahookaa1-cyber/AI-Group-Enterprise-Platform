@@ -2025,3 +2025,7 @@ The required nine-department capability integration matrix, provider pool/adapte
 ## 33. W0 AD-059 simplified scope — Owner approved (2026-12-07)
 
 AD-059's concise scope is approved: identify fraud and financial-crime risk indicators in counterparties and transactions; detect relevant inconsistencies; preserve evidence and review history; escalate cases for qualified review. Dependencies: AD-016, AD-028 and AD-060. An alert is not a legal finding; jurisdiction-specific obligations require validation; reserved actions remain approval-gated. Existing TIA/D05/D06 controls are inputs, not proof of AD-059 implementation. **Status: design scope approved; implementation and operational readiness not established.** W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+## 34. W0 AD-060 evidence boundary — 2026-12-07
+
+D06 has reference capabilities for budgeting, ledger, AP/AR invoice/settlement evidence, tax-source controls and funding analysis. The inspected scope does not establish a complete AD-060 credit-risk, exposure/collections, underwriting, facility/guarantee or trade-finance workflow. These primitives are not proof of AD-060 completion. Detailed specification and jurisdictional applicability remain unverified. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

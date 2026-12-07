@@ -410,28 +410,30 @@ The original uploaded `Architecture_Master_Register.md` was reopened from the su
 
 This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. It explicitly preserves AD-037/AD-044 unknown title/detail and AD-043/AD-057 source limitations. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
 
-### 6.21 Live open-PR and issue stack refresh — 2026-12-07
+### 6.21 Live open-PR and issue stack refresh — 2026-12-07 (refreshed 03:38 UTC)
 
-A fresh GitHub search against the repository returned eight open PRs:
+**Open PRs: 8.** Only PR #1012 targets current main (1dd7d745804b18cbfe56226b3ede9be54c4616b4); the other seven branches have older/different base SHAs and require targeted rebase/recreation before merge.
 
-| PR | Purpose / branch status | W0 disposition |
+| PR | Scope | Current disposition |
 |---|---|---|
-| #1012 | Owner governance + W0 reconciliation documentation; current head `607de69448a74ba52df968d809d4623ee5a337e0`, Draft, mergeable, unmerged | Retain for Owner review; documentation only; current exact-head ledger success, enterprise batch skipped by Draft policy |
-| #958 | DRAFT W1 targeted verification plan F-01–F-07 | Retain for bounded review; base refresh needed before merge; no functional tests claimed |
-| #950 | DRAFT W1 verification of findings F-01–F-08 | Retain for bounded review; current-base refresh needed; findings/test design only |
-| #949 | D02 audit-port composition census | Retain pending D02 contract/review reconciliation; no runtime implementation |
-| #910 | TIA EC-12 ToolBroker-to-Secret gateway test plan | Retain as draft test plan; no implementation/acceptance claim |
-| #904 | TIA EC-05 exact-scope evidence authorization probe | Intentionally red; do not merge; permission/action policy review precedes remediation |
-| #902 | TIA EC-12 audit-failure contract probes | Intentionally red; do not merge; reconcile D02 then implement separate remediation |
-| #169 | Proposed AI Intelligence & Model Operations domain | Keep as unapproved proposal; do not treat as approved architecture or activate a new domain |
+| #1012 | Owner governance and W0 documentation | Draft; current head c278d9fddd799d818082b3740b3654f7ff95e7bb; unmerged; exact-head Project Activity Ledger succeeded; Final Enterprise Batch Acceptance Tests skipped by Draft policy |
+| #958 | W1 F-01–F-07 targeted verification plan | Draft; stale base; review/reconcile before reuse |
+| #950 | W1 Copilot findings verification | Draft; stale base; review/reconcile before reuse |
+| #949 | D02 audit-port composition census | Draft; stale base; reconcile with W1 audit contract |
+| #910 | TIA EC-12 secret gateway test plan | Draft; stale base; plan only |
+| #904 | TIA EC-05 exact-scope evidence probes | Draft/intentionally red; do not merge as-is |
+| #902 | TIA EC-12 audit-failure probes | Draft/intentionally red; reconcile D02 first |
+| #169 | Proposed AI Intelligence & Model Operations domain | Draft proposal; not approved architecture |
 
-The five current open issues inspected include #510 (parent Group engine program), #521 (shared Foundation blocker), #455 (TIA production controls), #417 (TIA model routing), and #518 (captured Egypt legal/tax source register). #510/#521 remain the Group execution dependencies; #455/#417 remain TIA gates after W7. #518 still contains a requirement for independent qualified external legal/accounting review before adopting its captured jurisdiction rules. That requirement conflicts with DEC-GROUP-003's approved private internal verification model insofar as it makes external assessment a prerequisite. Preserve the source register as captured/pending review; do not activate legal/tax rules. Owner-led internal source verification may proceed, and any activity requiring statutory or professional qualification remains subject to applicable law and the relevant authority.
+**Open issues: 6.**
+- **#510** — parent Owner execution program for the Group engine and Company Factory.
+- **#521** — P0 Group persistence, audit and workload identity; W1 dependency.
+- **#455** — P0 Foundation/TIA approval, persistence, identity, audit and provider-receipt trust; TIA production gate after W7.
+- **#417** — TIA governed model-provider routing; remains a later TIA integration gate.
+- **#518** — Egypt legal/tax sources captured but pending qualified review; no rule activation, filing or payment.
+- **#507** — Housing & Property venture deferred until TIA is running and separately authorized.
 
-PR #1011 is recorded as merged in the preceding inventory; this refresh does not infer merge status for any other PR from search order. Stale/stacked branches must be compared against live main before any merge. The open-PR count is a point-in-time observation, not a target to reduce by bulk merging.
-
-**Exact-head validation for PR #1012:** head `607de69448a74ba52df968d809d4623ee5a337e0`; Project Activity Ledger run [47712305724](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47712305724) succeeded; Final Enterprise Batch run [47712305721](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47712305721) was skipped under Draft PR policy. No functional test pass is claimed.
-
-W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. No production gate is closed by this inventory.
+PR/issue state is a point-in-time GitHub observation. No stale PR is merged by inference; no legal/tax rule, provider, venture, production service or external action is activated by this inventory. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
 
 ### 6.22 Foundation identity, evidence authorization, secret audit and recovery-boundary verification — 2026-12-07
 

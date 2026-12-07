@@ -20802,3 +20802,14 @@
 - `8d88bbb6e485` docs: supersede historical AD-047 and AD-057 source gap statements
 
 <!-- activity-event:push:8d88bbb6e485f53ae5ac0903753f8004d58e77fe -->
+
+## 2026-12-07T12:16:04.675Z — PR #1040 opened: docs: map exact AD-047 and AD-057 code/test evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d88bbb6e485f53ae5ac0903753f8004d58e77fe
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5691194405:8d88bbb6e485f53ae5ac0903753f8004d58e77fe -->

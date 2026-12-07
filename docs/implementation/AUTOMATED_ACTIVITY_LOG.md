@@ -16660,3 +16660,14 @@
 - `16be138bc016` docs(plan): map specialist-pack selection evidence to W0
 
 <!-- activity-event:push:16be138bc016ca3b5664bb045a8030493fc38ce3 -->
+
+## 2026-12-07T03:12:47.447Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 16be138bc016ca3b5664bb045a8030493fc38ce3
+- Base: main
+- Merged: false
+- Merge commit: d663ac1ad8a0d984ce1cca8762920a89f3827456
+
+<!-- activity-event:pull_request:synchronize:5680597484:16be138bc016ca3b5664bb045a8030493fc38ce3 -->

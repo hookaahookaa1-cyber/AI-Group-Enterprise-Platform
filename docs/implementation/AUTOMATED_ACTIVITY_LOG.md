@@ -25513,3 +25513,14 @@
 - `e1ebe388abde` docs(w1): update A7 history access crosswalk
 
 <!-- activity-event:push:e1ebe388abde050c8625f869104dd736718bd505 -->
+
+## 2026-12-07T20:39:33.364Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e1ebe388abde050c8625f869104dd736718bd505
+- Base: main
+- Merged: false
+- Merge commit: 78f8460566bef9320a05fbb96e80d93db1c7c76b
+
+<!-- activity-event:pull_request:synchronize:5694979227:e1ebe388abde050c8625f869104dd736718bd505 -->

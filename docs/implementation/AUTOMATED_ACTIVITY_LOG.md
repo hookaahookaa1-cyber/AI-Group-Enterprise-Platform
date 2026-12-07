@@ -14975,3 +14975,14 @@
 - First line: ## Sequential W0 source assessment — AD-066 (2026-12-07)
 
 <!-- activity-event:comment:7468472945 -->
+
+## 2026-12-07T01:01:14.317Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ff7cc2429d700364fcb1a80632982f4aa38a383
+- Base: main
+- Merged: false
+- Merge commit: 464943a5a8a9c8f4ce0e8b0b9ab0cf39d7ff7d08
+
+<!-- activity-event:pull_request:synchronize:5680597484:4ff7cc2429d700364fcb1a80632982f4aa38a383 -->

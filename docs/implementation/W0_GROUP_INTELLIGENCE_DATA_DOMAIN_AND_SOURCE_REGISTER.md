@@ -1600,3 +1600,36 @@ Relevant domain owners retain professional responsibility for their own product,
 The above is a bounded source inspection. The listed tests were inspected as source files but **were not executed** in this assessment. The acceptance-runner document reports historical CI evidence and states final Owner-directed acceptance is NOT RUN; that historical evidence is not a current rerun. No live QMS, integrated CAPA service, production inspection workflow or production quality dashboard was verified. No code or runtime behavior was changed.
 
 **Assessment conclusion:** AD-042 is **PARTIALLY IMPLEMENTED** at the level of reusable task-quality criteria, synthetic model evaluation, scoped operational metrics, knowledge/learning review and domain-specific security remediation. Its defining enterprise-wide QMS, nonconformity and CAPA capabilities remain unproven / missing from the inspected baseline.
+
+
+## 6.39 AD-043 — Environmental sustainability framework (source-limited assessment)
+
+**Source authority:** Owner-uploaded `Architecture_Master_Register.md`, AD-043 row.  
+**What the available approved source establishes:** AD-043 is fully approved, Enterprise-wide, and its summarized scope is described as the broader corporate environmental sustainability framework. The source records relationships to AD-015 (Enterprise Resource, Capacity & Cost Management) and AD-049 (Energy, Utilities, Environmental Sustainability & Resource Efficiency Management).  
+**Source limitation:** The supplied Architecture Master Register explicitly says the detailed implementation scope is not available in that summary and must not be invented. The other inspected uploaded project references do not supply a detailed AD-043 specification. Repository searches for sustainability/environmental scope did not surface a dedicated AD-043 specification or implementation dossier in the inspected source index.  
+**Disposition:** **APPROVED ARCHITECTURE — DETAILED SCOPE / IMPLEMENTATION NOT ASSESSABLE FROM AVAILABLE EVIDENCE.** Do not classify as Implemented, Designed Only or Missing without the exact approved scope and a bounded implementation review.
+
+### Boundaries that can be stated from the available register
+- AD-043 is Enterprise-wide and represents a broader corporate environmental sustainability framework.
+- AD-049 has a separately named scope for energy, utilities, environmental sustainability and resource efficiency; AD-043 must not be silently collapsed into or replaced by AD-049.
+- AD-015 provides a related resource/capacity/cost management relationship.
+- The exact capability domains, registers, metrics, owners, regulatory obligations, sector-specific applicability, workflows, integrations and acceptance criteria of AD-043 are not available in the supplied summary. No list of environmental topics or control requirements is inferred here.
+
+### Source recovery required
+Recover the exact Owner-approved AD-043 specification or original decision/conversation source. Then reconcile its scope against AD-049 and AD-015, map functional ownership to existing departments, inspect code/tests/integrations and record capability-by-capability status. Preserve existing ID AD-043; do not create a replacement architecture or new ID.
+
+No implementation status, compliance status, environmental performance, emissions baseline, certification, reporting readiness or operational control effectiveness is asserted by this entry.
+
+## 6.40 AD-044 — Approved architecture with detailed source unavailable
+
+**Source authority:** Owner-uploaded `Architecture_Master_Register.md`, AD-044 row.  
+**What the available approved source establishes:** AD-044 is an approved Enterprise-wide architecture included in the fixed AD-001..AD-073 catalogue. The row says its details are established in original project conversations and must be transferred from the original decision reference when the master architecture register is consolidated. It does not provide a title, scope description, related architecture IDs or functional owner.  
+**Disposition:** **APPROVED ARCHITECTURE — NOT ASSESSABLE FROM AVAILABLE EVIDENCE.**
+
+### Required source recovery
+- Retrieve the exact Owner-approved AD-044 title and full specification from its original project conversation/decision source.
+- Confirm scope, purpose, applicability, boundaries, dependencies, functional ownership, records and acceptance criteria verbatim against that source.
+- Only after recovery, compare the specification to current code, tests, integrations and operational evidence.
+- Preserve AD-044. Do not infer its title, create a placeholder architecture scope, assign a department, or classify it as Missing/Designed Only/Implemented based on the absent specification.
+
+**W0 conclusion:** AD-043 and AD-044 remain approved catalogue entries; the documentation gap is source recovery and assessability, not evidence that the Owner's approvals are invalid. No code or runtime changes were made by this source reconciliation.

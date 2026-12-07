@@ -276,11 +276,9 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
                 "annual_registry_return", "Future filing", "Official registry",
                 "https://official.example.invalid/rule", "2026-01-01", "2026-01-01",
                 "2030-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
-                "2026-11-28T10:00:00Z", status=ObligationStatus.ACTIVE,
-                reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
-                owner_approval_ref=f"APR-OWNER-FUTURE-{index:04d}",
+                "2026-11-28T10:00:00Z",
             )
-            self.repo.create("obligation", record)
+            self._persist_active_obligation(record)
         due_record = ComplianceObligation(
             "OBL-DUE-LAST", self.scope, "LE-001", "EG",
             "annual_registry_return", "Due filing", "Official registry",

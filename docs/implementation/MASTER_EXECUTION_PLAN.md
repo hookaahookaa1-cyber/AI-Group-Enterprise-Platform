@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.26 — D05/D06 bounded-read correction merged; TIA commercial-domain gap crosswalk (2026-12-07)
+**Version:** 3.27 — D06 tax read audit coverage (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 1ce6c1606b74b2ba05cfbf4c954624888f3881ad (2026-12-07; PR #1052 merged)
+**Current main HEAD before this documentation increment:** 55a5d69e4eb3672ef7d1b3765553407d029857e5 (2026-12-07; PR #1055 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2367,3 +2367,8 @@ PR #1052 corrects two silent-incompleteness paths without changing the existing 
 ## 3.1.4 W0 §6.134 — TIA commercial-domain vision-to-code crosswalk (2026-12-07)
 
 A bounded review of current TIA models/services against the approved Vision Baseline, Appendix A, Blueprint, AD catalogue and TR-BASE keys found that the inspected implementation remains incomplete in four important commercial capabilities: canonical Product/Service identity and versioned portfolio; evidence-backed counterparty/service-provider capability and geographic coverage; capability-driven intake that does not require a fabricated TradeRequest; and opportunity-level separation of transaction type, relationship, TIA role/rights and remuneration. Group Legal reference records do not alone establish full TIA contract/document lifecycle integration. Exact findings and boundaries are recorded in W0 §6.134. Issue #1053 tracks a field-level ownership/SoR/classification/authorization/audit/test design crosswalk followed by migration-safe implementation slices. No new AD, parallel master or deferred trading model is created.
+
+
+## 3.1.5 W0 §6.135 — D06 tax read audit coverage (2026-12-07)
+
+PR #1055 adds tests proving tax evidence list denial occurs before read audit and that a tax read-audit sink failure propagates rather than returning records. Exact tested head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise Batch, Group Task Contract Tests and Append Event; merged as `55a5d69e4eb3672ef7d1b3765553407d029857e5`. This is test-only evidence. The tax list remains unbounded and lacks a declared pagination/snapshot/completeness contract; no policy or runtime limit is invented.

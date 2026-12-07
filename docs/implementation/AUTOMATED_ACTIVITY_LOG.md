@@ -15366,3 +15366,14 @@
 - `09e39cf29cd9` docs(governance): record DEC-GROUP-013 funding intelligence
 
 <!-- activity-event:push:09e39cf29cd9e178cf41b58fa2b720825266108a -->
+
+## 2026-12-07T01:45:18.819Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f1994c870ec26fce0ca988f667fd6797bdb55baa
+- Base: main
+- Merged: false
+- Merge commit: 3707cb330fec241bed2fc15465a0891fc39f62f6
+
+<!-- activity-event:pull_request:synchronize:5680597484:f1994c870ec26fce0ca988f667fd6797bdb55baa -->

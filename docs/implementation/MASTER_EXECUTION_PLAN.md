@@ -2071,11 +2071,11 @@ DEC-W1-001 assigns D05 policy classes, D02 producer/envelope mapping, D01 operat
 TIA offers retain quote/validity timestamps; evidence retains collection/publication times; claim assessments and verification retain assessment/review times; analysis retains immutable inputs and analysis time. The third-party inventory contract defines richer temporal semantics, but its runtime record is not established. No common cross-domain freshness policy/refresh enforcement is proven. Preserve historical evidence and treat missing policy as UNKNOWN; do not equate a timestamp with current validity. W0 remains ACTIVE / NOT CLOSED.
 
 
-### 17.5 Post-merge live repository and PR refresh — 2026-12-07
+### 17.5 Historical post-merge repository and PR snapshot — 2026-12-07 (main baseline 3b751739; superseded by §17.7)
 
 **Current main:** `3b7517397dea959837217f61c972ef8adddf899a`. The W0 source register is the canonical detailed source/read-path inventory. PR #1012 merged the governance, architecture and AD-001..AD-073 evidence reconciliation (28 documentation files); PR #1016 removed the duplicate DEC-TIA-DATA-001 row and passed the exact-head 983-test Final Enterprise Batch; PR #1017 restored unique, strictly increasing W0 section numbering and passed the Project Activity Ledger on retry. None of these merges implements runtime capability or changes phase acceptance.
 
-**Current open PRs:** #958, #950, #949, #910, #904, #902 and #169 remain Draft, diverged from current main and unmergeable as-is. Preserve unique source material and recreate only after fresh-main review. #904/#902 remain intentionally red probes; #169 remains an unapproved ADR-006 proposal. #985 and #988 are closed unmerged. The current exact heads and dispositions are recorded in W0 §6.96.
+**Open PRs at this historical snapshot:** #958, #950, #949, #910, #904, #902 and #169 were Draft, diverged from that main baseline and unmergeable as-is. Preserve unique source material and recreate only after fresh-main review. #904/#902 remain intentionally red probes; #169 remains an unapproved ADR-006 proposal. #985 and #988 are closed unmerged. The current exact heads and dispositions are recorded in W0 §6.96.
 
 **Current issues:** #510 remains OPEN; #521 remains OPEN / W1 BLOCKING W2; #455 remains OPEN for production Foundation/TIA controls. W0 remains ACTIVE / NOT CLOSED. W2–W7 are not accepted, TIA production integration remains after accepted W7, and the three mandatory production gates remain NOT PROVEN.
 

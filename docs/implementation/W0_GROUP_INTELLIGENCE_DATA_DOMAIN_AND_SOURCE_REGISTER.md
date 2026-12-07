@@ -3881,4 +3881,46 @@ Within existing AD-003/018/036/041, D03/D04, commercial operating architectures 
 **Classification:** D04 knowledge lifecycle and workforce learning are bounded reference implementations with prepared tests; marketing has an evidence-referenced campaign snapshot; finance/research contain separate operational evidence records. The Group-wide commercial outcome-learning loop and Share-by-Default runtime behavior are **Designed Only / Not Established by the inspected paths**. Do not claim this gap is fully assessed across every trading architecture until the remaining W0 inventory is reconciled.
 
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No runtime code, read permission, sharing policy, integration, model training, or production workflow was changed or activated by this source inspection.
+## 6.76 Governed task execution, cross-department handoffs, evidence-backed outputs and operational metrics (2026-12-07)
 
+**Inspection baseline:** `main` tree `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. Inspected task domain/contracts, creation and lifecycle application services, SQLite repositories, handoff/output/review workflows, SLA reference runtime, task performance calculator and focused/integrated tests.
+
+### 6.76.1 Canonical task and execution contract
+
+- `tasks/models.py` defines immutable `TaskRecord` and `TaskTransitionRecord`; task records are distinct from workforce Job/Role Assignments.
+- `tasks/contracts.py` defines `TaskExecutionEnvelope`: task type/version, exact Group/Company/Business scope, requester/accountable owner, objective/priority, versioned input/workflow/output contracts, immutable inputs, required competencies/capabilities/permissions, allowed versioned tools, acceptance criteria, idempotency/correlation IDs, evidence refs, dependencies, reviewer and approval policy refs.
+- Contract documentation explicitly says the envelope is a domain contract, not an authorization or execution mechanism. Foundation authorization, approvals, Tool Broker checks and lifecycle services remain authoritative.
+- `TaskCreationApplicationService` verifies trusted identity, actor/requester consistency, exact scope and matching TaskRecord/envelope; binds the envelope to an approved department package; checks Foundation permission; persists task + contract and audit in one transaction. It creates a Draft task; it does not execute the task or assign an agent.
+- The lifecycle application service revalidates trusted context, scope permission, package binding, approval references, eligible assignee/skill/capacity and output evidence, with audit and optimistic version controls. The pure lifecycle policy records immutable transitions and rejects invalid state changes.
+
+### 6.76.2 Outputs, review and cross-department handoffs
+
+- `tasks/outputs.py` defines versioned task output records with canonical JSON payload digest, evidence references, idempotency key, submitting principal/employee and review metadata. Output service validates the declared output contract and evidence references; reviewer decisions are distinct from submission.
+- `tasks/review_workflow.py` coordinates output review with task lifecycle transition, tracks expected/resulting versions and idempotency, and rejects conflicts. Task completion is therefore not equivalent to an agent merely returning text.
+- `tasks/handoffs.py` defines explicit cross-department handoff records with source/target task IDs, source/target departments, target service, sender/recipient, evidence refs, acceptance criteria, SLA due time, correlation/idempotency, response actor/time and transition history. Handoff workflow validates evidence and target department package, and supports accept/reject/escalate/cancel states.
+- These contracts are useful reusable execution infrastructure. A handoff is a distinct linked record; it must not silently replace the source task or erase responsibility/provenance.
+
+### 6.76.3 SLA and performance evidence
+
+- Task performance calculator computes scope-bounded task counts, completion/cancellation/open/blocked/overdue values and on-time rates from task creation timestamps, due dates and recorded completion transitions. It reports data-quality notes for missing/invalid timestamps and does not invent targets or rate individuals.
+- SLA models/services and tests cover evidence-backed profile/task start, breach, completion and reporting.
+- `sla_runtime.py` explicitly describes itself as an injectable SQLite reference composition: scheduler tick → outbox → worker → transactional inbox → review cases. It starts no threads, schedules no background jobs, provisions no grants and performs no external delivery; schedules are created disabled and cycles run only when explicitly invoked.
+
+### 6.76.4 Test evidence and implementation boundary
+
+Focused tests exist for task envelope validation/immutability, lifecycle transitions, task creation, outputs, review workflow, handoffs, task performance and SLA workflows. `tests/test_d01_integrated_task_cycle.py` composes a full reference cycle using synthetic test-only ports; its test catalog marks department capabilities Approved in fixtures, while the real D01 seed catalog remains Draft.
+
+**Do not overstate:** these source files and test suites establish substantial domain/application reference implementations. They do not establish production-grade distributed execution, deployed workers/schedulers, live AI-agent dispatch, provider activation, persistent production database/recovery, complete multi-company operational telemetry, or live end-to-end external business execution. The current PR head's final enterprise acceptance workflow is skipped; no pass is claimed for these suites from that run.
+
+### 6.76.5 Reconciliation against approved operating requirements
+
+1. **Human execution pool:** integrate human-required work requests with the approved Owner + VP dual-dashboard audience and one atomic claim/lease, so either eligible human can claim and the other view reflects the claim. The task lifecycle's single `assignee_id` alone does not prove the shared-audience/atomic-claim behavior.
+2. **Agent and human assignment:** retain skill/capability, authority, availability, capacity, location, workload and safety checks. Task assignment is execution authority only; it does not grant contract/payment/transaction approval.
+3. **End-to-end orchestration:** demonstrate a real workflow from signal/opportunity → governed task creation → agent/human execution → evidence-backed output → review/approval where required → cross-department handoff → business outcome record → institutional learning.
+4. **Runtime durability:** productionize repository, event/outbox/inbox, scheduler/worker, retries/dead-letter/recovery, observability and independent durable recovery evidence under W1/W6 gates. Reference SQLite compositions are not substitutes.
+5. **Outcome correlation:** link task/handoff/output evidence to the commercial object and actual business outcome, not only task status. Reuse the outcome-learning criteria in §6.75.
+6. **Acceptance:** verify atomic dual-human claiming under concurrent attempts; duplicate/idempotent event delivery; crash/restart recovery; exact-scope denial; invalid/expired authority revalidation; output digest/evidence integrity; reviewer independence; handoff rejection/escalation and SLA breach; human/agent attribution; actual outcome correlation; and no unauthorized external action.
+
+**Classification:** task contracts, local persistence adapters, lifecycle, outputs/review, handoffs and task metrics are **Implemented in reference/application form with focused test suites present**. Production execution autonomy and the complete human-pool → business-outcome → institutional-learning loop remain **Not Established / Partially Implemented** pending integrated runtime and operational evidence.
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No runtime code, production worker, scheduler, provider, access grant or external action was changed or activated by this review.

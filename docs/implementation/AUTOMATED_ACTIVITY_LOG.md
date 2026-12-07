@@ -18558,3 +18558,11 @@
 - `b0d9c0eeec42` docs(plan): add Group Intelligence read-path checkpoint
 
 <!-- activity-event:push:b0d9c0eeec42777b2a9ff9f3592cfc0f50a63981 -->
+
+## 2026-12-07T04:29:21.970Z — Push to refs/heads/docs/w0-group-intelligence-read-path-audit-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bc6891bffd52` docs(architecture): refresh current Group Intelligence evidence status
+
+<!-- activity-event:push:bc6891bffd52496fba2f605d61d68a1f36119655 -->

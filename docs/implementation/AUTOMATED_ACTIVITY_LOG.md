@@ -23340,3 +23340,14 @@
 - `1f3bfd5596bd` docs(w1): record delegated GAP-06/GAP-07 and source-port decisions
 
 <!-- activity-event:push:1f3bfd5596bd2ff1b0ce6da926c614df84f188da -->
+
+## 2026-12-07T17:23:13.733Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f3bfd5596bd2ff1b0ce6da926c614df84f188da
+- Base: main
+- Merged: false
+- Merge commit: 1a9d211017d9816a79394779c810b12be2ecbe3a
+
+<!-- activity-event:pull_request:synchronize:5694979227:1f3bfd5596bd2ff1b0ce6da926c614df84f188da -->

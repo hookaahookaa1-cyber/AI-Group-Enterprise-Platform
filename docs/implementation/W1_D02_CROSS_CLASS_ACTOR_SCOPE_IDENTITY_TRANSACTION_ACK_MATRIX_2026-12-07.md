@@ -2,7 +2,7 @@
 
 **Status:** Internal crosswalk / evidence index; not an accepted D02 contract.  
 **Baseline:** PR #1067 branch, current reviewed head before this file `c8146cbc86b3e025a223f2de11adb719e48d7f8c`.  
-**Inputs:** Dedicated D02 source maps EC-01–EC-11; EC-12 D02 v1.1 technical contract and technical assessment (a dedicated EC-12 exact source matrix remains outstanding); D05 exact class decisions, D01 operational reviews, D04 records reviews, Architecture/Security bounded dispositions, current Foundation/Group Tool/TIA source.  
+**Inputs:** Dedicated D02 source maps EC-01–EC-12 (EC-12 map added in PR branch as `W1_D02_EC12_SECRET_ACCESS_EXACT_SOURCE_IDENTITY_TRANSACTION_ACK_MAP_2026-12-07.md`); D05 exact class decisions, D01 operational reviews, D04 records reviews, Architecture/Security bounded dispositions, current Foundation/Group Tool/TIA source.  
 **Purpose:** Make source-specific facts comparable without inventing a universal actor, scope parser, event envelope, transaction, acknowledgement or proof model.
 
 ## 1. Cross-class matrix
@@ -78,3 +78,8 @@ DEC-GROUP-003 supersedes earlier D02/Architecture-Security wording that AD-040 e
 No runtime/schema/API/permission/provider/key/retention/history-export/bridge/replay/restore/deployment/production action is authorized by this matrix.
 
 W0 ACTIVE / NOT CLOSED. W1/#521 OPEN / BLOCKING W2. W2–W7 unaccepted. Three mandatory production gates NOT PROVEN. TIA production integration remains after accepted W7.
+
+
+### EC-12 mapping completion note — 2026-12-07
+
+The dedicated EC-12 exact producer/source/actor/scope/identity/transaction/acknowledgement map is now present in this PR branch. This closes the documentary missing-map item only. It does not close A1–A10, prove complete TIA pre-service denial attribution, provide stable Secret operation identity, establish a durable audit acknowledgement, provider idempotency/status, independent history or production composition. The EC-12 source map is based on current-main source hashes and explicitly records the historical PR #961 test evidence without claiming those tests were re-run in this increment. D02 remains DRAFT / unaccepted.

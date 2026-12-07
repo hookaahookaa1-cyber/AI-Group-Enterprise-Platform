@@ -16226,3 +16226,14 @@
 - `3fdaacc25c56` docs(w0): distinguish TIA claim evidence from file evidence
 
 <!-- activity-event:push:3fdaacc25c5635ab37e183ff4ac30f7a856d2814 -->
+
+## 2026-12-07T03:00:11.295Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3fdaacc25c5635ab37e183ff4ac30f7a856d2814
+- Base: main
+- Merged: false
+- Merge commit: 0c81fa9e3f3dbcd6b8f9583bec23a3af649d5d28
+
+<!-- activity-event:pull_request:synchronize:5680597484:3fdaacc25c5635ab37e183ff4ac30f7a856d2814 -->

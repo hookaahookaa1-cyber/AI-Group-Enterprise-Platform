@@ -3473,3 +3473,67 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-070 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Legal contract, brand rights, venture and marketplace components are adjacent dependencies, not an implemented franchise/licensing network.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No franchisee/licensee, franchise agreement, brand license, territory grant, franchise fee, royalty, operating manual, franchise portal, external account, legal filing, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.68 AD-071 — Unified Enterprise Government, Public Sector & Institutional Relations Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-071 row:
+- **Title:** Unified Enterprise Government, Public Sector & Institutional Relations Management Architecture.
+- **Summary:** government, public-sector, institutional and official-authority relationships.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-017 (Enterprise Governance, Policy, Compliance & Obligation Management), AD-028 (International Trade, Import, Export & Customs) and AD-052 (Market Entry, Country Expansion & Internationalization).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the recovered AD-071-specific scope. The bounded repository search found legal/regulatory research and obligation foundations but no dedicated government/public-sector relations lifecycle or detailed AD-071 specification.
+
+### Adjacent evidence that exists
+
+1. **D05 Legal & Governance** provides legal/regulatory research, entity/licensing research, compliance obligation records, counterparty/legal risk screening and qualified counsel handoff. The D05 reference design explicitly leaves government registries and official legal databases unconnected and is not a government relations system.
+2. **Legal entity and compliance obligation records** in `src/group_operating_systems/legal/models.py` preserve jurisdiction, competent authority, official source, publication/effective dates, review, approval and completion evidence. These support obligation tracking but do not manage institutional relationships, meetings, engagement strategy or public-sector account lifecycle.
+3. **D07 Strategy and AD-052** support country/market entry research and cross-department assessment, including legal/regulatory, finance, marketing and operating readiness. They do not provide a government affairs/institutional relations portfolio.
+4. **TIA counterparty profiles** support external buyers/suppliers/manufacturers/distributors and other commercial roles. The model does not define a dedicated government authority, public entity, regulator, ministry, municipality, sovereign fund or institutional stakeholder lifecycle.
+5. **AD-072** is the separate tender/bid/proposal/competitive opportunity architecture. Its catalogue presence does not establish government relations or public-sector tender operations.
+6. **AD-017** owns policies, obligations, compliance and governance; AD-028 owns international trade/customs. These are related legal/operational domains, not a public-sector engagement management system.
+
+### Gaps not evidenced in this inspection
+
+- Government/public-sector/institutional stakeholder master with authority level, mandate, jurisdiction, remit, official contacts, organizational hierarchy and relationship history.
+- Stakeholder segmentation across ministries, regulators, customs, municipalities, public agencies, sovereign authorities, state-owned entities, public buyers, development institutions, international organizations and sovereign funds.
+- Government/institutional engagement strategy, objectives, account plans, meeting/visit records, agenda, minutes, actions, commitments and follow-up.
+- Official representative, delegated authority, mandate, appointment, protocol and authorized signatory verification.
+- Permit, concession, license, public service mandate, public-private partnership, government service contract and sovereign authorization relationship tracking.
+- Public-sector procurement and tender boundary coordination with AD-072; eligibility, registration, supplier qualification, procurement rules and award/contract lifecycle.
+- Government affairs/legal compliance: lobbying/representation registration, gifts/hospitality, public-official conflicts, anti-bribery, transparency, disclosure and recordkeeping requirements by jurisdiction.
+- Public consultation, policy submissions, hearings, consultation responses, regulatory engagement and institutional correspondence.
+- Government program, grant, incentive, concession, public funding and development-finance relationship lifecycle.
+- Cross-border sovereign/institutional engagement and diplomatic/protocol requirements.
+- Public-sector contract obligations, milestones, service levels, reporting, audit rights, public accountability and termination/renewal.
+- Government relationship risk, political exposure, conflict of interest, beneficial ownership, sanctions/AML and reputational review integration.
+- Secure official document exchange, portal, case/correspondence tracking, government registry and official authority API integrations.
+- No government mandate, concession, public contract, license, public official contact, regulator relationship, grant, public funding or sovereign authorization is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-071 owns Group/Business government, public-sector and institutional relationship strategy, stakeholder engagement records, official-authority interactions and relationship coordination.
+- AD-017 owns governance, policies, obligations and compliance; AD-030 owns legal entities/contracts/legal rights; AD-071 links official relationships and engagement records to those systems without duplicating legal obligations or contracts.
+- AD-028 owns import/export/customs execution and trade documents; AD-052 owns country-entry and localization decisions; AD-056 owns product regulatory conformity/market access; AD-072 owns tenders/bids/proposals and competitive public/private opportunities.
+- AD-021 owns general counterparty/relationship master; AD-058 external stakeholder portals/collaboration; AD-067 strategic partnerships/JVs; AD-068 M&A/strategic investment; AD-071 specializes in government/public-sector/institutional relations.
+- AD-059/061 cover financial crime and responsible-business due diligence; public-sector engagement must use their controls where relevant, but they are not replaced by AD-071.
+- D05 Legal/Governance owns legal authority, public-sector rules, obligations and integrity review; D07 Strategy owns strategic/institutional opportunity analysis; D06 Finance owns public funding/grant/contract financial records; D01 coordinates engagement workflow; D08 communications supports approved public messaging; relevant Business Owners own actual service delivery.
+- A government contact, meeting, introduction, public announcement or draft letter does not establish official authorization, concession, procurement award, license, contract, government endorsement or permission to operate.
+- Distinguish regulator, public buyer, ministry, sovereign authority, state-owned enterprise, international institution and private counterparty; each has different authority and legal status.
+- Lawful public-sector business and sovereign-authority services are not rejected merely by sector label. Actual mandate, jurisdiction, authority, procurement/concession instrument, counterparties and applicable restrictions must be verified. No evasion, concealment, improper inducement or misrepresentation is supported.
+- No new central department is created; D05, D07, D06, D01 and relevant Business Owners coordinate the function under existing authority and controls.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Legal/regulatory source and obligation records | Partially Implemented in AD-017/030 scope | Competent authority/source/jurisdiction and obligation evidence records exist; no engagement lifecycle |
+| Country/market-entry research | Partially Implemented in AD-052 scope | Cross-department market-entry scenario and Strategy/Research records exist; no government affairs portfolio |
+| General counterparty records | Partially Implemented in AD-021/TIA scope | Commercial counterparties and roles exist; no government/institution-specific stakeholder master |
+| Tender/bid/proposal | Designed Only / AD-072 catalogue boundary in this assessment | No AD-071 public-sector engagement workflow established by the adjacent tender catalogue |
+| AD-071 government and institutional relations | **DESIGNED ONLY — catalogue-level scope; detailed specification not assessable** | No dedicated AD-071 specification, government stakeholder model, engagement/correspondence lifecycle, official mandate/authorization record, test suite or operational evidence was found in this bounded review. |
+
+**Assessment conclusion:** AD-071 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Legal obligation, country-entry, counterparty and tender foundations are dependencies, not an implemented government/public-sector relations system.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No government account, official relationship, concession, license, public mandate, public contract, grant, tender award, public official engagement, portal, external communication, payment, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

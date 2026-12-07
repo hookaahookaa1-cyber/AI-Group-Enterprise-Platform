@@ -2029,3 +2029,7 @@ AD-059's concise scope is approved: identify fraud and financial-crime risk indi
 ## 34. W0 AD-060 evidence boundary — 2026-12-07
 
 D06 has reference capabilities for budgeting, ledger, AP/AR invoice/settlement evidence, tax-source controls and funding analysis. The inspected scope does not establish a complete AD-060 credit-risk, exposure/collections, underwriting, facility/guarantee or trade-finance workflow. These primitives are not proof of AD-060 completion. Detailed specification and jurisdictional applicability remain unverified. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+## 35. W0 AD-061 responsible supply-chain due-diligence boundary — 2026-12-07
+
+D05 has reference legal-entity, contract and compliance-obligation workflows and its DOS assigns responsible supply-chain/human-rights due diligence where relevant. A dedicated AD-061 assessment, remediation and monitoring lifecycle was not established in the inspected scope. Treat existing legal records as supporting primitives only; validate applicability by entity/activity/jurisdiction. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

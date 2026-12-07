@@ -848,3 +848,13 @@ Reuse D05 legal-entity, contract, official-source and compliance-obligation reco
 ## 29. W0 dependency — AD-062–AD-064 specialist coverage (2026-12-07)
 
 Reuse D08 rights evidence, D03 source governance and D02 incident primitives without treating them as complete architecture coverage. W3 maps departmental capabilities; W5 validates cross-company scenarios; W6 proves incident, continuity and recovery operations; W7 accepts evidence. Preserve separate ownership for IP rights, information integrity and enterprise crisis command.
+
+## 30. W0 AD-065–AD-073 implementation dependency summary (2026-12-07)
+
+- **AD-065–066:** Group intelligence feeds market/country context into D07; Company Factory reuses AD-019, existing departments and shared services. Company creation and activation remain separate approvals.
+- **AD-067–068:** reuse AD-021 relationships, AD-030 legal contracts, AD-019 portfolio and D06 financial analysis; no inferred JV, equity, acquisition or capital transaction.
+- **AD-069–070:** reuse AD-022 commercial/customer, AD-032 marketing, AD-058 collaboration and AD-030 legal; listing preparation is not a marketplace, and brand/license records are not franchise operations.
+- **AD-071–072:** reuse AD-017 governance, AD-028 trade, AD-052 market entry, AD-022 commercial and AD-050 pricing; catalogue scope is not an operating government-relations or tender lifecycle.
+- **AD-073:** reuse AD-002 operating model and AD-034 service management; D01 catalogue/handoff primitives do not prove Group-wide service contracts, SLAs/OLAs or intercompany delivery.
+
+Detailed classifications are in W0 source register §§6.62–6.70. W3/W5/W6/W7 remain the implementation, integration, operational and acceptance gates; no new phase or architecture ID is created. W1 remains OPEN / BLOCKING W2.

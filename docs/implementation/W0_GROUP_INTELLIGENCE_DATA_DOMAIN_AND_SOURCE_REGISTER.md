@@ -3674,63 +3674,6 @@ This entry records architecture recovery/approval and bounded source status. It 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No enterprise service catalogue was promoted to approved/active, no SLA/OLA target or intercompany charge was created, and no shared-service contract, service fee, chargeback, external provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.44 Owner-approved Funding & Capital Access Intelligence — DEC-GROUP-013 (2026-12-07)
-
-The Owner approved a Group-wide Funding & Capital Access Intelligence capability. Canonical design: `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`. It discovers, classifies, screens, validates, evaluates, prepares and tracks grants, technical assistance, concessional/development finance, credit lines, guarantees, trade finance, venture debt, equity and related lawful support for eligible Group Companies, Businesses and projects.
-
-**Architecture reuse:** AD-018 research/evidence; AD-019 strategic opportunity/portfolio; AD-029 financial planning/accounting/treasury; AD-030 legal/contracts; AD-050 costing/profitability; AD-059 integrity/financial-crime controls; AD-060 credit/trade finance; AD-066 Company Factory; AD-072 tender/bid/proposal. D07 coordinates; D03 researches; D06 assesses financial terms; D05 reviews legal/compliance; relevant subsidiary owns applicant facts and execution. No new department, architecture ID, phase or duplicate system of record is created.
-
-**Key distinction:** discovered opportunity, preliminary match, validated eligibility, application drafted, approved to submit, submitted, awarded, agreement executed and disbursed are separate states. Award value is not cash received; a finance-company credit line for onward lending is not unrestricted operating cash. Eligibility depends on the exact applicant, legal entity, jurisdiction, sector, project, costs and current call terms.
-
-**Evidence classification:** Approved Design / Documented Only. No live funding-source crawler, verified opportunity database, automated eligibility engine, application submission integration, award-management runtime, bank integration, payment execution, production operation or funding outcome is established by this decision. Repository source inspection and functional test execution for this new capability are not claimed. The specification lists official discovery portals as examples only; each live call and eligibility condition requires fresh source validation.
-
-**W0 disposition:** add to the enterprise capability reconciliation and map to existing architectures. Do not treat this as a W0–W7 reorder, a new production gate or TIA integration authorization. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
-
-## 6.45 Group structure clarification — one Holding with subsidiary Companies
-
-For purposes of the approved Group vision, AI Group is one Holding-level institutional operating system with multiple subsidiary Companies and diverse Businesses, served by one Group Core. It is not a federation of multiple independent Holding companies. Company-level legal identity (where applicable), workspaces, data, permissions, budgets and operating accountability remain distinct. The Group Core provides reusable intelligence and shared capabilities; Industry/Commodity Specialist Packs extend domain knowledge; Company Factory configures only the capabilities relevant to each subsidiary's approved operating model. This clarifies the target structure under DEC-GROUP-005 and does not assert legal incorporation or runtime implementation.
-
-
-## 6.46 Online-first, offline-capable bidirectional synchronization — DEC-GROUP-014
-The Owner-approved operating direction is online-first with offline-capable read/work, optional bounded local intelligence and controlled bidirectional synchronization after reconnect. Canonical specification: `docs/architecture/ONLINE_FIRST_OFFLINE_CAPABLE_BIDIRECTIONAL_SYNC.md`. Required controls include exact-scope cache access, provenance, versioning, idempotency, conflict detection/resolution, authorization/policy revalidation, audit and pending-only treatment of external/legal/financial actions. Reuses AD-003/007/009/011/018/033/034/037/038/041/073; no new architecture ID, department or phase.
-
-**Evidence classification:** Approved Design / Not Implemented or Not Verified by this documentation change. No offline client, local model, encrypted device cache, bidirectional sync runtime, conflict-resolution service or production continuity capability is claimed. This direction remains within W0–W7; W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; three mandatory production gates remain NOT PROVEN.
-
-
-## 6.47 Project conversation decision reconciliation
-The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 must not be promoted to formal Owner-approved status without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
-
-
-## 6.48 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
-
-The Owner confirmed the Group-wide commercial operating principle: commercial knowledge and reusable source/evidence discovered by any Company, department or Agent should be available for reuse across the Group by default, according to the receiving Agent's business domain and task. The originating Company/Agent must remain visible in provenance; discovery does not confer exclusive ownership of reusable commercial knowledge. This expands the practical interpretation of DEC-GROUP-004 and DEC-GROUP-005 and is aligned with the original Group vision.
-
-**Required behavior**
-- Agents query the institutional knowledge/source layer before repeating external research; reuse valid findings and refresh only stale, missing or contextually different information.
-- Preserve original source/evidence, originating Company/Agent, discovery and observation time, verification/freshness, commercial context, and append-only version history including actor, reason, evidence and before/after values.
-- Keep distinct dated offers, prices, terms, capacities and commitments; do not overwrite historical values or compare non-equivalent terms.
-- Group Core connects information and resources across Companies/Businesses to discover opportunities that are not visible within one Company alone.
-- Example: match a Commodity Company's transport demand with another Group Company's existing transport provider, negotiated rates, fleet suitability, available capacity, delivery performance and project commitments; compare internal and external options using feasibility, equivalent service scope and total cost before recommending.
-- Learn from actual transaction and operational outcomes, retaining context, dates, evidence, sample limitations and contrary results. Do not convert isolated observations into unsupported universal supplier/provider ratings.
-- Commercial sharing is the default. Apply narrow, documented restrictions only to classified, privileged, personal, contractual-confidential or otherwise protected information. If raw source access is restricted, share the maximum permitted facts, provenance and appropriately redacted/derived evidence.
-- Sharing knowledge does not merge company source records, contracts, budgets, legal obligations or transaction authority.
-- Avoid routine approvals for permitted read/search/compare/synthesis/internal recommendation work. External communications, RFQs/offers where controlled, contracts, payments, regulated/legal actions, production changes and Owner-reserved matters retain their existing approval and authority rules.
-
-**Cross-company synergy scope:** suppliers, buyers/customers, products/specifications, demand, price/offer history, inventory, transport/fleet and warehouse capacity, logistics, assets, customer channels, specialist capabilities, costs, funding opportunities, operating commitments and actual performance/outcomes. D07 coordinates opportunity synthesis; D03 researches; D04 curates institutional learning; D02 supports data/integration; D01 contributes operating capacity; D06 analyzes financial impact; D05 determines applicable confidentiality/classification/legal restrictions; relevant Companies validate their own source records and execute approved transactions.
-
-**Commercial Friction & Opportunity Loss Assessment:** any new or existing restriction affecting knowledge reuse or internal coordination should identify the concrete risk/obligation, commercial opportunity it may block, narrower alternative, duplicate-work impact and whether automatic enforcement can protect the risk without interrupting permitted work. Controls that create friction without a substantiated protection purpose should be redesigned or removed.
-
-**Architecture reuse:** DEC-GROUP-004/005; AD-003/018/019/025/027/036/038/041/066 and existing task, source, evidence, records, workflow and audit services. No new department, architecture ID, phase or parallel system of record.
-
-**Evidence classification:** Owner-approved design direction / documentation-only in this PR. No runtime Group knowledge graph, search reuse engine, source synchronization, cross-company provider matching, performance-learning model, permissions change, provider integration, external action or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
-
-
-## 6.49 Automatic Group-wide learning from evidence and outcomes
-
-Institutional learning is Group-wide and automatic by default: when a Company/Agent produces a source-grounded finding or records an actual commercial/operational outcome, the resulting reusable lesson is incorporated into shared Group intelligence without a separate meeting or routine administrative approval. All relevant Companies/Agents may benefit according to their task/domain. Capture the evidence, originating Company/Agent, event and observation dates, context, sample size, confidence, contrary evidence and limitations. Distinguish observed/verified facts from inferences, predictions and recommendations. Update future recommendations from actual quote validity, supplier responsiveness, negotiated outcomes, delivery reliability, quality, costs, delays, claims and customer/operational results. Do not generalize beyond the evidence or convert one transaction into an absolute supplier/provider rating. Automated learning must not silently rewrite source records, Company transactions, contracts or financial/legal obligations; it updates derived institutional knowledge and recommendations with provenance and version history. Corrected or disputed outcomes append new evidence and preserve prior history. Learning and knowledge reuse do not themselves authorize external communications, commitments, payments, legal actions or other reserved execution.
-
-**Evidence classification:** Owner-approved design direction / documentation-only. No runtime learning engine, automated model update, supplier scoring implementation or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
-
 ## 6.71 Group Command Center, Document Center and multimodal intake requirement — 7 December 2026
 
 Owner approval DEC-GROUP-015 establishes the Group Command Center as the comprehensive Holding management and operating experience. Canonical product requirements: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`; architecture home: AD-037, reusing AD-038/058 and existing identity, task, event, notification, analytics and provider services.
@@ -4246,3 +4189,60 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - **Inventory design:** the approved third-party inventory contract requires separate source-published, observed/as-of, recorded and assessment times, with policy-specific freshness and UNKNOWN when no applicable policy exists. The inspected TIA code does not establish that inventory observation model/runtime yet.
 - **Gap:** no common implemented freshness policy was established across buyer activity, supplier offers, verification, landed-cost inputs and stock observations. A timestamp alone is not a freshness decision.
 - **Status:** provenance/time fields exist in several TIA records; unified freshness evaluation, refresh triggers and stale-data enforcement remain NOT ESTABLISHED. Preserve historical values and do not present expired/unknown/stale information as current.
+
+## 6.90 Owner-approved Funding & Capital Access Intelligence — DEC-GROUP-013 (2026-12-07)
+
+The Owner approved a Group-wide Funding & Capital Access Intelligence capability. Canonical design: `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`. It discovers, classifies, screens, validates, evaluates, prepares and tracks grants, technical assistance, concessional/development finance, credit lines, guarantees, trade finance, venture debt, equity and related lawful support for eligible Group Companies, Businesses and projects.
+
+**Architecture reuse:** AD-018 research/evidence; AD-019 strategic opportunity/portfolio; AD-029 financial planning/accounting/treasury; AD-030 legal/contracts; AD-050 costing/profitability; AD-059 integrity/financial-crime controls; AD-060 credit/trade finance; AD-066 Company Factory; AD-072 tender/bid/proposal. D07 coordinates; D03 researches; D06 assesses financial terms; D05 reviews legal/compliance; relevant subsidiary owns applicant facts and execution. No new department, architecture ID, phase or duplicate system of record is created.
+
+**Key distinction:** discovered opportunity, preliminary match, validated eligibility, application drafted, approved to submit, submitted, awarded, agreement executed and disbursed are separate states. Award value is not cash received; a finance-company credit line for onward lending is not unrestricted operating cash. Eligibility depends on the exact applicant, legal entity, jurisdiction, sector, project, costs and current call terms.
+
+**Evidence classification:** Approved Design / Documented Only. No live funding-source crawler, verified opportunity database, automated eligibility engine, application submission integration, award-management runtime, bank integration, payment execution, production operation or funding outcome is established by this decision. Repository source inspection and functional test execution for this new capability are not claimed. The specification lists official discovery portals as examples only; each live call and eligibility condition requires fresh source validation.
+
+**W0 disposition:** add to the enterprise capability reconciliation and map to existing architectures. Do not treat this as a W0–W7 reorder, a new production gate or TIA integration authorization. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+## 6.91 Group structure clarification — one Holding with subsidiary Companies
+
+For purposes of the approved Group vision, AI Group is one Holding-level institutional operating system with multiple subsidiary Companies and diverse Businesses, served by one Group Core. It is not a federation of multiple independent Holding companies. Company-level legal identity (where applicable), workspaces, data, permissions, budgets and operating accountability remain distinct. The Group Core provides reusable intelligence and shared capabilities; Industry/Commodity Specialist Packs extend domain knowledge; Company Factory configures only the capabilities relevant to each subsidiary's approved operating model. This clarifies the target structure under DEC-GROUP-005 and does not assert legal incorporation or runtime implementation.
+
+
+## 6.92 Online-first, offline-capable bidirectional synchronization — DEC-GROUP-014
+The Owner-approved operating direction is online-first with offline-capable read/work, optional bounded local intelligence and controlled bidirectional synchronization after reconnect. Canonical specification: `docs/architecture/ONLINE_FIRST_OFFLINE_CAPABLE_BIDIRECTIONAL_SYNC.md`. Required controls include exact-scope cache access, provenance, versioning, idempotency, conflict detection/resolution, authorization/policy revalidation, audit and pending-only treatment of external/legal/financial actions. Reuses AD-003/007/009/011/018/033/034/037/038/041/073; no new architecture ID, department or phase.
+
+**Evidence classification:** Approved Design / Not Implemented or Not Verified by this documentation change. No offline client, local model, encrypted device cache, bidirectional sync runtime, conflict-resolution service or production continuity capability is claimed. This direction remains within W0–W7; W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; three mandatory production gates remain NOT PROVEN.
+
+
+## 6.93 Project conversation decision reconciliation
+The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 must not be promoted to formal Owner-approved status without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
+
+
+## 6.94 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
+
+The Owner confirmed the Group-wide commercial operating principle: commercial knowledge and reusable source/evidence discovered by any Company, department or Agent should be available for reuse across the Group by default, according to the receiving Agent's business domain and task. The originating Company/Agent must remain visible in provenance; discovery does not confer exclusive ownership of reusable commercial knowledge. This expands the practical interpretation of DEC-GROUP-004 and DEC-GROUP-005 and is aligned with the original Group vision.
+
+**Required behavior**
+- Agents query the institutional knowledge/source layer before repeating external research; reuse valid findings and refresh only stale, missing or contextually different information.
+- Preserve original source/evidence, originating Company/Agent, discovery and observation time, verification/freshness, commercial context, and append-only version history including actor, reason, evidence and before/after values.
+- Keep distinct dated offers, prices, terms, capacities and commitments; do not overwrite historical values or compare non-equivalent terms.
+- Group Core connects information and resources across Companies/Businesses to discover opportunities that are not visible within one Company alone.
+- Example: match a Commodity Company's transport demand with another Group Company's existing transport provider, negotiated rates, fleet suitability, available capacity, delivery performance and project commitments; compare internal and external options using feasibility, equivalent service scope and total cost before recommending.
+- Learn from actual transaction and operational outcomes, retaining context, dates, evidence, sample limitations and contrary results. Do not convert isolated observations into unsupported universal supplier/provider ratings.
+- Commercial sharing is the default. Apply narrow, documented restrictions only to classified, privileged, personal, contractual-confidential or otherwise protected information. If raw source access is restricted, share the maximum permitted facts, provenance and appropriately redacted/derived evidence.
+- Sharing knowledge does not merge company source records, contracts, budgets, legal obligations or transaction authority.
+- Avoid routine approvals for permitted read/search/compare/synthesis/internal recommendation work. External communications, RFQs/offers where controlled, contracts, payments, regulated/legal actions, production changes and Owner-reserved matters retain their existing approval and authority rules.
+
+**Cross-company synergy scope:** suppliers, buyers/customers, products/specifications, demand, price/offer history, inventory, transport/fleet and warehouse capacity, logistics, assets, customer channels, specialist capabilities, costs, funding opportunities, operating commitments and actual performance/outcomes. D07 coordinates opportunity synthesis; D03 researches; D04 curates institutional learning; D02 supports data/integration; D01 contributes operating capacity; D06 analyzes financial impact; D05 determines applicable confidentiality/classification/legal restrictions; relevant Companies validate their own source records and execute approved transactions.
+
+**Commercial Friction & Opportunity Loss Assessment:** any new or existing restriction affecting knowledge reuse or internal coordination should identify the concrete risk/obligation, commercial opportunity it may block, narrower alternative, duplicate-work impact and whether automatic enforcement can protect the risk without interrupting permitted work. Controls that create friction without a substantiated protection purpose should be redesigned or removed.
+
+**Architecture reuse:** DEC-GROUP-004/005; AD-003/018/019/025/027/036/038/041/066 and existing task, source, evidence, records, workflow and audit services. No new department, architecture ID, phase or parallel system of record.
+
+**Evidence classification:** Owner-approved design direction / documentation-only in this PR. No runtime Group knowledge graph, search reuse engine, source synchronization, cross-company provider matching, performance-learning model, permissions change, provider integration, external action or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.95 Automatic Group-wide learning from evidence and outcomes
+
+Institutional learning is Group-wide and automatic by default: when a Company/Agent produces a source-grounded finding or records an actual commercial/operational outcome, the resulting reusable lesson is incorporated into shared Group intelligence without a separate meeting or routine administrative approval. All relevant Companies/Agents may benefit according to their task/domain. Capture the evidence, originating Company/Agent, event and observation dates, context, sample size, confidence, contrary evidence and limitations. Distinguish observed/verified facts from inferences, predictions and recommendations. Update future recommendations from actual quote validity, supplier responsiveness, negotiated outcomes, delivery reliability, quality, costs, delays, claims and customer/operational results. Do not generalize beyond the evidence or convert one transaction into an absolute supplier/provider rating. Automated learning must not silently rewrite source records, Company transactions, contracts or financial/legal obligations; it updates derived institutional knowledge and recommendations with provenance and version history. Corrected or disputed outcomes append new evidence and preserve prior history. Learning and knowledge reuse do not themselves authorize external communications, commitments, payments, legal actions or other reserved execution.
+
+**Evidence classification:** Owner-approved design direction / documentation-only. No runtime learning engine, automated model update, supplier scoring implementation or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

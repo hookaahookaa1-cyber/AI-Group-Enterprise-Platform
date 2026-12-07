@@ -28,8 +28,8 @@
 | DEC-GROUP-010 — AD-042 quality management | Documented in PR #1012 | Canonical specification and Decision Register |
 | DEC-GROUP-011 — AD-043 sustainability/ESG | Documented in PR #1012 | Recovered canonical specification and Decision Register |
 | DEC-GROUP-012 — AD-044 innovation/research/experimentation | Documented in PR #1012 | Recovered canonical specification and Decision Register |
-| DEC-GROUP-013 — Funding & Capital Access Intelligence | Added in this PR | Canonical design, D06 alignment, department traceability and W0 §6.44 |
-| DEC-GROUP-014 — online-first, offline-capable, bidirectional synchronization | Added in this PR | Canonical design, Architecture Baseline, Vision Map and W0 §6.46 |
+| DEC-GROUP-013 — Funding & Capital Access Intelligence | Added in this PR | Canonical design, D06 alignment, department traceability and W0 §6.90 |
+| DEC-GROUP-014 — online-first, offline-capable, bidirectional synchronization | Added in this PR | Canonical design, Architecture Baseline, Vision Map and W0 §6.92 |
 
 ## 3. Architecture approvals/reviews requiring careful status handling
 

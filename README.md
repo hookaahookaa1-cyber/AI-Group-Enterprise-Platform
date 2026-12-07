@@ -707,3 +707,8 @@ W0 §6.130 records a bounded source inspection of TIA and related Group referenc
 ## Latest W0 continuation — freshness and offer validity map (2026-12-07)
 
 W0 §6.131 adds [TIA Source Freshness and Offer Validity Working Matrix](docs/governance/TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_WORKING_MATRIX.md). It maps source timestamps and confirms the inspected offer intake/analysis paths do not enforce expiry. No universal TTL, quote extension or runtime enforcement is approved. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## Latest W0 continuation — D05/D06 read-path review (2026-12-07)
+
+PR #1050 merged at `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb`. W0 §6.132 records bounded implementation/test findings: legal due-obligations and invoice lists are limited to 500 without pagination/completeness markers; budget report fails closed at 500; tax listing lacks a declared bound/page contract; ledger trial balance aggregates without snapshot/page semantics. Audit exceptions propagate in tested facades, but durable production acknowledgement is not proven. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. See [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md) v3.24 and [W0 register](docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §6.132.

@@ -780,3 +780,11 @@ W1 exact-scope evidence authorization, cross-store UNKNOWN semantics, audit comp
 W0 source register §6.74 maps `tia/evidence/models.py`, `sqlite_repository.py` and `tests/test_tia_evidence.py`. TIA `EvidenceItem`/`ClaimAssessment` persist source observations and attributed claim assessments; the repository does not fetch/validate websites or store file bytes. Foundation `EvidenceRecord`/`EvidenceContentStore` instead manage resource-scoped files and integrity metadata.
 
 Keep these record families typed and linked, not merged: a source observation is not a downloadable document, and a file digest does not validate a commercial claim. Group Knowledge/Document Center may connect them through explicit references and provenance. Cross-company reads remain gated by W1 exact-scope authorization and audit.
+
+## 17. W0 source evidence — D04 knowledge, workforce learning and commercial outcome learning (2026-12-07)
+
+See W0 source register §6.75. Existing D04 knowledge service provides Draft→independent Review→Owner-approved Publish, supersession/archive history and purpose-audited Published-only reads with classification/audience checks. D04 learning provides Group-scoped training modules, assessments, paths, human/AI assignments and verified evaluation results. Marketing captures evidence-referenced campaign performance snapshots; finance and D03 research preserve their own domain records.
+
+These are not equivalent to the approved automatic Group-wide commercial outcome-learning loop. The inspected code does not establish one shared event/learning contract connecting supplier responsiveness, quote/negotiation, delivery/quality, cost, customer and settlement outcomes to reusable Group recommendations. Nor does it itself implement Share-by-Default discovery/reuse without routine per-record publication friction.
+
+Reconcile in existing AD-003/018/036/041, D03/D04 and commercial architectures. Preserve narrow protected-data controls and source provenance; do not create a parallel knowledge store. W1 exact-scope authorization/audit/recovery remains a prerequisite to expanding cross-company reads.

@@ -4329,7 +4329,7 @@ For W0, retain the bounded read-only observation direction and preserve UNKNOWN 
 **W0 disposition:** design proposal and bounded implementation gap confirmed; no runtime or focused tests identified. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.98 Current live repository and W0 continuation checkpoint — 2026-12-07
+## 6.98 Historical live repository and W0 checkpoint — 2026-12-07 (main baseline 511e3ce8; superseded by §6.100)
 
 **Inspection baseline:** `main` at `511e3ce8583f6272417ad2271d51c720395dc5bc`. This section supersedes the earlier live-state snapshot in §6.96; historical details remain preserved there.
 
@@ -4347,3 +4347,39 @@ The same seven older Draft PRs remain open: #958, #950, #949, #910, #904, #902 a
 Issues #510, #521 and #455 remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 **Next W0 action:** continue the per-AD evidence audit from the catalogue crosswalk, validate exact source paths/tests and bounded absence claims, and preserve all source/approval distinctions. Do not start W2 or TIA production integration while W1 remains open. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this documentation checkpoint.
+
+
+## 6.99 D05/D06 read-path completeness, truncation and focused-test audit — 2026-12-07
+
+**Inspection baseline:** `main` at `b30a964ba04f139dd3caea590c7b8e6b95b27e69`. Exact source files and focused test files were opened; method references were searched across the repository. This is a source/test coverage inspection, not a test execution.
+
+### D06 Finance
+
+- **Invoices:** `InvoiceApplicationService.list_invoices` in `src/group_operating_systems/finance/invoice_service.py` verifies trusted context, exact-scope `invoice.read`, requires a non-empty purpose, queries `list_invoices_for_scope(..., limit=500)` and records an invoice-read audit event. The repository query is ordered and SQL-limited but has no cursor/offset contract. The service does not detect a 500-row result or mark it incomplete; a full result can therefore be silently truncated. `tests/test_finance_invoice_lifecycle.py` defines the read-audit fixture and permission but contains no invocation of `list_invoices` and no focused read authorization/purpose/audit/limit test.
+- **Budget:** `BudgetApplicationService.report` in `budget_service.py` verifies trusted context and `budget.read`, loads at most 500 FinanceControl records and raises if the result reaches 500 before building/auditing the report. This is fail-closed at the cap, but no pagination/search/bulk contract exists. `tests/test_finance_budget_service.py` defines a read-audit fixture and permission but does not invoke `report`; cap, purpose, denial and audit-failure behavior are not covered by that focused suite.
+- **Ledger:** `LedgerApplicationService.read_trial_balance` verifies trusted context and `ledger.read`, computes the period/currency balance and records an accounting read event. `tests/test_finance_double_entry_ledger.py` exercises repository-level `trial_balance` and exact-scope isolation, not the trusted application facade or its authorization/audit behavior. No test invocation of `read_trial_balance` was found in the bounded repository search.
+
+### D05 Legal
+
+- `LegalGovernanceApplicationService.due_obligations` verifies trusted context and `legal.read`, queries `SQLiteLegalRepository.list_for_scope(..., limit=500)`, filters active due obligations and records a legal-read audit event.
+- The repository `list_for_scope` is exact-scope and capped at 500, but the service does not detect a full result or expose a cursor/offset/completeness marker. It can silently omit due obligations beyond the first 500 source records. The repository `get(record_type, record_id)` is a raw persistence method without scope authorization; it is not a user-facing read service.
+- `tests/test_legal_governance_workflows.py` has one happy-path `due_obligations` invocation. It does not prove denied-read behavior, audit acknowledgement/failure, cap completeness, pagination or bulk/search behavior. No authorized application-level read/list endpoint for legal entities or contracts was identified. `source_document_ref` and clause evidence references do not retrieve document bytes/content.
+
+### Cross-domain disposition
+
+1. The source code contains selected D06 and D05 trusted read facades, but focused test evidence is absent for D06 invoice/budget/ledger read methods and limited to one D05 due-obligations happy path.
+2. Budget report fails closed at 500; invoice listing and legal due-obligation listing do not distinguish a complete result from a capped result. Treat these as **incomplete enumeration risks**, not as proof of missing records.
+3. No general search, cursor/pagination, bulk-read, stable snapshot/high-water or completeness metadata contract is established for these paths.
+4. The existing records and services remain the correct homes. Do not add a parallel read store or expose raw repositories to agents.
+5. W1 exact-scope authorization, purpose-bound Group Intelligence principal, evidence access and durable audit requirements remain prerequisites before any cross-company read composition or agent exposure.
+
+**W0 disposition:** bounded source review identifies specific completeness and focused-test gaps; no runtime code or tests were changed or executed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.100 Current live repository checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `b30a964ba04f139dd3caea590c7b8e6b95b27e69`. This section supersedes §6.98.
+
+PR #1021 merged the AD crosswalk numbering/status correction, current-main W0 checkpoint and dependency references at this commit. Current open PRs remain #958/#950/#949/#910/#904/#902/#169, all Draft/diverged/unmergeable; #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+The next W0 pass is to validate the remaining per-AD reference classifications against exact service methods and test assertions, beginning with high-dependency D05/D06 and evidence/audit read boundaries. Do not implement the identified read-path fixes before the W1 authorization/audit contract is accepted.

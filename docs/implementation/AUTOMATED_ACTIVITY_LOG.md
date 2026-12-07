@@ -18566,3 +18566,11 @@
 - `bc6891bffd52` docs(architecture): refresh current Group Intelligence evidence status
 
 <!-- activity-event:push:bc6891bffd52496fba2f605d61d68a1f36119655 -->
+
+## 2026-12-07T04:29:22.991Z — Push to refs/heads/docs/w0-group-intelligence-read-path-audit-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4d4732a94969` docs(dependencies): map Group Intelligence read dependencies
+
+<!-- activity-event:push:4d4732a949697cf1265d7aa0154c6f1560ffb5e7 -->

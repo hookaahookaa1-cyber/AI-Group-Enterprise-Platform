@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Owner:** D05 Legal & Governance (proposal prepared from current-main source evidence)  
-**Status:** PROPOSED / NOT APPROVED / NO WITNESS COVERAGE AUTHORIZED  
+**Status:** PROPOSED v0.1 — REQUIRES CORRECTION AGAINST APPROVED EC BOUNDARIES / NOT APPROVED / NO WITNESS COVERAGE AUTHORIZED  
 **Source baseline:** `main` at `cf765cd3479bf30eaafc577067758344761cb1f1`  
 **Related:** Foundation producer inventory; producer/scope/call-site addendum; D05/D04 metadata decision; GAP-06/GAP-07 contracts; Issue #521; PR #1067
 
@@ -99,3 +99,10 @@ D04 reviews data minimization, retention, access and records obligations. D02 re
 This proposal authorizes no Foundation witness inclusion, new audit collection, source resolver, mapping authority/store, schema/API, permission, provider, credential, key/trust-root, retention, export, replay/restore, deployment or production action. It does not amend EC-07 or any existing source-port decision. No application tests were run for this document.
 
 GAP-06 and GAP-07 remain OPEN. W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 8. Reconciliation notice — 2026-12-07
+
+This v0.1 proposal is superseded where it conflicts with the approved D05 class boundaries. Read it together with `W1_D05_FOUNDATION_SCHEDULE_TO_APPROVED_EC_BOUNDARY_RECONCILIATION_2026-12-07.md`. The reconciliation corrects (a) EC-05 evidence actions whose resource-reference scope is not an organizational scope, (b) EC-03 catalog read actions which are explicitly class members as access evidence, (c) the EC-03 / EC-07 Company Factory action split, (d) EC-02 authorization evaluation membership, (e) exact EC-09 action values, and (f) EC-06 resource-type bounds.
+
+Do not use a v0.1 row to reclassify or exclude an action already assigned by D05. D05 class membership is not equivalent to mandatory witness coverage. No witness/bridge coverage is approved by either document.

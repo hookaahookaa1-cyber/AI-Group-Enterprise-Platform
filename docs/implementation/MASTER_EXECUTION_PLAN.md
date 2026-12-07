@@ -2739,3 +2739,22 @@ Added `docs/implementation/W1_D02_EC11_RECOVERY_RECONCILIATION_COMPLETENESS_EXAC
 No runtime/provider/credential/key/retention/bridge/restore/replay/append-unblock/schema/API/deployment/production changes. Commercial-throughput guardrail preserved: recovery evidence is not access control and must not obstruct authorized Group-wide collaboration or routine internal research/read/analysis/coordination.
 
 EC-11 production recovery proof remains NOT PROVEN pending an independently administered durable source, authenticated complete read-back/enumeration, trusted keys/checkpoints, EC-10 witness-history proof, source coverage, records lifecycle and operational fault evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.68 D02 exact EC-12 Secret Access & Credential Material Lifecycle source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC12_SECRET_ACCESS_CREDENTIAL_LIFECYCLE_EXACT_SOURCE_MAPPING_2026-12-07.md` from D05-W1-EC12-001, D02-W1-EC12-001 v1.1, bounded D01/D04/Architecture-Security reviews, current SecretAccessService/TIA gateway source and focused tests.
+
+- Mapped current `SecretAccessAuditEvent` fields and `SecretAuditPort.record`; confirmed no event/stream/sequence/schema/operation/correlation identity, typed append acknowledgement, same-identity lookup or read-only completeness enumeration. `InMemorySecretAuditStore` is test/development only.
+- Mapped `secret.write/staged`, `secret.activate/active`, `secret.read/allowed|not_found`, `secret.list_versions/allowed`, `secret.retire/retired`, and SecretAccessService policy `denied`; identified that provider failures are not consistently recorded.
+- Confirmed F-01: write/activate/retire provider mutations precede audit append. Existing tests prove reference mutations persist when append fails; no stable operation identity/provider status lookup resolves ambiguity.
+- Confirmed F-02: denial append occurs before raising AccessDeniedError; `test_denial_audit_append_failure_replaces_access_denied` proves sink exception replaces the denial. D05/D01 require denial preservation and a separately governed bounded exception channel.
+- Confirmed successful read reaches provider before `allowed` append. A failed append prevents material return in the tested service path, but provider read occurred and no typed UNKNOWN is exposed. Not-found append failure can likewise replace the not-found result.
+- Mapped TIA pre-service local checks, Foundation denial, SecretAccessPolicy denial and ToolBroker pre/post-start audit as distinct sources. Existing tests prove Foundation denial before SecretAccessService leaves Secret stream empty; ToolBroker started/outcome_unknown is not a Secret event. TIA-local pre-start rejection characterization shows no invocation row/event; exact authoritative source for every local rejection remains UNKNOWN / NOT_PROVABLE.
+- Preserved Architecture/Security A10: Foundation `ScopedAccessControl._audit_scope_denial` append failure can also replace denial; it is a separate Foundation issue, not SecretAccess evidence.
+- Inspected gateway/provider/broker integration tests for dual authorization, exact Business alias, JIT access, rotation, redaction, policy denial, non-replayable UNKNOWN and terminal TIA append acknowledgement loss. Tests were not run; in-memory and SQLite reference fixtures do not prove production durability or independent failure domains.
+- Reconciled D01 F-01/F-02 operations, D04 records lifecycle/historical access, Architecture/Security A1–A10, and AD-040 independent assurance requirements. D02 v1.1 remains review-reconciliation draft; Architecture/Security remains REVIEWED-WITH-BLOCKERS.
+
+No runtime/schema/API/provider/permission/credential/key/retention/exception-channel/history/bridge/replay/restore/deployment/production changes. Secret bytes remain excluded from audit; ordinary authorized Group-wide commercial collaboration remains low-friction and is not restricted by audit eligibility.
+
+EC-12 exact source mapping recorded only. Cross-department D02 contract and production use remain gated; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

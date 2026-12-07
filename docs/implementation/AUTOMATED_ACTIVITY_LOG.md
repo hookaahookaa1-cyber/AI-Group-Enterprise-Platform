@@ -24841,3 +24841,11 @@
 - `2fd8940820f1` docs(w1): correct EC12 denial fault-test evidence
 
 <!-- activity-event:push:2fd8940820f149c4f1434c50bb0679c119518e4a -->
+
+## 2026-12-07T19:49:15.483Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29441fc2dd6e` docs(w1): record EC12 DEC-GROUP-003 gate alignment
+
+<!-- activity-event:push:29441fc2dd6e41944605d51a6c840e4d055e5f31 -->

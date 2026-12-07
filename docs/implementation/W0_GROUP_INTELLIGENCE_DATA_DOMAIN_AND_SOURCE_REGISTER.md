@@ -4990,3 +4990,12 @@ Key findings:
 - D04 knowledge records carry a four-level classification enum and audience/retention fields. This remains scoped to D04 Knowledge and must not be silently applied to other TIA record families.
 
 All inspected fields remain UNASSESSED for TIA-wide classification. D05 policy approval, domain-owner decisions, actual audience/transfer matrix, jurisdiction/retention/legal-hold rules and D02 enforcement mapping remain open. This source inventory does not add a schema, service, permission or production behavior. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## 6.131 TIA source freshness and offer validity — field and enforcement map — 2026-12-07
+
+Created `docs/governance/TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_WORKING_MATRIX.md` from the current EvidenceItem, ClaimAssessment, VerificationCheck, Offer, TradeRequest and CommercialAnalysis models and the inspected intake/verification/analysis services.
+
+The matrix distinguishes publication, observation/collection, review, quote-validity and analysis timestamps. It confirms that offer intake does not enforce `valid_until`, commercial analysis does not check offer expiry, and `OUTDATED` remains caller-supplied in the inspected verification path. It defines source/decision review questions and acceptance scenarios without inventing thresholds or enum changes.
+
+**Disposition:** Source mapping complete for the inspected paths; D03/D05/D06/EMP-001 policy decisions, decision-specific freshness rules, offer-expiry behavior and D02 evaluator/enforcement remain OPEN. No TTL, quote extension, supplier outreach, permission or production behavior is approved.

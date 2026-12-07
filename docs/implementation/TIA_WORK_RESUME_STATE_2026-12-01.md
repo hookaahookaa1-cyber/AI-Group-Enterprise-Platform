@@ -1939,3 +1939,9 @@ The TIA commercial Data Owner designation gap is resolved for the temporary term
 W0 §6.128 maps source-backed responsibility boundaries: D05 owns classification/privacy/retention policy; D04 stewards knowledge-artifact classification; the relevant Data Owner applies approved rules to its domain; D02 is technical custodian; D03 maintains research/source provenance quality. D04's Public/Internal/Confidential/Restricted taxonomy is scoped to its knowledge capability and is not automatically a universal TIA classification policy.
 
 Next: prepare a TIA record-family/field classification matrix with audience, scope, permitted use/transfer, jurisdiction, retention/legal-hold dependencies and enforcement evidence. Keep unknowns explicit and obtain required policy approvals before implementation. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+
+## Current continuation checkpoint — TIA classification working matrix prepared (2026-12-07)
+
+W0 §6.129 and `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` cover the eleven approved TIA record families. All classifications remain UNASSESSED; the field groups are discovery prompts pending D02 schema inventory. Next sequence: D02 actual schema/field inventory; domain-steward validation; D05 policy proposal; EMP-001 commercial purpose/audience decisions; D04/D06/D03 specialist review; D02 control/test mapping after W1 contracts. Audience/transfer, jurisdiction, retention/legal hold and enforcement remain OPEN. No permission or production behavior is created. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

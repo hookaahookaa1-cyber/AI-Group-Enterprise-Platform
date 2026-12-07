@@ -1935,3 +1935,13 @@ The Owner-supplied `Architecture_Master_Register.md` was reopened directly. Its 
 **Execution consequence:** do not implement all 73 architectures as 73 standalone systems. Reuse the existing Foundation, Group task/workforce, finance, D07 strategy, TIA commercial, evidence/knowledge, platform operations and AD-066 Company Factory components. Activate business-specific capabilities only through Company Factory classification. Preserve no-rebuild rules and unknown states.
 
 W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. No phase, architecture ID, permission, schema/API, provider, credential, production or launch authority changes.
+
+## 21. Owner-approved Group Command Center and multimodal intake — DEC-GROUP-015 (2026-12-07)
+
+The Owner approved the Group-wide Command Center and multimodal interaction requirement. Canonical product specification: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`. Reconcile it with AD-037, AD-038, AD-058 and existing AD-001/003/004/005/007/009/011/018/022/030/032/035/036/041/066/073 services.
+
+The target is a comprehensive Holding management and operating experience, not a chat-only screen or KPI-only dashboard. It includes Group/Company/Business navigation; departments/workforce; work and workflows; decisions/approvals; a Document Center with authorized document display and lifecycle; commercial/portfolio operations; finance; integrations/providers; risk/compliance; knowledge/intelligence; system operations and reporting.
+
+Typed text, voice/audio and file/document uploads from web/mobile and Telegram enter the same governed Group Core intake and canonical application services. Preserve original files/audio and link transcripts/OCR/extractions as derived evidence. Telegram is a Group-wide companion interaction/notification adapter, not a TIA-only bot and not a system of record. Rich document viewing and complex management remain in the web/mobile Command Center.
+
+**Execution boundary:** this is an approved target requirement, not an implementation claim. Map exact code, tests, provider adapters, authorization and operational evidence in the existing W0/W1/W3/W5/W6/W7 work packages. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; no phase is added or reordered. Do not begin W2 implementation until W1 exit evidence is accepted. No provider, paid service, credential, runtime permission, external integration or production activation is authorized by DEC-GROUP-015.

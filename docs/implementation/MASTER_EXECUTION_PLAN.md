@@ -2721,3 +2721,21 @@ Added `docs/implementation/W1_D02_EC10_GROUP_TOOL_EXECUTION_WITNESS_EXACT_SOURCE
 - Preserved the commercial-throughput rule: EC-10 witness eligibility is not access control and must not obstruct authorized Group-wide collaboration or ordinary internal research/read/analysis/coordination.
 
 Documentation/source inspection only. No runtime/schema/API/provider/permission/credential/key/retention/recovery/restore/replay/deployment/production changes, no tool invocation or external commercial action. EC-10 D02 remains REVIEW REQUIRED / BLOCKED for production acceptance pending production witness/anchor, authenticated history/receipt proof, start/terminal ambiguity reconciliation, production identity/scope composition and fault evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.67 D02 exact EC-11 Recovery, Reconciliation & Evidence-Completeness source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC11_RECOVERY_RECONCILIATION_COMPLETENESS_EXACT_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC11-001 and bounded source/test inspection.
+
+- Mapped Group Tool `PreparedGroupToolAuditEvent` recovery-record creation and validation; provider-neutral `AuditRecoverySource` Protocol; signed `RecoveryManifest`, manifest-pinned pages, `RecoveryWriteReceipt`, `RecoveryCheckpoint`, epoch-transition lineage, read-only package loader, recovery/witness reconciliation, restore assessment and write-outcome resolution.
+- Confirmed the factory accepts Group Tool events only. Foundation `AuditEvent` and Secret `SecretAccessAuditEvent` have no mapped recovery adapter or complete enumeration; their coverage remains UNKNOWN / NOT_PROVABLE, not a source-loss finding.
+- Verified source logic requires exact trusted checkpoint, canonical event envelope, scope/identity match, contiguous sequence/hash chain, unique IDs, signed ordered-record root and terminal head. The reader requires exact manifest, manifest-bound cursor/pages and complete terminal range, using caller-supplied checkpoint/public key.
+- Write outcome resolution preserves one deterministic immutable identity: exact FOUND without receipt => RECEIPT_REQUIRED; exact signed receipt => DURABLE_ACKNOWLEDGED; authoritative NOT_FOUND without contradiction => RETRY_SAME_IDENTITY; unavailable => OUTCOME_UNKNOWN; conflicting identity/content/receipt => QUARANTINED. Every state remains append-blocked.
+- Recovery/witness comparison requires separately verified recovery and witness histories and exact high-water/entry matching. It does not merge stores or prove their independent durability.
+- Restore assessment is diagnostic only. Every classification, including VERIFIED_MATCH, keeps `append_blocked=true` and `requires_authorized_restore_decision=true`. No restore, replay, epoch reset or append resumption is authorized.
+- Confirmed `AuditRecoverySource` remains a Protocol; `DeterministicRecoverySourceFake` is test-only. Signed receipts/manifests prove assertions under supplied keys, not physical durability, independent administration, key custody or anti-rollback trust.
+- Inspected `tests/test_group_tool_audit_recovery_source.py` reference cases for lost-response same-identity resolution, immutable conflict, manifest-pinned pagination, signatures, checkpoint/epoch transitions, tampering, incomplete pages, witness reconciliation and append-blocked restore. Tests were not run.
+
+No runtime/provider/credential/key/retention/bridge/restore/replay/append-unblock/schema/API/deployment/production changes. Commercial-throughput guardrail preserved: recovery evidence is not access control and must not obstruct authorized Group-wide collaboration or routine internal research/read/analysis/coordination.
+
+EC-11 production recovery proof remains NOT PROVEN pending an independently administered durable source, authenticated complete read-back/enumeration, trusted keys/checkpoints, EC-10 witness-history proof, source coverage, records lifecycle and operational fault evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

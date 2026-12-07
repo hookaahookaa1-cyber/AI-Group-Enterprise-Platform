@@ -2765,3 +2765,71 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-060 is **PARTIALLY IMPLEMENTED only at the AP/AR invoice and settlement-evidence foundation**. No dedicated credit-risk, trade-credit, receivables-collection or trade-finance operating system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; historical test status is not inferred. No credit bureau, bank, trade-finance provider, credit limit, collateral, guarantee, letter of credit, factoring, payment, collection, write-off, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.58 AD-061 — Unified Enterprise Responsible Business Conduct, Human Rights & Supply Chain Due Diligence Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-061 row:
+- **Title:** Unified Enterprise Responsible Business Conduct, Human Rights & Supply Chain Due Diligence Management Architecture.
+- **Summary:** responsible business conduct, human rights and supply-chain due diligence.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-024 (Procurement, Sourcing & Supply Chain), AD-039 (Ethics, Integrity & Speak-Up) and AD-059 (Fraud Prevention, Financial Crime & AML).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the recovered AD-061-specific scope. The repository contains department-level statements that D05 should support responsible supply-chain and human-rights due diligence where relevant, but no dedicated AD-061 operating specification or implementation was found in the bounded search.
+
+### Adjacent evidence that exists
+
+1. **D05 Legal & Governance DOS/design** lists responsible supply-chain and human-rights due diligence among specialist legal/governance capabilities where relevant. The same design describes legal research, contract/obligation records and professional review boundaries. This is a department mandate, not an implemented human-rights due-diligence process.
+2. **D09 HR/talent lifecycle** provides workforce identity, competency, training, qualification and performance reference workflows. It does not establish supplier-worker human-rights due diligence, grievance handling, remediation or labour-condition monitoring across a value chain.
+3. **AD-039** was previously assessed as Partially Implemented at the adjacent conflict-of-interest/workforce eligibility layer; the W0 assessment found no protected speak-up channel, ethics case/investigation lifecycle, declarations/attestations, recusal or remediation lifecycle. Those internal ethics references do not prove external supplier human-rights due diligence.
+4. **AD-043** is now approved as the broader sustainability/ESG and responsible-impact architecture, including social sustainability, human rights, responsible labour and responsible supply chain at the design level. AD-043 is Designed Only for its enterprise ESG-specific framework; it does not establish AD-061 operational controls.
+5. **AD-024** provides procurement/sourcing/supplier relationship context; the bounded architecture assessment does not establish supplier lifecycle, purchase-order/receiving or a responsible-sourcing due-diligence workflow.
+6. **AD-059** is partially implemented only at generic evidence-linked counterparty/manual offer-risk-review foundations. It does not establish human-rights, labour-practice or environmental supplier due diligence.
+7. **TIA counterparty and evidence records** support source-backed company/counterparty profiles and criterion-level evidence review. They are Business-scoped commercial records, not a Group supplier due-diligence programme, worker grievance system or remediation case registry.
+
+### Gaps not evidenced in this inspection
+
+- Responsible business conduct policy, commitments, scope and governance specific to human rights and supply-chain due diligence.
+- Human-rights risk and impact identification across own operations, subsidiaries, suppliers, contractors, agents, customers and other relevant business relationships.
+- Risk-based supplier/partner segmentation and prioritization based on severity, likelihood, leverage, geography, sector and vulnerable groups.
+- Supplier onboarding and periodic/event-driven human-rights due-diligence assessment with evidence, source, reviewer, findings and validity.
+- Labour-practice evidence for wages, working hours, freedom of association, discrimination, forced labour, child labour, recruitment fees, worker accommodation and occupational safety where relevant.
+- Environmental/social supplier assessments linked to product, service, contract, site, subcontractor and supply-chain tier.
+- Worker/stakeholder consultation and affected-person input, with safe access and appropriate confidentiality.
+- Protected grievance/speak-up channels accessible to workers and external stakeholders, including anonymity/confidentiality and anti-retaliation safeguards.
+- Case intake, triage, investigation, evidence preservation, findings, remedy, referral, appeal and closure.
+- Corrective/preventive action plans, supplier engagement, improvement milestones, suspension/termination decisions and effectiveness verification.
+- Remedy and remediation outcomes for affected people, including restitution/compensation where appropriate and lawful.
+- Supply-chain mapping beyond direct suppliers, subcontractor/agent tiers and upstream source/origin where risk warrants.
+- Contract clauses, audit/inspection rights, disclosure, reporting, escalation and termination triggers linked to due-diligence findings.
+- Integration with procurement qualification, purchase approvals, product traceability, sustainability claims and financial-crime/counterparty controls.
+- Risk monitoring, controversy/adverse-event alerts, periodic reassessment, risk acceptance and management reporting.
+- Jurisdiction-specific human-rights, labour, modern-slavery, import prohibition, forced-labour and disclosure requirements with official sources/effective dates.
+- No supplier, worker, facility, labour practice, grievance, violation, remediation, human-rights impact or legal reporting duty is assumed or verified.
+
+### Boundary and non-duplication rules
+
+- AD-061 owns the Group/Business responsible-business-conduct and human-rights due-diligence framework, including supplier/value-chain assessment, grievance/remedy and remediation effectiveness.
+- AD-039 owns ethics/integrity and speak-up governance; AD-061 consumes relevant ethical findings and extends due diligence to external business relationships and affected people. Do not duplicate the protected speak-up or ethics-case authority.
+- AD-043 owns broader ESG/sustainability materiality, impact, targets and reporting; AD-061 owns specialist human-rights/responsible-business due-diligence processes and evidence. AD-043 consolidates relevant impact outcomes.
+- AD-024 owns procurement/supplier sourcing and commercial qualification; AD-061 provides responsible-conduct assessment and decision inputs, not purchase-order/receiving workflows.
+- AD-021 owns counterparties/relationships; AD-030 owns contracts/obligations; AD-017 owns policy/approval; AD-016 owns risk/control; AD-059 owns financial crime/AML; AD-038 owns records; AD-041 owns analytics.
+- AD-031/D09 owns internal workforce lifecycle; AD-061 covers workers and affected people across relevant business relationships, without creating a parallel HRIS or employment master.
+- D05 Legal/Governance owns legal applicability and obligation interpretation; D01 Operations coordinates workflow; D06 Finance evaluates financial/remediation impacts; D07 Strategy considers business relationship/portfolio impacts; relevant Business Owners remain accountable for their supply chains and decisions.
+- A supplier questionnaire, certificate, audit report, contractual clause or AI-generated summary is not by itself proof of safe labour conditions or absence of human-rights harm. Evidence scope, source, date, method, limitations and affected-person input must be preserved.
+- Risk acceptance does not erase a legal duty or affected-person harm. Supplier suspension, termination, public disclosure, regulator contact or compensation requires appropriate legal/contractual authority and review.
+- No new central department is created; specialist capability is allocated within the existing Group operating model and activated according to actual supply-chain exposure.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Internal workforce identity/training | Partially Implemented in adjacent AD-031 scope | HR identity, competency and training lifecycle; not supplier-worker due diligence |
+| Ethics/COI references | Partially Implemented in adjacent AD-039 scope | Conflict-aware workforce eligibility references; no complete speak-up/investigation/remediation |
+| ESG/social/human-rights architecture | Designed Only in AD-043 scope | Approved design includes human rights/responsible labour; no operational ESG due diligence |
+| Supplier/counterparty records | Partially Implemented in AD-021/024/TIA scope | Business-scoped counterparty and offer/evidence records; not value-chain human-rights due diligence |
+| AD-061 responsible conduct and human-rights due diligence | **DESIGNED ONLY — catalogue-level scope; detailed specification not assessable** | No dedicated AD-061 specification, supplier human-rights model, grievance/remedy workflow, remediation register, test suite or operational evidence was located in this bounded review. |
+
+**Assessment conclusion:** AD-061 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent HR, ethics, ESG, procurement and counterparty evidence foundations are dependencies, not an implemented responsible-business-conduct or human-rights due-diligence system.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No supplier due-diligence platform, worker grievance channel, audit provider, remediation workflow, legal report, external stakeholder account, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

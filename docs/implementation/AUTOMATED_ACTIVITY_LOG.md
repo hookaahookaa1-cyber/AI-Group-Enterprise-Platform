@@ -21099,3 +21099,11 @@
 - `addd6da27a9f` docs: record TIA data ownership decision dependency
 
 <!-- activity-event:push:addd6da27a9f1dd4b28a7b9a9fea9d676d640ad8 -->
+
+## 2026-12-07T12:30:11.332Z — Push to refs/heads/docs/proposed-tia-data-ownership-register-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `456f894c6d68` docs: add TIA data ownership proposal to resume state
+
+<!-- activity-event:push:456f894c6d68d4c99e93eeb68041a9c543a12fb9 -->

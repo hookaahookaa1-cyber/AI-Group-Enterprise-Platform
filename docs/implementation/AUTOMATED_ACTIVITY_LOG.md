@@ -18224,3 +18224,14 @@
 - `511e3ce8583f` docs(governance): clarify AD-047 approval trace and source gap
 
 <!-- activity-event:push:511e3ce8583f6272417ad2271d51c720395dc5bc -->
+
+## 2026-12-07T04:15:57.219Z — PR #1020 closed: docs(governance): clarify AD-047 approval trace and source gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b2ae645bf982b0098b77070dbeb1efc6bd508b61
+- Base: main
+- Merged: true
+- Merge commit: 511e3ce8583f6272417ad2271d51c720395dc5bc
+
+<!-- activity-event:pull_request:closed:5684601227:b2ae645bf982b0098b77070dbeb1efc6bd508b61 -->

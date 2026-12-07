@@ -23483,3 +23483,14 @@
 - First line: ## D02 source-specific contract proposal recorded — 2026-12-07
 
 <!-- activity-event:comment:7490338802 -->
+
+## 2026-12-07T17:26:24.452Z — PR #1067 edited: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4aa8e7d507e4c669f6d9905ffd3b0724506cd5cc
+- Base: main
+- Merged: false
+- Merge commit: 0cbc795b90d7cbf6ff3cb56a3d44f19d22cf255d
+
+<!-- activity-event:pull_request:edited:5694979227:4aa8e7d507e4c669f6d9905ffd3b0724506cd5cc -->

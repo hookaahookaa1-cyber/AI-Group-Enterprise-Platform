@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.18 — Owner-approved AD-047/AD-057 canonical specifications (2026-12-07)
+**Version:** 3.19 — W0 continuation refresh after DEC-TIA-DATA-002 (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before AD-047/AD-057 documentation PR:** e6bd42a665c169280bac5030a44ecbcf93ea3c25 (2026-12-07; PR #1038 merged; subsequent branch changes record Owner-approved specifications only)
+**Current main HEAD before this documentation increment:** 352fd3a81ea3f3a8fbee365c3e916ae3966fba8e (2026-12-07; PR #1045 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2306,3 +2306,12 @@ The register remains PROPOSED / NOT APPROVED until the Owner designates the acco
 The Owner approved DEC-TIA-DATA-002, temporarily designating EMP-001 (AI Group CEO) as TIA Operating Business Owner / commercial Data Owner. The approved department/function boundaries are D01 workflow coordination, D03 research/source quality, D04 knowledge curation, D05 legal/regulatory data, D06 financial data and D02 technical Data Custodian subject to W1 identity/audit controls. The canonical approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`; the former proposed register is retained as superseded history.
 
 This is not a new employee or central TIA Business Lead, does not change the approved workforce count or reporting lines, and grants no runtime permissions or production assignments. Owner-reserved financial, legal, contractual, structural and production decisions remain reserved. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.32 PR #1045 — temporary TIA data ownership decision merged and validated (2026-12-07)
+
+PR #1045 merged at main `352fd3a81ea3f3a8fbee365c3e916ae3966fba8e`. DEC-TIA-DATA-002 temporarily designates EMP-001 (AI Group CEO) as TIA Operating Business Owner / commercial Data Owner and approves the department/function boundaries recorded in `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`. The prior proposed register is historical/superseded. Exact-head Enterprise Batch run [47829805886](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47829805886) and both Append Event checks succeeded on the PR head. No test count is asserted in this entry.
+
+The decision resolves the named TIA commercial Data Owner assignment gap, but does not complete data sensitivity/classification, retention/legal-hold or production enforcement. It creates no separate TIA Business Lead/employee, workforce change, permission, spending authority, external outreach authority or production assignment. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+**Next dependency-safe W0 action:** continue the source-backed per-AD implementation/test/integration/operational evidence reconciliation and complete the remaining D05/D06 and audit-producer coverage; track sensitivity/classification as a separate open data-governance item. Do not advance W2 or TIA production integration.

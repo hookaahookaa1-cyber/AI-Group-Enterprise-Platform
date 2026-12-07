@@ -25864,3 +25864,14 @@
 - `ca759b39e156` docs(w1): update A10 closure evidence crosswalk
 
 <!-- activity-event:push:ca759b39e156d98156423e77e0772a53fd1784c8 -->
+
+## 2026-12-07T23:15:39.936Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ca759b39e156d98156423e77e0772a53fd1784c8
+- Base: main
+- Merged: false
+- Merge commit: 4f7e7ab1f95d997d25dcfb176a27bfccb0f70893
+
+<!-- activity-event:pull_request:synchronize:5694979227:ca759b39e156d98156423e77e0772a53fd1784c8 -->

@@ -2691,3 +2691,17 @@ Added `docs/implementation/W1_D02_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_EXAC
 - Tests inspected, not run. No code/runtime/schema/API/provider/permission/outreach/dispatch/spending/credential/key/retention/export/replay/restore/deployment/production changes. Preserved low-friction authorized Group-wide commercial research and coordination.
 
 EC-08 D02 remains REVIEW REQUIRED / TECHNICALLY BLOCKED pending D01/D04/Architecture-Security treatment of read append failures, external-effect ambiguity, ToolBroker start/terminal acknowledgement recovery, actor binding, shared transaction/outbox semantics and production persistence. AD-040 remains open.
+
+### 17.65 D02 exact EC-09 provider / model usage source-outbox / relay mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_EXACT_SOURCE_OUTBOX_RELAY_MAPPING_2026-12-07.md` against D05-W1-EC09-001 and current-main source.
+
+- Mapped all ten exact D05 EC-09 Foundation actions across three distinct streams: provider reconciliation (settle/release/Owner-approved overrun), provider usage (reservation/settlement/pre-invocation release), and model usage (reservation/release/count/uncertain outcome).
+- Confirmed source mutation + terminal outbox insertion are designed within the same caller-managed SQLite transaction for reconciliation, provider usage and model usage. Deterministic event IDs, append-or-confirm and source acknowledgement-after-confirmation are implemented in the bounded relays.
+- Mapped coordinated reconciliation CAS across invocation ledger, provider reservation and case; exact provider evidence/no-execution evidence; independent reviewer role; and exact Owner-approved overrun linkage to EC-03 approval evidence.
+- Confirmed model usage has an actor resolver that authenticates role or exact worker+attempt and freezes employee actor ID before relay. Reconciliation and provider-usage relays currently preserve role/supplied actor IDs; trusted production actor mapping is not established.
+- Confirmed `ReconciliationAuditSink` remains Protocol-only in bounded search for inspect/decision/transaction failure/partial mismatch events; those calls are not included in the exact D05 Foundation event list and are not proven durably delivered.
+- Identified remaining limits: Foundation filtered event lookup has no completeness token/snapshot proof; reference SQLite is not independent production durability; provider usage envelope/call-site coverage and metering authenticity need exact caller proof; outbox fault/ack behavior must be verified per stream.
+- Tests inspected, not run. No paid usage, provider/model selection, spending, payment, credentials, key custody, retention, runtime/schema/API/provider/production changes. Preserved low-friction Group-wide commercial collaboration.
+
+EC-09 D02 remains REVIEW REQUIRED pending caller/source coverage, actor trust, ReconciliationAuditSink disposition, complete-history confirmation semantics and production failure-domain decisions. D01/D04/Architecture-Security and AD-040 remain open.

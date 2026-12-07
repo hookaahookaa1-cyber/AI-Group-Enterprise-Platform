@@ -18262,3 +18262,11 @@
 - `8cce51c78d62` docs(w0): refresh live checkpoint after PR 1019 and 1020
 
 <!-- activity-event:push:8cce51c78d62dfa8384952483ff22912c8117e70 -->
+
+## 2026-12-07T04:17:36.725Z — Push to refs/heads/docs/w0-crosswalk-and-live-baseline-refresh-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5daab6bf45aa` docs(plan): correct AD crosswalk and refresh W0 baseline
+
+<!-- activity-event:push:5daab6bf45aa144313f5480f884b806b5c531982 -->

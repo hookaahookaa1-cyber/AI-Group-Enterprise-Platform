@@ -4412,10 +4412,50 @@ Timestamp provenance and manual OUTDATED classifications are useful existing dat
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.102 Current live repository checkpoint — 2026-12-07
+## 6.102 Historical live repository checkpoint — 2026-12-07 (main baseline de35694b; superseded by §6.104)
 
 **Inspection baseline:** `main` at `de35694b9015b7d1731c169a8235d297198f6902`. This section supersedes §6.100.
 
 PR #1022 merged the D05/D06 read-path completeness and focused-test audit at this commit. Current open PRs remain #958/#950/#949/#910/#904/#902/#169, all Draft/diverged/unmergeable; #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 The next W0 pass is to continue per-AD source/test/operational evidence validation and resolve the approved-versus-proposed source gaps without inventing details. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this checkpoint.
+
+
+## 6.103 DEC-GROUP-004 Group Intelligence and default knowledge reuse versus current read services — 2026-12-07
+
+**Inspection baseline:** `main` at `d632df64a89c8f8d9e383723d91f1ffa5ddd0692`. Exact Knowledge, Research and Learning service/repository/test files were opened; bounded searches were run for `GroupIntelligence`, `group.intelligence` and `cross_company_read`. This is a source/test inspection, not a Group Intelligence acceptance test.
+
+### Existing Knowledge service
+
+- `KnowledgeService.read` loads a record, authorizes `knowledge.read` against the record's exact Group/Company/Business scope, requires a non-empty purpose, permits only PUBLISHED records, checks classification/audience access, and records a read-audit event.
+- `SQLiteKnowledgeRepository.list_for_scope` filters by exact `group_id`, `company_id` and `business_id`; its limit is 1–500. The repository has `get(record_id)` and exact-scope list, but no cross-company search, cursor/pagination or completeness contract.
+- Publication checks an explicit audience/classification verifier; the inspected service does not automatically convert every Company-originated commercial discovery into Group-shared knowledge or provide a Group-wide discovery index.
+
+### Existing Research and Learning services
+
+- `ResearchService.read_report` requires `research.read` for the report's exact scope, a non-empty purpose and an Owner-approved report, then records an audited read. Research repository `list_for_scope` and `list_for_project` filter by exact Group/Company/Business scope and cap at 500.
+- `KnowledgeLearningService` requires referenced knowledge/modules/assessments/paths to remain in the exact same scope; `list_assignments` is scoped and purpose-bound. This is not cross-company institutional learning.
+- Bounded searches found no dedicated `GroupIntelligence` principal/service, `group.intelligence` permission path or `cross_company_read` implementation in the inspected code. Absence is limited to these search terms and reviewed modules; do not treat it as a complete static-analysis proof.
+
+### Focused test evidence
+
+- `tests/test_group_knowledge.py` tests repository scope persistence, versioning and rejection of scope/owner changes; it does not test cross-company sharing or Group-wide discovery.
+- `tests/test_knowledge_learning_management.py` tests publication, classification/audience checks and a read in the same fixture scope; it does not test cross-company access or default Group publication.
+- `tests/test_research_intelligence_workflows.py` tests a purpose-bound audited read of an approved report in the same scope; it does not test a dedicated Group Intelligence principal or cross-company read.
+
+### Decision-to-implementation gap
+
+DEC-GROUP-004 establishes two distinct approved design requirements: (1) reusable commercial knowledge/source-evidence is Group-shared by default with provenance and justified narrow restrictions; and (2) a dedicated, stable, authenticated, auditable Group Intelligence principal may read underlying cross-company source records/evidence for assigned analytical purposes. The existing exact-scope Knowledge/Research services are useful controls and should be reused, not bypassed. They do not themselves implement either a Group-wide knowledge discovery/reuse layer or the special-purpose cross-company source-read authority.
+
+Do not widen ordinary Company Agent scopes or expose raw repositories. Any future implementation must explicitly bind the Group Intelligence principal to a task/purpose, classification, origin/provenance, source ownership, exact permitted records/fields, evidence access, complete-history semantics and durable audit. W1 authorization/audit gates remain prerequisites; no runtime access grant or Group-wide search is authorized by this source review.
+
+**W0 disposition:** approved DEC-GROUP-004 design is not yet proven in the reviewed Knowledge/Research/learning runtime. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.104 Current live repository checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `d632df64a89c8f8d9e383723d91f1ffa5ddd0692`. This section supersedes §6.102.
+
+PR #1023 merged the TIA freshness enforcement audit at this commit. Current open PRs remain #958/#950/#949/#910/#904/#902/#169, all Draft/diverged/unmergeable; #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+The next W0 pass is to reconcile the DEC-GROUP-004 Group Intelligence design with the exact-scope Knowledge/Research services and remaining per-AD evidence, without widening ordinary Company Agent permissions. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this checkpoint.

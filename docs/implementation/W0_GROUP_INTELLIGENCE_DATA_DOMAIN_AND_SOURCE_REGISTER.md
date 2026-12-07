@@ -4481,3 +4481,36 @@ The consolidated exit-readiness matrix is in `docs/implementation/W0_EXIT_READIN
 **Still open:** final per-AD exact code/test/integration/operational evidence; complete audit producer/read/search/bulk census and W1 acceptance; source-specific freshness policy; third-party inventory product/UOM/location/verification/retention/allocation decisions; named Data Owner/Steward/Custodian and sensitivity/classification assignments; recovery of the full AD-047 specification; Owner ratification status for AD-048/AD-057/AD-058; formal W0 exit review and Owner acceptance.
 
 **Disposition:** W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Do not progress later phases on the basis of documentation or reference tests alone.
+
+
+## 6.107 AD-047–AD-058 source-catalogue and bounded implementation search — 2026-12-07
+
+**Source inspected:** Owner-supplied `Architecture_Master_Register.md` (version 1.0, dated 26 November 2026), including its catalogue entries for AD-047, AD-048, AD-057 and AD-058 and its §19 gap register. The source provides the approved catalogue title and concise scope for each of these IDs. It does **not** provide the full canonical detailed AD-047 specification; it expressly records missing full details for AD-057. The source catalogue does not establish Owner ratification of AD-048, AD-057 or AD-058.
+
+### Source and approval distinction
+
+- **AD-047 — Travel, Mobility, Business Visits & Field Operations:** the catalogue title and concise scope (“travel, mobility, visits and field operations and their arrangements”) are present in the Owner-supplied register. Approval is separately established by DEC-ARCH-001 and the explicit Owner confirmation already recorded in the project decision reconciliation. The missing item is the full canonical detailed specification, not the catalogue identity, scope or approval.
+- **AD-048 — Insurance, Claims, Compensation & Risk Financing:** catalogue title and concise scope are present. The reviewed proposal/adaptation remains **approval status to confirm**; no separate explicit Owner ratification was established in the available decision record. Do not infer policies, coverage, insured assets, reserves or claims.
+- **AD-057 — Product Traceability, Serialization, Provenance & Chain of Custody:** catalogue title and concise scope are present. The source itself records the full detailed specification as missing. The adapted cross-system traceability/event recommendation remains reviewed, but Owner ratification is not established. Do not infer a complete serialization, genealogy, custody or chain-of-custody runtime.
+- **AD-058 — External Stakeholder Collaboration, Partner Portals & Business Interaction:** catalogue title and concise scope are present. The reviewed adaptation distinguishes external collaboration from AD-037 internal workplace; Owner ratification is not established. Do not infer partner identity, portal tenancy or external workspaces.
+
+### Bounded repository implementation search
+
+A bounded GitHub code-search pass was run against the repository default branch using implementation-oriented terms:
+- AD-047: `travel_request`, `business_visit`, `field_visit`, travel booking / travel expense.
+- AD-048: `insurance_policy`, `insurance_claim`, `claim_reserve`.
+- AD-057: `serial_number`, genealogy, `chain_of_custody`.
+- AD-058: partner portal / external identity, portal tenancy, `partner_workspace`.
+
+The search did not identify a dedicated application service/repository or focused test suite for these four architecture domains. Search results were documentation and general capability references, not proof of an executable domain implementation. This is a bounded negative finding, not a claim that every possible synonym or indirect implementation has been exhaustively excluded. Existing shared task, expense, evidence, relationship, workflow and identity primitives are reuse candidates only; they do not prove these domain lifecycles exist.
+
+**W0 disposition:** AD-047 catalogue source recovery is partial (title/scope recovered; full detailed specification still missing) and its approval is confirmed. AD-048/057/058 catalogue identities/scopes are present but approval remains unconfirmed. The bounded search did not establish dedicated domain runtime or focused tests. No architecture is activated by this review; no AD-074 is created. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.108 Current live repository checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `9460b423ca9c365c42f05cf3415c1e34accdc0c6`, following PR #1026 (W0 exit-readiness checklist and continuation-state synchronization). Exact-head Project Activity Ledger run `47750909077` completed successfully. The checklist's prior baseline `4fe0fbd9` is historical and has been refreshed by this checkpoint.
+
+Issues #510/#521/#455 remain open. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable and must not be merged wholesale. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+This checkpoint and §6.107 refine source/approval evidence only. They do not close any architecture implementation, test, integration, operational or Owner-acceptance requirement.

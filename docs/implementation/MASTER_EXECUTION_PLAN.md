@@ -2637,3 +2637,17 @@ Added `docs/implementation/W1_D02_EC04_POLICY_PERMISSION_CATALOG_SOD_EXACT_PRODU
 - Preserved D04 reason minimization, EC-02/EC-03/EC-05 boundaries and frictionless ordinary Group-wide collaboration.
 
 Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/caller-restriction/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.61 D02 exact EC-05 evidence / integrity / metadata / history source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC05_EXACT_EVIDENCE_REGISTRATION_ACCESS_INTEGRITY_HISTORY_MAPPING_2026-12-07.md` from D05-W1-EC05-001, current PR #1067 source, the 2026-12-06 source reconciliation, bounded Architecture/Security review and focused test inspection.
+
+- Mapped `evidence.register` content-first publication, receipt digest/size comparison, EvidenceRecord + Foundation AuditEvent transaction, compensation, read-only orphan discovery and ambiguous outcomes.
+- Mapped `evidence.metadata_read` and `evidence.integrity_verify` access attempts, including missing/denied/allowed outcomes and current uploader-or-enrolled-Owner local rule; confirmed facade does not call exact-scope `require_scope`.
+- Preserved `evidence.integrity_verify` access event vs `evidence.integrity_check` persisted byte-integrity result. Read-only `check_integrity` is not the D05 result producer.
+- Mapped `audit_history.read` Owner gate and fixed `governance:audit` scope; current return is filtered tuple, not complete snapshot. In-memory order is `occurred_at`; SQLite order is `occurred_at,rowid`; neither is stable cross-adapter pagination/completeness proof.
+- Recorded immutable EvidenceRecord identity/digest/uploader/storage key; reason/note and content minimization; exact actor and scope limitations.
+- Reaffirmed no evidence permission identifier or uploader/Owner exception is approved, no download/export API inferred, and no per-record approval/witness barrier added to routine Group-wide collaboration.
+- Existing focused tests were inspected only; no tests run. Cross-store storage remains non-atomic, SQLite/filesystem are reference/local adapters, and lost-ack/production durability remain unproven.
+
+Documentation/source inspection only; no runtime/schema/API/resolver/permission/grant/provider/credential/key/retention/export/replay/restore/deployment/production change. EC-05 technical contract remains DRAFT; ARCHSEC review remains REVIEWED-WITH-BLOCKERS; AD-040 independent assurance remains outstanding. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

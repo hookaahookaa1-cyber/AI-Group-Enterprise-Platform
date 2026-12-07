@@ -22482,3 +22482,11 @@
 - `416f7992d993` docs(w0): map AD-066 Company Factory test runner coverage
 
 <!-- activity-event:push:416f7992d993b08e520039d974f8482e7149bd1e -->
+
+## 2026-12-07T14:54:45.351Z — Push to refs/heads/w0-ad066-company-factory-test-runner-coverage-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f0d699177af` docs(plan): record AD-066 exact-test runner gap and validation boundary
+
+<!-- activity-event:push:1f0d699177af8771034f0a4ac167c6e728e05776 -->

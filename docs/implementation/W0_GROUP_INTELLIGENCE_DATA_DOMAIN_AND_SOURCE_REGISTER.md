@@ -4472,7 +4472,7 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not a
 
 ## 6.106 W0 exit-readiness disposition — 2026-12-07
 
-The consolidated exit-readiness matrix is in \`docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md\`. It is a working assessment, not a new acceptance gate or W0 closure.
+The consolidated exit-readiness matrix is in `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md`. It is a working assessment, not a new acceptance gate or W0 closure.
 
 **Completed bounded W0 questions:** current Group physical-warehouse status (Owner confirmed none exist today; current TIA stock is third-party-held); Company Factory/Blueprint/digital-asset source scan; catalogue-level AD-001..AD-073 and department crosswalk; source/decision reconciliation for the merged decisions.
 

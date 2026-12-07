@@ -20875,3 +20875,14 @@
 - `1dba0def9c1c` docs: refresh resume state with source-based AD phase mapping
 
 <!-- activity-event:push:1dba0def9c1c66b98f33e5a18966b79b3d3780ab -->
+
+## 2026-12-07T12:19:47.941Z — PR #1041 opened: docs: align AD-047 and AD-057 with TIA phase scope
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1dba0def9c1c66b98f33e5a18966b79b3d3780ab
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5691257837:1dba0def9c1c66b98f33e5a18966b79b3d3780ab -->

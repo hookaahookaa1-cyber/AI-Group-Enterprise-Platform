@@ -24635,3 +24635,14 @@
 - `8a34a9555553` docs(w1): record EC-10 exact source mapping in execution plan
 
 <!-- activity-event:push:8a34a9555553199068f577987df2708471ded7b9 -->
+
+## 2026-12-07T19:08:41.241Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a34a9555553199068f577987df2708471ded7b9
+- Base: main
+- Merged: false
+- Merge commit: c55a612d16a5657f99c519d3c08d2db8025f17cf
+
+<!-- activity-event:pull_request:synchronize:5694979227:8a34a9555553199068f577987df2708471ded7b9 -->

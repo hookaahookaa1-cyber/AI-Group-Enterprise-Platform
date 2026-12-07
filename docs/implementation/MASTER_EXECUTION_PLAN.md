@@ -2878,3 +2878,16 @@ Added `docs/implementation/W1_D02_CROSS_CLASS_TECHNICAL_CONTRACT_DRAFT_V0_2_2026
 - Keeps GAP-06/GAP-07, D02, W1/#521 and production gates open. External independent reviewer appointment is not an internal prerequisite under DEC-GROUP-003; no independent certification is claimed.
 
 Documentation-only. No runtime/schema/API/permission/provider/credential/key/retention/history-export/bridge/replay/restore/deployment/production changes. D02 v0.2 is DRAFT / NOT ACCEPTED. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.78 EC-01 / EC-02 denial-append fault-test inventory — 2026-12-07
+
+Added `docs/implementation/W1_EC01_EC02_DENIAL_APPEND_FAULT_TEST_INVENTORY_2026-12-07.md` after bounded inspection of current-main `tests/test_request_boundary.py`, `tests/test_trusted_identity.py`, `tests/test_session_administration_atomicity.py`, `tests/test_scoped_access_control.py` and `tests/test_foundation.py`.
+
+- Distinguished normal authentication/denial tests and successful-session rollback tests from true denial-append-failure injection coverage.
+- Recorded exact EC-01 normal-path tests and the bounded-search result: no dedicated denial-append-failure test was located for human/workload authentication or RequestAuthenticationGuard denial paths.
+- Recorded EC-02's existing `test_denial_audit_append_failure_replaces_scoped_access_denial` as defect characterization, not a passing regression; equivalent legacy `AccessController.require` fault coverage was not located in the bounded search.
+- Added source-specific required fault cases for preserving AuthenticationError, AccessDeniedError and RecordNotFoundError, separating allowed-path append failure, and handling mutation-before-append ambiguity and exact scope.
+- Reaffirmed that no trusted D01 incident/notification exception channel is established; no direct low-level persistence or parallel queue is approved.
+
+Source/test inspection only. No tests were executed and no runtime behavior changed. D02 v0.2 remains DRAFT / NOT ACCEPTED; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

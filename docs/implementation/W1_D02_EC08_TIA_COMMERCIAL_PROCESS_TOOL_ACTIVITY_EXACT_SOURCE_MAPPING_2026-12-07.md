@@ -140,4 +140,4 @@ AD-040 external reviewer appointment is not an internal W1 delivery prerequisite
 
 DEC-GROUP-004 / DEC-TIA-DATA-001 permit authorized Group Agents to reuse permitted commercial knowledge without routine per-record approval. EC-08 audit coverage must not obstruct ordinary research, reading, verification, analysis or coordination. Audit-log history/export and secret-material access remain separate controlled capabilities. Nothing in this map authorizes external RFQ dispatch, buyer/supplier outreach, offer issuance/acceptance, contract, spending, provider selection, credentials, schema/API/runtime change, replay, deployment or production activation.
 
-**Disposition:** EC-08 exact source mapping recorded. D02 cross-class contract remains draft/unaccepted; EC-09 exact mapping remains outstanding; W1/#521 remains OPEN / BLOCKING W2; no runtime or production change is authorized.
+**Disposition:** EC-08 exact source mapping recorded. EC-09 exact source mapping is now recorded separately. D02 cross-class contract remains draft/unaccepted; W1/#521 remains OPEN / BLOCKING W2; no runtime or production change is authorized.

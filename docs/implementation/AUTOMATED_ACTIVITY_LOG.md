@@ -13840,3 +13840,14 @@
 - `7ada7cab6905` docs(organization): map AD-037 departmental ownership
 
 <!-- activity-event:push:7ada7cab690530f8cf9da3e08ec123ca06a86c1f -->
+
+## 2026-12-07T00:27:23.184Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d571a194cec881b39a399d6ac0e1b2e813f07af1
+- Base: main
+- Merged: false
+- Merge commit: 949a554b53b212438afb2ca7e811d24d478663be
+
+<!-- activity-event:pull_request:synchronize:5680597484:d571a194cec881b39a399d6ac0e1b2e813f07af1 -->

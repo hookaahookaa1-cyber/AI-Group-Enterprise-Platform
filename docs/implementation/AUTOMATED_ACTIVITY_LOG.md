@@ -20174,3 +20174,14 @@
 - `97122047e694` docs(w0): refresh checklist baseline through section 6.117
 
 <!-- activity-event:push:97122047e694cc8fe4b69ae9c552bcf8658aae77 -->
+
+## 2026-12-07T05:29:55.946Z — PR #1036 opened: docs(w0): verify complete AD catalogue and crosswalk coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 97122047e694cc8fe4b69ae9c552bcf8658aae77
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5685390790:97122047e694cc8fe4b69ae9c552bcf8658aae77 -->

@@ -18550,3 +18550,11 @@
 - `8dc17d1235d7` docs(w0): audit DEC-GROUP-004 read-path implementation boundary
 
 <!-- activity-event:push:8dc17d1235d7357a369dc7a2b8d09880ff940b2d -->
+
+## 2026-12-07T04:29:18.873Z — Push to refs/heads/docs/w0-group-intelligence-read-path-audit-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b0d9c0eeec42` docs(plan): add Group Intelligence read-path checkpoint
+
+<!-- activity-event:push:b0d9c0eeec42777b2a9ff9f3592cfc0f50a63981 -->

@@ -21414,3 +21414,14 @@
 - `88f5cf7184d1` docs(w0): map TIA classification responsibility boundary
 
 <!-- activity-event:push:88f5cf7184d114798c2617a5b9f70e45d7af3fc8 -->
+
+## 2026-12-07T13:28:53.438Z — PR #1047 opened: docs(w0): map TIA data classification responsibility boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bed238cc757437498c0796bd5c6ac0bb7da41e2f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5692392103:bed238cc757437498c0796bd5c6ac0bb7da41e2f -->

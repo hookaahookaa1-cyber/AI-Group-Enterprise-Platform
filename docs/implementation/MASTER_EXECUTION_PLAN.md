@@ -2960,3 +2960,20 @@ Added `W1_A4_SECRET_DENIAL_PRESERVATION_AND_EXCEPTION_CHANNEL_RECONCILIATION_202
 - Kept Foundation denial paths/A10 separate; this EC-12 Secret source review does not imply that Foundation or TIA gateway denials are fixed.
 
 A4 remains DEFECT CONFIRMED / FIX AND EXCEPTION CHANNEL OPEN. A10 and A1–A3/A5–A9 remain as separately recorded. Documentation/source inspection only; no tests were run and no runtime/API/schema/permission/provider/credential/key/retention/incident/notification/queue/replay/restore/deployment/production change was made. D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.84 A5 TIA provider failure and UNKNOWN outcome reconciliation — 2026-12-07
+
+Added `W1_A5_TIA_PROVIDER_FAILURE_AND_UNKNOWN_OUTCOME_RECONCILIATION_2026-12-07.md` after exact current-branch inspection of `src/ai_group_platform/provider_execution.py`, `src/ai_group_platform/usage.py`, `src/tia/provider_tool_adapters.py`, ToolBroker/effect-fencing matrix and provider execution/TIA integration tests.
+
+- Confirmed Business-scoped provider usage reservation occurs before Discovery provider entry, with stable identity derived from Business/provider/ToolBroker idempotency key and `reject_existing=True`.
+- Confirmed async executor's `ProviderInvocationNotStarted` represents pre-provider release success; `ProviderOperationFailed` deliberately combines operation failure and unknown outcome after provider entry; `ProviderAccountingFailed` retains reservation when receipt/metering/settlement is uncertain.
+- Confirmed any generic exception or cancellation after operation entry becomes ProviderOperationFailed, without a provider-specific definitive-rejection/no-effect classifier. Therefore an HTTP/SDK error or provider exception cannot be treated as safe retry based on generic exception type/message.
+- Confirmed typed receipt identity validation (provider/service/attempt/currency), settlement from explicit receipt, overrun to RECONCILIATION_REQUIRED, and SQLite reference transaction for usage settlement plus immutable usage-audit outbox.
+- Identified pre-invocation nuance: if usage-reserved audit fails and reservation release succeeds, provider operation is not entered; if release itself fails, ProviderAccountingFailed is raised although provider operation was not entered by this executor path. Exception type alone is not sufficient to reconstruct entry state.
+- Identified Website Inspection split: pinned HTTP fetch happens before parser usage reservation; fetch and parser are distinct external/read boundaries and neither interface provides task fencing. Fetch cost/usage is not covered by parser reservation.
+- Inspected tests cover timeout/cancellation non-replay, duplicate reservation, receipt mismatch/missing, overrun, pre-invocation release, Discovery UNKNOWN and reconciliation case, and Website integration. Tests were inspected, not run; they do not prove provider remote deduplication/status lookup or production durability.
+- Added a proposed source-specific classification (pre-provider rejection, provider-rejected-no-effect with provider proof, provider outcome UNKNOWN, result-received/accounting-unknown, settled, conflict) and exact-head fault/evidence requirements. This is not an accepted shared enum/API.
+- Preserved no-blind-replay, no alternate-worker failover after ambiguous entry, one ToolInvocationLedger, and low-friction routine Group-wide internal commercial research/read collaboration.
+
+A5 remains PARTIALLY EVIDENCED / OPEN. Documentation/source inspection only; no tests or runtime changes. D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

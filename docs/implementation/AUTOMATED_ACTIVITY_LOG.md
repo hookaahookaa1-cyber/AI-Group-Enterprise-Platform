@@ -18216,3 +18216,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5684601227:b2ae645bf982b0098b77070dbeb1efc6bd508b61 -->
+
+## 2026-12-07T04:15:55.027Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `511e3ce8583f` docs(governance): clarify AD-047 approval trace and source gap
+
+<!-- activity-event:push:511e3ce8583f6272417ad2271d51c720395dc5bc -->

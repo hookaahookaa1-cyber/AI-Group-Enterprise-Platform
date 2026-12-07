@@ -21970,3 +21970,14 @@
 - `f9af7910ccd5` test: persist future obligations through valid lifecycle
 
 <!-- activity-event:push:f9af7910ccd5e851a70e0021ed8de9a7a8c83523 -->
+
+## 2026-12-07T13:55:48.775Z — PR #1052 synchronize: fix(d05-d06): fail closed on incomplete legal and invoice reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9af7910ccd5e851a70e0021ed8de9a7a8c83523
+- Base: main
+- Merged: false
+- Merge commit: a14d97682d4ec235ac5167cdd6564057d49f41b4
+
+<!-- activity-event:pull_request:synchronize:5692804248:f9af7910ccd5e851a70e0021ed8de9a7a8c83523 -->

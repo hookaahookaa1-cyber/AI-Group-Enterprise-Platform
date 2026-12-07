@@ -406,7 +406,7 @@ This bounded current-main inspection maps the reusable execution and human-capac
 
 ### 6.20 AD-001–AD-073 source recovery and catalogue-level implementation crosswalk — 2026-12-07
 
-The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7 and linked from the Master Execution Plan v3.0, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
+The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12 and linked from the Master Execution Plan v3.3, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
 
 This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 approval status remains to confirm unless separate Owner approval evidence is recovered. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
 
@@ -4248,7 +4248,7 @@ Institutional learning is Group-wide and automatic by default: when a Company/Ag
 **Evidence classification:** Owner-approved design direction / documentation-only. No runtime learning engine, automated model update, supplier scoring implementation or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.96 Post-merge live repository, PR and blocker reconciliation — 2026-12-07
+## 6.96 Historical post-merge live repository, PR and blocker snapshot — 2026-12-07 (main baseline 3b751739; superseded by §6.98)
 
 **Inspection baseline:** `main` at `3b7517397dea959837217f61c972ef8adddf899a`. This section supersedes the earlier point-in-time PR inventories in §§6.17 and 6.21; it records live status, not historical branch assumptions.
 
@@ -4327,3 +4327,23 @@ The proposal deliberately leaves product/SKU identity, UOM catalogue/conversion 
 For W0, retain the bounded read-only observation direction and preserve UNKNOWN for every unresolved field/policy. Keep allocation/reservation and external provider actions out of scope. Do not implement a runtime model, schema, API, permission, agent tool or live feed in this W0 review. Any future implementation must pass the existing W1 exact-scope authorization, evidence-content and durable audit gates, and TIA production integration remains after accepted W7.
 
 **W0 disposition:** design proposal and bounded implementation gap confirmed; no runtime or focused tests identified. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.98 Current live repository and W0 continuation checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `511e3ce8583f6272417ad2271d51c720395dc5bc`. This section supersedes the earlier live-state snapshot in §6.96; historical details remain preserved there.
+
+### Additional merged W0 documentation increments
+
+| PR | Merge commit | Result |
+|---|---|---|
+| #1019 | `325e6aa9576bdc5c04e66d404a0c46abb7eef33f` | Recorded the proposal-only status and bounded absence of dedicated TIA third-party inventory runtime/test paths; updated Master Execution Plan to v3.2. Documentation only. |
+| #1020 | `511e3ce8583f6272417ad2271d51c720395dc5bc` | Corrected AD-047 approval trace: approval is already evidenced by DEC-ARCH-001 and explicit Owner confirmation; the missing item is the full detailed specification. Documentation only. |
+
+### Current open PRs and issues
+
+The same seven older Draft PRs remain open: #958, #950, #949, #910, #904, #902 and #169. A fresh comparison against current main reports all seven as diverged and unmergeable; preserve their unique source material but do not merge any branch wholesale. #904/#902 remain intentionally red probes; #169 remains an unapproved ADR-006 proposal. PRs #1012, #1016, #1017, #1018, #1019 and #1020 are merged. PRs #985/#988 are closed without merge.
+
+Issues #510, #521 and #455 remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+**Next W0 action:** continue the per-AD evidence audit from the catalogue crosswalk, validate exact source paths/tests and bounded absence claims, and preserve all source/approval distinctions. Do not start W2 or TIA production integration while W1 remains open. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this documentation checkpoint.

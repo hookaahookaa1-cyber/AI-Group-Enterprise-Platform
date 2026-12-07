@@ -747,11 +747,11 @@ Follow the current Master Execution Plan v1.54 §11. The next work is a bounded 
 
 ## 12. AD-001–AD-073 capability reconciliation link — 2026-12-07
 
-The complete catalogue-level AD crosswalk and initial evidence classifications are maintained in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7. This dependency map remains the ownership/dependency reference; it does not duplicate the 73 architecture specifications or turn each AD into a standalone service.
+The complete catalogue-level AD crosswalk and initial evidence classifications are maintained in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12. This dependency map remains the ownership/dependency reference; it does not duplicate the 73 architecture specifications or turn each AD into a standalone service.
 
 Implementation order remains dependency-led: W0 source/evidence reconciliation; W1 Foundation identity, authorization, persistence, audit and recovery; W2 canonical execution/shared services; W3 D01–D09 P0 workflows; W4 AD-066 Company Factory; W5 cross-department scenarios; W6 operations/security/continuity; W7 Group acceptance; TIA production integration after W7. Company Factory activates only applicable capabilities and reuses Group Core/specialist packs/company modules.
 
-The 73-row crosswalk is an initial working classification, not per-AD acceptance. Each row must be validated with exact code, test, CI and operational evidence before W0 closes. No missing title/scope is inferred for AD-037/AD-044, and no AD-074 is created.
+The 73-row crosswalk is an initial working classification, not per-AD acceptance. Each row must be validated with exact code, test, CI and operational evidence before W0 closes. Canonical design specifications for AD-037/042/043/044 are recovered; AD-047 approval is evidenced but its full specification remains a source-recovery gap; AD-048/057/058 ratification remains unconfirmed and AD-057 detail remains limited. No AD-074 is created.
 
 ## 13. DEC-GROUP-015 — Group Command Center and multimodal interaction (2026-12-07)
 

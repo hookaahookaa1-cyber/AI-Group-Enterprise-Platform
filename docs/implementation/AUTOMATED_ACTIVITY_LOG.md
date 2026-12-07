@@ -24564,3 +24564,14 @@
 - `a148a2f2984b` docs(w1): record D02 EC09 source outbox mapping
 
 <!-- activity-event:push:a148a2f2984b6e127fa17bf92ecb83b9fce4c31c -->
+
+## 2026-12-07T19:05:16.658Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a148a2f2984b6e127fa17bf92ecb83b9fce4c31c
+- Base: main
+- Merged: false
+- Merge commit: 92abb385a656f57eb8ceceff2f1d62f457614f92
+
+<!-- activity-event:pull_request:synchronize:5694979227:a148a2f2984b6e127fa17bf92ecb83b9fce4c31c -->

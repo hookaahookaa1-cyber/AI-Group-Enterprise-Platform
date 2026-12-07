@@ -20533,3 +20533,11 @@
 - Merge commit: cc361bfeb8407c17f53d27c7a45a0a36208fea2c
 
 <!-- activity-event:pull_request:synchronize:5690968058:7ac1e3a970b5a703bb21b3c3ccaf2b00c917da01 -->
+
+## 2026-12-07T12:03:48.020Z — Push to refs/heads/docs/owner-approved-ad047-ad057-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8deb980f76dc` docs: update AD-047 and AD-057 capability evidence dispositions
+
+<!-- activity-event:push:8deb980f76dc2c28a2d148809db3c371cb7d3580 -->

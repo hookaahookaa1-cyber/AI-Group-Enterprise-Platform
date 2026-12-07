@@ -2220,3 +2220,77 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-052 is **PARTIALLY IMPLEMENTED** through the D07 strategy/opportunity/market-sizing/business-case reference system, D03 research design, shared activity-jurisdiction context and documented SCN-002 cross-department market-entry scenario. It is not an operational country-expansion or internationalization system.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No country data provider, market-entry project, legal entity, license, local partner, paid service, external commitment, permission, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.50 AD-053 — Unified Enterprise Demand Planning, Forecasting & Supply-Demand Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-053 row:
+- **Title:** Unified Enterprise Demand Planning, Forecasting & Supply-Demand Management Architecture.
+- **Summary:** demand planning, forecasting, alignment of supply and demand, capacity and requirements.
+- **Scope:** Business.
+- **Related architectures:** AD-023 (Product, Service & Portfolio Management), AD-024 (Procurement, Sourcing & Supply Chain) and AD-026 (Manufacturing, Production & Quality Operations).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue supplies the authoritative title, summary, scope and relationships. Existing TIA demand intake, supplier-offer records and D07 opportunity/market-sizing records provide adjacent reference capabilities.
+
+### Evidence that exists
+
+1. **TIA demand/request intake**:
+   - `src/tia/requests/models.py` defines Business-scoped `TradeRequest` and `ProductRequirements`.
+   - Captures product name/use, quality parameters, target countries, annual quantity, trial-lot minimum/maximum, destination ports, open questions and request lifecycle status.
+   - `RequestCompleteness` distinguishes missing required fields and open questions; the request is not treated as searchable/ready when required fields are missing.
+   - The TIA application/repository and focused request/discovery/offer tests cover the scoped request workflow. This is a buyer/request-specific demand record, not a forecast model or aggregate demand plan.
+2. **TIA supplier offer records**:
+   - `src/tia/offers/models.py` captures supplier quote price/currency, quoted quantity minimum/maximum, Incoterm, delivery port, product quality, payment terms, lead time, validity and source evidence.
+   - Quoted quantity is not verified current inventory, committed supply, supplier production capacity or future available-to-promise supply.
+3. **D07 Strategy and market sizing**:
+   - `OpportunityRecord` stores market, geography, customer problem, target buyer segment, solution, forecast value and evidence.
+   - `MarketSizingAssessment` stores methodology, TAM/SAM/SOM, assumptions and evidence with independent review state.
+   - `BusinessCase` stores forecast revenue and startup/operating cost assumptions with Finance/Legal/Operations reviews and Owner approval.
+   - These support market/opportunity estimates and business cases, not statistical demand forecasting or an integrated supply plan.
+4. **Cross-architecture capability map**:
+   - AD-023 owns product/service portfolio; AD-024 sourcing/procurement; AD-025 inventory/warehouse/asset; AD-026 manufacturing; AD-027 logistics; AD-050 pricing/costing; AD-054 customer orders/fulfillment.
+   - These provide potential inputs/consumers for demand/supply planning, but no integrated end-to-end planning workflow is established by their catalogue presence.
+5. **TIA commercial requirements** and the Group vision distinguish buyer demand, supplier offer, availability, capacity, inventory ownership/custody and actual fulfillment. These distinctions prevent a buyer request or supplier quote from being mistaken for actual supply or completed sales.
+
+### Gaps not evidenced in this inspection
+
+- Demand history, actual order/sales/consumption time series and product/customer/location hierarchies.
+- Statistical or causal forecast models, seasonality/trend/price/promotion effects, forecast versions and confidence intervals.
+- Demand segmentation by product, customer, channel, geography, use case, business model and time horizon.
+- Forecast collaboration, consensus demand plan, override rationale and forecast accuracy/backtesting.
+- Forecast scenarios, event-driven demand, pipeline weighting and clear separation of opportunity forecast from confirmed orders.
+- Supply plan covering supplier capacity, production capacity, procurement lead times, minimum order quantities, allocations and supply constraints.
+- Inventory position, reservations, on-order stock, safety stock, reorder points, service levels and available-to-promise calculations.
+- Supply-demand balancing, shortage/surplus analysis, allocation, substitution, replenishment and exception resolution.
+- Multi-echelon or multi-site planning, warehouse/storage capacity and logistics constraints.
+- Supplier forecast collaboration, confirmed capacity/commitment and purchase-order integration.
+- Manufacturing plan, BOM/resource/capacity constraints and production scheduling where applicable.
+- Financial reconciliation of forecast demand to budgets, working capital, cash flow, margin and scenario planning.
+- Forecast versioning, actual-vs-forecast comparison, bias/accuracy metrics and continuous model review.
+- Cross-company Group demand aggregation or internal demand/supply matching under DEC-GROUP-004 authorization.
+- No assumed sales history, stock balance, supplier capacity, factory, warehouse, production schedule or committed supply.
+
+### Boundary and non-duplication rules
+
+- AD-053 owns Business-level demand planning, forecasting and supply-demand balancing.
+- AD-023 owns product/service master and portfolio; AD-022 owns customer/sales lifecycle; AD-054 owns customer orders and fulfillment.
+- AD-024 owns procurement/sourcing and supplier commitments; AD-025 owns inventory/stock/warehouse/asset records; AD-026 owns production/manufacturing execution; AD-027 owns logistics and transportation.
+- AD-050 owns price/cost/margin semantics; AD-029 owns financial accounting and actuals; AD-015 owns capacity/resource/cost controls.
+- AD-018/019/041 supply intelligence, strategic opportunity and analytics; they do not replace operational demand/supply records.
+- A forecast is not an order; a supplier quote is not committed supply; quoted quantity is not stock; capacity is not inventory; inventory is not available-to-promise unless ownership, custody, reservation, quality, location and allocation authority are established.
+- Each Business activates only relevant planning capabilities. A brokerage/facilitation Business may need demand and supplier matching without owning stock, warehouses or manufacturing; a trading/manufacturing Business may activate broader planning.
+- No separate demand-planning department or duplicate product, customer, offer, inventory, procurement, production or order system is created.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Buyer/request demand capture | Implemented, Not Fully Verified | TIA TradeRequest captures explicit annual/trial quantity, product requirements and destination in exact Business scope |
+| Supplier offer quantity/terms | Partially Implemented | Supplier quote quantity and terms are recorded; not verified availability or committed capacity |
+| Market/opportunity forecast | Partially Implemented | D07 market sizing and opportunity/business-case forecasts exist; not operational demand forecasting |
+| Integrated supply-demand planning | **Designed Only / not evidenced** | No demand time series, forecast engine, supply plan, inventory/capacity balance, replenishment or exception workflow established |
+| AD-053 overall | **PARTIALLY IMPLEMENTED** | Demand/request capture and adjacent market estimates exist, but forecasting and supply-demand balancing remain unproven. |
+
+**Assessment conclusion:** AD-053 is **PARTIALLY IMPLEMENTED** through TIA's structured buyer/request demand capture, supplier quotation records and D07 market/opportunity estimates. These do not constitute a demand-forecasting or supply-demand planning system.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No forecast engine, inventory/capacity feed, supplier collaboration, purchase/production plan, replenishment, allocation, cross-company aggregation permission, provider, spending, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

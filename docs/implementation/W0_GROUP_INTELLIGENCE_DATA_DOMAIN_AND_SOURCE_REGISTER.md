@@ -4055,3 +4055,78 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 **Classification:** Company Blueprint/Operating Plan/Preflight descriptive planning and consistency checks are **Implemented in reference/application form with focused/integrated test coverage**. Dynamic Group Core + Industry/Commodity Specialist Pack resolution, typed pack/version binding and governed activation are **Designed Only / Not Established by the inspected implementation path**.
 
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No schema, runtime, pack activation, permission, provider, deployment or Company launch changes were made by this review.
+
+
+## 6.81 Department capability catalog lifecycle, D07 binding and Company Factory composition boundary (2026-12-07)
+
+**Inspected source baseline:** current PR branch source files and focused tests listed below. This is a bounded source-path and symbol-search assessment, not proof that no future or external integration exists.
+
+### 6.81.1 Shared Department Capability Catalog — what exists
+
+- `src/group_operating_systems/catalog/models.py` and `catalog/catalog.py` provide immutable, versioned metadata definitions for DepartmentService, DepartmentTask, PromptPackage, exact-version ToolManifest and EvaluationSuite, with composition-time reference, scope, contract, tool/capability/permission and approval-dependency validation.
+- `TaskEnvelopeCatalogBinder` resolves the exact task type/version and rejects non-approved dependencies, contract/workflow/owner mismatch, competency/capability/permission escalation, wider tool allowlists, weakened acceptance criteria and scope-level mismatch. This is a metadata-binding control; it is not Foundation authorization or execution.
+- The catalog object itself is composed in memory. No persistent authoritative repository/API for the catalog definition graph, production seed registry or Group-wide catalogue service was established by the inspected catalog package. This is distinct from the SQLite persistence of approval cases.
+- The catalog model has lifecycle values Draft, In Review, Approved and Retired. An Approved task requires its service, prompt, evaluation and referenced tool manifests to be Approved.
+
+### 6.81.2 Approval workflow exists, but approval-to-catalog promotion is not established
+
+- `CatalogApprovalApplicationService` provides Foundation-authorized case creation, submit, independent review, CEO decision, Department Director decision, withdrawal, case/event reads, exact Group/Company/Business scope, package SHA-256 snapshot binding, optimistic version checks and transactional Foundation audit.
+- `SQLiteCatalogApprovalRepository` persists approval cases and their append-only versioned events on the shared Foundation SQLite connection. The HTTP routes exist in `src/ai_group_api/catalog_approvals.py`.
+- The approval application stores and transitions `CatalogApprovalCase`; the inspected service does not update or publish `DepartmentCapabilityCatalog` entries or create an authoritative approved catalog projection. Its module explicitly states that approval does not activate a package or create work.
+- Separately, `VentureTaskCatalogReadiness`, `TaskEnvelopeCatalogBinder` and venture binding policy require `CatalogStatus.APPROVED` on the task and all dependencies. The inspected consumers do not resolve an approved catalog state from the completed `CatalogApprovalCase` or its fingerprint.
+- Therefore, a completed approval case and an executable/eligible catalog package are distinct records/states, but the inspected path does not establish the governed bridge between them. Do not treat an approval case as a permission grant, activation, task dispatch or production authorization.
+
+### 6.81.3 Current departmental seed and test evidence
+
+- The inspected `src/group_operating_systems/catalog/seeds/` package contains the D01 Operations seed builder `build_operations_catalog()`. The current code search found no corresponding D02–D09 seed-builder symbols; this is a bounded search finding, not an exhaustive proof that no department-specific service exists elsewhere.
+- D01 seed contains **4 services, 4 task definitions, 4 prompt packages, 18 versioned tool manifests and 4 evaluation suites**. `tests/test_operations_department_catalog.py` explicitly asserts these counts and verifies that every seeded service, task, prompt, tool and evaluation remains Draft. The same test verifies proposed role IDs are not implicit Foundation grants.
+- The D01 seed is therefore a substantial, cross-validated draft catalogue, not an approved executable department package. Older audit text in §16 saying 17 tools is superseded by the current test assertion of 18.
+- The readiness tests explicitly show: a missing department catalog is reported as `CATALOG_NOT_SUPPLIED`; the actual D01 draft seed is `NO_APPROVED_TASK_PACKAGE`; an artificially constructed all-Approved test catalog becomes `EXPLICIT_BINDING_REQUIRED`, not executable/authorized. The approved catalog in this test is assembled by replacing in-memory status values; it does not exercise the catalog approval application workflow.
+
+### 6.81.4 D07 work-package binding is a real but bounded bridge
+
+- `assess_venture_task_catalog_readiness()` compares selected D07 work packages with explicitly supplied department catalogs and reports missing catalog, missing task definitions, no approved package or explicit binding required. It does not infer a semantic mapping or authorize task creation, assignment or dispatch.
+- `VentureTaskPackageBindingApplicationService` obtains department catalog/resolver bundles, verifies exact scope and plan identity, proposes an explicit mapping from one venture work package to one exact approved task package, preserves the package fingerprint, deliverable/output-contract mapping, evidence/acceptance mapping and dependency binding references, and records independent review plus Foundation audit transactionally.
+- `VentureTaskPackageBindingApplicationService` and the pure binding policy explicitly do not create tasks or activate catalog packages. The subsequent approved-draft-task creation path creates only an unassigned Draft task under separate scoped authorization and idempotency controls. Assignment, dispatch, tool execution and external effects remain separate gates.
+- Focused tests exist for readiness, exact package/dependency mapping, independent review, fingerprint drift, audit rollback and approved Draft-task creation. The reviewed tests use synthetic approved D01 catalog fixtures; they do not demonstrate a real approved production D01 package or all-nine-department binding.
+
+### 6.81.5 Company Factory does not yet consume this catalog as its capability composer
+
+- `CompanyBlueprintRecord` carries descriptive products/services, value streams, workflows, functions, workforce roles, systems, interfaces, data domains, integrations, risk controls and dependencies. It does not carry typed department task/service package references, Group Core capability IDs, Industry/Commodity Specialist Pack IDs/versions or an approved package fingerprint.
+- `CompanyRolePackageSet` and `CompanyWorkflowSpecSet` are exact-Company/Business-scoped DRAFT planning records. They include proposed permission/tool references, competencies and workflow steps, but are not bound to `DepartmentCapabilityCatalog` package identities or approval-case snapshots.
+- `CompanyFactoryPreflight` verifies Blueprint/Operating Plan/registry scope, role/workflow/system/data/integration/interface coverage, role accountability, latest four-dimensional readiness and absence of activation side effects. It does not resolve or validate a typed Department Capability Catalog package set or the DEC-GROUP-005 Group Core/specialist-pack dependency closure.
+- Code search found the D07 venture readiness/binding path consuming `DepartmentCapabilityCatalog`; no direct Company Factory Blueprint/Operating Plan/Preflight consumer of that catalog was established in the inspected source. Thus D07's work-package binding must not be mistaken for Company Factory's dynamic company-capability composition.
+
+### 6.81.6 Required reconciliation — reuse existing contracts, no parallel catalog
+
+1. Keep `DepartmentCapabilityCatalog` as the canonical department task/service/prompt/tool/evaluation metadata family. Do not create a second department catalog, Company Factory catalog or parallel task registry.
+2. Define the authoritative immutable catalog-definition snapshot/repository and versioned publication boundary within the existing catalog/AD-003/005/018/036 contracts. Preserve source definitions, owner, department, version, scope, lifecycle, digest and supersession history.
+3. Bridge the completed `CatalogApprovalCase` to the exact approved immutable package projection using its package reference, scope and fingerprint. The bridge must fail closed on changed package content, wrong scope, missing/ambiguous approval, rejected/withdrawn case or stale version. Keep approval evidence, approved catalog projection and any later runtime activation as distinct but correlated records.
+4. Populate and validate D02–D09 service/task/prompt/tool/evaluation packages against their approved DOS and P0 requirements. Do not promote D01 or any other package by editing status merely to make a test green; no individual package promotion or grants are approved by this source review.
+5. Connect Company Factory Blueprint to selected department packages and DEC-GROUP-005 Group Core/Industry/Commodity Specialist Packs through stable typed IDs/versions, explicit Selected/Required, Not Applicable (reason), Deferred and Unknown/To Be Validated states, compatibility/dependency closure, jurisdiction/product applicability, evidence and supersession.
+6. Extend Company Factory preflight to validate the exact selected package/pack set against the exact Blueprint version and Company/Business scope. Preflight remains non-authorizing; package selection does not create identities, assignments, grants, tools, workflows, integrations, legal entities or launch.
+7. Keep D07 venture work-package-to-task-package binding as a separate explicit mapping layer. Connect it to the same immutable approved package snapshot and Group TaskExecution/WorkItem contracts by typed reference; do not merge the D07 mapping, catalog approval case, catalog definition or task record.
+8. Acceptance must cover approval-to-projection atomicity/unknown outcomes, snapshot drift, exact scope, independent reviewer/CEO/director separation, D02–D09 catalogue coverage, no implicit grant, package deprecation, Blueprint version change, Company isolation, dependency closure, idempotent retries, and no activation side effects.
+
+**Classification:**
+- Department Capability Catalog models/composition validation and TaskEnvelope binder: **Implemented in reference/application form with focused tests**.
+- Catalog approval case/event persistence, Foundation authorization/audit and API routes: **Implemented in reference/application form with focused tests**; catalog-definition persistence/publication and approval-to-approved-catalog projection: **Not Established**.
+- D01 seed: **Implemented — Draft only**; 4/4/18/4 metadata counts above. D02–D09 catalog seed coverage: **Not Evidenced in the inspected catalog seed/search scope**.
+- D07 readiness and explicit work-package binding: **Implemented in reference/application form with focused tests**, but actual approved package supply and all-nine-department operation are not established.
+- Company Factory dynamic composition from approved department packages and DEC-GROUP-005 specialist packs: **Designed Only / Not Established in inspected implementation path**.
+
+**Source files and test references (current branch):**
+- `src/group_operating_systems/catalog/models.py` — `f0334fa84b05168438c4b56dd88d0aa0f322a021`
+- `src/group_operating_systems/catalog/catalog.py` — `ed5074e58c0e75f8773acba25e1f79bd833607fb`
+- `src/group_operating_systems/catalog/approval_application.py` — `3c44bb503c2c163e1302cc582ec2cc42545e6cdc`
+- `src/group_operating_systems/catalog/task_binding.py` — `20b4e0e35b37ca27f7d9136e3154a70062059e8d`
+- `src/group_operating_systems/catalog/seeds/operations.py` — `82d4f0e77e95d6cb3b15ea6d6baef933e10cc4fb`
+- `src/group_operating_systems/strategy/venture_task_catalog_readiness.py` — `58b472bfe9c03cec55e3fe4ad44b8a47f03e7c48`
+- `src/group_operating_systems/strategy/venture_task_package_binding.py` — `420113a1e70f843331be8460f95a95b6be8e4474`
+- `src/group_operating_systems/strategy/venture_task_binding_application.py` — `daa45f3b67f0599a87b8a233b657829741c13f34`
+- `src/group_operating_systems/strategy/company_blueprint.py` — `928a9116d516c1542a38263223d6622857868c99`
+- `src/group_operating_systems/strategy/company_role_packages.py` — `dbe945cbadf3211cc01af62140c58f62f920fdd8`
+- `src/group_operating_systems/strategy/company_factory_preflight.py` — `857e51288f4cd98e2e16398bf53d762bc060614e`
+- Tests: `test_operations_department_catalog.py` (`38dc53c04c6fb8a8b82856ec54758c808527531b`); `test_strategy_venture_task_catalog_readiness.py` (`5b5561ede8c54dbf8c1168876d12bb5c325d5ac8`); `test_venture_task_package_binding.py` (`496e2c4542cd37194ffa195614f27d1ab42df6dd`); `test_venture_task_binding_application.py` (`0a17d0edf7a874f90a412fe2050c6ce8f82234e9`); `test_catalog_approval_application_service.py` (`ecb59f0a23f2f48277a4d4bd2cca649dee8e75f3`).
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No catalog promotion, new runtime behavior, schema, permission, role grant, pack activation, Company provisioning, deployment or external action was made by this review.

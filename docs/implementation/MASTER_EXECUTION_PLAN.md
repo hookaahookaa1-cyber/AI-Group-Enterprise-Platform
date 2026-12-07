@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.12 — post-PR #1030 current-main synchronization (2026-12-07)
+**Version:** 3.13 — post-PR #1032 D05/D06 read-facade test synchronization (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at post-PR #1030 W0 synchronization:** c331849216c8eb2f3b55ff0e885c7d9a41696428 (2026-12-07; PR #1030 recorded AD-018/019/036/041 source/read-path evidence and synchronized continuation documents; documentation-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at post-PR #1032 W0 synchronization:** 4fc2365c0c0dc96891680982aa38e894ed2eea34 (2026-12-07; PR #1032 added focused D05/D06 application-read facade tests; test-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2200,3 +2200,12 @@ Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `4
 **Current main:** `c331849216c8eb2f3b55ff0e885c7d9a41696428`. PR #1030 merged the AD-018/019/036/041 source/read-path audit. Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`.
 
 The W0 Exit Readiness Checklist baseline is refreshed to this main commit; detailed source evidence is in W0 §§6.1–6.114. The merge is documentation-only. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.20 D05/D06 trusted read-facade test coverage — PR #1032 (2026-12-07)
+
+PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. It adds application-service tests for D06 invoice listing, budget reporting and ledger trial-balance reads, plus D05 due-obligations denial-before-audit coverage. Exact-head Final Enterprise Batch run `47755297569` passed **991 tests, 0 failures, 0 errors, 0 skipped**; Group Operating Systems Reference Persistence run `47755297597` passed **392 tests**; Project Activity Ledger run `47755297630` succeeded.
+
+This is test-only evidence using synthetic in-memory SQLite and injected doubles. It does not prove production identity, durable/independent audit acknowledgement, complete enumeration, pagination/snapshot semantics or cross-company Group Intelligence. Invoice and legal due-obligation lists retain the 500-row completeness gap; budget fails closed at 500; D05/D06 read-path completeness and W1 authorization/audit gates remain open.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

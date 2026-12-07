@@ -20247,3 +20247,11 @@
 - `36dd038b515a` docs(w0): sync plan after per-AD batch coverage mapping
 
 <!-- activity-event:push:36dd038b515adf89d683e557dc641ab410b6edbd -->
+
+## 2026-12-07T05:32:42.416Z — Push to refs/heads/docs/w0-enterprise-batch-per-ad-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `abb35e958d8a` docs(w0): map exact-head domain test coverage
+
+<!-- activity-event:push:abb35e958d8ac3f1b3c3218046e83d767a26d69b -->

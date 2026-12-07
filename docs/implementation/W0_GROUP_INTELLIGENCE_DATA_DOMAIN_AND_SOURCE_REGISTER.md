@@ -4602,3 +4602,12 @@ The reviewed AD-018/019/036/041 services are exact-scope building blocks, not th
 ## 6.113 Current live repository checkpoint — 2026-12-07
 
 **Inspection baseline:** `main` at `5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156`, following PR #1029. The per-AD evidence in §6.112 is a bounded source/read-path audit, not the complete 73-AD acceptance review. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.114 Current live repository checkpoint after PR #1030 — 2026-12-07
+
+**Current main:** `c331849216c8eb2f3b55ff0e885c7d9a41696428`. PR #1030 merged the AD-018/019/036/041 source/read-path evidence audit and synchronized the W0 checklist, Master Execution Plan, README and canonical resume state. Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`.
+
+The W0 checklist baseline and controlling-plan current-main reference must point to this commit. PR #1030 was documentation-only. It does not implement DEC-GROUP-004 or accept W0/W1.
+
+Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

@@ -118,3 +118,18 @@ The orchestrator must allocate tasks according to suitability, competence, legal
 ## DEC-GROUP-008 clarification — shared human task publication and claim
 
 For a human-required task eligible for either the Owner/President or Vice President, publish one canonical job request to both dashboards simultaneously. Either eligible person may accept it. The claim must be atomic and concurrency-safe; the other dashboard must immediately show the claimant, and retries/concurrent acceptance must not create duplicate execution. Restricted or Owner-only tasks go only to eligible people. The job description includes the action, purpose, company/workflow context, instructions, location where needed, deadline, effort, competencies/qualifications, constraints, prerequisites, expected evidence and completion criteria. After execution, the human submits the result to the originating AI workflow; the responsible department validates it and resumes processing. Notifications are not the system of record, and a task claim is not transaction approval. This clarification extends the already approved DEC-GROUP-008 and creates no new decision ID, department, architecture ID or phase.
+
+
+## 6. Temporary TIA Operating Business Owner / commercial Data Owner — 7 December 2026
+
+The Owner approved DEC-TIA-DATA-002 and temporarily designated **EMP-001 (AI Group CEO)** as **TIA Operating Business Owner / commercial Data Owner**. This assignment remains effective until the Owner changes or replaces it.
+
+The functional boundaries remain:
+- **D01:** workflow coordination and task/operational hand-offs.
+- **D03:** research quality, source appraisal and evidence-source quality.
+- **D04:** knowledge curation and lifecycle for published knowledge artifacts.
+- **D05:** legal/regulatory interpretation and legal/governance data.
+- **D06:** financial interpretation and financial data.
+- **D02:** technical Data Custodian, subject to W1 identity/audit controls.
+
+This is a temporary accountability assignment to an existing executive identity, not creation of a separate TIA Business Lead, employee, department or legal entity. It does not change reporting lines or workforce count, grant runtime/system permissions, authorize spending, paid services, external outreach, binding offers/contracts/commitments, production activation or any decision reserved to the Owner. The Owner retains ultimate authority. The approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`; DEC-TIA-DATA-002 is recorded in the Decision Register.

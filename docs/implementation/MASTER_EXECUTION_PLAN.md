@@ -2299,3 +2299,10 @@ Owner-approved DEC-TIA-DATA-001 §7 establishes that freshness is field-, source
 W0 §6.125 records the source requirements from Blueprint §6.3 / PHASE0_BASELINE §3 and the D02/D04 role boundaries. A proposed TIA data-domain ownership register is at docs/governance/PROPOSED_TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md. The current Workforce Plan does not designate a TIA Operating Business Owner; D01/D03/D04/D05/D06 have distinct departmental mandates and D02 is the technical custodian candidate, but none may be silently assigned overall TIA commercial Data Owner accountability.
 
 The register remains PROPOSED / NOT APPROVED until the Owner designates the accountable TIA commercial Data Owner role and confirms/amends the functional owner/steward/custodian mapping. No data permission or production assignment is implied. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; production gates NOT PROVEN.
+
+
+### 17.31 Owner-approved temporary TIA data ownership assignment — 2026-12-07
+
+The Owner approved DEC-TIA-DATA-002, temporarily designating EMP-001 (AI Group CEO) as TIA Operating Business Owner / commercial Data Owner. The approved department/function boundaries are D01 workflow coordination, D03 research/source quality, D04 knowledge curation, D05 legal/regulatory data, D06 financial data and D02 technical Data Custodian subject to W1 identity/audit controls. The canonical approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`; the former proposed register is retained as superseded history.
+
+This is not a new employee or central TIA Business Lead, does not change the approved workforce count or reporting lines, and grants no runtime permissions or production assignments. Owner-reserved financial, legal, contractual, structural and production decisions remain reserved. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

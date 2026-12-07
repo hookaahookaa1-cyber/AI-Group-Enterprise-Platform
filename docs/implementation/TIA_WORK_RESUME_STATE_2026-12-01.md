@@ -1802,7 +1802,7 @@ This section supersedes older checkpoint status only where the live repository e
 
 ## W0 exit readiness assessment — 2026-12-07
 
-Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.113 and Master Execution Plan v3.11. The checklist is not W0 acceptance.
+Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.114 and Master Execution Plan v3.12. The checklist is not W0 acceptance.
 
 Current open/partial items: per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and service-level tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; DEC-GROUP-004 cross-company Group Intelligence implementation under W1 gates; TIA third-party inventory contract decisions; data-owner/steward/custodian and sensitivity assignments; AD-047 full detailed specification source recovery (its catalogue title/scope are now confirmed); and AD-048/AD-057/AD-058 approval status. W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2.
 
@@ -1819,3 +1819,10 @@ Exact-head Enterprise Batch run `47752091384` and Project Activity Ledger check 
 The current source/read-path evidence is in W0 §6.112; the controlling plan is Master Execution Plan v3.11 and the W0 Exit Readiness Checklist (baseline `5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156`). Knowledge and Strategy provide scoped, audited domain reads; they do not implement the DEC-GROUP-004 dedicated Group Intelligence principal or cross-company discovery. AD-036's MDM/stewardship/quality/lineage layer and AD-041's Group semantic BI layer remain incomplete.
 
 Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `47752549312` succeeded on source-equivalent code head `704660062f2d3007bbf84caf632af3c6cd01d79f`. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; no cross-company runtime access or phase acceptance is authorized.
+
+
+## Current continuation checkpoint — PR #1030 merged (2026-12-07)
+
+PR #1030 merged at `c331849216c8eb2f3b55ff0e885c7d9a41696428`. The W0 Exit Readiness Checklist baseline is this main commit; detailed source evidence is in W0 §§6.1–6.114 and the controlling Master Execution Plan is v3.12. W0 §6.112 records AD-018/019/036/041 read-path boundaries and the remaining DEC-GROUP-004 cross-company implementation gap.
+
+Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

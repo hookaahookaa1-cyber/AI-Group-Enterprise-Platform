@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.11 — AD-018/019/036/041 Group Intelligence read-path evidence (2026-12-07)
+**Version:** 3.12 — post-PR #1030 current-main synchronization (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 Group Intelligence source/read-path evidence review:** 5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156 (2026-12-07; PR #1027 refined AD-047–AD-058 source/approval evidence, PR #1028 synchronized continuation state, and PR #1029 recorded AD-037/043/044 evidence; documentation-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at post-PR #1030 W0 synchronization:** c331849216c8eb2f3b55ff0e885c7d9a41696428 (2026-12-07; PR #1030 recorded AD-018/019/036/041 source/read-path evidence and synchronized continuation documents; documentation-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2193,3 +2193,10 @@ Exact-head Enterprise Batch run `47752310443` and Project Activity Ledger run `4
 W0 §6.112 records the current exact-scope read/service/test boundaries for Knowledge, Strategy, Data Governance and Analytics. Knowledge exposes a single-record purpose/classification/audit read; its scoped repository list is not an authorized search service. Strategy's portfolio snapshot is exact-scope and audited and fails closed at 500 records, but no cursor/snapshot pagination or TIA-to-D07 cross-company feed is established. AD-036 has local scoped registries/provenance but no enterprise MDM/stewardship/quality/lineage service. AD-041 has bounded task metrics and domain reports, not a Group semantic BI layer.
 
 Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `47752549312` succeeded on source-equivalent code head `704660062f2d3007bbf84caf632af3c6cd01d79f`. This does not implement DEC-GROUP-004. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; cross-company runtime remains gated by W1 authorization, evidence and durable audit acceptance.
+
+
+### 17.19 Post-PR #1030 current-main and continuation synchronization — 2026-12-07
+
+**Current main:** `c331849216c8eb2f3b55ff0e885c7d9a41696428`. PR #1030 merged the AD-018/019/036/041 source/read-path audit. Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`.
+
+The W0 Exit Readiness Checklist baseline is refreshed to this main commit; detailed source evidence is in W0 §§6.1–6.114. The merge is documentation-only. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

@@ -2788,3 +2788,18 @@ Added `docs/implementation/W1_D02_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_EXAC
 - D02 cross-class integration map now marks EC-08 mapped with conditions; EC-09 remains the next dedicated exact source-map task.
 
 No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production changes. PR #1067 remains Draft. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN.
+
+
+### 17.71 D02 exact EC-09 Provider, Model & Usage Accounting source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_ACCOUNTING_EXACT_SOURCE_MAPPING_2026-12-07.md`; updated the cross-class EC-01–EC-12 integration matrix. Dedicated exact source-map documents now exist for all twelve D05 classes; this does not mean all conditions are closed.
+
+- Mapped three distinct EC-09 source streams: reconciliation case/invocation/provider-usage coordinated terminal outbox; provider-usage reservation/settlement/pre-invocation-release outbox; and LOCAL/FREE model-usage lifecycle/outbox. Foundation relay copies, local source rows, service-level audit protocol calls and Group Tool witness/recovery remain distinct.
+- Reconciliation settlement/release and Owner-approved overrun use deterministic case/action/evidence or approval-digest event identities; source state, invocation state, usage state and terminal outbox are committed in one exact shared SQLite connection transaction. Relay append-or-confirms exact immutable Foundation event before source acknowledgement.
+- Provider usage reserve/settle accept optional audit_event metadata; if omitted, the corresponding outbox event is not written. Pre-invocation release requires exact metadata and original reservation event. Over-reservation commits RECONCILIATION_REQUIRED and raises before normal settled outbox creation; later reconciliation/overrun has a distinct event. Actual caller composition remains to be proven.
+- Model usage creates source event and outbox in the same transaction as lifecycle state; relay uses exact role/worker resolver, persists resolved Foundation actor, appends/compares deterministic event identity and acknowledges after confirmation. Resolver is injected; no production configuration was identified.
+- `ReconciliationAuditSink` remains Protocol-only for inspect/decision_authorized/failure/partial/final service-level calls. F07 review and tests use fake sinks; D05 EC-09 excludes these actions absent a concrete adapter and approved exact mapping.
+- Inspected reconciliation, provider usage, model usage and overrun test suites for transaction rollback, append-before-ack retry, lost acknowledgement, exact-event conflict, incomplete read, resolver, exact approval binding and ambiguous terminal states. Tests were not executed; reference SQLite/fake adapters do not prove independent production durability.
+- AD-040 external reviewer assignment remains non-blocking under DEC-GROUP-003; internal Owner-led verification and all security/recovery/production gates remain required.
+
+No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

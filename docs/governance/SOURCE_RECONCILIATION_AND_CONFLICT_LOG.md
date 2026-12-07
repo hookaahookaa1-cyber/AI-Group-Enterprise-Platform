@@ -87,7 +87,7 @@
 | Gap ID | Gap | Classification | Impact on Phase 1 |
 |---|---|---|---|
 | GAP-01 | Full original detail for AD-037 is not present in the current source package. | Major documentation | No known blocker to the initial registry/authority baseline; do not invent detail. |
-| GAP-02 | Original detailed text for AD-043 and AD-044 requires verbatim transfer from its approved source. | Major documentation | No known blocker to the initial registry/authority baseline; do not invent detail. |
+| GAP-02 | AD-043 detailed specification is not present in the supplied source summary (only its approved Enterprise-wide environmental sustainability framework scope and AD-015/AD-049 relationships are known); AD-044's exact title and full specification are referenced as residing in original project conversations but are not reproduced in the available source. | Major documentation / source recovery | Do not infer scope, ownership, implementation or acceptance. Recover exact approved source text before detailed architecture assessment; preserve both approved IDs. |
 | GAP-03 | Original detailed text for AD-057 requires verbatim transfer from its approved source. | Major documentation | No known blocker to the initial registry/authority baseline; do not invent detail. |
 | GAP-04 | Final hosting, database, queue, storage, AI, search and browser providers are open. | Open implementation decision | Does not block provider-neutral domain model and registry design. |
 | GAP-05 | Final SLO/RTO/RPO values require BIA and measured tests. | Open implementation decision | Does not block registry design; required before operational acceptance. |

@@ -3047,3 +3047,14 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - Report orders the closure plan: prerequisite D02 contracts; A10; A4; A3; A5; A1/A6; A2; A9; A7; A8. The sequence explicitly states dependencies and does not authorize implementation.
 - No application tests were executed for this consolidation. No runtime/schema/API/permission/provider/credential/key/retention/export/replay/restore/deployment/production changes were made or authorized. Routine authorized Group-wide commercial collaboration remains low-friction.
 - A1–A10 remain OPEN / NOT ACCEPTANCE. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and must not be merged automatically.
+
+
+### 17.90 A10 Foundation denial-preservation test contract draft — 2026-12-08
+
+- Added `docs/implementation/W1_A10_FOUNDATION_DENIAL_PRESERVATION_TEST_CONTRACT_DRAFT_2026-12-08.md` as a reviewable test-contract draft derived from the current A10 source reconciliation and D02 §§2.8, 3.2 and 10.1.
+- Enumerates scoped denial branches (scope not found/inconsistent, permission catalogue, employee, assignment, role-permission, subject grant, workforce identity and Owner approval) and legacy Business denial/not-found paths.
+- Separates definite append rejection from commit-then-lost-ack UNKNOWN. The current inspected Foundation `append_audit` contract does not establish typed acknowledgements or stable same-event resolution; the lost-ack case is therefore a required but not yet executable Foundation conformance case pending accepted contract/adapter semantics.
+- Keeps allowed-evaluation append failures separate from denials. Requires no protected operation, no false allow, preservation of `AccessDeniedError` / `RecordNotFoundError`, and exact actor/permission/scope binding.
+- Reconfirms no trusted exact-scope incident/notification/acknowledgement path is proven. No low-level inbox substitute, parallel exception queue, second effect journal or external delivery claim is authorized.
+- Documentation only. No tests run; no runtime fix, API/schema/permission/provider/credential/key/retention/notification/replay/restore/deployment/production changes authorized.
+- A10 remains OPEN / NOT ACCEPTANCE. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft.

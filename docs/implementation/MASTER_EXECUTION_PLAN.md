@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.20 — TIA data classification responsibility boundary (2026-12-07)
+**Version:** 3.21 — TIA data classification working matrix prepared (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** ec3d4fd0243a3925568ac48cf430e821dc8d7309 (2026-12-07; PR #1046 merged)
@@ -2329,3 +2329,10 @@ W0 §6.128 reconciles PHASE0_BASELINE, DEC-TIA-DATA-001 and the approved D01/D02
 The TIA-wide field/record matrix, default classes, audiences, transfer rules, retention/legal-hold basis, override workflow and production enforcement tests remain OPEN. Do not invent classifications or activate behavior before the applicable policy approvals. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no phase or production gate is accepted.
 
 **Next dependency-safe W0 action:** prepare the record-family/field classification matrix from the approved department mandates and TIA data inventory, preserving unknowns and jurisdictional/legal review dependencies. Continue remaining per-AD, D05/D06 read-path and audit-producer evidence reconciliation in parallel where non-conflicting.
+
+
+### 17.34 TIA data classification working matrix prepared — 2026-12-07
+
+W0 §6.129 and `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` provide a source-mapped review instrument for all eleven record families in the approved TIA Data Domain Ownership Register. The candidate field groups are discovery prompts and must be checked against actual D02 schemas. No classification level, audience, transfer permission, retention period or legal hold is assigned. All families remain UNASSESSED pending D05 policy review and domain-owner decisions. D04's knowledge taxonomy is not generalized to all TIA records.
+
+**Next dependency-safe actions:** D02 inventories actual TIA schema/fields; domain stewards validate meanings and sources; D05 proposes applicable classification/privacy/retention policy; EMP-001 decides TIA commercial purpose/audience questions within delegated boundaries; D04/D06/D03 review their specialist domains; D02 then maps approved decisions to W1-compliant controls and tests. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no production behavior is authorized.

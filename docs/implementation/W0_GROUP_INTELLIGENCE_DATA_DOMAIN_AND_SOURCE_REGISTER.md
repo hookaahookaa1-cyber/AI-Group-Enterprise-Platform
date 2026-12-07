@@ -4641,3 +4641,27 @@ Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OP
 - The tests do not implement DEC-GROUP-004, a dedicated Group Intelligence principal, or cross-company read composition.
 
 **W0 disposition:** focused D06 read-facade tests are now present for invoice, budget and ledger; D05 due-obligations has happy-path and denial coverage. Read completeness, audit durability/failure acknowledgement, production identity and Group Intelligence remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.116 D05/D06 read-audit exception propagation evidence — 2026-12-07
+
+**Implementation baseline:** PR #1034 merged at `2651f007acf9e294272731abc7bf13c65d23decd`. The change is test-only and covers audit-sink exceptions at the existing application-service boundary.
+
+### Added focused tests
+
+- `tests/test_finance_invoice_lifecycle.py`: `InvoiceApplicationService.list_invoices` propagates a `record_invoice_read` failure.
+- `tests/test_finance_budget_service.py`: `BudgetApplicationService.report` propagates a `record_budget_read` failure after the normal draft → submit → Owner approval lifecycle.
+- `tests/test_finance_double_entry_ledger.py`: `SQLiteAccountingApplicationService.read_trial_balance` propagates a `record_accounting_event` failure.
+- `tests/test_legal_governance_workflows.py`: `LegalGovernanceService.due_obligations` propagates a `record_legal_read` failure.
+
+### Exact-head validation
+
+- Final Enterprise Batch Acceptance Tests run `47756233327`: **995 passed, 0 failures, 0 errors, 0 skipped** on PR head `d3c02950495022b115b72b6786ea8212eb99b974`.
+- Group Operating Systems Reference Persistence run `47756233353`: success.
+- Project Activity Ledger run `47756233321`: success.
+
+### What this proves — and does not prove
+
+The tests prove that an exception from the injected audit sink is not swallowed by the four read application services. They use synthetic in-memory SQLite and test doubles. They do **not** prove durable or independent audit storage, transactional outbox behavior, acknowledged commit semantics, replay/recovery, tamper resistance, complete history or production identity. They also do not resolve 500-row truncation, cursor/snapshot/high-water semantics, search/bulk completeness or cross-company Group Intelligence.
+
+**W0 disposition:** D05/D06 read facades now have focused success/authorization-denial/audit-exception propagation tests for the reviewed paths. Durable audit acknowledgement and complete read semantics remain OPEN and W1-gated. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

@@ -1835,3 +1835,12 @@ PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. It adds focused D
 The test-only increment narrows the focused-test gap but does not resolve 500-row completeness, pagination/snapshot, bulk/search, explicit-purpose gaps in budget/ledger, audit failure acknowledgement or durable/independent audit storage. It does not implement cross-company Group Intelligence or change any phase gate.
 
 Current baseline: main `4fc2365c0c0dc96891680982aa38e894ed2eea34`; Master Execution Plan v3.13; W0 source register through §6.115. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 per-AD and read-path evidence work before formal exit review.
+
+
+## Current continuation checkpoint — PR #1034 merged (2026-12-07)
+
+PR #1034 merged at `2651f007acf9e294272731abc7bf13c65d23decd`. It adds four test-only cases proving that audit-sink exceptions propagate from D06 invoice list, budget report and ledger trial-balance reads and D05 due-obligations reads. Exact-head Final Enterprise Batch run `47756233327` passed **995/995** with zero failures/errors/skips; Group Operating Systems Reference Persistence run `47756233353` and Project Activity Ledger run `47756233321` succeeded.
+
+The read-path test set now covers successful audited reads, authorization denial before audit, required invoice-read purpose, and audit-sink exception propagation. It still does not prove durable/independent audit acknowledgement or recovery, nor complete 500+ record enumeration, pagination/snapshot/high-water, search/bulk or cross-company Group Intelligence.
+
+Current baseline: main `2651f007acf9e294272731abc7bf13c65d23decd`; Master Execution Plan v3.14; W0 source register through §6.116. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 evidence work; do not advance W2 or TIA production integration.

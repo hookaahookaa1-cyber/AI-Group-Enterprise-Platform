@@ -17173,3 +17173,14 @@
 - `90ca113c4e3f` docs(w0): record concise AD-061 evidence boundary
 
 <!-- activity-event:push:90ca113c4e3f16a7e15ccc9f3b1f829115d6e356 -->
+
+## 2026-12-07T03:32:26.182Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90ca113c4e3f16a7e15ccc9f3b1f829115d6e356
+- Base: main
+- Merged: false
+- Merge commit: 8363a5c16e092af183e34cbba8986fa5cf385692
+
+<!-- activity-event:pull_request:synchronize:5680597484:90ca113c4e3f16a7e15ccc9f3b1f829115d6e356 -->

@@ -25643,3 +25643,14 @@
 - `e4b564202d73` docs(w1): reconcile A8 closure evidence crosswalk
 
 <!-- activity-event:push:e4b564202d733e7f027c725cf05e2aa3d30993d9 -->
+
+## 2026-12-07T23:09:51.588Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e4b564202d733e7f027c725cf05e2aa3d30993d9
+- Base: main
+- Merged: false
+- Merge commit: 36119fd56f8ca6cc960f43c957411a030afaf2b5
+
+<!-- activity-event:pull_request:synchronize:5694979227:e4b564202d733e7f027c725cf05e2aa3d30993d9 -->

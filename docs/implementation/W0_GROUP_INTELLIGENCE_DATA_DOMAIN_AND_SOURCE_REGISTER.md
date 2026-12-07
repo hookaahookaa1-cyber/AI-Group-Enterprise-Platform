@@ -3339,3 +3339,71 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-068 is **PARTIALLY IMPLEMENTED only at the strategic opportunity, business-case, financial-scenario and legal-record foundation**. No dedicated M&A, strategic investment transaction or corporate-development operating system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; historical D06 test evidence is not a current rerun. No target acquisition, equity investment, cap table, valuation engagement, transaction agreement, securities transfer, financing, escrow, payment, legal filing, external disclosure, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.66 AD-069 — Unified Enterprise Digital Platforms, Marketplaces & Platform Business Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-069 row:
+- **Title:** Unified Enterprise Digital Platforms, Marketplaces & Platform Business Management Architecture.
+- **Summary:** digital platforms, electronic marketplaces and platform business models.
+- **Scope:** Business.
+- **Related architectures:** AD-022 (Customer Experience, Sales & Commercial Operations), AD-032 (Marketing, Brand, Communications & Growth) and AD-058 (External Stakeholder Collaboration & Partner Portals).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue supplies AD-069 scope. D08 Marketing includes marketplace listing preparation and evidence-backed manual publication, but no digital marketplace/platform transaction engine was located.
+
+### Evidence that exists
+
+1. **D08 Marketing domain models** in `src/group_operating_systems/marketing/models.py` define:
+   - `BrandProfile` and `ProductMarketingBrief` with approved claims, product references, source and claim-evidence references.
+   - `CreativeAssetRecord` with rights evidence and rights status; approved assets require verified usage rights.
+   - `MarketplaceListing` with platform name, brand/product brief, title/description/category, price/currency, asset references, claim evidence, review/Owner approval references, external listing reference and publication evidence.
+   - Listing lifecycle requires independent review and Owner approval; Published requires external listing reference, publication evidence and timestamp. `publication_mode` is constrained to manual in this release.
+2. **D08 Marketing repository/service** in `src/group_operating_systems/marketing/repository.py` and `service.py` provide scoped reference persistence and authorized draft/review/approval/publication evidence operations.
+3. **Marketing acceptance tests** in `tests/test_marketing_communications_workflows.py` cover brand, product brief, rights-controlled creative assets, campaign and marketplace listing workflow. Tests were inspected, not executed in this review.
+4. **D08 DOS and SCN-004** define preparing a marketplace listing with human publication, including platform/category rules, Legal review, Finance budget/price checks and human publication evidence. This is a controlled listing workflow, not an automated multi-sided marketplace.
+5. **AD-022** provides customer/sales lifecycle boundaries; **AD-058** provides external stakeholder interaction/partner portal boundaries. Earlier W0 assessments show neither has a complete customer order/partner portal runtime.
+6. **Company Factory capability** allows a Company Blueprint to specify fit-for-purpose external interfaces, websites/apps/portals and business model. This is a planning capability, not a live platform.
+7. The Group vision explicitly keeps AI Group private/Owner-operated first; it does not imply that AI Group itself must become a customer SaaS product or enable subscriptions/customer onboarding.
+
+### Gaps not evidenced in this inspection
+
+- Digital platform product architecture, platform tenancy, tenant onboarding/offboarding, organization/user verification and self-service administration.
+- Multi-sided marketplace participant roles, seller/buyer/provider onboarding, qualification, KYC, agreements and access.
+- Canonical marketplace catalog, offers, availability, price validity, inventory ownership, seller-of-record, commissions and service levels.
+- Search/discovery, ranking, matching, recommendation, category/taxonomy and listing moderation.
+- Customer/seller order, transaction, fulfillment, delivery, returns, disputes, refunds and settlement lifecycle integrated with AD-022/050/054/055/060.
+- Platform fee, subscription, commission, take rate, payment split, escrow, payout, tax and reconciliation models where applicable.
+- Platform rules, seller policies, prohibited listings, trust/safety, fraud, dispute and content moderation operations.
+- Platform API/developer ecosystem, webhooks, integration contracts, partner extensions, versioning, rate limits and developer access.
+- Multi-tenant data isolation, delegated administration, identity federation, privacy/consent, security and audit controls.
+- Platform reliability, observability, abuse monitoring, service levels, incident response and continuity.
+- Marketplace performance, liquidity, supply/demand balance, retention, cohort, unit economics and platform network-effect metrics.
+- Localization, accessibility, mobile experience, customer support and platform-specific legal/regulatory compliance.
+- Live marketplace publishing APIs, order feeds, payment gateways, catalog sync, identity providers or platform operations.
+- No customer SaaS, subscription, tenant billing, live marketplace transaction, seller payout, marketplace order, escrow, platform fee or active marketplace business is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-069 owns Business-level digital platform and marketplace business model, platform operating architecture and marketplace-specific capabilities.
+- AD-022 owns customer/sales/CRM and commercial lifecycle; AD-032 owns marketing/brand/content/listing preparation; AD-058 owns external stakeholder collaboration/partner portals.
+- AD-023 owns product/service master; AD-050 pricing/cost/margin; AD-054 orders/fulfillment; AD-055 returns/after-sales; AD-060 credit/trade finance; AD-059 fraud/financial crime; AD-029 accounting/treasury/tax.
+- AD-007 owns integration/event contracts; AD-005/033 identity/security/privacy; AD-017 policies/obligations; AD-038 records; AD-041 analytics; AD-073 shared-service delivery.
+- A marketplace listing is not an active platform, order, transaction, inventory commitment, delivery, payment or settlement.
+- Manual publication evidence does not establish live API publication. A platform business must separately define operator, marketplace owner, seller-of-record, product owner, intermediary, payment role, consumer/customer promise and liability.
+- Company Factory selects platform capabilities only where the actual Business model requires them. A business that merely advertises or lists products on a third-party marketplace does not thereby become a marketplace operator.
+- No AI Group customer SaaS onboarding, subscription billing or external customer tenant control plane is implied; AI Group may remain private indefinitely.
+- No new department is created; D08 owns marketing/listing preparation, D02 platform engineering, D01 operations, D05 legal/regulatory, D06 finance and the relevant Business Owner platform accountability.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Brand/product marketing and creative rights | Partially Implemented | Scoped brand/product/asset records and rights evidence exist |
+| Marketplace listing preparation and manual publication | Implemented, Not Fully Verified | Listing model, review/Owner approval and publication evidence workflow exist; publication mode is explicitly manual |
+| External stakeholder/partner portal | Partially Implemented / AD-058 narrow foundation | Counterparty/RFQ foundation exists; no portal or external tenant |
+| Customer order/payment/fulfillment | Designed Only / AD-022/054/060 boundaries | No integrated platform transaction lifecycle established |
+| AD-069 digital platform/marketplace business | **PARTIALLY IMPLEMENTED — listing-preparation foundation only** | Controlled listing preparation/manual publication exists; platform tenancy, multi-sided transactions, marketplace operations and platform economics remain unproven. |
+
+**Assessment conclusion:** AD-069 is **PARTIALLY IMPLEMENTED only at the marketplace listing preparation and controlled manual-publication layer**. No operational digital platform or multi-sided marketplace business system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No platform tenant, customer SaaS onboarding, subscription, marketplace API, payment gateway, seller payout, escrow, live order, external user account, permission, paid service, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

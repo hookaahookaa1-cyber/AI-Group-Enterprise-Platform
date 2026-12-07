@@ -2583,3 +2583,16 @@ Added `docs/implementation/W1_D05_FOUNDATION_SCHEDULE_TO_APPROVED_EC_BOUNDARY_RE
 - Explicitly preserves the throughput principle: class membership does not make routine internal reads/research/analysis dependent on a witness or per-record approval.
 
 Documentation/source reconciliation only. No runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay/restore, deployment or production change. No application tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.57 D02 exact EC-02 access / permission / authority producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC02_ACCESS_PERMISSION_EXACT_PRODUCER_OUTCOME_MAPPING_2026-12-07.md` from bounded inspection of the EC-02 D05 decision, Foundation producer methods, trusted application wrappers, and focused tests.
+
+- Mapped exact actions/outcomes and actor/scope forms for legacy Business grants, Group/Company/Business scoped grants, role-permission mappings, authority-rule lifecycle, identity-lifecycle grant revocation, and dynamic authorization evaluations from `require` / `require_scope`.
+- Confirmed key source distinctions: legacy Business and role-permission mutation paths use repository transactions; scoped grant/revoke methods append audit after mutation without an enclosing transaction; authorization evaluation appends inline before returning/raising.
+- Recorded the explicit test evidence that a scoped denial-audit append failure replaces the intended authorization denial (D05 EC-02 condition not satisfied); legacy require needs equivalent fault coverage.
+- Identified that role-permission revocation emits Group-only scope even when the stored mapping was Company/Business-scoped, losing exact scope symmetry.
+- Distinguished trusted-context Owner wrappers from compatibility/development methods that accept raw actor IDs. Production composition and complete permission-identifier inventory remain unresolved.
+- Preserved EC-03 approval evidence and EC-04 permission-catalogue boundaries. EC-02 audit mapping is not a second access-control layer and must not obstruct authorized Group-wide internal collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

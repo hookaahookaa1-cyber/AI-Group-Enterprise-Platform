@@ -4560,3 +4560,45 @@ Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OP
 ## 6.111 Current live repository checkpoint — 2026-12-07
 
 **Inspection baseline:** `main` at `976fa639aa498d706856388a5997fb093dd672d5`, following PR #1028 continuation synchronization. The detailed per-AD runtime/test review in §6.110 is a bounded evidence increment, not the complete 73-AD acceptance audit. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.112 AD-018 / AD-019 / AD-036 / AD-041 Group Intelligence source and read-path evidence — 2026-12-07
+
+**Inspection baseline:** `main` at `5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156` (after PR #1029). Exact source/service/repository/test files were opened. Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `47752549312` succeeded on source-equivalent code head `704660062f2d3007bbf84caf632af3c6cd01d79f`; this is test evidence, not Group Intelligence or operational acceptance.
+
+### AD-018 — Knowledge, Intelligence & Strategic Decision Support
+
+- `src/group_operating_systems/knowledge/service.py` implements single-record `read`: trusted context, exact-record-scope `knowledge.read`, non-empty purpose, PUBLISHED-only status, classification/audience authorization and an audited read event.
+- `src/group_operating_systems/knowledge/sqlite_repository.py` stores metadata/references only, not document bytes. Its `list_for_scope` is a raw repository method filtered by exact Group/Company/Business scope and capped at 500; the application service exposes no authorized list/search/paginated discovery method.
+- `tests/test_knowledge_learning_management.py` covers a same-scope published read and classification denial. `tests/test_group_knowledge.py` covers metadata scope persistence/versioning/lifecycle, not Group-wide discovery or cross-company reuse.
+- **Gap:** no dedicated Group Intelligence principal, Group-wide discovery/search service, default shared commercial-knowledge publication/reuse flow or cross-company read path is implemented. Do not treat raw repository listing or Group scope as authorization.
+
+### AD-019 — Planning, Portfolio & Strategic Execution
+
+- `src/group_operating_systems/strategy/models.py`, `repository.py` and `service.py` implement typed objectives, OpportunityRecord, market sizing, business cases, revenue evidence and an exact-scope, audited `portfolio_snapshot` (correlation-linked; no explicit purpose parameter).
+- `StrategyApplicationService.portfolio_snapshot` requires `portfolio.read` for the exact supplied scope, reads opportunities and revenue with a 500-record limit, fails closed when either reaches 500, and records a strategy-read audit event. Repository `list_for_scope` uses exact Group/Company/Business filters; no cursor/snapshot pagination contract is exposed.
+- `tests/test_strategy_business_development_workflows.py` covers the opportunity/business-case/revenue lifecycle, same-scope portfolio snapshot, stage/evidence controls and scope isolation.
+- **Gap:** no typed TIA-to-D07 opportunity/counterparty/evidence adapter or cross-company Group Intelligence feed was established in the inspected code. Generic source/evidence references and a scoped portfolio snapshot do not prove integrated Group-wide intelligence.
+
+### AD-036 — Data Governance, Master Data & Data Quality
+
+- The bounded source evidence in §6.34 remains applicable: Foundation's Group/Company/Business and identity registries, scoped domain records, local provenance and classification/evidence controls are implemented reference components.
+- No canonical Group-wide master-data/golden-record service, Data Owner/Steward/Custodian assignment registry, enterprise reference-data lifecycle, entity-resolution/merge history, unified data-quality rule/profiling/remediation service or end-to-end lineage graph was identified in the reviewed source paths.
+- **Gap:** named data-accountability assignments and enterprise data governance/quality/lineage remain OPEN/NOT PROVEN; no assignment or data-sharing permission is inferred from organizational role descriptions.
+
+### AD-041 — Business Intelligence, Analytics & Performance Measurement
+
+- `src/group_operating_systems/performance/task_metrics.py` computes scoped, evidence-derived task performance measures and explicit quality notes; `tests/test_group_operating_systems_integration.py` exercises task metrics and traceable operational report construction.
+- Strategy and Marketing also have domain-specific snapshots/reports, but these are not a unified Group semantic layer or enterprise KPI registry.
+- **Gap:** no Group-wide metric-definition registry, reconciled cross-company analytical model, governed semantic layer/warehouse, complete commercial outcome metrics, scheduled refresh/quality alerts or live enterprise BI dashboard was established by the reviewed paths.
+
+### DEC-GROUP-004 boundary and cross-domain disposition
+
+The reviewed AD-018/019/036/041 services are exact-scope building blocks, not the approved dedicated Group Intelligence capability. Existing authorization and audit are valuable and must be reused; do not bypass them through raw repositories. W1 must supply the purpose-bound central principal, explicit source/resource/field scope, classification and redaction behavior, evidence-content access, complete enumeration/snapshot semantics and durable audit acknowledgement before cross-company runtime composition.
+
+**W0 disposition:** the Group Intelligence source domains and local read paths are now more precisely classified, but the Group-wide read/reuse/synergy layer remains not implemented. AD-018/019/036/041 implementation maturity is partial at their respective local-domain boundaries; none proves DEC-GROUP-004 cross-company runtime. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.113 Current live repository checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156`, following PR #1029. The per-AD evidence in §6.112 is a bounded source/read-path audit, not the complete 73-AD acceptance review. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

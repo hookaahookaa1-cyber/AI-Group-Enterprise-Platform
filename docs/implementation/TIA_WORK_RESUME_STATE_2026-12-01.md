@@ -1802,7 +1802,7 @@ This section supersedes older checkpoint status only where the live repository e
 
 ## W0 exit readiness assessment — 2026-12-07
 
-Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.109 and Master Execution Plan v3.9. The checklist is not W0 acceptance.
+Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.113 and Master Execution Plan v3.11. The checklist is not W0 acceptance.
 
 Current open/partial items: per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and service-level tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; DEC-GROUP-004 cross-company Group Intelligence implementation under W1 gates; TIA third-party inventory contract decisions; data-owner/steward/custodian and sensitivity assignments; AD-047 full detailed specification source recovery (its catalogue title/scope are now confirmed); and AD-048/AD-057/AD-058 approval status. W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2.
 
@@ -1812,3 +1812,10 @@ Current open/partial items: per-AD implementation/test/integration/operational e
 PR #1027 merged at `e41078133e8978ceafe7a4d4391ac6337b3d0230`. The Owner-supplied Architecture Master Register v1.0 contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but their separate Owner ratification remains unconfirmed. A bounded implementation-oriented repository search did not identify dedicated application services/repositories or focused tests for these four domains.
 
 Exact-head Enterprise Batch run `47752091384` and Project Activity Ledger check `47752068708` succeeded. The controlling documents are Master Execution Plan v3.9, W0 register §§6.1–6.109, the Owner-directed AD crosswalk §12 and the W0 Exit Readiness Checklist (baseline `e41078133e8978ceafe7a4d4391ac6337b3d0230`). W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue per-AD source/code/test/integration/operational evidence reconciliation; do not treat this documentation merge as phase acceptance.
+
+
+## Current continuation checkpoint — AD-018/019/036/041 Group Intelligence source audit (2026-12-07)
+
+The current source/read-path evidence is in W0 §6.112; the controlling plan is Master Execution Plan v3.11 and the W0 Exit Readiness Checklist (baseline `5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156`). Knowledge and Strategy provide scoped, audited domain reads; they do not implement the DEC-GROUP-004 dedicated Group Intelligence principal or cross-company discovery. AD-036's MDM/stewardship/quality/lineage layer and AD-041's Group semantic BI layer remain incomplete.
+
+Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `47752549312` succeeded on source-equivalent code head `704660062f2d3007bbf84caf632af3c6cd01d79f`. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; no cross-company runtime access or phase acceptance is authorized.

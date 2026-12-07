@@ -24362,3 +24362,14 @@
 - `7da0671765c6` docs(w1): record D02 EC06 registry mapping
 
 <!-- activity-event:push:7da0671765c68409ae7715687afaaac9754c737f -->
+
+## 2026-12-07T18:55:32.084Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7da0671765c68409ae7715687afaaac9754c737f
+- Base: main
+- Merged: false
+- Merge commit: 785e6535761953287a0cef1aaffe628654ed25e6
+
+<!-- activity-event:pull_request:synchronize:5694979227:7da0671765c68409ae7715687afaaac9754c737f -->

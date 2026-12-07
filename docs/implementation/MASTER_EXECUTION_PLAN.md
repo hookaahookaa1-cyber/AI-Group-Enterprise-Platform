@@ -2977,3 +2977,20 @@ Added `W1_A5_TIA_PROVIDER_FAILURE_AND_UNKNOWN_OUTCOME_RECONCILIATION_2026-12-07.
 - Preserved no-blind-replay, no alternate-worker failover after ambiguous entry, one ToolInvocationLedger, and low-friction routine Group-wide internal commercial research/read collaboration.
 
 A5 remains PARTIALLY EVIDENCED / OPEN. Documentation/source inspection only; no tests or runtime changes. D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.85 A7 historical audit read and access-history reconciliation — 2026-12-07
+
+Added `W1_A7_HISTORICAL_AUDIT_READ_AND_ACCESS_HISTORY_RECONCILIATION_2026-12-07.md` after exact source inspection of FoundationApplication, RegistryRepository, SQLiteRegistryRepository, audit-history/trusted-identity tests, D05 EC-05-001, D02 EC-05 review/test plan, and GAP-07/history-proof reviews.
+
+- Current `audit_history_as_owner` validates trusted employee context, checks enrolled Owner identity, appends `audit_history.read` with allowed/denied outcome, then queries history. It records actor and a fixed `governance:audit` scope key, but no declared purpose, correlation filter, resource-type filter, snapshot, cursor/page, result count or export identity. Resource ID is requested resource_id or `*`.
+- The fixed scope key is not exact Group/Company/Business binding; scope_key remains opaque and must not be parsed.
+- Direct `audit_history` query helper exists and accepts correlation/resource_type/resource_id filters. External reachability is not established by source presence alone; exhaustive service/API call-site census remains required.
+- Foundation list contract has no event-ID/scope filter, bounded limit, cursor, snapshot token, high-water, expected count or terminal completeness assertion. In-memory sorts by occurred_at; SQLite orders by occurred_at,rowid; neither is a stable cross-store page boundary.
+- Existing tests characterize Owner-only allow/non-Owner deny, audit event creation, append-failure replacing non-Owner denial, filtered query behavior, persistence across SQLite reopen and empty result for unknown correlation. Tests inspected, not run.
+- No general history export/download API was observed in the inspected application facade. D05 EC-05-001 expressly does not imply every export/download is exposed or audited; no export permission/producer is inferred.
+- D02 and history-proof reviews require exact scope/filter/cursor binding, immutable high-water snapshot, stable bounded pages, counts, gap/duplicate detection, terminal proof, purpose/least-privilege review and export/retention/legal policy. These remain proposed/open; no runtime contract approved.
+- A7 remains DESIGN BASELINE PRESENT / POLICY AND PROOF OPEN. D05 EC-05-001 remains policy-class boundary only; it grants no access or export permission. GAP-07 remains OPEN.
+- Preserved separation of historical audit inspection from ordinary authorized Group-wide commercial knowledge reads/research/analysis. No per-record approval friction added.
+
+Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

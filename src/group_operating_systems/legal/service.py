@@ -324,15 +324,25 @@ class LegalGovernanceApplicationService:
     def due_obligations(self, context, scope, *, through_date, correlation_id):
         trusted = self._trusted(context)
         self._authorize(trusted, "legal.read", scope)
+        overflow = False
+        due = ()
         with self.transaction_context():
-            records = self.repository.list_for_scope("obligation", scope, limit=500)
-            due = tuple(
-                x for x in records
-                if x.status == ObligationStatus.ACTIVE and x.due_at[:10] <= through_date[:10]
+            # Probe one row beyond the established 500-row service bound. The
+            # repository filters by status/date before limiting, so unrelated
+            # records cannot hide due obligations later in the ordered set.
+            records = self.repository.list_due_obligations_for_scope(
+                scope, through_date=through_date[:10], limit=501,
             )
+            overflow = len(records) > 500
+            due = () if overflow else records
             self.audit_sink.record_legal_read(
                 principal_id=trusted.principal.principal_id,
                 employee_id=trusted.principal.employee_id,
-                scope=scope, result_count=len(due), correlation_id=correlation_id,
+                scope=scope, result_count=len(records), correlation_id=correlation_id,
+            )
+        if overflow:
+            raise LegalServiceError(
+                "Due-obligation result exceeds the supported 500-record bound; "
+                "no partial result was returned"
             )
         return due

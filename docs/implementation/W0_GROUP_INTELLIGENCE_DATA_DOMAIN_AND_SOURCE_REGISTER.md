@@ -4929,3 +4929,14 @@ A proposed, non-approved register has been prepared at `docs/governance/PROPOSED
 **Material unresolved authority gap:** the current approved Workforce Plan does not designate a separate TIA Business Lead / TIA Operating Business Owner. D01 owns enterprise task/workflow coordination; D03 owns research/source appraisal; D04 owns knowledge curation; D05 owns legal/governance interpretation; D06 owns finance; D02 is the technical custodian candidate. None of those facts alone authorizes assigning the TIA commercial Data Owner role to a department or person. The proposed register therefore leaves TIA commercial-domain ownership pending explicit Owner designation.
 
 No named person, new role appointment, data permission or production assignment is created by the proposal. Until the Owner decides, the register remains PROPOSED / NOT APPROVED and must not be used as an authoritative data-governance record. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; production gates remain NOT PROVEN.
+
+
+## 6.126 Owner approval — temporary TIA Operating Business Owner / commercial Data Owner — 2026-12-07
+
+The Owner explicitly approved the temporary designation of **EMP-001 (AI Group CEO)** as **TIA Operating Business Owner / commercial Data Owner**, resolving the assignment gap recorded in §6.125 for the duration of this temporary appointment.
+
+The Owner also confirmed the functional responsibility boundaries: D01 workflow coordination; D03 research/source quality; D04 knowledge curation; D05 legal/regulatory data; D06 financial data; and D02 technical Data Custodian, subject to W1 identity/audit controls. The assignments are at department/function level and do not appoint additional employees or create a separate central TIA Business Lead.
+
+The approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`. The former proposal at `docs/governance/PROPOSED_TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md` is historical/superseded. Decision ID: DEC-TIA-DATA-002.
+
+**Governance boundary:** This decision does not change the approved workforce count or reporting lines; grant runtime permissions; authorize paid services, spending, external outreach, offer acceptance, contracts or binding commercial commitments; change Owner-reserved authority; close W0; accept W1; authorize W2; or establish production readiness. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

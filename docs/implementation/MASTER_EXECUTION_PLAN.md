@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.15 — post-PR #1035 read-audit evidence and AD crosswalk integrity synchronization (2026-12-07)
+**Version:** 3.16 — post-PR #1036 catalogue integrity and exact-head per-domain test coverage mapping (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at post-PR #1035 W0 synchronization:** 4468becf382abb2cc2c67715cabd6796385c0720 (2026-12-07; PR #1035 synchronized W0 evidence through §6.116 after the PR #1034 read-audit exception tests; documentation-only, no runtime or phase acceptance implied)
+**Current main HEAD at post-PR #1036 W0 synchronization:** 22e059b16dbcfd183348f212d2d34e055b721c67 (2026-12-07; PR #1036 verified the 73-ID catalogue/crosswalk and exact-head Enterprise Batch mapping; documentation-only, no runtime or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2223,5 +2223,14 @@ W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA
 ### 17.22 AD-001..AD-073 catalogue/crosswalk structural verification — 2026-12-07
 
 W0 §6.117 records a structural check against the Owner-supplied Architecture Master Register v1.0 and Owner reconciliation §12. The source catalogue contains 73 unique IDs (AD-001..AD-073), with no gaps or duplicates; the Owner crosswalk contains 73 unique rows matching the same IDs. AD-012-A remains a principle, not an extra architecture. This verifies catalogue coverage only, not implementation, test, integration or operational acceptance.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.23 Exact-head D01–D09 test-module coverage mapping — 2026-12-07
+
+W0 §6.118 maps the canonical `tests/run_enterprise_department_acceptance.py` module list to D01–D09/AD reference domains. PR #1036 Final Enterprise Batch run `47756701946` passed 995 tests with zero failures/errors/skips. The runner includes Research (D03), Knowledge (D04), Legal (D05), Finance (D06), Strategy/Company Factory (D07), Marketing (D08), HR (D09), Operations (D01) and shared enterprise modules; TIA tests are explicitly excluded.
+
+This establishes execution of the listed reference test modules, not per-AD acceptance. AD-065 lacks dedicated geopolitical/macro event/scenario tests; AD-066 remains W4-gated; AD-073 lacks full provider/consumer service delivery acceptance; AD-067–072 remain without dedicated complete lifecycle test suites as documented. No operational/production acceptance is inferred.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

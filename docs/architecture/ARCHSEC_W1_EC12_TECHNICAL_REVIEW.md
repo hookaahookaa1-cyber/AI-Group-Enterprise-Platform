@@ -113,6 +113,8 @@ For `retrieve_jit`, the provider read occurs before the success audit append. Th
 
 **Condition A9:** D02 supplies field-level redaction tests for all success, denial, provider-failure and UNKNOWN paths, including errors and adapter boundaries. AD-040 must independently challenge the test coverage and evidence integrity.
 
+**A9 source reconciliation (2026-12-08):** `W1_A9_METADATA_MINIMIZATION_AND_REDACTION_RECONCILIATION_2026-12-08.md` confirms only local protections: `SecretMaterial` repr/str redaction, a metadata-only SecretAccessAuditEvent shape, and a TIA integration sentinel assertion over TIA/Secret in-memory event reprs on selected success/adapter-failure paths. These do not cover exception chains, logs/traces/metrics, provider payloads/responses, D01 incident metadata, witness/recovery/exports or test/CI output. No tests were run in this increment. A9 remains OPEN; end-to-end redaction is NOT PROVEN.
+
 ## 8. Required closure conditions
 
 | ID | Required closure evidence | Owner/reviewer |

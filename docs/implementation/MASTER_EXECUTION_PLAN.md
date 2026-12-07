@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.31 — W1 EC-12 exact source/identity/transaction/ack map (2026-12-07)
+**Version:** 3.32 — EC-12 exact source map and DEC-GROUP-003 gate reconciliation (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
@@ -2854,3 +2854,13 @@ Added `docs/implementation/W1_D02_EC12_SECRET_ACCESS_EXACT_SOURCE_IDENTITY_TRANS
 - Reconciled D01 F-01/F-02 operational requirements, D04 provenance/history/lifecycle constraints and Architecture/Security A1–A10 blockers. A1–A10 remain open; this source map does not close them.
 
 EC-12 now has a dedicated exact source map as well as its D02 v1.1 contract and assessment. EC-01–EC-12 documentary source-map coverage is now present in this PR branch, but technical contracts remain unaccepted and the map is not implementation authorization. No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.76 EC-12 D02 governance gate reconciliation — 2026-12-07
+
+Updated `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` §12 to reconcile its review-sequence language with DEC-GROUP-003 (Owner decision, 2026-12-06).
+
+- Owner-led internal verification remains mandatory: exact source review, adversarial analysis, fault-test design/execution, integration checks, evidence reconciliation and explicit internal disposition of material conditions.
+- AD-040/external independent reviewer appointment is not an internal W1 delivery, D02 drafting or internal contract-acceptance prerequisite. External independent assessment is deferred unless the Owner separately elects to explore commercialization or requests it.
+- Historical contract references to AD-040 must not be read as an internal blocker or as proof of independent certification. Internal Architecture/Security, D01/D04, D05, evidence and Owner-reserved gates remain intact.
+- D02 v1.1 remains review-reconciliation draft / unaccepted; A1–A10 remain open. No runtime/production changes.

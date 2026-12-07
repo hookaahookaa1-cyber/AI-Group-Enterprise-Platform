@@ -3284,3 +3284,9 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`. Exact-head CI: 139
 - Phase 6 remains In Progress; Issue #521 and #455 remain OPEN; Group W7 remains unaccepted; TIA production integration remains after W7. No phase acceptance status changes.
 
 **Next:** Architecture/Security review GAP-06 event-class policy and correlation/acknowledgement boundary; approve GAP-07 snapshot-pinned complete-enumeration contract. Operations must review independent recovery/checkpoint ownership, retention and restore-role/drill requirements. No runtime bridge, provider, production key custody or restore activation is authorized by this checkpoint.
+
+## Owner approval — Group Command Center & multimodal interaction (DEC-GROUP-015, 2026-12-07)
+
+The Owner approved the Group-wide Command Center and multimodal interaction target. Canonical specification: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`. The requirement covers a comprehensive Holding management experience, integrated Document Center/document display, typed/voice/file intake through web/mobile and Telegram, and a Group-wide Telegram companion adapter sharing governed backend services.
+
+This is a design/product approval only. It does not mark any phase or capability implemented, verified, accepted or production-ready. Preserve the existing W0–W7 order and all gates: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2 remains blocked until W1 exit evidence is accepted. Dashboard, Telegram, voice and document capabilities must be evidenced in their existing work packages; no new phase or architecture ID is introduced.

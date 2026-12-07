@@ -1768,3 +1768,13 @@ This section supersedes older checkpoint status only where the live repository e
 - W1/#521 remains OPEN; Phase 6/#455 remains In Progress/OPEN; W7 is not accepted; TIA production integration remains deferred until W7. No production provider, credentials, key custody, paid usage, restore execution or launch is authorized.
 
 **Next dependency-safe action:** formalize the event-class/correlation/acknowledgement contract for GAP-06 and snapshot-pinned read-only complete enumeration for GAP-07; in parallel, Operations reviews independent recovery/checkpoint failure domains and restore-role evidence. Do not repeat already-covered proof tests without a new failure hypothesis.
+
+## Current continuation checkpoint — 2026-12-07 (W1 F-07 / EC-09 characterization)
+
+- PR #1013 merged two test-only characterization cases in `tests/test_tia_reconciliation.py` as `3d82afebce35d660cc249f1d539851c899cdf935`: failure-audit append after a transaction exception, and failure-audit append after partial/mismatched coordinated state.
+- Exact-head TIA Reconciliation Tests run `47745017744`: **76 passed**. Final Enterprise Batch run `47745017746`: **983 passed, 0 failures, 0 errors, 0 skipped**.
+- PR #1014 merged the evidence closeout as `7ffc8b4d9d24d202b430f9065b49f10770470bf1`; exact-head Final Enterprise Batch run `47745193022`: **983 passed, 0 failures, 0 errors, 0 skipped**.
+- These tests characterize the current exception ordering; they do not approve a future D02 failure policy, add a Foundation event mapping, create a concrete `ReconciliationAuditSink`, or prove durable/independent audit delivery. See `W1_F07_SERVICE_AUDIT_FAILURE_CONTRACT_TEST_DESIGN_2026-12-06.md`.
+- W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED. Phase 6/#455 remains open; W7 is not accepted; TIA production integration remains deferred until W7.
+- PR #1012 remains Draft and unmerged; after PRs #1013/#1014, its branch is 2 commits behind main and requires a fresh-base reconciliation before merge consideration. Do not treat its skipped Draft CI as acceptance.
+- **Next dependency-safe action:** continue D02 W1 cross-class producer/actor/scope/acknowledgement/completeness reconciliation under #521. Preserve distinct source streams and UNKNOWN / NOT_PROVABLE. Do not add runtime permissions, production sinks, providers, credentials, retention, deployment or external actions without the required contract/Owner approvals.

@@ -21697,3 +21697,11 @@
 - `318b32325744` docs(w0): map TIA source freshness and offer validity
 
 <!-- activity-event:push:318b32325744e1c83db25835863eed56de34a448 -->
+
+## 2026-12-07T13:39:27.913Z — Push to refs/heads/docs/tia-freshness-working-matrix-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fff21cfd2d0c` docs(governance): add TIA freshness and offer validity matrix
+
+<!-- activity-event:push:fff21cfd2d0c722f19f298ead443c827d4c04509 -->

@@ -3540,6 +3540,26 @@ This addendum refreshes the earlier bounded AD-069 assessment against current ma
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No franchisee/licensee, franchise agreement, brand license, territory grant, franchise fee, royalty, operating manual, franchise portal, external account, legal filing, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline 732b26637f943496dc3389347b7714104ccf1982)
+
+This addendum refreshes the AD-070 source search and adjacent-test mapping against current main. The Owner-supplied Architecture Master Register provides the catalogue title/summary/scope, but the detailed AD-070 specification is not recovered in the inspected project source.
+
+**Current source evidence:**
+- Current recursive repository-tree search found no source or test path specifically named for franchise, franchisor, franchisee, licensee, royalty or territory-right lifecycle.
+- `src/group_operating_systems/legal/models.py` defines generic legal entity, contract and compliance-obligation records. Contract metadata supports jurisdiction, source/clause evidence, dates, review, Owner approval and human execution evidence; it does not model franchise disclosure, franchisor/franchisee roles, territory/exclusivity, royalties or network lifecycle.
+- `src/group_operating_systems/marketing/models.py` defines brand/creative asset rights evidence and manual marketplace listing preparation. Creative asset usage rights are not a franchise brand-license/territory grant or licensed-network control.
+- D09 HR lifecycle/training workflows are general workforce onboarding, training verification, performance and offboarding; they do not establish franchisee onboarding/certification or network operator compliance.
+- AD-066 venture and AD-067 partnership foundations may help assess a franchise as a potential business structure, but neither substitutes for franchise-specific licensing, territory, royalty and network operations.
+
+**Exact test and runner evidence:**
+- `tests.test_legal_governance_workflows` is included in the canonical Enterprise Batch and covers generic entity verification/Owner activation, contract review/approval/execution evidence, compliance-obligation approval, exact-scope isolation and legal read-audit/overflow safeguards. It does not test franchise disclosure, licensing grant, royalty or territory controls.
+- `tests.test_marketing_communications_workflows` is included and covers brand/product claims, creative asset rights, campaign approval, manual marketplace listing publication, lead consent and campaign metrics. It does not test franchise brand licensing or franchisee operations.
+- `tests.test_hr_lifecycle_workflows` is included and covers employee training verification, onboarding/access, offboarding, performance review and scope/purpose controls. Employee HR tests are not franchisee network acceptance.
+- No dedicated AD-070 source or test module was found in the current repository tree; adjacent tests are not counted as AD-070 lifecycle acceptance.
+
+**Disposition and boundary:** AD-070 remains **DESIGNED ONLY — catalogue-level scope; detailed requirements NOT ASSESSABLE from currently recovered source**. Do not invent a franchisee model, disclosure pack, royalty ledger, territory rule, license term or network lifecycle from the catalogue summary. Recover the detailed AD-070 Owner specification and obtain D05/D06/D07/D08/D01 reviews before any design. No franchisee/licensee, franchise agreement, disclosure, brand license, territory grant, royalty, fee, permission, legal filing, external commitment or production behavior is inferred or activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.68 AD-071 — Unified Enterprise Government, Public Sector & Institutional Relations Management Architecture — 2026-12-07
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-071 row:

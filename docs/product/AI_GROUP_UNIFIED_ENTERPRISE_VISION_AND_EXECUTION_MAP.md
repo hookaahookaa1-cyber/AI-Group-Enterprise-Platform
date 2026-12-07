@@ -437,3 +437,14 @@ The system must accurately distinguish AI/automation-executed, human-assisted, h
 ## 12. W0 architecture catalogue evidence reconciliation — 2026-12-07
 
 The AD-001–AD-073 catalogue-level crosswalk is maintained in the Owner-Directed Enterprise Capability Reconciliation & Rework-Prevention Register §7 and the implementation dependency map §12. This is a first source/evidence classification, not a declaration that all architectures are implemented. Per-AD source paths, tests, exact-head CI and operational evidence remain a W0 closure requirement. Unknown/source-limited architecture details remain unknown. The approved W0–W7 sequence, W1 blocker, Company Factory activation model and TIA-after-W7 gate are unchanged.
+
+
+## 17. One Holding, Group Core & Funding Intelligence — DEC-GROUP-005 / DEC-GROUP-013
+
+AI Group is one Holding-level institutional operating system with multiple subsidiary Companies and diverse Businesses. It is not a federation of separate Holding companies. One Group Core maintains reusable institutional intelligence, common semantics, governance and shared capabilities while preserving each Company’s legal identity (where applicable), workspace, data, permissions, budget, records and operational accountability.
+
+The Group Core is extended by versioned Industry/Commodity Specialist Packs. Company Factory selects and configures capabilities and packs for each Company according to its approved operating model, market, resources, obligations, risk and stage. The Group understands the broad capability universe; a subsidiary activates only the capabilities it actually needs. This follows DEC-GROUP-005 and does not create new departments, architecture IDs or phases.
+
+Funding & Capital Access Intelligence is a shared Group capability under DEC-GROUP-013. It discovers and evaluates grants, technical assistance, development/concessional finance, credit lines, guarantees, trade finance, venture debt, equity and other lawful support. It coordinates D07, D03, D06, D05 and the relevant subsidiary through existing AD-018/019/029/030/050/059/060/066/072. Discovery, preliminary match, validated eligibility, application, award, executed agreement and actual disbursement remain distinct evidence-backed states. No funding is presumed available and no application, borrowing, guarantee, signature, payment or external commitment is authorized merely by this capability design.
+
+The canonical specification is `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`. The design is approved and documented; implementation, integration, testing, production operation and funding outcomes are not claimed.

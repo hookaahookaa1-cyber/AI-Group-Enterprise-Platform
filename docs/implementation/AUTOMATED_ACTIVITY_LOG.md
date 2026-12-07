@@ -15858,3 +15858,14 @@
 - `f214fe216884` docs(governance): extend DEC-GROUP-004 with automatic institutional learning
 
 <!-- activity-event:push:f214fe216884ebca719624f87db16da82ef1f4b3 -->
+
+## 2026-12-07T02:45:10.602Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f214fe216884ebca719624f87db16da82ef1f4b3
+- Base: main
+- Merged: false
+- Merge commit: bbec0254608f6fc3fd456be1908d2067f1434cb4
+
+<!-- activity-event:pull_request:synchronize:5680597484:f214fe216884ebca719624f87db16da82ef1f4b3 -->

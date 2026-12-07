@@ -237,6 +237,53 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
             self.service.due_obligations(_legal_actor("EMP-LEGAL","p-legal"),self.scope,
                 through_date="2027-01-01",correlation_id="legal-read-audit-failure")
 
+    def test_due_obligations_filters_before_bound_and_fails_closed_on_overflow(self):
+        for index in range(501):
+            record = ComplianceObligation(
+                f"OBL-{index:04d}", self.scope, "LE-001", "EG",
+                "annual_registry_return", "Annual registry filing", "Official registry",
+                "https://official.example.invalid/rule", "2026-01-01", "2026-01-01",
+                "2026-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
+                "2026-11-28T10:00:00Z", status=ObligationStatus.ACTIVE,
+                reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
+                owner_approval_ref=f"APR-OWNER-{index:04d}",
+            )
+            self.repo.create("obligation", record)
+        with self.assertRaisesRegex(LegalServiceError, "no partial result"):
+            self.service.due_obligations(
+                _legal_actor("EMP-LEGAL", "p-legal"), self.scope,
+                through_date="2027-01-01", correlation_id="legal-overflow",
+            )
+        self.assertEqual(self.audit.events[-1]["result_count"], 501)
+
+    def test_due_obligations_does_not_hide_due_rows_behind_non_due_rows(self):
+        for index in range(500):
+            record = ComplianceObligation(
+                f"OBL-FUTURE-{index:04d}", self.scope, "LE-001", "EG",
+                "annual_registry_return", "Future filing", "Official registry",
+                "https://official.example.invalid/rule", "2026-01-01", "2026-01-01",
+                "2030-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
+                "2026-11-28T10:00:00Z", status=ObligationStatus.ACTIVE,
+                reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
+                owner_approval_ref=f"APR-OWNER-FUTURE-{index:04d}",
+            )
+            self.repo.create("obligation", record)
+        due_record = ComplianceObligation(
+            "OBL-DUE-LAST", self.scope, "LE-001", "EG",
+            "annual_registry_return", "Due filing", "Official registry",
+            "https://official.example.invalid/rule", "2026-01-01", "2026-01-01",
+            "2026-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
+            "2026-11-28T10:00:00Z", status=ObligationStatus.ACTIVE,
+            reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
+            owner_approval_ref="APR-OWNER-DUE-LAST",
+        )
+        self.repo.create("obligation", due_record)
+        result = self.service.due_obligations(
+            _legal_actor("EMP-LEGAL", "p-legal"), self.scope,
+            through_date="2027-01-01", correlation_id="legal-filter-before-limit",
+        )
+        self.assertEqual(tuple(item.obligation_id for item in result), ("OBL-DUE-LAST",))
+
 
 if __name__=="__main__":
     unittest.main()

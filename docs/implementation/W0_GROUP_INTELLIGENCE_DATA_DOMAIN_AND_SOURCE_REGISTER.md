@@ -3537,3 +3537,69 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-071 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Legal obligation, country-entry, counterparty and tender foundations are dependencies, not an implemented government/public-sector relations system.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No government account, official relationship, concession, license, public mandate, public contract, grant, tender award, public official engagement, portal, external communication, payment, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.69 AD-072 — Unified Enterprise Tender, Bid, Proposal & Competitive Opportunity Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-072 row:
+- **Title:** Unified Enterprise Tender, Bid, Proposal & Competitive Opportunity Management Architecture.
+- **Summary:** tenders, bids, proposals and competitive opportunities.
+- **Scope:** Business.
+- **Related architectures:** AD-022 (Customer Experience, Sales & Commercial Operations), AD-050 (Pricing, Costing, Margin & Profitability) and AD-071 (Government, Public Sector & Institutional Relations).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the recovered AD-072-specific scope. Repository searches for tender, RFP/RFI, bid/no-bid, procurement submission, bid bond, proposal submission and award lifecycle did not locate a dedicated AD-072 specification or implementation.
+
+### Adjacent evidence that exists
+
+1. **D07 OpportunityRecord/MarketSizingAssessment/BusinessCase** supports general opportunity capture, market sizing, evidence, forecast value, business-case review and Owner decision. It is not a tender notice, solicitation, bid package or competitive submission lifecycle.
+2. **TIA TradeRequest/ProductRequirements** captures a buyer's product need, quality, annual/trial quantities, destination, target countries and open questions. A buyer request is not a public/private tender or formal solicitation.
+3. **TIA RFQDraft** in `src/tia/outreach/models.py` and lifecycle/repository records supports a versioned Business-scoped request-for-quotation draft to a selected counterparty, with requested quantity, delivery terms, documents, open questions and approval request. It is a supplier RFQ preparation record, not a tender response, competitive bid or customer proposal submission.
+4. **TIA supplier Offer** captures a supplier quote, price/currency, quantity range, Incoterm, delivery port, quality, payment terms, lead time and evidence. It is an inbound supplier offer, not a bid submitted by AI Group.
+5. **AD-050** provides partial landed-cost and financial scenario analysis, which may support later bid pricing but does not establish bid pricing/approval controls.
+6. **AD-071** is catalogue-level government/institutional relations; it does not establish government procurement or tender management.
+7. **D08 Marketing** has marketplace listing preparation and manual publication; a marketplace listing is not a formal tender/proposal submission.
+
+### Gaps not evidenced in this inspection
+
+- Tender/solicitation/RFP/RFI/EOI/EOQ notice intake from public/private portals and authorized sources.
+- Tender opportunity master, buyer/issuer, procurement jurisdiction, tender number, publication date, deadline/time zone, validity, addenda and clarification lifecycle.
+- Eligibility, prequalification, registration, consortium/JV, local content, licensing, tax, security and statutory requirement assessment.
+- Bid/no-bid decision, strategic fit, probability/competition, capability/resource/capacity, legal risk, cost and margin gates.
+- Tender compliance matrix, mandatory/non-mandatory requirements, deviations, assumptions, exclusions and evidence mapping.
+- Bid work breakdown, department responsibilities, milestones, dependencies, review cycles, approvals and deadline control.
+- Technical proposal, commercial proposal, pricing schedules, cost build-up, margin, currency, tax, Incoterms and validity integration with AD-050/029/028.
+- Bid bonds, performance guarantees, insurance, deposits, fees and other tender securities/financial instruments.
+- Supplier/subcontractor/consortium member quotations, declarations, commitments, eligibility and evidence.
+- Document templates, forms, signatures, versioning, portal-specific formats, encryption and submission validation.
+- Controlled bid submission, portal receipt, timestamp, bid opening, clarification, negotiation, best-and-final offer and award outcome.
+- Conflict-of-interest, anti-bribery, procurement integrity, confidentiality and restricted information controls.
+- Contract award, unsuccessful bid debrief, challenge/appeal, contract handoff, lessons learned and win/loss analysis.
+- Tender pipeline, bid capacity, hit rate, cost of bid, margin realization and competitive intelligence dashboards.
+- Live tender portals, procurement APIs, alert feeds, submission services, e-signature or bid-bond provider integrations.
+- No tender notice, bid submission, award, bid bond, procurement registration or public procurement eligibility is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-072 owns Business-level tender/bid/proposal lifecycle and competitive opportunity management from notice intake through bid/no-bid, preparation, submission, award/debrief and contract handoff.
+- AD-022 owns customer/sales relationship and commercial pipeline; AD-072 manages formal competitive solicitation/bid records linked to customer/opportunity identities.
+- AD-050 owns pricing/cost/margin calculations; AD-029 financial records; AD-060 credit/trade finance and guarantees; AD-030 contracts; AD-017 policies/obligations.
+- AD-071 owns government/public-sector/institutional relationships; AD-072 owns tender/procurement opportunities and competitive submissions. A public-sector relationship or meeting is not tender eligibility or award.
+- AD-021 owns counterparties; AD-024 sourcing/supplier quotations; AD-028 trade/customs; AD-056 product regulatory market access; AD-067 partnerships/consortium/JV governance.
+- TIA TradeRequest/RFQDraft/Offer remain distinct commercial records. Buyer demand, supplier RFQ, supplier quotation, customer proposal, tender response, award, contract and order are not interchangeable.
+- All bid submissions, binding prices, bid bonds/guarantees, public procurement declarations, contract commitments and external representations require applicable authority, evidence and approval. No agent may submit or bind a bid outside approved action scope.
+- Tender deadlines, procurement rules, issuer authority, addenda, eligibility, local-content and legal requirements are jurisdiction- and solicitation-specific; no general rule or presumed exemption is substituted for source verification.
+- No new central department is created; D07 strategy, D05 legal, D06 finance, D08 marketing/proposal presentation, D01 workflow and relevant Business Owners contribute under existing responsibilities.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| General opportunity/business-case | Partially Implemented | D07 opportunity, market sizing and business-case records exist; not tender lifecycle |
+| Buyer trade request | Implemented, Not Fully Verified | TIA TradeRequest captures product/quantity/destination requirements; not a solicitation |
+| Supplier RFQ draft and offer intake | Implemented, Not Fully Verified | RFQDraft and supplier Offer records exist; not a Group bid submission |
+| Pricing/cost analysis | Partially Implemented | AD-050/TIA landed-cost and D06 scenario calculators; not bid/no-bid or commercial proposal governance |
+| AD-072 tender/bid/proposal management | **DESIGNED ONLY — catalogue-level scope; detailed specification not assessable** | No dedicated tender notice, bid, compliance matrix, submission, award or tender portal workflow/model/test suite was found in this bounded review. |
+
+**Assessment conclusion:** AD-072 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. General opportunities, buyer requests, supplier RFQs/offers and price calculations are adjacent foundations, not an implemented tender/bid/proposal system.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No tender portal, bid submission, procurement registration, bid bond, guarantee, public declaration, proposal signature, award, contract, external communication, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

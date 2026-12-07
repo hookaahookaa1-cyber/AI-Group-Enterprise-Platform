@@ -1949,3 +1949,66 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-048 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Existing risk, finance, invoice and landed-cost components are dependencies, not proof of an integrated insurance and claims capability. Recover the original detailed AD-048 specification or obtain an Owner-approved proposal before asserting detailed functional requirements.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No insurance provider, broker, policy, premium, claim, compensation, risk-financing arrangement, permission, external communication, financial action, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.46 AD-049 — Unified Enterprise Energy, Utilities, Environmental Sustainability & Resource Efficiency Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-049 row:
+- **Title:** Unified Enterprise Energy, Utilities, Environmental Sustainability & Resource Efficiency Management Architecture.
+- **Summary:** energy, utilities, sustainability, resource efficiency and consumption.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-015 (Enterprise Resource, Capacity & Cost Management) and AD-043 (Enterprise Sustainability, ESG & Responsible Impact).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The architecture catalogue and department traceability provide the detailed source currently available for AD-049; no dedicated AD-049 specification or operational implementation was established in this review.
+
+### Evidence that exists
+
+1. **AD-015 adjacent resource/capacity/cost controls:** the W0 source assessment for AD-015 identifies provider usage quota/reservation/settlement and workforce capacity reference controls. These concern platform/provider and workforce consumption, not physical energy, water or utility metering.
+2. **D06 Finance & Administration DOS** defines budgets, expenses, cost records, invoice processing and cost accounting. These records can represent utility invoices or resource-related expenses when source documents and actual facilities/contracts exist, but they do not measure consumption or manage utility services.
+3. **Finance control records** in `src/group_operating_systems/finance/models.py` and `sqlite_repository.py` support scoped budget, commitment and cost evidence. They are local/reference finance controls, not energy/utility asset or meter systems.
+4. **AD-043** is now formally approved under DEC-GROUP-011 as the broader sustainability/ESG and responsible-impact framework. It consumes relevant AD-049 resource/consumption evidence; it does not replace AD-049.
+5. **Department traceability** maps AD-049 to D06 Finance & Administration, D03 AI Research, D01 Operations and D02 Technology. This is functional relevance only.
+6. No current Group physical warehouse, factory, fleet, office, energy asset, utility contract, meter, water system or environmental installation is assumed by this assessment.
+
+### Gaps not evidenced in this inspection
+
+- Energy/utility asset, site, meter, account, supplier and service-point registry.
+- Electricity, gas, fuel, steam, district energy, water and other utility consumption capture.
+- Meter readings, telemetry, interval data, calibration, validation, estimated reads and correction history.
+- Utility contracts, tariffs, rate structures, demand charges, connection capacity, service levels and renewal.
+- Utility invoices and consumption-to-bill reconciliation.
+- Energy baselines, intensity calculations, normalization factors and weather/production adjustment.
+- Energy audits, efficiency opportunities, project evaluation and measured savings.
+- Water sourcing, consumption, discharge, quality and scarcity/stress context where relevant.
+- Fuel and resource/material consumption, loss, leakage and process efficiency.
+- Renewable generation, onsite storage, export/import, certificates or energy attribute claims where applicable.
+- Utility outage, interruption, reliability, resilience and contingency workflows.
+- Resource/waste/circularity operational records and links to AD-043.
+- Carbon/energy factor provenance and calculation methods where emissions are derived.
+- Live meter, utility, building-management, energy-management, IoT or supplier integrations.
+- Actual utility bills, consumption history, assets, facilities, contracts, meters or operating baselines. None was evidenced in the bounded search.
+
+### Boundary and non-duplication rules
+
+- AD-049 owns the operational energy, utility, consumption and resource-efficiency domain.
+- AD-043 owns the broader sustainability/ESG materiality, impact, governance, targets, reporting and claims framework; it consumes AD-049 evidence without absorbing its operational records.
+- AD-015 owns Group resource/capacity/cost governance and provider/workforce usage controls; AD-049 handles physical energy/utility/resource semantics where relevant.
+- AD-046 owns facilities/workplace/site operations; utility meters and building services link to facility/site records rather than creating a parallel facility registry.
+- AD-026/027/028 own manufacturing, logistics and trade operations; relevant energy/resource consumption links to those activities.
+- AD-029 owns invoices, accounting, cost and settlement evidence; AD-049 supplies validated consumption and operational cost drivers.
+- AD-016/017 own risk, controls, policies and legal obligations; AD-041 owns enterprise analytics; AD-038 owns documents/records.
+- D01 coordinates operating workflows; D02 supports telemetry/integration/security; D03 researches methods and technologies; D06 owns financial interpretation and cost evidence. No new department is created.
+- Activate capabilities only for actual sites, assets, utility contracts, processes or businesses under Group/Company responsibility. Do not invent a facility, meter, usage value, tariff, savings figure or emission factor.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Provider/workforce resource usage | Partially Implemented in adjacent AD-015 scope | Usage quota/reservation/capacity references do not establish physical utility metering |
+| Finance cost and invoice controls | Partially Implemented in adjacent AD-029/015 scope | Evidence-linked cost and invoice components exist; no consumption measurement or utility contract lifecycle |
+| Sustainability framework | Designed Only / AD-043 approved | ESG architecture consumes resource data; it does not prove AD-049 operational capability |
+| AD-049 energy, utilities and resource efficiency | **Designed Only — catalogue-level scope; detailed specification not assessable** | No dedicated AD-049 specification, meter/utility/resource domain model, workflow, test suite or operational evidence was located in this bounded review. |
+
+**Assessment conclusion:** AD-049 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent resource quotas, finance costs and the approved AD-043 sustainability framework are dependencies, not proof of energy/utility operations.
+
+**W0 disposition:** Documentation-only source assessment. Tests were not executed in this review. No meter, utility provider, facility, energy system, tariff, sensor, contract, data integration, permission, spending, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

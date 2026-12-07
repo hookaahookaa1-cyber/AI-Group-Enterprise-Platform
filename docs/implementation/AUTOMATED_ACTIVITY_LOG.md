@@ -15005,3 +15005,14 @@
 - `5d2c57bad34f` docs(w0): assess AD-067 partnerships and joint ventures source evidence
 
 <!-- activity-event:push:5d2c57bad34fcdd41c7ea5801b664be1f8df9b74 -->
+
+## 2026-12-07T01:01:48.371Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5d2c57bad34fcdd41c7ea5801b664be1f8df9b74
+- Base: main
+- Merged: false
+- Merge commit: 3540f5764d5d478d902ffc327bc5e432d1a1c6f8
+
+<!-- activity-event:pull_request:synchronize:5680597484:5d2c57bad34fcdd41c7ea5801b664be1f8df9b74 -->

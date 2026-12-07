@@ -137,13 +137,9 @@ For every case, assert no secret bytes, credentials, tokens, raw provider except
 
 The source maps and EC-12 reviews identify focused suites around request-boundary authentication, scoped access/authorization, SecretAccessService and TIA secret gateway. The current source review inspected `tests/test_request_boundary.py` test names for missing credential audit, correlation and immediate context revocation, plus the EC-12 technical assessment's focused denial and gateway tests.
 
-No exact append-failure injection test was located in the bounded current-source searches for:
-- FoundationApplication authentication denial;
-- RequestAuthenticationGuard missing credential/context denial;
-- AccessController/ScopedAccessMixin denied authorization;
-- SecretAccessService denied authorization.
+Correction from the current-main test inventory: `tests/test_secret_provider.py::test_denial_audit_append_failure_replaces_access_denied` exists and directly proves the EC-12 SecretAccessService F-02 defect: the sink RuntimeError replaces AccessDeniedError while the SecretStore is not read. The same suite also contains the three mutation-after-append-failure probes and the allowed-read append-failure probe. PR #961 records exact-head CI success for its tested head (Final Enterprise Batch run 47672668759, TIA Reconciliation 47672668778, Project Activity Ledger 47672668721). These are historical reference-fixture tests, not production evidence and were not re-run in this increment.
 
-This is a bounded search finding, not proof that no such test exists anywhere. The next step is a full test inventory and exact fault-injection inspection before any runtime proposal. No application tests were executed.
+The bounded searches did not locate equivalent append-failure fault tests for FoundationApplication authentication denial, RequestAuthenticationGuard missing credential/context denial, or AccessController/ScopedAccessMixin denied authorization. This is a bounded search finding, not proof no test exists elsewhere. No application tests were executed in this increment.
 
 ## 7. D01 / D04 / Architecture-Security reconciliation
 

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.27 — D06 tax read audit coverage (2026-12-07)
+**Version:** 3.28 — W1 D02/D05 current-main audit-port and GAP-06/GAP-07 reconciliation (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 55a5d69e4eb3672ef7d1b3765553407d029857e5 (2026-12-07; PR #1055 merged)
+**Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2434,3 +2434,19 @@ TIA tests `tests.test_tia_rfq_drafting` (8 cases) and `tests.test_tia_offer_inta
 W0 §6.70's addendum refreshes AD-073 against current main `82b0be56ae45f98d93cdbfe3776c1cd25c8afa7f`. D01 has typed `DepartmentServiceDefinition` catalogue metadata and OPS-SVC-001..004 seeds, but the seeded services remain DRAFT/provider-neutral. Shared task/output/handoff/SLA workflows provide real reference coordination and the canonical Enterprise Batch includes six relevant D01 test modules (integrated task cycle, catalogue, adapters, handoff, lifecycle and SLA). Their tests cover scope, approvals, evidence, idempotency, receiving-owner acceptance and bounded SLA reporting—not a complete Group-wide approved service portfolio, provider/consumer contracts, service-request fulfillment, SLA/OLA, capacity, cost attribution or intercompany accounting.
 
 **Disposition:** AD-073 remains PARTIALLY IMPLEMENTED at the D01 draft catalogue and task/handoff/SLA coordination foundation only. The D01 acceptance matrix remains a test contract, not approval to activate draft services. No service, SLA/OLA target, capacity, chargeback, intercompany fee, permission or production behavior is activated. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+### 17.46 W1 D02/D05 current-main audit-port and GAP-06/GAP-07 reconciliation — 2026-12-07
+
+The current-main bounded source/test reconciliation is recorded in `docs/implementation/W1_D02_D05_CURRENT_MAIN_AUDIT_RECONCILIATION_2026-12-07.md`, based on `main` SHA `cf765cd3479bf30eaafc577067758344761cb1f1`.
+
+- Refreshed the 11-port denominator: ten Group Operating Systems injected audit Protocols plus one Foundation WorkloadExchangeAuditSink. All 11 current source modules and nine focused test modules were fetched at the stated baseline; the document records each source/test blob SHA, transaction/side-effect boundary and bounded test evidence.
+- Corrected the stale Task Output test statement: current-main `tests/test_task_output_application_service.py` SHA `19a07429ec781496253a946f3871fc8b159cf68c` includes submission-audit rollback, replay-audit failure preserving the existing output, and review-audit rollback tests. These use a fake sink and do not establish a configured durable production sink or lost-ack recovery.
+- Reconciled D05 without expanding policy: D05-W1-SOURCE-PORT-001 remains the conservative hold; WorkloadExchange is a candidate EC-01 source; task creation/transition/handoff/Operations read/evaluation are candidate EC-07 extensions; only the exact five Task Output actions are already included in D05-W1-EC07-001; TalentProfile, AgentCapabilityProfile, TalentMatch and AgentCapabilityMatch remain UNCLASSIFIED pending D05 decision.
+- Preserved separate TIA ToolAuditSink (EC-08), ReconciliationAuditSink (EC-09), GroupToolAuditSink (EC-10), SecretAuditPort/SecretAccessAuditEvent (EC-12), Foundation AuditEvent and TIA source outboxes. No source identity, transaction, acknowledgement, witness or durability guarantee is transferred between them.
+- Prepared explicit Architecture/Security, D01, D04 and D05 review questions for GAP-06's Foundation-to-Group-Tool witness bridge and GAP-07's read-only complete-history enumeration. Both gaps remain OPEN / REVIEW REQUIRED; no schema, bridge, reconciler or runtime implementation is approved.
+- Closed stale draft PR #949 unmerged because its base no longer represented current main; its unique source/test findings were revalidated and carried into the fresh current-main reconciliation record. PR #950/#958 remain separate stale draft verification materials and are not acceptance evidence.
+- DEC-GROUP-003 controls the internal assurance model: external independent assurance/third-party reviewer is not an internal delivery prerequisite. Owner-led internal verification remains required; no independent certification is claimed.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+**Next dependency-safe action:** obtain the bounded D05 source/action dispositions and Architecture/Security review of the GAP-06 bridge and GAP-07 complete-enumeration questions; D01 and D04 then resolve their operational and records conditions. Continue only reversible documentation/source verification until those boundaries are reconciled. Do not implement a universal sink, witness bridge, reconciler, schema/API, permission, provider, credential, retention rule, replay/restore path or production cutover from this draft.

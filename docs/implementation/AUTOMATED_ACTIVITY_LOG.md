@@ -19197,3 +19197,11 @@
 - `4e47ad8539a3` docs(plan): record Group Intelligence read-path audit
 
 <!-- activity-event:push:4e47ad8539a3d5ec1c9618204bec5ec54f74015c -->
+
+## 2026-12-07T04:58:31.683Z — Push to refs/heads/docs/w0-ad018-019-036-041-read-path-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d92c4fd61c2d` docs(w0): refresh Group Intelligence exit evidence
+
+<!-- activity-event:push:d92c4fd61c2d263b3d7b06369be198a51350eb9b -->

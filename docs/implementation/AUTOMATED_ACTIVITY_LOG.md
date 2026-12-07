@@ -19603,3 +19603,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47755557226:1:success -->
+
+## 2026-12-07T05:22:05.427Z — Push to refs/heads/docs/w0-post-1032-evidence-sync-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `046adf4b1557` docs(architecture): distinguish approved catalogue from unratified adaptations
+
+<!-- activity-event:push:046adf4b15576ee13b05c1c4d87acb6a6da792af -->

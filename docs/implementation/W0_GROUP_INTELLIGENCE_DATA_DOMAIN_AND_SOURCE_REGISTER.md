@@ -4130,3 +4130,64 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - Tests: `test_operations_department_catalog.py` (`38dc53c04c6fb8a8b82856ec54758c808527531b`); `test_strategy_venture_task_catalog_readiness.py` (`5b5561ede8c54dbf8c1168876d12bb5c325d5ac8`); `test_venture_task_package_binding.py` (`496e2c4542cd37194ffa195614f27d1ab42df6dd`); `test_venture_task_binding_application.py` (`0a17d0edf7a874f90a412fe2050c6ce8f82234e9`); `test_catalog_approval_application_service.py` (`ecb59f0a23f2f48277a4d4bd2cca649dee8e75f3`).
 
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No catalog promotion, new runtime behavior, schema, permission, role grant, pack activation, Company provisioning, deployment or external action was made by this review.
+
+
+## 6.82 Provider-neutral capability integration lifecycle: Group specification versus existing TIA adapters (2026-12-07)
+
+**Governing sources:** Owner-approved DEC-ARCH-002; `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md` (proposed implementation specification under DEC-ARCH-002); DEC-GROUP-005; Group L0–L4 placement model. The specification is authoritative for the intended lifecycle, but its presence is not implementation evidence.
+
+### 6.82.1 What the approved architecture/specification requires
+
+- Identify the business capability and accountable owner before selecting a provider. Separate Shared Core (L0), central department capability (L1), reusable opt-in specialist pack (L2), Company-specific module/service (L3) and provider/tool (L4).
+- The provider integration path is Department Workflow/Agent → Group Capability Contract → Provider Registry/Policy Router → Selected Adapter → External API, self-hosted tool or internal service.
+- The required shared components include a capability catalogue, provider-pool registry, adapter registry, policy router, reusable conformance harness, credential/secret boundary, usage/audit and operational controls.
+- Provider lifecycle is explicit: Discovered → Assessed → Specified → Implemented → Conformance-tested → Sandbox-verified → Approved → Configured → Ready → Active → Paused/Degraded → Replaced/Rolled back → Retired.
+- The nine-department integration matrix must describe workflow, owner, inputs/outputs, system-of-record owner, candidate/internal/manual alternatives, API/scopes, data class, cost/quotas, test environment, adapter/conformance state, approval, fallback, switching class and exit plan.
+- The same capability contract and conformance suite should be reused across companies where the capability is genuinely shared, while credentials, account configuration, data and policy remain Company/Business-scoped. Provider presence or health alone is not compatibility or readiness.
+
+### 6.82.2 Existing provider execution code — concrete but bounded
+
+- `src/ai_group_platform/provider_execution.py` provides a reusable `GovernedProviderExecutor` boundary for Business-scoped usage reservation before provider invocation and settlement from a typed `ProviderUsageReceipt`. It verifies provider/service/attempt/currency identity, releases reservations only for confirmed pre-invocation failure, and retains reservations/reconciliation state for ambiguous outcomes or metering failures. This is a useful shared execution/metering primitive, not a provider catalogue, policy router or full integration lifecycle.
+- `src/tia/provider_registry.py` provides an in-memory `TIAProviderRegistry` for two TIA provider kinds (Discovery and Website Inspection). It resolves an exact provider/contract version only when required capabilities and accepted data classification match and the registration is enabled, ready, healthy and conformance-passed. It is explicitly TIA-scoped and has no durable Group provider-pool/adapter lifecycle in this file.
+- `src/tia/agents/model_provider_registry.py` provides an immutable TIA model-adapter registry snapshot, exact provider/adapter-contract/model matching, readiness recheck, target-bound model execution, response identity checks, bounded timeout/cancellation and no-blind-replay handling. This increment explicitly supports local/free targets only; paid targets are disabled. Its usage policy key is exact Business/provider/model.
+- `src/tia/provider_tool_adapters.py` wraps TIA Discovery/Website providers behind typed ToolBroker adapters, Foundation workload authorization, scope checks and the governed provider executor. The integrated tests use fake providers and TIA Business scope.
+- These components demonstrate real provider-neutral adapter and usage-control patterns worth reusing. They do not establish the all-department Group Provider Pool Registry, shared Capability Contract/Adapter Manifest catalogue, policy router across all capability families, nine-department integration matrix, universal conformance harness or Company Factory provider/pack composition.
+
+### 6.82.3 Evidence and limits
+
+- Code search for Group-level `ProviderPoolRegistry`, `CapabilityContract` and `IntegrationMatrix` did not identify corresponding shared implementation symbols. `AdapterRegistry` matches are the TIA model adapter registry; `ProviderRegistry` matches include TIA's bounded Discovery/Website registry. This is a bounded repository search, not proof that no related functionality exists under different names.
+- The provider integration lifecycle document lists the nine-department matrix, Provider/Service Candidate Catalog, capability/adapter manifest schemas, provider pool/adapter registries, reusable conformance suites, policy routing/activation/rollback design, credential mapping, runbooks and W5–W7 evidence as required deliverables. The document labels itself a proposed implementation specification under approved DEC-ARCH-002; those deliverables are not all implemented by the inspected code.
+- `ProviderUsageReceipt` is a typed adapter-supplied record. Typed identity validation and usage settlement do not by themselves prove cryptographic authenticity or provider-billing-grade receipt trust. The TIA model provider specification explicitly calls its usage receipt diagnostic, not authenticated/settlement-grade. Issue #455 remains open for provider receipt authenticity, Foundation approval, production persistence, audit and recovery.
+- No live provider, paid model, production credential, external data transfer, provider account or production adapter was activated by this review. Fake-based tests and SQLite reference ledgers do not prove production provider readiness.
+
+### 6.82.4 Required reconciliation within DEC-ARCH-002 and existing architecture
+
+1. Treat `EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md` as the canonical implementation specification; do not create a competing provider lifecycle document or provider catalogue.
+2. Build a provider-neutral, versioned Capability Contract and Adapter Manifest model that can be referenced by the Department Capability Catalog, TaskExecutionEnvelope, Group ToolBroker and Company Factory without embedding vendor schemas.
+3. Distinguish the capability catalogue (what business outcome is required) from the provider pool (which provider/account may implement it), adapter registry (installed implementation), policy router (eligible selection), conformance evidence and runtime activation state. Preserve source ownership and exact Group/Company/Business scope.
+4. Reuse `GovernedProviderExecutor` and the TIA registries/adapters where their contracts fit; generalize only at the shared Group boundary and do not merge TIA-specific commercial records, model routing or provider policies into a universal record.
+5. Connect the lifecycle to the department package approval/projection gap in §6.81: provider readiness cannot make an unapproved task package executable, and task-package approval cannot make a provider active.
+6. Bind provider/adapter/contract/configuration versions, capability constraints, data classification, permissions, quota/cost, evidence, fallback and switching class to the approved Company capability configuration. Company Factory selects relevant capabilities; it does not automatically provision provider accounts, credentials, paid subscriptions or activation.
+7. Keep discovery/research separate from assessment, specification, conformance, sandbox, approval, configuration, readiness and activation. Health is not conformance; conformance is not approval; approval is not configuration; configuration is not readiness; readiness is not activation.
+8. At W3, create the required D01–D09 P0 integration matrix and map each P0 workflow to an internal capability, tested adapter or documented manual fallback. W5 tests cross-department use and at least one safe provider switch using fakes/approved sandbox. W6 owns production operational controls; W7 accepts the resulting evidence. TIA production-specific integration remains after W7.
+9. Retain Issue #455 for provider receipt trust and Issue #521/W1 for durable authorization, audit and recovery boundaries. No provider choice or production decision is inferred.
+
+**Classification:**
+- Shared Business-scoped provider execution/metering primitive: **Implemented in reference/application form with focused TIA integration tests**.
+- TIA Discovery/Website provider registry and ToolBroker adapters: **Implemented in reference/application form with focused tests; TIA-scoped**.
+- TIA model provider adapter registry/routing: **Implemented in reference/application form with focused tests; local/free only, paid disabled; production/receipt trust gates open**.
+- Group-wide provider pool/adapter registry, policy router, nine-department integration matrix and universal capability conformance lifecycle: **Designed Only / Not Established in inspected implementation path**.
+- Provider receipt cryptographic authenticity and production billing-grade settlement: **Not Established; tracked under Issue #455**.
+
+**Source files and tests (current branch):**
+- `src/ai_group_platform/provider_execution.py` — `8fdf787d4b07406448ece0bd792b013da543e80e`
+- `src/tia/provider_registry.py` — `18a11758af56df38e9a88ec605e1dae1a8887146`
+- `src/tia/agents/model_provider_registry.py` — `0fcc59861ee67ae557b43de596bd2156bbe448f8`
+- `src/tia/provider_tool_adapters.py` — `2752099c2197fa7e6ca4d38b734e6fc91baa8da2`
+- `tests/test_tia_provider_registry.py` — `7dd1edee862d2ab283d7edc9814518a5a558462f`
+- `tests/test_tia_model_provider_registry.py` — `fa75120b41108f654ad4827684c68881c3040d11`
+- `tests/test_tia_governed_provider_integration.py` — `7fcd5bdb66e2d9366b8f641eb86ff4cd227352d3`
+- `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md` — `a2827e242598f717ef3f4890f3c83fad244173a5`
+- `docs/architecture/DEC-ARCH-002_PROVIDER_AGNOSTIC_PLUGGABLE_ARCHITECTURE.md` — `975f322bdb169561c3f2d214f2a3d46a5dfc822d`
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No provider registry, capability schema, provider account, credential, integration, permission, paid usage, runtime behavior or production activation was changed by this review.

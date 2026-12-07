@@ -23270,3 +23270,14 @@
 - First line: ## W1 cross-department evidence crosswalk added — 7 December 2026
 
 <!-- activity-event:comment:7490098220 -->
+
+## 2026-12-07T17:17:45.483Z — PR #1067 edited: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 48297fac806abfa5bddffa82036eccc4a8e23ec2
+- Base: main
+- Merged: false
+- Merge commit: 36d55530684bcc7ac4fff03cf71b0ec47f23c6f7
+
+<!-- activity-event:pull_request:edited:5694979227:48297fac806abfa5bddffa82036eccc4a8e23ec2 -->

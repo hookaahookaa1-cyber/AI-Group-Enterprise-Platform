@@ -4940,3 +4940,12 @@ The Owner also confirmed the functional responsibility boundaries: D01 workflow 
 The approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`. The former proposal at `docs/governance/PROPOSED_TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md` is historical/superseded. Decision ID: DEC-TIA-DATA-002.
 
 **Governance boundary:** This decision does not change the approved workforce count or reporting lines; grant runtime permissions; authorize paid services, spending, external outreach, offer acceptance, contracts or binding commercial commitments; change Owner-reserved authority; close W0; accept W1; authorize W2; or establish production readiness. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.127 PR #1045 merge and exact-head validation — 2026-12-07
+
+PR #1045 merged the Owner-approved temporary TIA data ownership assignment at main commit `352fd3a81ea3f3a8fbee365c3e916ae3966fba8e`. The authoritative decision is DEC-TIA-DATA-002 and the current register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`; §6.125 is retained as the historical pre-decision gap and §6.126 records the Owner's approval.
+
+Exact-head Final Enterprise Batch run [47829805886](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47829805886) completed successfully on PR head `8a2084a4acc239f7466e87f5d91c15cf99eb41a2`; both Append Event checks succeeded. This establishes the repository workflow result for that exact PR head only; no test count is asserted here. The merge was documentation/governance only and changed no runtime behavior, schema, API, permissions, providers, credentials, deployment or production state.
+
+The temporary accountability assignment resolves the TIA commercial Data Owner designation gap. Data sensitivity/classification mapping, retention/legal-hold basis, technical enforcement, W0 exit acceptance and all W1 controls remain separate open work. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

@@ -17966,3 +17966,11 @@
 - `c5aab7798de3` docs(governance): update W0 section references after renumbering
 
 <!-- activity-event:push:c5aab7798de357b4960cebe73aec064f88b088a1 -->
+
+## 2026-12-07T04:06:23.429Z — Push to refs/heads/docs/w0-supplemental-section-numbering-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `42a4ddd31da0` docs(w0): place supplemental decisions after architecture assessments
+
+<!-- activity-event:push:42a4ddd31da023938ca4319aa93f903fa9577669 -->

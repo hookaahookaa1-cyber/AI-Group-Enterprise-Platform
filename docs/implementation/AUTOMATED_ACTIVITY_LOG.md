@@ -14815,3 +14815,14 @@
 - `85a18331727f` docs(w0): assess AD-062 intellectual property source evidence
 
 <!-- activity-event:push:85a18331727f206810f0a32dc8463f239f4bad41 -->
+
+## 2026-12-07T00:57:52.223Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 85a18331727f206810f0a32dc8463f239f4bad41
+- Base: main
+- Merged: false
+- Merge commit: 700a41ca2cce776606ae7a0f8fd44611c39fb3da
+
+<!-- activity-event:pull_request:synchronize:5680597484:85a18331727f206810f0a32dc8463f239f4bad41 -->

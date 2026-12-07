@@ -19221,3 +19221,11 @@
 - `22985e37e14d` docs(resume): append Group Intelligence source audit
 
 <!-- activity-event:push:22985e37e14d1d0d04487d8a2539f7dd6baaa772 -->
+
+## 2026-12-07T04:58:35.025Z — Push to refs/heads/docs/w0-ad018-019-036-041-read-path-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3c302ac3cae8` docs(readme): sync W0 read-path continuation
+
+<!-- activity-event:push:3c302ac3cae8d96869394dab79adea43b1684bf7 -->

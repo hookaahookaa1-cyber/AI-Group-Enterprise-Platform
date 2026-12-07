@@ -21137,3 +21137,14 @@
 - `26b2f1c414a6` docs: propose TIA data domain ownership register
 
 <!-- activity-event:push:26b2f1c414a6c78336061030aca3f5059164ea76 -->
+
+## 2026-12-07T12:31:20.900Z — PR #1044 closed: docs: propose TIA data domain ownership register
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 456f894c6d68d4c99e93eeb68041a9c543a12fb9
+- Base: main
+- Merged: true
+- Merge commit: 26b2f1c414a6c78336061030aca3f5059164ea76
+
+<!-- activity-event:pull_request:closed:5691426766:456f894c6d68d4c99e93eeb68041a9c543a12fb9 -->

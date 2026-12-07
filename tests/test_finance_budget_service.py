@@ -100,5 +100,35 @@ class BudgetApplicationAcceptanceTests(unittest.TestCase):
                 approval_request_id="APR-BUD-001", expected_version=pending.version, correlation_id="xb3")
 
 
+    def test_budget_report_uses_authorized_read_facade_and_records_audit(self):
+        draft=self.service.create_draft(_actor("EMP-PREPARER","p1"),self.plan,correlation_id="report-setup")
+        pending=self.service.submit(_actor("EMP-PREPARER","p1"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=draft.version,correlation_id="report-submit")
+        self.service.approve(_actor("EMP-OWNER","p-owner"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="report-approve")
+        snapshot=self.service.report(
+            _actor("EMP-FINANCE","p-finance"),self.plan.budget_id,correlation_id="report-001")
+        self.assertIsNotNone(snapshot)
+        read_event=next(event for event in self.audit.events if event.get("correlation_id")=="report-001")
+        self.assertEqual(read_event["employee_id"],"EMP-FINANCE")
+        self.assertEqual(read_event["scope"],self.scope)
+        self.assertEqual(read_event["budget_id"],self.plan.budget_id)
+        self.assertEqual(read_event["correlation_id"],"report-001")
+
+    def test_budget_report_denial_occurs_before_read_audit(self):
+        draft=self.service.create_draft(_actor("EMP-PREPARER","p1"),self.plan,correlation_id="report-setup")
+        pending=self.service.submit(_actor("EMP-PREPARER","p1"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=draft.version,correlation_id="report-submit")
+        self.service.approve(_actor("EMP-OWNER","p-owner"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="report-approve")
+        class _Deny:
+            def require_scope(self,employee,permission,scope):
+                raise PermissionError("budget read denied")
+        self.service.authorizer=_Deny()
+        with self.assertRaisesRegex(PermissionError,"budget read denied"):
+            self.service.report(_actor("EMP-FINANCE","p-finance"),self.plan.budget_id,correlation_id="report-denied")
+        self.assertFalse(any(event.get("correlation_id")=="report-denied" for event in self.audit.events))
+
+
 if __name__=="__main__":
     unittest.main()

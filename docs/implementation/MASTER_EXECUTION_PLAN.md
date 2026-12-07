@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.5 — TIA freshness enforcement audit and current W0 checkpoint (2026-12-07)
+**Version:** 3.6 — Group Intelligence read-path audit and current W0 checkpoint (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at TIA freshness audit:** de35694b9015b7d1731c169a8235d297198f6902 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020, #1021 and #1022 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at Group Intelligence read-path audit:** d632df64a89c8f8d9e383723d91f1ffa5ddd0692 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020, #1021, #1022 and #1023 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2115,8 +2115,21 @@ The TIA source model has useful timestamps and manual status values, but the ins
 
 W0 records this as a design/control gap, not as permission to add automatic refresh or source polling. A future policy must define source-specific max age, UTC/clock semantics, stale/unknown handling, refresh triggers and audit evidence before implementation. See W0 §6.101.
 
-### 17.10 Current W0 repository and freshness checkpoint — 2026-12-07
+### 17.10 Historical W0 repository and freshness checkpoint — 2026-12-07 (main baseline de35694b; superseded by §17.12)
 
 **Current main:** `de35694b9015b7d1731c169a8235d297198f6902`. PR #1022 merged the D05/D06 read-path completeness and focused-test audit; the current detailed W0 status is §§6.99–6.102.
 
 W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. No runtime or production behavior changed in the source audit. Continue the W0 per-AD evidence and source/decision reconciliation before any phase progression.
+
+
+### 17.11 DEC-GROUP-004 implementation boundary — 2026-12-07
+
+The current Knowledge and Research application services authorize reads against the exact record scope, require a purpose and record read audit; Knowledge additionally enforces publication state and classification/audience access. Their repositories list only exact Group/Company/Business scopes with bounded limits. Learning references must remain in the same scope. These are reusable controls, not implementation of the Owner-approved Group Intelligence exception or Group-wide default knowledge reuse.
+
+A bounded source/test inspection found no dedicated Group Intelligence principal/service or cross-company search/read path. Existing tests prove same-scope reads and classification checks, not cross-company reuse. Preserve company isolation for ordinary Agents. W1 must define and prove the special principal's task/purpose binding, exact permitted source scope, classification, evidence access, provenance and durable audit before any cross-company source read is implemented or exposed. See W0 §6.103.
+
+### 17.12 Current W0 repository and Group Intelligence checkpoint — 2026-12-07
+
+**Current main:** `d632df64a89c8f8d9e383723d91f1ffa5ddd0692`. PR #1023 merged the TIA freshness audit. The current W0 detail is §§6.101–6.104.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 source/decision and per-AD evidence reconciliation. No runtime change or phase acceptance is implied.

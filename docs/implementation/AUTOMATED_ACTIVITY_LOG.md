@@ -21436,3 +21436,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47830997032:1:success -->
+
+## 2026-12-07T13:31:33.657Z — PR #1047 closed: docs(w0): map TIA data classification responsibility boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bed238cc757437498c0796bd5c6ac0bb7da41e2f
+- Base: main
+- Merged: true
+- Merge commit: db97379e4d622b7bd5b25a3b164b81017e5ada8e
+
+<!-- activity-event:pull_request:closed:5692392103:bed238cc757437498c0796bd5c6ac0bb7da41e2f -->

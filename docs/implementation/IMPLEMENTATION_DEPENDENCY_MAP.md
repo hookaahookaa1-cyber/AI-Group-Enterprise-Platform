@@ -774,3 +774,9 @@ W0 source register §6.73 records the exact inspection of `group_foundation/evid
 A general Document Center, secure web/mobile upload and preview, malware scanning, general document version/review lifecycle, secure download/export, OCR/extraction and production Telegram file ingestion are not established by the inspected paths. Evidence attachment is not equivalent to document management.
 
 W1 exact-scope evidence authorization, cross-store UNKNOWN semantics, audit completeness, independent recovery, administrative separation and Owner-approved retention remain dependencies. Reuse AD-038; do not create a parallel document store or start production document access before the applicable gates.
+
+## 16. W0 source evidence — TIA claim provenance versus file evidence (2026-12-07)
+
+W0 source register §6.74 maps `tia/evidence/models.py`, `sqlite_repository.py` and `tests/test_tia_evidence.py`. TIA `EvidenceItem`/`ClaimAssessment` persist source observations and attributed claim assessments; the repository does not fetch/validate websites or store file bytes. Foundation `EvidenceRecord`/`EvidenceContentStore` instead manage resource-scoped files and integrity metadata.
+
+Keep these record families typed and linked, not merged: a source observation is not a downloadable document, and a file digest does not validate a commercial claim. Group Knowledge/Document Center may connect them through explicit references and provenance. Cross-company reads remain gated by W1 exact-scope authorization and audit.

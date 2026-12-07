@@ -15205,3 +15205,14 @@
 - `6817edc41006` docs(w0): assess AD-072 tender and bid source evidence
 
 <!-- activity-event:push:6817edc410069a824a9dcd591821a5ea3f6a4e27 -->
+
+## 2026-12-07T01:05:11.351Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6817edc410069a824a9dcd591821a5ea3f6a4e27
+- Base: main
+- Merged: false
+- Merge commit: 6967d246ab43d805b746b785d105e7b35b52a6a1
+
+<!-- activity-event:pull_request:synchronize:5680597484:6817edc410069a824a9dcd591821a5ea3f6a4e27 -->

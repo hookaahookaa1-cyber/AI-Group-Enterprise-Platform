@@ -388,3 +388,10 @@ See W0 source register §6.82, Master Execution Plan §32 and Dependency Map §2
 - **Status:** architecture scope approved by Owner. AD-059-specific screening, transaction monitoring, investigation, reporting and production operation are not established by the inspected evidence.
 
 See W0 source register §6.83. No provider, credential, data transfer, legal determination, financial action or production activation is authorized by this scope approval.
+
+## 29. AD-060 — credit and trade-finance source-limited assessment (2026-12-07)
+
+- **Evidence:** D06 reference workflows cover ledger, budgets, AP/AR invoice/settlement evidence, tax-source controls and funding analysis.
+- **Gap:** complete AD-060 credit assessment, exposure/collections, underwriting, facility/guarantee and trade-finance workflows were not established in the inspected scope.
+- **Status:** supporting Finance primitives exist; AD-060-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED.
+- **Control:** do not infer creditworthiness, lending authority, thresholds or jurisdictional obligations from invoices, settlements or funding opportunities.

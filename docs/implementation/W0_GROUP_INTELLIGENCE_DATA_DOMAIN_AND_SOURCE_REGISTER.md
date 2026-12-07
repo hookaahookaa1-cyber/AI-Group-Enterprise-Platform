@@ -1694,3 +1694,53 @@ These are functional relevance mappings, not new departments or unilateral autho
 This is a bounded source inspection. The capability-catalog unit tests were inspected but **not executed**. The catalog documentation explicitly identifies reference-only limitations. No live enterprise architecture management platform, integrated architecture approval service, automated conformance engine or production capability registry was verified. No code/runtime change was made.
 
 **Assessment conclusion:** AD-045 is **PARTIALLY IMPLEMENTED** through architecture catalogue/ADR documentation, department traceability, implementation dependency governance and a reference capability catalog/binder. Full enterprise architecture governance, lifecycle, impact/conformance management and integrated capability registry remain unproven.
+
+
+## 6.42 AD-046 — Unified Enterprise Facilities, Workplace, Physical Security & Occupational Safety Management
+
+**Source authority:** Owner-uploaded `Architecture_Master_Register.md`, AD-046 row.  
+**Approved scope:** Group / Business — facilities, workplace, physical security and occupational safety management.  
+**Related architectures:** AD-051 (Physical Security, Site Safety & Protective Operations) and AD-064 (Crisis, Emergency & Business Continuity Coordination).  
+**Assessment baseline:** current-main source at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`, including source inspection of HR lifecycle, department operating specifications, specialist-domain review and architecture traceability.  
+**Disposition:** **PARTIALLY IMPLEMENTED** — a limited workplace-safety training assignment/verification capability exists within HR lifecycle, and related security/emergency architecture references exist; a complete facilities/workplace/occupational-safety operating system was not established.
+
+### Evidence that exists
+1. `src/group_operating_systems/hr/lifecycle_models.py` defines training assignment lifecycle states, and `src/group_operating_systems/hr/lifecycle_service.py` provides governed training assignment, completion and independent verification workflows.
+2. `tests/test_hr_lifecycle_workflows.py` contains a synthetic workplace-safety training example, including completion evidence and a separate assessor verification. This is training evidence only; it does not prove a safety management system or certified competence.
+3. `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` identifies facilities/workplace operations only where a real company scope requires them and occupational health/safety only where applicable and with qualified controls. It is an audit guidance document, not an operational service.
+4. `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md` maps AD-046 functionally to D06 Finance & Administration, D01 Operations, D05 Legal & Governance and D02 Technology. The mapping distinguishes facilities administration, operational safety, legal compliance and technical support; it is not an implementation claim.
+5. AD-051 and AD-064 provide adjacent architecture homes for physical/site protection and crisis/emergency coordination. Their existence in the architecture catalogue does not prove AD-046 integration or operational controls.
+6. The Owner-confirmed absence of Group physical warehouses is a specific current-state fact; it does not establish that all workplace/facility capabilities are Not Applicable, nor authorize creating a physical facility.
+
+### Gaps not evidenced in this inspection
+- Group/Company/Business facility and workplace asset/location registry, ownership/lease/occupancy, criticality, access and lifecycle.
+- Facility maintenance, inspections, work orders, preventive maintenance, utilities/service-provider coordination and evidence.
+- Workplace suitability, ergonomics, accessibility, environmental conditions and occupancy controls where applicable.
+- Occupational health and safety policy/obligation register, hazard identification, risk assessment, safe-work method, permit-to-work and training/qualification matrix.
+- Safety observation, near-miss, injury/illness, incident investigation, corrective action, emergency response and statutory reporting workflows.
+- Contractor/visitor/site access, induction, competency verification and supervision controls.
+- Physical security system inventory and access-control integration, guard/provider operations, monitoring, alarms, incident evidence and escalation, while preserving AD-051 ownership.
+- Business-specific facility and site controls, jurisdictional applicability, competent-person roles, inspection cadence and evidence retention.
+- Insurance, claims, liability and risk-financing links to AD-048 without duplicate claims or policy records.
+- Integrated dashboards, inspections due, overdue actions, incident trends, facility cost/condition and operational readiness evidence.
+
+### Boundary and non-duplication rules
+- AD-046 is the broader facilities/workplace and occupational-safety management architecture.
+- AD-051 remains the dedicated physical security, site safety and protective-operations architecture; do not duplicate its security control system inside AD-046.
+- AD-064 remains crisis/emergency and continuity coordination; emergency plans and incidents link to it rather than creating a parallel crisis command system.
+- AD-048 owns insurance/claims/risk-financing records; AD-030 owns legal contracts/obligations; AD-031/HR owns workforce identity and training evidence; D05 governs legal obligations; D01 coordinates operating controls.
+- Facility, workplace and safety capabilities activate only when a Group/Company/Business actually owns, leases, occupies, operates or is otherwise responsible for the relevant site or activity. The capability catalogue remains broad; each Company selects applicability from its facts.
+- No assumption of Group-owned warehouses, offices, security equipment, guards, safety certifications, inspections or active facilities is made.
+
+### Functional relevance
+D06 Finance & Administration: facilities/lease/vendor and administrative cost records.  
+D01 Operations: workplace operating processes, inspections coordination, safety actions and incident workflow.  
+D05 Legal & Governance: jurisdictional obligations, permits, legal retention and policy controls.  
+D02 Technology: facility/security system integrations, access-control and operational technology security.  
+D09 HR: employee safety training and qualification records, where applicable.  
+Relevant operating Businesses retain responsibility for site/product/process-specific hazards and controls, with qualified specialists where legally or technically required.
+
+### Verification and status
+The relevant source and test files were inspected but **tests were not executed**. The workplace-safety example uses synthetic fixtures and proves only the HR training lifecycle path. No integrated facility registry, maintenance/inspection system, occupational-safety case management, physical access/security platform or production site-control operation was verified. No code/runtime changes were made.
+
+**Assessment conclusion:** AD-046 is **PARTIALLY IMPLEMENTED** only through limited workforce training evidence and adjacent architecture/process definitions. Core facilities/workplace management and integrated occupational-safety operations remain unproven.

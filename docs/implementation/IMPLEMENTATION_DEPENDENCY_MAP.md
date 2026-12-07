@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.3 — 2026-12-06 W0 re-baseline for Group Intelligence  
+**Version:** 2.4 — 2026-12-07 AD-001–AD-073 evidence crosswalk and rework-prevention alignment  
 **Repository baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed from live default branch). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -121,11 +121,13 @@ After the Foundation authority and persistence seams are clear:
 1. Reconcile canonical work/task/execution/result/event contracts.
 2. Complete service catalogue, process ownership and task intake/decomposition/dependencies.
 3. Complete assignment eligibility, competency/capacity interfaces and handoff acceptance/rejection.
-4. Complete evidence/document/knowledge lifecycle and permission-aware retrieval.
-5. Complete approval, review, escalation, audit and exception workflows.
-6. Complete versioned prompt/tool/model/evaluation registries and governed runtime binding.
-7. Complete reporting/KPI/usage read models.
-8. Add internal communication adapters only after native task and decision records are authoritative.
+4. Implement DEC-GROUP-008 shared human task publication: one canonical WorkItem appears on both eligible human dashboards; the first valid human claim creates the single accountable ExecutionRun; the other dashboard reflects the claim; decline/expiry/reassignment and evidence hand-back are controlled; the originating AI workflow resumes only after validation.
+5. Keep WorkItem, ExecutionRun, ExecutionResult, Assignment, Review/Approval, Handoff and EventEnvelope as separate linked contracts. Do not merge their lifecycles or create a parallel HumanTask engine.
+6. Complete evidence/document/knowledge lifecycle and permission-aware retrieval.
+7. Complete approval, review, escalation, audit and exception workflows.
+8. Complete versioned prompt/tool/model/evaluation registries and governed runtime binding.
+9. Complete reporting/KPI/usage read models.
+10. Add internal communication adapters only after native task and decision records are authoritative.
 
 **Gate:** one work item can be created, assigned, executed, handed off, reviewed, rejected/reworked, approved and closed with evidence; scope, audit and idempotency survive retries and restart.
 
@@ -181,8 +183,9 @@ Company Factory follows the Group Foundation, canonical execution services and t
 | Owner decisions, approvals, policy and separation of duties | Foundation governance; D05 policy ownership; Owner reserved authority | Foundation governance/approval modules; AD-016/017/040 | Every department consumes shared approval/decision records; domain-specific review criteria stay in the owning department |
 | Persistence, transactions, migrations and store conformance | Platform/Foundation technical owner D02; data ownership remains with each domain | Foundation repository and platform Unit-of-Work/migration contracts; Issue #521; persistence register | Shared contract, domain-owned repositories. Do not merge stores or transaction boundaries without evidence |
 | Audit, witness, outbox, event and idempotency | Platform/Foundation technical owner D02; control policy under D05/Owner | `src/ai_group_platform/events.py`, Foundation audit modules, witness/outbox contracts; Issue #521 | Every domain emits/consumes governed events and audit references; do not create independent departmental audit ledgers as authority |
-| Task, workflow, execution, handoff, review and escalation | D01 process ownership; D02 technical implementation; Foundation supplies authorization | `src/group_operating_systems/tasks/`; `src/tia/agents/contracts.py`; task reconciliation document; AD-009/073 | One reconciled Group execution contract with explicit TIA adapter/boundary; no duplicate task engine per department |
-| Workforce competency and capacity | D09 | Foundation workforce identity plus `src/group_operating_systems/hr/` and performance; AD-004/031 | Task assignment consumes eligibility/capacity; departments declare required skills, not separate workforce registries |
+| Task, workflow, execution, handoff, review and escalation | D01 process ownership; D02 technical implementation; Foundation supplies authorization | `src/group_operating_systems/tasks/`; `src/tia/agents/contracts.py`; `ENTERPRISE_TASK_CONTRACT_RECONCILIATION.md`; DEC-GROUP-008; AD-009/073 | Keep WorkItem/TaskRecord and TIA AgentTaskEnvelope/Result distinct; link bounded ExecutionRuns; implement one shared human WorkItem audience and atomic claim; no duplicate task engine or conflated status model |
+| Human/AI workforce fit | `src/group_operating_systems/hr/models.py`, `hr/matching.py`, `workforce/fit_assessment.py`, Company Factory workforce-fit services | HumanTalentProfile, competency and human/agent fit-assessment references exist; complete live eligibility/capacity integration and shared human dashboard dispatch are not proven |
+| Workforce competency and capacity | D09 | Foundation workforce identity plus `src/group_operating_systems/hr/` and `src/group_operating_systems/workforce/`; AD-004/031 | Reuse HumanTalentProfile, competency taxonomy, matching and fit-assessment components; assignment consumes eligibility/capacity; departments declare required skills, not separate workforce registries |
 | Evidence, documents, knowledge and retention | D04 records/knowledge ownership; D05 legal retention policy; domain Data Owners own domain facts | Foundation evidence, D04 knowledge/records modules, TIA evidence/verification modules; AD-003/036/038 | Common provenance, version, access and retention controls; domain-specific evidence schemas remain in their domain |
 | Service catalogue and service levels | D01 | Operations/service catalogue and platform health/incident interfaces; AD-034/073 | All departments register services and owners in the common catalogue; no private competing service inventory |
 | Runtime, event delivery, scheduler, worker, health, backup and recovery | D02 | `src/ai_group_platform/runtime.py`, `events.py`, worker/scheduler/health/backup modules; AD-006/011/013/034 | Shared operational primitives; departments supply handlers and service-specific runbooks |
@@ -205,7 +208,7 @@ The following paths were checked on the audit baseline. They demonstrate that re
 | Foundation persistence | `src/group_foundation/sqlite_repository.py` | SQLite reference repository with related registry/governance records. Map schema clusters, migrations and transaction boundaries before refactoring |
 | Trusted identity and workload credentials | `src/group_foundation/trusted_identity.py`, `cloud_run_identity.py`, `cloud_run_workload_identity.py`; production credential contract; focused identity/workload tests | Provider-neutral principal/session/replay boundary and a Cloud Run bootstrap-exchange reference exist; internal signing is an injected protocol, and production key custody/issuer/deployment are not implemented |
 | Workforce lifecycle | `src/group_foundation/workforce_identity.py` | Owner-controlled identity lifecycle; not a credential issuer or deployed-agent provisioner |
-| Group task lifecycle | `src/group_operating_systems/tasks/lifecycle_application.py`, `handoffs.py` | Governed reference task transitions and evidence-backed handoffs exist; integration/operational acceptance remains distinct |
+| Group task lifecycle | `src/group_operating_systems/tasks/lifecycle_application.py`, `handoffs.py`, `src/tia/agents/contracts.py` | Group TaskRecord and TIA execution contracts are distinct reference components; W2 must define WorkItem-to-ExecutionRun linkage, shared human claim and hand-back without collapsing their state models |
 | Platform runtime | `src/ai_group_platform/runtime.py` | Provider-neutral local/reference composition for events, scheduler, workers, health, usage, backup and related stores; does not select production providers or start live processes by itself |
 | Platform event outbox | `src/ai_group_platform/events.py` | SQLite reference outbox with idempotency, lease/retry/dead-letter semantics; not proof of production broker durability |
 | TIA task contract | `src/tia/agents/contracts.py` | Framework-independent TIA task/result records; do not silently replace Group task records |
@@ -740,3 +743,130 @@ Follow the current Master Execution Plan v1.54 §11. The next work is a bounded 
 - Exact-head Final Enterprise Batch run [47688874820](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874820): **983 passed, 0 failures, 0 errors, 0 skipped** across 124 acceptance modules; TIA tests excluded. Activity Ledger run [47688874818](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874818) succeeded.
 - Classification: bounded Foundation reference-path error-precedence fix with regression coverage. It does not prove production object-store behavior, durable cross-store intent/acknowledgement, exact-scope evidence authorization, production retention or W1 acceptance. The orphan remains discoverable, not automatically deleted.
 - **Next:** continue EC-05 exact-scope authorization policy and cross-store ambiguity design through Owner-led internal verification under DEC-GROUP-003. No external reviewer is a prerequisite; no permission names/grants are inferred from this fix.
+
+
+## 12. AD-001–AD-073 capability reconciliation link — 2026-12-07
+
+The complete catalogue-level AD crosswalk and initial evidence classifications are maintained in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7. This dependency map remains the ownership/dependency reference; it does not duplicate the 73 architecture specifications or turn each AD into a standalone service.
+
+Implementation order remains dependency-led: W0 source/evidence reconciliation; W1 Foundation identity, authorization, persistence, audit and recovery; W2 canonical execution/shared services; W3 D01–D09 P0 workflows; W4 AD-066 Company Factory; W5 cross-department scenarios; W6 operations/security/continuity; W7 Group acceptance; TIA production integration after W7. Company Factory activates only applicable capabilities and reuses Group Core/specialist packs/company modules.
+
+The 73-row crosswalk is an initial working classification, not per-AD acceptance. Each row must be validated with exact code, test, CI and operational evidence before W0 closes. No missing title/scope is inferred for AD-037/AD-044, and no AD-074 is created.
+
+## 13. DEC-GROUP-015 — Group Command Center and multimodal interaction (2026-12-07)
+
+Canonical requirement: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`. The Group Command Center is the comprehensive Holding management and operating experience; Telegram is a Group-wide companion adapter. Both web/mobile and Telegram must use the same governed backend intake, identity, authorization, task, document, event and audit services. Text, voice/audio and file/document inputs preserve original payloads and provenance; transcripts/OCR/extractions are linked derived artifacts. The Document Center reuses AD-038; AD-037 owns the workplace/interaction experience; AD-058 governs relevant external stakeholder interaction.
+
+Dependency order is unchanged. W0 maps source and implementation evidence; W1 must close its identity, exact authorization, persistence, audit and recovery gates before W2. The dashboard/Telegram experience must not bypass W1 or create parallel task/document/approval stores. Later acceptance belongs in the existing W3/W5/W6/W7 work packages according to the actual integration slice. No new phase, AD ID, department or production authorization is created.
+
+## 14. W0 source evidence — mobile dashboard, Telegram and voice (2026-12-07)
+
+W0 source register §6.72 maps the bounded current implementation: `mobile/dashboard.py` is a compact projection builder; `mobile/telegram_adapter.py` and `telegram_gateway.py` implement normalized text-command ingress, pairing, exact-scope authorization port, deduplication, transactional inbox/outbox and an injected document-intake port; `mobile/voice_and_calls.py` provides provider-neutral voice-draft and call-policy contracts. The corresponding focused test modules and Telegram workflow are identified in §6.72.
+
+Not established by inspected source: complete Group Command Center UI, multi-domain read orchestration, Document Center, deployed Telegram webhook/outbound delivery, concrete secure document intake, Telegram voice/audio download and storage, live transcription/TTS, or in-app calling. DEC-GROUP-015 is the approved target, not implementation evidence.
+
+W0 continues the source inventory. W1 remains OPEN/BLOCKING W2; do not turn these reference components into a production authority surface or add cross-domain reads before exact identity/scope authorization and persistence/audit/recovery gates are accepted. Extend existing components under the existing W3/W5/W6/W7 sequence; no new phase or duplicate store.
+
+## 15. W0 source evidence — evidence registry versus Document Center (2026-12-07)
+
+W0 source register §6.73 records the exact inspection of `group_foundation/evidence.py`, `filesystem_evidence_store.py`, `EVIDENCE_REGISTRY_DESIGN.md` and `test_filesystem_evidence_store.py`. The existing scoped evidence registry and local filesystem adapter are reference capabilities; the adapter declares encryption_at_rest=false, retention_enforced=false and signed_download_urls=false.
+
+A general Document Center, secure web/mobile upload and preview, malware scanning, general document version/review lifecycle, secure download/export, OCR/extraction and production Telegram file ingestion are not established by the inspected paths. Evidence attachment is not equivalent to document management.
+
+W1 exact-scope evidence authorization, cross-store UNKNOWN semantics, audit completeness, independent recovery, administrative separation and Owner-approved retention remain dependencies. Reuse AD-038; do not create a parallel document store or start production document access before the applicable gates.
+
+## 16. W0 source evidence — TIA claim provenance versus file evidence (2026-12-07)
+
+W0 source register §6.74 maps `tia/evidence/models.py`, `sqlite_repository.py` and `tests/test_tia_evidence.py`. TIA `EvidenceItem`/`ClaimAssessment` persist source observations and attributed claim assessments; the repository does not fetch/validate websites or store file bytes. Foundation `EvidenceRecord`/`EvidenceContentStore` instead manage resource-scoped files and integrity metadata.
+
+Keep these record families typed and linked, not merged: a source observation is not a downloadable document, and a file digest does not validate a commercial claim. Group Knowledge/Document Center may connect them through explicit references and provenance. Cross-company reads remain gated by W1 exact-scope authorization and audit.
+
+## 17. W0 source evidence — D04 knowledge, workforce learning and commercial outcome learning (2026-12-07)
+
+See W0 source register §6.75. Existing D04 knowledge service provides Draft→independent Review→Owner-approved Publish, supersession/archive history and purpose-audited Published-only reads with classification/audience checks. D04 learning provides Group-scoped training modules, assessments, paths, human/AI assignments and verified evaluation results. Marketing captures evidence-referenced campaign performance snapshots; finance and D03 research preserve their own domain records.
+
+These are not equivalent to the approved automatic Group-wide commercial outcome-learning loop. The inspected code does not establish one shared event/learning contract connecting supplier responsiveness, quote/negotiation, delivery/quality, cost, customer and settlement outcomes to reusable Group recommendations. Nor does it itself implement Share-by-Default discovery/reuse without routine per-record publication friction.
+
+Reconcile in existing AD-003/018/036/041, D03/D04 and commercial architectures. Preserve narrow protected-data controls and source provenance; do not create a parallel knowledge store. W1 exact-scope authorization/audit/recovery remains a prerequisite to expanding cross-company reads.
+## 18. W0 source evidence — task execution, handoffs, outputs and SLA (2026-12-07)
+
+See W0 source register §6.76. Task execution envelope, lifecycle, evidence-backed outputs/review, cross-department handoffs and task performance calculations have concrete domain/application code and focused test suites. The SLA reference runtime is explicitly local SQLite, caller-driven and non-background; the integrated D01 cycle uses synthetic ports/test-only catalog approval. These do not prove production autonomous dispatch, durable distributed execution or live external operations.
+
+Dependencies: W1 exact-scope identity/authorization/audit and durable-store gates; W3 approved department capability packages; W5 integrated cross-department scenarios; W6 production worker/scheduler recovery and operational security; W7 enterprise acceptance. Human-required work must reuse the approved dual-dashboard Owner/VP atomic claim pattern, while task assignment remains distinct from transaction approval. Link task/output/handoff evidence to commercial outcomes and the §6.75 institutional learning loop. No parallel task platform or new phase.
+## 19. W0 source evidence — TIA queued agent execution and recovery (2026-12-07)
+
+See W0 source register §6.77. TIA contains an implemented reference worker path: exact-scope role-bound envelopes, task-scoped Foundation authorization, injected executor, SQLite lease/attempt store, fencing generations, lease renewal, bounded retry/failover, result validation, dead-letter/review handling and unknown-effect protection. The worker is caller-driven via bounded `run_once`; queue, executor and authorizer production deployment are not established by these sources.
+
+Dependencies: W1 identity/authorization/audit and durable recovery gates; W2 shared execution/event services; W3 department capability packages; W5 integrated cross-department scenarios; W6 worker/queue operational recovery; W7 acceptance. Reuse the TIA implementation without creating a parallel Group queue; retain typed links among TIA AgentTask, Group TaskExecutionEnvelope, TaskRecord, Assignment and WorkItem. Preserve idempotency, fencing, effect class and review of uncertain external effects.
+## 20. W0 source evidence — venture lifecycle and Company Factory (2026-12-07)
+
+See W0 source register §6.78. D07 has versioned pre-evidence venture intake, explainable classification, conditional department/work-package evaluation, independent review, Owner decision and explicit catalog package binding. Company Factory has versioned blueprint, planned platform registry provisioning, company operating/role/workflow/environment plans, four evidence-backed readiness dimensions, non-authorizing consistency preflight, exact source-chain Owner decision and D09 workforce preparation/fit assessment.
+
+Dependencies: W1 identity/authority/audit and durable evidence; W3 approved department packages; W4 Company Factory; W5 end-to-end opportunity-to-company scenarios; W6 legal/operational continuity and activation safety; W7 enterprise acceptance. The current source chain intentionally stops before legal entity creation, workforce/permission provisioning, systems/integrations, customer channels and launch. Reconcile VP delegated authority and AD-005 Group Core + specialist-pack selection; maintain distinct platform registry and legal-entity records. Link actual outcomes to §6.75 learning and §6.76–§6.77 execution records. No parallel Company Factory or new phase.
+## 21. W0 evidence — TIA and Group Core / D07 opportunity integration (2026-12-07)
+
+See W0 source register §6.79. TIA already reuses Foundation trusted identity, exact Group/Company/Business scope, scoped permissions, audit, approval requests, provider governance and agent workload authorization. Its internal request→discovery→candidate→evidence/verification→RFQ/offer→analysis/risk/report chain has focused and end-to-end tests.
+
+No typed TIA-to-D07 opportunity/counterparty/evidence adapter was established in the inspected code. D07 `OpportunityRecord` carries generic source/evidence references; venture evaluation describes D07 reconciliation but does not itself consume TIA commercial records. The required handoff is therefore a W0 gap to be specified against existing AD-003/018/036/041, AD-009, AD-072 and Group execution/outbox services—not a reason to create a parallel opportunity or counterparty system.
+
+Dependencies: W1 Foundation authorization/audit/evidence/outbox boundaries; W2 canonical shared execution and event services; W3 D03/D04/D07 approved capability packages; W5 end-to-end cross-department opportunity scenarios; W6 retry/recovery/observability; W7 enterprise acceptance. Preserve source-domain ownership, typed references, exact scope, idempotency, provenance and independent authority gates. No new phase or AD ID.
+
+
+## 22. W0 dependency — Company Factory specialist-pack selection and activation boundary (2026-12-07)
+
+See W0 source register §6.80. The inspected Company Blueprint/Operating Plan/Preflight path supports descriptive company-specific capability planning and exact cross-artifact coverage checks, but does not establish typed Group Core capability selection or versioned Industry/Commodity Specialist Pack resolution. Existing test fixtures prove non-activating planning consistency, not pack catalogue resolution.
+
+Dependencies: preserve DEC-GROUP-005 and AD-066; W1 identity, scope, audit and durable evidence controls; W3 approved department capability packages; W4 Company Factory; W5 company-model and cross-company scenarios; W6 pack-version change, rollback and activation safety; W7 enterprise acceptance. Preflight must validate exact pack/version compatibility and dependency closure while remaining non-authorizing. Pack activation, workforce/agent assignment, permissions, systems/integrations and launch remain separate governed stages. No parallel catalogue, new AD ID or phase.
+
+
+## 23. W0 dependency — department catalog approval, D07 binding and Company Factory composition (2026-12-07)
+
+See W0 source register §6.81. The Department Capability Catalog and TaskEnvelope binder exist as reference metadata contracts; catalog approval cases/events and Foundation audit have an application/API path. The inspected approval service does not bridge an Approved case into an authoritative immutable `CatalogStatus.APPROVED` catalog projection, while downstream readiness/binding requires that status. D01 has one seed builder (4 services, 4 tasks, 4 prompts, 18 tools, 4 evaluation suites), all Draft; D02–D09 catalogue seed coverage is not evidenced by the bounded search. D07 has explicit, independently reviewed work-package binding to exact approved packages, but current tests construct synthetic Approved catalog fixtures. Company Factory does not consume the catalog or bind selected Group Core/specialist packs in Blueprint/preflight.
+
+Dependencies: W1 exact-scope identity, authorization, approval/audit, snapshot integrity and durable recovery; W2 canonical execution/event services; W3 all nine department P0 package definitions, approval projection and acceptance; W4 AD-066 Company Factory typed capability/pack composition; W5 D07 opportunity-to-task-to-company scenarios; W6 catalog/pack version change, recovery, operational monitoring and activation safety; W7 enterprise acceptance. Preserve separate records for catalog definition, catalog approval case, D07 mapping/review, Group task, Company Blueprint and runtime activation. No parallel catalog, new AD ID or phase; W2 remains blocked by W1.
+
+
+## 24. W0 dependency — provider lifecycle, adapter registry and P0 integration matrix (2026-12-07)
+
+See W0 source register §6.82. Current code has a reusable Business-scoped provider execution/metering primitive plus TIA-scoped Discovery/Website and model-provider registries/adapters. It does not establish the Group-wide Provider Pool Registry, shared Capability Contract/Adapter Manifest catalogue, policy router, nine-department integration matrix or universal conformance/activation/rollback lifecycle specified under DEC-ARCH-002. Provider receipt authenticity and production billing-grade settlement remain open under Issue #455.
+
+Dependencies: W1 exact-scope authorization, audit, credential/session and durable recovery boundaries; W2 canonical execution/tool contracts; W3 P0 integration matrix and internal/adapter/manual dispositions for D01–D09; W4 Company Factory provider/capability selection with isolated configuration and no automatic credentials/paid activation; W5 cross-department conformance and controlled switching tests; W6 quotas/cost, secrets, monitoring, incident, rollback, export and runbooks; W7 evidence-backed Owner acceptance. Reuse TIA registries and provider executor where semantics fit; do not merge TIA-specific records or build a parallel provider system. No vendor selection, credentials, paid service, production activation or new phase.
+
+
+## 26. W0 dependency — AD-059 simplified scope approved (2026-12-07)
+
+The Owner approved a concise AD-059 scope covering counterparty/transaction risk indicators, inconsistency detection, evidence/history, and escalation for qualified review. Dependencies: AD-016, AD-028 and AD-060. Reuse existing Group records and controls; do not infer legal obligations or treat alerts as findings. Jurisdictional rules require validation and reserved actions remain approval-gated. Design approval does not establish implementation. W1 remains OPEN / BLOCKING W2; W7 acceptance remains required.
+
+## 27. W0 dependency — AD-060 credit and trade-finance coverage (2026-12-07)
+
+Reuse D06 ledger, invoice/settlement, budget and funding records where applicable, but preserve the distinction between these records and AD-060 credit/facility decisions. W0 has not established a complete AD-060 workflow or detailed approved specification. Any later design must link to AD-016 risk, AD-029 finance, AD-030 legal and relevant trade records; W1 controls and W7 acceptance remain mandatory. No lending or guarantee execution is inferred.
+
+## 28. W0 dependency — AD-061 due-diligence coverage (2026-12-07)
+
+Reuse D05 legal-entity, contract, official-source and compliance-obligation records where appropriate. A dedicated AD-061 supplier/value-chain assessment, remediation and monitoring lifecycle remains unverified. Any future work must preserve evidence, jurisdiction, review and Owner approval boundaries; do not infer universal obligations. W1 controls and W7 acceptance remain mandatory.
+
+## 29. W0 dependency — AD-062–AD-064 specialist coverage (2026-12-07)
+
+Reuse D08 rights evidence, D03 source governance and D02 incident primitives without treating them as complete architecture coverage. W3 maps departmental capabilities; W5 validates cross-company scenarios; W6 proves incident, continuity and recovery operations; W7 accepts evidence. Preserve separate ownership for IP rights, information integrity and enterprise crisis command.
+
+## 30. W0 AD-065–AD-073 implementation dependency summary (2026-12-07)
+
+- **AD-065–066:** Group intelligence feeds market/country context into D07; Company Factory reuses AD-019, existing departments and shared services. Company creation and activation remain separate approvals.
+- **AD-067–068:** reuse AD-021 relationships, AD-030 legal contracts, AD-019 portfolio and D06 financial analysis; no inferred JV, equity, acquisition or capital transaction.
+- **AD-069–070:** reuse AD-022 commercial/customer, AD-032 marketing, AD-058 collaboration and AD-030 legal; listing preparation is not a marketplace, and brand/license records are not franchise operations.
+- **AD-071–072:** reuse AD-017 governance, AD-028 trade, AD-052 market entry, AD-022 commercial and AD-050 pricing; catalogue scope is not an operating government-relations or tender lifecycle.
+- **AD-073:** reuse AD-002 operating model and AD-034 service management; D01 catalogue/handoff primitives do not prove Group-wide service contracts, SLAs/OLAs or intercompany delivery.
+
+Detailed classifications are in W0 source register §§6.62–6.70. W3/W5/W6/W7 remain the implementation, integration, operational and acceptance gates; no new phase or architecture ID is created. W1 remains OPEN / BLOCKING W2.
+
+## 31. W0 dependency — trusted Finance and Legal read paths (2026-12-07)
+
+Reuse D06 invoice/budget/ledger and D05 legal records, but complete authorized/audited read, exact-scope search, pagination and bulk contracts before relying on them as Group intelligence inputs. Bind source provenance and freshness consistently. Keep repository methods separate from application authorization/audit services. Reconcile within AD-003/018/036/038/041 and existing Finance/Legal services; no duplicate read model. W1 shared authorization/audit exit evidence remains a prerequisite to W2.
+
+## 32. W0 audit completeness dependency (2026-12-07)
+
+W0 can identify current source read paths and known gaps, but cannot claim a complete audit producer/read/search/bulk inventory until W1 supplies the approved D05 event classes, D02 producer/envelope/correlation contract and stable enumeration completeness boundary, with D01 operational handling and AD-040 assurance. Preserve UNKNOWN / NOT_PROVABLE for incomplete lists. Issue #521 and W1 GAP-06–GAP-10 remain the governing work; W1 acceptance blocks W2.
+
+## 33. W0 source freshness dependency (2026-12-07)
+
+Reuse TIA source/offer/verification timestamps and the third-party inventory contract; connect them through existing AD-003/018/036/038/041 provenance and analytics services. Define source/product/market/decision-specific freshness, refresh, stale-state and UNKNOWN behavior before cross-domain aggregation. Inventory design is not runtime implementation. Preserve immutable history; no global TTL or automatic current-availability claim.

@@ -2,7 +2,29 @@
 
 This tracker records actual implementation status. A phase is not complete until its gate is evidenced and approved.
 
-| Phase | Name | Status | Exit Gate |
+**Current controlling sequence (2026-12-06):** the table below is the sole current W0–W7 gate tracker. The legacy Phase 0–8 table that follows is retained only as historical/reference-delivery history and must not be used to bypass or reorder W0–W7. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED.
+
+| Gate | Current status | Exit / dependency |
+|---|---|---|
+| W0 — Baseline reconciliation | **ACTIVE / NOT CLOSED** | Source/read-path reconciliation, AD-001–AD-073 per-AD implementation/test/CI/operations evidence, live PR/issue/check reconciliation and explicit unknowns; Owner acceptance of W0 evidence |
+| W1 — Shared Foundation | **OPEN / BLOCKING W2** | Issue #521; persistence/transaction, trusted identity/exact-scope authorization, audit/witness/outbox and recovery evidence |
+| W2 — Canonical execution & shared services | **BLOCKED — NOT ACCEPTED** | Begins only after W1 exit evidence is accepted |
+| W3 — Nine departmental P0 capabilities | **NOT ACCEPTED** | Depends on W2; prove executable P0 workflows and shared-service integration |
+| W4 — Company Factory (AD-066) | **NOT ACCEPTED** | Depends on W3; prove classification, Blueprint, governed provisioning and independent readiness gates |
+| W5 — Cross-department scenarios | **NOT ACCEPTED** | Depends on W4; prove end-to-end workflows and company isolation |
+| W6 — Operations, security & continuity | **NOT ACCEPTED** | Depends on W5; prove monitoring, runbooks, degraded mode, backup/restore and recovery |
+| W7 — Group enterprise acceptance | **NOT ACCEPTED** | Depends on W6; Owner acceptance of the complete Group-engine evidence package |
+
+## Legacy Phase 0–8 table — historical snapshot only
+
+The following table is retained for traceability to the original Blueprint. Its status labels are historical statements and are not current gate status.
+
+
+**Mandatory production gates still NOT PROVEN:** (1) independent durable recovery-record store; (2) separation of administrative privileges from the local DB administrator boundary; (3) Owner-approved retention, backup and restore policy with operational evidence.
+
+ See the canonical Master Execution Plan and Issue #521.
+
+| Legacy Phase | Name | Status as historically recorded (non-controlling) | Historical exit description |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
@@ -3262,3 +3284,9 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`. Exact-head CI: 139
 - Phase 6 remains In Progress; Issue #521 and #455 remain OPEN; Group W7 remains unaccepted; TIA production integration remains after W7. No phase acceptance status changes.
 
 **Next:** Architecture/Security review GAP-06 event-class policy and correlation/acknowledgement boundary; approve GAP-07 snapshot-pinned complete-enumeration contract. Operations must review independent recovery/checkpoint ownership, retention and restore-role/drill requirements. No runtime bridge, provider, production key custody or restore activation is authorized by this checkpoint.
+
+## Owner approval — Group Command Center & multimodal interaction (DEC-GROUP-015, 2026-12-07)
+
+The Owner approved the Group-wide Command Center and multimodal interaction target. Canonical specification: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`. The requirement covers a comprehensive Holding management experience, integrated Document Center/document display, typed/voice/file intake through web/mobile and Telegram, and a Group-wide Telegram companion adapter sharing governed backend services.
+
+This is a design/product approval only. It does not mark any phase or capability implemented, verified, accepted or production-ready. Preserve the existing W0–W7 order and all gates: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2 remains blocked until W1 exit evidence is accepted. Dashboard, Telegram, voice and document capabilities must be evidenced in their existing work packages; no new phase or architecture ID is introduced.

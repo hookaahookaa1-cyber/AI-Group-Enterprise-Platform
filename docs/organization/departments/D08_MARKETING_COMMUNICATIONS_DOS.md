@@ -117,13 +117,13 @@ A draft listing is not a published ad. Publication is not proof of buyer demand 
 
 | Tool category | Purpose | Current baseline |
 |---|---|---|
-| Market/audience research | Surveys, analytics, customer/competitor insight | No dedicated Marketing research system evidenced |
+| Market/audience research | Surveys, analytics, customer/competitor insight | No dedicated Marketing research/source-intelligence service evidenced; D03 research and approved external sources remain dependencies |
 | Creative/image generation | Produce visual assets and design variants | Requires approved provider/tool evaluation, rights and data policy |
-| Content/brand management | Templates, brand guidelines and asset library | Needs specification and implementation |
-| Campaign management | Planning, scheduling, approval and performance | No dedicated campaign engine evidenced |
-| Marketplace channels | Listing drafts/publication and tracking | No marketplace integration approved or evidenced |
-| CRM/lead management | Lead capture, qualification and handoff | Shared/TIA records may be reused; marketing lead lifecycle needs definition |
-| Analytics/attribution | Campaign metrics and conversion | Requires source integrations and metric definitions |
+| Content/brand management | Templates, brand guidelines and asset library | Partial BrandProfile, ProductMarketingBrief and CreativeAssetRecord models/service exist; full brand asset library, content versioning and production rendering integration remain open |
+| Campaign management | Planning, scheduling, approval and performance | CampaignPlan, budget/Finance/Owner approval and performance snapshot reference workflows exist; scheduler, live channel execution and external metric integrations are not evidenced |
+| Marketplace channels | Listing drafts/publication and tracking | MarketplaceListing and manual publication-proof workflow exist; no live marketplace adapter or automated publication is approved/evidenced |
+| CRM/lead management | Lead capture, qualification and handoff | MarketingLeadRecord and consent/lead-owner checks exist; full CRM pipeline, scoring, routing integration and follow-up automation remain open |
+| Analytics/attribution | Campaign metrics and conversion | CampaignPerformanceSnapshot and source-evidence verification exist; channel integrations, attribution model and actual revenue/conversion reconciliation remain open |
 | Collaboration/announcements | Internal and external communication | Channel is adapter only; canonical approval/task records remain internal |
 
 No specific marketplace, SaaS, ad network or image provider is approved by this DOS. Every tool must be evaluated for API/automation permission, terms, data handling, content rights, cost/quota, exportability and fallback.
@@ -220,3 +220,19 @@ Tests:
 Complete when market research, brand/content/creative, campaign and listing processes are specified; all claims and assets have evidence/rights; approval and publication are controlled; lead routing and analytics are measurable; and representative workflows pass acceptance.
 
 Open: Which Group/business brand is first; which products/services will be marketed; which countries and languages are initial targets; which marketplaces are permitted; what free/paid budget is approved; and what product/customer data may be shared with creative and campaign providers.
+
+
+## 12. Current repository implementation evidence reconciliation — 2026-12-07
+
+**Specification remains Draft.** The current repository contains a bounded Marketing reference workflow that should be reused rather than rebuilt:
+
+- `src/group_operating_systems/marketing/models.py`: BrandProfile, ProductMarketingBrief, CreativeAssetRecord, CampaignPlan, MarketplaceListing, MarketingLeadRecord and CampaignPerformanceSnapshot, with version/scope/jurisdiction/evidence fields.
+- `src/group_operating_systems/marketing/repository.py`: scoped SQLite reference persistence and version-checked record updates.
+- `src/group_operating_systems/marketing/service.py`: trusted-context and scoped permission enforcement; independent review and Owner approval; product claim evidence; creative asset rights/rendered-output verification; Finance/budget review; cross-border jurisdiction determination; platform policy; manual publication proof; lead consent; performance evidence; audit.
+- `tests/test_marketing_communications_workflows.py`: synthetic-fixture tests for campaign, creative, listing, jurisdiction, lead and performance workflows.
+
+**Boundaries:** the implementation docstring states creative generation and marketplace publication are manual/port steps. The service does not activate paid campaigns or publish listings externally. The focused tests use synthetic identity, authorizer, verifier and audit fixtures. No live social platform, marketplace, ad network, creative renderer, automated page creation or production identity/provider integration is established.
+
+**Owner-directed human handoff requirement:** when the AI has prepared the brand/page pack but the platform requires a human to create the initial social page/account, the Marketing workflow must create one canonical Group human task visible to both Owner and VP. Either eligible person may claim it atomically, perform the external page creation, return the URL plus required evidence, and let the Marketing workflow validate and resume. The Group TaskRecord/WorkItem and HumanTalent matching components must be extended; do not create a separate Marketing human-task engine. This requirement is documented under DEC-GROUP-008 but is not implemented yet.
+
+The DOS service catalogue, tool/provider decisions, prompt packages, evaluation suites, external integrations, KPIs and operational acceptance still require completion through the existing W0–W7 sequence.

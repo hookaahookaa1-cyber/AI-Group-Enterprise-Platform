@@ -219,6 +219,16 @@ A jurisdiction-gated AP/AR invoice lifecycle is being prepared on branch feature
 
 **Limits:** legal entity, tax rule and counterparty verifiers, tax calculator, ledger journal verifier and bank/receipt evidence are ports/test fixtures. No jurisdiction-specific tax rules, bank connection, accounting ERP or payment provider is activated. Statutory tax treatment remains blocked until the Owner confirms the first legal entity/jurisdiction and a qualified accountant validates the chart/basis/rules.
 
+## 9.3 Funding & Capital Access Intelligence — shared Group capability
+
+D06 is a financial-analysis and control participant in the Group-wide Funding & Capital Access Intelligence capability; it is not the sole owner of funding discovery. D07 coordinates funding opportunity intelligence and portfolio fit, D03 researches and validates source material, D06 assesses funding economics, cash flow, affordability, co-financing, accounting and financial obligations, D05 reviews legal eligibility and agreement obligations, and the relevant subsidiary/Business owns applicant facts and execution.
+
+D06 must distinguish grants, technical assistance, concessional loans, credit lines, guarantees, trade finance, venture debt, equity and procurement opportunities. For a finance-sector subsidiary, it must separately assess funding for the Company itself versus facilities/guarantees intended for onward lending to customers. A facility for onward lending is not unrestricted operating cash.
+
+Finance outputs must distinguish discovered opportunity, preliminary match, validated eligibility, application, award, executed agreement and evidenced disbursement. Pipeline or awarded amounts are not cash, revenue or available liquidity. D06 may prepare financial analysis, budgets and funding schedules, but application submission, borrowing, guarantee/security, equity issuance, contract execution, bank instructions and payments remain subject to applicable legal authority and action-specific approvals.
+
+Canonical capability specification: `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md` (DEC-GROUP-013). This DOS addition is a responsibility/traceability definition only; it does not claim a live funding database, application integration, accounting capability or production operation.
+
 ## 10. Quality and evaluation
 
 Measures:

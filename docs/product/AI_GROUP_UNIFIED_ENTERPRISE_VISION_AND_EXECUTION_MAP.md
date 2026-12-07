@@ -4,7 +4,7 @@
 **Date:** 2026-12-06  
 **Repository baseline:** refreshed on 2026-12-06 from current `main` during DEC-GROUP-003 reconciliation  
 **Parent product direction:** `docs/product/GROUP_ENTERPRISE_WORKSPACE_PRODUCT_AND_ARCHITECTURE_VISION.md`  
-**Canonical execution plan:** `docs/implementation/MASTER_EXECUTION_PLAN.md` (currently version 1.96)  
+**Canonical execution plan:** `docs/implementation/MASTER_EXECUTION_PLAN.md` (current documentation branch version 3.0; PR #1012 unmerged)  
 **Scope:** Documentation and requirements traceability only
 
 > This document consolidates Owner-approved product direction and adopted design requirements under DEC-GROUP-003, mapping them to the existing W0–W7 sequence. It does not replace source specifications, the Architecture Master Register, the Decision Register, the Master Execution Plan, Phase Tracker or active issue acceptance criteria. It creates no new phase. Runtime, database/schema, API, permission, provider, credential, deployment, production and external-business actions remain subject to dependency evidence and applicable explicit Owner authorization.
@@ -159,22 +159,13 @@ Place reusable specialist disciplines in L2; company-specific processes/data in 
 
 Every Capability Pack should declare: stable ID/version, accountable department, placement, supported business outcomes, input/output schema, workflow, required scope/permissions, data classification, tools/providers, alternatives, failure modes, cost attribution, evidence/provenance, quality metrics, conformance tests, operational owner and lifecycle/deprecation policy.
 
-### 4.6 Owner, CEO, Deputy and protected actions
+### 4.6 Owner, CEO, Vice President and protected actions
 
-The Owner remains the ultimate authority. The CEO/Group Orchestrator and agents operate only within explicit delegated mandates. The product may support one additional trusted human executive/Deputy with broad operational authority, but the existence, identity, appointment and exact limits of that person remain separate Owner decisions.
+The Owner/President retains ultimate authority and Owner-reserved institutional powers. The AI Group CEO/Group Orchestrator manages execution within its explicit mandate. The Vice President has broad executive and commercial authority substantially equivalent to the President for ordinary lawful business creation, company establishment and operations within binding Board decisions, approved Group strategy/policies, budgets/capital limits and applicable law, as recorded in DEC-GROUP-007. The Vice President does not hold institutional sovereignty and cannot alter the Presidency, Board composition, binding Board resolutions, Group existence, ownership/control or other expressly reserved powers.
 
-The #988 proposal identifies Owner-reserved categories including Group shutdown/dissolution, final company closure, irreversible phase/program cancellation, permanent destruction of critical data/evidence/backups, and ownership/control/Owner-authority changes. Treat this as a proposed consolidated protected-action baseline pending formal reconciliation with existing Owner authority sources and an approved action register.
+The initial human execution pool consists of the Owner/President and Vice President. Both can perform suitable human-required work; either may accept a shared human task where eligible. This is separate from the AI employee/agent workforce and does not make the two humans interchangeable for Owner-reserved, statutory-signatory, qualification-specific or approval-only actions. DEC-GROUP-008 governs shared task distribution and execution tracking.
 
-Design requirement: protected actions must be enforced server-side and at every applicable application/API/service entry point; UI hiding is insufficient. A Deputy or agent may prepare proposals and impact analysis but cannot execute Owner-reserved actions.
-
-Distinguish:
-- Pause: reversible containment of a scoped execution while preserving state.
-- Suspend: held pending review or resolution.
-- Resume: separately authorized continuation.
-- Cancel/close: termination with explicit scope and lifecycle rules.
-- Permanent decommission/destruction: irreversible, separately classified and Owner-reserved where specified.
-
-No broad emergency-stop control may silently become destructive deletion. Preserve audit, state, evidence and recovery paths.
+Protected actions must be enforced server-side at every applicable application/API/service boundary; UI hiding is insufficient. Preserve the distinction between Pause (reversible containment), Suspend (held pending review), Resume (separately authorized continuation), Cancel/Close (explicitly scoped termination), and permanent decommission/destruction (irreversible and Owner-reserved where specified). No emergency-stop control may silently become destructive deletion. Preserve audit, state, evidence and recovery paths. Role authority does not automatically create runtime permissions.
 
 ### 4.7 Future commercial option
 
@@ -189,7 +180,7 @@ The requirements below are mapped to existing stages. They do not add a stage, c
 | UEV-001 | Maintain one source-backed vision/decision/PR/requirement inventory | W0 | Current main, source hierarchy, live PR/issue/CI state | Link and freshness audit; stale-base detection | Every P0 requirement has source, owner, stage, dependency, test and next action |
 | UEV-002 | Preserve Group/Company/Business scope and cross-company isolation | W1; exercised W5/W7 | W1 identity, persistence, authorization and audit | Negative cross-company tests for records, files, search, tools, agents, analytics and audit | No cross-scope read/write/action via direct, CEO-routed or delegated paths |
 | UEV-003 | Enforce Owner-reserved actions at backend/API boundary | W1; exercised W5/W7 | Canonical identity, authorization, audit, protected-action contract | Attempt each protected action as CEO, Deputy, director, employee, agent and alternate API path | All non-Owner attempts fail closed and are auditable; Owner action requires fresh scoped approval and recovery checks |
-| UEV-004 | Define bounded Deputy role and separate human identities | W1/W2; exercised W5 | Approved authority model, identity/session lifecycle, audit | Role/scope matrix tests; revocation and session invalidation | No shared login; delegated grants are explicit, bounded, attributable and revocable; no Owner-only authority |
+| UEV-004 | Implement separate Owner and Vice President human identities and DEC-GROUP-007 executive authority without conflating role authority with technical permissions | W1; W2; exercised W5/W7 | Approved authority model, stable human principals, identity/session lifecycle, exact-scope grants, audit | Role/scope matrix; Board/Owner-reserved action denials; revocation and session invalidation | No shared login; VP delegation is explicit, bounded and auditable; no institutional sovereignty or automatic permission grant |
 | UEV-005 | Distinguish pause/suspend/resume/close/permanent destruction | W1 design; W2 lifecycle; W5/W6 tests | State-transition contract, task/operation lifecycle, audit/recovery | State-machine tests incl. retries, restart, partial failure and unauthorized transitions | Reversible pause preserves state; resume/close/destruction are distinct authorized transitions |
 | UEV-006 | Company Factory classifies Idea/Project/Business/Platform Company/Legal Entity | W3 D07/D03/D06/D05/D01; W4 | W2 task/decision/evidence services; DEC-VENTURE-001 | Positive, negative, ambiguous and reclassification tests | Evidence-backed classification with rationale, unknowns, confidence and Owner override; no implicit legal status |
 | UEV-007 | Generate versioned, activity-specific Company Blueprint | W4 | UEV-006, capability catalogue, department services, cost/risk inputs | Golden Blueprint cases across materially different business types | Blueprint covers all required sections; changes versioned; exact approved version bound to decision |
@@ -207,6 +198,8 @@ The requirements below are mapped to existing stages. They do not add a stage, c
 | UEV-019 | Evidence and file artifacts usable across company workflows | W1/W2; W5/W6 | Durable persistence, exact-scope authorization, evidence and file lifecycle | Cross-scope access, versioning, content validation, backup/restore and incomplete-history tests | Metadata, bytes and extracted content are distinguished; access and recovery evidenced |
 | UEV-020 | End-to-end company readiness and controlled activation | W4/W5/W6/W7 | UEV-002–019 as applicable; existing stage gates | Idea-to-company scenario, negative side-effect tests, operational readiness | Separate digital, operational, commercial and legal/regulatory readiness; activation only after applicable approvals |
 | UEV-021 | Keep private-first architecture; no speculative SaaS work | W0 and all stages | DEC-GROUP-002 | Scope review of every proposal | No SaaS control plane/customer billing/onboarding introduced without a new explicit Owner decision |
+| UEV-022 | Online-first, offline-capable operation with bidirectional synchronization | W1 contracts; W2 queue/outbox and conflict handling; W6/W7 recovery and acceptance | Offline read/work boundaries, canonical IDs, authorization revalidation, outbox, idempotency, conflict reconciliation, audit and recovery | Offline read; offline draft creation; reconnect with duplicate/reorder/conflict/outage tests; expired/revoked authorization; external-action gating | Offline work is preserved and reconciled; external communications, financial/legal actions and other controlled effects remain pending until fresh authorization after reconnect |
+| UEV-023 | Shared human task request delivered to both eligible human dashboards with atomic claim and AI workflow resumption | W1 identity/authority; W2 canonical task and workforce orchestration; W3 D01/D09/D08; W5 end-to-end; W6/W7 operations/acceptance | DEC-GROUP-008; canonical WorkItem/TaskRecord, separate human identities, dashboard delivery, claim concurrency, evidence and workflow correlation | Social-page creation and physical-site-check scenarios; simultaneous claim race; restricted task routing; expiry/reassignment; evidence validation and workflow resume | One request appears to both eligible humans; exactly one claim wins; other inbox updates; no duplicate execution; AI workflow resumes only after validation |
 
 ### 5.1 Existing stage ownership (no new departments)
 
@@ -380,3 +373,132 @@ Acceptance is layered:
 Passing an earlier layer never implies passing a later one. Findings discovered during authorized operation are recorded with a unique ID, environment, reproduction evidence, affected scope, severity (Critical/High/Medium/Low), impact, containment, root cause, correction, regression test, exact commit and retest evidence. Critical security, data-loss, unauthorized-action or cross-company-isolation findings stop the affected operation; unrelated safe work may continue. Fix the smallest affected boundary and reopen only the acceptance claim invalidated by evidence. Do not restart the whole project.
 
 Production variables, live credentials, provider activation, paid services, external communications, deployment and production cutover still require explicit Owner authorization. A future external assessment may be commissioned only if the Owner separately decides to explore commercialization.
+
+
+## 14. Owner–CEO Strategic Dialogue, Professional Independence & Owner Override
+
+This is an additional interaction and governance capability within the existing AI Group operating model. It does not redefine or reduce the Group's wider enterprise scope. AI Group remains the broad, multi-company, multi-department operating system described throughout this document: its reusable capabilities may cover research and intelligence, product and counterparty discovery, procurement and commerce, inventory and warehousing, logistics and distribution, marketing and digital channels, production and services, finance and investment analysis, legal and governance, technology and provider orchestration, Company Factory and the other approved Group capabilities. A capability's existence at Group level does not mean every company activates it; Company Factory and the applicable governance determine company-specific selection and activation.
+
+### 14.1 Owner ideas are an input, not a new operating boundary
+
+The Owner may bring the CEO an idea, observation, opportunity, resource, relationship, hypothesis or incomplete thought for discussion. The CEO should clarify the intended outcome and examine the idea in the context of the whole Group—not force it into a predetermined template or assume that it must become a new project or company. The appropriate response may be to use an existing company or capability, extend an existing activity, coordinate multiple departments, develop a reusable capability, run a bounded test, form a partnership, propose a new venture subject to approval, defer, redesign or recommend no action.
+
+Submitting or discussing an idea is not, by itself, an instruction to execute, permission to spend, authority to contact third parties, or approval to create a legal entity or enter a commitment.
+
+### 14.2 Independent professional evaluation; no flattery
+
+The CEO coordinates relevant departments and Group capabilities for a proportionate multidisciplinary assessment. The assessment should use the Group's institutional knowledge, prior outcomes, operating companies, resources, tools and approved external providers as relevant. It must be candid, evidence-based and explicit about uncertainty. At minimum, where applicable, it addresses:
+- verified facts and evidence provenance versus counterparty claims, inference, assumptions and estimates;
+- market/customer demand, competition, product or service suitability and supplier/counterparty credibility;
+- full cost, funding and cash-flow requirements, revenue assumptions, margins, unit economics and downside scenarios;
+- operational capacity, people, technology, inventory, warehouse, logistics and delivery requirements;
+- legal, regulatory, contractual, safety, security and governance constraints;
+- dependencies, alternatives, reversibility, opportunity cost, confidence and information still needed.
+
+The recommendation may be to proceed, proceed subject to conditions, test, redesign, use existing capabilities, partner, defer, or not proceed. A proposal may be non-applicable or commercially unattractive when its total cost, risk or resource burden exceeds its evidenced or reasonably expected benefit. The organization must not manufacture optimism, suppress contrary evidence or change its professional conclusion merely to please the Owner.
+
+### 14.3 Owner decision sovereignty and recorded override
+
+The Owner remains the ultimate strategic decision-maker and may choose a course different from the CEO's or departments' professional recommendation, including accepting a loss-making or otherwise non-recommended initiative as an Owner-directed choice. The organization must preserve the original recommendation and record the Owner's decision, rationale (if provided), scope, accepted risks, budget/authority boundary, conditions, required approvals and subsequent outcomes. This is an Owner Override / Owner-Directed Decision; it is not a reason to rewrite the assessment or present the initiative as professionally recommended.
+
+Owner sovereignty operates within applicable law, existing contractual and other obligations, non-waivable security and governance controls, and Owner-reserved action boundaries. An Owner decision does not automatically satisfy the separate authorization required for a payment, contract, external communication, paid provider, legal-entity formation, production deployment or other controlled action.
+
+### 14.4 Execution, monitoring and learning
+
+When separately authorized, the CEO coordinates execution through the existing departments, companies, workflows and capability stack. The organization records actual costs, outcomes, incidents, deviations and lessons against the original case and assumptions. It reports material variance honestly and uses results to improve future evaluations. A decision to proceed does not guarantee commercial success; the system must distinguish a strategic choice from feasibility evidence, implementation completion, operational acceptance and realized commercial performance.
+
+### 14.5 Architecture and delivery boundaries
+
+This capability reuses existing Group authority, decision, workflow, evidence, audit, finance, portfolio, knowledge and Company Factory mechanisms. It creates no new department, company, architecture ID, phase, parallel workflow system or independent system of record. It is governed by DEC-GROUP-006 and delivered within the existing W0–W7 sequence and applicable acceptance gates. Recording this direction does not claim that the runtime workflow or controls are already implemented or production-ready.
+
+
+## 15. Vice President Executive Authority & Institutional Sovereignty
+
+Under DEC-GROUP-007, the Vice President holds broad executive and commercial authority substantially equivalent to the President's authority for ordinary lawful business creation, company establishment, market entry, commercial activity and management of the Group's approved businesses. The Vice President is empowered to act—not merely advise or relay routine matters—and may establish operating businesses and legal companies, including lawful incorporation, registration and licensing steps, when within Board-approved strategy, policies, budget/capital limits and applicable law.
+
+This broad executive delegation does **not** confer institutional sovereignty. The Vice President cannot appoint, remove or replace the President/Owner; appoint a successor to the Presidency; appoint/remove Board members; alter Board composition; bypass or contradict binding Board decisions; dissolve or disable AI Group; permanently cancel core Group programs; destroy critical institutional records; or change ownership, ultimate control or the constitutional authority structure. The Owner/President may appoint or remove the Vice President. The Vice President has no reciprocal power to dismiss or replace the President.
+
+Board-approved strategy, resolutions, budgets and policies bind the Vice President. Where a proposed action conflicts with a binding Board decision or exceeds approved limits, it must be referred to the authority designated by the Group's governance instruments; the Vice President cannot authorize the departure unilaterally. This document does not invent Board composition, quorum, voting rules or a unilateral Owner power to reverse Board resolutions.
+
+The system must model separately: (1) executive/commercial decision authority, (2) Board authority, (3) Owner-reserved institutional powers, (4) appointment/removal authority, and (5) technical permissions and action-specific approvals. The Vice President may make ordinary commercial decisions within the delegated scope without routine Owner referral. Legal entity formation is included within this delegation when the Board-approved strategy, budget and applicable law permit it; this expressly supersedes earlier Owner-only wording only to that extent. Payments, banking mandates, statutory signatures, regulated licenses, material commitments and other controlled actions must still satisfy the applicable legal and action-specific approval requirements.
+
+A temporary stop-work or containment action for a specific unsafe operation is distinct from permanent shutdown, dissolution or strategic cancellation of a Group company or core program. Recording this governance decision does not grant live runtime permissions or claim implementation/production readiness. Apply it within existing W0–W7 work and acceptance gates; create no new department, architecture ID or phase.
+
+
+## 16. Two-Human Execution Capacity & Human-in-the-Loop Operations
+
+Under DEC-GROUP-008, the initial human workforce includes the Owner/President and Vice President as two available human execution resources—not merely executives who approve AI work. Either person may be assigned suitable human-required tasks that benefit the Group, from brief one-time actions to substantial work, including physical location/site checks, visits, inspections, evidence collection, in-person meetings, document handoffs and other legitimate human interactions. Allocation is based on competence, legal authority, availability, proximity, workload, urgency, safety and business priority.
+
+The Group orchestrator must recognize both humans in its workforce/task capability model, create actionable task briefs, route work to the suitable person, track acceptance and completion, and capture appropriate evidence. Neither person is presumed interchangeable for Owner-reserved decisions, statutory signatory acts, regulated qualifications or other authority-specific tasks. Performing a task does not itself authorize the performer to approve a related contract, payment, commitment or policy exception.
+
+The system must accurately distinguish AI/automation-executed, human-assisted, human-executed and not-completed/awaiting-human-capacity work. AI preparation or task routing does not make the physical/human portion automated. This is a requirement to implement within existing architecture and W0–W7, not a claim that field dispatch, mobile task delivery, location awareness or human availability scheduling is already operational. No new department, architecture ID or phase is created.
+
+
+## 12. W0 architecture catalogue evidence reconciliation — 2026-12-07
+
+The AD-001–AD-073 catalogue-level crosswalk is maintained in the Owner-Directed Enterprise Capability Reconciliation & Rework-Prevention Register §7 and the implementation dependency map §12. This is a first source/evidence classification, not a declaration that all architectures are implemented. Per-AD source paths, tests, exact-head CI and operational evidence remain a W0 closure requirement. Unknown/source-limited architecture details remain unknown. The approved W0–W7 sequence, W1 blocker, Company Factory activation model and TIA-after-W7 gate are unchanged.
+
+
+## 17. One Holding, Group Core & Funding Intelligence — DEC-GROUP-005 / DEC-GROUP-013
+
+AI Group is one Holding-level institutional operating system with multiple subsidiary Companies and diverse Businesses. It is not a federation of separate Holding companies. One Group Core maintains reusable institutional intelligence, common semantics, governance and shared capabilities while preserving each Company’s legal identity (where applicable), workspace, data, permissions, budget, records and operational accountability.
+
+The Group Core is extended by versioned Industry/Commodity Specialist Packs. Company Factory selects and configures capabilities and packs for each Company according to its approved operating model, market, resources, obligations, risk and stage. The Group understands the broad capability universe; a subsidiary activates only the capabilities it actually needs. This follows DEC-GROUP-005 and does not create new departments, architecture IDs or phases.
+
+Funding & Capital Access Intelligence is a shared Group capability under DEC-GROUP-013. It discovers and evaluates grants, technical assistance, development/concessional finance, credit lines, guarantees, trade finance, venture debt, equity and other lawful support. It coordinates D07, D03, D06, D05 and the relevant subsidiary through existing AD-018/019/029/030/050/059/060/066/072. Discovery, preliminary match, validated eligibility, application, award, executed agreement and actual disbursement remain distinct evidence-backed states. No funding is presumed available and no application, borrowing, guarantee, signature, payment or external commitment is authorized merely by this capability design.
+
+The canonical specification is `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`. The design is approved and documented; implementation, integration, testing, production operation and funding outcomes are not claimed.
+
+
+## 18. Online-First, Offline-Capable Group Operation — DEC-GROUP-014
+AI Group is online-first but must remain offline-capable. Authorized users may read permitted cached information, prepare local drafts and queued work, and optionally use bounded local intelligence. On reconnect, changes synchronize bidirectionally with idempotency, provenance, conflict detection, authorization/policy revalidation and audit. Offline-created external communications, legal filings, contracts, payments, transfers and other controlled actions remain pending; reconnect must not execute them automatically. This direction reuses existing identity, scope, event, workflow, records, audit and shared-service architecture and does not create a parallel sync engine. See `docs/architecture/ONLINE_FIRST_OFFLINE_CAPABLE_BIDIRECTIONAL_SYNC.md`. Design approval is not implementation or production readiness.
+
+
+## 19. Group-wide Commercial Knowledge, Institutional Learning & Synergy Intelligence
+
+The Group Core must turn information discovered independently across Companies, Businesses, departments and Agents into reusable Group-wide commercial intelligence. The objective is not merely to centralize data; it is to connect otherwise fragmented facts and capabilities in commercial context, so the Group can identify opportunities that no single Company could reasonably see alone.
+
+### 19.1 Share commercial knowledge by default
+
+Reusable commercial knowledge and source/evidence references are Group-shared by default. Any authorized Agent working for a Group Company/Business may discover and reuse relevant knowledge according to its domain and task without uploader-company exclusivity, repeated research or routine per-record approval. The originating Company and Agent remain credited in provenance. Company-specific source records, contracts, budgets, transactions and obligations retain their ownership and accountability; knowledge sharing does not merge legal entities, workspaces, accounts or transaction authority.
+
+### 19.2 Preserve source truth and full history
+
+Every shared fact or commercial observation should retain, as applicable: original source/evidence reference, originating Company/Agent, discovery and observation timestamps, product/specification/quantity/context, jurisdiction/market, verification state, confidence, freshness/expiry or revalidation need, and effective dates. Every correction or update is versioned with actor, Company, timestamp, reason, evidence and before/after values. Do not overwrite historical offers, prices, commitments or findings. Distinguish source facts, derived analysis, assumptions and recommendations. A newer price does not erase an older offer; both remain contextualized by date, specification, quantity, delivery terms and validity.
+
+### 19.3 Connect capabilities and needs across Companies
+
+Group Core proactively connects demand, supply, assets, capacity, relationships, specialist skills, logistics, warehouse access, customer channels, market intelligence, costs and operating commitments across the Group. For example, a Commodity Company's transport requirement may be matched against a transport provider already serving another Group Company, including its rates, fleet suitability, available capacity, delivery record and existing commitments. The system compares internal and external options on equivalent terms, checks feasibility and total cost, and recommends the best evidenced commercial outcome. Internal sourcing is not automatically preferred: the external alternative may be better, or internal capacity may be fully committed.
+
+### 19.4 Learn from actual outcomes
+
+The institutional memory must learn from observed execution, not merely from generated conclusions. Capture quote validity, supplier responsiveness, price changes, delivery reliability, quality/inspection outcomes, actual costs, delays, claims, negotiation results, customer outcomes, payment/settlement evidence where authorized, and reasons for success or failure. Use these outcomes to update evidence-backed supplier/customer/provider performance and future recommendations, while preserving sample size, date, context, uncertainty and contrary evidence. A single transaction must not be generalized into an unsupported universal rating.
+
+### 19.5 Avoid duplicated research and operational friction
+
+Before starting a new search, an Agent should query reusable Group knowledge and prior research. It should reuse valid results, then refresh only stale, incomplete or contextually different fields. Group Core should detect equivalent or overlapping research requests and coordinate reuse rather than sending multiple Agents to repeat the same work. Reading, comparing, synthesizing and preparing internal recommendations should not trigger routine approval gates where the task and data are already authorized.
+
+### 19.6 Confidentiality is a narrow, justified exception
+
+Commercial sharing is the default. Restrict only the specific record, field, source portion or action that is justified by a documented government/security classification, contractual confidentiality, legal privilege, personal-data obligation or other applicable restriction. Apply the narrowest effective restriction and review it when the basis changes. Where raw-source access is restricted, expose the maximum lawful and useful permitted facts, provenance and redacted/derived evidence; do not suppress an otherwise useful commercial record wholesale merely because one portion is restricted. Classification and access decisions must be auditable without turning ordinary commercial use into an approval queue.
+
+### 19.7 Cross-company commercial friction test
+
+For any proposed restriction, isolation boundary or approval gate affecting knowledge discovery, reuse, analysis or internal coordination, assess: (a) the concrete risk being controlled; (b) the commercial value or opportunity it could block; (c) whether a narrower field-, source- or action-level control provides equivalent protection; (d) whether it causes duplicate research or prevents cross-company synergy; and (e) whether enforcement can be automatic without interrupting permitted work. Remove or redesign controls that add friction without protecting a real obligation or risk. Keep distinct approval gates for external commitments, contracts, payments, regulated/legal actions, production changes and Owner-reserved powers.
+
+This capability reuses DEC-GROUP-004/005 and AD-003/018/019/025/027/036/038/041/066, with existing identity, records, evidence, workflow, audit and Company Factory services. It creates no new department, architecture ID, phase or parallel system of record. This is an approved design direction recorded in the project conversation; it is not evidence that the runtime capability is implemented or operational.
+
+
+### 19.8 Automatic Group-wide learning from outcomes
+
+Institutional learning is Group-wide and automatic by default: when a Company/Agent produces a source-grounded finding or records an actual commercial/operational outcome, the resulting reusable lesson is incorporated into shared Group intelligence without a separate meeting or routine administrative approval. All relevant Companies/Agents may benefit according to their task/domain. Capture the evidence, originating Company/Agent, event and observation dates, context, sample size, confidence, contrary evidence and limitations. Distinguish observed/verified facts from inferences, predictions and recommendations. Update future recommendations from actual quote validity, supplier responsiveness, negotiated outcomes, delivery reliability, quality, costs, delays, claims and customer/operational results. Do not generalize beyond the evidence or convert one transaction into an absolute supplier/provider rating. Automated learning must not silently rewrite source records, Company transactions, contracts or financial/legal obligations; it updates derived institutional knowledge and recommendations with provenance and version history. Corrected or disputed outcomes append new evidence and preserve prior history. Learning and knowledge reuse do not themselves authorize external communications, commitments, payments, legal actions or other reserved execution.
+
+## Group Command Center, Document Center and multimodal access — DEC-GROUP-015
+
+The Group-level Owner Workspace is to be delivered as a comprehensive Holding management and operating Command Center. It is the unified entry point for the Owner/President and Vice President and role-appropriate workplace for the CEO, departments, employees and agents. It must provide drill-down across the Group, Companies/Businesses, departments/workforce, work and workflows, decisions/approvals, documents/records, commercial operations, finance, integrations/providers, risk/compliance, knowledge/intelligence, system operations and reporting. It is not a chat-only interface or a KPI-only dashboard, and it must not create duplicate domain records.
+
+The Group Core must accept instructions and information through typed text, voice/audio and file/document uploads from the web/mobile Command Center and Telegram. All channels use the same governed backend intake, identity, authorization, routing, task, document, event and audit services. Original files/audio are preserved; transcripts, OCR and extracted facts are linked derived artifacts with source provenance and correction/version history.
+
+Telegram is a Group-wide companion interaction and notification interface, not a TIA-only alert bot. It supports text, voice/audio, supported files/images, clarifications, status requests and secure deep links. The full Document Center and rich management experience remain available in the web/mobile Command Center, including authorized document preview/open/download, metadata, versions, reviews and linked records.
+
+This requirement is specified canonically in `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md` and elaborates AD-037/038/058 and existing platform services. It is part of the full enterprise target; W0–W7 sequencing and acceptance gates remain unchanged. Owner approval does not assert that the UI, Telegram adapter, transcription, document preview or integrations are already implemented.

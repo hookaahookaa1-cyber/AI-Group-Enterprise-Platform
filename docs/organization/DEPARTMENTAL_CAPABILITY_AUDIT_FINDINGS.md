@@ -23,7 +23,7 @@ The audit therefore supports the Owner's sequencing decision: preserve existing 
 | Legal & Governance | Defined in Manual §16, §§29–31 | Foundation decision, policy, permission and approval controls | Jurisdictional legal research, contract lifecycle, obligation tracking, compliance calendar, counsel workflow | Governance foundation exists; specialist legal OS not evidenced |
 | Finance & Administration | Defined in Manual §9 | Finance controls, double-entry ledger, budget planning/variance, tax-rule evidence, AP/AR invoice/settlement reference lifecycle and D06 venture financial scenario calculator | Production accounting entity/jurisdiction, live tax/FX sources, banking/ERP, reconciliation and complete integrated cash/forecast reporting | Multiple finance reference systems implemented and tested; not a statutory or production finance OS |
 | Strategy & Business Development | Defined in Manual §8 | Dedicated D07 reference OS: strategic objectives, evidence-backed opportunities/stage gates, TAM/SAM/SOM market sizing, BusinessCase with distinct Finance/Legal/Operations reviews, Owner approval, revenue evidence and opportunity portfolio snapshot; PR #381 adds pre-evidence venture intake | Live market/competitor providers, full investment scenarios, dynamic cross-department review, venture orchestration, partnership diligence and subsidiary portfolio KPIs | Dedicated reference OS implemented and tested; partial department capability, not production operational |
-| Marketing & Communications | Defined in Manual §10 | Generic platform and TIA records only | Audience research, creative/brand studio, campaigns, marketplace listing, lead/CRM and analytics | Dedicated department OS not identified in inspected tree |
+| Marketing & Communications | Defined in Manual §10 | Current-main `src/group_operating_systems/marketing` package plus `tests/test_marketing_communications_workflows.py`: brand, product brief, creative asset, campaign, marketplace listing, lead and performance records; trusted scope authorization, evidence/rights/consent, budget/Finance/Owner approvals and audit | Live social/marketplace adapters, external creative rendering, campaign scheduling/publication, integrated analytics/attribution and shared human page-creation dispatch | Bounded Marketing reference workflow implemented/tested with synthetic fixtures; partial department capability, not externally integrated or operationally accepted |
 | HR & Talent Management | Defined in Manual §12; DEC-ORG-002 and talent profile approved | Foundation workforce/identity/assignment references; human talent target doc | HRIS, verified competency engine, skills/capacity matching, performance/development and agent presentation editor | Foundation and target design exist; HR OS not operational |
 
 “Not identified in inspected tree” is not proof that no relevant code exists anywhere; it means no dedicated departmental system was identified in the paths reviewed for this audit. Complete repository traceability is still required.
@@ -43,7 +43,7 @@ These components should be reused and completed; the audit should not create dup
 1. **Department service catalogues:** no complete enterprise catalogue mapping every service to owner, requester, input, output, SLA, permission and escalation.
 2. **Task contracts:** current Group TaskRecord is materially smaller than a full professional task envelope; TIA task contracts are separate and require reconciliation.
 3. **Agent prompt/tool packages:** no complete enterprise registry binding prompts, task schemas, tools, permission requirements, evaluation datasets and release history for all departments.
-4. **Domain data systems:** D07 Strategy has reference models/workflows for objectives, opportunities, market sizing, business cases and commercial pipeline; D06 Finance has reference ledger, budget, tax-evidence, invoice and venture-scenario components. Both remain incomplete for integrated production operation; Legal, Marketing and HR still lack complete professional data systems.
+4. **Domain data systems:** D07 Strategy has reference models/workflows for objectives, opportunities, market sizing, business cases and commercial pipeline; D06 Finance has reference ledger, budget, tax-evidence, invoice and venture-scenario components. Both remain incomplete for integrated production operation; Legal and HR still lack complete professional operating systems; Marketing has a bounded reference workflow but lacks external channel integration and full departmental operations.
 5. **Knowledge and evidence lifecycle:** metadata records exist, but end-to-end content intake, scanning, access-filtered retrieval, retention and publication are not established.
 6. **Cross-department handoffs:** references can link tasks/decisions, but explicit handoff acceptance/rejection and service-level ownership require specification and tests.
 7. **Skills/capacity allocation:** task assignment exists, but explainable matching against verified competencies, permissions and capacity is not evidenced end-to-end.
@@ -347,3 +347,64 @@ PR #385 adds a pure D06 calculator for three explicit scenarios (conservative/ba
 GitHub Actions run [46209952335](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209952335) passed 417 tests, 0 failures/errors/skips, across 68 D01–D09/shared modules.
 
 This is reference arithmetic only. No persistence, Foundation-authorized Finance workflow, live data, tax/FX/financing/discounting, D07 BusinessCase linkage, or production deployment is included. It is not an investment recommendation.
+
+
+### 25. D08 Marketing source evidence correction — 2026-12-07
+
+A current-main recursive tree and direct source/test inspection supersede the earlier statement that no dedicated Marketing package was identified. The repository contains `src/group_operating_systems/marketing/models.py`, `repository.py` and `service.py`, with `tests/test_marketing_communications_workflows.py`. The package models brand profiles, product marketing briefs, creative assets, campaign plans, marketplace listings, marketing leads and performance snapshots. Its application service enforces trusted context, scoped permission references, evidence/rights/consent checks, budget and Finance review, Owner approval, jurisdiction review and audit. Focused tests use synthetic fixtures.
+
+This is a bounded reference workflow, not a full operating Marketing department. The service explicitly treats creative rendering and marketplace publication as manual/port steps; it does not activate paid campaigns or publish externally. No live social-platform integration, automated page creation, campaign scheduling or shared Owner/VP human-task dispatch is proven. D08 DOS and this audit remain drafts until the complete department service catalogue, tools, prompts, evaluation, integrations and acceptance are reconciled.
+
+## 26. Department catalog lifecycle and Company Factory composition — W0 source reconciliation (2026-12-07)
+
+This section supersedes earlier catalog-status summaries where later implementation evidence exists; the dated entries above remain historical snapshots.
+
+- The original §12 description of the catalog as in-memory-only/no API/no governed approval is a historical baseline. Later code now includes Foundation-authorized `CatalogApprovalApplicationService`, SQLite case/event persistence, exact package fingerprint/scope checks, independent review plus CEO/Department Director decisions, Foundation audit and `/api/v1/catalog-approvals` routes. This remains reference/application infrastructure, not production operation.
+- The approval workflow persists a `CatalogApprovalCase` and append-only case events; the inspected service does not publish or mutate the immutable `DepartmentCapabilityCatalog` graph. The downstream binder and D07 readiness/binding still require `CatalogStatus.APPROVED`. No authoritative approval-case-to-approved-catalog projection was established. Tests that supply Approved catalogs construct them by replacing in-memory status fields; they do not exercise this bridge.
+- D01's current seed/test evidence is 4 services, 4 task definitions, 4 prompt packages, **18** versioned tool manifests and 4 evaluation suites. All entries remain Draft. This corrects the older §16 statement of 17 tools, based on the current `tests/test_operations_department_catalog.py` assertion.
+- The bounded inspection of `src/group_operating_systems/catalog/seeds/` and builder-symbol search identified the D01 Operations seed only; D02–D09 task/service/prompt/tool/evaluation seed coverage is not evidenced by that search. This does not claim that the departments have no other domain code or operating records.
+- D07's venture readiness and explicit package-binding proposal/review workflow is implemented in reference/application form with focused tests. It preserves exact package digest, work-package deliverable/evidence mappings and independent review; it does not activate catalog packages or create/assign/dispatch tasks. A separate path creates only unassigned Draft tasks after scoped authorization.
+- Company Factory Blueprint, role-package set, workflow-spec set and preflight remain a distinct company-scoped planning chain. The inspected contracts do not bind typed Department Capability Catalog package IDs/fingerprints or DEC-GROUP-005 Group Core/Industry/Commodity Specialist Pack versions. The preflight verifies artifact/scope/coverage consistency and remains non-authorizing.
+
+See W0 source register §6.81, Master Execution Plan §31 and Dependency Map §23 for the exact source/test references, classification and required reconciliation. No catalog promotion, permission grant, pack activation, Company provisioning, production operation or launch is inferred.
+
+
+## 27. Provider lifecycle specification versus current adapter implementation — W0 evidence update (2026-12-07)
+
+- DEC-ARCH-002 and the External Provider Integration Catalog & Adapter Lifecycle specification require capability-first, versioned provider-neutral contracts; provider pool/adapter registries; policy routing; conformance; secret/credential boundaries; usage/audit; pause/switch/rollback/retirement; and a nine-department integration matrix.
+- Current code contains `GovernedProviderExecutor` for Business-scoped usage reservation/settlement and TIA-specific Discovery/Website provider registry/ToolBroker adapters plus TIA model provider registry/routing. These are concrete reusable reference patterns but do not establish the Group-wide provider lifecycle or all-department integration matrix.
+- TIA model routing supports local/free targets in the inspected increment; paid targets are disabled. Typed provider usage receipts are identity-checked but are not cryptographically authenticated/billing-grade evidence. Issue #455 remains open for receipt trust, Foundation approval, production persistence, audit and recovery.
+- No Group-wide ProviderPoolRegistry, shared Capability Contract/Adapter Manifest catalogue or IntegrationMatrix implementation symbols were identified in the bounded code search. Do not interpret TIA registries as the universal Group provider system.
+- Reconcile through the existing provider integration specification and DEC-ARCH-002; reuse current TIA patterns where appropriate. W3 creates the P0 integration matrix, W5 tests end-to-end conformance/switching, W6 proves operations, and W7 accepts. TIA production-specific integrations remain after W7.
+
+See W0 source register §6.82, Master Execution Plan §32 and Dependency Map §24 for source/test references and the exact status classification. No provider, credential, paid usage, external data transfer or production activation is approved or performed.
+
+
+## 28. AD-059 — Owner-approved scope and implementation boundary (2026-12-07)
+
+- **Approved scope:** identify fraud/financial-crime risk indicators in counterparties and transactions; detect inconsistencies; link findings to relevant records; preserve evidence/review history; escalate for qualified review.
+- **Dependencies:** AD-016, AD-028 and AD-060. Reuse adjacent TIA, D05 and D06 controls without treating them as AD-059 implementation.
+- **Guardrails:** alerts are not findings; AI does not make final legal determinations; jurisdictional duties/thresholds require validation; reserved actions remain approval-gated.
+- **Status:** architecture scope approved by Owner. AD-059-specific screening, transaction monitoring, investigation, reporting and production operation are not established by the inspected evidence.
+
+See W0 source register §6.83. No provider, credential, data transfer, legal determination, financial action or production activation is authorized by this scope approval.
+
+## 29. AD-060 — credit and trade-finance source-limited assessment (2026-12-07)
+
+- **Evidence:** D06 reference workflows cover ledger, budgets, AP/AR invoice/settlement evidence, tax-source controls and funding analysis.
+- **Gap:** complete AD-060 credit assessment, exposure/collections, underwriting, facility/guarantee and trade-finance workflows were not established in the inspected scope.
+- **Status:** supporting Finance primitives exist; AD-060-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED.
+- **Control:** do not infer creditworthiness, lending authority, thresholds or jurisdictional obligations from invoices, settlements or funding opportunities.
+
+## 30. AD-061 — responsible supply-chain due-diligence assessment (2026-12-07)
+
+- **Evidence:** D05 DOS defines relevant due-diligence responsibility; D05 reference code provides scoped compliance-obligation and legal evidence workflows.
+- **Gap:** a dedicated AD-061 risk, assessment, remediation and ongoing-monitoring lifecycle was not established in the inspected scope.
+- **Status:** related primitives exist; AD-061-specific implementation and detailed approved specification remain UNKNOWN / NOT VERIFIED.
+
+## 31. AD-062–AD-064 — specialist coverage boundary (2026-12-07)
+
+- **AD-062:** marketing asset usage-rights verification exists; Group-wide IP asset lifecycle is not established.
+- **AD-063:** research-source trust/provenance controls exist; dedicated disinformation/influence-risk workflow is not established.
+- **AD-064:** technical incident records exist; enterprise crisis command and cross-company emergency coordination are not established.
+- **Status:** supporting primitives only; full architecture coverage and operational readiness remain unverified.

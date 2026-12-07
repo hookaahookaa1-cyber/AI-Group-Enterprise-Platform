@@ -97,3 +97,24 @@ These controls reduce and detect conflicts; they cannot guarantee zero Git confl
 ## 7. Change control
 
 The Owner may revise the delegation or provider-agnostic principle. Any change must be recorded with date, scope and the clauses it supersedes. Until then, these decisions remain settled. See DEC-AUTH-001, DEC-PROV-001 and DEC-CONT-001 in `docs/governance/DECISION_REGISTER.md`.
+
+
+## 8. Vice President executive delegation and institutional limits
+
+The Owner has approved DEC-GROUP-007: the Vice President is granted broad executive/commercial authority substantially equivalent to the President's authority for ordinary lawful business creation, company establishment, market entry and operations within Board-approved strategy, policies, budgets/capital limits and applicable law. This includes directing Company Factory and completing lawful incorporation, registration and licensing steps for companies/businesses within those approved boundaries. The Vice President is not limited to advisory or routine execution work.
+
+The delegation expressly excludes institutional sovereignty. The Vice President cannot appoint, remove or replace the President/Owner or appoint a successor to the Presidency; appoint/remove Board members or change Board composition; override, disregard or act contrary to binding Board resolutions; dissolve or disable the Group; permanently cancel core programs; destroy critical institutional records; or change ownership, ultimate control or constitutional governance. The Owner/President may appoint or remove the Vice President; the Vice President cannot dismiss or replace the President. Board composition, quorum and voting rules are not inferred by this decision.
+
+This approval supersedes earlier Owner-only legal-entity-formation wording only within the stated delegated scope. It does not authorize activity prohibited by applicable law, bypass required permits, statutory signatures, banking mandates, approved budgets, material financial controls or other action-specific approvals. It does not automatically create live Foundation permissions or prove runtime implementation. See docs/governance/DEC-GROUP-007_VICE_PRESIDENT_EXECUTIVE_AUTHORITY_AND_OWNER_RESERVED_POWERS.md.
+
+
+## 9. Two-Human Execution Capacity
+
+The Owner has approved DEC-GROUP-008. Initially, the Owner/President and Vice President constitute the Group's two-human execution pool. Either may be assigned legitimate human-required tasks that advance Group business, regardless of whether the task is a short one-time action or substantial work. Examples include physical checks of locations or facilities, site visits, inspections, evidence collection, in-person meetings and other human interactions.
+
+The orchestrator must allocate tasks according to suitability, competence, legal authority, availability, location, workload, urgency, safety and business priority; provide a usable task brief; and record the actual performer, completion state and evidence. Human task execution does not transfer approval, signatory or payment authority, and does not override Owner/Board/VP authority boundaries. Distinguish automated, human-assisted and human-executed work truthfully. See docs/governance/DEC-GROUP-008_TWO_HUMAN_EXECUTION_CAPACITY_AND_TASK_ALLOCATION.md.
+
+
+## DEC-GROUP-008 clarification — shared human task publication and claim
+
+For a human-required task eligible for either the Owner/President or Vice President, publish one canonical job request to both dashboards simultaneously. Either eligible person may accept it. The claim must be atomic and concurrency-safe; the other dashboard must immediately show the claimant, and retries/concurrent acceptance must not create duplicate execution. Restricted or Owner-only tasks go only to eligible people. The job description includes the action, purpose, company/workflow context, instructions, location where needed, deadline, effort, competencies/qualifications, constraints, prerequisites, expected evidence and completion criteria. After execution, the human submits the result to the originating AI workflow; the responsible department validates it and resumes processing. Notifications are not the system of record, and a task claim is not transaction approval. This clarification extends the already approved DEC-GROUP-008 and creates no new decision ID, department, architecture ID or phase.

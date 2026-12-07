@@ -6,13 +6,13 @@
 
 | Level | Role | Authority |
 |---|---|---|
-| L0 | Owner / Chairman (sole human participant) | Final human authority; reserved strategic, financial, legal, structural, material financial and external-commitment decisions |
+| L0 | Owner / Chairman | Final human authority; Owner-reserved strategic, institutional, financial, legal, structural and other reserved decisions |
 | L1 | AI Group CEO (AI agent) | Executive management within approved delegation; joint internal approval with the relevant Department Director for department task-definition/capability packages |
 | L2 | Department Directors (AI agents) | Department management, package ownership and joint internal approval with the active CEO |
 | L3 | Employees / Agents (AI agents in the current virtual model) | Execute assigned work within role permissions |
 | L4 | Reviewer / Approver | Functional review or approval control; not a management rank |
 
-No silent approval is recognized. Approval records must identify the approver, scope, decision, timestamp and supporting evidence.
+No silent approval is recognized. Approval records must identify the approver, scope, decision, timestamp and supporting evidence. The Vice President holds broad delegated executive/commercial authority under DEC-GROUP-007, subject to binding Board decisions, approved strategy, budgets, applicable law and reserved institutional powers; this delegation is not inferred from an L-level label and does not automatically grant runtime permissions.
 
 ## 2. Central Departments
 
@@ -113,14 +113,16 @@ This section extends the organizational baseline; it does not claim that a full 
 
 ## 9. Virtual AI-Operated Company Model
 
-- The Owner is the sole human participant in the current operating model. CEO, department directors, specialists, reviewers and assistants are AI agents / virtual personal assistants assigned to defined roles.
+- The initial human operating pool consists of the Owner/President and the Vice President. Both are addressable human execution resources for suitable business tasks; either may accept a shared task request where eligible. CEO, department directors, specialists, reviewers and assistants are AI agents / virtual personal assistants assigned to defined roles unless separately designated as human roles.
 - The organization chart describes functional governance and execution; it does not imply human employees, independent legal personality for agents, or agent authority to sign contracts or represent a legal entity.
 - Routine department task-definition and capability-package approval requires independent review plus joint internal approval by the active AI Group CEO and the relevant Department Director. The Owner is not a routine catalog approver.
 - Owner-reserved legal, structural, material financial, external-commitment and production-launch decisions remain reserved to the Owner. An internal AI approval is not a legally effective human signature.
 - CEO and Department Director approvals must be separate acts by distinct active principals, bound to the exact package version and scope. Where one agent holds both roles, it cannot satisfy both approvals.
-- This policy does not authorize task dispatch, spending, procurement, legal representation, contract signature, incorporation or production launch.
+- Human-task execution is distinct from decision approval, statutory signature, payment authorization and external commitment. The shared-task distribution model is governed by DEC-GROUP-008 and does not itself authorize spending, procurement, legal representation, contract signature, incorporation, public publication or production launch.
 
 See `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` for the complete approved policy and acceptance requirements.
+
+The Owner and Vice President must have separate human identities and dashboard access. Shared tasks appear in both eligible inboxes, are claimed once against the canonical task record, and return evidence to the originating workflow. The Vice President's broad executive authority and the two-human execution pool are governed separately by DEC-GROUP-007 and DEC-GROUP-008.
 
 
 ## 10. Interim Owner-Delegated Departmental Execution
@@ -132,3 +134,21 @@ The assistant must identify the accountable department, check cross-department i
 This is not a human or statutory appointment, does not instantiate a production virtual officer, does not create an employee/role/permission, and does not transfer Owner/CEO reserved authority. Spending, paid services, credentials, privilege changes, legal commitments, external commercial commitments, human appointments, formal independent assurance, production deployment and launch remain subject to their existing approvals and gates.
 
 See `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`, `DECISION_REGISTER.md` (DEC-AUTH-001), and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
+
+
+## 11. Vice President Executive Authority & Reserved Institutional Powers
+
+The Vice President is a senior executive with broad delegated commercial and operating authority substantially equivalent to the President's authority for ordinary lawful business activity within Board-approved strategy, policies, budgets/capital limits and applicable law. The role may establish operating businesses and legal companies, including required lawful incorporation, registration and licensing steps, within those approved limits. The Vice President may direct Company Factory and departments and manage operating companies and personnel within the approved organization and authority matrix.
+
+This authority does not include institutional sovereignty. The Vice President cannot appoint, remove or replace the President/Owner or appoint a successor to the Presidency; appoint/remove Board members or change Board composition; bypass or act contrary to binding Board resolutions; dissolve or disable the Group; permanently cancel core programs; destroy critical institutional records; or change ownership, ultimate control or constitutional governance. The Owner/President may appoint or remove the Vice President; the Vice President cannot dismiss or replace the President.
+
+Board resolutions, approved strategy, policies, budgets and delegated limits bind the Vice President. Conflicts or requests to exceed those boundaries must be referred to the authority designated by the governing instruments. This baseline does not infer Board composition, quorum, voting rules or any unrecorded unilateral power to reverse Board decisions.
+
+The system must distinguish executive authority, Board authority, Owner-reserved powers, appointment/removal authority and technical permissions. The role's authority is a governance requirement, not an automatic Foundation grant. It must be implemented through explicit identity/role assignment, exact-scope permissions, audit, approval and separation-of-duties controls. See DEC-GROUP-007. This section supersedes earlier Owner-only legal-entity-formation wording only to the extent that the Vice President may establish lawful companies/businesses within the approved Board strategy, budget and delegated limits.
+
+
+## 12. Two-Human Execution Pool
+
+The initial human operating capacity comprises the Owner/President and Vice President as two addressable human execution resources. Either may perform suitable human-required work for the Group, including brief or substantial tasks, physical/site checks, visits, inspections, evidence collection, meetings and other legitimate business interactions. Task allocation must consider competence, legal authority, availability, location/proximity, workload, urgency, safety and business priority.
+
+This does not make the two roles interchangeable for Owner-reserved decisions, statutory signatures, regulated approvals or qualification-specific work. Task execution does not automatically grant authority to approve a transaction, contract, payment or policy exception. The system must track actual human execution separately from AI automation and human-assisted work. See DEC-GROUP-008.

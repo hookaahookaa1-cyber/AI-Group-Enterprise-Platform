@@ -3924,3 +3924,25 @@ Focused tests exist for task envelope validation/immutability, lifecycle transit
 **Classification:** task contracts, local persistence adapters, lifecycle, outputs/review, handoffs and task metrics are **Implemented in reference/application form with focused test suites present**. Production execution autonomy and the complete human-pool → business-outcome → institutional-learning loop remain **Not Established / Partially Implemented** pending integrated runtime and operational evidence.
 
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No runtime code, production worker, scheduler, provider, access grant or external action was changed or activated by this review.
+## 6.77 TIA queued agent execution, leases, fencing and bounded recovery (2026-12-07)
+
+**Inspected sources:** `tia/agents/contracts.py`, `execution.py`, `task_store.py`, `worker.py`, `recovery.py`; focused contract/store/worker tests.
+
+### Implemented reference path
+
+- `AgentTaskEnvelope` binds a task to a catalogued role, exact Group/Company/Business scope, correlation/request IDs, declared input/output contracts, idempotency key, deadline, bounded attempt count and requested capabilities.
+- `AgentExecutionService` is provider/model-neutral. It requests task-scoped Foundation capabilities, validates worker identity for policy-bound tasks, checks current lease/fencing generation and validates the returned result against the exact task identity/scope/role/correlation/output contract.
+- `SQLiteAgentTaskStore` provides a durable local reference store for enqueue/idempotency, claims, lease expiry/renewal, attempt identity, monotonic fencing generations, bounded retries/failover, persisted results and dead-letter/review states.
+- `TIAAgentTaskWorker.run_once` claims a bounded batch, executes through injected authorizer/executor ports, renews leases while execution is in flight, persists successful results and handles denied/deferred/unknown outcomes. It avoids blind replay when an exception occurs after execution has entered and an external effect may have occurred; such cases go to review.
+- `AgentExecutionPolicy` constrains primary/alternate worker identities, role allowlist, retry/failover budgets, backoff and effect class (read-only, idempotent write, external non-idempotent). Candidate evaluation is eligibility only; Foundation authorization remains separately mandatory.
+- Tests cover contract/scope enforcement, idempotency, policy binding, leases/fencing, worker success, authorization denial, deferred execution and recovery behavior.
+
+### Boundary and required integration
+
+This is a substantive TIA queued-agent worker reference implementation, more advanced than a task envelope alone. However, the worker runs one bounded batch only when its caller invokes `run_once`; the store is SQLite and the executor/authorizer are injected ports. The inspected sources do not prove a production queue, continuously deployed worker fleet, production model/provider adapter, production Foundation identity binding, production durable recovery boundary, or complete Group-wide dispatch across non-TIA departments.
+
+Integrate through existing shared task/event/tool/authorization services rather than creating a second Group scheduler or queue. Reconcile TIA AgentTaskEnvelope/Result with the canonical Group TaskExecutionEnvelope and distinct TaskRecord/Assignment/WorkItem contracts using explicit typed links; do not collapse or silently replace the records. Preserve task effect class, idempotency, worker identity, lease/fencing and unknown-outcome review semantics.
+
+**Classification:** TIA queued task contracts, local durable store, bounded worker and recovery policy are **Implemented in reference form with focused test suites present**. Production dispatch, provider activation, Group-wide worker orchestration and operational recovery are **Not Established by the inspected sources**.
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No worker, model provider, queue, production permission or external effect was activated by this review.

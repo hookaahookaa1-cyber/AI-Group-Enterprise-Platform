@@ -52,4 +52,4 @@ Continue per-AD evidence validation, complete the bounded D05/D06 and audit-prod
 
 ### Source freshness / offer expiry evidence refinement — 2026-12-07
 
-W0 §6.124 confirms timestamp/provenance fields and manually assigned OUTDATED classifications, but no common age evaluator, source-specific threshold enforcement or offer-expiry check in the inspected TIA services/tests. Approved thresholds and override rules are not evidenced. Keep this workstream PARTIAL / OPEN; no freshness or expiry rule may be activated until policy is explicitly approved.
+W0 §6.124 confirms timestamp/provenance fields and manually assigned OUTDATED classifications, but no common age evaluator, source-specific threshold enforcement or offer-expiry check in the inspected TIA services/tests. DEC-TIA-DATA-001 §7 approves field-, source- and decision-specific freshness (not a universal TTL), but detailed field rules, numeric thresholds, override authority, technical evaluator and offer-expiry enforcement remain open. Keep this workstream PARTIAL / OPEN; do not invent or activate missing detailed rules.

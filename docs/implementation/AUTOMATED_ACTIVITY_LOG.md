@@ -24332,3 +24332,14 @@
 - `9362626c689b` docs(w1): map EC06 registry and owner write sources
 
 <!-- activity-event:push:9362626c689b55bbce024e2432406f852a84e594 -->
+
+## 2026-12-07T18:55:17.229Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9362626c689b55bbce024e2432406f852a84e594
+- Base: main
+- Merged: false
+- Merge commit: 6ff63db0191a334d4bdd68c404d7192e492b28cb
+
+<!-- activity-event:pull_request:synchronize:5694979227:9362626c689b55bbce024e2432406f852a84e594 -->

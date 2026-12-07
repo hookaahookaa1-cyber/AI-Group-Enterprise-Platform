@@ -380,11 +380,11 @@ See W0 source register §6.81, Master Execution Plan §31 and Dependency Map §2
 See W0 source register §6.82, Master Execution Plan §32 and Dependency Map §24 for source/test references and the exact status classification. No provider, credential, paid usage, external data transfer or production activation is approved or performed.
 
 
-## 28. AD-059 fraud, financial crime and AML source-limited assessment (2026-12-07)
+## 28. AD-059 — Owner-approved scope and implementation boundary (2026-12-07)
 
-- The Owner-supplied Architecture Master Register identifies AD-059 as the enterprise-wide Unified Enterprise Fraud Prevention, Financial Crime, Anti-Money Laundering & Trade-Based Financial Crime Management Architecture, related to AD-016, AD-028 and AD-060. It provides only a one-line catalogue summary; no detailed approved specification was recovered from the supplied Implementation Master Blueprint, Organizational & Leadership Manual or inspected repository.
-- Existing adjacent controls include AD-016 manual TIA offer-risk reviews and SoD policy; TIA evidence/criterion verification with explicit prohibition on final legal/sanctions clearance; D05 Legal scoped entity/contract/compliance-obligation workflows; and D06 Finance scoped invoice/settlement evidence and duplicate invoice-number protection. These do not establish an AD-059 system.
-- No AD-059-specific sanctions/PEP/beneficial-owner screening lifecycle, transaction monitoring, alert/investigation case management, trade-based financial-crime analysis or regulatory reporting workflow was established in the inspected source scope. Applicability and legal duties remain unknown until the detailed specification and actual entity/activity/jurisdiction context are sourced.
-- Keep the architecture source-limited: do not invent typologies, thresholds, screening providers, record families or legal obligations. The smallest Owner decision is whether to recover a separate already-approved detailed AD-059 specification or authorize a proposed specification for later review.
+- **Approved scope:** identify fraud/financial-crime risk indicators in counterparties and transactions; detect inconsistencies; link findings to relevant records; preserve evidence/review history; escalate for qualified review.
+- **Dependencies:** AD-016, AD-028 and AD-060. Reuse adjacent TIA, D05 and D06 controls without treating them as AD-059 implementation.
+- **Guardrails:** alerts are not findings; AI does not make final legal determinations; jurisdictional duties/thresholds require validation; reserved actions remain approval-gated.
+- **Status:** architecture scope approved by Owner. AD-059-specific screening, transaction monitoring, investigation, reporting and production operation are not established by the inspected evidence.
 
-See W0 source register §6.83, Master Execution Plan §33 and Dependency Map §26. No legal determination, screening action, provider selection, data transfer, permission change, financial action or production activation is claimed.
+See W0 source register §6.83. No provider, credential, data transfer, legal determination, financial action or production activation is authorized by this scope approval.

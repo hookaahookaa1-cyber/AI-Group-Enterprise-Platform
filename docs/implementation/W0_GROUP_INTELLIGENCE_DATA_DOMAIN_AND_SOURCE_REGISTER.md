@@ -1,7 +1,7 @@
 # W0 — Group Intelligence Data Domain & Source Register
 
 **Status:** Initial bounded source inventory; W0 remains active  
-**Date:** 6 December 2026  
+**Date:** 7 December 2026  
 **Decision:** DEC-GROUP-004  
 **Scope:** AI Group and TIA source domains relevant to Group-wide opportunity intelligence  
 **Purpose:** Identify where underlying commercial data currently lives, what can be reused, and what remains unproven before W1 authorization work.
@@ -408,7 +408,7 @@ This bounded current-main inspection maps the reusable execution and human-capac
 
 The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12 and linked from the Master Execution Plan v3.3, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
 
-This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 approval status remains to confirm unless separate Owner approval evidence is recovered. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
+This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 baseline catalogue entries remain approved; ratification of their separate adaptation proposals remains to be confirmed. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
 
 ### 6.21 Historical open-PR and issue stack snapshot — 2026-12-07 03:38 UTC (superseded by §6.96)
 
@@ -4214,7 +4214,7 @@ The Owner-approved operating direction is online-first with offline-capable read
 
 
 ## 6.93 Project conversation decision reconciliation
-The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 must not be promoted to formal Owner-approved status without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
+The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 baseline catalogue entries remain approved; their separate adaptation proposals must not be treated as Owner-ratified without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
 
 
 ## 6.94 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
@@ -4465,7 +4465,7 @@ The next W0 pass is to reconcile the DEC-GROUP-004 Group Intelligence design wit
 
 **Inspection baseline:** `main` at `92131450ceece3e7aaee0f30185c465b41243b8f`. PR #1024 merged the DEC-GROUP-004 Group Intelligence read-path boundary audit; its exact-head Final Enterprise Batch run `47749645290` passed 983 tests, 0 failures, 0 errors, 0 skipped.
 
-The canonical continuation order is W0 first. Current evidence includes the AD-001..AD-073 crosswalk, third-party inventory source gap, D05/D06 read completeness/test gaps, TIA freshness enforcement gap and DEC-GROUP-004 Knowledge/Research read-path gap. AD-047 is approved under DEC-ARCH-001 but its full specification remains a source-recovery gap; AD-048/AD-057/AD-058 ratification remains unconfirmed.
+The canonical continuation order is W0 first. Current evidence includes the AD-001..AD-073 crosswalk, third-party inventory source gap, D05/D06 read completeness/test gaps, TIA freshness enforcement gap and DEC-GROUP-004 Knowledge/Research read-path gap. AD-047 is approved under DEC-ARCH-001 but its full specification remains a source-recovery gap; ratification of the separate AD-048/AD-057/AD-058 adaptation proposals remains unconfirmed.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; Issues #510/#521/#455 remain open. No runtime, permission, provider, credential, deployment, external communication or production behavior changed in this documentation synchronization.
 
@@ -4478,7 +4478,7 @@ The consolidated exit-readiness matrix is in `docs/implementation/W0_EXIT_READIN
 
 **Bounded reviews complete, implementation/acceptance still open:** TIA third-party inventory contract versus runtime; D05/D06 read-path completeness and focused-test coverage; TIA freshness/offer expiry enforcement; DEC-GROUP-004 Knowledge/Research read-path boundary.
 
-**Still open:** final per-AD exact code/test/integration/operational evidence; complete audit producer/read/search/bulk census and W1 acceptance; source-specific freshness policy; third-party inventory product/UOM/location/verification/retention/allocation decisions; named Data Owner/Steward/Custodian and sensitivity/classification assignments; recovery of the full AD-047 specification; Owner ratification status for AD-048/AD-057/AD-058; formal W0 exit review and Owner acceptance.
+**Still open:** final per-AD exact code/test/integration/operational evidence; complete audit producer/read/search/bulk census and W1 acceptance; source-specific freshness policy; third-party inventory product/UOM/location/verification/retention/allocation decisions; named Data Owner/Steward/Custodian and sensitivity/classification assignments; recovery of the full AD-047 specification; Owner ratification of the separate AD-048/AD-057/AD-058 adaptation proposals; formal W0 exit review and Owner acceptance.
 
 **Disposition:** W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Do not progress later phases on the basis of documentation or reference tests alone.
 
@@ -4520,7 +4520,7 @@ This checkpoint and §6.107 refine source/approval evidence only. They do not cl
 
 **Current main:** `e41078133e8978ceafe7a4d4391ac6337b3d0230`. PR #1027 merged the AD-047–AD-058 source-catalogue and bounded implementation-search refinement. Exact-head Enterprise Batch run `47752091384` completed successfully; exact-head Project Activity Ledger check `47752068708` completed successfully.
 
-The W0 Exit Readiness Checklist baseline and Master Execution Plan must point to this main commit. PR #1027 changed documentation/governance records only. The source/approval refinement does not close the per-AD implementation/test/integration/operational evidence workstream and does not ratify AD-048/AD-057/AD-058.
+The W0 Exit Readiness Checklist baseline and Master Execution Plan must point to this main commit. PR #1027 changed documentation/governance records only. The source/approval refinement does not close the per-AD implementation/test/integration/operational evidence workstream and does not ratify the separate AD-048/AD-057/AD-058 adaptation proposals.
 
 Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 

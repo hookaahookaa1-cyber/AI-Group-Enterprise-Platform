@@ -21951,3 +21951,14 @@
 - `0564d6af7fcc` test: build active legal obligations through valid lifecycle
 
 <!-- activity-event:push:0564d6af7fcce7c1d97528ac86d5843bd8339d6c -->
+
+## 2026-12-07T13:55:33.450Z — PR #1052 synchronize: fix(d05-d06): fail closed on incomplete legal and invoice reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0564d6af7fcce7c1d97528ac86d5843bd8339d6c
+- Base: main
+- Merged: false
+- Merge commit: e061cbd5aa450f749488910482df7f9999c43a3a
+
+<!-- activity-event:pull_request:synchronize:5692804248:0564d6af7fcce7c1d97528ac86d5843bd8339d6c -->

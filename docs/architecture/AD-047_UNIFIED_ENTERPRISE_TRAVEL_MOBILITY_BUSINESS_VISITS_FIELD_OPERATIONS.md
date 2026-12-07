@@ -27,6 +27,11 @@ Applicability is determined by each Company's actual operating model. This archi
 13. Group visibility is subject to authorized purpose and information classification; sharing does not merge Company budgets, contracts or transaction authority.
 14. No assumption of owned fleet, premises, accommodation, travel desk or permanent field workforce.
 
+
+## 2A. Preserved task-assignment decision
+
+Travel/field tasks may be assigned to the Owner, VP or an eligible external provider under the existing authority model. If both Owner and VP are eligible, the shared task must be published to both dashboards and claimed atomically, preventing duplicate execution. Functional traceability includes D06 Finance & Administration, D01 Operations and D05 Legal & Governance. This preserves the existing task/workforce decision; it does not grant new authority or create a separate task system.
+
 ## 3. Functional domains
 
 A. Travel and Mobility Request & Planning.  

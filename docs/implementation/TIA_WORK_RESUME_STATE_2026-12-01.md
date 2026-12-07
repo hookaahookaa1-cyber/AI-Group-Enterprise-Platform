@@ -1769,12 +1769,32 @@ This section supersedes older checkpoint status only where the live repository e
 
 **Next dependency-safe action:** formalize the event-class/correlation/acknowledgement contract for GAP-06 and snapshot-pinned read-only complete enumeration for GAP-07; in parallel, Operations reviews independent recovery/checkpoint failure domains and restore-role evidence. Do not repeat already-covered proof tests without a new failure hypothesis.
 
-## Current continuation checkpoint — 2026-12-07 (W1 F-07 / EC-09 characterization)
+## Historical W1 continuation checkpoint — 2026-12-07 (F-07 / EC-09 characterization; superseded by W0-first checkpoint)
 
 - PR #1013 merged two test-only characterization cases in `tests/test_tia_reconciliation.py` as `3d82afebce35d660cc249f1d539851c899cdf935`: failure-audit append after a transaction exception, and failure-audit append after partial/mismatched coordinated state.
 - Exact-head TIA Reconciliation Tests run `47745017744`: **76 passed**. Final Enterprise Batch run `47745017746`: **983 passed, 0 failures, 0 errors, 0 skipped**.
 - PR #1014 merged the evidence closeout as `7ffc8b4d9d24d202b430f9065b49f10770470bf1`; exact-head Final Enterprise Batch run `47745193022`: **983 passed, 0 failures, 0 errors, 0 skipped**.
 - These tests characterize the current exception ordering; they do not approve a future D02 failure policy, add a Foundation event mapping, create a concrete `ReconciliationAuditSink`, or prove durable/independent audit delivery. See `W1_F07_SERVICE_AUDIT_FAILURE_CONTRACT_TEST_DESIGN_2026-12-06.md`.
 - W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED. Phase 6/#455 remains open; W7 is not accepted; TIA production integration remains deferred until W7.
-- PR #1012 remains Draft and unmerged; after PRs #1013/#1014, its branch is 2 commits behind main and requires a fresh-base reconciliation before merge consideration. Do not treat its skipped Draft CI as acceptance.
-- **Next dependency-safe action:** continue D02 W1 cross-class producer/actor/scope/acknowledgement/completeness reconciliation under #521. Preserve distinct source streams and UNKNOWN / NOT_PROVABLE. Do not add runtime permissions, production sinks, providers, credentials, retention, deployment or external actions without the required contract/Owner approvals.
+- At this historical checkpoint PR #1012 was Draft and unmerged; it was later reviewed and merged by squash as `6d192871cc6c911d6f41999301a80769c955cd6e`. The merge was documentation-only and did not close W0/W1 or change runtime behavior.
+- **Next action at that historical checkpoint:** continue D02 W1 cross-class producer/actor/scope/acknowledgement/completeness reconciliation under #521. The Owner subsequently directed that W0 be re-reviewed first; use the latest W0-first checkpoint below.
+
+
+## Current continuation checkpoint — W0-first post-merge re-review (2026-12-07)
+
+**Current main:** \`92131450ceece3e7aaee0f30185c465b41243b8f\`.
+
+**Controlling order:** return to W0 first because the latest Owner-approved decisions and architecture updates may change the direction of later phases. W0 is ACTIVE / NOT CLOSED; W1 is OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+**Merged documentation/governance work:** PR #1012 merged the decision and AD-001..AD-073 reconciliation; #1016 removed a duplicate DEC-TIA-DATA-001 row (Final Enterprise Batch 983/983); #1017 corrected W0 section numbering; #1018 refreshed the live PR/issue baseline; #1019 recorded the third-party inventory source gap; #1020 clarified AD-047 approval trace; #1021 corrected the AD crosswalk; #1022 documented D05/D06 read completeness and focused-test gaps; #1023 documented the TIA freshness enforcement gap; #1024 reconciled DEC-GROUP-004 with current Knowledge/Research services. PR #1024 exact-head Final Enterprise Batch run \`47749645290\` passed 983 tests, 0 failures, 0 errors, 0 skipped. These changes are documentation/evidence work, not runtime implementation or W0/W1 acceptance.
+
+**Current W0 findings:**
+- TIA third-party inventory remains a proposal; no dedicated runtime model/service/repository/tests were found.
+- D06 invoice and D05 legal due-obligation lists are capped at 500 without completeness markers; D06 budget reports fail closed at 500. D06 invoice/budget/ledger read facades lack focused service-level read tests; D05 due-obligations has one happy-path read test.
+- TIA evidence/verification/offer timestamps and OUTDATED states exist, but no common freshness evaluator or offer-expiry enforcement was found in the inspected services.
+- Knowledge/Research reads are exact-scope, purpose-bound and audited; the dedicated cross-company Group Intelligence principal and Group-wide knowledge discovery/reuse layer are not implemented.
+- AD-047 is approved under DEC-ARCH-001 but its full canonical specification remains a source-recovery gap. AD-048/AD-057/AD-058 ratification remains unconfirmed.
+
+**Current repository stack:** seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; #985/#988 are closed unmerged. Issues #510/#521/#455 remain OPEN. No runtime permissions, providers, credentials, deployments, external communications or production behaviors were activated by the W0 documentation work.
+
+**Next dependency-safe action:** continue W0 per-AD source/test/integration/operational evidence reconciliation, then perform a formal W0 exit review. Do not progress W2 or TIA production integration while W1/W7 acceptance gates remain unmet.

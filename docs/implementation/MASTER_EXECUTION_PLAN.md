@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.6 — Group Intelligence read-path audit and current W0 checkpoint (2026-12-07)
+**Version:** 3.7 — W0-first resume-state synchronization (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at Group Intelligence read-path audit:** d632df64a89c8f8d9e383723d91f1ffa5ddd0692 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020, #1021, #1022 and #1023 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0-first resume-state synchronization:** 92131450ceece3e7aaee0f30185c465b41243b8f (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020, #1021, #1022, #1023 and #1024 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2128,8 +2128,26 @@ The current Knowledge and Research application services authorize reads against 
 
 A bounded source/test inspection found no dedicated Group Intelligence principal/service or cross-company search/read path. Existing tests prove same-scope reads and classification checks, not cross-company reuse. Preserve company isolation for ordinary Agents. W1 must define and prove the special principal's task/purpose binding, exact permitted source scope, classification, evidence access, provenance and durable audit before any cross-company source read is implemented or exposed. See W0 §6.103.
 
-### 17.12 Current W0 repository and Group Intelligence checkpoint — 2026-12-07
+### 17.12 Historical W0 repository and Group Intelligence checkpoint — 2026-12-07 (main baseline d632df64; superseded by §17.13)
 
 **Current main:** `d632df64a89c8f8d9e383723d91f1ffa5ddd0692`. PR #1023 merged the TIA freshness audit. The current W0 detail is §§6.101–6.104.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 source/decision and per-AD evidence reconciliation. No runtime change or phase acceptance is implied.
+
+
+### 17.13 W0-first resume-state synchronization — 2026-12-07
+
+**Current main:** \`92131450ceece3e7aaee0f30185c465b41243b8f\`. The README and canonical TIA resume state now point to W0-first continuation, superseding the earlier 2026-12-07 W1 F-07 next-action snapshot. PR #1024 merged the DEC-GROUP-004 read-path boundary audit; exact-head Final Enterprise Batch run \`47749645290\` passed 983 tests, 0 failures, 0 errors, 0 skipped.
+
+Current W0 evidence is maintained in W0 §§6.1–6.105 and the Owner-directed AD crosswalk §12. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; Issues #510/#521/#455 remain open.
+
+Continue W0 per-AD source/test/integration/operational evidence reconciliation and then perform a formal W0 exit review. Do not advance W2 or TIA production integration while W1/W7 gates remain unmet. No runtime or production behavior changed by this documentation synchronization.
+
+
+### 17.13 W0-first resume-state synchronization — 2026-12-07
+
+**Current main:** \`92131450ceece3e7aaee0f30185c465b41243b8f\`. The README and canonical TIA resume state now point to W0-first continuation, superseding the earlier 2026-12-07 W1 F-07 next-action snapshot. PR #1024 merged the DEC-GROUP-004 read-path boundary audit; exact-head Final Enterprise Batch run \`47749645290\` passed 983 tests, 0 failures, 0 errors, 0 skipped.
+
+Current W0 evidence is maintained in W0 §§6.1–6.105 and the Owner-directed AD crosswalk §12. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; Issues #510/#521/#455 remain open.
+
+Continue W0 per-AD source/test/integration/operational evidence reconciliation and then perform a formal W0 exit review. Do not advance W2 or TIA production integration while W1/W7 gates remain unmet. No runtime or production behavior changed by this documentation synchronization.

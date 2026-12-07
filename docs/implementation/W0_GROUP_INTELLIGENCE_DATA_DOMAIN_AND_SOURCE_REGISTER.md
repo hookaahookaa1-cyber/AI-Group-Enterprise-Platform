@@ -4452,10 +4452,19 @@ Do not widen ordinary Company Agent scopes or expose raw repositories. Any futur
 **W0 disposition:** approved DEC-GROUP-004 design is not yet proven in the reviewed Knowledge/Research/learning runtime. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.104 Current live repository checkpoint — 2026-12-07
+## 6.104 Historical live repository checkpoint — 2026-12-07 (main baseline d632df64; superseded by §6.105)
 
 **Inspection baseline:** `main` at `d632df64a89c8f8d9e383723d91f1ffa5ddd0692`. This section supersedes §6.102.
 
 PR #1023 merged the TIA freshness enforcement audit at this commit. Current open PRs remain #958/#950/#949/#910/#904/#902/#169, all Draft/diverged/unmergeable; #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 The next W0 pass is to reconcile the DEC-GROUP-004 Group Intelligence design with the exact-scope Knowledge/Research services and remaining per-AD evidence, without widening ordinary Company Agent permissions. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this checkpoint.
+
+
+## 6.105 Current W0-first resume checkpoint — 2026-12-07
+
+**Inspection baseline:** \`main\` at \`92131450ceece3e7aaee0f30185c465b41243b8f\`. PR #1024 merged the DEC-GROUP-004 Group Intelligence read-path boundary audit; its exact-head Final Enterprise Batch run \`47749645290\` passed 983 tests, 0 failures, 0 errors, 0 skipped.
+
+The canonical continuation order is W0 first. Current evidence includes the AD-001..AD-073 crosswalk, third-party inventory source gap, D05/D06 read completeness/test gaps, TIA freshness enforcement gap and DEC-GROUP-004 Knowledge/Research read-path gap. AD-047 is approved under DEC-ARCH-001 but its full specification remains a source-recovery gap; AD-048/AD-057/AD-058 ratification remains unconfirmed.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; Issues #510/#521/#455 remain open. No runtime, permission, provider, credential, deployment, external communication or production behavior changed in this documentation synchronization.

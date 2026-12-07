@@ -3407,3 +3407,69 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-069 is **PARTIALLY IMPLEMENTED only at the marketplace listing preparation and controlled manual-publication layer**. No operational digital platform or multi-sided marketplace business system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No platform tenant, customer SaaS onboarding, subscription, marketplace API, payment gateway, seller payout, escrow, live order, external user account, permission, paid service, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.67 AD-070 — Unified Enterprise Franchise, Business Licensing & Network Operations Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-070 row:
+- **Title:** Unified Enterprise Franchise, Business Licensing & Network Operations Management Architecture.
+- **Summary:** franchise, business licensing and network operations.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-030 (Legal Affairs, Contracts & Corporate Administration), AD-067 (Strategic Partnerships, Alliances, Joint Ventures & Collaboration) and AD-069 (Digital Platforms, Marketplaces & Platform Business).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the recovered AD-070-specific scope. Repository searches for franchisee, franchise agreements, franchise disclosure, royalty, territory, licensing network, franchise location onboarding and franchisee operations did not locate a dedicated AD-070 specification or operating implementation.
+
+### Adjacent evidence that exists
+
+1. **D05 Legal & Governance DOS** includes jurisdiction-specific entity/licensing research, contract review, IP/license and trademark issue support, counterparty/legal risk screening and qualified counsel handoff. It is a legal service mandate, not a franchise or license network management system.
+2. **Legal contract records** in `src/group_operating_systems/legal/models.py` support scoped contract metadata, jurisdiction, source document/clause evidence, effective/expiry dates, review, approval and human execution evidence. They do not establish a franchise agreement template, franchise disclosure process, royalty ledger or franchisee operating network.
+3. **AD-062** provides a partial creative-asset rights-evidence foundation; it does not establish brand licensing, territory rights or franchise IP licensing lifecycle.
+4. **AD-066 Company Factory** can evaluate new ventures and company structures; it does not create franchisee onboarding, franchise network operations or franchise performance management.
+5. **AD-067** provides a partial counterparty/contract/venture structure foundation for strategic partnerships and JVs; franchise arrangements are distinct and require specific licensing/territory/brand controls.
+6. **AD-069** has partial marketplace listing preparation and manual publication; listing on a third-party marketplace is not granting a franchise or operating a licensed network.
+7. **AD-031/D09 HR** training/competency records may support role or operator training where a licensed network exists, but do not establish franchisee onboarding, certification or compliance monitoring.
+
+### Gaps not evidenced in this inspection
+
+- Franchise/business licensing strategy, model selection, eligibility criteria and geographic/sector expansion rules.
+- Franchise/licensing opportunity intake, prospect qualification, due diligence and approval.
+- Franchisor, master franchisee, sub-franchisee, licensee, area developer, operator and local partner identity/role/authority model.
+- Franchise disclosure document, mandatory disclosure timing, cooling-off and jurisdiction-specific franchise law requirements.
+- Brand/IP license scope, territory, exclusivity, channels, products/services, term, quality standards, sublicensing, restrictions and renewal.
+- Franchise agreement and operating agreement lifecycle, fees, initial franchise fee, royalties, marketing fund, technology fee, minimums and other payment obligations.
+- Territory design, location/site approval, exclusivity, protected area, encroachment and network density.
+- Franchisee onboarding, training, certification, launch readiness and continuing support.
+- Operating manuals, SOPs, quality/service standards, inspections, audits, corrective actions and enforcement.
+- Franchisee sales, royalty/revenue reporting, audit rights, under-reporting detection, collection and reconciliation.
+- Supply chain/vendor approval, approved products/services, procurement terms and local sourcing restrictions.
+- Network performance, unit economics, comparable-store/territory reporting, franchisee health and early-warning.
+- Complaints, disputes, breach, remediation, suspension, termination, transfer, resale, renewal and post-termination de-branding.
+- Franchisee/customer support, network communications, portal and collaboration integration with AD-058.
+- Franchise location/facility, occupational safety, insurance, regulatory and tax compliance integration with AD-046/048/051.
+- Cross-border master franchise, local incorporation, foreign investment, competition, consumer protection, IP and tax obligations.
+- No franchisee, licensee, franchised location, royalty, franchise fee, licensed territory, operating manual, brand license or network agreement is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-070 owns Group/Business franchise and business-license network lifecycle, including prospect qualification, grant/renewal, territory, standards, fees/royalties, franchisee support, performance, compliance and exit.
+- AD-030 owns legal entity, contract and legal obligation records; AD-062 owns IP/brand ownership and license rights; AD-070 manages franchise-specific commercial and network operations using those authoritative rights/contracts.
+- AD-067 owns strategic partnerships/JVs; AD-069 owns digital platform/marketplace business operations; AD-070 owns franchise/licensed operating network. A license, partnership, JV and franchise are distinct relationship types.
+- AD-066 owns venture development/Company Factory; a franchise network may be a business model evaluated through AD-066 but is governed operationally by AD-070 when activated.
+- AD-021 owns counterparty/relationship master; AD-058 external portal/collaboration; AD-031 workforce/training; AD-032 marketing; AD-046 facilities; AD-048 insurance; AD-050 pricing/margin; AD-060 credit/receivables; AD-061 responsible conduct; AD-073 shared-service delivery.
+- Franchise grant does not automatically create a legal entity, authorize a location, confer regulatory license, establish product ownership, appoint a statutory signatory or permit sub-franchising. Each right and authorization requires exact scope and evidence.
+- Royalty, fee, sales report, audit, marketing contribution and support obligation are distinct records; a franchise agreement does not itself prove payment or compliance.
+- Activate only where the Group/Company actually acts as franchisor, master licensee/licensor or network operator. A Company that merely resells or brokers a third-party licensed product does not become a franchisor.
+- No new central department is created; D07 evaluates strategy, D05 legal/licensing, D06 financial/royalty controls, D08 brand/marketing, D01 network operations and relevant Business Owners retain operating accountability.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Legal licensing research and contract metadata | Partially Implemented in adjacent AD-030 scope | Legal service and contract reference records exist; not franchise lifecycle |
+| Brand/creative asset rights | Partially Implemented in adjacent AD-062/032 scope | Rights evidence for creative assets; not franchise brand license and territory |
+| Venture structure evaluation | Partially Implemented in AD-066/067 scope | Company Factory and partnership foundations; not franchise network operations |
+| AD-070 franchise and business licensing network | **DESIGNED ONLY — catalogue-level scope; detailed specification not assessable** | No dedicated AD-070 specification, franchisee/licensee model, disclosure/agreement lifecycle, royalty/network operations, test suite or operational evidence was found in this bounded review. |
+
+**Assessment conclusion:** AD-070 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Legal contract, brand rights, venture and marketplace components are adjacent dependencies, not an implemented franchise/licensing network.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No franchisee/licensee, franchise agreement, brand license, territory grant, franchise fee, royalty, operating manual, franchise portal, external account, legal filing, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

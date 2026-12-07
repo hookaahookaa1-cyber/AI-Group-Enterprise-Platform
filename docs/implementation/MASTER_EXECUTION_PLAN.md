@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.10 — AD-037/043/044 runtime and test evidence (2026-12-07)
+**Version:** 3.11 — AD-018/019/036/041 Group Intelligence read-path evidence (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 AD-037/043/044 evidence review:** 976fa639aa498d706856388a5997fb093dd672d5 (2026-12-07; PR #1027 refined AD-047–AD-058 source/approval evidence and PR #1028 synchronized the W0 checklist/plan/README/resume state; documentation-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0 Group Intelligence source/read-path evidence review:** 5ab5b00e6167aa4b28f19dd5b3b08ec5036ba156 (2026-12-07; PR #1027 refined AD-047–AD-058 source/approval evidence, PR #1028 synchronized continuation state, and PR #1029 recorded AD-037/043/044 evidence; documentation-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2186,3 +2186,10 @@ W0 §6.110 records exact source/test evidence for three approved or relevant arc
 - AD-044 has a partial ResearchSource/Project/Evidence/Finding/Report lifecycle with focused tests, but no Experiment/PoC/Prototype lifecycle, experiment execution controls or innovation adoption/value-realization workflow was identified.
 
 Exact-head Enterprise Batch run `47752310443` and Project Activity Ledger run `47752287743` succeeded on the source-equivalent code head `5f94c98fa47b78ab0cdb31d6a6be73f334ff283e`. This is test evidence, not operational acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; later phases remain gated.
+
+
+### 17.18 AD-018/019/036/041 Group Intelligence read-path evidence — 2026-12-07
+
+W0 §6.112 records the current exact-scope read/service/test boundaries for Knowledge, Strategy, Data Governance and Analytics. Knowledge exposes a single-record purpose/classification/audit read; its scoped repository list is not an authorized search service. Strategy's portfolio snapshot is exact-scope and audited and fails closed at 500 records, but no cursor/snapshot pagination or TIA-to-D07 cross-company feed is established. AD-036 has local scoped registries/provenance but no enterprise MDM/stewardship/quality/lineage service. AD-041 has bounded task metrics and domain reports, not a Group semantic BI layer.
+
+Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `47752549312` succeeded on source-equivalent code head `704660062f2d3007bbf84caf632af3c6cd01d79f`. This does not implement DEC-GROUP-004. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; cross-company runtime remains gated by W1 authorization, evidence and durable audit acceptance.

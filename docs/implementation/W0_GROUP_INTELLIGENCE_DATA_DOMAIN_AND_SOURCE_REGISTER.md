@@ -1107,3 +1107,77 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 
 **W0 disposition:** AD-027 and AD-028 have commercial and jurisdiction foundations but no evidenced physical logistics or customs execution. AD-029 has substantive reference implementation beyond design, but production financial operation is not established. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no runtime, logistics, customs, financial, banking, tax-filing, provider, permission, schema/API or production workflow was activated or changed.
 
+
+## 6.32 AD-030..AD-032 — Legal, Human Capital & Marketing source inspection
+
+**Inspection baseline:** current `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; source paths, models, repositories, application services, department DOS and prepared acceptance-test files were inspected. Test files were identified but not executed in this documentation review.
+
+### A. AD-030 — Legal Affairs, Contracts & Corporate Administration
+
+**Evidence in current-main code**
+- `src/group_operating_systems/legal/models.py` defines typed `LegalEntityRecord`, `ContractRecord` and `ComplianceObligation` with explicit lifecycle statuses, jurisdiction context, source/evidence references, scope, version and responsible/reviewer/signatory fields.
+- `repository.py` provides `SQLiteLegalRepository` for exact Group/Company/Business-scoped persistence, optimistic version updates and immutable source/input fields.
+- `service.py` provides `LegalGovernanceApplicationService` with trusted request context, exact permission references, scoped authorization, audit events and injected verifiers for official registry, counterparty, qualified reviewer, Owner approval, human signatory and evidence.
+- Legal entity activation requires independent registry verification and explicit Owner approval. Contract review requires an independent jurisdiction-qualified reviewer; approval is a separate Owner approval; execution is recorded only with verified signed-contract evidence, human signatory identity and signing timestamp. Compliance obligations require official-source evidence, review, Owner activation and dated completion evidence.
+- `tests/test_legal_governance_workflows.py` contains prepared acceptance cases for entity verification/activation, contract review/approval/execution and compliance obligation lifecycle. The source review did not execute these tests.
+
+**Boundaries and gaps**
+- The repository is a SQLite reference implementation; no production legal document-management platform, durable enterprise contract repository, e-signature provider, registry integration or live legal research/regulatory-change source is proven.
+- Contract content remains referenced through source-document and clause-evidence identifiers; no fully established cross-Group document-content retrieval path is proven. The W1 evidence-access/audit boundary remains blocking for central intelligence use.
+- The bounded inspection did not establish a complete Group-wide compliance GRC system with control testing, jurisdiction-wide obligation discovery/calendar automation, regulatory-change monitoring, litigation/dispute lifecycle, privacy/IP case management or production counsel collaboration.
+- Legal records and review workflows are not legal advice, legal-person status, statutory filing, signatory appointment or signature execution by the AI platform.
+- D05 Legal & Governance DOS is a Draft capability specification, not proof of all listed services being operational.
+- AD-030 is **Partially Implemented**: substantive scoped entity, contract and obligation records/workflows exist; production legal operations, external authoritative integrations and full Group-wide legal intelligence remain NOT PROVEN.
+
+### B. AD-031 — Human Capital, Talent & Workforce Management
+
+**Evidence in current-main code**
+- `src/group_operating_systems/hr/models.py` defines privacy-minimized `HumanTalentProfile` records with employment status, competency evidence, qualifications, experience, capacity snapshots, training, performance evidence, development goals and conflict-of-interest records. Verification requires evidence references, verifier identity and timestamps; self-reported evidence cannot be treated as independently verified.
+- `repository.py` provides `SQLiteHumanTalentProfileRepository`, version history and task-linked capacity reservations.
+- `service.py` provides trusted-context, scope-authorized HR profile reads/writes with purpose-limited audit and employee-directory verification.
+- `lifecycle_models.py`, `lifecycle_repository.py` and `lifecycle_service.py` provide onboarding, offboarding, training assignment and performance-review records/workflows. Onboarding includes identity, role assignment and training/checklist evidence; offboarding requires asset-return, access revocation, role revocation and session invalidation evidence before completion. Training verification and independent performance review are separate lifecycle steps.
+- HR repositories are required to share one SQLite transaction connection in the lifecycle application service. HR lifecycle records are Group-scoped in the inspected models; profile records preserve Group scope and are privacy-minimized.
+- `tests/test_human_talent_registry.py` and `tests/test_hr_lifecycle_workflows.py` contain prepared registry and lifecycle acceptance tests. They were not executed during this source review.
+
+**Boundaries and gaps**
+- These are reference SQLite implementations, not a production HRIS or complete workforce administration platform. No production payroll, benefits, attendance/timekeeping, recruiting/applicant tracking, labor-law filing, employee relations/case management or jurisdiction-specific employment compliance operation is established.
+- Skills and capacity evidence do not by themselves authorize task assignment or prove current availability; task dispatch must continue to use Foundation identity, active assignment, eligibility, capacity and authorization controls.
+- Human HR profiles and AI-agent identity/persona are separate domains. Do not expose sensitive HR profile contents to general agents; access remains purpose-limited and scoped.
+- No production employee population, completed onboarding/offboarding history, external HR provider or operational HR KPI baseline is established by code presence.
+- AD-031 is **Partially Implemented**: meaningful talent profile, evidence, capacity, training, onboarding/offboarding and performance reference workflows exist; complete production HR operations and enterprise integration remain NOT PROVEN.
+
+### C. AD-032 — Marketing, Brand, Communications & Growth
+
+**Evidence in current-main code**
+- `src/group_operating_systems/marketing/models.py` defines `BrandProfile`, `ProductMarketingBrief`, `CreativeAssetRecord`, `CampaignPlan`, `MarketplaceListing`, `CampaignPerformanceSnapshot` and `MarketingLeadRecord`.
+- `repository.py` provides scoped `SQLiteMarketingRepository` persistence with versioned records and distinct record types.
+- `service.py` provides `MarketingApplicationService` with trusted request context, exact permission references, scope authorization, audit, evidence verification, asset-rights verification, budget/Finance review, platform-policy review, publication verification, lead-consent verification and performance-source verification.
+- Brand approval is separate; product claims must map to verified evidence; creative assets require rights evidence and independent review; campaign activation requires approved budget/Finance review and Owner approval; marketplace listing publication is recorded from externally supplied/manual publication evidence; lead capture preserves consent/provenance and retention; performance snapshots use source evidence.
+- `tests/test_marketing_communications_workflows.py` contains prepared acceptance cases for product claims, rights, campaign budgets/approval, manual OpenSooq publication evidence, lead consent/scope and campaign performance. The source review did not execute these tests.
+- D08 Marketing & Communications DOS is a Draft capability specification; it defines broader audience research, channel operations, creative production, marketplace and analytics capabilities than the currently evidenced reference implementation.
+
+**Boundaries and gaps**
+- The service documentation explicitly states that creative rendering and marketplace publication are ports/manual steps; it does not publish listings externally or activate paid campaigns.
+- No live image-generation provider, social/ad account, marketplace API, CRM, email delivery, analytics/attribution platform, audience survey provider or external campaign scheduler is proven connected.
+- Performance records are evidence-backed snapshots; they do not prove sales, collected revenue, customer acquisition attribution or commercial ROI without linked transaction and actual-cost evidence.
+- Brand/campaign/lead reference workflows do not establish complete Group-wide reputation management, public relations, customer support or sales CRM.
+- AD-032 is **Partially Implemented**: a substantive provider-neutral marketing reference OS exists; live channel execution, publishing, audience research integrations, CRM and measured commercial growth remain NOT PROVEN.
+
+### D. Cross-architecture reuse and control boundaries
+
+1. Reuse AD-001/003/004/005/009/010/011/012/017/018/021/022/030/031/032/035/036/038/040/041/048/062/066/069/073 as applicable. Keep the existing nine-department structure; do not create a new Legal, HR or Marketing department or duplicate identity, evidence, workflow, approval or audit engines.
+2. LegalEntityRecord is not a platform Company record. Contract approval is not signature; execution evidence is not proof of registry filing; a compliance obligation is not a completed filing without evidence.
+3. HumanTalentProfile is not PrincipalIdentity or Agent persona. Competency evidence is not current availability; capacity reservation is not authorization; task assignment is not employment approval.
+4. A BrandProfile is not a registered trademark; ProductMarketingBrief is not the canonical product master; a CreativeAssetRecord is not proof that an image-generation provider ran; a MarketplaceListing marked published requires verified external publication evidence; campaign impressions/clicks/leads are not sales or collected revenue.
+5. Do not grant central Group Intelligence unrestricted reads of Legal or HR records. Resolve W1 exact-scope content authorization, purpose limitation and durable audit before cross-domain analytical retrieval.
+6. No legal filing, contract signature, employee appointment/termination, payroll, external publication, paid campaign, provider connection or production operation is activated by this source review.
+
+### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-030 Legal Affairs, Contracts & Corporate Administration | Partially Implemented: scoped legal entity, contract and compliance-obligation reference workflows | Production document/legal research integrations, complete compliance/control calendar, counsel collaboration, legal operations and governed cross-Group content access |
+| AD-031 Human Capital, Talent & Workforce Management | Partially Implemented: talent profiles, evidence, capacity, training, onboarding/offboarding and performance workflows | Production HRIS, payroll/benefits/timekeeping/recruitment and jurisdiction-specific employment compliance; operational workforce evidence |
+| AD-032 Marketing, Brand, Communications & Growth | Partially Implemented: brand/product/creative/campaign/listing/lead/performance reference OS | Live provider/channel integrations, publishing/paid campaign execution, CRM, audience research and measured commercial outcomes |
+
+**W0 disposition:** AD-030..AD-032 have substantive reference implementation and prepared acceptance tests, but no production departmental acceptance is established by this bounded source inspection. Test files were not executed here. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no legal, HR, marketing, identity, permission, schema/API, provider, external publication, financial or production workflow was activated or changed.

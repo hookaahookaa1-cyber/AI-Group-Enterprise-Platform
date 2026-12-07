@@ -619,7 +619,7 @@ Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_P
 
 **Current main:** \`92131450ceece3e7aaee0f30185c465b41243b8f\`.
 
-The Owner directed a return to W0 before progressing later phases. The current controlling documents are the Master Execution Plan v3.6, W0 source/architecture register §§6.1–6.105, and Owner-directed AD crosswalk §12. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+The Owner directed a return to W0 before progressing later phases. The current controlling documents are the Master Execution Plan v3.7, W0 source/architecture register §§6.1–6.105, and Owner-directed AD crosswalk §12. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 Merged W0/governance documentation increments: PR #1012 (governance and AD-001..AD-073 source reconciliation), #1016 (duplicate Decision Register row removed; exact-head Final Enterprise Batch 983 passed), #1017 (W0 section numbering), #1018 (post-merge PR/issue reconciliation), #1019 (TIA third-party inventory implementation gap), #1020 (AD-047 approval trace), #1021 (AD crosswalk status/numbering), #1022 (D05/D06 read completeness and test gaps), #1023 (TIA freshness enforcement gap), and #1024 (DEC-GROUP-004 Group Intelligence read-path boundary). PR #1024 exact-head Final Enterprise Batch [47749645290](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47749645290) passed **983 tests, 0 failures, 0 errors, 0 skipped**.
 

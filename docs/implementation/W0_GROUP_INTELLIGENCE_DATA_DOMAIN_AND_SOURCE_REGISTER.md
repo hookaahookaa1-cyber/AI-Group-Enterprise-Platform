@@ -3798,6 +3798,26 @@ This addendum refreshes AD-072 against current main and separates formal tender/
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No enterprise service catalogue was promoted to approved/active, no SLA/OLA target or intercompany charge was created, and no shared-service contract, service fee, chargeback, external provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline 82b0be56ae45f98d93cdbfe3776c1cd25c8afa7f)
+
+This addendum refreshes AD-073 against current main and separates D01's service-catalogue/task coordination foundation from a complete Group-wide internal service-delivery operating model.
+
+**Current source evidence:**
+- `src/group_operating_systems/catalog/models.py` defines `DepartmentServiceDefinition` with service ID, department, name, purpose, owner reference, scope policy and input/output contract references. The default catalogue status is `DRAFT`; catalogue metadata does not itself authorize delivery.
+- `src/group_operating_systems/catalog/seeds/operations.py` defines OPS-SVC-001..004 for request intake/triage, task lifecycle/workforce assignment, cross-department handoff and SLA monitoring/reporting. The seed module describes itself as draft/provider-neutral and the seeded services remain `CatalogStatus.DRAFT`.
+- `src/group_operating_systems/catalog/catalog.py` cross-validates service/task/prompt/tool/evaluation references and prevents an approved task from depending on non-approved packages. It is a declarative capability catalogue, not a provider/consumer service contract or intercompany service ledger.
+- D01 Operations task, output, handoff and SLA services provide authorized exact-scope work coordination, receiving-owner acceptance, evidence and operational reporting. They are important shared workflow primitives, but do not by themselves define enterprise service offerings, provider/consumer Company relationships, service-request fulfillment acceptance, SLA/OLA portfolio, capacity or cost attribution.
+- `docs/implementation/D01_OPERATIONS_ACCEPTANCE_MATRIX.md` explicitly marks the catalogue Draft and states that the matrix is a test contract, not approval to activate Draft entries or grants. It records remaining D01 gaps including full Broker/AI-agent coverage, SLA automation, notification/incident linkage and full failure/recovery/isolation evidence.
+- Current repository tree/source inspection did not establish a complete D02–D09 approved enterprise service portfolio, cross-company service agreements, intercompany cost allocation/chargeback or operational provider/consumer delivery ledger.
+
+**Exact test and runner evidence:**
+- The canonical Enterprise Batch includes `tests.test_d01_integrated_task_cycle` (seven tests), `tests.test_operations_department_catalog` (nine tests), `tests.test_operations_tool_adapters` (19 tests), `tests.test_task_handoff_workflow` (15 tests), `tests.test_task_lifecycle_application_service` (10 tests) and `tests.test_task_sla_workflows` (four tests).
+- These tests cover reference task lifecycle, approved-package boundaries, 18 D01 adapters through Group ToolBroker, evidence-backed cross-department handoff, receiving-owner decisions, exact-scope isolation, audit/idempotency/failure behavior and bounded SLA reporting. They do not prove a complete Group-wide provider/consumer service contract, enterprise service request/fulfillment lifecycle, approved cross-department service portfolio, SLA/OLA agreements, service capacity, cost attribution or intercompany accounting.
+- Test modules are registered in the canonical runner; exact-head Enterprise Batch result for this documentation PR is recorded separately after CI completes.
+
+**Disposition and boundary:** AD-073 remains **PARTIALLY IMPLEMENTED — D01 draft service catalogue and task/handoff/SLA coordination foundation only**. Draft services are not promoted or activated by this crosswalk. Do not create SLA/OLA targets, provider/consumer agreements, capacity reservations, cost pools, chargeback or intercompany fees without the applicable D01/D02/D06/D05/Owner decisions. No new permission, service activation, budget, intercompany charge, external provider or production behavior is inferred. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.71 Group Command Center, Document Center and multimodal intake requirement — 7 December 2026
 
 Owner approval DEC-GROUP-015 establishes the Group Command Center as the comprehensive Holding management and operating experience. Canonical product requirements: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`; architecture home: AD-037, reusing AD-038/058 and existing identity, task, event, notification, analytics and provider services.

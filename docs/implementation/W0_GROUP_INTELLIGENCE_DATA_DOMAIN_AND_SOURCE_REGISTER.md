@@ -1819,3 +1819,69 @@ This entry records architecture recovery/approval and bounded source status. It 
 - Architecture approval does not close any W0/W1 gate, accept W3–W7, authorize TIA production integration or authorize Day-One launch.
 
 **W0 disposition:** AD-042 remains Partially Implemented; AD-043 and AD-044 are Designed Only at their newly approved enterprise architecture boundary. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.44 AD-047 — Unified Enterprise Travel, Mobility, Business Visits & Field Operations Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-047 row:
+- **Title:** Unified Enterprise Travel, Mobility, Business Visits & Field Operations Management Architecture.
+- **Summary:** travel, mobility, visits and field operations and management of their arrangements.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-046 (Facilities, Workplace, Physical Security & Occupational Safety) and AD-048 (Insurance, Claims, Compensation & Risk Financing).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. This is a source inventory, not a complete architecture specification or full repository audit.
+
+### Evidence that exists
+
+1. **D06 Finance & Administration operating specification** (`docs/organization/departments/D06_FINANCE_ADMINISTRATION_DOS.md`) defines expense/invoice processing, evidence-linked expense records, budget/commitment/cost control, financial review, reconciliation and separation of preparation/review/approval. It explicitly identifies invoice/expense capture as requiring secure intake and review workflow. This is general finance capability, not travel-specific booking, itinerary or reimbursement.
+2. **Finance control domain**:
+   - `src/group_operating_systems/finance/models.py` defines scoped immutable BudgetRequest, CommitmentRequest and CostRecord with evidence references and jurisdiction context.
+   - `src/group_operating_systems/finance/sqlite_repository.py` provides a local/reference SQLite repository for finance control records.
+   - `tests/test_group_finance_controls.py` covers approval references, historical-cost evidence, scoped persistence, concurrency and cross-border context. It explicitly verifies that the control policy has no payment-execution or settlement method.
+3. **Invoice/settlement evidence domain**:
+   - `src/group_operating_systems/finance/invoicing.py` defines AP/AR invoice, invoice line and settlement-evidence records with legal-entity, counterparty, jurisdiction, tax, review, approval and journal references.
+   - These records can support later evidence-backed travel/vendor expenses where applicable, but they do not establish employee expense claims, travel allowances, per-diem calculations, reimbursement decisions or travel payment execution.
+4. **D01 Operations specification** defines task intake, assignment, dependencies, handoffs, status, incident coordination, operational reporting and process governance. These are reusable workflow primitives, not a travel or field-visit operating process.
+5. **D09 HR lifecycle design and `src/group_operating_systems/hr/lifecycle_models.py`** provide workforce identity, onboarding/offboarding, training and performance lifecycle. The HR design distinguishes residence, citizenship and temporary travel from employment location, tax residency, legal employer and cross-border work obligations. This is a useful legal/workforce boundary, not a travel management system.
+6. **AD-046 and AD-048** are adjacent architecture homes for facilities/site safety and insurance/claims/risk financing. Their existence does not establish travel risk, trip insurance, incident or claims workflows under AD-047.
+7. **Department traceability** maps AD-047 functionally to D06 Finance & Administration, D01 Operations and D05 Legal & Governance. This is responsibility mapping only.
+
+### Gaps not evidenced in this inspection
+
+- Travel request, business purpose, itinerary, traveler and trip lifecycle.
+- Travel authorization, budget pre-approval, booking options and supplier/provider records.
+- Accommodation, air/rail/ground transport, local mobility and booking confirmation.
+- Travel policy, class/limits, per-diem/allowance, expense eligibility and exception controls.
+- Expense claim, receipt capture, mileage, reimbursement calculation, review and reconciliation.
+- Business visit/site visit planning, agenda, host/counterparty, visit objectives, evidence and follow-up.
+- Field task, location/route, check-in, safety briefing, lone-worker/escalation or emergency coordination.
+- Passport/visa/entry requirement evidence, work-permit distinction, local legal restrictions and jurisdiction-specific travel advisories.
+- Travel insurance coverage, exclusions, policy period, assistance, incident notification and claims integration with AD-048.
+- Travel-related occupational safety, site access and facility induction integration with AD-046/AD-051.
+- Live travel provider integrations, booking changes/cancellations, refunds, expense platform, external notifications or operational dashboard.
+- Actual Group mobility assets, fleet, vehicles, travel contracts or active travel volume. None is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-047 owns the travel/visit/field-operation lifecycle and its coordination; it does not own the underlying finance ledger, payment execution, HR employment lifecycle, legal obligation registry, facility/site safety system, insurance policy/claim system or general task engine.
+- AD-029 owns financial accounting, AP/AR, payment/settlement evidence and reconciliation. AD-015 owns budgets/resources/capacity. D06 prepares expense/commitment evidence under existing financial authority; task execution or trip completion does not grant payment approval.
+- AD-030 owns legal contracts and obligations; AD-017 owns policies/obligations; jurisdictional review uses existing activity/jurisdiction context and competent sources.
+- AD-031/D09 owns workforce identity and employment records; temporary travel does not itself establish employment location, tax residence or permission to work in another jurisdiction.
+- AD-046 owns facilities/workplace/occupational safety; AD-051 owns physical/site security and protective operations; AD-064 owns crisis/emergency coordination.
+- AD-048 owns insurance, claims, compensation and risk financing; AD-047 links trip/visit incident evidence to AD-048 rather than creating a duplicate claim/policy register.
+- AD-009 owns canonical tasks/workflows; AD-007 owns integration/event contracts; AD-038 owns records; AD-041 owns analytics.
+- Group/Business applicability is activated only when an actual trip, visit, mobility or field activity exists and the Group/Company/Business is responsible for arranging, authorizing, funding or controlling it. No current fleet, travel program or facility is inferred.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| General expense/budget/commitment controls | Partially Implemented | Reference finance records and focused tests exist; not travel-specific expense claims or reimbursement |
+| AP/AR invoice and settlement evidence | Partially Implemented | Structured invoice/settlement evidence models exist; no travel workflow or payment execution |
+| General task/operations coordination | Partially Implemented | Shared task/workflow/operations references exist; no AD-047 trip/visit lifecycle |
+| Workforce lifecycle and jurisdiction distinctions | Partially Implemented | HR identity/training lifecycle and cross-border employment distinctions exist; no travel authorization or visa/entry workflow |
+| AD-047 travel, mobility, business visit and field operations | **Designed Only — catalogue-level scope; detailed specification not assessable** | The architecture catalogue provides only title, summary, applicability and AD-046/AD-048 relationships. No dedicated AD-047 specification, travel domain model, workflow, test suite or operational evidence was found in this bounded search. |
+
+**Assessment conclusion:** AD-047 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent finance, HR, task, facility and insurance components are reusable dependencies, not proof of an implemented travel/field-operations capability. Recover the original detailed AD-047 specification or obtain an Owner-approved proposal before asserting functional requirements beyond the catalogue summary.
+
+**W0 disposition:** This is a documentation-only source assessment. Tests were inspected but not executed in this review. No travel provider, booking, expense/reimbursement workflow, fleet, location tracking, visa service, insurance integration, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

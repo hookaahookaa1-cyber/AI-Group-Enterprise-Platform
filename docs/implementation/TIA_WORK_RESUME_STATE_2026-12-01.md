@@ -1982,3 +1982,10 @@ PR #1052 merged to main as `1ce6c1606b74b2ba05cfbf4c954624888f3881ad`. Its exact
 W0 §6.134 now records the bounded vision-to-code gap review. Issue #1053 tracks canonical Product/Service identity, evidence-backed counterparty/service-provider capabilities and coverage, capability-driven opportunity intake, and opportunity-level transaction/relationship/TIA-role/rights/remuneration modeling. First step is field-level ownership, System of Record, classification, authorization, audit and test crosswalk; then implement one migration-safe slice at a time. No parallel masters, standalone Contract & Entity Agent, principal trading, provider activation, paid usage or production rollout.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Keep #510/#521/#455/#417/#518 open, #507 deferred; do not merge stale Draft PRs wholesale.
+
+
+## Current continuation checkpoint — D06 tax read tests (2026-12-07)
+
+PR #1055 merged as `55a5d69e4eb3672ef7d1b3765553407d029857e5`. Exact tested head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise Batch, Group Task Contract Tests and Append Event. New tests prove tax evidence list denial occurs before read audit and audit-sink failure propagates. This is test-only characterization; the tax list remains unbounded and has no approved pagination/snapshot contract.
+
+W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-path test coverage. Issue #1053 tracks the separate TIA commercial-domain design/implementation work. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

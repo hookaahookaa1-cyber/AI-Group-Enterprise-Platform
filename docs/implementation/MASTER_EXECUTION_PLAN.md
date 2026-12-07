@@ -2503,3 +2503,17 @@ Added `docs/architecture/W1_GAP06_GAP07_D02_SOURCE_SPECIFIC_CONTRACT_PROPOSAL_20
 - This is design documentation only. No code, schema, API, permission, provider, key, retention, export, replay/restore or production change is authorized.
 
 **Next dependency-safe action:** review the exact §7 checklist internally, resolve the D05/D04 fingerprint and producer/action questions, then Architecture/Security disposition stream/scope/snapshot/trust boundaries. Only after those contract gates may a separately scoped implementation proposal be considered. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.51 Bounded Architecture/Security review of D02 GAP-06/GAP-07 proposal — 2026-12-07
+
+Added `docs/architecture/W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md`. The delegated internal Architecture and Security functions reviewed D02 proposal v0.1 and **ACCEPTED WITH CONDITIONS for continued contract drafting only**.
+
+- Approved as design requirements: distinct Foundation/Group Tool/TIA/Secret evidence models; exact D05 producer/action eligibility; preservation of Foundation event ID and opaque scope key; no coercion into the Group Tool event type; immutable pinned snapshots; deterministic unique ordering; snapshot-bound cursors; count/page/root/terminal completeness proof; read-only reconciliation; exact-scope authorization at every source boundary; UNKNOWN/quarantine/same-identity handling.
+- Foundation witness stream must be distinct from `group-tool-audit/global-v1`, but exact partition key and serialized stream ID remain deferred as material architecture decisions. Scope-key interpretation requires an authoritative resolver.
+- D05/D04 must approve the exact immutable fingerprint preimage and `reason` treatment. Until then no full source-content equivalence may be claimed and no digest of `reason` is exported.
+- Trust bootstrap, historical key-revocation policy, key custody, independent checkpoint authority and common-mode failure-domain topology remain open; no production cryptographic/provider choice is made.
+- SQLite pinned read transaction and bytewise event-ID ordering remain reference-adapter candidates only. Connection loss invalidates the snapshot.
+- This is internal review, not independent certification, API/schema approval, implementation authorization or W1 acceptance.
+
+**Next dependency-safe action:** D05/D04 resolve the Foundation event fingerprint/privacy preimage and D05 supplies exact producer/action coverage; D02 defines the authoritative opaque-scope resolver proposal. Architecture/Security then review the concrete stream/scope/trust choices. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

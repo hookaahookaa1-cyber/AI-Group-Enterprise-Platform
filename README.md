@@ -722,3 +722,8 @@ PR #1051 merged at `6c7df3446d84cae8778590b37e661d7307ac94c0`. PR #1052 contains
 ## Latest W0 continuation — D05/D06 and TIA domain alignment
 
 PR #1052 merged at `1ce6c1606b74b2ba05cfbf4c954624888f3881ad` after exact-head Enterprise Batch (998 tests), Group Task Contract Tests and both Append Event checks passed. W0 §6.133 records the bounded-read correctness fix. W0 §6.134 records the remaining TIA commercial-domain gaps; issue #1053 tracks phased design and implementation for Product/Service, capability-led discovery, service-provider capabilities and opportunity commercial structure. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## Latest W0 continuation — D06 tax read audit coverage
+
+PR #1055 merged at `55a5d69e4eb3672ef7d1b3765553407d029857e5` after exact-head Final Enterprise Batch, Group Task Contract Tests and Append Event passed. Tests now cover tax evidence list authorization denial before audit and audit-sink exception propagation. The list remains unbounded; no pagination policy was invented. W0 §§6.132–6.135 track the current D05/D06 read-path evidence.

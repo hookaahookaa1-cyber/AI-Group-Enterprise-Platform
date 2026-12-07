@@ -3033,3 +3033,17 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - A10 status: **SOURCE MAPPED; SCOPED DENIAL-APPEND DEFECT CHARACTERIZED; LEGACY FAULT COVERAGE NOT PROVEN; FIX / REGRESSION TESTS / EXCEPTION EVIDENCE OPEN**.
 - Documentation/source inspection only. No tests run; no runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized. Routine authorized Group-wide commercial reads/research/analysis remain low-friction.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.89 W1 A1–A10 unified closure evidence and test-priority report — 2026-12-08
+
+- Added `docs/implementation/W1_A1_A10_UNIFIED_CLOSURE_AND_TEST_PRIORITY_REPORT_2026-12-08.md`.
+- Consolidates the ten bounded Architecture/Security findings while preserving each source record as authoritative for its detailed findings. It distinguishes source-confirmed behavior/defects, inspected test characterization, required conformance evidence and UNKNOWN / NOT PROVEN.
+- A1/A6 remain partially evidenced: seven integrated ToolBroker → Foundation/gateway → Secret characterization probes exist, but concrete Foundation event emission, complete pre-service rejection mapping and caller/ledger outcome conformance remain open.
+- A2 remains partially evidenced: worker-specific trusted employee binding exists; role/principal/employee/worker/attempt/Owner identities remain distinct; exact Group/Company binding and universal actor propagation are not proven.
+- A3/A5 remain partially evidenced: local invocation/usage controls block selected blind replays, but start-audit lost acknowledgement can release a possibly committed claim; provider-side idempotency/status resolution and production durability remain unproven.
+- A4 and A10 record source-confirmed denial-append exception replacement defects. A10 covers scoped and legacy Foundation paths; scoped fault characterization exists, equivalent legacy injected-append coverage was not located in the bounded search.
+- A7 retains the Owner-gated read baseline but lacks immutable snapshot, stable cursor/page and terminal completeness proof. A8 source inventory is complete only for the bounded review; production failure-domain independence remains NOT PROVEN. A9 local redaction safeguards are narrow; end-to-end minimization remains NOT PROVEN.
+- Report orders the closure plan: prerequisite D02 contracts; A10; A4; A3; A5; A1/A6; A2; A9; A7; A8. The sequence explicitly states dependencies and does not authorize implementation.
+- No application tests were executed for this consolidation. No runtime/schema/API/permission/provider/credential/key/retention/export/replay/restore/deployment/production changes were made or authorized. Routine authorized Group-wide commercial collaboration remains low-friction.
+- A1–A10 remain OPEN / NOT ACCEPTANCE. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and must not be merged automatically.

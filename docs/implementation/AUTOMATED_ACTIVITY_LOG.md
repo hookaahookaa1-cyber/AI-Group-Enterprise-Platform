@@ -15336,3 +15336,14 @@
 - `d275285e73e7` docs(funding): add Group-wide funding intelligence capability
 
 <!-- activity-event:push:d275285e73e7613747a285ffd603fb494964fb12 -->
+
+## 2026-12-07T01:45:02.427Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d275285e73e7613747a285ffd603fb494964fb12
+- Base: main
+- Merged: false
+- Merge commit: 125ddd62d48a8d02d88c0f0e3d6b2779f3ab7ce8
+
+<!-- activity-event:pull_request:synchronize:5680597484:d275285e73e7613747a285ffd603fb494964fb12 -->

@@ -619,7 +619,7 @@ Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_P
 
 **Current main at this W0 exit-readiness checkpoint:** `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`.
 
-The Owner directed a return to W0 before progressing later phases. The current controlling documents are the Master Execution Plan v3.9, W0 source/architecture register §§6.1–6.109, Owner-directed AD crosswalk §12, and the W0 Exit Readiness Checklist. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+The Owner directed a return to W0 before progressing later phases. The current controlling documents are the Master Execution Plan v3.11, W0 source/architecture register §§6.1–6.113, Owner-directed AD crosswalk §12, and the W0 Exit Readiness Checklist. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 Merged W0/governance documentation increments: PR #1012 (governance and AD-001..AD-073 source reconciliation), #1016 (duplicate Decision Register row removed; exact-head Final Enterprise Batch 983 passed), #1017 (W0 section numbering), #1018 (post-merge PR/issue reconciliation), #1019 (TIA third-party inventory implementation gap), #1020 (AD-047 approval trace), #1021 (AD crosswalk status/numbering), #1022 (D05/D06 read completeness and test gaps), #1023 (TIA freshness enforcement gap), and #1024 (DEC-GROUP-004 Group Intelligence read-path boundary). PR #1024 exact-head Final Enterprise Batch [47749645290](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47749645290) passed **983 tests, 0 failures, 0 errors, 0 skipped**.
 
@@ -638,3 +638,8 @@ The consolidated [W0 Exit Readiness Checklist](docs/implementation/W0_EXIT_READI
 ## Latest W0 continuation — PR #1027 merged (2026-12-07)
 
 PR #1027 merged at `e41078133e8978ceafe7a4d4391ac6337b3d0230`. It reconciles the Owner-supplied Architecture Master Register catalogue with AD-047–AD-058 decision status and records a bounded implementation-oriented search. AD-047 title/scope are recovered and approval is established; its full detailed specification remains missing. AD-048/AD-057/AD-058 remain unratified in the available decision record. Exact-head Enterprise Batch run [47752091384](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47752091384) and Project Activity Ledger check [47752068708](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47752068708) succeeded. The W0 checklist baseline is now e41078133e8978ceafe7a4d4391ac6337b3d0230; detailed evidence is in W0 §§6.1–6.109. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## Latest W0 continuation — AD-018/019/036/041 read-path audit (2026-12-07)
+
+W0 §6.112 records the current source/service/test boundaries for Knowledge, Strategy, Data Governance and Analytics. Existing services are exact-scope building blocks; they do not implement the DEC-GROUP-004 dedicated cross-company Group Intelligence principal, discovery index or TIA-to-D07 feed. Strategy portfolio reads fail closed at 500; Knowledge's raw scoped listing is not an authorized search API; enterprise MDM/stewardship/quality/lineage and a Group semantic BI layer remain unproven. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

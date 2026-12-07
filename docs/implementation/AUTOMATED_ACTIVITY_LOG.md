@@ -20940,3 +20940,11 @@
 - `97c7be44cfc2` docs: record exact TIA source freshness and expiry gap
 
 <!-- activity-event:push:97c7be44cfc282f1c6721eeb20476ce091514cc3 -->
+
+## 2026-12-07T12:22:57.132Z — Push to refs/heads/docs/tia-source-freshness-exact-code-audit-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fea40055771c` docs: clarify source freshness evidence gap in W0 checklist
+
+<!-- activity-event:push:fea40055771c69a7241bad7436fdaa26b52c86fb -->

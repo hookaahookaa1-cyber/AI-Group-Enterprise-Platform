@@ -4969,3 +4969,10 @@ The reviewed sources do not establish a complete TIA-wide field/record classific
 Prepare a TIA data classification matrix by record family/field, with D05 policy ownership, the relevant domain Data Owner, D04 knowledge stewardship where applicable, D02 enforcement requirements, audience/scope, source sensitivity, legal/jurisdiction constraints, permitted use/transfer, retention/legal-hold dependency, review trigger and test evidence. Keep unknown values explicit. Obtain the applicable policy approvals before implementing access behavior or production enforcement.
 
 **Disposition:** responsibility boundary source-mapped; TIA-wide classification policy and field-level assignments remain OPEN / NOT APPROVED. This section is a W0 source reconciliation, not a policy approval, permission grant, production implementation or phase acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.129 TIA data classification working matrix prepared — 2026-12-07
+
+Created `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` as a source-mapped working instrument covering the eleven record families in the approved TIA Data Domain Ownership Register. It identifies the accountable owner/steward, candidate field groups to inspect, audience/transfer questions, retention dependencies and D05/D02 review steps. The field groups are discovery prompts, not claims about existing schema fields.
+
+No classification level is assigned. Every family remains UNASSESSED pending actual schema inventory and D05 policy review. D04's Public/Internal/Confidential/Restricted knowledge taxonomy remains scoped to D04's knowledge capability. Audience/recipient, provider transfer, jurisdiction, retention/legal-hold, exception and production enforcement decisions remain OPEN. The matrix creates no permission, disclosure authority, retention period, runtime behavior or phase acceptance.

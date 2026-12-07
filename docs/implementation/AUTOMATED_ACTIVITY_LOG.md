@@ -24493,3 +24493,14 @@
 - `78c395976a60` docs(w1): record D02 EC08 TIA source mapping
 
 <!-- activity-event:push:78c395976a6003e35934c446b670b127fcc8623d -->
+
+## 2026-12-07T19:03:01.616Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 78c395976a6003e35934c446b670b127fcc8623d
+- Base: main
+- Merged: false
+- Merge commit: b1c3fc4d599170a0a67acff0fcf1c5aa8958d630
+
+<!-- activity-event:pull_request:synchronize:5694979227:78c395976a6003e35934c446b670b127fcc8623d -->

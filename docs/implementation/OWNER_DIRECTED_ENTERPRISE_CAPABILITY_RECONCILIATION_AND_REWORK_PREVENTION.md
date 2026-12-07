@@ -1,7 +1,7 @@
 # Owner-Directed Enterprise Capability Reconciliation & Rework-Prevention Register
 
 **Date:** 7 December 2026  
-**Status:** Reconciliation baseline prepared from the five Owner-supplied source documents, current repository governance/execution records and bounded source-code/documentation searches. This is not a claim that every capability is implemented or operationally accepted.  
+**Status:** Owner-directed capability reconciliation baseline refreshed against the merged W0 source/governance records and current repository evidence. The detailed code/test/read-path inventory remains in the W0 source register; this document is not a claim that every capability is implemented or operationally accepted.  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Related:** DEC-GROUP-002 through DEC-GROUP-015; DEC-AUTH-001; DEC-W1-001; DEC-EXEC-001; AD-001 through AD-073; Issues #510, #521 and #455; Master Execution Plan v3.1.
 

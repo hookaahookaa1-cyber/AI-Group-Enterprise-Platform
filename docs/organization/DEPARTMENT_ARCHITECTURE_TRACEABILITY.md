@@ -57,7 +57,7 @@ The Architecture Master Register AD-001..AD-073 was re-opened for this reconcili
 | AD-057 Product Traceability, Serialization, Provenance & Chain of Custody | Operating Business / TIA; D03 Research; D05 Legal; D02 Technology; D01 Operations | Product/source provenance and custody evidence are business data; D03 verifies sources, D05 governs legal/compliance requirements and D02 implements traceable controls. Detailed AD-057 specification remains source-limited. |
 | AD-070 Franchise, Business Licensing & Network Operations | D07 Strategy; D05 Legal & Governance; D01 Operations; D08 Marketing; D02 Technology | Strategy evaluates the business model/network, Legal reviews licensing, Operations defines execution, Marketing handles brand and D02 supports platform systems. No franchise activity is activated by this mapping. |
 
-**Coverage result:** the supplemental rows cover the 18 IDs absent from the original D01–D09 table, bringing the department relevance map to all AD-001..AD-073 IDs. AD-037 and AD-044 remain deliberately unmapped to departments until their exact approved specifications are recovered; AD-043 and AD-057 are mapped only to their known summarized scope. AD-012-A remains a principle and does not create AD-074.
+**Coverage result:** the supplemental rows cover the 18 IDs absent from the original D01–D09 table, bringing the department relevance map to all AD-001..AD-073 IDs. AD-037 and AD-044 have recovered specifications and are mapped under DEC-GROUP-009 and DEC-GROUP-012; AD-043 has its recovered, Owner-approved ESG specification and is mapped under DEC-GROUP-011. AD-057 retains its source-limited detailed-specification status. AD-012-A remains a principle and does not create AD-074.
 
 **Cross-cutting boundary:** AD-024..AD-027 and AD-053..AD-057 describe operating-business capabilities. They do not create new central departments. The first operating Business (TIA) may consume these through company-specific modules while D01/D02/D03/D05/D06/D07/D08 provide only their approved central functions.
 
@@ -83,10 +83,10 @@ AD-037 is Group-wide. D01 owns collaboration workflow and coordination standards
 AD-042 — Unified Enterprise Quality Management, Assurance & Continuous Quality Improvement is Enterprise-wide. Functional relevance: D01 Operations coordinates cross-department quality processes and continuous improvement; D02 Technology supports quality-system engineering, testing/validation integration and secure enforcement; D04 Learning & Knowledge curates lessons learned and prevention knowledge; D03 supports evaluation methods/evidence analysis where required. Product, supplier, manufacturing, legal, financial and service quality remain with their domain owners. This is a functional mapping, not a new department, implementation claim or independent-audit appointment. AD-040 retains independent assurance boundaries.
 
 
-## AD-043 / AD-044 source-recovery boundary
-- **AD-043:** Enterprise-wide, fully approved; available source summary describes a broader corporate environmental sustainability framework and links AD-015/AD-049. Detailed scope and implementation status are not assessable from the available source. Do not collapse AD-043 into AD-049.
-- **AD-044:** Enterprise-wide, fully approved; exact title, scope, relationships and owner are only referenced as present in original project conversations, not reproduced in the available source. Do not invent them.
-These are source/assessment limitations, not new architecture proposals or changes to the approved catalogue.
+## AD-043 / AD-044 recovered specification and implementation boundary
+- **AD-043:** The complete Owner-supplied specification has been recovered and adapted under DEC-GROUP-011. Its approved scope is Group-wide sustainability, ESG and responsible impact management. The detailed specification supersedes the earlier source-limited wording in W0 §6.39 and this matrix. Its implementation classification remains Designed Only at the AD-043-specific enterprise-framework boundary; see W0 §6.43. AD-049 remains the distinct energy, utilities and resource-efficiency operating architecture.
+- **AD-044:** The complete Owner-supplied specification has been recovered and adapted under DEC-GROUP-012. Its approved title and scope are recorded in the canonical architecture specification and W0 §6.43. Its implementation classification remains Designed Only at the AD-044-specific enterprise innovation/experimentation boundary.
+- Architecture approval and functional mapping establish design scope, not implementation, production readiness, legal applicability or operational outcomes.
 
 
 ## AD-045 functional relevance clarification

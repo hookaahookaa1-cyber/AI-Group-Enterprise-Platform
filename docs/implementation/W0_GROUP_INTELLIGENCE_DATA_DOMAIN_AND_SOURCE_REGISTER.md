@@ -3833,3 +3833,52 @@ Foundation `EvidenceRecord` and `EvidenceContentStore` manage resource-scoped fi
 
 **Classification:** TIA source/claim provenance has a bounded reference implementation and focused tests. It is not a general document repository, live web verification service or automatically self-updating truth engine. No runtime changes or new record families were created by this inspection. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
 
+## 6.75 Operational learning and cross-company knowledge sharing — source-backed gap assessment (2026-12-07)
+
+**Inspection baseline:** repository `main` tree `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; the source models, services, repositories, design documents and focused tests identified below were opened directly.
+
+### 6.75.1 What D04 currently implements
+
+- `knowledge/models.py` and `knowledge/service.py` implement scoped knowledge metadata, source/evidence/document references, classification, audience, retention metadata, lifecycle history, independent review, Owner-approved publication, supersession/archive and purpose-audited reads.
+- `KnowledgeApplicationService.read` exposes only PUBLISHED records, requires the `knowledge.read` permission in the record scope, checks classification/audience, and records a read audit event with purpose.
+- `D04_KNOWLEDGE_LEARNING_MANAGEMENT_DESIGN.md` defines Published-only read access, classification/audience checks, independent qualified review and Owner approval; object storage, malware scanning, OCR, enterprise search/vector indexing and external learning providers are deferred.
+- The service/repository are metadata lifecycle components; the repository explicitly stores metadata and references, not document bytes.
+
+**Alignment gap against the Owner-approved Share by Default direction:** the current generic lifecycle is publication-gated and its read policy delegates access to classification/audience membership. The inspected code does not itself encode the default Group-wide availability of ordinary commercial knowledge, source-attributed cross-company discovery/reuse, automatic sharing of reusable commercial learnings, or narrow exception scopes with an expiry/review path. This is a gap to reconcile in existing AD-018/036/D04 implementation—not a recommendation to remove classification, lawful restrictions, audit, or protected-data boundaries. Reading/searching/synthesizing must not be confused with transaction authority.
+
+### 6.75.2 What D04 Learning currently implements
+
+- `learning_models.py`, `learning_service.py` and `learning_repository.py` implement Group-scoped learning modules, assessments, paths, human/AI learner assignments and evaluation-backed results.
+- Modules/paths/assessments require independent review and Owner approval before publication. Learning modules reference published knowledge. Assignments require active/authorized learners; evaluation runs are verified against an exact suite/version, score and evidence; retries are bounded; completion requires a separate qualified reviewer.
+- `tests/test_knowledge_learning_management.py` is a prepared final-batch acceptance suite for these lifecycle paths.
+
+**Boundary:** this is workforce/agent learning and competency verification. It is not by itself an operational commercial outcome-learning engine that ingests supplier responsiveness, quote validity/price movement, delivery/quality performance, negotiation outcomes, actual cost, customer conversion, claims or settlement results and improves Group-wide recommendations from them.
+
+### 6.75.3 Existing adjacent operational signals inspected
+
+- `marketing/models.py` defines `CampaignPerformanceSnapshot` with period, impressions, clicks, leads, conversions, spend, currency, source-evidence references and recorded time. This is a bounded, evidence-referenced campaign performance record.
+- `finance/models.py`, `finance/invoicing.py` and `finance/ledger_service.py` contain financial control, invoice/settlement and posted-ledger record families. These support financial operations/accounting evidence, not a general cross-domain learning loop by themselves.
+- The reviewed marketing/finance records do not establish a shared outcome-event contract that correlates an opportunity/quote/contract/fulfilment/customer outcome to the original research evidence and feeds validated lessons into Group knowledge.
+
+### 6.75.4 Research workflow and claim/evidence controls
+
+D03 Research service separates source policy review/Owner approval, project activation, evidence capture, independent evidence verification, finding validation/review, report review and Owner approval. High-confidence findings require two independent sources or one Tier-1 primary source; confidence is an analyst assessment, not a model probability. Reports are decision support, not action approval. These are useful truth/provenance controls to reuse, not evidence of continuous automatic supplier/customer performance learning.
+
+### 6.75.5 Required reconciliation and acceptance criteria
+
+Within existing AD-003/018/036/041, D03/D04, commercial operating architectures and W0–W7—no new department, AD ID, phase or parallel learning store:
+
+1. **Outcome capture:** connect verified operational results to canonical business records/events (opportunity, counterparty, product/specification, quote/offer, negotiation, order/contract, delivery/inspection, invoice/settlement, campaign/customer) using typed references, actor/company, event time and recorded time.
+2. **Context preservation:** retain jurisdiction, market, commodity/specification, quantity, terms, route, season/time window, provider/service level, source, validity and evidence context where applicable. Never convert a context-specific result into a universal supplier score.
+3. **Evidence and status:** distinguish observed, source-verified, independently corroborated, inferred, predicted, recommended and actual outcome. Preserve contradictory evidence, sample size and confidence rationale.
+4. **Append-only learning:** corrections/supersession must retain prior value, reason, actor, evidence and timestamps; a new observation must not silently rewrite historical offers, prices, claims or prior assessments.
+5. **Group sharing default:** ordinary reusable commercial knowledge and validated learnings become discoverable across Group companies by default with origin attribution. Exceptions must be tied to exact protected record/field/source portion, documented rationale, authority, scope and review/expiry; do not impose blanket company silos.
+6. **Low-friction retrieval:** authorized agents search/reuse existing valid Group knowledge before repeating research; refresh stale or contextually mismatched information. Search/read/compare/synthesize actions must not require routine Owner approval when already authorized.
+7. **Safe learning loop:** collect → validate → contextualize → independently review where warranted → publish/reuse → measure subsequent outcomes → correct/supersede. A bad or disputed lesson must be containable and reversible without deleting source history.
+8. **No authority inheritance:** shared knowledge improves decisions but does not merge legal entities, budgets, obligations, contract authority, payment authority or Owner-reserved powers.
+9. **Acceptance evidence:** demonstrate at least two company scopes reusing one valid Group learning; a protected field/source restriction that does not hide lawful derived knowledge; context-sensitive counterparty performance; stale-data refresh; contradictory evidence and correction; provenance/audit; no duplicate research when valid evidence exists; and no automatic external action from a learning record.
+
+**Classification:** D04 knowledge lifecycle and workforce learning are bounded reference implementations with prepared tests; marketing has an evidence-referenced campaign snapshot; finance/research contain separate operational evidence records. The Group-wide commercial outcome-learning loop and Share-by-Default runtime behavior are **Designed Only / Not Established by the inspected paths**. Do not claim this gap is fully assessed across every trading architecture until the remaining W0 inventory is reconciled.
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No runtime code, read permission, sharing policy, integration, model training, or production workflow was changed or activated by this source inspection.
+

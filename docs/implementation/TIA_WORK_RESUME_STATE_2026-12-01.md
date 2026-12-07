@@ -1887,3 +1887,14 @@ W0 §6.121 records a bounded current-tree path/name inventory. No dedicated AD-0
 Next action: inspect exact reusable task/workforce, finance, evidence, product, counterparty, logistics and records implementations and their tests; map each approved specification requirement to concrete code/tests or explicit not-implemented/not-applicable dispositions. Avoid creating duplicate services or implying architecture approval is implementation acceptance.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## Current continuation checkpoint — exact AD-047 / AD-057 code and test mapping (2026-12-07)
+
+W0 §6.122 maps exact source/test paths:
+- AD-047 has reusable Group task lifecycle, Foundation-gated single-assignee workforce assignment and finance services. The inspected task model supports one assignee; the required Owner/VP dual-dashboard atomic claim is not evidenced. Dedicated travel/visit/itinerary/field-operation lifecycle and tests are not identified.
+- AD-057 has TIA evidence/claim assessment, counterparty and supplier offer records/tests. No product/lot/unit identity, serialization, genealogy or custody-event lifecycle/test suite is identified.
+
+Next: determine from the approved TIA business scope which of these capabilities are required now versus staged until a product/transaction or travel/visit workflow is actually activated. Preserve the approved architecture and do not create duplicate generic task/evidence systems. Record explicit scope dispositions with Owner authority where needed; do not infer new approval from technical convenience.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

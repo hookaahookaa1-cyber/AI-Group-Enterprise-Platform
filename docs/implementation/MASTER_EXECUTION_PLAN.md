@@ -2264,3 +2264,14 @@ W0 §6.121 records a focused current-tree path/name inventory after Owner approv
 This is a bounded path/name inspection, not an exhaustive line-by-line negative code audit. Generic task, finance, evidence, product, counterparty, logistics and records capabilities require exact-file mapping before any implementation claim. Specification approval does not imply implementation or test acceptance.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.27 Exact reusable-code and test mapping — AD-047 / AD-057 (2026-12-07)
+
+W0 §6.122 now maps named source files and tests against both Owner-approved specifications.
+
+- **AD-047:** generic governed task/workforce and finance components exist. The task model and lifecycle support one assignee; no Owner+VP dual-dashboard publication with atomic one-claim primitive is evidenced in the inspected implementation. No dedicated travel/visit/itinerary/field-operation domain lifecycle or dedicated AD-047 test suite was identified. Reusable foundations are partial only.
+- **AD-057:** TIA source-evidence, claim-assessment, counterparty and offer records/tests exist. They do not implement product/lot/unit identity, serialization, genealogy, custody events/transfers or product-level traceability reconciliation. No dedicated AD-057 test suite was identified.
+- Exact named code/test paths, bounded dispositions and inspection limits are in W0 §6.122. The Enterprise Batch run at PR #1039 exact head passed 995 D01–D09/shared-foundation tests; TIA tests are excluded, so this does not provide AD-057 test evidence or AD-specific acceptance.
+
+Next W0 step is to assess whether the missing domain lifecycles are required for current TIA scope or can be staged/deferred under the approved architecture, without silently inventing new scope or creating duplicate task/evidence systems. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

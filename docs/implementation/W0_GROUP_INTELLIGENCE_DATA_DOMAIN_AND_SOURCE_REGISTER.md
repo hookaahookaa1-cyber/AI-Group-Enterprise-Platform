@@ -261,7 +261,7 @@ The original uploaded Architecture Master Register was inspected directly. It co
 - AD-007/009/010/020 remain distinct: integration, workflow/process, business rules/decision logic, and process optimization.
 - AD-022..AD-028 and AD-050/AD-052..AD-060/AD-072 cover business, sourcing, inventory, manufacturing, logistics, trade, costing, compliance, traceability and tender capabilities. These are activated by Business need; they do not imply a new central department.
 - AD-066..AD-073 cover venture development, partnerships, investment, platforms, franchise, government relations, tenders and shared services.
-- AD-037 and AD-044 retain approved IDs but their exact titles/details are only in original project decisions/conversations and are not reproduced in this source copy. AD-043 has only a summarized environmental sustainability framework scope; AD-057's detailed specification is source-limited. These gaps are preserved without invented titles or detail.
+- AD-037 and AD-044 retain approved IDs but their exact titles/details are only in original project decisions/conversations and are not reproduced in this source copy. AD-043 has only a summarized environmental sustainability framework scope. The AD-057 source-limited statement in this historical crosswalk was superseded by the Owner-approved canonical specification recorded in §6.120; implementation evidence is separately mapped in §6.122.
 
 The repository's initial Department Architecture Traceability matrix listed only 55 of the 73 IDs. The supplemental source-derived mapping in `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md` adds the 18 omitted IDs, with explicit non-implementation and source-limitation caveats. This closes the department relevance coverage gap, not the code/test/operational acceptance mapping for every architecture.
 
@@ -408,7 +408,7 @@ This bounded current-main inspection maps the reusable execution and human-capac
 
 The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12 and linked from the Master Execution Plan v3.3, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
 
-This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 baseline catalogue entries remain approved; ratification of their separate adaptation proposals remains to be confirmed. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
+This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). At the time of this historical first-pass crosswalk, AD-047/AD-057 detailed specifications were source-limited. That specification gap was subsequently closed by Owner approval recorded in §6.120; exact code/test evidence is mapped in §6.122. AD-048/AD-057/AD-058 baseline catalogue entries remain approved; separate adaptation proposals for AD-048 and AD-058 remain unratified. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
 
 ### 6.21 Historical open-PR and issue stack snapshot — 2026-12-07 03:38 UTC (superseded by §6.96)
 
@@ -4791,3 +4791,58 @@ A focused repository path inventory was performed against the current main tree 
 **Next W0 work:** map reusable task, finance, evidence, product, counterparty, logistics and records components to the approved specifications; inspect exact candidate files and their tests; record per-capability implemented/partial/not-implemented/not-applicable dispositions. Do not create new runtime models or services merely to make the architecture appear complete.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.122 Exact reusable-code and named-test mapping for AD-047 / AD-057 — 2026-12-07
+
+This section supersedes the preliminary generic-reuse wording in §6.121 where more exact code and test evidence is now available. Inspection is limited to the named files and their current main revisions; it is not a complete audit of every possible generic implementation.
+
+### AD-047 — travel, mobility, business visits and field operations
+
+**Reusable Group task/workforce capabilities evidenced**
+- `src/group_operating_systems/tasks/models.py`: `TaskRecord` is an immutable, versioned Group task with a single optional `assignee_id`, exact Group/Company/Business scope, due date, status and transition history. It is not a travel or visit record.
+- `src/group_operating_systems/tasks/lifecycle.py`: pure lifecycle transitions cover Draft, Assigned, Accepted, In Progress, Pending Review/Approval, Blocked, Completed and Cancelled. Authorization is explicitly left to the application-service edge.
+- `src/group_operating_systems/tasks/application.py`: governed task creation verifies trusted identity, exact scope, approved task-package binding and permission; task, contract and audit event share a transaction.
+- `src/group_operating_systems/tasks/lifecycle_application.py`: a single assignment transition resolves one eligible assignee; it verifies identity/scope, task package, expected version, evidence/approval where required and records an audit event.
+- `src/group_operating_systems/tasks/sqlite_repository.py`: local/reference SQLite task persistence has optimistic version checking and exact-scope metadata. Its module docstring explicitly states that it is not a production database selection and authorization is external.
+- `src/group_operating_systems/workforce/assignment.py`: Foundation-gated workforce resolution verifies active exact-scope role assignment before capacity reservation; human and AI capability records remain distinct.
+- `src/group_operating_systems/finance/budget_service.py`, `invoice_service.py`: budget and invoice lifecycle capabilities are reusable financial references, not travel-specific itinerary, reimbursement or booking workflows.
+
+**Named test evidence**
+- `tests/test_d01_integrated_task_cycle.py`, `tests/test_group_task_lifecycle.py`, `tests/test_group_task_sqlite_repository.py`, `tests/test_task_lifecycle_application_service.py`: task lifecycle, exact scope, immutable/versioned history, optimistic concurrency, governed single-assignee assignment, evidence/approval gates and audit behavior.
+- `tests/test_foundation_gated_workforce_assignment.py`: Foundation identity/role/scope checks precede capacity reservation; includes fail-closed and substitution cases.
+- `tests/test_finance_budget_service.py`, `tests/test_finance_invoice_lifecycle.py`: finance lifecycle tests, not AD-047 travel-expense acceptance.
+
+**Explicit gap against approved AD-047**
+- The canonical TaskRecord supports one assignee, not the Owner-plus-VP dual-dashboard publication and atomic one-claim behavior required when both are eligible. The inspected lifecycle service accepts one assignee_ref and resolves one assignee; no multi-candidate publication/claim primitive or dual-dashboard test was identified in these named files.
+- No dedicated Travel Request, Business Visit, Itinerary, Trip Segment, Participant, Site Access, Travel Arrangement, Visit Attendance, Observation, Visit Finding or Travel/Visit Expense domain model/repository/service/test is evidenced in the inspected paths.
+- Existing generic task and finance capabilities are reusable foundations only; they do not establish travel-specific lifecycle or booking, field-safety, insurance, visa or visit-outcome functionality.
+
+**Disposition:** reusable task/workforce and finance foundations PARTIAL; Owner/VP atomic dual-dashboard claim NOT EVIDENCED in inspected implementation; dedicated AD-047 domain lifecycle NOT IMPLEMENTED / NOT EVIDENCED in inspected paths; dedicated AD-047 tests NOT IDENTIFIED; integration and operational acceptance OPEN.
+
+### AD-057 — product traceability, serialization, provenance and chain of custody
+
+**Reusable TIA evidence and counterparty capabilities evidenced**
+- `src/tia/evidence/models.py`: `EvidenceItem` records exact Group/Business scope, subject type/ID, claim key, HTTP(S) source URL/name, collected time, observation, polarity and optional source-published time/context. `ClaimAssessment` records classification (confirmed/corroborated/unverified/conflicting/outdated/rejected), evidence IDs, rationale, assessor and assessment time.
+- `src/tia/evidence/sqlite_repository.py`: local SQLite repository persists and reads evidence and claim assessments with business-scope linkage.
+- `src/tia/companies/models.py`: `CounterpartyProfile` captures external buyer/supplier/manufacturer/exporter/importer/distributor/logistics-provider role, country, source references, website and discovered/review/verified/rejected/archive status. The module expressly distinguishes external counterparties from AI Group legal entities and does not assume legal-entity verification.
+- `src/tia/offers/models.py`: supplier `Offer` records source reference, quote time, counterparty/request references, quantity range, price/currency, Incoterm, port, quality specifications, evidence IDs, validity date and open questions. It is a commercial offer record, not product serialization or custody genealogy.
+
+**Named test evidence**
+- `tests/test_tia_evidence.py`: source provenance validation, claim assessment requirements, source/assessment round-trip, business-scope isolation, classification not auto-promoted by new evidence, duplicate evidence ID rejection.
+- `tests/test_tia_counterparties.py`: counterparty roles/source references, exact business scope, duplicate detection, scope isolation and status not promoted by discovery.
+- The tests establish evidence and counterparty reference behavior only; they do not test product identity, serial uniqueness, lot genealogy or physical custody events.
+
+**Explicit gap against approved AD-057**
+- No dedicated Product Traceability Profile, Product Identifier/Identifier Scheme, Lot/Batch, Serialized Unit, Package, Provenance Claim, Custody Event/Transfer, Transformation, Split/Merge, Quantity Movement, Traceability Gap or Reconciliation Result model/service/repository was identified in the inspected src/tia/ or named shared paths.
+- Existing TIA evidence supports source/claim provenance and assessments, but does not establish product-level event ordering, event-time versus record-time semantics, idempotent custody ingestion, append-only correction/supersession, lot genealogy, duplicate serial investigation or custody-versus-title distinction.
+- Offer valid_until is an offer field; it is not a common source freshness evaluator or a product/certificate validity engine.
+- No dedicated AD-057 tests were identified. No physical inspection, independent origin verification, certification validity, customs determination or production chain-of-custody evidence is established by the inspected modules.
+
+**Disposition:** TIA evidence/provenance PARTIAL; counterparty and offer references PARTIAL; product identity/serialization/lot genealogy/custody lifecycle NOT IMPLEMENTED / NOT EVIDENCED in inspected paths; dedicated AD-057 tests NOT IDENTIFIED; integration and operational acceptance OPEN.
+
+### Evidence and phase boundary
+
+The above are exact source/test mappings for the named paths. Existing task, finance, evidence, counterparty and offer tests may run in broader department batches, but no test cited here is a dedicated acceptance suite for AD-047 or AD-057. The Enterprise Batch run 47816385352 at PR #1039 exact head passed 995 D01–D09/shared-foundation tests; TIA tests are explicitly excluded from that runner. No AD-specific test, integration, operational or production acceptance is inferred.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

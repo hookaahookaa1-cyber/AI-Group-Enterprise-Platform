@@ -2012,3 +2012,76 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-049 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent resource quotas, finance costs and the approved AD-043 sustainability framework are dependencies, not proof of energy/utility operations.
 
 **W0 disposition:** Documentation-only source assessment. Tests were not executed in this review. No meter, utility provider, facility, energy system, tariff, sensor, contract, data integration, permission, spending, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.47 AD-050 — Unified Enterprise Pricing, Costing, Margin & Profitability Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-050 row:
+- **Title:** Unified Enterprise Pricing, Costing, Margin & Profitability Management Architecture.
+- **Summary:** pricing, cost, margin, profitability and return analysis.
+- **Scope:** Business.
+- **Related architectures:** AD-022 (Customer Experience, Sales & Commercial Operations), AD-029 (Financial Management, Accounting, Treasury & Tax), AD-060 (Credit, Trade Finance & Working Capital).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row supplies the architecture title/scope/relationships; the detailed functional requirements are not present in the recovered source copy. This assessment maps actual adjacent implementation without inventing a full pricing specification.
+
+### Evidence that exists
+
+1. **TIA landed-cost and offer comparison**:
+   - `src/tia/analysis/landed_cost.py` defines explicit `CostComponent`, `LandedCostScenario`, `LandedCostResult` and `OfferComparison` records and a deterministic `LandedCostCalculator`.
+   - Uses Decimal arithmetic, explicit FX rates, base currency, required cost-component keys, assumptions and excluded costs. Missing required components produce an INCOMPLETE result with no total landed cost or margin; ranking is withheld unless every compared offer is complete.
+   - Supports optional selling price and gross margin per tonne/percentage. It explicitly does not infer FX, freight, duty, insurance, tax or Incoterm inclusion.
+   - `tests/test_tia_landed_cost.py` provides focused deterministic test coverage for the calculator and comparison behavior. Tests were inspected, not executed in this source review.
+2. **Supplier offer records**:
+   - `src/tia/offers/models.py` and the TIA offer intake/repository paths model supplier quotations, currency, quantity range, Incoterm, delivery port, quality specifications, payment terms, lead time, quote validity and evidence.
+   - A supplier offer is not a customer price list, approved sales quote, binding offer, order or realized sale.
+3. **D06 venture financial scenarios**:
+   - `src/group_operating_systems/finance/venture_financial_model.py` provides deterministic conservative/base/upside financial projections using explicit Decimal assumptions and evidence references.
+   - Outputs include revenue, variable cost, contribution, contribution margin, contribution per unit, acquisition cost per unit, fixed costs, cash flow, break-even units, funding need, payback, undiscounted ROI and sensitivity cases.
+   - `tests/test_venture_financial_model.py` covers the reference calculator. D06 DOS records a historical acceptance run of 417 tests including this module; this is historical reference acceptance, not a current rerun or production deployment.
+   - The DOS explicitly states the calculator is not a persisted or Foundation-authorized Finance workflow, does not fetch market data or infer FX/tax/financing/discounting, is not yet linked to D07 BusinessCase approval/review and does not execute payments.
+4. **D06 Finance & Administration DOS** defines cost accounting, unit economics, landed cost, contribution margin, break-even, budgets, invoices, reconciliation and financial control as professional service capabilities. The DOS is a department specification and does not prove every service is implemented.
+5. **Traceability**:
+   - Requirements TR-BASE-038 maps normalized supplier-offer comparison, cost, margin and risk to AD-022/028/050/060.
+   - TR-BASE-042 maps commercial remuneration scenarios (commission, referral fee, fixed/variable service fee, profit/revenue share) to AD-029/050/060 and requires explicit payer, basis, costs, timing, assumptions and conflicts.
+   - TR-BASE-023/024 preserve commercial role and extensible remuneration/trading models without authorizing principal trading or final rates.
+6. **Finance controls** provide separate budget/commitment/cost approval records and AP/AR invoice/settlement evidence. They do not themselves define commercial prices or approve a margin/discount.
+
+### Gaps not evidenced in this inspection
+
+- Canonical product/service price master, price lists, price books, effective-dated price versions and market/segment/channel/geography price applicability.
+- Customer-specific quote and proposal pricing, quote versioning, validity, approval and conversion to order/contract.
+- Price floors/ceilings, discount bands, rebates, promotions, bundles, tiers, volume breaks and controlled override approvals.
+- Cost allocation policy and full actual-vs-standard-vs-estimated cost reconciliation across products, channels, customers, projects and legal entities.
+- Fully integrated landed cost using verified freight, insurance, customs, tax, FX, handling, storage, financing and other applicable components with provenance and effective dates.
+- Full gross/net margin, contribution, operating profit and net profitability reconciliation from quote through invoicing, collection, fulfillment, returns, claims and actual expenses.
+- Commission, referral, brokerage, agency, retainer, profit/revenue share and multi-party fee calculation tied to contractual rights and settlement evidence.
+- Pricing governance, exception/override workflow, conflict-of-interest handling and independent review where required.
+- Customer profitability, cost-to-serve, channel economics, price elasticity, competitive benchmarks and realized margin analytics.
+- Multi-currency price validity and FX risk controls beyond explicitly supplied calculation inputs.
+- Persistent, authorized and integrated pricing/quote/costing service and operational dashboards.
+- No live pricing provider, market benchmark feed, cost data feed or pricing platform is established by this inspection.
+
+### Boundary and non-duplication rules
+
+- AD-050 owns Business-level pricing, costing, margin and profitability semantics and analytical workflows.
+- AD-022 owns customer lifecycle, sales and commercial operations; it consumes approved pricing outputs and owns quote/customer/order workflow boundaries.
+- AD-023 owns product/service master and portfolio; AD-050 must reference product/service identities rather than create duplicates.
+- AD-024/027/028 provide sourcing, logistics and trade-cost facts; AD-029 owns accounting, invoices, tax, treasury and settlement evidence.
+- AD-015 owns resource/capacity and cost controls; AD-060 owns credit/trade finance and working-capital instruments.
+- AD-016/017 govern risk, policies, authority and exceptions; AD-030 governs contracts and commercial rights; AD-041 owns enterprise analytics.
+- TIA's landed-cost calculator is a Business-scoped trade analysis capability, not the Group pricing system and not a source of verified external costs unless supported by evidence.
+- Forecast, quote, approved price, order value, invoice, collected cash and realized profit are distinct states. A quote or model projection is not a sale or realized margin.
+- No price, discount, fee, commission, credit term, trade-finance facility, customer commitment or principal-trading authority is approved by architecture mapping.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| TIA landed cost and offer comparison | Implemented, Not Fully Verified | Deterministic explicit-input calculator and focused tests exist; no live source integration or current test rerun |
+| D06 venture financial scenarios | Implemented, Not Fully Verified | Deterministic three-scenario reference calculator and historical test evidence exist; not persisted/authorized/integrated with D07 approval |
+| Supplier quotation data | Partially Implemented | Supplier offer records exist; not full customer pricing/quote/order lifecycle |
+| AD-050 enterprise pricing, costing and profitability | **PARTIALLY IMPLEMENTED** | Substantive calculators and adjacent finance records exist, but canonical pricing governance, integrated actual-cost/margin lifecycle and operational acceptance remain unproven. |
+
+**Assessment conclusion:** AD-050 is **PARTIALLY IMPLEMENTED** through the TIA landed-cost/offer-comparison calculator, D06 venture financial scenario calculator, supplier offer data and adjacent finance-control/invoice records. These do not establish a complete enterprise pricing and profitability management capability.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; the historical 417-test run is reported only as historical evidence. No price list, customer quote approval, discount policy, market-data provider, live cost integration, credit facility, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

@@ -2085,3 +2085,63 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-050 is **PARTIALLY IMPLEMENTED** through the TIA landed-cost/offer-comparison calculator, D06 venture financial scenario calculator, supplier offer data and adjacent finance-control/invoice records. These do not establish a complete enterprise pricing and profitability management capability.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; the historical 417-test run is reported only as historical evidence. No price list, customer quote approval, discount policy, market-data provider, live cost integration, credit facility, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.48 AD-051 — Unified Enterprise Physical Security, Site Safety & Protective Operations Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-051 row:
+- **Title:** Unified Enterprise Physical Security, Site Safety & Protective Operations Management Architecture.
+- **Summary:** physical security of sites, safety, protection and response to physical incidents.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-046 (Facilities, Workplace, Physical Security & Occupational Safety) and AD-064 (Crisis Management, Emergency Response & Strategic Incident Command).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The Architecture Master Register row and adjacent AD-046/AD-064 architecture references are the recovered scope sources. No dedicated AD-051 specification or physical-security implementation evidence was located in the bounded repository search.
+
+### Adjacent evidence that exists
+
+1. **AD-046 assessment (§6.42)** records that HR lifecycle has a synthetic workplace-safety training assignment/completion/independent verification example. It explicitly does not establish a physical security system, site access system or occupational-safety case-management platform.
+2. **D09 HR lifecycle** supports training and qualification evidence, which may be consumed for security/safety induction when a real role/site requires it; it does not manage guards, access control or protective operations.
+3. **AD-033 cybersecurity** has digital security finding/remediation and Foundation access-control boundaries. Digital identity, application authorization and cyber findings are not physical site access, intrusion detection or guard operations.
+4. **AD-064** is the separate crisis/emergency and strategic incident command architecture. Its catalogue presence does not prove an integrated physical incident response operation.
+5. **AD-046** owns broader facilities/workplace and occupational-safety context. The Owner confirmed that the Group has no physical warehouses; this does not establish that no other site/facility could ever exist, and no facility is assumed here.
+6. Department traceability maps physical security/protective operations to D06 Administration, D01 Operations, D05 Legal & Governance and D02 Technology. This is a functional relevance map only.
+
+### Gaps not evidenced in this inspection
+
+- Physical site/facility security risk assessment, threat model and protection plan.
+- Site, perimeter, building, zone and protected-area security classification.
+- Physical access policy, identity proofing, visitor/contractor authorization, badges/credentials, access schedules and revocation.
+- Guarding/security-provider qualification, mandate, licensing, service levels, supervision and incident reporting.
+- CCTV/video surveillance, intrusion detection, alarms, sensors, access-control devices and monitoring integration.
+- Key, lock, credential, secure-area and asset protection lifecycle.
+- Site entry/exit, visitor logs, vehicle control, delivery screening and prohibited-item controls where lawful and applicable.
+- Protective operations for business visits, executives, sensitive cargo, events or other defined risks.
+- Physical security incident intake, evidence preservation, triage, investigation, escalation and corrective action.
+- Workplace violence, theft, trespass, sabotage, loss, unauthorized access and other physical threat response procedures.
+- Emergency coordination, evacuation, shelter, law-enforcement liaison and crisis handoff with AD-064.
+- Jurisdictional licensing, privacy/surveillance limits, worker rights, retention and evidence-disclosure rules.
+- Physical security system inventory, maintenance, testing, resilience and service-provider continuity.
+- No Group site, security staff, guards, CCTV, alarm, access-control equipment, protective contract or physical incident history is evidenced by this bounded review.
+
+### Boundary and non-duplication rules
+
+- AD-051 owns physical security, protective operations and site-security control lifecycle.
+- AD-046 owns facilities/workplace and occupational-safety context; AD-051 consumes facility/site information and owns the dedicated protective-security controls.
+- AD-064 owns crisis command and emergency response coordination; AD-051 handles site-security detection/response and hands major incidents to AD-064.
+- AD-033 owns cybersecurity and digital privacy/security; physical controls may integrate with digital identity/security but must not be collapsed into cyber access control.
+- AD-030/017 govern legal obligations, contracts, policies and approvals; AD-016 owns enterprise risk/control; AD-038 owns records/evidence lifecycle; AD-041 owns performance analytics.
+- D01 coordinates operating procedures and incident workflow; D05 governs legal/privacy/authority constraints; D06 administers facilities/security-provider costs and contracts with D05 legal input; D02 integrates and secures technical systems; D09 provides workforce identity/training evidence where applicable.
+- Activate only for actual sites, assets, people, activities and risks within Group/Company responsibility. No assumed physical footprint or security operation is created.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Workforce safety training evidence | Implemented, Not Fully Verified within adjacent AD-031/046 HR lifecycle | Synthetic training assignment/completion/independent verification only |
+| Digital security/access control | Partially Implemented within AD-005/033 | Digital identity/security controls do not prove physical access or protective operations |
+| Crisis/emergency coordination | Designed Only / adjacent AD-064 source boundary in this assessment | Catalogue relationship only; no integrated AD-051 physical incident response evidence |
+| AD-051 physical security and protective operations | **Designed Only — catalogue-level scope; detailed specification not assessable** | No dedicated AD-051 specification, physical-security domain model, site-access/guard/monitoring workflow, test suite or operational evidence was located in this bounded review. |
+
+**Assessment conclusion:** AD-051 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent HR training, cyber controls, facilities and crisis architectures are dependencies, not proof of physical security operations.
+
+**W0 disposition:** Documentation-only source assessment. Tests were not executed in this review. No physical security provider, guard, access-control device, surveillance system, site, security credential, permission, external communication, spending, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

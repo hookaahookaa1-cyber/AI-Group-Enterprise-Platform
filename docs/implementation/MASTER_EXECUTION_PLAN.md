@@ -2517,3 +2517,16 @@ Added `docs/architecture/W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026
 - This is internal review, not independent certification, API/schema approval, implementation authorization or W1 acceptance.
 
 **Next dependency-safe action:** D05/D04 resolve the Foundation event fingerprint/privacy preimage and D05 supplies exact producer/action coverage; D02 defines the authoritative opaque-scope resolver proposal. Architecture/Security then review the concrete stream/scope/trust choices. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+
+### 17.52 D05/D04 metadata and D02 opaque-scope decisions — 2026-12-07
+
+Added `docs/implementation/W1_D05_D04_FOUNDATION_WITNESS_METADATA_AND_SCOPE_DECISIONS_2026-12-07.md`.
+
+- D05/D04 bounded policy decision: raw Foundation `reason` and its digest are excluded from Foundation witness envelopes, metadata-linkage fingerprints, manifests, cursors, receipts, recovery records and cross-source proofs by default.
+- Any future digest over the approved non-payload allowlist is explicitly a **metadata-linkage fingerprint**, not a full Foundation record/event digest and not proof that excluded `reason` is unchanged. Foundation remains authoritative for its full original event record.
+- Actor, resource and correlation references are not automatically included; exact D05 producer/action schedules must justify each field. No Foundation producer/action is approved for witness coverage by this decision.
+- D02 opaque-scope guardrail: preserve Foundation `scope_key` as opaque. Require a future authoritative, versioned, exact-match resolver; no parsing, prefix/fuzzy matching, inference, stale fallback or widening. Missing/ambiguous/revoked/unavailable resolution fails closed.
+- No new scope authority, database, API, schema, stream ID, provider, credential, key, retention, export, permission, replay/restore or production action is authorized.
+
+**Next dependency-safe action:** inventory existing authoritative Group/Company/Business scope mapping sources and owners on current main (read-only), then draft the resolver contract against the actual authority. In parallel, prepare a D05 Foundation producer/action schedule template without inventing coverage. Architecture/Security review concrete mappings before any implementation proposal. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

@@ -21765,3 +21765,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47833078727:1:success -->
+
+## 2026-12-07T13:43:35.407Z — PR #1050 closed: docs(w0): map TIA source freshness and offer validity
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 38670c2c3b7f20957f6633bffb7a018d768de37d
+- Base: main
+- Merged: true
+- Merge commit: 0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb
+
+<!-- activity-event:pull_request:closed:5692572655:38670c2c3b7f20957f6633bffb7a018d768de37d -->

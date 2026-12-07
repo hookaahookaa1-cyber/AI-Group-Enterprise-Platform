@@ -15793,3 +15793,14 @@
 - `d29abf388602` docs(architecture): clarify automatic group-wide learning
 
 <!-- activity-event:push:d29abf3886028f92e38487259eb47cb382888a61 -->
+
+## 2026-12-07T02:44:52.224Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d29abf3886028f92e38487259eb47cb382888a61
+- Base: main
+- Merged: false
+- Merge commit: 971a74cc7d52c3f8b8aeba28110f9d8589a0cb57
+
+<!-- activity-event:pull_request:synchronize:5680597484:d29abf3886028f92e38487259eb47cb382888a61 -->

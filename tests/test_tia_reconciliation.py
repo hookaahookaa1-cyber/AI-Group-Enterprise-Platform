@@ -341,5 +341,66 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.transactions.calls), 1)
 
 
+    async def test_transaction_failure_audit_failure_is_characterized_without_policy_change(self):
+        class FailingTransactions(Transactions):
+            async def settle_both(self, case, evidence, *, actor_role_id):
+                self.calls.append(("settle", case, evidence, actor_role_id))
+                raise RuntimeError("transaction unavailable")
+
+        class FailFailureAudit(Audit):
+            async def record(self, **event):
+                self.attempts.append(event)
+                if event["outcome"] == "transaction_failed_or_ambiguous":
+                    raise RuntimeError("audit unavailable")
+                self.events.append(event)
+
+        transactions = FailingTransactions()
+        audit = FailFailureAudit()
+        service = self.build(transactions=transactions, audit=audit)
+
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable") as raised:
+            await service.resolve(
+                actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
+                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+                evidence=self.result_evidence(), correlation_id="corr:failure-audit",
+            )
+
+        # Characterize the current exception ordering only: the secondary sink
+        # error escapes while the transaction error remains its exception context.
+        self.assertEqual(str(raised.exception.__context__), "transaction unavailable")
+        self.assertEqual(len(transactions.calls), 1)
+        self.assertEqual(
+            [event["outcome"] for event in audit.attempts],
+            ["decision_authorized", "transaction_failed_or_ambiguous"],
+        )
+
+    async def test_mismatched_state_audit_failure_is_characterized_without_policy_change(self):
+        class FailMismatchAudit(Audit):
+            async def record(self, **event):
+                self.attempts.append(event)
+                if event["outcome"] == "partial_or_mismatched_state":
+                    raise RuntimeError("audit unavailable")
+                self.events.append(event)
+
+        transactions = Transactions(CoordinatedResolution(
+            "completed", "RESERVED", "RSV-1", ReconciliationStatus.RESOLVED_SETTLED.value,
+        ))
+        audit = FailMismatchAudit()
+        service = self.build(transactions=transactions, audit=audit)
+
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
+            await service.resolve(
+                actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
+                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+                evidence=self.result_evidence(), correlation_id="corr:mismatch-audit",
+            )
+
+        self.assertEqual(len(transactions.calls), 1)
+        self.assertEqual(
+            [event["outcome"] for event in audit.attempts],
+            ["decision_authorized", "partial_or_mismatched_state"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3020,3 +3020,16 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - A9 status: **LOCAL PROTECTIONS PARTIALLY EVIDENCED; END-TO-END REDACTION NOT PROVEN; OPEN**. Source-specific allowlists, exhaustive producer/sink inventory, sentinel matrix and exact-head output-capture tests remain required.
 - Documentation/source inspection only. No runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+## 17.88 — W1 A10 Foundation denial-preservation reconciliation (2026-12-08)
+
+- Added `docs/implementation/W1_A10_FOUNDATION_DENIAL_PRESERVATION_RECONCILIATION_2026-12-08.md`.
+- Inspected exact source in `src/group_foundation/scoped_access.py`: `_audit_scope_denial` directly calls `append_audit`; `require_scope` calls it before raising the intended AccessDeniedError or RecordNotFoundError on scoped denial/not-found branches. An append exception therefore replaces the intended caller-visible result.
+- Inspected `src/group_foundation/access_control.py`: legacy `AccessController.require` also appends inline before raising on denial/not-found branches, with the same structural risk.
+- Existing scoped fault test `test_denial_audit_append_failure_replaces_scoped_access_denial` characterizes the defect; it is not a passing regression. Bounded inventory did not locate equivalent legacy-path injected-append coverage. Normal denial tests and successful-mutation transaction tests are not counted as denial fault evidence.
+- Added the source-specific fault matrix for definite rejection, lost acknowledgement/UNKNOWN, missing-target RecordNotFoundError preservation, allowed-path distinction, no protected side effect, no false allow and safe exception evidence.
+- D01 still does not establish a trusted exact-scope incident/notification API or external delivery acknowledgement. No low-level persistence substitute, parallel exception queue or second effect journal is introduced.
+- A10 status: **SOURCE MAPPED; SCOPED DENIAL-APPEND DEFECT CHARACTERIZED; LEGACY FAULT COVERAGE NOT PROVEN; FIX / REGRESSION TESTS / EXCEPTION EVIDENCE OPEN**.
+- Documentation/source inspection only. No tests run; no runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized. Routine authorized Group-wide commercial reads/research/analysis remain low-friction.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

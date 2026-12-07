@@ -2155,7 +2155,7 @@ Continue W0 per-AD source/test/integration/operational evidence reconciliation a
 
 ### 17.14 W0 exit-readiness consolidation — 2026-12-07
 
-**Current main:** \`4fe0fbd9ec3d580da8de7e0d093421c8a9c88606\`. The consolidated checklist is \`docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md\`; detailed source evidence remains in W0 §§6.1–6.106. The checklist does not amend the phase order or itself constitute W0 acceptance.
+**Current main:** `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`. The consolidated checklist is `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md`; detailed source evidence remains in W0 §§6.1–6.106. The checklist does not amend the phase order or itself constitute W0 acceptance.
 
 **Readiness:** W0 is **NOT READY TO CLOSE**. The physical warehouse current-state question is resolved (no Group warehouse exists today; current TIA stock concerns third-party inventory) and the Company Factory/asset-source scan is complete. Remaining open/partial work includes per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and focused tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; the DEC-GROUP-004 Group Intelligence implementation boundary under W1; third-party inventory design decisions; data ownership/sensitivity assignments; AD-047 full specification recovery; and AD-048/AD-057/AD-058 ratification status.
 

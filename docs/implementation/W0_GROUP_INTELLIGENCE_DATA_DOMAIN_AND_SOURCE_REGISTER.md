@@ -4903,12 +4903,18 @@ A focused inspection was performed on the current main versions of the TIA evide
 ### Disposition
 - Provenance timestamp capture: **PARTIAL / PRESENT**.
 - Human/reviewer classification and criterion-level verification: **PRESENT**.
-- Common source freshness evaluator with source-type-specific policy: **NOT EVIDENCED** in inspected TIA modules.
-- Automatic stale-source warning/blocking behavior: **NOT EVIDENCED**.
+- Approved freshness principle: **PRESENT** under Owner-approved DEC-TIA-DATA-001 §7 — freshness is field-, source- and decision-specific, not a universal TTL; rechecks reuse prior evidence and do not automatically require supplier contact.
+- Common technical source-freshness evaluator applying that principle: **NOT EVIDENCED** in inspected TIA modules.
+- Automatic stale-source warning/blocking behavior derived from field/source/decision context: **NOT EVIDENCED**.
 - Offer expiry enforcement at intake, review, dispatch or commercial comparison: **NOT EVIDENCED** in inspected paths.
-- Approved source-type freshness thresholds, offer expiry grace rules or override authority: **NOT FOUND** in the reviewed project baseline text available for this audit. Do not invent thresholds or convert the OUTDATED enum into an automatic rule.
+- Detailed source-class thresholds, offer-expiry grace rules and override authority: **NOT SPECIFIED** in DEC-TIA-DATA-001 or the reviewed baseline. Do not invent thresholds or convert the OUTDATED enum into an automatic rule.
 
 ### Required next work
-Keep the current evidence and timestamp fields. Before implementing enforcement, establish an Owner-approved policy matrix for source classes (for example: legal registry, certificate, company website, product specification, logistics quote, market price and supplier offer), what timestamp is authoritative for each class, whether the result is warning-only or blocking, who may override it, and the audit requirements. Define offer expiry behavior separately from source freshness. Then implement a shared evaluator and focused tests for boundaries, missing timestamps, timezone normalization, manual overrides, source updates and expired offers. Until policy approval, preserve timestamps and explicit unknown/unverified states; do not display a derived freshness status as fact.
+Preserve DEC-TIA-DATA-001 §7 as the governing principle. Derive a detailed field/source/decision policy matrix only for the actual TIA fields and workflows requiring enforcement; it must identify authoritative timestamps, context, warning/block behavior, override authority and audit requirements. Handle offer expiry separately from general source freshness, retaining quote validity and the material-change/approval-staleness rules in DEC-TIA-DATA-001 §§3.3 and 7. Then implement a shared evaluator and focused tests for boundaries, missing timestamps, timezone normalization, manual overrides, source updates and expired offers. Until the detailed rules are approved under the applicable authority, preserve timestamps and explicit unknown/unverified states; do not display a derived freshness status as fact.
 
 This audit is bounded to the named current files/tests and reviewed project baselines; it does not claim a repository-wide proof that no generic date utility exists. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+### 6.124A Correction — DEC-TIA-DATA-001 freshness principle (2026-12-07)
+
+The exact audit in §6.124 must be read together with the Owner-approved DEC-TIA-DATA-001, especially §§3.3 and 7. The project does have an approved freshness principle: freshness is field-, source- and decision-specific, not one universal TTL; rechecks should reuse prior records/evidence and do not automatically trigger supplier contact; material commercial-term changes can make a prior approval potentially stale and require the appropriate renewed decision. The gap is not absence of a freshness principle. The gap is the missing shared technical evaluator and detailed source/field/decision policy/acceptance tests, plus missing offer-expiry enforcement in the inspected services. No universal or source-specific numeric thresholds are approved by DEC-TIA-DATA-001. This correction supersedes any reading of §6.124 that suggests no approved freshness principle exists.

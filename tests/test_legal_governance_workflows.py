@@ -225,7 +225,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(PermissionError,"legal read denied"):
             self.service.due_obligations(_legal_actor("EMP-LEGAL","p-legal"),self.scope,
                 through_date="2027-01-01",correlation_id="legal-read-denied")
-        self.assertFalse(any("through_date" in event for event in self.audit.events))
+        self.assertEqual(self.audit.events,[])
 
 
 if __name__=="__main__":

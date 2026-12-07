@@ -1793,7 +1793,7 @@ This section supersedes older checkpoint status only where the live repository e
 - D06 invoice and D05 legal due-obligation lists are capped at 500 without completeness markers; D06 budget reports fail closed at 500. D06 invoice/budget/ledger read facades lack focused service-level read tests; D05 due-obligations has one happy-path read test.
 - TIA evidence/verification/offer timestamps and OUTDATED states exist, but no common freshness evaluator or offer-expiry enforcement was found in the inspected services.
 - Knowledge/Research reads are exact-scope, purpose-bound and audited; the dedicated cross-company Group Intelligence principal and Group-wide knowledge discovery/reuse layer are not implemented.
-- AD-047 is approved under DEC-ARCH-001 but its full canonical specification remains a source-recovery gap. AD-048/AD-057/AD-058 ratification remains unconfirmed.
+- AD-047 is approved under DEC-ARCH-001 but its full canonical specification remains a source-recovery gap. AD-048/AD-057/AD-058 baseline catalogue entries remain approved; their separately reviewed adaptation proposals are not ratified. AD-057's original detailed specification remains a source-recovery gap.
 
 **Current repository stack:** seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; #985/#988 are closed unmerged. Issues #510/#521/#455 remain OPEN. No runtime permissions, providers, credentials, deployments, external communications or production behaviors were activated by the W0 documentation work.
 

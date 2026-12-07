@@ -4575,7 +4575,7 @@ Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OP
 
 ### AD-019 — Planning, Portfolio & Strategic Execution
 
-- `src/group_operating_systems/strategy/models.py`, `repository.py` and `service.py` implement typed objectives, OpportunityRecord, market sizing, business cases, revenue evidence and a purpose/audit-linked `portfolio_snapshot`.
+- `src/group_operating_systems/strategy/models.py`, `repository.py` and `service.py` implement typed objectives, OpportunityRecord, market sizing, business cases, revenue evidence and an exact-scope, audited `portfolio_snapshot` (correlation-linked; no explicit purpose parameter).
 - `StrategyApplicationService.portfolio_snapshot` requires `portfolio.read` for the exact supplied scope, reads opportunities and revenue with a 500-record limit, fails closed when either reaches 500, and records a strategy-read audit event. Repository `list_for_scope` uses exact Group/Company/Business filters; no cursor/snapshot pagination contract is exposed.
 - `tests/test_strategy_business_development_workflows.py` covers the opportunity/business-case/revenue lifecycle, same-scope portfolio snapshot, stage/evidence controls and scope isolation.
 - **Gap:** no typed TIA-to-D07 opportunity/counterparty/evidence adapter or cross-company Group Intelligence feed was established in the inspected code. Generic source/evidence references and a scoped portfolio snapshot do not prove integrated Group-wide intelligence.

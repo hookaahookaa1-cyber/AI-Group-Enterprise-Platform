@@ -2651,3 +2651,16 @@ Added `docs/implementation/W1_D02_EC05_EXACT_EVIDENCE_REGISTRATION_ACCESS_INTEGR
 - Existing focused tests were inspected only; no tests run. Cross-store storage remains non-atomic, SQLite/filesystem are reference/local adapters, and lost-ack/production durability remain unproven.
 
 Documentation/source inspection only; no runtime/schema/API/resolver/permission/grant/provider/credential/key/retention/export/replay/restore/deployment/production change. EC-05 technical contract remains DRAFT; ARCHSEC review remains REVIEWED-WITH-BLOCKERS; AD-040 independent assurance remains outstanding. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+### 17.62 D02 exact EC-06 registry creation / Owner structural-write mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC06_EXACT_REGISTRY_CREATION_OWNER_WRITE_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC06-001 and current PR #1067 source.
+
+- Enumerated all ten current `RegistryService.register_*` action values and all ten current Foundation Owner-wrapper action values; explicitly separated the eight EC-06 resource types from `principal_identity` (EC-01) and `assignment` (deferred).
+- Mapped exact SYSTEM creation event actor, enrolled Owner employee actor, resource IDs, opaque scope strings, parent checks and compound Company + Business creation path. Preserved paired SYSTEM/Owner events as separate records.
+- Identified scope heterogeneity and gaps: no universal scope resolver; ReportingRelationship source does not prove manager/report Group membership; direct/internal SYSTEM events do not identify initiating principal; bounded source review is not repository-wide callsite census.
+- Inspected transaction/fault tests: only selected Group Owner-event append rejection proves rollback on SQLite reference adapter; no full per-resource SYSTEM/Owner append/lost-ack/ambiguous-commit matrix or production durability proof. Tests were inspected, not run.
+- Reconciled D01, D04, Architecture/Security, EC-01/02/03/07 boundaries and Company Factory cross-class links. Preserved no inference of legal incorporation, ownership transfer, permission grants, assignments, identity appointment or launch.
+- Explicitly kept ordinary authorized group-wide research/read/analysis/coordination low-friction; EC-06 is not a general internal access-control or per-record witness gate.
+
+Documentation/source inspection only. No runtime/schema/API/scope resolver/permission/grant/assignment/provider/credential/key/retention/export/replay/restore/deployment/production change. EC-06 D02 mapping remains bounded draft pending repository-wide callsite and cross-department closure; AD-040 independent assurance remains outstanding. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three production gates NOT PROVEN; TIA production integration remains after accepted W7.

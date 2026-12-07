@@ -1802,6 +1802,6 @@ This section supersedes older checkpoint status only where the live repository e
 
 ## W0 exit readiness assessment — 2026-12-07
 
-Use \`docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md\` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.106 and Master Execution Plan v3.8. The checklist is not W0 acceptance.
+Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.106 and Master Execution Plan v3.8. The checklist is not W0 acceptance.
 
 Current open/partial items: per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and service-level tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; DEC-GROUP-004 cross-company Group Intelligence implementation under W1 gates; TIA third-party inventory contract decisions; data-owner/steward/custodian and sensitivity assignments; AD-047 full specification source recovery; and AD-048/AD-057/AD-058 approval status. W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2.

@@ -23634,3 +23634,14 @@
 - First line: ## D05/D04 metadata and D02 scope-resolution decisions recorded — 2026-12-07
 
 <!-- activity-event:comment:7490433151 -->
+
+## 2026-12-07T17:29:52.847Z — PR #1067 edited: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 96f64d7ba1183d01b9a2fb1bb1ac607008d160c8
+- Base: main
+- Merged: false
+- Merge commit: c8bf1cf284fdcd8fb848059e3394b846c2bc25f2
+
+<!-- activity-event:pull_request:edited:5694979227:96f64d7ba1183d01b9a2fb1bb1ac607008d160c8 -->

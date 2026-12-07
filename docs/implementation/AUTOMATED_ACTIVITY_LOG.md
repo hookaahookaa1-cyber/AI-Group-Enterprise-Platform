@@ -22560,3 +22560,11 @@
 - `3311d3dffcb6` docs(plan): record AD-067 current-main evidence boundary
 
 <!-- activity-event:push:3311d3dffcb696c978e301de21f3e7970ebb0a84 -->
+
+## 2026-12-07T15:02:16.654Z — Push to refs/heads/docs/w0-ad067-current-main-source-test-crosswalk-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36a117d005fd` docs(w0): refresh AD-067 source and test evidence
+
+<!-- activity-event:push:36a117d005fd34e9c513b7fbfba0d5b707b6659d -->

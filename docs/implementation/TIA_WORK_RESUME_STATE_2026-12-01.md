@@ -1860,3 +1860,12 @@ W0 §6.118 records the exact modules loaded by `tests/run_enterprise_department_
 This verifies execution of the listed reference test modules, not per-AD or operational acceptance. AD-065 has general Research tests but no dedicated geopolitical/macro scenario suite; AD-066 remains W4-gated; AD-073 lacks full shared-service delivery acceptance; AD-067–072 retain their documented dedicated-lifecycle gaps.
 
 Current baseline before this documentation increment: main `22e059b16dbcfd183348f212d2d34e055b721c67`; Master Execution Plan v3.16; W0 source register through §6.118. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## Current live repository checkpoint — PR #1037 merged (2026-12-07)
+
+Main is verified at `f773e0056790bfa9354ad643ee71e5905f273119`. PRs #1032–#1037 are merged. PR #1037 exact-head Final Enterprise Batch run `47757092490` passed 995 tests with zero failures/errors/skips; Project Activity Ledger run `47757092649` succeeded.
+
+Seven older PRs remain OPEN/DRAFT/non-mergeable: #958, #950, #949, #910, #904, #902 and #169. Their exact base/head SHAs and safe dispositions are recorded in W0 §6.119; do not merge them wholesale. Open blocker issues: #510, #521 (W1 / blocking W2), #455, #417, #518 and #507 (deferred).
+
+Master Execution Plan v3.17; W0 source register through §6.119. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

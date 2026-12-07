@@ -1,9 +1,9 @@
 # W0 Exit Readiness Checklist — 7 December 2026
 
 **Status:** Working readiness assessment — **NOT READY TO CLOSE**  
-**Baseline:** `main` at `22e059b16dbcfd183348f212d2d34e055b721c67`  
-**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.16  
-**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.118  
+**Baseline:** `main` at `f773e0056790bfa9354ad643ee71e5905f273119`  
+**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.17  
+**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.119  
 **Architecture crosswalk:** [Owner-directed enterprise capability reconciliation](OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md) §12
 
 This checklist consolidates the existing W0 work and exit dependencies. It does not create a new phase, change the approved W0–W7 order, or itself constitute W0 acceptance.
@@ -21,7 +21,7 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 | DEC-GROUP-004 Group Intelligence | **APPROVED DESIGN; CROSS-COMPANY RUNTIME NOT IMPLEMENTED** | AD-018 Knowledge exposes exact-scope, purpose/classification/audit-bound single-record reads; AD-019 Strategy exposes exact-scope audited portfolio reads without an explicit purpose parameter; AD-036 provides scoped registries/local provenance; AD-041 has bounded task metrics/reports. None implements the dedicated cross-company Group Intelligence principal, discovery index or cross-company TIA-to-D07 feed. W1 must define and prove task/purpose binding, exact source scope, classification, evidence access, provenance, complete enumeration and durable audit. |
 | Audit producer, read/search/bulk completeness | **BOUNDED INVENTORY; NOT EXHAUSTIVE** | W1 audit producer inventory is representative, not a complete source/consumer census. Reconcile direct Foundation producers, domain-specific audit sinks, TIA relays, dynamic action values, acknowledgements, complete history and exact-scope read paths under W1/D02. |
 | Data ownership and sensitivity | **OPEN** | Named Data Owner/Steward/Custodian assignments and the applicable sensitivity/classification policy remain unresolved where not yet formally assigned. Preserve OPEN/UNKNOWN; do not infer roles or permissions. |
-| Live repository and issue stack | **REFRESHED; OPEN WORK REMAINS** | Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable and must not be merged wholesale. Issues #510/#521/#455 remain OPEN. The current state is in W0 §6.106 and Master Execution Plan §17.14. |
+| Live repository and issue stack | **REFRESHED; OPEN WORK REMAINS** | Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain OPEN and non-mergeable; their exact base/head SHAs and dispositions are in W0 §6.119. Issues #510/#521/#455/#417/#518/#507 remain OPEN (with #507 explicitly DEFERRED). PRs #1032–#1037 are merged. The current live stack is in W0 §6.119 and Master Execution Plan §17.24. |
 | Formal W0 exit review and acceptance | **NOT STARTED — W0 NOT READY** | Complete the open evidence workstreams, reconcile the current PR/issue stack, then perform a formal W0 exit review and obtain the required Owner acceptance. |
 
 ## 2. Required evidence before W0 can be considered for closure

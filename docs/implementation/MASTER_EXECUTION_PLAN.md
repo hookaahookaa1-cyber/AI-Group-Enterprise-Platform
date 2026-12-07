@@ -2609,3 +2609,16 @@ Added `docs/implementation/W1_D02_EC01_IDENTITY_AUTH_SESSION_EXACT_PRODUCER_OUTC
 - Preserved no-secret audit requirements and the throughput guardrail: no witness dependency or per-record approval for ordinary authorized Group-wide collaboration.
 
 Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.59 D02 exact EC-03 approval / decision / reserved-authority producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC03_APPROVAL_DECISION_RESERVED_AUTHORITY_EXACT_PRODUCER_MAPPING_2026-12-07.md` from D05-W1-EC03-001/002 and bounded inspection of Foundation approval workflow, DecisionPolicyService, catalog approval application, Company Factory Owner-decision service and focused tests.
+
+- Mapped Foundation approval request create/evidence attach/submit/review/final decision/withdraw, successful ApprovalRecord, provider usage-overrun artifact create/approve/revoke; preserved the rule that rejected final requests do not create ApprovalRecord.
+- Mapped versioned DecisionRecord create/transition separately from ApprovalRequest and ApprovalRecord; identified caller-supplied actor/requester/preparer/reviewer IDs whose trusted identity composition is not yet proven.
+- Mapped catalog approval case creation/read/event-read/submit/review/CEO/director decision/withdraw, preserving catalog case-event stream separately from Foundation AuditEvent mirrors and principal-ID vs employee-ID attribution.
+- Mapped immutable Company Factory Owner-decision preparation artifact and exact Foundation approval request linkage; explicitly not a final approval or provisioning action.
+- Recorded transaction boundaries as source facts only; require append rejection/lost-ack/reopen tests and selected-adapter evidence before durability claims.
+- Reaffirmed no approval event proves underlying commercial/legal/financial action execution and no EC-03 gate is added to routine Group-wide research/read/analysis/collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

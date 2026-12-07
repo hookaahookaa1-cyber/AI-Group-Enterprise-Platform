@@ -192,5 +192,38 @@ class DoubleEntryLedgerAcceptanceTests(unittest.TestCase):
         self.assertEqual(audit.events,[])
 
 
+    def test_trial_balance_audit_failure_is_propagated(self):
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from group_operating_systems.finance.ledger_service import SQLiteAccountingApplicationService
+
+        class _Context:
+            def verify(self,context): return context
+        class _Authorizer:
+            def require_scope(self,employee,permission,scope):
+                if employee!="EMP-003" or permission!="p.ledger.read" or scope!=self_scope:
+                    raise PermissionError("ledger read denied")
+        class _FailingAudit:
+            def record_accounting_event(self,**event):
+                raise RuntimeError("ledger read audit unavailable")
+
+        self.posted(self.journal())
+        self_scope=self.scope
+        service=SQLiteAccountingApplicationService(
+            context_verifier=_Context(),authorizer=_Authorizer(),repository=self.repo,
+            approval_verifier=object(),audit_sink=_FailingAudit(),transaction_context=lambda:self.db,
+            permission_refs={"account.create":"p.account.create","account.read":"p.account.read",
+                "journal.create":"p.journal.create","journal.post":"p.journal.post",
+                "ledger.read":"p.ledger.read"},clock=lambda:"2026-11-28T12:00:00Z")
+        actor=TrustedRequestContext(
+            principal=TrustedPrincipal(principal_id="principal-finance",employee_id="EMP-003",
+                issuer="https://synthetic.invalid",subject="principal-finance"),
+            authenticated_at="2026-11-28T10:00:00+00:00",
+            authentication_method="synthetic_test_fixture",expires_at=1795860000,
+            session_id="session:EMP-003")
+        with self.assertRaisesRegex(RuntimeError,"ledger read audit unavailable"):
+            service.read_trial_balance(actor,self.scope,period_start="2026-11-01",
+                period_end="2026-11-30",currency="USD",correlation_id="ledger-read-audit-failure")
+
+
 if __name__ == "__main__":
     unittest.main()

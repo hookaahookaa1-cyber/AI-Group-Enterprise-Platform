@@ -2917,3 +2917,16 @@ Added W1_A1_A6_TIA_PRE_SERVICE_DENIAL_AND_CALLER_OUTCOME_RECONCILIATION_2026-12-
 - A1/A6 remain PARTIALLY EVIDENCED / OPEN. Concrete Foundation authorizer/audit tests, exhaustive local branch tests, terminal-ack resolution and full redaction evidence remain open.
 
 No tests were executed. Documentation-only; no runtime/API/schema/permission/provider/credential/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.81 A2 trusted actor and exact scope source reconciliation — 2026-12-07
+
+Added W1_A2_TRUSTED_ACTOR_AND_EXACT_SCOPE_BINDING_RECONCILIATION_2026-12-07.md and updated A2 in the Architecture/Security closure crosswalk.
+
+- Distinguishes role_id, Foundation principal_id, employee_id, worker_id, attempt_id and task/correlation references. None is interchangeable by default.
+- Confirms the concrete policy-bound authorizer obtains worker-specific credentials and checks authenticated Foundation employee_id equals the exact task-store worker_id; task policy and lease bind worker/attempt.
+- Finds role-only ToolBroker actor_id and SecretAccessContext principal_id remain role_id metadata; Foundation principal/employee are not propagated into those records in inspected path.
+- Secret gateway maps alias to exact Business key and performs fresh Foundation authorization; Secret audit context does not carry Group/Company. No inferred scope widening or generic parser is authorized.
+- A2 remains PARTIALLY EVIDENCED / OPEN. Concrete identity-binding tests, Foundation audit actor/scope proof, role-only semantics, cross-source continuity, and authoritative versioned scope resolver remain open.
+
+No tests executed; documentation-only. No runtime/API/schema/permission/provider/credential/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three production gates NOT PROVEN; TIA production integration after accepted W7.

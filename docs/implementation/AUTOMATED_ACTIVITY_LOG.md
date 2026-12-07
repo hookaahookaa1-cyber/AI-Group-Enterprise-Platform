@@ -23208,3 +23208,14 @@
 - `3c95a17aebca` docs(w1): add cross-department evidence crosswalk for GAP-06/GAP-07
 
 <!-- activity-event:push:3c95a17aebca098187471d3787c03e1242c9f3df -->
+
+## 2026-12-07T17:17:28.761Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3c95a17aebca098187471d3787c03e1242c9f3df
+- Base: main
+- Merged: false
+- Merge commit: 1f7b029bbd56e93fe67bc3e5239e1a44fd58d7ca
+
+<!-- activity-event:pull_request:synchronize:5694979227:3c95a17aebca098187471d3787c03e1242c9f3df -->

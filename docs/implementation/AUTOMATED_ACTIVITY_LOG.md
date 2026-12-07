@@ -20263,3 +20263,11 @@
 - `eda4f160de09` docs(w0): add exact-head per-domain test checkpoint
 
 <!-- activity-event:push:eda4f160de09564286ac2b8961b7dde8b73c5608 -->
+
+## 2026-12-07T05:32:46.576Z — Push to refs/heads/docs/w0-enterprise-batch-per-ad-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23807b06aebf` docs(w0): refresh checklist through section 6.118
+
+<!-- activity-event:push:23807b06aebf36339a8e10129291237e83c19ea5 -->

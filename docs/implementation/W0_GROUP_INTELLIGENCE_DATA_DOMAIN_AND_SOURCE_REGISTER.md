@@ -3674,7 +3674,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No enterprise service catalogue was promoted to approved/active, no SLA/OLA target or intercompany charge was created, and no shared-service contract, service fee, chargeback, external provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.44 Owner-approved Funding & Capital Access Intelligence — DEC-GROUP-013 (2026-12-07)
+## 6.90 Owner-approved Funding & Capital Access Intelligence — DEC-GROUP-013 (2026-12-07)
 
 The Owner approved a Group-wide Funding & Capital Access Intelligence capability. Canonical design: `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`. It discovers, classifies, screens, validates, evaluates, prepares and tracks grants, technical assistance, concessional/development finance, credit lines, guarantees, trade finance, venture debt, equity and related lawful support for eligible Group Companies, Businesses and projects.
 
@@ -3686,22 +3686,22 @@ The Owner approved a Group-wide Funding & Capital Access Intelligence capability
 
 **W0 disposition:** add to the enterprise capability reconciliation and map to existing architectures. Do not treat this as a W0–W7 reorder, a new production gate or TIA integration authorization. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
-## 6.45 Group structure clarification — one Holding with subsidiary Companies
+## 6.91 Group structure clarification — one Holding with subsidiary Companies
 
 For purposes of the approved Group vision, AI Group is one Holding-level institutional operating system with multiple subsidiary Companies and diverse Businesses, served by one Group Core. It is not a federation of multiple independent Holding companies. Company-level legal identity (where applicable), workspaces, data, permissions, budgets and operating accountability remain distinct. The Group Core provides reusable intelligence and shared capabilities; Industry/Commodity Specialist Packs extend domain knowledge; Company Factory configures only the capabilities relevant to each subsidiary's approved operating model. This clarifies the target structure under DEC-GROUP-005 and does not assert legal incorporation or runtime implementation.
 
 
-## 6.46 Online-first, offline-capable bidirectional synchronization — DEC-GROUP-014
+## 6.92 Online-first, offline-capable bidirectional synchronization — DEC-GROUP-014
 The Owner-approved operating direction is online-first with offline-capable read/work, optional bounded local intelligence and controlled bidirectional synchronization after reconnect. Canonical specification: `docs/architecture/ONLINE_FIRST_OFFLINE_CAPABLE_BIDIRECTIONAL_SYNC.md`. Required controls include exact-scope cache access, provenance, versioning, idempotency, conflict detection/resolution, authorization/policy revalidation, audit and pending-only treatment of external/legal/financial actions. Reuses AD-003/007/009/011/018/033/034/037/038/041/073; no new architecture ID, department or phase.
 
 **Evidence classification:** Approved Design / Not Implemented or Not Verified by this documentation change. No offline client, local model, encrypted device cache, bidirectional sync runtime, conflict-resolution service or production continuity capability is claimed. This direction remains within W0–W7; W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; three mandatory production gates remain NOT PROVEN.
 
 
-## 6.47 Project conversation decision reconciliation
+## 6.93 Project conversation decision reconciliation
 The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 must not be promoted to formal Owner-approved status without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
 
 
-## 6.48 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
+## 6.94 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
 
 The Owner confirmed the Group-wide commercial operating principle: commercial knowledge and reusable source/evidence discovered by any Company, department or Agent should be available for reuse across the Group by default, according to the receiving Agent's business domain and task. The originating Company/Agent must remain visible in provenance; discovery does not confer exclusive ownership of reusable commercial knowledge. This expands the practical interpretation of DEC-GROUP-004 and DEC-GROUP-005 and is aligned with the original Group vision.
 
@@ -3725,7 +3725,7 @@ The Owner confirmed the Group-wide commercial operating principle: commercial kn
 **Evidence classification:** Owner-approved design direction / documentation-only in this PR. No runtime Group knowledge graph, search reuse engine, source synchronization, cross-company provider matching, performance-learning model, permissions change, provider integration, external action or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.49 Automatic Group-wide learning from evidence and outcomes
+## 6.95 Automatic Group-wide learning from evidence and outcomes
 
 Institutional learning is Group-wide and automatic by default: when a Company/Agent produces a source-grounded finding or records an actual commercial/operational outcome, the resulting reusable lesson is incorporated into shared Group intelligence without a separate meeting or routine administrative approval. All relevant Companies/Agents may benefit according to their task/domain. Capture the evidence, originating Company/Agent, event and observation dates, context, sample size, confidence, contrary evidence and limitations. Distinguish observed/verified facts from inferences, predictions and recommendations. Update future recommendations from actual quote validity, supplier responsiveness, negotiated outcomes, delivery reliability, quality, costs, delays, claims and customer/operational results. Do not generalize beyond the evidence or convert one transaction into an absolute supplier/provider rating. Automated learning must not silently rewrite source records, Company transactions, contracts or financial/legal obligations; it updates derived institutional knowledge and recommendations with provenance and version history. Corrected or disputed outcomes append new evidence and preserve prior history. Learning and knowledge reuse do not themselves authorize external communications, commitments, payments, legal actions or other reserved execution.
 

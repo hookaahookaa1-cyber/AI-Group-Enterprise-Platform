@@ -2475,3 +2475,18 @@ After §17.47, the exact PR HEAD `48297fac806abfa5bddffa82036eccc4a8e23ec2` was 
 - No application tests were run; documentation-only scope remains unchanged.
 
 This validates ledger recording only. It does not close GAP-06/GAP-07, accept W1, satisfy production gates or authorize merge/implementation.
+
+
+
+### 17.49 Delegated internal determinations — GAP-06/GAP-07 and 11 audit ports — 2026-12-07
+
+The interim departmental decision-surrogate authority under DEC-AUTH-001 and DEC-W1-001 was exercised within existing D01, D04, D05, Architecture and Security mandates. The complete decision record is `docs/implementation/W1_DELEGATED_DECISIONS_GAP06_GAP07_SOURCE_PORTS_2026-12-07.md`.
+
+- **D05-W1-SOURCE-PORT-002:** made an explicit current-inventory disposition without expanding EC-01–EC-12. Only the five exact Task Output actions remain included in EC-07. WorkloadExchange is deferred as a candidate EC-01 source pending exact mapping. Task creation, task transition, handoff, Operations read and evaluation ports are not included in EC-07 at this decision. TalentProfile, AgentCapabilityProfile, TalentMatch and AgentCapabilityMatch remain UNCLASSIFIED. Existing D05-W1-SOURCE-PORT-001 conservative hold remains in force.
+- **DEC-W1-GAP06-001 / DEC-W1-SEC06-001:** accepted bounded design/security guardrails preserving Foundation AuditEvent, Group Tool witness, TIA source outboxes and SecretAccessAuditEvent as distinct models and evidence boundaries. No universal witness rule, implicit identity/sequence mapping or bridge is approved; exact scope authorization and UNKNOWN/quarantine handling apply.
+- **DEC-W1-GAP07-001:** accepted bounded design guardrails for source-specific, snapshot/high-water-pinned, read-only enumeration. Completeness is limited to a named source/class/scope/range; partial or unprovable enumeration remains UNKNOWN / NOT_PROVABLE. No global completeness API or reconciler is approved.
+- **D01-W1-GAP06-GAP07-001:** approved internal operational handling principles for distinct PENDING/COMMITTED/REJECTED/UNKNOWN states, quarantine, same-identity resolution and no blind retry. Existing runbook remains draft until alerting, ownership, escalation, limits and restore-drill evidence are proven.
+- **D04-W1-GAP06-GAP07-001:** accepted provenance/minimization objectives with conditions only; no retention, sensitivity tier, legal hold, deletion, archive provider or historical export/read permission is selected.
+- These are internal delegated determinations, not external legal advice, independent certification, technical implementation or phase acceptance. Material architecture/scope changes, trust-root/key custody, provider/cost, production permissions, lifecycle decisions reserved to Owner/legal process, restore/cutover and deployment remain gated.
+
+**Next dependency-safe action:** D02 prepares source-specific GAP-06 mapping and GAP-07 enumeration contract proposals against the approved guardrails; Architecture/Security then review those concrete proposals. D01 and D04 review the resulting operational and records implications. No runtime/schema/API/permission/provider/credential/retention/replay/restore/production changes are authorized by this documentation decision. GAP-06 and GAP-07 remain OPEN for contract/evidence; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

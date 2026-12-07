@@ -836,3 +836,7 @@ Dependencies: W1 exact-scope authorization, audit, credential/session and durabl
 ## 26. W0 dependency — AD-059 simplified scope approved (2026-12-07)
 
 The Owner approved a concise AD-059 scope covering counterparty/transaction risk indicators, inconsistency detection, evidence/history, and escalation for qualified review. Dependencies: AD-016, AD-028 and AD-060. Reuse existing Group records and controls; do not infer legal obligations or treat alerts as findings. Jurisdictional rules require validation and reserved actions remain approval-gated. Design approval does not establish implementation. W1 remains OPEN / BLOCKING W2; W7 acceptance remains required.
+
+## 27. W0 dependency — AD-060 credit and trade-finance coverage (2026-12-07)
+
+Reuse D06 ledger, invoice/settlement, budget and funding records where applicable, but preserve the distinction between these records and AD-060 credit/facility decisions. W0 has not established a complete AD-060 workflow or detailed approved specification. Any later design must link to AD-016 risk, AD-029 finance, AD-030 legal and relevant trade records; W1 controls and W7 acceptance remain mandatory. No lending or guarantee execution is inferred.

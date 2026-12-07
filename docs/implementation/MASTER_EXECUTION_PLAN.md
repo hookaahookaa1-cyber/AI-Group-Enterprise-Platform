@@ -2758,3 +2758,18 @@ Added `docs/implementation/W1_D02_EC12_SECRET_ACCESS_CREDENTIAL_LIFECYCLE_EXACT_
 No runtime/schema/API/provider/permission/credential/key/retention/exception-channel/history/bridge/replay/restore/deployment/production changes. Secret bytes remain excluded from audit; ordinary authorized Group-wide commercial collaboration remains low-friction and is not restricted by audit eligibility.
 
 EC-12 exact source mapping recorded only. Cross-department D02 contract and production use remain gated; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.69 D02 cross-class integration reconciliation EC-01–EC-12 and Owner-decision correction — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_INTEGRATION_RECONCILIATION_EC01_EC12_2026-12-07.md`.
+
+- Reconciled the three core event sources (Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent and SecretAccessAuditEvent), three distinct provider/model source outboxes and their Foundation relay copies, and separate witness/anchor/recovery/incident/notification proof objects.
+- Confirmed the D02 envelope is a typed correlation/link proposal only; source identities, operation identities, producer actions, actor IDs, scopes, outcomes and acknowledgements remain source-specific. Correlation does not merge records or transfer witness/recovery proof.
+- Reconciled source-map maturity: dedicated EC-01–EC-07 and EC-10–EC-12 maps exist on the current branch; dedicated exact D02 EC-08 and EC-09 maps remain missing and are next. A map's existence is not full producer/test acceptance.
+- Consolidated blockers: exact EC-08/09 producer mapping; actor and opaque-scope provenance; stable event/operation/attempt identity; boundary-specific append/relay/witness/recovery/incident outcomes; denial preservation; complete history enumeration; concrete TaskOutputAuditSink and ReconciliationAuditSink; production witness/anchor/recovery proof; D01 trusted incident/notification creation; D04 records lifecycle.
+- Corrected prior draft language requiring AD-040 external reviewer appointment/independent assurance as an internal W1 gate. Owner-approved DEC-GROUP-003 supersedes that language: external independent assessment is deferred until Owner separately explores commercialization. Internal verification, evidence, testing, security, failure-domain separation, exact-scope authorization, durable recovery, Owner approval and production gates remain mandatory. No independent certification is claimed.
+- Reaffirmed DEC-GROUP-004 and DEC-TIA-DATA-001: permitted Group commercial knowledge is reusable by authorized Agents without routine per-record approval. Audit-witness eligibility/history completeness are not access-control rules and must not block ordinary research, reads, comparison, analysis or coordination. Historical audit-log read/export remains separately governed.
+- Appended explicit supersession clarifications to the D02 cross-class draft, Architecture/Security review and AD-040 scope supplement. Their prior conflicting assurance-gate language must be read subject to DEC-GROUP-003.
+
+No runtime/schema/API/provider/permission/key/retention/bridge/history-export/replay/restore/deployment/production change. PR #1067 remains Draft. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.56 — W1 D05 helper caller fan-in register (2026-12-08)
+**Version:** 3.57 — W1 A9 exception sink conformance matrix (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 999c30d0bfa0a6ac1da3353613e65db3190c9b78 (2026-12-08; PR #1106 A9/D05 indirect-source census merged)
+**Current main HEAD before this documentation increment:** ea19cd56a77039056c505f3e6b2d5da399a4d6a1 (2026-12-08; PR #1107 D05 helper caller fan-in merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2899,3 +2899,16 @@ The bounded helper-caller register in `docs/implementation/W1_D05_HELPER_CALLER_
 - These helper caller values are additional source-level fan-in rows, not additional direct `AuditEvent(...)` constructor expressions. The bounded 77-row register remains unchanged.
 
 This is source enumeration only. It does not establish exhaustive repository producer coverage, production composition, typed append acknowledgement, same-event read-back, complete history, independent witness custody or production readiness. No new D05 class/action inclusion, bridge, sink, schema or runtime behavior is authorized. No application tests were run. A9, D05, GAP-06, GAP-07, A10 and W1 remain open; W1/#521 blocks W2.
+
+
+### 17.74 W1 A9 — exception sink conformance matrix — 2026-12-08
+
+The bounded source/test review in `docs/implementation/W1_A9_EXCEPTION_SINK_CONFORMANCE_MATRIX_2026-12-08.md` separates local logger evidence, gateway traceback evidence, raw hook-object exposure and unreviewed telemetry/runtime sinks.
+
+- Four local `_logger.error` sites were found in `secrets.py`, `scoped_access.py` and `tool_broker.py`. The two Foundation denial paths have sentinel/log-capture tests; equivalent captured-log regression evidence was not identified for the two ToolBroker pre-provider bookkeeping-failure paths.
+- The two TIA secret-gateway probes assert sentinel absence from formatted traceback and `__context__`/`__cause__` are None. This is limited to those gateway branches.
+- After provider entry, ToolBroker marks UNKNOWN and passes the original exception object to an optional dynamic reconciliation hook. The only exact-match concrete implementation found is typed/minimized in its inspected persistence path, but the generic hook contract still permits raw exception inspection and is not constrained by a DTO/allowlist.
+- Explicit tracing/crash-reporter source matches were not found in bounded searches; actual framework instrumentation, exporters, hosted pipelines, CI artifacts, external runtime configuration and production telemetry remain UNKNOWN / NOT PROVEN.
+- Ten sink/exception conformance cases are proposed; they are not implemented or passed. Any DTO or hook-contract runtime change remains gated on accepted D02 and applicable cross-department/security review.
+
+Documentation/source review only; no application tests run and no runtime, schema, API, permission, provider, telemetry, retention, export or production behavior changed. A9 remains OPEN / NOT PROVEN; D02 remains REVIEWED-WITH-BLOCKERS; W1/#521 remains OPEN / BLOCKING W2.

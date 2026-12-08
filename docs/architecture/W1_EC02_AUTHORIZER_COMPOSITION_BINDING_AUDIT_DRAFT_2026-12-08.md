@@ -158,3 +158,55 @@ The allowed branch calls `repository.append_audit(...)` directly. In this author
 - The ten-call census remains bounded and is not proof of exhaustive caller coverage.
 
 **Closure requirement:** D02 must resolve the raw-actor FoundationApplication entrypoint, exact dynamic permission values/catalogue state, concrete repository append/commit/acknowledgement contract, and whether the downstream operation requires a joined durable decision record. No runtime change is authorized by this source characterization.
+
+
+## 10. EC-02 AccessController permission fan-in — caller/value boundary refinement — 2026-12-08
+
+**Main baseline:** `1012edf9c0deaf2b82928ee80459685e9772952f` (after PR #1122).
+
+### 10.1 Four direct FoundationApplication paths: exact source callers
+
+The four expressions in `src/group_foundation/application.py` have this bounded caller fan-in:
+
+| AccessController call path | In-repository source caller | Permission value evidence |
+|---|---|---|
+| `check_business_access_as(context, permission, business_id)` | `TIAApplication._authorize_business` calls it only when the requested Business is absent from the Foundation repository; the permission is forwarded unchanged from the TIA operation. | Dynamic TIA permission argument; exact value depends on which TIA operation invokes `_authorize_business`. This is a not-found/denial path, not the normal TIA authorization path. |
+| `list_businesses_as(context, ...)` | Called by FoundationApplication's company-listing path; also directly by request-boundary and trusted operational tests. | Default is `business:read`; explicit override is accepted and forwarded. No other non-test in-repo production caller was found in the bounded search. |
+| `check_business_access(actor_id, permission, business_id)` | Bounded code search found no non-test source caller; test callers use `business:read`. | Raw actor and dynamic permission are compatibility inputs; test literal is not a production permission inventory. |
+| `transition_incident_as(context, ...)` | Bounded code search found test callers only. | Fixed literal `incident:manage`. |
+
+This corrects the earlier broad wording that the generic permission values were simply unenumerated: source confirms one default literal (`business:read`) and one fixed literal (`incident:manage`), while the remaining inputs are dynamic. It does **not** establish production usage of the test-only paths.
+
+### 10.2 TIA caller nuance
+
+`TIAApplication._authorize_business` first checks whether the Business exists. If absent, it invokes `check_business_access_as` with the operation's permission unchanged so Foundation records the target-not-found authorization denial. If the Business exists, it instead calls `_authorize`, which delegates to `FoundationApplication.check_scope_access_as` / `AccessController.require_scope`.
+
+Therefore the TIA permission strings used by normal operations are predominantly EC-02 `require_scope` call values, not additional `AccessController.require` values. They must not be added to the ten-call AccessController census. The normal TIA operation methods also append their own business audit events after authorization; those are separate producer expressions and separate action classes from this authorization evaluation.
+
+### 10.3 Permission catalogue fixture evidence — strictly test-only
+
+`tests/permission_fixtures.py::PERMISSIONS` seeds these nine catalogue identifiers for tests:
+
+- `business:read`
+- `finance.commit`
+- `legal.execute`
+- `contract.bind`
+- `subscription.activate`
+- `strategy.restructure`
+- `production.launch`
+- `company.registry.create`
+- `company.factory.post_preflight_decide`
+
+The fixture activates each entry and creates exact Business Owner authority rules for entries marked Owner-reserved. This is test setup only. It does not establish a deployed/runtime catalogue, actual production grants, role mappings, or that all nine identifiers are consumed by `AccessController.require`. In particular, several are governance/Owner-reserved test scenarios and must not be misrepresented as current production permission use.
+
+The four `AuthorizedPlatformCommandService` constants recorded in §9 are a separate source-level set. No production composition for that service was found in the bounded search, and test fixture membership does not prove those four platform IDs are registered or Active.
+
+### 10.4 Exact closure boundary
+
+- **Source-known fixed/default IDs:** `business:read`, `incident:manage`, and the four `platform.*` constants in the injected service.
+- **Source-known test-fixture IDs:** the nine identifiers above; test-only evidence.
+- **Dynamic values:** caller-supplied permission in `check_business_access_as`, `list_businesses_as` overrides, and raw compatibility `check_business_access`.
+- **Production caller status:** TIA not-found fallback is source-reachable; list-company path source-reachable; raw compatibility, incident transition and injected AuthorizedPlatformCommandService production composition not established by bounded search.
+- **Runtime catalogue/grants:** UNKNOWN. No deployed database or production runtime catalogue was inspected.
+
+**Disposition:** source fan-in refined; exact production permission inventory and runtime activation remain OPEN. No phase acceptance or runtime authorization follows from this addendum.

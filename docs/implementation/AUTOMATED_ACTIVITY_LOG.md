@@ -6862,3 +6862,14 @@
 - `66aac45bf32f` docs(w1): propose FND-055 nested transaction policy options
 
 <!-- activity-event:push:66aac45bf32feab2ef1d7b83c710b9693b1054c4 -->
+
+## 2026-12-08T19:44:01.954Z — PR #1143 closed: docs(w1): propose FND-055 nested transaction policy options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: de9d59f2958f2a455477d397a10445916c05a514
+- Base: main
+- Merged: true
+- Merge commit: 66aac45bf32feab2ef1d7b83c710b9693b1054c4
+
+<!-- activity-event:pull_request:closed:5720030417:de9d59f2958f2a455477d397a10445916c05a514 -->

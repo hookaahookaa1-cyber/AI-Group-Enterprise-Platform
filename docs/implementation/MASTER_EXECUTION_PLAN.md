@@ -3030,3 +3030,15 @@ The FND-055 unresolved-row record and helper fan-in register now include exact c
 - D02 actor/correlation/retry and alternate-caller mapping remain open; D04 must decide the free-text rationale treatment. D05 EC-03/EC-04 class boundaries are unchanged.
 
 Documentation/source reconciliation only. No runtime or test code, event schema, policy disposition, permission, production setting or behavior changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; A9 OPEN / NOT PROVEN.
+
+
+### 17.84 W1 D02 — FND-055 nested transaction and append acknowledgement boundary — 2026-12-08
+
+A further source-level review of `governance.py`, `sqlite_repository.py` and the governance lifecycle regression tests refines the FND-055 transaction boundary:
+
+- Each of the four DecisionPolicyService operations wraps record mutation and `_audit` in `repository.transaction()`; the helper appends a new UUID event through `append_audit`, with no typed acknowledgement or same-event read-back.
+- SQLite `append_audit` inserts and updates the in-memory model but does not own BEGIN/COMMIT. A service-owned transaction rolls back on an escaping append exception. A nested transaction joins its caller's transaction without savepoint or rollback-only marking; if the outer owner catches the nested exception and exits normally, it can commit earlier mutation statements. This is a source-derived hazard boundary; no current FND-055 caller/test was found exercising that exact catch-and-commit pattern.
+- Existing governance tests establish lifecycle and reopen persistence, not append-rejection, append-then-error, nested failure propagation/catch, lost commit acknowledgement or stable retry identity.
+- Closure requires an explicit D02 rule for nested-call transaction ownership/failure propagation, fault-injected tests for service-owned and caller-owned cases, and distinct COMMITTED/REJECTED/UNKNOWN plus same-event resolution semantics. Local SQLite rollback is not independent witness durability.
+
+This is documentation/source characterization only. No runtime or test code changed or ran. D02 remains DRAFT / NOT ACCEPTED; FND-055 remains PARTIAL / OPEN; D04 free-text rationale treatment remains unresolved; W1/#521 remains OPEN / BLOCKING W2. No D05 class boundary or production behavior changed.

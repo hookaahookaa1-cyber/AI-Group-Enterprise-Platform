@@ -170,3 +170,11 @@
 - `7f4fc0f13956` docs(continuity): record W1 1A restore snapshot checkpoint
 
 <!-- activity-event:push:7f4fc0f13956d57b0d8c6e0c59d75eed194e8f60 -->
+
+## 2026-12-08T05:34:12.294Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `085c570036e7` docs(readme): refresh controlling W0-W7 status and W1 evidence
+
+<!-- activity-event:push:085c570036e75eeaebe162b1b0fbf73a81a4e830 -->

@@ -115,3 +115,23 @@ This schedule records direct Foundation `AuditEvent(...)` constructor call sites
 - Direct constructor occurrences extracted: 14.
 - Outbox relay constructors remain separate from source outbox mutations and acknowledgements.
 - TIA application uses a shared helper; this row is not a substitute for enumerating every caller action.
+
+## 6. Direct constructor call sites — batch 3
+
+| Source file | Line | Candidate EC | D05 decision reference | event_id expression | actor expression | action expression | resource_type | resource_id | scope_key expression | outcome | Status / note |
+|---|---:|---|---|---|---|---|---|---|---|---|---|
+| `src/group_operating_systems/strategy/venture_task_binding_application.py` | 342 | EC-07 | D05-W1-EC07-001 | `"audit:venture-task-binding:create:" + uuid4().hex` | `context.principal.employee_id` | `"venture.task_binding.proposed"` | `"venture_task_binding"` | `proposal.binding_id` | `self._scope_key(plan.scope)` | `"proposed"` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/strategy/venture_task_binding_application.py` | 397 | EC-07 | D05-W1-EC07-001 | `"audit:venture-task-binding:review:" + uuid4().hex` | `context.principal.employee_id` | `"venture.task_binding.reviewed"` | `"venture_task_binding"` | `proposal.binding_id` | `self._scope_key(proposal.scope)` | `review.outcome.value` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/strategy/venture_task_binding_application.py` | 415 | EC-07 | D05-W1-EC07-001 | `"audit:venture-task-binding:read:" + uuid4().hex` | `context.principal.employee_id` | `"venture.task_binding.read"` | `"venture_task_binding"` | `binding_id` | `self._scope_key(proposal.scope)` | `"read"` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/strategy/venture_task_binding_application.py` | 432 | EC-07 | D05-W1-EC07-001 | `"audit:venture-task-binding:list:" + uuid4().hex` | `context.principal.employee_id` | `"venture.task_binding.list"` | `"venture_evaluation_plan"` | `plan_id` | `self._scope_key(plan.scope)` | `"read"` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/strategy/company_provisioning.py` | 389 | EC-07 | D05-W1-EC07-001 | `f"audit:company-provisioning:{record.provisioning_id}"` | `employee_id` | `"company_factory.provision"` | `"company_provisioning"` | `record.provisioning_id` | `scope_key` | `record.status.value` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/workforce/company_factory_fit_service.py` | 189 | EC-07 | D05-W1-EC07-001 | `f"audit:company-factory-workforce-fit:{assessment_id}"` | `actor_id` | `"company_factory.workforce_fit.assess"` | `"company_workforce_fit_assessment"` | `assessment_id` | `f"business:{preparation.business_id}"` | `result.status.value` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/strategy/company_factory_owner_decision.py` | 272 | EC-03 | D05-W1-EC03-001 / D05-W1-EC03-002 | `f"audit:company-factory-owner-decision:create:{decision_id}"` | `requester_id` | `"company_factory.owner_decision.create"` | `"company_factory_owner_decision"` | `decision_id` | `f"business:{scope.business_id}"` | `"draft"` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+| `src/group_operating_systems/strategy/company_factory_workforce_preparation.py` | 469 | EC-07 | D05-W1-EC07-001 | `f"audit:company-factory-workforce-preparation:create:{preparation_id}"` | `actor_id` | `"company_factory.workforce_preparation.create"` | `"company_workforce_preparation"` | `preparation_id` | `f"business:{decision.business_id}"` | `"draft"` | candidate only; D05 row-level approval and D02 actor/scope/transaction proof remain required |
+
+### Batch 3 reconciliation
+
+- Source files inspected: 5.
+- Direct constructor occurrences extracted: 8.
+- The `company_factory.owner_decision.create` source remains EC-03; other Company Factory provisioning/workforce preparation actions remain candidate EC-07.
+- This batch does not establish TaskOutputAuditSink durability or complete EC-07 coverage.

@@ -101,3 +101,21 @@
 - Actual call expressions extracted: 9.
 - Service-level `permission_refs` maps require exact key-to-permission expansion; the permission expression alone is not a finite action catalogue.
 - `outputs.py` authorizer binding remains a separate TaskOutputAuditSink concern and must not be conflated with the TaskOutputAuditSink evidence port.
+
+## 6. Source caller references — batch 5
+
+| Source file | Line | Callee | Actor expression | Permission/action expression | Scope expression | Binding status | D05 status / note |
+|---|---:|---|---|---|---|---|---|
+| `src/group_operating_systems/technology/service.py` | 45 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[key]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/finance/invoice_service.py` | 40 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[key]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/hr/lifecycle_service.py` | 54 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[key]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/tasks/sla_review_workflow.py` | 175 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/tasks/lifecycle_application.py` | 176 | `self.authorizer` | `principal.employee_id` | `permission` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/knowledge/learning_service.py` | 44 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[key]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+
+### Batch 5 reconciliation
+
+- Source files inspected: 6.
+- Actual call expressions extracted: 6.
+- The source search's 38 source-file matches are now represented by 5 bounded batches; the total call count is calculated in the final summary below.
+- The scan remains dependent on the GitHub code-search result set and does not prove that every dynamically constructed authorizer call or indirect adapter binding was found.

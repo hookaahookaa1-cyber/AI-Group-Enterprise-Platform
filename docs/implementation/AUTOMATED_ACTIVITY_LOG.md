@@ -2588,3 +2588,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5713393264:6cc3aab65c9cf93c835fcf207cf43cfd94cc1d6d -->
+
+## 2026-12-08T13:18:50.624Z — PR #1090 closed: docs(w1): reconcile A5 provider UNKNOWN outcome boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6cc3aab65c9cf93c835fcf207cf43cfd94cc1d6d
+- Base: main
+- Merged: true
+- Merge commit: fd634d62f044fc27ed35fccb52345e89bf713fdb
+
+<!-- activity-event:pull_request:closed:5713393264:6cc3aab65c9cf93c835fcf207cf43cfd94cc1d6d -->

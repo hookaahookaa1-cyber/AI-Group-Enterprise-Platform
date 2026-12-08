@@ -990,3 +990,11 @@
 - `7650f1389af2` docs(d05): link EC02 require_scope caller schedule
 
 <!-- activity-event:push:7650f1389af29818ea8a74759af7b3f0d864615b -->
+
+## 2026-12-08T06:04:26.619Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ca8d86b1a8c` docs(w1): record EC02 require_scope caller census
+
+<!-- activity-event:push:4ca8d86b1a8c28fbf730ea1137095d4dcc32c133 -->

@@ -6489,3 +6489,14 @@
 - `13bbea30a4db` docs(w1): refine FND-033 denial append ordering
 
 <!-- activity-event:push:13bbea30a4db5b1950b48f269f03727a058dba2b -->
+
+## 2026-12-08T19:06:55.932Z — PR #1138 opened: docs(w1): characterize FND-033 request-boundary denial
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 13bbea30a4db5b1950b48f269f03727a058dba2b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5719437660:13bbea30a4db5b1950b48f269f03727a058dba2b -->

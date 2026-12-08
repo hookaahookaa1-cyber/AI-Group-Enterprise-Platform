@@ -26611,3 +26611,14 @@
 - Merge commit: 457b923b73184383d60dee89b8580763acffa747
 
 <!-- activity-event:pull_request:edited:5703954045:a82f39f6295910cb03a059c07e57dafea70b8d4e -->
+
+## 2026-12-08T02:42:13.568Z — PR #1069 closed: docs: align tool governance with existing Shared Core architecture
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a82f39f6295910cb03a059c07e57dafea70b8d4e
+- Base: main
+- Merged: true
+- Merge commit: f64cb4c9d4997727f0c4c7fb636014fe80d684f2
+
+<!-- activity-event:pull_request:closed:5703954045:a82f39f6295910cb03a059c07e57dafea70b8d4e -->

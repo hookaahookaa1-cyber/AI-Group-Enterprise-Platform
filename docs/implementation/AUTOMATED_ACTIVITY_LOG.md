@@ -2255,3 +2255,11 @@
 - `ed130a8c6620` fix(ec12): preserve secret authorization denial on audit failure
 
 <!-- activity-event:push:ed130a8c66201ffc191cced0b51f08eaf54177c9 -->
+
+## 2026-12-08T13:09:36.360Z — Push to refs/heads/fix/w1-ec12-secret-denial-preservation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8c956795c59` test(ec12): assert denial preservation on secret audit failure
+
+<!-- activity-event:push:e8c956795c59e0c44fa6c3b001af2dc91b272e29 -->

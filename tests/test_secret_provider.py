@@ -53,11 +53,37 @@ class SecretProviderBoundaryTests(unittest.TestCase):
         self.assertEqual(("secret.read", "denied"), (event.action, event.outcome))
         self.assertNotIn("token-value", repr(event))
 
-    def test_denial_audit_append_failure_replaces_access_denied(self):
+    def test_denial_audit_append_failure_preserves_access_denied_and_emits_safe_diagnostic(self):
+        unavailable_audit = UnavailableSecretAudit(error="sensitive repository detail must not be logged")
+        service = SecretAccessService(self.store, self.policy, unavailable_audit)
+
+        with self.assertLogs("group_foundation.secrets", level="ERROR") as captured:
+            with self.assertRaises(AccessDeniedError):
+                service.retrieve_jit(self.context, self.reference)
+
+        self.assertEqual(1, len(unavailable_audit.attempts))
+        self.assertEqual("denied", unavailable_audit.attempts[0].outcome)
+        self.assertEqual(0, self.store.read_count)
+        self.assertEqual(1, len(captured.records))
+        self.assertEqual(captured.records[0].failure_code, "secret_denial_audit_append_failed")
+        self.assertEqual(captured.records[0].failure_type, "RuntimeError")
+        self.assertNotIn(self.reference.secret_id, captured.output[0])
+        self.assertNotIn(self.reference.scope_key, captured.output[0])
+        self.assertNotIn("sensitive repository detail", captured.output[0])
+
+    def test_logging_failure_does_not_replace_secret_access_denial(self):
+        from unittest.mock import patch
+
         unavailable_audit = UnavailableSecretAudit()
         service = SecretAccessService(self.store, self.policy, unavailable_audit)
-        with self.assertRaisesRegex(RuntimeError, "secret audit append unavailable"):
-            service.retrieve_jit(self.context, self.reference)
+
+        with patch(
+            "group_foundation.secrets._logger.error",
+            side_effect=RuntimeError("logging handler unavailable"),
+        ):
+            with self.assertRaises(AccessDeniedError):
+                service.retrieve_jit(self.context, self.reference)
+
         self.assertEqual(1, len(unavailable_audit.attempts))
         self.assertEqual("denied", unavailable_audit.attempts[0].outcome)
         self.assertEqual(0, self.store.read_count)

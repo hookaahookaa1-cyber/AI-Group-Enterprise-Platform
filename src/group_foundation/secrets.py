@@ -5,6 +5,7 @@ They are not a production secret manager and do not persist across process resta
 """
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -12,6 +13,9 @@ from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
+
+
+_logger = logging.getLogger(__name__)
 
 
 class SecretVersionState(StrEnum):
@@ -240,12 +244,31 @@ class SecretAccessService:
         self.policy = policy
         self.audit = audit
 
+    def _record_denial(self, context: SecretAccessContext, reference: SecretReference, action: str) -> None:
+        event = SecretAccessAuditEvent(
+            context.principal_id, reference.secret_id, reference.scope_key,
+            action, "denied", None, datetime.now(timezone.utc).isoformat(),
+        )
+        try:
+            self.audit.record(event)
+        except Exception as exc:
+            # Preserve the authorization decision. This payload-free diagnostic
+            # is best-effort only; it is not a durable exception channel or alert.
+            try:
+                _logger.error(
+                    "Secret authorization denial audit append failed; denial remains in force",
+                    extra={
+                        "failure_code": "secret_denial_audit_append_failed",
+                        "failure_type": type(exc).__name__,
+                    },
+                )
+            except Exception:
+                # A failing logging handler must not replace the primary denial.
+                pass
+
     def _authorize(self, context: SecretAccessContext, reference: SecretReference, action: str) -> None:
         if context.scope_key != reference.scope_key or not self.policy.authorize(context, reference, action):
-            self.audit.record(SecretAccessAuditEvent(
-                context.principal_id, reference.secret_id, reference.scope_key,
-                action, "denied", None, datetime.now(timezone.utc).isoformat(),
-            ))
+            self._record_denial(context, reference, action)
             raise AccessDeniedError("Secret access is not authorized for this principal and scope")
 
     def _record(self, context: SecretAccessContext, reference: SecretReference,

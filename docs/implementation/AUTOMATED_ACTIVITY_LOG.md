@@ -1193,3 +1193,14 @@
 - `ae2890d495f6` docs(plan): record AccessController.require caller pass
 
 <!-- activity-event:push:ae2890d495f603d684d8c04c0814048707b08968 -->
+
+## 2026-12-08T06:07:47.195Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ae2890d495f603d684d8c04c0814048707b08968
+- Base: main
+- Merged: false
+- Merge commit: fe960012566605171464b54cc9e5182d290f0ee7
+
+<!-- activity-event:pull_request:synchronize:5706728961:ae2890d495f603d684d8c04c0814048707b08968 -->

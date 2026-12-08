@@ -339,3 +339,11 @@
 - `310fc9355bd4` docs(w1): record focused backup restore test results
 
 <!-- activity-event:push:310fc9355bd4ae391967e55529efda746e32f3a6 -->
+
+## 2026-12-08T05:37:26.172Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe457e529f12` docs(continuity): record focused W1 backup CI evidence
+
+<!-- activity-event:push:fe457e529f1214dce61310c505cc87b736238bd9 -->

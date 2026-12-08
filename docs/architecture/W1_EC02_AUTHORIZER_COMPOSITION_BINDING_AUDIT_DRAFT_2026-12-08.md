@@ -73,3 +73,9 @@ Not established:
 Locate or establish (through the separately governed architecture phase) the authoritative production composition root for the Group Tool and service graph. Until it is found, enumerate permission-map keys and test fixtures as source evidence only, preserve the unbound status, and do not introduce a new composition root as an incidental D05 fix.
 
 **Non-authorization:** This note approves no runtime API, composition root, adapter wiring, permission, bridge, reconciler, provider, trust root, key custody, schema, migration, deployment or production activation. GAP-06/GAP-07 and W1 remain OPEN; Issue #521 remains OPEN / BLOCKING W2.
+
+## 7. Permission-catalogue boundary
+
+On a proven Foundation-bound path, `require_scope` / `AccessController.require` uses the exact permission ID passed by the caller as the `AuditEvent.action`, and validates that ID against an active `PermissionDefinition` in the Foundation `permission_catalog`. Service-local keys such as `ledger_read`, `pause` or `review` are not the event action; they resolve through injected maps to the actual permission ID.
+
+The permission catalogue is governed separately under EC-04. The source repository does not establish the current runtime catalogue contents, and no runtime database was inspected. For injected authorizer Protocols without proven Foundation binding, the Foundation catalogue validation cannot be assumed.

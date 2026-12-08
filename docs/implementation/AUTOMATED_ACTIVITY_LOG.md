@@ -3206,3 +3206,14 @@
 - `53b1cc2dffba` docs(w1): reaffirm witness metadata and scope guardrails
 
 <!-- activity-event:push:53b1cc2dffba37bcb3ce6c170248969a42fed8f7 -->
+
+## 2026-12-08T13:36:52.927Z — PR #1098 closed: docs(w1): reaffirm witness metadata and opaque scope guardrails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f09e5be8289f7bd3ade9193d6dc57e3748980d51
+- Base: main
+- Merged: true
+- Merge commit: 53b1cc2dffba37bcb3ce6c170248969a42fed8f7
+
+<!-- activity-event:pull_request:closed:5713697935:f09e5be8289f7bd3ade9193d6dc57e3748980d51 -->

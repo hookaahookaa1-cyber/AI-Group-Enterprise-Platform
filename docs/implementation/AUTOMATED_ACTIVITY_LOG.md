@@ -3947,3 +3947,14 @@
 - `bbcdb9a7f0cd` docs(w1): add audit service composition search results
 
 <!-- activity-event:push:bbcdb9a7f0cd939f26dd89515c9604042a86b022 -->
+
+## 2026-12-08T15:54:41.841Z — PR #1106 synchronize: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bbcdb9a7f0cd939f26dd89515c9604042a86b022
+- Base: main
+- Merged: false
+- Merge commit: eaf2462be21996c96f1fa18395c4275e206c1415
+
+<!-- activity-event:pull_request:synchronize:5716147762:bbcdb9a7f0cd939f26dd89515c9604042a86b022 -->

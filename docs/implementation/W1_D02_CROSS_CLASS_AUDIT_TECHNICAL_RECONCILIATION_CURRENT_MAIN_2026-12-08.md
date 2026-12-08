@@ -185,3 +185,53 @@ For the exact `tia.tool.invoke` source action, D02 must decide and test:
 This is a D02 source reconciliation update only. It does not accept the versioned envelope draft, authorize a schema/API change, select a production repository, permit provider use or external dispatch, or close EC-08/W1.
 
 No application source, tests, schema, API, permissions, provider, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 12. EC-08 TIA application audit ordering and RFQ approval boundary — 2026-12-08
+
+**Evidence baseline:** current `main` after PR #1129 merge, `03cea8e74ffded1892ab72a0f4ddf0c93e7f7f32`. This section revalidates the 17 bounded TIA application helper actions against `src/tia/application.py`, the shared helper register, Foundation application approval wrappers and the RFQ public interface. It is not an exhaustive TIA call graph or proof of external delivery.
+
+### 12.1 Actor and append shape
+
+- `TIAApplication._authorize` calls Foundation `check_scope_access_as` with the requested permission and scope, then returns `context.principal.employee_id`.
+- `TIAApplication._audit` constructs a fresh `tia-audit:{uuid4().hex}` Foundation event with that employee ID, exact action/resource values, `business:{business_id}`, outcome `completed`; it does not pass a correlation ID or a typed append acknowledgement to the caller.
+- The helper uses the injected Foundation application's repository. This source does not itself establish which repository adapter is selected in production.
+- This employee actor is distinct from the ToolBroker sink's `context.worker_id or context.role.role_id` actor selection. Preserve employee, worker and role as separate source provenance.
+
+### 12.2 Post-read versus transaction-wrapped paths
+
+The inspected TIA application has two materially different append patterns:
+
+| Path family | Source ordering | Failure implication |
+|---|---|---|
+| Read paths: `tia.request.read`, `tia.counterparty.read`, `tia.rfq.read`, `tia.offer.read` | Authorize → fetch/list from TIA repository → append Foundation audit | The business read may already have returned data from its repository before the audit append raises; there is no encompassing read+audit transaction shown. D02/D01 must preserve the access result and separately classify missing/ambiguous audit evidence; do not claim a complete read history. |
+| Transaction-wrapped create/update/analysis paths | Enter `foundation.repository.transaction()`, perform TIA repository/service work, then append Foundation audit before leaving the context | Source code establishes a local transaction context around these operations. It does not by itself prove that every injected TIA repository shares the same connection/transaction or that external adapter effects roll back with Foundation. |
+| Discovery / website inspection | Adapter/service call occurs inside the Foundation repository transaction context; audit append follows returned result(s) | An external adapter effect may occur outside the Foundation database's atomic failure domain. A rollback cannot be assumed to undo a remote request, website fetch or other external effect. Preserve UNKNOWN where an external effect may have occurred. |
+
+For `run_discovery_as`, the application retrieves the request before the transaction, then calls the injected DiscoveryIngestionService/adapter inside the transaction and appends `tia.discovery.run` after it returns. For website inspection, it retrieves the counterparty before the transaction, invokes the injected inspection adapter inside it, appends one evidence event per returned record and then `tia.website.inspect`. These orderings require adapter-specific effect and audit-failure tests; the surrounding context manager alone is not remote atomicity evidence.
+
+### 12.3 RFQ approval is not dispatch
+
+The bounded source path is:
+1. `submit_rfq_for_approval_as` checks the RFQ repository is configured and authorizes `tia.rfq.submit` for the Business.
+2. It loads the RFQ draft and returns early if already `ready_for_approval` with an approval reference.
+3. Otherwise it derives `APR-RFQ-{rfq_id}`; if absent, it asks Foundation to create and submit an approval request with action `tia.rfq.dispatch`. If present, it validates action, exact Business scope, requester and preparer, then may submit a DRAFT request or reject a rejected/withdrawn request.
+4. It transitions the local RFQ draft to `ready_for_approval`, saves with expected version inside a Foundation repository transaction and appends `tia.rfq.submit_for_approval`.
+
+The Foundation application wrapper derives requester/preparer from the trusted employee context and rejects the Owner as requester/preparer for this independent-approval workflow. The action `tia.rfq.dispatch` is an approval-request action identifier; the distinct TIA audit action is `tia.rfq.submit_for_approval`. Neither event proves an outbound message was sent, accepted by a transport, or delivered to a buyer/supplier.
+
+The public `src/tia/outreach/__init__.py` module explicitly describes the package as RFQ drafting and states that no outbound dispatch adapter is included. In the inspected source set, no external RFQ dispatch producer or delivery receipt was established. The separate approval creation/submission calls precede the later RFQ save/audit transaction in `TIAApplication`; do not assume one encompassing transaction across those steps without proving the underlying Foundation approval workflow transaction boundaries and injected repository composition. This is a source-ordering observation, not a claim that a partial approval record was observed in production.
+
+### 12.4 D02 closure evidence
+
+For the bounded 17 actions and RFQ path, D02 still requires:
+- fault injection for post-read audit append rejection/lost acknowledgement and a caller-visible safe outcome;
+- proof of shared connection/transaction membership for each TIA repository and the Foundation repository, or explicit split-commit/reconciliation rules;
+- adapter-specific before-effect/after-effect/UNKNOWN and retry tests for discovery and website inspection;
+- exact same-event identity/read-back and bounded history completeness, not just a successful helper call;
+- end-to-end RFQ approval-to-transport mapping only if an actual outbound producer is later introduced and separately authorized; until then, do not claim dispatch/delivery;
+- D04 treatment of the source event metadata and D01 ownership of read-with-unknown-audit / external-effect UNKNOWN states.
+
+**Disposition:** the 17 helper actions and their employee actor path are bounded source evidence, not exhaustive EC-08 coverage. Post-read append ambiguity, split transaction boundaries, external adapter effects, stable event/ack/read-back and production composition remain OPEN / NOT PROVEN. RFQ approval remains distinct from external dispatch, for which no outbound adapter was identified in the inspected source set.
+
+Documentation/source reconciliation only. No application source, tests, schema, API, permission, provider, credentials, keys, telemetry, retention/export, deployment or production settings changed. No external dispatch or outreach authorized. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

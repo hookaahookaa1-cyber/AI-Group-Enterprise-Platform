@@ -5224,3 +5224,14 @@
 - `bdec0db97b59` docs(w1): deepen EC-02 access caller and append mapping
 
 <!-- activity-event:push:bdec0db97b599ecd31a1c73b838aaae428c7ad38 -->
+
+## 2026-12-08T17:45:03.808Z — PR #1121 opened: docs(w1): deepen EC-02 access caller and append mapping
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bdec0db97b599ecd31a1c73b838aaae428c7ad38
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5718115624:bdec0db97b599ecd31a1c73b838aaae428c7ad38 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.46 — W1 A8 failure-domain independence current-main reconciliation (2026-12-08)
+**Version:** 3.47 — D05/D04/D02 witness metadata and opaque-scope guardrails reaffirmed (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 4eb732b993f93b88ce801b5246f2e26d0b918cf4 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 6a61d53f75dac89b387e4085c5e9968f8f233bdf (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2747,3 +2747,16 @@ Threat review remains NOT PROVEN for shared process/host, database/file/account,
 **Required A8 evidence before closure:** versioned target-vs-deployed topology; per-plane process/host/provider/region/account/database; identity and privileged-administrator inventory; key custody/rotation/revocation/trust bootstrap; backup/restore destination and operator separation; monitoring/alert transport and delivery evidence; common-mode threat/blast-radius review; exact D01 exception-channel behavior when source audit fails; Foundation/Secret/Group Tool witness/recovery source coverage; authenticated read-back and restore drills. Each relationship must be classified SHARED, SEPARATE WITH EVIDENCE, or UNKNOWN / NOT PROVEN with source evidence and accountable owner.
 
 No code, tests, provider, credential, key, retention, backup, restore, external notification, deployment or production changes were made. A8 remains OPEN / NOT PROVEN. The latest exact-head Final Enterprise Batch on PR #1094 passed 1,007 tests (run 48070347892); this is prior CI baseline evidence, not a test run for this documentation increment. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.64 D05/D04/D02 — bounded witness metadata and opaque-scope guardrails reaffirmed — 2026-12-08
+
+The existing bounded policy/design decision in docs/implementation/W1_D05_D04_FOUNDATION_WITNESS_METADATA_AND_SCOPE_DECISIONS_2026-12-07.md is reaffirmed under DEC-AUTH-002 for continued contract drafting:
+- Raw reason and its digest remain excluded by default from any Foundation-to-witness envelope, mapping fingerprint, manifest, cursor, receipt, recovery record or cross-source proof.
+- Any digest over the permitted allowlist is a Foundation Witness Metadata-Linkage Fingerprint only; it is not a full source-record digest, proof of reason immutability, authenticity, authorization or completeness.
+- Actor/resource/correlation references are not automatically included; each requires exact D05 justification and D04 minimization approval.
+- Foundation scope_key remains opaque. No delimiter parsing, prefix/substring matching, normalization, inferred hierarchy or broad fallback is permitted.
+- A future source/action mapping must resolve through an authoritative, versioned exact-match mapping and compare against the caller's independently authorized Group/Company/Business scope. Missing, ambiguous, stale, revoked, conflicting or unavailable resolution fails closed.
+- A separate exact D05 producer/action schedule remains mandatory before any Foundation witness coverage is approved.
+
+This decision approves bounded policy/design guardrails and contract drafting only. It does not approve any producer/action witness inclusion, scope resolver implementation, new service/database/API, stream ID, provider, trust root, credential/key, retention, export, production read, deployment or phase acceptance. GAP-06/GAP-07 and W1/#521 remain OPEN / BLOCKING W2.

@@ -67,3 +67,11 @@
 - `5757301711a5` test(backup): cover verified snapshot replacement race
 
 <!-- activity-event:push:5757301711a5dc4788be5d79f1f741ff8eec82ed -->
+
+## 2026-12-08T05:31:03.181Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ee6ad020445` fix(backup): restore only from exact verified snapshot bytes
+
+<!-- activity-event:push:9ee6ad020445d582660ffb87c6a729fbbc6ee738 -->

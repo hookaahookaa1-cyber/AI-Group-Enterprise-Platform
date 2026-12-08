@@ -132,3 +132,32 @@ This is only a filename/path scan. It does not establish that no deployment conf
 The next closure step is a semantic source-by-source audit of relevant Python composition candidates and any deployment/launch evidence available to the project, followed by D02/D04/D05/D01 and Architecture/Security review. Do not alter the runtime hook contract before those gates accept the design.
 
 **Updated status:** D02 DRAFT / NOT ACCEPTED; A9 OPEN / NOT PROVEN; EC-09/EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2. Documentation-only; no application tests run.
+
+
+## 9. Semantic composition audit — current-main source follow-up (2026-12-08)
+
+This follow-up fetched and inspected the current-main source for the runtime factory, registry, provider binding factory, both provider-consuming application services, ToolBroker's terminal exception path, and the relevant test compositions after PR #1113 merged as `8f4a8e5ad8ced20560ca94a369050ec3e8791042`.
+
+### 9.1 Composition boundary confirmed in source
+
+- `build_tia_agent_runtime` accepts a caller-supplied `tool_registry` and `tool_adapters` mapping and passes them directly to `ToolBroker`. It does not call `build_provider_tool_bindings`, construct a `TIAProviderRegistry`, or register provider adapters.
+- `build_provider_tool_bindings` iterates a pre-populated registry and creates the Discovery / Website Inspection adapters. Its exact call in the inspected test tree is inside `tests/test_tia_governed_provider_integration.py::broker_for`, which also constructs the test usage guard, usage bindings, reconciliation store, ToolRegistry and ToolBroker.
+- `build_tia_agent_runtime` exact call sites in the inspected test tree are in `tests/test_tia_runtime_composition.py`. Those tests inject explicit test/reference dependencies and adapter mappings; they are not production application callers.
+- `TIAProviderRegistry.register` remains a simple in-memory registration operation. The exact `ProviderRegistration` construction/call sites found in the bounded search are in provider registry and governed-provider tests; no non-test registration caller was established.
+- `DiscoveryIngestionService.run_with_provider` and `WebsiteInspectionService.inspect_with_provider` receive both registry and ToolBroker by injection. They resolve a registration and invoke its tool ID, but do not build the registry, provider bindings, adapter map, usage executor or broker.
+- The existing API/launcher composition audit in `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md` separately records that the default module-level API object is health/OpenAPI only and that no in-repository production API launcher or unified Foundation/Group Tool/Operations service graph was established in its bounded search.
+
+**Disposition:** the current repository contains reusable source factories and test/reference compositions, but the inspected paths do not establish a non-test in-repository production composition that joins provider registration, usage binding, `build_provider_tool_bindings`, `build_tia_agent_runtime`, Discovery/Website services and lifecycle ownership. External deployment wiring remains UNKNOWN; no claim of global absence is made.
+
+### 9.2 Exception-hook handoff semantics confirmed
+
+- ToolBroker first calls `invocation_ledger.mark_unknown(...)` after an entered adapter raises (except its separately handled known-not-started paths).
+- It then performs structural `getattr(adapter, "record_reconciliation_case", None)` lookup and passes the original `invocation_error` object as `error`.
+- A hook exception is wrapped in `ToolBrokerError` using exception chaining (`from reconciliation_error`). The later terminal audit append failure is separately wrapped using `from audit_exc`. The original provider exception, reconciliation exception and audit exception therefore remain distinct possible exception/context surfaces; a minimized provider-failure descriptor alone would not sanitize the other chained failures.
+- The only concrete hook implementation found in the bounded source search remains `_ProviderUsageAdapter.record_reconciliation_case`. It filters exact `ProviderOperationFailed` / `ProviderAccountingFailed` types, checks the exact derived reservation ID, and for the overrun branch checks typed receipt/provider/service/attempt/currency/units/cost before creating a case. Its current persistence logic does not stringify the raw exception message, but the raw object still crosses the structural hook boundary.
+
+### 9.3 Scope and limits
+
+This is a semantic review of the named source and test files plus bounded identifier searches. It is not a full semantic read of all 627 Python files, a complete reflection/dynamic-import/plugin inventory, a deployment-platform audit, or a hosted telemetry/exporter review. The existing UNKNOWN / NOT PROVEN classifications for external composition, tracing/exporters, crash reporting and external exception sinks remain unchanged.
+
+No application source or tests were changed or executed in this documentation increment. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09/EC-12 remain PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2. No runtime contract, provider, credential, permission, key, telemetry, retention, export, deployment or production setting was changed.

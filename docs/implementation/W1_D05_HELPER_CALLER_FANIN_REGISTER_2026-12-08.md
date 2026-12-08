@@ -57,7 +57,7 @@ The ten inspected callers are:
 
 The helper therefore has ten observed finite caller values, while the current EC-06 decision includes only Group, Company, Business, LegalEntity, Department, Employee, Role and ReportingRelationship. Do not widen EC-06 to include Assignment or PrincipalIdentity because the helper template accepts a string. Preserve the SYSTEM actor and the exact scope expressions; employee/identity scope strings are not automatically organizational scope. Each caller validates different parent/relationship conditions, so a common helper call does not erase per-resource validation or transaction distinctions.
 
-## 4. TIA application helper — eighteen exact audit actions
+## 4. TIA application helper — seventeen exact audit actions
 
 `TIAApplication._audit(actor_id, action, resource_type, resource_id, business_id)` appends a Foundation `AuditEvent` using a generated `tia-audit:{uuid4().hex}` event ID. The helper receives the actor returned by the service's authorization path and a Business ID used to construct the Business scope. The exact current call-site values are:
 

@@ -154,3 +154,11 @@
 - `bbc282271725` docs(tracker): record W1 1A restore snapshot evidence
 
 <!-- activity-event:push:bbc28227172528efe6a1d59a9f61cb6987a43654 -->
+
+## 2026-12-08T05:34:06.749Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37804085c82c` docs(w1): record exact-byte restore snapshot review evidence
+
+<!-- activity-event:push:37804085c82c547ba0f7a925674c93be5e547163 -->

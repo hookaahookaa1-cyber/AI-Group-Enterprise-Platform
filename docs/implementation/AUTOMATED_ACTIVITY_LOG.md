@@ -5131,3 +5131,11 @@
 - `92c335ff7577` docs(w1): resolve GovernanceService caller semantics
 
 <!-- activity-event:push:92c335ff7577db14b8ec79397c58776594a38d2d -->
+
+## 2026-12-08T17:17:45.441Z — Push to refs/heads/docs/w1-fnd055-governance-caller-disposition-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `396f1d42f10f` docs(w1): map GovernanceService actors and outcomes
+
+<!-- activity-event:push:396f1d42f10f54b272fecbfeca55a8483172be8b -->

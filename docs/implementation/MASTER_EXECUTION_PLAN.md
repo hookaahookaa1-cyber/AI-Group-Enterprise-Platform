@@ -2979,3 +2979,17 @@ The ordered cross-department closure queue is recorded in `docs/implementation/W
 - The sequencing is explicit: source/actor evidence → transaction and completeness contract → D01 operational model → D04/D05 lifecycle decisions → Architecture/Security challenge → independent AD-040 → separately scoped implementation proposal. Owner-reserved controls remain separate.
 
 Documentation-only. No application source or tests changed or executed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; mandatory production gates unmet. No runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed.
+
+
+### 17.80 W1 D02 — exact queue for 15 unresolved Foundation producer rows — 2026-12-08
+
+The source-specific closure queue is recorded in `docs/implementation/W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`.
+
+- Reconciles the 15 `UNKNOWN / NOT_PROVABLE` rows from D05-W1-ROW-001 into six source families: nine AccessController dynamic-permission outcome rows (FND-003–011); two ScopedAccess dynamic-permission rows (FND-028–029); request-boundary denial (FND-033); GovernanceService helper (FND-055); TIA ToolBroker Foundation sink (FND-061); and Company Factory provisioning (FND-074).
+- Confirms the 43-call `require_scope` schedule and 10-call `AccessController.require` schedule remain candidate source inventories; 39/43 `require_scope` calls lack proven in-repository production Foundation binding in the bounded composition audit. External runtime wiring remains UNKNOWN.
+- FND-074 is narrowed from a generic transaction uncertainty: constructor enforces the exact same SQLite connection for Foundation, blueprint and provisioning repositories; the audit append occurs inside the same Foundation transaction; existing tests cover Business-create rollback and REGISTERED_PLANNED/no-launch state. Audit append rejection, lost acknowledgement, commit ambiguity and restart/read-back tests remain absent from the inspected evidence.
+- FND-033 has an exact SYSTEM/identity-scope action and existing denied-request tests, but the action is not in the exact D05 EC-01 action list; policy disposition remains required.
+- FND-055 has four known callers across EC-03/EC-04; exact per-caller actor/scope/outcome and append fault mapping remain open. FND-061 remains distinct from TIA application employee-actor events and Group Tool witness; role actor, configured sink and composition remain unresolved.
+- The queue sets an execution order that prioritizes FND-074 targeted fault evidence, FND-033 policy reconciliation, FND-055 caller expansion, permission fan-in/composition, then FND-061 composition/actor/scope proof.
+
+Documentation/source reconciliation only. No application source/tests changed or executed. No D05 policy disposition or runtime authorization changed. D02 remains DRAFT / NOT ACCEPTED; A9 OPEN / NOT PROVEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted. No production setting, provider, credential, permission, key, retention, export or deployment changed.

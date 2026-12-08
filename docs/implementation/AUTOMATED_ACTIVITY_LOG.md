@@ -2766,3 +2766,14 @@
 - `d7bcfe77a913` docs(w1): record A1/A6 known pre-provider denial evidence
 
 <!-- activity-event:push:d7bcfe77a913391b4bb21c5c99e68304661ee4be -->
+
+## 2026-12-08T13:24:16.180Z — PR #1092 closed: docs(w1): record A1/A6 known pre-provider denial fix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 01c3b2dca3c81f580305511f1a9305ebf747f10c
+- Base: main
+- Merged: true
+- Merge commit: d7bcfe77a913391b4bb21c5c99e68304661ee4be
+
+<!-- activity-event:pull_request:closed:5713484935:01c3b2dca3c81f580305511f1a9305ebf747f10c -->

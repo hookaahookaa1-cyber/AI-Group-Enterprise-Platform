@@ -3438,3 +3438,11 @@
 - `79559b2cb40c` docs(w1): correct EC02 denial preservation gap
 
 <!-- activity-event:push:79559b2cb40cc49c94685aa3c231a85c85b4e95c -->
+
+## 2026-12-08T13:46:37.862Z — Push to refs/heads/docs/w1-ec02-denial-preservation-source-correction: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e2b2b3b1d313` docs(w1): correct EC02 current-main source mapping
+
+<!-- activity-event:push:e2b2b3b1d313981f9fc8d2b4472c19a037a50144 -->

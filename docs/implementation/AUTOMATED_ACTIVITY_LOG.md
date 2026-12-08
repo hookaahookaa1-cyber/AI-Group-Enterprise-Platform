@@ -2707,3 +2707,11 @@
 - Merge commit: fe4ecec8ff1acf885dd9c38f43e1556211d7bae8
 
 <!-- activity-event:pull_request:closed:5713449722:f36d4676e9f380c94ce759f639ceb37d2f23aad3 -->
+
+## 2026-12-08T13:23:01.794Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe4ecec8ff1a` fix(tia): classify secret gateway denial before provider entry
+
+<!-- activity-event:push:fe4ecec8ff1acf885dd9c38f43e1556211d7bae8 -->

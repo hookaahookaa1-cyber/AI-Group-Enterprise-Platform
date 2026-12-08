@@ -2739,3 +2739,11 @@
 - `160ac117033a` docs(w1): checkpoint A1 A6 known pre-provider denial
 
 <!-- activity-event:push:160ac117033a17fd716f35bd2b5c82e04a8805ec -->
+
+## 2026-12-08T13:23:54.511Z — Push to refs/heads/docs/w1-a1-a6-known-preprovider-denial-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01c3b2dca3c8` docs(w1): record A1 A6 pre-provider denial fix evidence
+
+<!-- activity-event:push:01c3b2dca3c81f580305511f1a9305ebf747f10c -->

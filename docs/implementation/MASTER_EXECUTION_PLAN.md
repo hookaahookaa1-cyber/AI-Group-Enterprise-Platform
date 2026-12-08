@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.34 — W1 EC-02 authorization caller census (2026-12-08)
+**Version:** 3.35 — W1 EC-02 authorizer composition-binding audit (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 7c63a15be997c587d9a3daa3145796c0dc53ade0 (2026-12-08; PR #1077 bounded D05 constructor schedule merged)
+**Current main HEAD before this documentation increment:** 8e09ac024dac8903de5510201366abc8631bd7c0 (2026-12-08; PR #1078 EC-02 caller census merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2498,3 +2498,10 @@ The bounded source pass identifies 10 `AccessController.require(actor_id, permis
 `AuthorizedPlatformCommandService` defines four exact permission constants: `platform.event.publish`, `platform.schedule.manage`, `platform.schedule.audit.read`, and `platform.dead_letter.read`. `FoundationApplication` also accepts dynamic permission arguments and uses one literal `incident:manage` value. The producer is business-scoped (`resource_type=business`, `resource_id=business_id`, `scope_key=business:{business_id}`). These are caller references, not additional AuditEvent constructors.
 
 **Next:** prove the injected `access_controller` composition binding; expand dynamic FoundationApplication permission values; reconcile all service permission maps and tool manifest permission refs; complete per-caller transaction/append/ack semantics. No runtime API, bridge, reconciler or witness eligibility is approved.
+### 17.52 EC-02 injected-authorizer composition-binding audit — 2026-12-08
+
+Targeted source-reference search found no non-test production construction/caller for `OperationsToolServices`, `AuthorizedPlatformCommandService`, `build_operations_tool_adapters` or `build_foundation_group_tool_broker`. `FoundationGroupToolAuthorizer` and its broker builder exist in source, but the builder invocation found by the bounded search is test-only. `AuthorizedPlatformCommandService` and `OperationsToolServices` are also instantiated only in tests in the bounded search.
+
+Therefore, the 38 injected `require_scope` authorizer calls and six injected `AccessController.require` calls remain unbound source candidates, not proven in-repository production Foundation event producers. The one GroupToolBroker call uses a source builder that wires FoundationGroupToolAuthorizer, but that builder has no non-test caller found. Four direct FoundationApplication calls remain direct source paths; the external application lifecycle is not established. No external runtime binding is inferred.
+
+The full note is `docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`. The next dependency-safe action is to identify the authoritative production composition root or preserve these calls as unbound candidates. Do not create a new runtime composition root as an incidental D05 fix. No runtime bridge, reconciler, API/schema, permission or production activation is approved.

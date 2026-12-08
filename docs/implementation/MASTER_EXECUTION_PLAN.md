@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.32 — EC-12 exact source map and DEC-GROUP-003 gate reconciliation (2026-12-07)
+**Version:** 3.33 — D05 Foundation producer/action coverage reconciliation (2026-12-08)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
@@ -3077,3 +3077,17 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - Explicitly retained D02 invariants: UNKNOWN for lost response/unavailable/incomplete read; same identity and fingerprint on retry; changed content under same identity is CONFLICT; no blind retry or false acknowledgement; independent boundary states; no inference from empty filtered reads; and no blocking routine authorized internal business activity based on witness eligibility/completeness.
 - The register is review input only. It selects no API/schema/adapter/topology/provider, grants no implementation authority, and claims no tests run or passed. No runtime, permission, credential, key, retention, notification, export, replay, restore, deployment or production changes.
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.93 D05 Foundation producer/action coverage reconciliation — 2026-12-08
+
+- Added `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md`.
+- Reconciled the bounded Foundation producer inventory, D05 EC-01…EC-12 disposition matrix, the unapproved 2026-12-07 Foundation schedule proposal, D02 cross-class technical reconciliation and the existing EC-specific source maps.
+- Finding: a useful bounded inventory and class-by-class D02 mappings exist, but they do not establish a complete repository-wide Foundation producer/action schedule. Dynamic/caller-supplied action values, alternate/legacy/pre-service call paths, actor/resource/scope provenance, outcome branches, transaction/append acknowledgement semantics and complete historical enumeration remain open.
+- Kept D05 class membership, D02 source feasibility and witness/bridge eligibility as separate determinations. D05-W1-SOURCE-PORT-002 remains scoped to the 11 injected audit-port Protocols, not a Foundation-wide catalogue. No Foundation producer/action is approved for witness mapping by this review.
+- Preserved exact boundaries: EC-06 excludes `principal_identity` (EC-01) and defers `assignment`; EC-07 Task Output remains the exact five-action set; EC-10 Group Tool, EC-11 recovery proof and EC-12 SecretAccessAuditEvent remain distinct evidence models. `tia.rfq.dispatch` is not external-send/delivery proof.
+- Recorded a D05 worksheet consistency issue: the matrix introduction says all twelve classes have recorded decisions, while the EC-01 row still says “Proposed — pending”. This requires reconciliation against the exact EC-01 decision record; this increment does not resolve the authority question.
+- Reaffirmed opaque `scope_key`, no parsing/inference/widening, metadata minimization (raw `reason` and digest excluded by default), UNKNOWN on lost acknowledgement/incomplete read, and no inference from empty filtered history.
+- Commercial-throughput guardrail preserved: witness eligibility/completeness is not access control and must not block authorized Group-wide internal reads, research, comparison, verification, analysis or coordination.
+- Documentation/source reconciliation only. No application tests were run; no runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/notification/deployment/production changes were made or authorized.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.

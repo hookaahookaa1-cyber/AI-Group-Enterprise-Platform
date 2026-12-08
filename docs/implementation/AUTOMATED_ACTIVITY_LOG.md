@@ -2642,3 +2642,11 @@
 - `8dff2329b9b2` fix(tia): mark secret gateway denials as pre-provider
 
 <!-- activity-event:push:8dff2329b9b2f4204498b0fd9708258b4f0a0329 -->
+
+## 2026-12-08T13:21:03.161Z — Push to refs/heads/fix/tia-secret-gateway-known-preprovider-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4df2b78c1d1a` test(tia): distinguish gateway denial from provider unknown
+
+<!-- activity-event:push:4df2b78c1d1a786bed0bc9ee8c3e79084f2f758f -->

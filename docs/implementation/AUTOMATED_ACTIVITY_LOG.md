@@ -751,3 +751,11 @@
 - `6f7c865a1b5f` docs(d05): reconcile candidate classes and census limits
 
 <!-- activity-event:push:6f7c865a1b5f37e88da8a87862f8ad04237172ca -->
+
+## 2026-12-08T05:54:30.907Z — Push to refs/heads/docs/w1-d05-source-schedule-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f910449c120` docs(d05): refresh Foundation producer inventory and limits
+
+<!-- activity-event:push:1f910449c120dadc02068bd39c6137648d960b29 -->

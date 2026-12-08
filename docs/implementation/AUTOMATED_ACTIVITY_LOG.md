@@ -3187,3 +3187,14 @@
 - `f09e5be8289f` docs(w1): reaffirm bounded witness metadata and scope guardrails
 
 <!-- activity-event:push:f09e5be8289f7bd3ade9193d6dc57e3748980d51 -->
+
+## 2026-12-08T13:36:33.720Z — PR #1098 opened: docs(w1): reaffirm witness metadata and opaque scope guardrails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f09e5be8289f7bd3ade9193d6dc57e3748980d51
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713697935:f09e5be8289f7bd3ade9193d6dc57e3748980d51 -->

@@ -4,7 +4,7 @@
 **Review type:** D05 policy-boundary to D02 producer/action source reconciliation  
 **Status:** BOUNDED SOURCE REVIEW COMPLETE; EXACT COVERAGE SCHEDULE NOT COMPLETE; D05/TECHNICAL DECISIONS OPEN  
 **Historical review baseline:** `cf765cd3479bf30eaafc577067758344761cb1f1`; **current-main revalidation:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (2026-12-08)  
-**Related:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md`; `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`; D02 EC-01…EC-12 source mappings; A1–A10 closure records; Issue #521 / PR #1067
+**Related:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md`; `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`; D02 EC-01…EC-12 source mappings; A1–A10 closure records; Issue #521 / PR #1067
 
 ## 1. Purpose and boundary
 
@@ -139,7 +139,7 @@ The matrix row's former “Proposed — pending” text was stale. The matrix ha
 **Disposition:** EC-01 class-level D05 decision is confirmed; D02 producer/denial enumeration, audit-append fault tests, actor/scope mapping and credential/session-secret minimization remain open, as do D01, D04, Architecture/Security and AD-040 follow-through. This correction does not imply D05 schedule approval, D02 contract acceptance, witness eligibility, W1 closure or production readiness.
 
 
-## 8. Current-main revalidation addendum — 2026-12-08
+## 10. Current-main revalidation addendum — 2026-12-08
 
 Current-main baseline: `2d406c78032d767da5d4e6457fb3d0b23a384996`. The bounded producer/action inventory and the D05 class-level decision records remain valid as policy/source references, but the exact repo-wide Foundation producer/action schedule is still incomplete. The D05 event-class matrix editorial inconsistency is corrected in the accompanying documentation increment; no policy boundary is changed.
 
@@ -147,6 +147,11 @@ EC-02 denial-append note updated after PR #1073: `ScopedAccessMixin` (including 
 
 **Disposition remains:** exact D05 producer/action coverage NOT COMPLETE; D02 actor/scope/identity/transaction/acknowledgement and complete-history contracts OPEN; no witness eligibility or runtime bridge is approved.
 
-## 9. Current-main A10 reconciliation note — 2026-12-08
+## 11. Current-main A10 reconciliation note — 2026-12-08
 
 PR #1073 is merged on current main and fixes the bounded denial-append masking defect for `ScopedAccessMixin.require_scope` and `AccessController.require`. This updates the EC-02 fault finding in §4 but does not establish a complete EC-02 producer/action schedule, a separate operational alert channel, or end-to-end denial evidence. No broad class-level claim is made from the bounded fix.
+## 12. Bounded direct-constructor census addendum — 2026-12-08
+
+The accompanying `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` captures 77 direct Foundation `AuditEvent(...)` constructor occurrences across 21 source files from a bounded GitHub code-search/source inspection pass. It improves traceability of observed event_id/actor/action/resource/scope/outcome expressions but does not satisfy the required exhaustive census: shared helper constructors are listed once, dynamic action/resource values and callers remain open, and the method is not an AST/static-analysis proof.
+
+The callsite schedule's EC labels are candidate routing hints only. They do not create row-level D05 approval or witness eligibility. The separate TaskOutputAuditSink, SecretAccessAuditEvent, Group Tool witness model and other injected ports remain outside the Foundation constructor count.

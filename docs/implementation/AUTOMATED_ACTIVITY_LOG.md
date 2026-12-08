@@ -2347,3 +2347,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5713275569:d950d2baced0e6305295b2ffb941e1e5aff3124c -->
+
+## 2026-12-08T13:12:07.069Z — PR #1087 closed: docs(w1): record EC-12 A4 denial-preservation implementation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d950d2baced0e6305295b2ffb941e1e5aff3124c
+- Base: main
+- Merged: true
+- Merge commit: aac2d6e9d03b979a243fa3b540b445fd165ebaab
+
+<!-- activity-event:pull_request:closed:5713275569:d950d2baced0e6305295b2ffb941e1e5aff3124c -->

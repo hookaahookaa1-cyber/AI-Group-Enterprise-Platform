@@ -5715,3 +5715,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48128262154:1:success -->
+
+## 2026-12-08T18:18:18.677Z — PR #1128 closed: docs(w1): map invocation and audit event identity
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 25f84c51a851cffe90e19d3416ef251e426df808
+- Base: main
+- Merged: true
+- Merge commit: ac2ca89b58d82f403d9636209129e24a88b50ab1
+
+<!-- activity-event:pull_request:closed:5718627618:25f84c51a851cffe90e19d3416ef251e426df808 -->

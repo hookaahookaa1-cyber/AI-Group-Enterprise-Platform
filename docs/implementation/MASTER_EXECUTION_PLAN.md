@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.64 — W1 FND-033 EC-01 boundary reconciliation (2026-12-08)
+**Version:** 3.65 — W1 FND-074 provisioning identity and append-boundary characterization (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `d397c2bcaa5770d76f3d4760a9471fcf9eca6f59` (2026-12-08; PR #1116 mapped the 15 unresolved Foundation producer rows)
+**Current main HEAD before this documentation increment:** `8e27f47cdae13dc7a02a5f3086dacc1351650ba4` (2026-12-08; PR #1117 reconciled FND-033 against the D05 EC-01 boundary)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3005,3 +3005,15 @@ The D02 unresolved-row queue now records the exact relationship between FND-033 
 - Closure requires explicit D05 row-level disposition, D02 enumeration of trusted request-context/session denial branches, stable identity/correlation and append-failure semantics, while preserving known denial versus ambiguous evidence state.
 
 This is a documentation-only reconciliation; no D05 decision, source code, tests or runtime behavior changed. It does not approve a new action, witness mapping, schema, API or production behavior. D02 remains DRAFT / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; A9 OPEN / NOT PROVEN.
+
+
+### 17.82 W1 D02 — FND-074 Company Factory provisioning identity and append boundary — 2026-12-08
+
+The FND-074 row in `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md` now records a deeper current-main source/test characterization.
+
+- The service enforces one exact shared SQLite connection across Foundation, blueprint and provisioning repositories. Registry writes, provisioning row and the EC-07 `company_factory.provision` event execute inside the Foundation transaction; the proposed-platform path also emits distinct Company and Business EC-06 Owner registry events.
+- The provisioning event ID is derived from a randomly generated provisioning ID. A committed same-blueprint/same-approval retry finds and returns the stored record. The current record does not persist correlation ID or a caller-supplied idempotency key; when no provisioning row committed, a later attempt can generate new Company/Business/provisioning IDs. Stable identity across every ambiguous outcome is therefore not proven.
+- The focused provisioning tests prove successful REGISTERED_PLANNED behavior, same-approval retry after success, approval/scope controls, API flow and rollback after Business creation failure. They do not cover provisioning audit append rejection, append-then-error, commit-response ambiguity, restart/read-back after unknown commit, or exact event-field assertions.
+- `append_audit` inserts and updates the read model but returns no typed acknowledgement and does not commit. The repository transaction owns BEGIN/COMMIT only when no outer transaction exists; owned active transactions roll back on BaseException. A pre-COMMIT exception/rollback is not equivalent to a commit that succeeded while its acknowledgement was lost.
+
+This is source/test characterization and documentation only. No runtime/test code, idempotency field, schema, event contract, D02/D05 disposition or production behavior changed. D02 remains DRAFT / NOT ACCEPTED; FND-074 remains PARTIAL SOURCE/TRANSACTION EVIDENCE with append/ack/idempotency/recovery gates OPEN; W1/#521 remains OPEN / BLOCKING W2.

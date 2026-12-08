@@ -152,3 +152,13 @@ The separate business-scoped `AccessController.require(actor_id, permission, bus
 - The `AccessController.require` producer records business-scoped resource identity (`resource_type=business`, `resource_id=business_id`, `scope_key=business:{business_id}`); exact transaction and append/ack semantics remain governed by the producer implementation and require D02 mapping.
 
 **Scope:** this section covers source call expressions only; it does not count tests or prove every runtime composition. These 10 callers complement, and do not add to, the 77 direct AuditEvent constructor occurrences.
+
+## 9. Permission-catalogue action semantics — 2026-12-08
+
+For a call that is proven to reach Foundation `ScopedAccessMixin.require_scope` or `AccessController.require`, the `action` value written to `AuditEvent` is the exact permission ID passed by the caller. The Foundation implementation looks that ID up in `repository.permission_catalog` and requires an active `PermissionDefinition` before authorizing. The event action is therefore a runtime permission-catalog ID, not the caller's local map key (`ledger_read`, `pause`, etc.) and not a generated display label.
+
+This creates a two-part source schedule: (1) caller map key / constant / manifest reference; (2) exact permission ID value resolved at runtime. The permission catalogue is governed separately under EC-04. A static source scan can identify constants and map keys, but it cannot assert the current active runtime catalogue contents. No runtime database was inspected in this review.
+
+For the injected authorizer Protocol calls whose Foundation binding is unproven, this Foundation catalogue-validation behavior must not be assumed. The exact authorizer implementation and permission resolution must be established before treating the event action as an EC-02 Foundation permission ID.
+
+**D05 rule:** retain the exact permission ID value in the source event; do not replace it with the local key or a normalized alias. Require active catalogue membership on the Foundation-bound path. Enumerate runtime catalogue contents only from the authoritative repository snapshot when one is available.

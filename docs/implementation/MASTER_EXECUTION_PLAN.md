@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.45 — W1 A7 Foundation audit-history read/completeness reconciliation (2026-12-08)
+**Version:** 3.46 — W1 A8 failure-domain independence current-main reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 52b841a81da89e9da6b1c3965d6460d6f5516618 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 4eb732b993f93b88ce801b5246f2e26d0b918cf4 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2722,3 +2722,28 @@ Current-main source review confirms a bounded Owner-only audit-history facade, b
 A7 remains PARTIALLY EVIDENCED / OPEN. Required evidence includes complete event-source inventory, cross-stream inclusion/exclusion semantics, stable snapshot/cursor and high-water boundary, append/read acknowledgement, exact-scope authorization for every caller, tamper-evident manifest/checkpoint/recovery linkage, retention and deletion controls, and D01/D02/D04/Architecture-Security/AD-040 review.
 
 No code or tests were changed in this source reconciliation. The latest exact-head Final Enterprise Batch on PR #1094 passed 1,007 tests (run 48070347892); this is prior CI baseline evidence, not a test run for this documentation increment. No new read/export API, permission, provider, retention rule, schema, external action, deployment or production activation is authorized. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.63 W1 A8 — threat model and failure-domain independence current-main reconciliation — 2026-12-08
+
+A8 remains OPEN; common-mode failure-domain independence is NOT PROVEN. Current source contains distinct logical models and adapters, but does not establish a production topology or independent physical, administrative, identity, key, backup, restore, monitoring or provider planes.
+
+Source-backed boundaries:
+- Secret material uses SecretStorePort and SecretAuditPort; the inspected concrete stores are in-memory reference adapters, not a production vault or durable independent Secret audit sink. PR #1086 improves denial preservation and #1091 classifies pre-provider denials, but neither creates an independent exception channel.
+- Foundation AuditEvent uses RegistryRepository / SQLiteRegistryRepository. This is a local/reference persistence adapter; production database choice, separate account/region, independent administration and cross-source recovery are not established.
+- Group Tool PreparedGroupToolAuditEvent and AuditAppendWitnessCoordinator form a distinct logical stream. The in-memory witness store is test-only; the SQLite witness adapter is test-only/reference conformance. Neither proves independent production custody.
+- AuditAnchorStore requires a production implementation outside the audit database, but the Protocol/coordinator do not identify a deployed provider, account, region, administrator, credential plane or read-after-unknown recovery boundary.
+- AuditRecoverySource is provider-neutral. The inspected factory accepts Group Tool events; no Foundation or Secret recovery adapter is established. The reader relies on caller-supplied trusted checkpoint/public key and does not bootstrap their trust.
+- D01 HealthRegistry/MetricRegistry are in-process; incident and internal-notification inbox implementations use local SQLite/reference components. No external email/SMS/pager/webhook/chat delivery, receipt, on-call rota or response proof is established.
+- Local SQLite backup/restore utilities exist, but production backup destination, independent account/region, immutable/offline copy, separate restore credentials/operators and tested cross-plane consistency are UNKNOWN.
+- No complete cross-plane inventory of identity provider, privileged administrators, break-glass roles, signing/encryption key custody, monitoring credentials or shared control-plane dependencies is established.
+
+Do not infer independence from a separate class, Protocol, SQLite table/file, process abstraction, test double or in-memory test fixture. Distinct logical components do not prove distinct failure domains.
+
+Threat review remains NOT PROVEN for shared process/host, database/file/account, privileged administrator, identity provider, key custody/trust bootstrap, backup/restore operator, monitoring/notification and exception-channel common-mode failures. Unknown means UNKNOWN, not independent and not necessarily shared.
+
+**Authority and execution decision:** do not add a parallel exception queue, incident store, effect journal, witness bridge, provider, credential or direct low-level persistence workaround. Preserve the existing systems and denial semantics. Production topology, external service-provider selection/engagement, operational supplies, paid services, credentials/key custody, backup/restore provider, retention, deployment and launch remain Owner-reserved. Internal design and source inventory can proceed; no external commitment or production activation is authorized.
+
+**Required A8 evidence before closure:** versioned target-vs-deployed topology; per-plane process/host/provider/region/account/database; identity and privileged-administrator inventory; key custody/rotation/revocation/trust bootstrap; backup/restore destination and operator separation; monitoring/alert transport and delivery evidence; common-mode threat/blast-radius review; exact D01 exception-channel behavior when source audit fails; Foundation/Secret/Group Tool witness/recovery source coverage; authenticated read-back and restore drills. Each relationship must be classified SHARED, SEPARATE WITH EVIDENCE, or UNKNOWN / NOT PROVEN with source evidence and accountable owner.
+
+No code, tests, provider, credential, key, retention, backup, restore, external notification, deployment or production changes were made. A8 remains OPEN / NOT PROVEN. The latest exact-head Final Enterprise Batch on PR #1094 passed 1,007 tests (run 48070347892); this is prior CI baseline evidence, not a test run for this documentation increment. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.43 — W1 A2 trusted actor and exact scope current-main reconciliation (2026-12-08)
+**Version:** 3.44 — W1 A9 TIA secret gateway exception-context suppression (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** d7bcfe77a913391b4bb21c5c99e68304661ee4be (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 4f80b8729e72da4232968ab20b1e84ac6b71e568 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2689,3 +2689,16 @@ The current repository does contain concrete Foundation identity tests omitted f
 A2 remains PARTIALLY EVIDENCED / OPEN. Remaining evidence includes the exact production composition and context-construction boundary; full real Foundation→AgentExecutionService→ToolBroker→Gateway→audit integration; proof that no caller can bypass the concrete authorizer with a manually constructed context in a production path; exact Foundation audit actor/scope/append behavior; role-only workload actor semantics; cross-stream identity/scope mapping; and task/worker/attempt identity continuity through provider receipts, model usage, recovery and audit. No runtime changes or tests were made in this source reconciliation. The latest exact-head enterprise batch on PR #1091 passed 1,007 tests (run 48069342440); this is prior CI baseline evidence, not a test run for this documentation increment.
 
 No new employee, principal, role, credential, permission, scope resolver, provider, API, schema, external action, deployment or production activation was created. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.61 W1 A9 — TIA secret gateway caller-facing exception-context suppression merged — 2026-12-08
+
+PR #1094 merged to main as 4f80b8729e72da4232968ab20b1e84ac6b71e568. TIAFoundationSecretGateway now raises normalized TIASecretAccessDenied from None when Foundation authorization or SecretAccessService retrieval fails. This suppresses the underlying exception chain in standard formatted caller tracebacks while retaining the existing generic denial/unavailable messages and ToolAdapterNotStarted classification.
+
+Regression tests inject distinct Foundation and Secret-service exception sentinels and assert that formatted caller tracebacks do not contain the raw exception messages or the secret sentinel. Exact-head TIA Agent Runtime run [48070347779](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48070347779), TIA Governed Tool Broker run [48070347991](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48070347991), and Project Activity Ledger run [48070348011](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48070348011) succeeded. Final Enterprise Batch run [48070347892](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48070347892) passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. No separate Audit Witness workflow result is claimed.
+
+**Bounded disposition:** this is caller-facing traceback suppression at the TIA secret gateway only. Python retains the underlying exception in the in-memory __context__ object even when formatted traceback output suppresses it; direct introspection, framework telemetry, logs/traces/metrics, Foundation authorizer wrappers, provider wrappers outside this gateway, D01 incident metadata, recovery/export artifacts and CI output are not globally sanitized.
+
+A9 remains OPEN / NOT PROVEN. There is no universal field allowlist/sanitizer, no exhaustive producer/sink inventory, no complete sentinel suite across every event/receipt/error/exception/incident/log/trace/metric/page/manifest/checkpoint/export/reconciliation/test artifact, and no production telemetry or provider environment test. SecretAccessAuditEvent metadata fields and Foundation AuditEvent.reason remain source-specific strings; no broad schema or reason normalization is introduced here.
+
+No new event action, schema, permission, provider, credential, key, retention rule, exception queue, external action, deployment or production activation was added. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

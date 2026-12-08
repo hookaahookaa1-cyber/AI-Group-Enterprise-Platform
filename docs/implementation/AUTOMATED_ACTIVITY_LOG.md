@@ -347,3 +347,14 @@
 - `fe457e529f12` docs(continuity): record focused W1 backup CI evidence
 
 <!-- activity-event:push:fe457e529f1214dce61310c505cc87b736238bd9 -->
+
+## 2026-12-08T05:37:28.217Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fe457e529f1214dce61310c505cc87b736238bd9
+- Base: main
+- Merged: false
+- Merge commit: 5649516c2c3961294546d5dbbe5755167c81626a
+
+<!-- activity-event:pull_request:synchronize:5706322995:fe457e529f1214dce61310c505cc87b736238bd9 -->

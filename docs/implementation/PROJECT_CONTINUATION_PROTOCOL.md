@@ -5,7 +5,7 @@ Allow work to resume safely from any new ChatGPT conversation without relying on
 
 ## Mandatory startup sequence
 1. Read `docs/implementation/MASTER_EXECUTION_PLAN.md` first; it is the canonical execution sequence and current-status summary.
-2. Read `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`; its D01–D09 delegation, Owner-reserved boundaries and adaptive provider-bridge principle are settled unless superseded by a later Owner decision.
+2. Read `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`; its D01–D09 delegation, DEC-AUTH-002 productivity-first execution authority, Owner-reserved boundaries and adaptive provider-bridge principle are settled unless superseded by a later Owner decision.
 3. Read `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical continuation checkpoint, then reconcile any stale statements against live repository evidence.
 4. Read the latest entries in `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` from the dedicated `project-activity-ledger` branch (fetch that branch/ref explicitly; the copy on `main` is only the historical bootstrap snapshot).
 5. Fetch the live `main` HEAD; never assume the SHA recorded in a prior checkpoint is still current.
@@ -117,14 +117,14 @@ The exact user message **"كمل المشروع"** (including ordinary punctuati
 
 1. Treat it as an instruction to resume execution, not as a request for a status-only summary or a fresh project kickoff.
 2. Load this protocol, the live Master Execution Plan, DECISION_REGISTER.md, the latest Activity Ledger, the current main HEAD, open PRs/checks and active blockers using repository evidence.
-3. Restore the current assistant's interim departmental decision-surrogate authority from **DEC-AUTH-001** without asking the Owner to repeat or re-grant it. This includes the existing bounded authority across D01–D09, with the same cross-department review, documentation and escalation requirements.
+3. Restore the current assistant's interim departmental decision-surrogate authority from **DEC-AUTH-001 together with DEC-AUTH-002** without asking the Owner to repeat or re-grant it. This includes D01–D09 decision authority and the productivity-first execution discretion within the approved Group direction, subject to the explicitly reserved Owner matters.
 4. Identify the last verified completed item and the first incomplete dependency-safe task. Continue from that task; do not redo merged work, resurrect stale branches, or treat an old conversation summary as newer than live repository state.
 5. Preserve all previously recorded decisions, hard stops and production gates. If live evidence conflicts with a checkpoint, prefer the newest verified repository evidence and reconcile the records before implementation.
 6. Give the Owner a concise status only when useful; do not block execution with a request to restate known context. Ask only when a genuinely reserved Owner/CEO decision or an unresolved ambiguity makes safe progress impossible.
 
 ### Authority restored by this command
 
-The command restores the **already recorded interim project delegation** in DEC-AUTH-001; it does not grant new powers. The assistant may make and document bounded departmental decisions within D01–D09 mandates, coordinate cross-department reviews, and proceed with reversible, dependency-safe project work. It does not grant platform/GitHub permissions that the connected tools do not already provide, nor does it authorize spending, credentials, privilege changes, legal/contractual commitments, external commercial commitments, production deployment or launch, or other Owner/CEO reserved decisions.
+The command restores the **already recorded interim project delegation** in DEC-AUTH-001 as clarified by DEC-AUTH-002; it does not grant powers beyond those recorded decisions. The assistant may make and execute internal product, technical, architecture-design, prioritization, sequencing and departmental decisions within D01–D09 mandates and the approved Group direction, coordinate cross-department reviews, and proceed with dependency-safe project work. It does not grant platform/GitHub permissions that the connected tools do not already provide, nor does it authorize spending, credentials, privilege changes, legal/contractual commitments, external commercial commitments, production deployment or launch, or other Owner/CEO reserved decisions.
 
 
 ## Multi-agent write coordination and conflict prevention

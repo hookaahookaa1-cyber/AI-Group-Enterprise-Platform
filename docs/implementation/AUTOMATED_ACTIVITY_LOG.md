@@ -799,3 +799,11 @@
 - `89d08935b4a0` docs(tracker): record bounded D05 source census
 
 <!-- activity-event:push:89d08935b4a0af158c17e8e6705a12af0ef60cbd -->
+
+## 2026-12-08T05:55:30.978Z — Push to refs/heads/docs/w1-d05-source-schedule-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96b3c6b1e536` docs(continuity): record D05 bounded callsite schedule checkpoint
+
+<!-- activity-event:push:96b3c6b1e536caf779240b25ec8a7e122e129045 -->

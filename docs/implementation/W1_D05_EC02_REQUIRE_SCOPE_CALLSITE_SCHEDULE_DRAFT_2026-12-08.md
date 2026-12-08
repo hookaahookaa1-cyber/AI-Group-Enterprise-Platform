@@ -3,6 +3,7 @@
 **Status:** BOUNDED CALLER INVENTORY — NOT EXHAUSTIVE / NOT APPROVED
 **Review date:** 2026-12-08
 **Main baseline inspected:** `7c63a15be997c587d9a3daa3145796c0dc53ade0`
+**Composition-binding audit:** `docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`
 **Purpose:** enumerate the callers of the shared Foundation `ScopedAccessMixin.require_scope` authorization producer, because each allowed/denied/not-found outcome can create a Foundation AuditEvent with `action = permission` and scope-derived resource fields.
 
 ## 1. Rules

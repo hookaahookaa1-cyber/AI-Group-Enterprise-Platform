@@ -26,6 +26,16 @@ class SQLiteBackupTests(unittest.TestCase):
         with self.assertRaises(BackupError): self.manager.verify_backup(backup)
 
 
+    def test_restore_checksum_mismatch_fails_closed_and_cleans_staging_files(self):
+        backup=self.root/"snapshot.sqlite"
+        self.manager.create_backup(self.source,backup)
+        destination=self.root/"restored.sqlite"
+        with self.assertRaises(BackupError):
+            self.manager.restore_backup(backup,destination,expected_sha256="0"*64)
+        self.assertFalse(destination.exists())
+        self.assertEqual(list(self.root.glob(".restored.sqlite.verified-source.*.tmp")),[])
+        self.assertEqual(list(self.root.glob(".restored.sqlite.*.tmp")),[])
+
     def test_restore_uses_the_exact_backup_bytes_that_were_verified(self):
         backup=self.root/"snapshot.sqlite"
         manifest=self.manager.create_backup(self.source,backup)

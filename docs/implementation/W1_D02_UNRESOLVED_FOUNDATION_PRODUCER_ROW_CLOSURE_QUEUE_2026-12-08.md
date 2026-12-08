@@ -90,18 +90,27 @@ The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–06
 
 **Observed source:** `src/group_operating_systems/strategy/company_provisioning.py`. The service verifies exact Owner approval bound to blueprint version/scope/evidence, then writes registry changes, provisioning record and `company_factory.provision` audit event inside `foundation.repository.transaction()`. The constructor explicitly requires the blueprint and provisioning repositories to share the exact Foundation SQLite connection. The event outcome is `registered_planned`; the record prohibits legal-entity creation, permission grants, workforce/system provisioning and launch.
 
-**What is established:** same-connection transaction binding is explicit in the constructor; the provisioning event is appended inside the transaction; an existing test proves rollback of a Company registry insert when subsequent Business creation fails; successful tests assert REGISTERED_PLANNED and no workforce/system/launch flags. This is meaningful bounded transaction evidence.
+**Additional exact source/test characterization (main reviewed after PR #1117):**
 
-**What is not established:** a fault test for Foundation audit append rejection; lost acknowledgement/read-back; process interruption at commit boundary; stable event-ID retry resolution; complete source-history proof. The existing rollback test injects Business creation failure, not audit append failure.
+- `CompanyProvisioningApplicationService.__init__` rejects composition unless the Foundation repository, blueprint repository and provisioning repository hold the exact same `sqlite3.Connection` object.
+- `provision()` checks for an existing `(blueprint_id, blueprint_version)` record before and again inside the Foundation transaction. A same-approval repeat after a committed provisioning returns that record; a different approval raises `CompanyProvisioningConflict`.
+- The transaction then writes Company/Business registry records, the provisioning row, and finally `AuditEvent(event_id="audit:company-provisioning:{provisioning_id}", action="company_factory.provision", resource_type="company_provisioning", resource_id=provisioning_id, scope_key=scope_key, outcome="registered_planned")`. The correlation ID is passed into the event but is not stored on `CompanyProvisioningRecord`.
+- The proposed-platform-Company path invokes `create_company_and_business_as_owner()`, which joins the same repository transaction and appends two separate Owner registry events (Company and Business). Those remain separate EC-06 evidence, not substitutes for the EC-07 provisioning event.
+- `SQLiteRegistryRepository.transaction()` owns `BEGIN IMMEDIATE/COMMIT` only when no transaction is already active; on `BaseException` it rolls back an owned active transaction and clears/reloads its in-memory read model. `append_audit()` performs an INSERT and updates the in-memory model; it does not commit or return a typed acknowledgement.
+- The current focused test file `tests/test_strategy_company_provisioning.py` has seven tests. It proves successful planned provisioning, same-approval retry after success, exact scope/evidence/Owner checks, API flow and rollback when Business creation fails. It does **not** inject provisioning-event append rejection, append-then-error, commit-response ambiguity, restart/read-back after an uncertain commit, or verify the exact provisioning audit event tuple.
+- Identity limit: provisioning and registry IDs are generated with `uuid4()` during the transaction. The event ID is stable only relative to the generated provisioning ID. A committed retry can discover the row by blueprint/version and return the same identity; if the first attempt did not commit and no durable intent was recorded, a later attempt can generate new IDs. The current record does not persist the request correlation ID or a separate caller-supplied idempotency key. Do not claim stable identity across all ambiguous outcomes.
+
+**What is not established:** Foundation audit append rejection behavior in this producer; append-then-error behavior; commit/lost-response classification; process restart read-back under a durable ambiguous outcome; a stable pre-mutation identity for retry when no provisioning row committed; exact event-field assertions; complete source-history proof. The existing rollback test injects Business creation failure, not audit append failure.
 
 **Closure evidence required:**
-1. Inject Foundation `append_audit` rejection after the provisioning record and registry writes; assert all same-connection writes roll back.
-2. Inject commit/ack ambiguity and prove same provisioning identity and same event identity are used for read-back; do not create a second provisioning or event identity.
-3. Test restart and duplicate request after a committed-but-unacknowledged result.
-4. Verify exact event content, actor employee ID, Business scope, blueprint version/approval link and non-activation flags.
-5. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment or launch inference.
+1. Add a source-level test design for Foundation `append_audit` rejection after registry and provisioning writes; assert same-connection rollback and read-model consistency. Do not change runtime semantics before D02 approves the contract.
+2. Separately characterize append-then-error and commit-response ambiguity; do not conflate a pre-COMMIT exception/rollback with a commit that succeeded but whose acknowledgement was lost.
+3. D02 must decide the stable idempotency identity available before mutation (or explicitly bound the supported retry guarantee), the mapping from that identity to provisioning/event IDs, and how read-back distinguishes COMMITTED, REJECTED and UNKNOWN. No caller idempotency field or schema is approved by this source review.
+4. Test a fresh service/repository instance after process restart for committed retry, duplicate request, mismatched approval and absence/uncertainty of the provisioning row. A committed retry must return the exact same provisioning and event IDs.
+5. Assert exact event content: trusted Owner employee actor, exact action/resource/resource ID, blueprint-derived Group/Company scope, outcome, correlation ID, and relationship to the two separate EC-06 registry events.
+6. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment, spending or launch inference.
 
-**Disposition:** PARTIAL SOURCE/TRANSACTION EVIDENCE; APPEND/ACK/RECOVERY GATES OPEN.
+**Disposition:** PARTIAL SOURCE/TRANSACTION EVIDENCE; APPEND/ACK/IDEMPOTENCY/RECOVERY GATES OPEN.
 
 ## 3. Cross-row execution order
 

@@ -26906,3 +26906,11 @@
 - First line: ### D09 test-fixture triage and full batch recovery — 8 December 2026
 
 <!-- activity-event:comment:7506893168 -->
+
+## 2026-12-08T05:20:11.175Z — Push to refs/heads/fix/a10-denial-preservation-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a71d37083c3b` test(foundation): keep denial when diagnostic logging also fails
+
+<!-- activity-event:push:a71d37083c3b5a39f07b79a304c9c4866959a0bd -->

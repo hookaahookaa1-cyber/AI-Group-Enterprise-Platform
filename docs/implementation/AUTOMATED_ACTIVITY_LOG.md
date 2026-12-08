@@ -2650,3 +2650,11 @@
 - `4df2b78c1d1a` test(tia): distinguish gateway denial from provider unknown
 
 <!-- activity-event:push:4df2b78c1d1a786bed0bc9ee8c3e79084f2f758f -->
+
+## 2026-12-08T13:21:15.074Z — Push to refs/heads/fix/tia-secret-gateway-known-preprovider-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed312cf459d7` test(tia): assert typed secret gateway denial survives broker
+
+<!-- activity-event:push:ed312cf459d7060a51f03d5262804116afd3f00d -->

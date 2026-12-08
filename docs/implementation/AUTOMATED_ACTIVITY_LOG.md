@@ -5617,3 +5617,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5718571343:f516fced47bd3a3bc273fe38809df607d0969c0c -->
+
+## 2026-12-08T18:13:33.267Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7526464730
+- First line: FND-061 D04 minimization refinement is under review in PR #1127: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1127. It separates the approved exclusion of raw Foundation `reason` from future witness metadata from
+
+<!-- activity-event:comment:7526464730 -->

@@ -189,3 +189,14 @@
 - Merge commit: 771a8b3f6229e8b91f572516ac5e356892465bf9
 
 <!-- activity-event:pull_request:synchronize:5706322995:37804085c82c547ba0f7a925674c93be5e547163 -->
+
+## 2026-12-08T05:34:12.956Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 085c570036e75eeaebe162b1b0fbf73a81a4e830
+- Base: main
+- Merged: false
+- Merge commit: 8de640858a95eeae44f81ab43e9e5f74a92f2594
+
+<!-- activity-event:pull_request:synchronize:5706322995:085c570036e75eeaebe162b1b0fbf73a81a4e830 -->

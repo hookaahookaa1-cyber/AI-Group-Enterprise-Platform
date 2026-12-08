@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.57 — W1 A9 exception sink conformance matrix (2026-12-08)
+**Version:** 3.58 — W1 A9/D02 minimized reconciliation failure descriptor proposal (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** ea19cd56a77039056c505f3e6b2d5da399a4d6a1 (2026-12-08; PR #1107 D05 helper caller fan-in merged)
+**Current main HEAD before this documentation increment:** `409888a88d67d63935997ea018f578df6030a844` (2026-12-08; PRs #1109 and #1110 added ToolBroker pre-provider diagnostic regression tests)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2912,3 +2912,16 @@ The bounded source/test review in `docs/implementation/W1_A9_EXCEPTION_SINK_CONF
 - Ten sink/exception conformance cases are proposed; they are not implemented or passed. Any DTO or hook-contract runtime change remains gated on accepted D02 and applicable cross-department/security review.
 
 Documentation/source review only; no application tests run and no runtime, schema, API, permission, provider, telemetry, retention, export or production behavior changed. A9 remains OPEN / NOT PROVEN; D02 remains REVIEWED-WITH-BLOCKERS; W1/#521 remains OPEN / BLOCKING W2.
+
+### 17.75 W1 A9 / D02 — minimized provider reconciliation failure descriptor proposal — 2026-12-08
+
+The proposal in `docs/implementation/W1_A9_D02_RECONCILIATION_FAILURE_DESCRIPTOR_PROPOSAL_2026-12-08.md` translates the remaining raw exception-object hook boundary into a reviewable, source-specific D02 decision package.
+
+- Current ToolBroker marks the invocation `outcome_unknown` and then passes the original `invocation_error` object to the optional dynamic `record_reconciliation_case` hook.
+- The only exact-match concrete implementation found in the bounded search is `_ProviderUsageAdapter.record_reconciliation_case`; it currently accepts typed `ProviderOperationFailed` / `ProviderAccountingFailed`, verifies reservation/provider binding, and uses typed `ProviderUsageReceipt` fields rather than arbitrary exception text.
+- The generic hook interface nevertheless permits any implementation to inspect/stringify exception message, args, context, cause or traceback. The current adapter's minimized persistence behavior does not constrain the extension contract or future runtime registrations.
+- The proposed D02 review option is a frozen, source-specific descriptor containing only a closed failure kind, exact reservation ID and optional typed provider receipt. It explicitly excludes the exception object, message, args, context, cause, traceback and arbitrary metadata. The existing exact reservation/provider/service/attempt/receipt checks remain mandatory.
+- The proposal also identifies unsupported exception types, hook failures, outcome-unknown audit failures and exception chaining as separate test cases. A descriptor alone does not sanitize separately chained reconciliation/audit exceptions or prove external telemetry redaction.
+- Required D02, D04, D05, D01, Architecture/Security and Owner reviews are listed in the proposal. No runtime interface change is authorized until those reviews accept the contract.
+
+Documentation proposal only; no application tests run and no runtime, schema, API, permission, provider, telemetry, retention, export, credential, key, deployment or production behavior changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09 and EC-12 remain PARTIAL / OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted.

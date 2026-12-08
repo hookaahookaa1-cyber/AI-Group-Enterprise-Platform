@@ -618,3 +618,8 @@ Targeted source search found no non-test production construction/caller for `Ope
 Thus 38 injected `require_scope` authorizer calls and six injected `AccessController.require` calls remain unbound source candidates, not proven production Foundation event producers. Four direct FoundationApplication calls remain direct source paths; external application lifecycle is not established. See `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`.
 
 **Next:** identify the authoritative production composition root or preserve these as unbound candidates. Do not create new runtime composition as a D05 shortcut.
+## 27. EC-02 permission-catalogue action semantics — 2026-12-08
+
+For proven Foundation-bound `require_scope` / `AccessController.require` calls, the event action is the exact permission ID passed by the caller and validated against an active `PermissionDefinition` in `permission_catalog`. Service-local map keys are not the event action. The permission catalogue lifecycle is governed separately under EC-04.
+
+The current runtime permission-catalogue contents were not inspected. Static source scanning can identify caller keys and constants but cannot assert current active catalogue values. For injected authorizer Protocols without proven Foundation binding, Foundation catalogue validation must not be assumed.

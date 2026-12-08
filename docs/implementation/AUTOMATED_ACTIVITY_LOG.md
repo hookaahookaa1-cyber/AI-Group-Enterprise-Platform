@@ -4170,3 +4170,14 @@
 - `8fc5dcfc9fe8` docs(w1): update plan for A9 exception sink matrix
 
 <!-- activity-event:push:8fc5dcfc9fe82698531615a4761d7936c71fdb09 -->
+
+## 2026-12-08T16:04:45.713Z — PR #1108 opened: docs(w1): map A9 exception sink conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8fc5dcfc9fe82698531615a4761d7936c71fdb09
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5716380965:8fc5dcfc9fe82698531615a4761d7936c71fdb09 -->

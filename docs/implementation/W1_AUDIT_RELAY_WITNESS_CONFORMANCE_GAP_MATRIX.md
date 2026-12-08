@@ -611,3 +611,10 @@ PR #1073 preserves the caller-visible denial for the identified `require_scope` 
 A bounded source pass records 10 `AccessController.require` calls across two files: four direct FoundationApplication-owned calls and six calls through an injected `access_controller` in `AuthorizedPlatformCommandService` whose concrete Foundation binding is not proven. Four exact permission constants are present in that service; FoundationApplication also accepts dynamic permission arguments and uses one literal `incident:manage`.
 
 These are caller references, not additional event constructors. The shared AccessController producer is already represented in the 77-row direct-constructor schedule. Remaining permission values, composition bindings and transaction/append/ack semantics remain open.
+## 26. EC-02 injected authorizer composition-binding gap — 2026-12-08
+
+Targeted source search found no non-test production construction/caller for `OperationsToolServices`, `AuthorizedPlatformCommandService`, `build_operations_tool_adapters` or `build_foundation_group_tool_broker`. The Group Tool Foundation authorizer/builder exist in source, but the builder invocation found is test-only. `AuthorizedPlatformCommandService` is instantiated only in tests in the bounded search.
+
+Thus 38 injected `require_scope` authorizer calls and six injected `AccessController.require` calls remain unbound source candidates, not proven production Foundation event producers. Four direct FoundationApplication calls remain direct source paths; external application lifecycle is not established. See `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`.
+
+**Next:** identify the authoritative production composition root or preserve these as unbound candidates. Do not create new runtime composition as a D05 shortcut.

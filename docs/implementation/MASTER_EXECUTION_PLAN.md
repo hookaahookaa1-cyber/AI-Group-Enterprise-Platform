@@ -5,7 +5,7 @@
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** 9799c66c93b64a4af36d00e603b0dd59053e80de (2026-12-08; A10 plan/tracker closeout merged)
-**Latest application-code baseline:** PR #1075 exact tested head `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3` (W1 1A exact-byte backup restore hardening; local SQLite reference adapter)
+**Latest application-code baseline:** PR #1075 code head `f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2` with focused CI workflow coverage at PR head `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a` (W1 1A exact-byte backup restore hardening; local SQLite reference adapter)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -2455,6 +2455,6 @@ The current `SQLiteBackupManager.restore_backup` previously verified the source 
 
 PR #1075 adds a regression that replaces the source path after the verified staging snapshot has been created. The restored database must retain the original verified value while the replacement remains at the original path. The implementation opens the source once (using no-follow where supported), checks regular-file and path/inode identity, stages the exact bytes into a private temporary file, verifies SHA-256 and SQLite integrity against that staged file, and restores only from that same staged snapshot. Temporary source and target files are cleaned on failure.
 
-Exact tested PR head: `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3`. Final Enterprise Batch run [47994979895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47994979895): **SUCCESS**. Both Append Event checks on the final head also succeeded.
+The final PR head `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a` adds an explicit CI step for `tests.test_platform_backup`; it ran **7 tests successfully** in Final Enterprise Batch run [47995526913](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526913). The same exact run's D01–D09 suite passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. Both Append Event checks [47995526852](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526852) and [47995518943](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995518943) succeeded.
 
 **Evidence limits:** this is a bounded local SQLite reference-adapter correction. It does not establish encrypted/remote/independent backup, manifest custody, cross-store consistency, retention, RPO/RTO, production restore authorization or a production DR drill. No schema, API, permission, provider, credential, deployment or production behavior changed. W1 1A remains Partial; Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; no later gate or TIA production integration is accepted.

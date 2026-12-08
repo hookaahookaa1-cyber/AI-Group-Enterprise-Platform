@@ -536,3 +536,11 @@
 - `77c1370faf93` docs(d05): reconcile EC02 denial evidence on current main
 
 <!-- activity-event:push:77c1370faf93d50874865d925462759ad459d3e3 -->
+
+## 2026-12-08T05:44:56.606Z — Push to refs/heads/docs/w1-gap06-gap07-guardrails-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `84faedbda7e1` docs(d05): close EC01 matrix editorial inconsistency
+
+<!-- activity-event:push:84faedbda7e1bbcaf0e600df179e2d6b1eb60563 -->

@@ -392,3 +392,58 @@ Before claiming relay delivery is operational:
 **Disposition:** model-usage relay construction is present in the reference runtime, while scheduling is caller-owned and not started by the builder. Reconciliation/provider-usage relays have bounded reference implementations but no non-test scheduled caller identified in the inspected search. No production scheduler, durable production repository, independent Foundation-event witness, operational alert owner or production acceptance is established. D02, D01, D04 and W1 remain open.
 
 Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 16. EC-12 Foundation-to-witness bridge and complete-history boundary — 2026-12-08
+
+**Evidence baseline:** current `main` after PR #1133 merge. Cross-checked:
+- `docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md`, GAP-06/GAP-07 and its producer-family inventory;
+- `docs/implementation/W1_TIA_AUDIT_DELIVERY_WITNESS_BOUNDARY_REVIEW.md`;
+- `src/group_operating_systems/tools/audit_witness.py`;
+- `src/group_operating_systems/tools/foundation_context.py`;
+- `src/group_foundation/repository.py` and `src/group_foundation/sqlite_repository.py`;
+- `docs/implementation/W1_1A_RECOVERY_SOURCE_COVERAGE_MATRIX.md`.
+
+### 16.1 The two audit authorities remain separate
+
+**Foundation `AuditEvent`:** the source model carries event ID, actor, action, resource type/ID, opaque scope key, outcome, reason, occurrence time and correlation ID. Its repository boundary is append plus filtered listing. The model does not carry Group Tool stream/epoch/sequence/hash, witness intent/receipt, or a versioned event-class identifier.
+
+**Group Tool `PreparedGroupToolAuditEvent`:** this is a distinct immutable event model with its own Group/Company/Business scope, stream ID, sequence, previous hash and event hash. `AuditAppendWitnessCoordinator` is explicitly constructed around `SQLiteGroupToolAuditSink`, a witness-store port and a Foundation-bound authorizer. The coordinator prepares and witnesses Group Tool events; it is not a Foundation `AuditEvent` adapter.
+
+The class name `FoundationWitnessedGroupToolAuditSink` therefore means Foundation authorization is used for Group Tool event witnessing. It does not mean rows already written to Foundation `audit_events` have been independently witnessed.
+
+### 16.2 No current Foundation-to-witness or recovery bridge found
+
+The TIA reconciliation, provider-usage and model-usage relays append/confirm Foundation `AuditEvent` and acknowledge their source outboxes. The inspected relay paths do not create a Group Tool witness intent, obtain a COMMITTED witness receipt, or cross-check an authenticated complete-history manifest before source acknowledgement.
+
+The current recovery factory consumes `PreparedGroupToolAuditEvent`-shaped records. The recovery-source matrix identifies no Foundation `AuditEvent` adapter and no SecretAccess audit adapter. Consequently:
+- Foundation-to-Group-Tool witness bridge: **NOT FOUND / NOT PROVEN**;
+- Foundation-to-recovery-source mapping: **NOT FOUND / NOT PROVEN**;
+- SecretAccess-to-recovery mapping: **NOT FOUND / NOT PROVEN**.
+
+This is a bounded source-search result, not a claim that no external integration exists.
+
+### 16.3 Event-class eligibility is not yet assigned
+
+The GAP-06/GAP-07 matrix identifies producer families across Foundation identity/access/workforce, permission/governance/approvals, evidence/registry, Company Factory/venture workflows and TIA. It marks each family **UNASSIGNED** pending an authoritative versioned event-class coverage policy.
+
+No source review here assigns any producer family to witness-required, Foundation-only or excluded. In particular, the TIA commercial actions, privileged approvals, evidence changes, authentication/access denials and audit-history reads must not inherit witness eligibility by analogy or by the presence of a Group Tool witness service. `SecretAccessAuditEvent` remains a separate event model whose coverage relationship requires an explicit policy decision.
+
+### 16.4 Foundation history API cannot prove absence or completeness
+
+`RegistryRepository.list_audit_events` accepts correlation ID, resource type and resource ID filters. The inspected contract has no event-ID filter, scope filter, stable cursor, snapshot token, high-water mark, expected count/page count, or terminal completeness assertion. The SQLite adapter orders filtered results by `occurred_at, rowid`; `rowid` is local storage ordering, not an approved stream sequence. A negative filtered read or reaching the end of this API cannot establish complete history or prove that an event is absent.
+
+The existing TIA relay's exact-match read-back is a bounded append-recovery mechanism for its known event identity. It is not a complete-history enumeration protocol and cannot be generalized to every Foundation producer.
+
+### 16.5 Required contract decisions before any bridge implementation
+
+1. D05/authorized policy owner must assign each exact producer sub-event to witness-required, Foundation-only or excluded, with versioned owner/change authority. Unlisted or unknown classes must not silently become witnessed.
+2. D02 must define a source-preserving bridge record binding original source event/outbox identity, Foundation event identity, canonical minimized envelope version, exact scope, witness stream/epoch, intent and receipt identities, and retry/conflict behavior. It must not overwrite or synthesize the source event.
+3. Define separate durable state transitions and COMMITTED/REJECTED/UNKNOWN semantics for source append, Foundation append, witness prepare/finalize and source acknowledgement. A witness-required source row cannot become terminally acknowledged until the exact Foundation event and exact committed witness receipt are confirmed.
+4. Architecture/Security must approve the Foundation history enumeration contract: pinned snapshot, stable bounded cursor, trusted high-water, expected count/range and terminal completeness proof. Incomplete/unavailable reads remain UNKNOWN / NOT_PROVABLE; only complete trusted enumerations can support CONFIRMED_GAP.
+5. Keep recovery-source mapping separate from witness acceptance. The recovery adapter must preserve original event metadata and prove completeness; a digest or witness receipt alone cannot reconstruct the Foundation record.
+6. AD-040 must independently assess the eventual contract and implementation. No self-review or reference test double substitutes for independent assurance.
+
+**Disposition:** the inspected code supports a separate Group Tool witness protocol and TIA-to-Foundation append/confirm relays. It does not establish a Foundation-to-witness bridge, Foundation recovery adapter, event-class eligibility policy or complete Foundation history. GAP-06/GAP-07 remain OPEN; D02 remains DRAFT / NOT ACCEPTED; Architecture/Security remains REVIEWED-WITH-BLOCKERS; AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 remains OPEN / BLOCKING W2.
+
+Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

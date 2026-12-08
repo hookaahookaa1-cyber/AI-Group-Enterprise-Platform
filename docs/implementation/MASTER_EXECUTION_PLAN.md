@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.28 — central tool execution and resource governance alignment (2026-12-08)
+**Version:** 3.29 — central resource governance and A10 denial-preservation evidence (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** f64cb4c9d4997727f0c4c7fb636014fe80d684f2 (2026-12-08; PR #1069 merged)
-**Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
+**Current main HEAD before this documentation increment:** e83470fdb6999b058b23f328e67261793b5abc9e (2026-12-08; PR #1073 merged)
+**Latest application-code baseline:** e83470fdb6999b058b23f328e67261793b5abc9e (PR #1073; bounded Foundation denial-preservation fix)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -150,12 +150,16 @@ This inventory describes repository presence, not operational acceptance of ever
 - PR #735 merged the D01 `SQLiteSLAReviewCaseRepository` constructor guard as `b6305416fd9a7878eebd4def012498ceef5ba735`; exact-head Final Enterprise Batch [46917914138](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46917914138), Group Operating Systems Reference Persistence [46917913544](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46917913544), and Activity Ledger [46917913398](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46917913398) succeeded. Case operations remain owned by the inbox Unit-of-Work.
 - These increments close bounded SQLite/reference failure windows only; they do not close W1/#521, production monitoring, durable production persistence, external witness, scheduler/on-call or restore acceptance.
 - PR #801 merged as `0e728569359279a1685e715b32d3441da48a9d3a`: TIA Counterparty SQLite reference repository adopts the existing shared checksummed `SQLiteSchemaMigrationRunner`; matching legacy schema is adopted without rewriting rows and schema drift fails closed. Exact PR head `59c703e5b4656905b1494dc8901086800d4be0f2` passed focused counterparty migration/repository tests and Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752). This is reference-adapter schema adoption only, not production persistence, TIA integration or W7 acceptance.
+- PR #1072 merged as `b92c6801e9cf59afd2565cd85da5569b58b5f6fc`: test-only correction extends the synthetic D09 human-capacity snapshot window beyond the current test date. Exact-head Final Enterprise Batch [47993238043](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47993238043) passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. No runtime or real capacity policy changed.
+- PR #1073 merged as `e83470fdb6999b058b23f328e67261793b5abc9e`: Foundation scoped and legacy Business authorization denial paths now preserve the original `AccessDeniedError` / `RecordNotFoundError` when denial-audit append fails. A payload-free best-effort diagnostic records only a stable failure code and exception class; successful-authorization audit behavior is unchanged. Exact-head Final Enterprise Batch [47993704082](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47993704082) passed **1,007 tests, 0 failures, 0 errors, 0 skipped**; Foundation persistence/migration and incident/authorization steps also passed.
+- PR #1073 is a bounded reference-code correctness fix only. The diagnostic is not an independent alert-delivery guarantee; no new queue/API/schema/permission/provider or parallel journal was introduced. A10 is partially advanced, not accepted/closed; W1/#521 remains OPEN / BLOCKING W2 pending independent monitoring, audit/witness/outbox and recovery evidence. UNKNOWN/lost-ack, GAP-06 and GAP-07 remain outside this increment.
 
 ### 3.4 Active repository blockers and deferred work
 
 As of this baseline:
 - Issue #510 is open: complete the AI Group engine and Company Factory before TIA production.
 - Issue #521 is open: shared persistence, audit/witness/outbox and workload identity controls.
+- A10 denial-preservation defect is merged in PR #1073; this does not close the independent operational monitoring/alerting gap or any other W1 exit criterion. W1 remains OPEN / BLOCKING W2.
 - Issue #455 is open: production approval, persistence, identity, audit and provider-receipt trust controls.
 - Issue #417 is open: model routing usage governance. LOCAL/FREE invocation quota and Foundation relay reference components exist; caller-owned scheduling/monitoring, token metering (only if a trusted meter is justified), production persistence and audit anchoring remain.
 - Issue #518 is open: qualified review of the captured Egypt legal/tax source register before rule activation.
@@ -2435,3 +2439,12 @@ TIA tests `tests.test_tia_rfq_drafting` (8 cases) and `tests.test_tia_offer_inta
 W0 §6.70's addendum refreshes AD-073 against current main `82b0be56ae45f98d93cdbfe3776c1cd25c8afa7f`. D01 has typed `DepartmentServiceDefinition` catalogue metadata and OPS-SVC-001..004 seeds, but the seeded services remain DRAFT/provider-neutral. Shared task/output/handoff/SLA workflows provide real reference coordination and the canonical Enterprise Batch includes six relevant D01 test modules (integrated task cycle, catalogue, adapters, handoff, lifecycle and SLA). Their tests cover scope, approvals, evidence, idempotency, receiving-owner acceptance and bounded SLA reporting—not a complete Group-wide approved service portfolio, provider/consumer contracts, service-request fulfillment, SLA/OLA, capacity, cost attribution or intercompany accounting.
 
 **Disposition:** AD-073 remains PARTIALLY IMPLEMENTED at the D01 draft catalogue and task/handoff/SLA coordination foundation only. The D01 acceptance matrix remains a test contract, not approval to activate draft services. No service, SLA/OLA target, capacity, chargeback, intercompany fee, permission or production behavior is activated. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+### 17.46 A10 authorization-denial audit failure preservation — 2026-12-08
+
+PR #1073 merged at `e83470fdb6999b058b23f328e67261793b5abc9e` after PR #1072 corrected the expired synthetic D09 capacity fixture. In `ScopedAccessMixin.require_scope` and `AccessController.require`, failures to append denial-audit records no longer replace the primary `AccessDeniedError` or `RecordNotFoundError`. A payload-free, best-effort diagnostic records only a stable failure code and exception class; a failing logging handler is also contained. Successful authorization audit append behavior remains unchanged.
+
+Exact PR #1073 head `3546f8517d0dd6d60546929745c646bbbba04bb9` passed the Foundation persistence/migration step, the shared Platform Incident Registry/Foundation authorization step, and Final Enterprise Batch run `47993704082` (**1,007 tests, 0 failures, 0 errors, 0 skipped**). Project Activity Ledger run `47993704137` succeeded.
+
+**Disposition and limits:** this closes the specific denial-exception masking defect in the reference implementation. The diagnostic is not an alert-delivery guarantee and does not prove independent durability, monitoring, paging or operator response. No new queue, incident API, schema, permission, provider or parallel journal was introduced. A10 remains OPEN / NOT ACCEPTED pending the wider independent operational signal and W1 acceptance evidence. W1 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; TIA production integration remains after accepted W7. UNKNOWN/lost-ack, GAP-06 and GAP-07 are not addressed by this increment.

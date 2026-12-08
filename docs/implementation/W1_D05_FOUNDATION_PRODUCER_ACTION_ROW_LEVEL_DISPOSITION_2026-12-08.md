@@ -21,7 +21,7 @@ This is a D05 policy disposition, not a production witness implementation approv
 | FOUNDATION_ONLY | 12 | Keep the authoritative Foundation event; no additional witness gate |
 | EXCLUDED_WITH_REASON | 8 | Excluded only from this organizational-scope witness schedule; retain native evidence/access controls |
 | UNKNOWN / NOT_PROVABLE | 15 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
-| MIXED | 1+ other finite-value rows | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
+| MIXED | 7 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
 
 Mixed rows are not a fifth permission class. They require exact finite-value validation at runtime before any future mapping can be considered.
 

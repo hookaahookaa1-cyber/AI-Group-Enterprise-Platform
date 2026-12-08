@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.58 — W1 A9/D02 minimized reconciliation failure descriptor proposal (2026-12-08)
+**Version:** 3.59 — W1 A9 provider adapter hook reachability census (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `409888a88d67d63935997ea018f578df6030a844` (2026-12-08; PRs #1109 and #1110 added ToolBroker pre-provider diagnostic regression tests)
+**Current main HEAD before this documentation increment:** `545c4d590670493f1e9d770ff0bf237b4334dfbb` (2026-12-08; PR #1111 added D02 descriptor proposal)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2925,3 +2925,16 @@ The proposal in `docs/implementation/W1_A9_D02_RECONCILIATION_FAILURE_DESCRIPTOR
 - Required D02, D04, D05, D01, Architecture/Security and Owner reviews are listed in the proposal. No runtime interface change is authorized until those reviews accept the contract.
 
 Documentation proposal only; no application tests run and no runtime, schema, API, permission, provider, telemetry, retention, export, credential, key, deployment or production behavior changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09 and EC-12 remain PARTIAL / OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted.
+
+### 17.76 W1 A9 — provider adapter registration and hook reachability census — 2026-12-08
+
+The bounded source/test census is recorded in `docs/implementation/W1_A9_PROVIDER_ADAPTER_COMPOSITION_CENSUS_2026-12-08.md`.
+
+- `build_provider_tool_bindings` creates exactly two factory classes in current source: `_DiscoveryToolAdapter` and `_WebsiteInspectionToolAdapter`; both inherit the same `_ProviderUsageAdapter.record_reconciliation_case` implementation.
+- `ProviderRegistration.adapter` is typed `Any`; `TIAProviderRegistry.register/resolve` do not enforce a concrete adapter base class or reconciliation-hook protocol. The factory checks provider ID, contract version and kind-specific provider method, but not hook signature/minimization.
+- `build_tia_agent_runtime` accepts a caller-provided `Mapping[str, ToolAdapter]` and passes it directly to ToolBroker. ToolBroker dispatches the optional hook structurally through `getattr` and passes the original exception object. The hook is therefore not closed to the two factory-produced classes.
+- Exact code-search results identify the provider binding factory call in the governed provider integration test helper and the runtime factory call in runtime composition tests; no production composition root was established by this bounded indexed search. This is UNKNOWN / NOT PROVEN, not proof of global absence.
+- Discovery and WebsiteInspection services receive registry and broker by injection; they do not compose provider registration, binding factory and broker.
+- D02 must decide hook ownership, registration/conformance boundary, whether custom adapters may expose hooks, unsupported-type behavior, failure chaining and deployed composition evidence before runtime implementation.
+
+Documentation-only; no application tests run and no runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09/EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.

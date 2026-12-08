@@ -2942,3 +2942,11 @@
 - `c3edfc007dae` docs(w1): record A9 secret gateway traceback suppression
 
 <!-- activity-event:push:c3edfc007dae1c2682e0ad30f2c6fa3491a17999 -->
+
+## 2026-12-08T13:28:56.725Z — Push to refs/heads/docs/w1-a9-secret-gateway-error-redaction-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b746be10309` docs(w1): checkpoint A9 narrow redaction fix
+
+<!-- activity-event:push:2b746be10309eca7fb0e478a14f6554e2e419e74 -->

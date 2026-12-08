@@ -512,3 +512,11 @@
 - `ce6dbc1ae3e1` docs(w1): add GAP-06/GAP-07 design and source evidence
 
 <!-- activity-event:push:ce6dbc1ae3e1fe9aeac54b21c2a0552bb2de5c9b -->
+
+## 2026-12-08T05:44:21.357Z — Push to refs/heads/docs/w1-gap06-gap07-guardrails-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `beb73ba08668` docs(d05): reconcile EC01 class disposition and crosswalk
+
+<!-- activity-event:push:beb73ba086687c355e8059992459f2c98aa75cc8 -->

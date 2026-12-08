@@ -3530,3 +3530,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5715791112:3377608cb536bbb68f82b6b435e4badea12376af -->
+
+## 2026-12-08T15:31:27.198Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48094501861
+- Head SHA: 3377608cb536bbb68f82b6b435e4badea12376af
+- Branch: fix/tia-secret-gateway-drop-raw-exception-context
+- Event: pull_request
+
+<!-- activity-event:workflow_run:48094501861:1:failure -->

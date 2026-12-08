@@ -2190,3 +2190,11 @@
 - `e6a332722413` docs(w1): clarify exact AuditEvent identifier exclusions
 
 <!-- activity-event:push:e6a3327224137f0118e87741d356d6d22b24d509 -->
+
+## 2026-12-08T13:07:00.799Z — Push to refs/heads/docs/w1-d05-foundation-callsite-reconciliation-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a652d684305` docs(w1): clarify distinct audit event model exclusions
+
+<!-- activity-event:push:6a652d6843055c93eeaf81bdf84ff21b30162789 -->

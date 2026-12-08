@@ -3102,3 +3102,17 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - EC-01 downstream requirements remain open: D02 complete producer/denial mapping, audit-append fault tests, actor/scope mapping and credential/session-secret minimization; D01 operational handling; D04 records advice; Architecture/Security review; AD-040 independent assurance.
 - This documentation correction does not approve the Foundation producer/action schedule, witness mapping, technical contract, schema/API/runtime, permission, provider, retention, key custody, replay/restore, deployment or production operation.
 - No application tests run. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.95 W1 EC-01 Architecture/Security source and denial-path reconciliation — 2026-12-08
+
+- Added `docs/implementation/W1_EC01_ARCHSEC_SOURCE_AND_DENIAL_PATH_RECONCILIATION_2026-12-08.md`.
+- Reopened D05-W1-EC01-001 and the D02 EC-01 mapping; inspected current-branch Foundation application, request-boundary, workforce-identity and trusted-identity sources plus focused request/authentication/session/lifecycle test definitions.
+- Confirmed denial/failure audit append can replace the intended AuthenticationError/AccessDeniedError in human authentication, inactive workforce identity, workload verifier/replay failure, workload principal denial, workload assignment denial, missing-credential and generic request-boundary denial paths.
+- Confirmed useful source transaction grouping for successful session creation, session administration/inventory, external binding/state with linked session revocations, and Owner-context identity lifecycle with linked EC-01 session and EC-02 grant events. Existing SQLite rollback tests are reference-adapter evidence only; in-memory behavior and these tests do not prove production durability.
+- Reaffirmed workload replay-marker consumption is a separate commit boundary before later Foundation identity/assignment/session/audit outcomes. No blind replay or success inference; UNKNOWN remains necessary where terminal status is not established.
+- Preserved actor/scope/resource distinctions, SYSTEM attribution for un-attributable attempts, opaque scope handling, EC-01 identity/session events versus EC-02 `access.revoke.identity_lifecycle`, and no inferred `resume_session` / CSRF event.
+- Existing test definitions were inspected, not run. No exhaustive all-caller/adapter census, full denial-append fault matrix, generic Foundation lost-ack resolution, end-to-end secret-sink/output proof, or production topology/durability evidence is established.
+- Disposition: **EC-01 Architecture/Security source review PARTIALLY EVIDENCED; DENIAL-PRESERVATION AND END-TO-END TRUST/MINIMIZATION CONDITIONS OPEN; NOT ACCEPTED**.
+- Documentation/source review only. No application tests run; no runtime/schema/API/permission/provider/credential/key/retention/notification/export/replay/restore/deployment/production changes authorized. Routine authorized Group-wide commercial collaboration and internal reads/research/analysis remain low-friction.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.

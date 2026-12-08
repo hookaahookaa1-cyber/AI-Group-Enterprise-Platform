@@ -26559,3 +26559,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47972886885:1:skipped -->
+
+## 2026-12-08T02:41:55.046Z — Push to refs/heads/docs/central-tool-resource-governance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a82f39f62959` docs: correct effect-fencing matrix reference
+
+<!-- activity-event:push:a82f39f6295910cb03a059c07e57dafea70b8d4e -->

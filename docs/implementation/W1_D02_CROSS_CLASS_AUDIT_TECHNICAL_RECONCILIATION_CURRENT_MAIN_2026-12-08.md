@@ -298,3 +298,59 @@ D02 should use these relays as candidate reference patterns, not silently genera
 **Disposition:** reference outbox patterns demonstrate deterministic event identity and append-or-confirm behavior in selected TIA relay paths. They do not close Foundation-wide event acknowledgement/read-back, D02, D04, D01, production composition or W1.
 
 Documentation/source reconciliation only. No application source, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 14. EC-10 SQLite source-outbox acknowledgement row-count semantics — 2026-12-08
+
+**Evidence baseline:** `main` after PR #1131 merge. Bounded implementations inspected:
+- `src/tia/agents/sqlite_reconciliation.py::acknowledge_audit_outbox`
+- `src/ai_group_platform/usage.py::acknowledge_provider_usage_audit_outbox`
+- relay caller: `src/tia/agents/reconciliation_outbox.py`
+- focused coverage: `tests/test_tia_reconciliation_outbox.py`, `tests/test_tia_sqlite_reconciliation.py`, `tests/test_platform_usage.py`.
+
+### 14.1 Shared acknowledgement implementation
+
+Both SQLite source stores:
+1. Reject acknowledgement when their connection is already in a transaction.
+2. Start `BEGIN IMMEDIATE`.
+3. Update the matching source outbox row only when `event_id=? AND delivered_at IS NULL`.
+4. Accept `cursor.rowcount` values **0 or 1**; only values outside that range are rejected.
+5. Commit the transaction; roll back on an exception.
+
+The provider-usage source outbox is inserted in the same local transaction as reservation/settlement state when the corresponding audit metadata is supplied. The reconciliation design review records the reconciliation result and its pending audit-outbox row as one local commit. These facts establish a local source-state/outbox boundary for the inspected SQLite reference paths, not a transaction with Foundation.
+
+### 14.2 The zero-row ambiguity
+
+A row count of zero can mean either:
+- the exact event row already exists but is no longer pending (an idempotent repeated acknowledgement); or
+- no matching event row exists (for example, deletion, wrong event ID, or source-store inconsistency).
+
+The current acknowledgement methods do not distinguish those cases with a follow-up read, exact state comparison or explicit acknowledgement result. Consequently, the caller can receive a successful return and the relay can increment its delivered count even though the requested source row was absent. This is a bounded source-store contract gap; it does not negate the positive append-or-confirm behavior at the Foundation side.
+
+The current API returns `None`, not a typed outcome such as `ACKNOWLEDGED`, `ALREADY_ACKNOWLEDGED`, `NOT_FOUND` or `UNKNOWN`. It also does not expose a durable receipt tying the source acknowledgement to the exact Foundation event fingerprint.
+
+### 14.3 Existing tests and uncovered cases
+
+The focused tests cover useful failure windows:
+- Foundation append succeeds, source acknowledgement fails, event remains pending, and retry confirms the same Foundation event rather than creating a duplicate.
+- Cancellation during acknowledgement propagates and leaves the source event pending.
+- The SQLite acknowledgement methods reject invocation inside an already active transaction and commit their own acknowledgement transaction otherwise.
+- Relay batch tests isolate ordinary per-event failures and expose pending/oldest-pending health.
+
+The inspected tests do not establish the missing-row versus already-delivered distinction for a zero-row update, nor do they prove a typed acknowledgement receipt, exact row identity readback, concurrent duplicate acknowledgement semantics across independent connections, or production database durability.
+
+### 14.4 D02 closure proposal — not an implementation authorization
+
+For both source stores, the contract should distinguish:
+- exactly one pending row changed to delivered;
+- exact event already delivered, with immutable row identity/content confirmed;
+- event row not found;
+- source state ambiguous because readback/commit failed.
+
+At minimum, a zero-row update must perform an exact event-ID readback and confirm the row is already delivered with the expected immutable event identity; otherwise it must fail closed or return an explicit UNKNOWN. Tests should inject missing IDs, already-delivered rows, wrong IDs, commit/ack lost responses, duplicate concurrent acknowledgements, and readback failure.
+
+The relay should increment delivered count only for a confirmed ACKNOWLEDGED or ALREADY_ACKNOWLEDGED result. D01 should define how NOT_FOUND and UNKNOWN are retained, quarantined and escalated; D04 should govern the acknowledgement receipt fields and retention.
+
+**Disposition:** source outbox creation and Foundation append-or-confirm are useful bounded reference patterns. The SQLite acknowledgement methods' accepted zero-row result leaves an unresolved missing-row ambiguity. This does not close D02, D01, D04, production composition or W1.
+
+Documentation/source reconciliation only. No application source, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

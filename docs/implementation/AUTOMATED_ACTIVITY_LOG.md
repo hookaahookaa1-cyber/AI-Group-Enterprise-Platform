@@ -7108,3 +7108,14 @@
 - `074f530ac445` docs(w1): align EC-08 actor evidence with FND-061
 
 <!-- activity-event:push:074f530ac445d61f35796949de61bce52354337b -->
+
+## 2026-12-08T19:58:18.094Z — PR #1147 opened: docs(w1): correct FND-061 worker and role actor mapping
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 074f530ac445d61f35796949de61bce52354337b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5720271044:074f530ac445d61f35796949de61bce52354337b -->

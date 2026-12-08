@@ -135,3 +135,14 @@
 - `a382d774cc33` docs(plan): record W1 1A verified backup snapshot evidence
 
 <!-- activity-event:push:a382d774cc33cafa3a419487a31b1abd8fcb0236 -->
+
+## 2026-12-08T05:34:01.331Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a382d774cc33cafa3a419487a31b1abd8fcb0236
+- Base: main
+- Merged: false
+- Merge commit: 931001d9f77a85c0238ad6164fa323e1630f4353
+
+<!-- activity-event:pull_request:synchronize:5706322995:a382d774cc33cafa3a419487a31b1abd8fcb0236 -->

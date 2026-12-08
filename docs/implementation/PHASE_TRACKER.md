@@ -2,7 +2,7 @@
 
 This tracker records actual implementation status. A phase is not complete until its gate is evidenced and approved.
 
-**Current controlling sequence (2026-12-06):** the table below is the sole current W0–W7 gate tracker. The legacy Phase 0–8 table that follows is retained only as historical/reference-delivery history and must not be used to bypass or reorder W0–W7. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED.
+**Current controlling sequence (2026-12-08):** the table below is the sole current W0–W7 gate tracker. The legacy Phase 0–8 table that follows is retained only as historical/reference-delivery history and must not be used to bypass or reorder W0–W7. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED.
 
 | Gate | Current status | Exit / dependency |
 |---|---|---|
@@ -14,6 +14,8 @@ This tracker records actual implementation status. A phase is not complete until
 | W5 — Cross-department scenarios | **NOT ACCEPTED** | Depends on W4; prove end-to-end workflows and company isolation |
 | W6 — Operations, security & continuity | **NOT ACCEPTED** | Depends on W5; prove monitoring, runbooks, degraded mode, backup/restore and recovery |
 | W7 — Group enterprise acceptance | **NOT ACCEPTED** | Depends on W6; Owner acceptance of the complete Group-engine evidence package |
+
+**Latest bounded W1 implementation evidence (2026-12-08):** PR #1073 merged as `e83470fdb6999b058b23f328e67261793b5abc9e`; the Foundation denial-audit append failure no longer masks the original authorization denial. Exact-head Final Enterprise Batch run `47993704082` passed 1,007 tests (0 failures, 0 errors, 0 skipped). The diagnostic is best-effort logging only, not independent alert delivery. This does **not** close W1 or change W0–W7 statuses: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain as shown above.
 
 ## Legacy Phase 0–8 table — historical snapshot only
 

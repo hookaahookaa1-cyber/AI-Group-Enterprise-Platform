@@ -5,7 +5,7 @@
 **Date:** 8 December 2026  
 **Scope:** Shared Core tool execution, provider/model integration, usage governance and runtime capacity  
 **Authority:** DEC-ARCH-002, applicable Owner decisions, Architecture Master Register and the canonical `MASTER_EXECUTION_PLAN.md`  
-**Related:** `EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`; `TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md`; `MASTER_EXECUTION_PLAN.md`; Issue #510; Issue #521
+**Related:** `EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`; `docs/implementation/TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md`; `MASTER_EXECUTION_PLAN.md`; Issue #510; Issue #521
 
 ---
 

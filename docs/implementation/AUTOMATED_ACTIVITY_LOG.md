@@ -4229,3 +4229,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tests/w1-a9-toolbroker-local-diagnostic-regressions-2026-12-08:4ffeb50c98c873b18e167d30f6aa282b551e1751 -->
+
+## 2026-12-08T16:08:14.283Z — Push to refs/heads/tests/w1-a9-toolbroker-local-diagnostic-regressions-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `39856a756388` test(tia): cover sanitized pre-provider broker diagnostics
+
+<!-- activity-event:push:39856a756388027679160ce8e793ef3797fcdced -->

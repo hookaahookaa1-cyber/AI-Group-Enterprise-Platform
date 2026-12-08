@@ -233,3 +233,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47995267052:1:cancelled -->
+
+## 2026-12-08T05:34:46.398Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f709ccf8e91f` test(backup): cover restore checksum rejection and cleanup
+
+<!-- activity-event:push:f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2 -->

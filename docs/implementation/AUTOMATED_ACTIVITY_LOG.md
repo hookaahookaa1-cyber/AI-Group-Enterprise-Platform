@@ -5580,3 +5580,13 @@
 - `a16c51f24c71` docs(w1): deepen FND-061 Foundation append semantics
 
 <!-- activity-event:push:a16c51f24c71423de0a791b126f68f8c094a7219 -->
+
+## 2026-12-08T18:12:37.985Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7526439332
+- First line: FND-061 append/read-back follow-up: PR #1126 merged as `a16c51f24c71423de0a791b126f68f8c094a7219` (https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1126). The note records the RegistryRepository append API's `None` r
+
+<!-- activity-event:comment:7526439332 -->

@@ -958,3 +958,11 @@
 - `9d4feae6adcd` docs(d05): summarize bounded EC02 require_scope caller census
 
 <!-- activity-event:push:9d4feae6adcdca8dab096a29a3ed1403df533f77 -->
+
+## 2026-12-08T06:02:41.594Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a6d0b99ad2b` docs(d05): repair multiline scope expression in EC02 schedule
+
+<!-- activity-event:push:8a6d0b99ad2bc875261e165fc162d9d663d3808d -->

@@ -7456,3 +7456,14 @@
 - `79913e3c6fdb` docs(d04): propose TIA tool audit source-record minimization
 
 <!-- activity-event:push:79913e3c6fdbda674ea816fa7c826ea98519faad -->
+
+## 2026-12-08T20:50:01.352Z — PR #1151 closed: docs(d04): propose TIA tool audit source-record minimization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 965813dce6d68a4916c02a4c205e9f36101190fe
+- Base: main
+- Merged: true
+- Merge commit: 79913e3c6fdbda674ea816fa7c826ea98519faad
+
+<!-- activity-event:pull_request:closed:5721068670:965813dce6d68a4916c02a4c205e9f36101190fe -->

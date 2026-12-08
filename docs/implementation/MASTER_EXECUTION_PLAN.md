@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.33 — D05 Foundation producer/action coverage reconciliation (2026-12-08)
+**Version:** 3.34 — D05 EC-01 matrix disposition correction (2026-12-08)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
@@ -3091,3 +3091,14 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - Commercial-throughput guardrail preserved: witness eligibility/completeness is not access control and must not block authorized Group-wide internal reads, research, comparison, verification, analysis or coordination.
 - Documentation/source reconciliation only. No application tests were run; no runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/notification/deployment/production changes were made or authorized.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.94 D05 EC-01 disposition matrix correction — 2026-12-08
+
+- Reopened the exact authoritative record `docs/implementation/W1_D05_EC01_IDENTITY_AUDIT_DECISION.md` and confirmed D05-W1-EC01-001 dated 2026-12-04: **APPROVE-WITH-CONDITIONS — policy-class boundary only**.
+- Confirmed bounded EC-01 scope: workforce/workload authentication outcomes; session lifecycle/inventory; external identity binding/state; workforce identity lifecycle. `access.revoke.identity_lifecycle` remains EC-02 and may be correlated, not merged or double-counted.
+- Corrected the stale EC-01 row in `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md` to cite the exact decision and its open downstream conditions. Corrected the stale EC-12 explanatory sentence that said the other eleven classes remained pending; the respective per-class D05 decision records remain authoritative.
+- Updated `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md` to record the resolution. The inconsistency was editorial, not a missing D05 policy decision. No class boundary or decision was changed.
+- EC-01 downstream requirements remain open: D02 complete producer/denial mapping, audit-append fault tests, actor/scope mapping and credential/session-secret minimization; D01 operational handling; D04 records advice; Architecture/Security review; AD-040 independent assurance.
+- This documentation correction does not approve the Foundation producer/action schedule, witness mapping, technical contract, schema/API/runtime, permission, provider, retention, key custody, replay/restore, deployment or production operation.
+- No application tests run. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.

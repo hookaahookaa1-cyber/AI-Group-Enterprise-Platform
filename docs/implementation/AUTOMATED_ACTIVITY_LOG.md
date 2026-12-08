@@ -7592,3 +7592,14 @@
 - Merge commit: a5922ec8ace137a6c934e40904dd4a0137fd8aaf
 
 <!-- activity-event:pull_request:closed:5722986770:987b169e11713bba11be4036b1ac5736699597cc -->
+
+## 2026-12-08T23:06:36.673Z — PR #1152 closed: docs(d04): assess TIA tool audit core provenance fields
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bd9449f2920ce68aaf51d55764e4000694484fe5
+- Base: main
+- Merged: true
+- Merge commit: 6e82e5cc4c56735e0a6e2b7e0533b430c17dc09b
+
+<!-- activity-event:pull_request:closed:5721243140:bd9449f2920ce68aaf51d55764e4000694484fe5 -->

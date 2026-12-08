@@ -512,3 +512,45 @@ That later fix does not by itself establish exhaustive classification for every 
 **Disposition:** A4 caller-visible denial preservation is a bounded implemented control. Post-operation audit ambiguity, provider-failure coverage, stable identity/typed acknowledgement, durable Secret audit custody, complete TIA pre-service attribution, historical enumeration and the independent exception channel remain OPEN / NOT PROVEN. D02 r1.1 remains REVIEW-RECONCILIATION DRAFT / NOT ACCEPTED; A1–A10 remain open; AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 remains OPEN / BLOCKING W2.
 
 Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 18. EC-12 D01 exception-channel composition boundary — 2026-12-08
+
+**Evidence baseline:** current `main` after PR #1135 merge. Revalidated against:
+- `src/ai_group_platform/incidents.py`;
+- `src/ai_group_platform/incident_workflow.py`;
+- `src/ai_group_platform/internal_notifications.py`;
+- `src/group_operating_systems/tasks/sla_incident_linkage.py`;
+- `docs/implementation/D01_W1_EC12_OPERATIONAL_REVIEW.md`;
+- `docs/implementation/D01_W1_EC12_OPERATIONAL_REVIEW.md`'s referenced incident/notification and D01 operational boundaries;
+- `docs/implementation/W1_AUDIT_WITNESS_AND_OPERATIONS_EVIDENCE_REVIEW.md`;
+- `docs/implementation/D02_EC05_EC12_REVIEW_RECONCILIATION_AND_TEST_PLAN.md`.
+
+### 18.1 D01's reuse direction is valid, but no generic trusted create path is present
+
+D01 directs reuse of the existing Platform Incident Registry and internal notification/work-assignment capability rather than creating a parallel exception queue. The inspected current source supports bounded pieces of that direction, but not a generic trusted EC-12 exception-open flow:
+
+- `SQLiteIncidentRegistry.open_or_get` is a low-level Business-keyed persistence primitive. It accepts a caller-supplied `business_id`, creates an OPENED event with actor `SYSTEM`, and does not itself verify trusted request context, exact Group/Company/Business ancestry or an action-specific permission.
+- `IncidentApplicationService` exposes trusted exact-Business `get`, `list_active` and `transition`. It has no trusted incident-open/create method.
+- `SQLiteInternalNotificationInbox.create_incident_notification` is a low-level write that accepts supplied source event, Business, Group, Company and incident IDs. It does not validate trusted actor, canonical scope ancestry or authorization itself; its notification type is fixed to `SLA_INCIDENT_OPENED`.
+- `InternalNotificationService` exposes trusted exact-Business inbox reads and acknowledge/resolve transitions. It has no trusted notification-creation method.
+- `SLABreachIncidentEventHandler` is a bounded worker-event handler for the exact `operations.sla.breach.confirmed` contract. It validates the event payload's Business against its envelope and atomically writes incident, SLA inbox marker and optional notification on one SQLite connection. It is not a generic EC-12 exception handler and does not establish the missing trusted user/service create boundary.
+
+### 18.2 Local persistence and inbox acknowledgement do not establish alert delivery
+
+The inspected incident and notification components are SQLite/local reference capabilities. The internal notification service does not invoke an external mail, SMS, pager, webhook or chat delivery provider. A local notification row, acknowledgement or resolution is not an external delivery receipt, on-call response or independent durability proof.
+
+The bounded operations evidence review also reports no production delivery receipt, escalation timer, on-call rota, distinct executor/reviewer/Owner enforcement, or completed independent restore/paging exercise. No production incident/exception channel composition or its failure-domain independence from the Secret audit sink was established.
+
+### 18.3 Required closure before treating the D01 path as available
+
+1. D01/D02 must define a source-specific EC-12 exception envelope that preserves the denial/operation result separately from audit append failure; only minimized trusted source, actor, exact scope, action, event/operation identity when available, timestamp and normalized failure code may cross the boundary.
+2. Architecture/Security must identify the actual authorized producer and trusted service/user identity boundary, exact Business ancestry validation, write acknowledgement, durable store and independent failure domain. Do not call low-level `open_or_get` or inbox writes directly from an untrusted gateway as a substitute.
+3. Any future creation path must preserve distinct source event, incident record, notification record and delivery/outbox identity. Reuse the existing systems of record; do not introduce a parallel exception queue or reinterpret SLA-only event handling as generic secret exception support.
+4. Define how a failure/UNKNOWN response from incident creation, notification persistence or external delivery is surfaced and escalated without changing the original denial or inventing a delivered state.
+5. D01 must establish named accountable operational ownership, executor/reviewer separation and the actual exercised runbook. D04 must advise on record lifecycle/access. Architecture/Security and AD-040 must independently assess the channel and its failure domain.
+6. Preserve reserved Owner decisions for production activation, provider/cost, permissions, credentials, retention, export, legal hold and deployment.
+
+**Disposition:** existing incident, notification and SLA linkage components are reusable bounded reference capabilities, but they do not constitute a generic trusted EC-12 exception/alert creation path. D01's operational objectives remain ACCEPT-WITH-CONDITIONS only; independent exception channel, external delivery, production composition and failure-domain independence remain NOT PROVEN. D02 r1.1 remains REVIEW-RECONCILIATION DRAFT / NOT ACCEPTED; A1–A10 remain open; AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 remains OPEN / BLOCKING W2.
+
+Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

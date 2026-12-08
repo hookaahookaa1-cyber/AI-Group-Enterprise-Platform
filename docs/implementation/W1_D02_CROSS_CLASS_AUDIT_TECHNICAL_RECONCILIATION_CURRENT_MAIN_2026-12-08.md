@@ -235,3 +235,66 @@ For the bounded 17 actions and RFQ path, D02 still requires:
 **Disposition:** the 17 helper actions and their employee actor path are bounded source evidence, not exhaustive EC-08 coverage. Post-read append ambiguity, split transaction boundaries, external adapter effects, stable event/ack/read-back and production composition remain OPEN / NOT PROVEN. RFQ approval remains distinct from external dispatch, for which no outbound adapter was identified in the inspected source set.
 
 Documentation/source reconciliation only. No application source, tests, schema, API, permission, provider, credentials, keys, telemetry, retention/export, deployment or production settings changed. No external dispatch or outreach authorized. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 13. EC-09 TIA outbox relay comparison — reconciliation, provider usage and model usage — 2026-12-08
+
+**Evidence baseline:** current `main` after PR #1130 merge, `cf247a4511d45d52b03b7bde95ad82273e26f160`. This section compares the bounded relay implementations in `src/tia/agents/reconciliation_outbox.py` and `src/tia/agents/model_usage_audit.py`. It is source characterization, not proof that a production scheduler or repository composition is active.
+
+### 13.1 Three distinct source-outbox identities and actor rules
+
+| Relay | Foundation event identity | Actor provenance | Source row |
+|---|---|---|---|
+| Provider reconciliation | `tia-reconciliation-outbox:{event_id}` | `actor_role_id` copied as Foundation `actor_id` | Reconciliation audit outbox row keyed by its event ID |
+| Provider usage | `tia-provider-usage-outbox:{event_id}` | `actor_id` copied from usage outbox | Provider usage audit outbox row |
+| Model usage | `outbox_id` itself | Persisted `foundation_actor_id`, resolved from role/scope or worker+role+scope; worker path requires task attempt ID | Model usage audit outbox row |
+
+These event IDs are deterministic relative to their source outbox rows, unlike the fresh UUID generated for each direct ToolBroker sink call. They are not interchangeable with the logical invocation idempotency key, provider reservation ID, task ID or worker attempt ID.
+
+Model usage has a stronger actor freeze in this source path: if no Foundation actor is already persisted, the relay resolves the trusted actor and writes `foundation_actor_id` into the source outbox before the Foundation append. A later retry uses that frozen actor. For worker-bound rows, the resolver must expose `resolve_actor_id_for_worker` and a task attempt ID must be present. Reconciliation and provider-usage relay code instead copies role/actor identifiers from its outbox row; the inspected relay methods do not perform that same employee-resolution step.
+
+### 13.2 Append-or-confirm and source acknowledgement
+
+**Reconciliation and provider-usage relay (`ReconciliationOutboxRelay`):**
+- Derives a deterministic Foundation event from the immutable outbox row.
+- Calls Foundation `append_audit`.
+- If append raises, queries `list_audit_events(resource_type, resource_id)`, filters by exact event ID and requires exactly one full dataclass-equal event before treating the append as delivered.
+- Only after append/confirmation does it acknowledge the source outbox row.
+- Batch variants isolate per-row exceptions, return failed source event IDs and health counters, and leave failed rows pending. Non-batch variants stop at the first error.
+- Provider-usage outbox content is required to include reservation, scope, actor, task/correlation, provider/service/tool, idempotency key, payload digest, provider request/receipt references, units/cost/currency, outcome and creation time. Its action is selected from a closed outcome map.
+
+**Model-usage relay (`SQLiteModelUsageAuditOutboxRelay`):**
+- Builds an expected event using the deterministic outbox ID, frozen Foundation actor, fixed `tia.model_usage.{event_type}` action, exact Business scope, minimized reason and correlation ID.
+- Performs exact-event lookup before append. Existing same-ID/different-content or duplicate-ID records raise a relay error; no match triggers append.
+- Where the Foundation repository exposes an idle SQLite connection and transaction method, the relay lets the repository own the append transaction. Otherwise it preserves shared-connection behavior and commits an open transaction after append.
+- If append/commit raises, it rolls back an open Foundation transaction, refreshes the repository read model where supported, and performs exact-event confirmation. It acknowledges the source row only after append/confirmation.
+- Source acknowledgement is a SQLite compare-and-set from PENDING to DELIVERED, requires one affected row or proves the row is already DELIVERED with the same Foundation event ID, then commits. Failure rolls back the source transaction.
+- Batch mode suppresses exception details and returns failed outbox IDs plus pending/oldest-pending health.
+
+### 13.3 What this source evidence improves — and what it does not prove
+
+**Bounded positive evidence:** unlike the direct ToolBroker sink, these relays have deterministic event identity tied to a durable source-outbox identity, append-or-confirm logic and source acknowledgement after Foundation confirmation. Model usage additionally freezes actor identity and performs a compare-and-set acknowledgement. These are materially stronger reference patterns for D02 to evaluate.
+
+**Still not proven / open:**
+1. The Foundation repository protocol's `list_audit_events` has only optional correlation/resource filters; it has no typed exact-event lookup, cursor, snapshot/high-water mark or explicit completeness result. Relay-side filtering by event ID is not itself a proof that a negative lookup is complete under every repository adapter or failure mode.
+2. Reconciliation/provider-usage source acknowledgement methods are injected ports. The relay code calls them after confirmation, but their concrete durable transaction, compare-and-set and exact-row-count behavior must be proven per production store. Do not infer the model-usage CAS guarantee applies to these stores.
+3. Reconciliation relay actor is copied from `actor_role_id`; model usage resolves/fixes an employee/principal actor when the row does not already contain one. The intended policy for role-vs-employee actor attribution must remain source-specific and D05/D02-reviewed.
+4. Deterministic source-outbox event IDs do not prove that outbox creation was atomic with the originating business/provider state transition. The provider-usage module documents a shared SQLite transaction with SETTLED state; production connection identity and transaction composition still need evidence.
+5. No production scheduler, worker lifecycle, selected Foundation repository, durable database, backup/restore, retention or failure-domain binding is established by these relay classes alone.
+6. A relay's exact-match retry does not supply a complete historical stream, independent witness receipt, or a general typed COMMITTED/REJECTED/UNKNOWN API for all Foundation producers.
+7. The model-usage relay's reason allowlist excludes detailed JSON, prompts, tokens, costs and outputs; provider-usage relay intentionally records provider receipt/metering references in its reason. D04 must decide the source-specific minimization/retention treatment rather than copying one relay's policy to another.
+
+### 13.4 D02 disposition and next evidence
+
+D02 should use these relays as candidate reference patterns, not silently generalize them to FND-061, TIA application helpers or all Foundation producers. Closure requires:
+- source-store implementation and transaction/acknowledgement tests for reconciliation and provider usage;
+- append-then-raise, lost acknowledgement, exact duplicate, same-ID/different-content and lookup failure tests for each relay/repository adapter;
+- exact event lookup with bounded completeness semantics or an explicit UNKNOWN result for negative lookup;
+- proof that each source outbox is committed atomically with its originating state transition and that the actual runtime invokes the relay;
+- actor-resolution policy and immutable provenance for role, employee, worker and task attempt;
+- D04 review of each reason-field allowlist and records lifecycle;
+- separate D01 disposition for pending, failed, quarantined and operationally escalated outbox rows.
+
+**Disposition:** reference outbox patterns demonstrate deterministic event identity and append-or-confirm behavior in selected TIA relay paths. They do not close Foundation-wide event acknowledgement/read-back, D02, D04, D01, production composition or W1.
+
+Documentation/source reconciliation only. No application source, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

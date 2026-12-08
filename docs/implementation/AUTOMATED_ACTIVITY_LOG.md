@@ -27063,3 +27063,14 @@
 - First line: ### Owner-delegated Architecture / Security / Quality review — ACCEPT
 
 <!-- activity-event:comment:7506961047 -->
+
+## 2026-12-08T05:23:21.118Z — PR #1073 closed: fix(foundation): preserve authorization denials when audit append fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3546f8517d0dd6d60546929745c646bbbba04bb9
+- Base: main
+- Merged: true
+- Merge commit: e83470fdb6999b058b23f328e67261793b5abc9e
+
+<!-- activity-event:pull_request:closed:5706205749:3546f8517d0dd6d60546929745c646bbbba04bb9 -->

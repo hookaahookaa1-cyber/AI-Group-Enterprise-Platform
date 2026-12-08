@@ -4561,3 +4561,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-a9-full-tree-followup-2026-12-08:12fb09cd6bad88353fc6a2e608bf2db7088a2895 -->
+
+## 2026-12-08T16:29:56.646Z — Push to refs/heads/docs/w1-a9-full-tree-followup-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `12fb09cd6bad` docs(w1): extend A9 census with tree and broker consumer evidence
+
+<!-- activity-event:push:12fb09cd6bad88353fc6a2e608bf2db7088a2895 -->

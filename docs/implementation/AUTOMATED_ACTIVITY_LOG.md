@@ -641,3 +641,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47996836459:1:cancelled -->
+
+## 2026-12-08T05:47:06.908Z — PR #1076 edited: docs(w1): record GAP-06/GAP-07 source-specific design guardrails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 15aa4b520ad23e03c2ff028a9a6730d2acedce23
+- Base: main
+- Merged: false
+- Merge commit: 9bb31ddda68af5196152524e7f7708f56374ee27
+
+<!-- activity-event:pull_request:edited:5706495803:15aa4b520ad23e03c2ff028a9a6730d2acedce23 -->

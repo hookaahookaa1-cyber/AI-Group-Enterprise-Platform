@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.60 — W1 A9 repository-tree and broker-consumer follow-up (2026-12-08)
+**Version:** 3.61 — W1 A9 semantic composition audit follow-up (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `1fa0d3958342419a40d8971c00918e0556763182` (2026-12-08; PR #1112 added the bounded provider-adapter reachability census)
+**Current main HEAD before this documentation increment:** `8f4a8e5ad8ced20560ca94a369050ec3e8791042` (2026-12-08; PR #1113 extended the A9 repository-tree and broker-consumer census)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2952,3 +2952,17 @@ A follow-up inspection used the complete Git tree at `1fa0d3958342419a40d8971c00
 - The source tree and indexed searches do not expose dynamic plugin loading, external dependency injection, environment-specific runtime assembly or hosted telemetry configuration with sufficient evidence. Those remain UNKNOWN / NOT PROVEN.
 
 This increment improves repository-tree and broker-consumer evidence only. It does not close the composition inventory, accept D02, or authorize a runtime hook/descriptor change. No application tests run; no runtime, schema, API, provider, credential, permission, telemetry, retention, export, deployment or production behavior changed. W1 remains OPEN / BLOCKING W2.
+
+
+### 17.78 W1 A9 — semantic composition audit follow-up — 2026-12-08
+
+The current-main semantic source follow-up is recorded in `docs/implementation/W1_A9_PROVIDER_ADAPTER_COMPOSITION_CENSUS_2026-12-08.md` §9.
+
+- `build_tia_agent_runtime` accepts the ToolRegistry and adapter mapping from its caller; it does not create a provider registry or call `build_provider_tool_bindings`.
+- The inspected `build_provider_tool_bindings` call site is the test helper `broker_for` in `tests/test_tia_governed_provider_integration.py`. The inspected `build_tia_agent_runtime` call sites are in `tests/test_tia_runtime_composition.py`. No non-test in-repository caller was established by the bounded search.
+- `DiscoveryIngestionService.run_with_provider` and `WebsiteInspectionService.inspect_with_provider` receive the registry and broker by injection; they do not compose either one or the adapter factory.
+- The current ToolBroker exception path confirms the order: entered adapter exception → durable `outcome_unknown` ledger transition → structural optional hook with the original exception object → terminal audit append. Hook and audit failures are separately exception-chained. D02 must address these independent exception surfaces; the proposed descriptor alone is not sufficient.
+- The only concrete hook implementation found remains `_ProviderUsageAdapter.record_reconciliation_case`, with typed exception filtering and reservation/receipt checks. This implementation behavior does not close the generic structural extension contract.
+- The in-repository production provider/runtime composition and external deployment wiring remain NOT ESTABLISHED / UNKNOWN, not globally absent. External telemetry/exporter and crash-reporting coverage also remain UNKNOWN.
+
+Documentation-only; no application source or tests changed or executed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09/EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2. No runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed.

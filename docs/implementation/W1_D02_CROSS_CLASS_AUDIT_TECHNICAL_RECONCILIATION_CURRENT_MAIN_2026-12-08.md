@@ -132,3 +132,56 @@ DEC-GROUP-003 means AD-040 external reviewer appointment is not an internal W1 d
 This reconciliation authorizes no runtime schema/API/event-envelope change, provider/database/object-store/witness/anchor/recovery source selection, credential/key custody, permission, retention, external outreach/RFQ dispatch, procurement/spend, replay/restore execution, append unblocking, deployment, cutover or production launch.
 
 D02 remains DRAFT / NOT ACCEPTED. D05-W1-ROW-001 approves policy dispositions for 77 direct Foundation constructor rows only; it does not close technical mapping. EC-01..EC-12 and D02-X-01..D02-X-11 remain open to the extent listed above. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+## 11. EC-08 TIA ToolBroker / Foundation sink detailed current-main delta — 2026-12-08
+
+**Evidence baseline:** `main` after PR #1128 merge, `ac2ca89b58d82f403d9636209129e24a88b50ab1`. This section narrows the EC-08 row in §3 using the FND-061 source characterizations and current `ToolBroker`, invocation-ledger, audit-sink and focused-test sources. It does not replace the broader EC-08 producer/action inventory.
+
+### 11.1 Source-native identities must remain separate
+
+| Identity | Current source behavior | D02 disposition |
+|---|---|---|
+| Invocation ledger key | SQLite reference key `(task_id, tool_ref, idempotency_key)`; row binds scope and payload digest | Stable local logical invocation key in this reference adapter; production store/durability not established |
+| Worker attempt | Optional attempt ID and worker identity are carried in policy-bound execution context and audit metadata | Attempt is not the logical invocation ID; preserve worker and attempt as separate provenance |
+| Foundation source event | `FoundationRegistryToolAuditSink.record_attempt` creates a fresh `tia-audit:{uuid4()}` ID on each call | No deterministic same-transition event ID or sink-level idempotency is established |
+| Foundation resource/correlation | Resource ID is task ID; correlation ID is copied from task context | Neither field alone uniquely identifies a lifecycle transition |
+| Idempotency reference in reason | The key is concatenated into free-form `reason` metadata | It is not a typed uniqueness constraint or exact-event lookup key |
+
+The invocation ledger's uniqueness guard can block a second adapter call on ordinary same-key retry paths. It does not make the separate Foundation append idempotent, prove that an event exists exactly once, or resolve append-committed/lost-ack ambiguity.
+
+### 11.2 Source ordering and state transition requirements
+
+Current ToolBroker ordering is:
+1. validate task, lease, capability, tool/effect, idempotency, payload, approval and adapter;
+2. claim the invocation ledger row as `started` (with atomic lease fencing for the policy-bound reference path);
+3. append Foundation `started` audit;
+4. enter the adapter only after the start append returns;
+5. on successful adapter return, persist the completed result in the invocation ledger;
+6. append Foundation `completed` audit;
+7. on entered-adapter exception, mark the ledger `outcome_unknown`, optionally invoke the adapter reconciliation hook, then append Foundation `outcome_unknown`.
+
+The focused tests cover selected read-only replay, no blind write replay, retained claims after start-audit lost acknowledgement/rejection, adapter timeout UNKNOWN and final-audit failure. They do not prove a production Foundation sink acknowledgement, same-event read-back, destination-side effect status or full crash/restart recovery.
+
+The reference SQLite ledger's `mark_unknown` updates only a row still in `started` and does not assert that exactly one row changed. `complete` and `mark_not_executed` do assert one affected row. D02 must decide whether missing/conflicting transition state is an explicit error/quarantine outcome and test it; do not silently infer a successful UNKNOWN transition from a no-op update.
+
+### 11.3 Exact FND-061 contract decisions still required
+
+For the exact `tia.tool.invoke` source action, D02 must decide and test:
+
+1. **Operation/attempt/event identity:** retain a canonical logical invocation identity and distinct attempt identity; define a deterministic, versioned identity for each source lifecycle transition (started/completed/unknown/replay) or explicitly justify another source-native identity strategy.
+2. **Append acknowledgement:** return a typed source-specific `COMMITTED`, `REJECTED` or `UNKNOWN` result bound to the exact Foundation event ID and immutable event content. A Python `None` return is not a commit receipt.
+3. **Lost-ack resolution:** exact-event read-back by stable event identity and immutable content; duplicate-same-content resolves to the same record, while same identity/different content is CONFLICT / QUARANTINE. Absence is conclusive only under a complete, bounded source query contract.
+4. **Crash/restart recovery:** define reconciliation after claim-before-start-append, append-before-adapter, adapter-effect-before-ledger-completion, ledger-completion-before-terminal-append and hook-failure-before-unknown-append.
+5. **Effectful destination:** require destination-side idempotency/status lookup and fencing where supported. The local ledger cannot prove remote non-execution or exactly-once effect.
+6. **Ledger transition integrity:** require exact affected-row/state checks for `mark_unknown`; missing or conflicting state remains unresolved and non-replayable pending authorized reconciliation.
+7. **Production composition:** identify the actual runtime ToolBroker, ledger, Foundation repository, connection/transaction boundaries, worker lifecycle, durability, retention and failure domains. Reference SQLite and fake audit tests are not production evidence.
+8. **D04/D01 integration:** constrain the source `reason` field separately from witness-side reason exclusion; define UNKNOWN/quarantine/incident ownership without creating a parallel exception queue or granting replay authority.
+
+### 11.4 EC-08 disposition
+
+**Bounded source finding:** local invocation deduplication and no-blind-replay controls exist in the inspected reference implementation. Foundation source-event idempotency, typed append acknowledgement, exact-event read-back, complete recovery and production durability remain OPEN / NOT PROVEN. The broader EC-08 inventory also remains open for employee/worker/role actor binding, exact Business scope, pre-service denial coverage, RFQ dispatch and other unlisted actions.
+
+This is a D02 source reconciliation update only. It does not accept the versioned envelope draft, authorize a schema/API change, select a production repository, permit provider use or external dispatch, or close EC-08/W1.
+
+No application source, tests, schema, API, permissions, provider, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

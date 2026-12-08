@@ -4031,3 +4031,14 @@
 - Merge commit: c014b749f1da423074f6b1f6a049addc1352c008
 
 <!-- activity-event:pull_request:ready_for_review:5716147762:6979aa20aa59882bde7f0c4c1744b424c2c25126 -->
+
+## 2026-12-08T15:58:58.261Z — PR #1106 closed: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6979aa20aa59882bde7f0c4c1744b424c2c25126
+- Base: main
+- Merged: true
+- Merge commit: 999c30d0bfa0a6ac1da3353613e65db3190c9b78
+
+<!-- activity-event:pull_request:closed:5716147762:6979aa20aa59882bde7f0c4c1744b424c2c25126 -->

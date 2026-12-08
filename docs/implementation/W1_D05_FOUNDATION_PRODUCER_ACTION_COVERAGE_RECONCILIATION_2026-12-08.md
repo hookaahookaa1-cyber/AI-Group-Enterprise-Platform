@@ -4,7 +4,7 @@
 **Review type:** D05 policy-boundary to D02 producer/action source reconciliation  
 **Status:** BOUNDED SOURCE REVIEW COMPLETE; EXACT COVERAGE SCHEDULE NOT COMPLETE; D05/TECHNICAL DECISIONS OPEN  
 **Historical review baseline:** `cf765cd3479bf30eaafc577067758344761cb1f1`; **current-main revalidation:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (2026-12-08)  
-**Related:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md`; `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`; D02 EC-01…EC-12 source mappings; A1–A10 closure records; Issue #521 / PR #1067
+**Related:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md`; `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`; D02 EC-01…EC-12 source mappings; A1–A10 closure records; Issue #521 / PR #1067
 
 ## 1. Purpose and boundary
 
@@ -155,3 +155,13 @@ PR #1073 is merged on current main and fixes the bounded denial-append masking d
 The accompanying `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` captures 77 direct Foundation `AuditEvent(...)` constructor occurrences across 21 source files from a bounded GitHub code-search/source inspection pass. It improves traceability of observed event_id/actor/action/resource/scope/outcome expressions but does not satisfy the required exhaustive census: shared helper constructors are listed once, dynamic action/resource values and callers remain open, and the method is not an AST/static-analysis proof.
 
 The callsite schedule's EC labels are candidate routing hints only. They do not create row-level D05 approval or witness eligibility. The separate TaskOutputAuditSink, SecretAccessAuditEvent, Group Tool witness model and other injected ports remain outside the Foundation constructor count.
+## 13. EC-02 shared require_scope caller census addendum — 2026-12-08
+
+The companion `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` records 43 actual `require_scope` call expressions across 37 source files from 80 total code-search matches. Four calls directly delegate to Foundation access, one GroupToolBroker call is builder-bound to `FoundationGroupToolAuthorizer`, and 38 injected authorizer Protocol calls remain without proven Foundation binding.
+
+This is a bounded caller inventory only. Exact permission IDs/map values, all `AccessController.require` callers, composition bindings, transaction/append/ack semantics and alternate denial branches remain open. PR #1073 preserves the caller-visible denial for the identified Foundation paths but does not provide the independent operational exception/alert channel required by the EC-02 policy.
+## 14. AccessController.require caller census addendum — 2026-12-08
+
+The EC-02 companion schedule now includes a bounded source pass of 10 `AccessController.require` calls across two files: four direct FoundationApplication-owned calls and six calls through an injected `access_controller` in `AuthorizedPlatformCommandService` whose concrete Foundation binding is not proven. Four permission constants in that service are exact (`platform.event.publish`, `platform.schedule.manage`, `platform.schedule.audit.read`, `platform.dead_letter.read`); FoundationApplication also accepts dynamic permission arguments and has one literal `incident:manage` call.
+
+These are caller locations, not additional AuditEvent constructors. The 77-row constructor schedule already includes the shared AccessController producer. Remaining permission IDs, composition roots, transaction/append/ack semantics and exhaustive caller coverage remain open.

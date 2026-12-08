@@ -597,3 +597,17 @@ This is not an exhaustive repository census or an AST/static-analysis proof. Sha
 `TaskOutputAuditSink` in `src/group_operating_systems/tasks/outputs.py` is a separate injected Protocol with no direct Foundation `AuditEvent` constructor in that file and no concrete durable sink established by the bounded review. `SecretAccessAuditEvent`, Group Tool witness and other injected ports remain separate source models.
 
 **Next dependency-safe action:** produce a reproducible exhaustive AST/static census or equivalent reviewable enumeration, expand helper callers and dynamic value sets, then complete D05 row-level producer/action dispositions and D02 actor/resource/scope/transaction/acknowledgement mapping. No runtime bridge, reconciler or completeness claim is authorized by this bounded schedule.
+## 24. EC-02 shared require_scope caller census — 2026-12-08
+
+The bounded draft `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` captures 43 actual `require_scope` call expressions across 37 source files from 80 total search matches. Four are direct Foundation access delegations, one GroupToolBroker call is builder-bound to `FoundationGroupToolAuthorizer`, and 38 injected authorizer Protocol calls remain without proven Foundation binding.
+
+The shared producer emits the evaluated permission ID as the action and derives resource/scope fields from the passed Scope. Exact permission IDs, permission-map values, composition-root bindings, all `AccessController.require` callers and alternate denial paths remain open. The schedule is bounded, not exhaustive, and creates no row-level D05 approval or witness eligibility.
+
+PR #1073 preserves the caller-visible denial for the identified `require_scope` / `AccessController.require` paths. Its payload-free diagnostic is not the independent operational exception channel required by EC-02; monitoring/alert delivery remains unproven.
+
+**Next:** prove injected authorizer bindings, enumerate exact permission ID values, inventory `AccessController.require` callers, and complete D05 row-level source/action/outcome dispositions. No runtime bridge or reconciler is authorized.
+## 25. EC-02 AccessController.require caller census — 2026-12-08
+
+A bounded source pass records 10 `AccessController.require` calls across two files: four direct FoundationApplication-owned calls and six calls through an injected `access_controller` in `AuthorizedPlatformCommandService` whose concrete Foundation binding is not proven. Four exact permission constants are present in that service; FoundationApplication also accepts dynamic permission arguments and uses one literal `incident:manage`.
+
+These are caller references, not additional event constructors. The shared AccessController producer is already represented in the 77-row direct-constructor schedule. Remaining permission values, composition bindings and transaction/append/ack semantics remain open.

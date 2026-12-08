@@ -1022,3 +1022,11 @@
 - `2e50907414fc` docs(tracker): record EC02 caller inventory and next action
 
 <!-- activity-event:push:2e50907414fc1d93b48480d45c49092169548394 -->
+
+## 2026-12-08T06:04:59.014Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `52f48689e8cb` docs(readme): add EC02 caller census status
+
+<!-- activity-event:push:52f48689e8cbf7d673f78a473518cd0ebfea4ed4 -->

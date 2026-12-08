@@ -204,3 +204,68 @@ Therefore:
 **Disposition:** witness-side `reason` exclusion is an APPROVED BOUNDED DESIGN GUARDRAIL; TIA Foundation source-reason field allowlist/format/length/retention decision remains OPEN / NOT ACCEPTED. No source implementation change is authorized by this characterization.
 
 No runtime, test, schema, permission, provider, credential, key, retention/export, deployment or production setting changed. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 10. Invocation-ledger identity versus Foundation audit-event identity — current-main follow-up (2026-12-08)
+
+**Evidence baseline:** current `main` after PR #1127 merge, `3328a2d94609e0398730176d905485c7a3638a54`. Inspected `src/tia/agents/tool_broker.py`, `src/tia/agents/invocation_ledger.py`, `src/tia/agents/audit_sink.py` and focused ToolBroker tests.
+
+### 10.1 Two distinct identities
+
+The TIA invocation ledger has a stable logical uniqueness tuple:
+
+`(task_id, tool_ref, idempotency_key)`
+
+where `tool_ref` binds tool ID plus input/output contract identifiers. The row additionally binds exact Group/Company/Business scope and canonical payload digest. The SQLite reference schema enforces the tuple as its primary key. Reuse with a different scope or payload raises `ToolIdempotencyConflict`; a pre-existing non-replayable row raises `ToolReconciliationRequired`.
+
+The Foundation sink does **not** reuse that tuple as its event identity. Each `record_attempt` call creates a fresh `tia-audit:{uuid4()}` event ID. The event's resource ID is task ID; correlation ID is copied; idempotency key and optional attempt ID are embedded in `reason`, not represented as a typed uniqueness key. Consequently, the current source contract does not establish deterministic event identity for a repeated logical transition, uniqueness across repeated sink calls, or exact-event read-back by invocation identity.
+
+The ledger key prevents a second adapter entry for many retry paths; it does not make the separate Foundation audit append idempotent.
+
+### 10.2 Current retry/replay behavior
+
+- A new ledger claim is inserted with status `started` before the ToolBroker appends the start audit event.
+- Existing scope/payload mismatch is a conflict.
+- Existing `completed` rows may return cached results only when the effect is READ_ONLY; ToolBroker then appends a new `idempotent_replay` audit event with a newly generated Foundation event ID.
+- Existing `started`, `outcome_unknown`, `not_executed_before_provider` and completed non-read-only rows do not authorize a new adapter call through the ordinary claim path; they require reconciliation.
+- A successful adapter result is committed to the invocation ledger before the `completed` audit append.
+- After adapter entry and an exception, ToolBroker marks the ledger `outcome_unknown`, may call the adapter's reconciliation hook, then appends `outcome_unknown`. The hook can fail before that terminal audit append is attempted.
+- The Foundation sink returns no typed acknowledgement. ToolBroker therefore cannot distinguish append rejection from append committed with lost acknowledgement at the sink interface.
+
+### 10.3 Crash and acknowledgement windows visible in source ordering
+
+| Boundary | Source ordering | What remains unproven |
+|---|---|---|
+| Claim → start audit | Ledger row becomes `started`; then `started` audit is appended; adapter has not yet been entered | A crash or append error can leave a retained claim without a provably absent/present start event; no typed append result or exact-event read-back resolves it |
+| Start audit → adapter entry | Adapter is entered only after `record_attempt(started)` returns | A lost append acknowledgement is treated as unresolved and the claim is retained; source cannot classify committed versus rejected |
+| Adapter effect → ledger completion | Adapter call precedes `ledger.complete` | A process crash after remote effect but before completion can leave the ledger `started`; the destination's status/idempotency contract is required to resolve whether an effect occurred |
+| Ledger completion → completed audit | `complete` precedes `completed` audit | A final audit failure leaves a completed result without a confirmed terminal Foundation event; read-only replay may append a later `idempotent_replay` event, but does not repair/prove the missing original event |
+| Unknown transition → reconciliation hook → unknown audit | `mark_unknown` precedes optional hook; unknown audit follows successful hook return | Hook failure can leave ledger UNKNOWN while no terminal unknown audit was attempted; no separate durable operator-delivery/acknowledgement proof is established |
+
+The SQLite ledger's `mark_unknown` updates only rows still in `started` and does not check affected-row count. In contrast, `complete` and `mark_not_executed` require exactly one affected row. This is a source-level state-transition asymmetry requiring D02 review; it is not evidence that a production row was lost.
+
+### 10.4 What the focused tests establish — and do not establish
+
+The focused ToolBroker test module includes cases for:
+- read-only completed-result replay without a second adapter call;
+- write completion never being blindly replayed;
+- lost start-audit acknowledgement retaining the invocation claim and blocking same-identity replay;
+- definite start-audit rejection also retaining the claim because the sink has no typed acknowledgement;
+- adapter timeout recorded as an unknown side-effect outcome;
+- final audit failure after tool execution requiring reconciliation.
+
+These are useful reference-adapter and fake-audit tests. They do not establish Foundation sink event-ID idempotency, duplicate append reconciliation, append-then-raise classification, exact event read-back, crash recovery at every boundary, destination-side definitive status, production ledger durability, or the deployed Foundation repository/failure domain.
+
+### 10.5 D02 closure requirements — no implementation authorized here
+
+1. Decide whether the canonical invocation identity is the ledger tuple above or a separately versioned operation/transition identity, and define how worker attempts relate to one logical invocation.
+2. Define distinct stable event identities for lifecycle transitions (for example start, completion, unknown and replay) without conflating a logical invocation with an individual attempt; define duplicate-same-event and same-identity-different-content behavior.
+3. Define typed append outcomes `COMMITTED`, `REJECTED`, and `UNKNOWN`, plus exact-event read-back/reconciliation semantics and bounded completeness guarantees.
+4. Define crash/restart recovery for each ordering boundary in §10.3, including the case where reconciliation-hook creation fails before the terminal audit append.
+5. Specify destination-side idempotency/status lookup and fencing for effectful adapters; a local ledger key alone cannot prove remote non-execution or exactly-once effect.
+6. Decide and test whether `mark_unknown` must require exactly one matching `started` row and how conflicting/missing state is quarantined.
+7. Prove the actual production ledger and Foundation repository composition, shared/independent transaction boundaries, durable commit semantics and failure domains; reference SQLite/fake audit evidence is not deployment evidence.
+
+**Disposition:** local invocation deduplication and no-blind-replay behavior are present in the inspected reference implementation; Foundation event identity, typed append acknowledgement, exact-event read-back, crash-complete reconciliation and production durability remain OPEN / NOT PROVEN. This section is source characterization and contract drafting only.
+
+No application source, tests, schema, API, permissions, provider, credentials, keys, retention/export, deployment or production settings changed. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

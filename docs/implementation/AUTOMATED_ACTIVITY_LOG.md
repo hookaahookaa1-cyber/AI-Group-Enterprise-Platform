@@ -26772,3 +26772,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47992974902:1:skipped -->
+
+## 2026-12-08T05:16:46.900Z — PR #1071 ready_for_review: fix(foundation): preserve authorization denials when audit append fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 611d16618aefb0bdceefbb2521302526db5d26d1
+- Base: main
+- Merged: false
+- Merge commit: 115ea5384da99b7a35a39f14a39a8112f9142e69
+
+<!-- activity-event:pull_request:ready_for_review:5706133476:611d16618aefb0bdceefbb2521302526db5d26d1 -->

@@ -26567,3 +26567,14 @@
 - `a82f39f62959` docs: correct effect-fencing matrix reference
 
 <!-- activity-event:push:a82f39f6295910cb03a059c07e57dafea70b8d4e -->
+
+## 2026-12-08T02:41:59.748Z — PR #1069 ready_for_review: docs: define central tool execution and resource governance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a82f39f6295910cb03a059c07e57dafea70b8d4e
+- Base: main
+- Merged: false
+- Merge commit: 457b923b73184383d60dee89b8580763acffa747
+
+<!-- activity-event:pull_request:ready_for_review:5703954045:a82f39f6295910cb03a059c07e57dafea70b8d4e -->

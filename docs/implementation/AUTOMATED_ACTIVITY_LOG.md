@@ -743,3 +743,11 @@
 - `2856a9025a70` docs(d05): add operating-system producer callsites
 
 <!-- activity-event:push:2856a9025a709ad94aa2cca1df59452fd028cf9e -->
+
+## 2026-12-08T05:54:01.003Z — Push to refs/heads/docs/w1-d05-source-schedule-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6f7c865a1b5f` docs(d05): reconcile candidate classes and census limits
+
+<!-- activity-event:push:6f7c865a1b5f37e88da8a87862f8ad04237172ca -->

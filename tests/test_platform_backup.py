@@ -1,4 +1,4 @@
-import sqlite3, tempfile, unittest
+import os, sqlite3, tempfile, unittest
 from pathlib import Path
 from ai_group_platform.backup import BackupError, SQLiteBackupManager
 
@@ -24,5 +24,32 @@ class SQLiteBackupTests(unittest.TestCase):
     def test_corrupt_backup_is_rejected(self):
         backup=self.root/"bad.sqlite"; backup.write_bytes(b"not a database")
         with self.assertRaises(BackupError): self.manager.verify_backup(backup)
+
+
+    def test_restore_uses_the_exact_backup_bytes_that_were_verified(self):
+        backup=self.root/"snapshot.sqlite"
+        manifest=self.manager.create_backup(self.source,backup)
+        replacement=self.root/"replacement.sqlite"
+        replacement_db=sqlite3.connect(replacement)
+        replacement_db.execute("CREATE TABLE records(id TEXT PRIMARY KEY,value TEXT NOT NULL)")
+        replacement_db.execute("INSERT INTO records VALUES(?,?)",("R1","replacement"))
+        replacement_db.commit()
+        replacement_db.close()
+
+        class ReplacingBackupManager(SQLiteBackupManager):
+            def verify_backup(inner_self, backup_path, *, expected_sha256=None):
+                verified=super().verify_backup(backup_path,expected_sha256=expected_sha256)
+                os.replace(replacement,backup_path)
+                return verified
+
+        restored=self.root/"restored.sqlite"
+        manager=ReplacingBackupManager()
+        manager.restore_backup(backup,restored,expected_sha256=manifest.sha256)
+        db=sqlite3.connect(restored)
+        try:
+            value=db.execute("SELECT value FROM records WHERE id='R1'").fetchone()[0]
+        finally:
+            db.close()
+        self.assertEqual(value,"persisted")
 
 if __name__=="__main__": unittest.main()

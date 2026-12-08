@@ -982,3 +982,11 @@
 - `96751be8bd37` docs(d05): reconcile EC02 A10 fix and caller census
 
 <!-- activity-event:push:96751be8bd37d2f78c0f923fef4307f4e3ca1102 -->
+
+## 2026-12-08T06:04:22.472Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7650f1389af2` docs(d05): link EC02 require_scope caller schedule
+
+<!-- activity-event:push:7650f1389af29818ea8a74759af7b3f0d864615b -->

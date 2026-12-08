@@ -315,3 +315,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47995526913:1:success -->
+
+## 2026-12-08T05:37:15.536Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a1d75da03ab` docs(plan): record exact W1 backup test and enterprise CI evidence
+
+<!-- activity-event:push:0a1d75da03abde76a28ccca2445dafd61c40b7f3 -->

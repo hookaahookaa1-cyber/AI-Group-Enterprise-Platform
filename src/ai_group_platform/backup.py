@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path
 import sqlite3
+import stat
 import tempfile
 
 class BackupError(RuntimeError):
@@ -86,13 +87,87 @@ class SQLiteBackupManager:
         finally:
             if source is not None: source.close()
         return BackupManifest(digest,path.stat().st_size,datetime.now(timezone.utc),integrity)
+    def _create_verified_snapshot(
+        self, source_path: Path, snapshot_path: Path, *, expected_sha256: str,
+    ) -> BackupManifest:
+        """Copy once, then verify and restore only from those exact staged bytes."""
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        try:
+            source_fd = os.open(source_path, flags)
+        except OSError as exc:
+            raise BackupError("backup file is unavailable or unsafe") from exc
+
+        try:
+            opened_stat = os.fstat(source_fd)
+            try:
+                path_stat = source_path.lstat()
+            except OSError as exc:
+                raise BackupError("backup file is unavailable or unsafe") from exc
+            if (
+                not stat.S_ISREG(opened_stat.st_mode)
+                or not stat.S_ISREG(path_stat.st_mode)
+                or (opened_stat.st_dev, opened_stat.st_ino)
+                != (path_stat.st_dev, path_stat.st_ino)
+            ):
+                raise BackupError("backup file changed or is not a regular file")
+
+            digest = hashlib.sha256()
+            size_bytes = 0
+            with os.fdopen(source_fd, "rb") as source_stream:
+                source_fd = -1
+                with snapshot_path.open("wb") as snapshot_stream:
+                    for chunk in iter(lambda: source_stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                        size_bytes += len(chunk)
+                        snapshot_stream.write(chunk)
+                    snapshot_stream.flush()
+                    os.fsync(snapshot_stream.fileno())
+            os.chmod(snapshot_path, 0o600)
+
+            actual_sha256 = digest.hexdigest()
+            if actual_sha256.lower() != expected_sha256.lower():
+                raise BackupError("backup checksum mismatch")
+
+            verified_source = None
+            try:
+                verified_source = sqlite3.connect(
+                    snapshot_path.as_uri() + "?mode=ro", uri=True
+                )
+                integrity = self._integrity(verified_source)
+            except sqlite3.DatabaseError as exc:
+                raise BackupError("backup is not a readable SQLite database") from exc
+            finally:
+                if verified_source is not None:
+                    verified_source.close()
+
+            return BackupManifest(
+                actual_sha256, size_bytes, datetime.now(timezone.utc), integrity
+            )
+        except OSError as exc:
+            raise BackupError("backup could not be snapshotted safely") from exc
+        finally:
+            if source_fd >= 0:
+                os.close(source_fd)
+
     def restore_backup(self, backup_path: str|Path, destination: str|Path, *, expected_sha256: str) -> BackupManifest:
         source_path=Path(backup_path); destination=Path(destination)
-        self.verify_backup(source_path,expected_sha256=expected_sha256)
         temp=self._temporary_path(destination)
+        snapshot_path=None
         source=target=None
         try:
-            source=sqlite3.connect(source_path.as_uri()+"?mode=ro",uri=True)
+            snapshot_fd, snapshot_name = tempfile.mkstemp(
+                prefix="."+destination.name+".verified-source.",
+                suffix=".tmp",
+                dir=destination.parent,
+            )
+            os.close(snapshot_fd)
+            snapshot_path=Path(snapshot_name)
+            self._create_verified_snapshot(
+                source_path, snapshot_path, expected_sha256=expected_sha256
+            )
+            source=sqlite3.connect(snapshot_path.as_uri()+"?mode=ro",uri=True)
             target=sqlite3.connect(temp)
             source.backup(target)
             integrity=self._integrity(target)
@@ -107,3 +182,6 @@ class SQLiteBackupManager:
             if source is not None: source.close()
             temp.unlink(missing_ok=True)
             raise
+        finally:
+            if snapshot_path is not None:
+                snapshot_path.unlink(missing_ok=True)

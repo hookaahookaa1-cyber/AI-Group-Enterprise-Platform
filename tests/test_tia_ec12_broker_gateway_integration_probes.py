@@ -26,6 +26,7 @@ from tia.agents.secret_gateway import TIAFoundationSecretGateway, TIASecretGrant
 from tia.agents.tool_broker import (
     ToolAccessDenied,
     ToolBroker,
+    ToolBrokerError,
     ToolCallResult,
     ToolRegistry,
     ToolSpec,
@@ -239,9 +240,9 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.assertEqual(1, len(self.adapter.calls))
         self._assert_no_secret_leak()
 
-    def test_started_audit_failure_prevents_gateway_and_adapter_entry(self):
+    def test_started_audit_failure_prevents_gateway_and_adapter_entry_and_retains_claim(self):
         self.audit.fail_outcome = "started"
-        with self.assertRaisesRegex(RuntimeError, "TIA audit sink unavailable"):
+        with self.assertRaisesRegex(ToolBrokerError, "claim is retained"):
             asyncio.run(self.broker.invoke(
                 self.context, self.spec.tool_id, {"action": "prepare"},
                 idempotency_key="e2e-start-audit-failure",
@@ -252,7 +253,21 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.assertEqual(1, len(self.authorizer.calls))
         self.assertEqual([], self.secret_audit.events)
         self.assertEqual([], self.adapter.calls)
-        self.assertIsNone(self._ledger_status())
+        self.assertEqual("started", self._ledger_status())
+
+        # Same-identity retry is blocked until the unresolved start-audit
+        # boundary is reconciled; it cannot re-enter the gateway or adapter.
+        self.audit.fail_outcome = None
+        with self.assertRaises(ToolReconciliationRequired):
+            asyncio.run(self.broker.invoke(
+                self.context, self.spec.tool_id, {"action": "prepare"},
+                idempotency_key="e2e-start-audit-failure",
+            ))
+        self.assertEqual(2, len(self.authorizer.calls))
+        self.assertEqual(["started"], [event["outcome"] for event in self.audit.events])
+        self.assertEqual([], self.secret_audit.events)
+        self.assertEqual([], self.adapter.calls)
+        self.assertEqual("started", self._ledger_status())
 
 
     def test_terminal_tia_append_ack_loss_after_adapter_entry_is_not_resolved(self):

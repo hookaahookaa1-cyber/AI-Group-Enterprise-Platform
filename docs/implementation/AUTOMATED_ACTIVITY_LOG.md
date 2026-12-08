@@ -1114,3 +1114,14 @@
 - `7ed8fe0da6d7` docs(d05): add AccessController caller reconciliation
 
 <!-- activity-event:push:7ed8fe0da6d7fe5d4e77775436795fd1ea48924a -->
+
+## 2026-12-08T06:07:22.721Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0cd71a044083e9e9f66926ccd790aaf1751ccb26
+- Base: main
+- Merged: false
+- Merge commit: 64d4b67b64cf8548faaad79a364c851cd79d972e
+
+<!-- activity-event:pull_request:synchronize:5706728961:0cd71a044083e9e9f66926ccd790aaf1751ccb26 -->

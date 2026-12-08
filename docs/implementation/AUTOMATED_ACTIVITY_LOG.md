@@ -3579,3 +3579,14 @@
 - `7dde7e515df4` fix(tia): drop raw secret gateway exception context
 
 <!-- activity-event:push:7dde7e515df4c0732b22a01c91d707ac4c3bda99 -->
+
+## 2026-12-08T15:33:04.067Z — PR #1102 closed: fix(tia): drop raw secret gateway exception context
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 48c7302cf05ea3b12b428a99c82d20c682afd202
+- Base: main
+- Merged: true
+- Merge commit: 7dde7e515df4c0732b22a01c91d707ac4c3bda99
+
+<!-- activity-event:pull_request:closed:5715791112:48c7302cf05ea3b12b428a99c82d20c682afd202 -->

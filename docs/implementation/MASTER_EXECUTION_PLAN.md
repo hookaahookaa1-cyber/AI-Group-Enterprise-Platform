@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.55 — W1 D05 audit service composition search refresh (2026-12-08)
+**Version:** 3.56 — W1 D05 helper caller fan-in register (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 90f214d31a92058a5c9a5af7ab33c7ff25b25a36 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 999c30d0bfa0a6ac1da3353613e65db3190c9b78 (2026-12-08; PR #1106 A9/D05 indirect-source census merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2887,3 +2887,15 @@ A bounded exact constructor-call search was added to the audit-port supplement i
 For the first five exact constructor names, no production constructor call was found in the bounded code-search results. This strengthens (but does not prove globally) the finding that their audit Protocols lack identified production composition in the reviewed source. Aliased factories, reflection, dependency containers, alternate constructors or unindexed paths remain possible; do not claim global absence or production NOT CONFIGURED without entry-point/dependency-graph tracing.
 
 No runtime/tests/schema/API/permissions/provider/credentials/key/retention/export/deployment/production behavior changed. No application tests run. W1/#521 remains OPEN / BLOCKING W2; D02 technical contract remains NOT ACCEPTED.
+
+
+### 17.73 W1 D05 — exact helper caller fan-in register — 2026-12-08
+
+The bounded helper-caller register in `docs/implementation/W1_D05_HELPER_CALLER_FANIN_REGISTER_2026-12-08.md` directly inspects the current-main Foundation governance, registry and TIA application helper call sites.
+
+- Governance `_audit` has four exact callers: `decision.create` and `decision.transition` (EC-03), plus `policy.create` and `policy.transition` (EC-04). The shared helper does not merge the class boundaries. Transition outcomes are enum-derived; actor/scope and transaction/acknowledgement remain source-specific.
+- Registry `_record_registry_creation` has ten exact finite caller values: group, company, business, legal_entity, department, employee, role, assignment, principal_identity and reporting_relationship. The current EC-06 decision includes only eight; assignment remains deferred and principal_identity remains EC-01. The dynamic template does not widen EC-06.
+- TIA application `_audit` has 17 exact helper call sites/actions in the inspected file. `tia.rfq.dispatch` is separately used as an approval-request action identifier and is not a Foundation audit-helper call or proof of outbound dispatch. The application actor is the trusted employee ID; TIA ToolBroker role-ID events remain a separate sink/stream.
+- These helper caller values are additional source-level fan-in rows, not additional direct `AuditEvent(...)` constructor expressions. The bounded 77-row register remains unchanged.
+
+This is source enumeration only. It does not establish exhaustive repository producer coverage, production composition, typed append acknowledgement, same-event read-back, complete history, independent witness custody or production readiness. No new D05 class/action inclusion, bridge, sink, schema or runtime behavior is authorized. No application tests were run. A9, D05, GAP-06, GAP-07, A10 and W1 remain open; W1/#521 blocks W2.

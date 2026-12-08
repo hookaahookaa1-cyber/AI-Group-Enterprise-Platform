@@ -3495,3 +3495,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48074140103:1:success -->
+
+## 2026-12-08T15:30:39.204Z — Git ref create: branch fix/tia-secret-gateway-drop-raw-exception-context
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:fix/tia-secret-gateway-drop-raw-exception-context:c38d4e679e03afa44b66b5ecb9a617c1e213dce1 -->

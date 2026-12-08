@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.53 — W1 A9 hook-contract and D05 indirect-source census reconciliation (2026-12-08)
+**Version:** 3.54 — W1 D05 audit-port implementation census refresh (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** 90f214d31a92058a5c9a5af7ab33c7ff25b25a36 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
@@ -2855,3 +2855,19 @@ A bounded current-main source pass at `4cbf420feff7b3dc039caed2f7fe120bad980fa3`
 4. Preserve D02/D04 decisions on metadata minimization and the distinct Foundation, Secret, TIA Tool, source-outbox and Group Tool witness evidence models.
 
 No runtime, tests, schema, API, permission, provider, credentials, keys, retention, export, deployment or production behavior changed. No application tests were run; this is documentation/source-review only. PR #1105 remains a separate Draft and is not treated as merged. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.71 W1 D05 — current-main audit-port implementation search refresh — 2026-12-08
+
+A follow-up exact-method repository search supplements §17.70 and the existing `W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md`. It does not replace the 77-row direct Foundation constructor register or assign new D05 classes/actions.
+
+- `TaskOutputAuditSink.record_task_output_event`: current source match is the Protocol/call in `tasks/outputs.py`; the matching test implementation is a list-appending fake. No concrete durable sink was identified by exact-method search.
+- `OperationsReadAuditSink.record_operations_read`: current source match is the Protocol/call in `operations/query_service.py`; the matching test implementation is a list-appending fake. No concrete durable sink was identified by exact-method search.
+- `ReconciliationAuditSink.record`: remains a Protocol; the current F-07 composition census documents test fakes and no concrete configured service-level sink. This is distinct from the terminal provider reconciliation/provider-usage/model-usage outbox relays.
+- Exact method searches for HR lifecycle, knowledge/learning, tax, budget, invoice, research, strategy, technology and legal audit methods found source call sites and test fakes. Strategy has multiple producer call sites across venture intake, blueprint, evaluation, owner-decision, classification and evaluation-report services. No concrete durable sink implementation was identified by those exact-method searches.
+- These are non-Foundation audit ports and do not create direct `AuditEvent(...)` constructor rows. A surrounding local transaction does not prove that an injected sink participates in that transaction or writes an authoritative durable stream.
+- The existing audit-port supplement is dated 2026-12-05 and explicitly bounded; the current-main exact-method refresh narrows the composition gap but is not a full runtime dependency-injection or deployment census.
+
+**Next D02 action:** inspect actual API/application/runtime composition for each unresolved port. Where the reviewed composition supplies only a fake or no implementation, preserve `NOT CONFIGURED / UNKNOWN`; do not infer Foundation coverage, event-class inclusion, witness eligibility or production durability. Keep exact read and mutation action values separate for D05 disposition.
+
+No runtime, tests, schema, API, permissions, provider, credential, key, retention, export, deployment or production behavior changed. No application tests were run. W1/#521 remains OPEN / BLOCKING W2; D02 technical contract remains NOT ACCEPTED; W0 remains ACTIVE / NOT CLOSED.

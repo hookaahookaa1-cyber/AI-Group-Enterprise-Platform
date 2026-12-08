@@ -3606,3 +3606,11 @@
 - `40bfef32873a` docs(w1): record A9 secret gateway context removal
 
 <!-- activity-event:push:40bfef32873a177efe1461813b07cae202481d68 -->
+
+## 2026-12-08T15:33:36.373Z — Push to refs/heads/docs/w1-a9-secret-gateway-context-removal: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29a627ad088b` docs(w1): checkpoint A9 gateway exception context fix
+
+<!-- activity-event:push:29a627ad088b7d7f84f4bee5832ff516188ceba8 -->

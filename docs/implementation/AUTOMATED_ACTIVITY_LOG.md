@@ -1223,3 +1223,11 @@
 - `dd2c026db69f` docs(tracker): record AccessController.require caller evidence
 
 <!-- activity-event:push:dd2c026db69ffb730328b46d84fd7334966cfa82 -->
+
+## 2026-12-08T06:08:15.928Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6df85c9c3276` docs(continuity): record AccessController.require caller checkpoint
+
+<!-- activity-event:push:6df85c9c32766f1fa68312134e929ef9bed908db -->

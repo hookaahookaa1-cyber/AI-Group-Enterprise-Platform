@@ -5657,3 +5657,13 @@
 - Merge commit: 3328a2d94609e0398730176d905485c7a3638a54
 
 <!-- activity-event:pull_request:closed:5718571343:f516fced47bd3a3bc273fe38809df607d0969c0c -->
+
+## 2026-12-08T18:15:47.271Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7526523661
+- First line: D04 source-reason boundary follow-up: PR #1127 merged as `3328a2d94609e0398730176d905485c7a3638a54` (https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1127). Both Project Activity Ledger and Final Enterprise Batch Acc
+
+<!-- activity-event:comment:7526523661 -->

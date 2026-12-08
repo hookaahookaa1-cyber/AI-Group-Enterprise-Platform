@@ -1575,3 +1575,11 @@
 - Merge commit: 8da58b4af580909b70c9b25ada8fa20609728ebf
 
 <!-- activity-event:pull_request:synchronize:5706834510:dba535b43ea3a023d6d1e72ac9053fce921dfbcd -->
+
+## 2026-12-08T06:14:20.809Z — Push to refs/heads/docs/w1-ec02-composition-binding-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dba535b43ea3` docs(d05): record EC02 permission catalogue semantics
+
+<!-- activity-event:push:dba535b43ea3a023d6d1e72ac9053fce921dfbcd -->

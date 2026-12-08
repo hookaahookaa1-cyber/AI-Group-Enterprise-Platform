@@ -366,3 +366,14 @@
 - `7b8276f94943` docs(readme): record exact W1 backup regression CI results
 
 <!-- activity-event:push:7b8276f949433501ae15de1ffe3a6aaa58671c59 -->
+
+## 2026-12-08T05:37:39.583Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7b8276f949433501ae15de1ffe3a6aaa58671c59
+- Base: main
+- Merged: false
+- Merge commit: a41943dfb22ad8ea4b2c1330a056fccb232b8255
+
+<!-- activity-event:pull_request:synchronize:5706322995:7b8276f949433501ae15de1ffe3a6aaa58671c59 -->

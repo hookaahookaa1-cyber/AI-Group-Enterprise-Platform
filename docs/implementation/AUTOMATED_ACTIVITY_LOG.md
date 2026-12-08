@@ -1250,3 +1250,14 @@
 - `bf3922e714df` docs(readme): add AccessController caller status
 
 <!-- activity-event:push:bf3922e714df104e0fef8769cfc9e2cf5ddda584 -->
+
+## 2026-12-08T06:08:23.670Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf3922e714df104e0fef8769cfc9e2cf5ddda584
+- Base: main
+- Merged: false
+- Merge commit: 3508719a302a759f7012d0d6e6b10105214c25f7
+
+<!-- activity-event:pull_request:synchronize:5706728961:bf3922e714df104e0fef8769cfc9e2cf5ddda584 -->

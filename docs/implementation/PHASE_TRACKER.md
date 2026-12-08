@@ -17,6 +17,8 @@ This tracker records actual implementation status. A phase is not complete until
 
 **Latest bounded W1 implementation evidence (2026-12-08):** PR #1073 merged as `e83470fdb6999b058b23f328e67261793b5abc9e`; the Foundation denial-audit append failure no longer masks the original authorization denial. Exact-head Final Enterprise Batch run `47993704082` passed 1,007 tests (0 failures, 0 errors, 0 skipped). The diagnostic is best-effort logging only, not independent alert delivery. This does **not** close W1 or change W0–W7 statuses: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain as shown above.
 
+**Latest bounded W1 1A implementation evidence (2026-12-08):** PR #1075 exact tested head `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3` hardens local SQLite restore to verify and consume the same staged bytes. Final Enterprise Batch run [47994979895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47994979895) succeeded; both final-head Append Event checks succeeded. This is reference-adapter evidence only, not independent production backup/DR acceptance. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unchanged.
+
 ## Legacy Phase 0–8 table — historical snapshot only
 
 The following table is retained for traceability to the original Blueprint. Its status labels are historical statements and are not current gate status.

@@ -588,3 +588,12 @@ Current-main source facts revalidated: Foundation `AuditEvent` remains separate 
 - D01 operational UNKNOWN/quarantine/incident workflow and D04 provenance/minimization review.
 
 **Non-authorization:** no runtime API/schema/migration, Foundation-to-witness bridge, reconciler, permission, provider, trust root, key custody, retention/export, replay/restore, deployment or production activation is approved. GAP-06/GAP-07 and W1/#521 remain OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+## 23. D05 bounded Foundation producer/action call-site schedule — 2026-12-08
+
+The bounded draft `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` records **77 direct Foundation `AuditEvent(...)` constructor occurrences across 21 source files** from GitHub code search and direct source inspection. It captures the observed event ID, actor, action, resource, scope and outcome expressions where present.
+
+This is not an exhaustive repository census or an AST/static-analysis proof. Shared helper constructors are listed once; helper callers, dynamic `permission` values, governance/TIA action helpers, registry resource templates, outbox action values, model-usage event types, alternate entry points and non-audited outcome branches remain to be enumerated. Candidate EC labels are not D05 row-level approvals and do not create witness eligibility.
+
+`TaskOutputAuditSink` in `src/group_operating_systems/tasks/outputs.py` is a separate injected Protocol with no direct Foundation `AuditEvent` constructor in that file and no concrete durable sink established by the bounded review. `SecretAccessAuditEvent`, Group Tool witness and other injected ports remain separate source models.
+
+**Next dependency-safe action:** produce a reproducible exhaustive AST/static census or equivalent reviewable enumeration, expand helper callers and dynamic value sets, then complete D05 row-level producer/action dispositions and D02 actor/resource/scope/transaction/acknowledgement mapping. No runtime bridge, reconciler or completeness claim is authorized by this bounded schedule.

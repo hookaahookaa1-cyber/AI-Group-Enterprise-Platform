@@ -1599,3 +1599,14 @@
 - `ceb8cddc1d20` docs(plan): record EC02 permission catalogue semantics
 
 <!-- activity-event:push:ceb8cddc1d2055dde7934bf2661d6d86d16592bf -->
+
+## 2026-12-08T06:14:30.191Z — PR #1079 synchronize: docs(w1): record EC-02 authorizer composition-binding gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b61b72bd74a21931a2f7490d1a9a98e563def575
+- Base: main
+- Merged: false
+- Merge commit: 7d1452e1a39b9158193582adf84a131b32e772f7
+
+<!-- activity-event:pull_request:synchronize:5706834510:b61b72bd74a21931a2f7490d1a9a98e563def575 -->

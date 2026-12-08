@@ -5187,3 +5187,14 @@
 - `619847e787d6` docs(w1): map FND-055 governance caller semantics
 
 <!-- activity-event:push:619847e787d6685a51d94a0a0c006e7e4427a736 -->
+
+## 2026-12-08T17:19:07.783Z — PR #1120 closed: docs(w1): map FND-055 governance caller semantics
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 362373698b1e2e19ca3d6ed0ef796c6279b44d5e
+- Base: main
+- Merged: true
+- Merge commit: 619847e787d6685a51d94a0a0c006e7e4427a736
+
+<!-- activity-event:pull_request:closed:5717668950:362373698b1e2e19ca3d6ed0ef796c6279b44d5e -->

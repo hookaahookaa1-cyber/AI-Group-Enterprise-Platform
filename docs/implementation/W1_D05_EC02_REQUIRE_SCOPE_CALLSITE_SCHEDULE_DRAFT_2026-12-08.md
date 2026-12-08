@@ -20,11 +20,7 @@
 |---|---:|---|---|---|---|---|---|
 | `src/group_operating_systems/tools/foundation_context.py` | 50 | `self.foundation.access` | `actor_id` | `permission` | `scope` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/foundation_context.py` | 92 | `self.foundation.access` | `employee_id` | `self.permission_ref` | `Scope(event.group_id, company_id=event.company_id, business_id=event.business_id)` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
-| `src/group_operating_systems/tools/foundation_context.py` | 102 | `self.foundation.access` | `employee_id` | `self.permission_ref` | `Scope(
-                str(envelope["group_id"]),
-                company_id=envelope.get("company_id"),
-                business_id=envelope.get("business_id"),
-            )` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
+| `src/group_operating_systems/tools/foundation_context.py` | 102 | `self.foundation.access` | `employee_id` | `self.permission_ref` | `Scope(str(envelope["group_id"]), company_id=envelope.get("company_id"), business_id=envelope.get("business_id"))` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tasks/application.py` | 127 | `self.authorizer` | `principal.employee_id` | `self.create_permission_ref` | `envelope.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/hr/service.py` | 90 | `self.authorizer` | `trusted.principal.employee_id` | `permission` | `target_scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/broker.py` | 357 | `self.authorizer` | `trusted.principal.employee_id` | `manifest.required_permission_ref` | `task.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
@@ -122,7 +118,7 @@
 
 ## 7. Bounded caller census summary
 
-- GitHub code search returned 80 total `require_scope(` matches; 38 matches were in 38 source files. After excluding Protocol/method definitions, the bounded source inspection extracted **43 actual call expressions across those 38 source files**.
+- GitHub code search returned 80 total `require_scope(` matches; 38 matches were in 38 source files. One source file contains only the shared method definition. After excluding Protocol/method definitions, the bounded source inspection extracted **43 actual call expressions across 37 source files**.
 - Of the 43 call expressions, **4 are direct Foundation access-controller delegations** (`self.foundation.access` / `self.access`) and **39 use injected authorizer Protocols** whose concrete binding to Foundation `AccessController` is not yet proven.
 - The shared `ScopedAccessMixin.require_scope` implementation emits the action as the evaluated permission ID, derives resource type/resource ID/scope key from the exact `Scope`, records an `allowed` event on success, and records `denied` for target-not-found or authorization-denied branches. This is one shared producer with multiple caller sites, not 43 separate event constructors.
 - This schedule covers `require_scope` callers only. The caller inventory for the separate `AccessController.require` entry point remains open; its direct event constructors are included in the 77-row constructor schedule.

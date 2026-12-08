@@ -6481,3 +6481,11 @@
 - `bac5595bdd9f` docs(w1): characterize FND-033 request-boundary denial
 
 <!-- activity-event:push:bac5595bdd9f59db8dc566afa50034f34e19efa5 -->
+
+## 2026-12-08T19:06:35.936Z — Push to refs/heads/docs/w1-fnd033-request-boundary-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `13bbea30a4db` docs(w1): refine FND-033 denial append ordering
+
+<!-- activity-event:push:13bbea30a4db5b1950b48f269f03727a058dba2b -->

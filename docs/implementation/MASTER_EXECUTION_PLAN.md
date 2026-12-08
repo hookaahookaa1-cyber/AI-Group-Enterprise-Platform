@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.50 — EC-02 denial-preservation current-main source correction (2026-12-08)
+**Version:** 3.51 — W1 A9 TIA secret gateway raw exception context removal (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** e43caeebd3286cd8282b3f195121b3db3ae220aa (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 7dde7e515df4c0732b22a01c91d707ac4c3bda99 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2785,3 +2785,21 @@ Current-main source review corrected the D02 cross-class note: AccessController.
 Therefore the specific require/require_scope denied-path append replacement is NOT an open EC-02 defect. Remaining EC-02 gaps are dynamic permission value/catalogue and reachable caller enumeration; direct Owner-only mutation-precondition denials in governance/approval helpers; allowed-path append failure; grant/revoke mutation+audit transaction boundaries; exact actor/target/scope and acknowledgement/reconciliation semantics. This is a source correction only; no code change or tests were run in this increment. The latest exact-head Final Enterprise Batch on PR #1094 passed 1,007 tests (run 48070347892); this is prior CI baseline evidence only.
 
 EC-02 remains PARTIAL / OPEN. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.68 W1 A9 — TIA secret gateway raw exception object context removal merged — 2026-12-08
+
+PR #1102 merged as 7dde7e515df4c0732b22a01c91d707ac4c3bda99. It corrects a limitation in PR #1094: Python `raise NormalizedError(...) from None` suppresses implicit exception display in formatted tracebacks, but the raw exception object remains reachable through `__context__`. The gateway now records a local failure flag inside each `except` block and raises the normalized `TIASecretAccessDenied` only after leaving that block. This applies to both the Foundation authorization boundary and the SecretAccessService retrieval boundary.
+
+The two sentinel integration probes now assert:
+- raw Foundation/Secret sentinel text is absent from the formatted caller traceback;
+- normalized denial `__context__` is None;
+- normalized denial `__cause__` is None;
+- the invocation remains `not_executed_before_provider`;
+- the provider adapter is not called.
+
+**Exact-head CI:** TIA Agent Runtime run [48094708156](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48094708156) — SUCCESS; TIA Governed Tool Broker run [48094708361](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48094708361) — SUCCESS; Project Activity Ledger run [48094708190](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48094708190) — SUCCESS; Final Enterprise Batch run [48094708272](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48094708272) — **1,007 tests, 0 failures, 0 errors, 0 skipped**.
+
+**Bounded result:** the TIA secret gateway's normalized caller-facing denial no longer retains the raw Foundation or Secret service exception object in its Python exception context. This does not prove redaction in logs, traces, metrics, incident metadata, other provider wrappers, recovery/export artifacts, test/CI logs, or all producer/sink paths. It does not establish a universal sanitizer or approved D02 metadata allowlist. A9 remains OPEN / NOT PROVEN.
+
+No new schema, event, permission, provider, API, exception channel, deployment or production activation was introduced. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

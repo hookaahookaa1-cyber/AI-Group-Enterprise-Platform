@@ -1989,3 +1989,13 @@ W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Keep #510/#521/#455/#417/
 PR #1055 merged as `55a5d69e4eb3672ef7d1b3765553407d029857e5`. Exact tested head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise Batch, Group Task Contract Tests and Append Event. New tests prove tax evidence list denial occurs before read audit and audit-sink failure propagates. This is test-only characterization; the tax list remains unbounded and has no approved pagination/snapshot contract.
 
 W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-path test coverage. Issue #1053 tracks the separate TIA commercial-domain design/implementation work. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+## Current Group Foundation continuation checkpoint — W1 1A restore snapshot (2026-12-08)
+
+- Repository main baseline before PR #1075: `9799c66c93b64a4af36d00e603b0dd59053e80de`.
+- PR [#1075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1075) adds exact-byte source staging and verification for local SQLite backup restore, plus a deterministic path-replacement regression.
+- Exact tested head: `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3`.
+- Final Enterprise Batch run [47994979895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47994979895): SUCCESS. Both final-head Append Event checks succeeded.
+- The change is limited to the local/reference adapter. It does not establish independent backup durability, production retention, encryption/key custody, cross-store consistency, RPO/RTO, production restore or DR acceptance.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2. W2–W7 remain unaccepted; TIA production integration remains after accepted W7.
+- Next dependency-safe action: continue the source-backed W1 1A/1B/1C/1D evidence sequence without duplicating covered conformance tests. Keep production provider, independent store, retention and recovery authority decisions gated.

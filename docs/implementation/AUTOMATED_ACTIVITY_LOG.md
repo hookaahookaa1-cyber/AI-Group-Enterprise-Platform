@@ -7205,3 +7205,14 @@
 - `b86388052d14` docs(w1): propose D05 role-only TIA actor disposition
 
 <!-- activity-event:push:b86388052d14494f268706c8714d8d9e4ef42a54 -->
+
+## 2026-12-08T20:03:42.092Z — PR #1148 opened: docs(w1): propose D05 role-only TIA actor disposition
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b86388052d14494f268706c8714d8d9e4ef42a54
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5720357062:b86388052d14494f268706c8714d8d9e4ef42a54 -->

@@ -86,3 +86,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5706322995:9ee6ad020445d582660ffb87c6a729fbbc6ee738 -->
+
+## 2026-12-08T05:31:55.062Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94ef9b429396` test(backup): exercise replacement after snapshot verification
+
+<!-- activity-event:push:94ef9b4293964b9d67b28ac5e1917e7cab4baaa3 -->

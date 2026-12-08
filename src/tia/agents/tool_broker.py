@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import logging
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -18,6 +19,9 @@ from .invocation_ledger import (
 
 from .execution import AgentExecutionContext
 from .recovery import AgentEffectClass
+
+
+_logger = logging.getLogger(__name__)
 
 
 class ToolBrokerError(RuntimeError):
@@ -561,15 +565,36 @@ class ToolBroker:
                         task_id=context.task.task_id, tool_ref=tool_ref,
                         idempotency_key=idempotency_key,
                     )
-                except Exception:
-                    pass
+                except Exception as state_error:
+                    try:
+                        _logger.error(
+                            "TIA pre-provider denial could not finalize its invocation claim",
+                            extra={
+                                "failure_code": "tia_pre_provider_denial_ledger_transition_failed",
+                                "failure_type": type(state_error).__name__,
+                            },
+                        )
+                    except Exception:
+                        pass
+                    # The existing started claim is still non-replayable.
+                    raise invocation_error from None
                 try:
                     await self.audit_sink.record_attempt(
                         **audit_event, outcome="not_executed_before_provider",
                     )
-                except Exception:
-                    # The caller-visible denial remains authoritative. The
-                    # existing claim stays non-replayable (started or terminal).
+                except Exception as audit_error:
+                    try:
+                        _logger.error(
+                            "TIA pre-provider denial terminal audit append was not acknowledged",
+                            extra={
+                                "failure_code": "tia_pre_provider_denial_audit_append_failed",
+                                "failure_type": type(audit_error).__name__,
+                            },
+                        )
+                    except Exception:
+                        pass
+                    # Keep the caller-visible denial; the ledger remains
+                    # non-replayable and the audit delivery gap stays explicit.
                     raise invocation_error from None
                 raise
             if isinstance(invocation_error, ProviderInvocationNotStarted):

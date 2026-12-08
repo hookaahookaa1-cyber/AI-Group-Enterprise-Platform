@@ -6128,3 +6128,14 @@
 - First line: PR #1133 merged after Project Activity Ledger and Final Enterprise Batch Acceptance Tests both succeeded. Merge result: `{"sha":"e048285460c3af86df126da74c4a1381117d7a2d","merged":true,"message":"Pull Request successfully merged"}`. EC-11 r
 
 <!-- activity-event:comment:7526906503 -->
+
+## 2026-12-08T18:30:22.935Z — PR #1133 closed: docs(w1): map relay host scheduling boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c3e7961eb2f03e3e3e2773b90d86c5182d7b1de5
+- Base: main
+- Merged: true
+- Merge commit: e048285460c3af86df126da74c4a1381117d7a2d
+
+<!-- activity-event:pull_request:closed:5718816353:c3e7961eb2f03e3e3e2773b90d86c5182d7b1de5 -->

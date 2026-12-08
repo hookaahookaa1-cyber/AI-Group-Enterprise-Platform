@@ -3252,3 +3252,11 @@
 - `7aec981c09ef` docs(w1): checkpoint D05 row-level dispositions
 
 <!-- activity-event:push:7aec981c09ef355a31cf2380cbd89f03b65df339 -->
+
+## 2026-12-08T13:40:55.718Z — Push to refs/heads/docs/w1-d05-row-level-witness-disposition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `70734894fe11` docs(w1): link D05 row-level disposition decision
+
+<!-- activity-event:push:70734894fe11757d08052f32efa2b95e272b49da -->

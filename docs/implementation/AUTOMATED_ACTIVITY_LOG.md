@@ -2461,3 +2461,14 @@
 - `adff47198114` fix(tia): retain invocation claim on start audit uncertainty
 
 <!-- activity-event:push:adff471981140ba9cf9728fd597df839a3f1494c -->
+
+## 2026-12-08T13:15:59.002Z — PR #1088 closed: fix(tia): retain invocation claim on start audit uncertainty
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8c5553a42665f4fb44e3c5c2affb8db6633c5e5
+- Base: main
+- Merged: true
+- Merge commit: adff471981140ba9cf9728fd597df839a3f1494c
+
+<!-- activity-event:pull_request:closed:5713311059:a8c5553a42665f4fb44e3c5c2affb8db6633c5e5 -->

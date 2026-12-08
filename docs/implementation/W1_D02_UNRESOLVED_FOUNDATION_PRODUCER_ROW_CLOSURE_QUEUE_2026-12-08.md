@@ -9,7 +9,7 @@
 
 This queue turns the 15 rows marked `UNKNOWN / NOT_PROVABLE` in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` into concrete D02 source questions. It does not change their D05 disposition, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 15 rows group into five source families:
+The 15 rows group into six source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.

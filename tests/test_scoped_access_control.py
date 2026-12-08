@@ -153,17 +153,56 @@ class ScopedAccessControlTests(unittest.TestCase):
             reopened.close()
 
 
-    def test_denial_audit_append_failure_replaces_scoped_access_denial(self):
+    def test_denial_audit_append_failure_preserves_scoped_access_denial_and_emits_safe_diagnostic(self):
         repository = seeded_repository()
         repository.role_permissions.clear()
         access = AccessController(repository, owner_id=OWNER)
 
         def unavailable_audit(_event):
-            raise RuntimeError("foundation audit append unavailable")
+            raise RuntimeError("sensitive repository detail must not be logged")
 
         repository.append_audit = unavailable_audit
-        with self.assertRaisesRegex(RuntimeError, "foundation audit append unavailable"):
-            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        with self.assertLogs("group_foundation.scoped_access", level="ERROR") as captured:
+            with self.assertRaises(AccessDeniedError):
+                access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+
+        self.assertEqual(len(captured.records), 1)
+        self.assertEqual(
+            captured.records[0].failure_code,
+            "authorization_denial_audit_append_failed",
+        )
+        self.assertEqual(captured.records[0].failure_type, "RuntimeError")
+        self.assertNotIn("EMP-001", captured.output[0])
+        self.assertNotIn("GRP-001", captured.output[0])
+        self.assertNotIn("sensitive repository detail", captured.output[0])
+
+    def test_missing_scope_audit_append_failure_preserves_record_not_found(self):
+        from group_foundation.errors import RecordNotFoundError
+
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertLogs("group_foundation.scoped_access", level="ERROR"):
+            with self.assertRaises(RecordNotFoundError):
+                access.require_scope(EMPLOYEE, PERMISSION, Scope("MISSING-GROUP"))
+
+    def test_legacy_business_denial_audit_append_failure_preserves_record_not_found(self):
+        from group_foundation.errors import RecordNotFoundError
+
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertLogs("group_foundation.scoped_access", level="ERROR"):
+            with self.assertRaises(RecordNotFoundError):
+                access.require(EMPLOYEE, PERMISSION, "MISSING-BUSINESS")
 
 
 if __name__ == "__main__":

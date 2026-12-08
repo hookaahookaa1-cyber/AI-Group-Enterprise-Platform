@@ -5606,3 +5606,14 @@
 - `f516fced47bd` docs(w1): clarify FND-061 D04 source reason boundary
 
 <!-- activity-event:push:f516fced47bd3a3bc273fe38809df607d0969c0c -->
+
+## 2026-12-08T18:13:24.052Z — PR #1127 opened: docs(w1): clarify FND-061 D04 source reason boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f516fced47bd3a3bc273fe38809df607d0969c0c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5718571343:f516fced47bd3a3bc273fe38809df607d0969c0c -->

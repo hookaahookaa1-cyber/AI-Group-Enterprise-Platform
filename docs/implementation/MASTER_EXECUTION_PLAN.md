@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.31 — W1 GAP-06/GAP-07 internal design guardrails (2026-12-08)
+**Version:** 3.32 — W1 D05 bounded producer/action call-site schedule (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 2d406c78032d767da5d4e6457fb3d0b23a384996 (2026-12-08; PR #1075 W1 1A restore snapshot merged)
-**Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; local SQLite reference adapter)
+**Current main HEAD before this documentation increment:** 44cc337e5923bd7b162c8202c55f761c0077b7ab (2026-12-08; PR #1076 GAP-06/GAP-07 design guardrails merged)
+**Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -2472,3 +2472,13 @@ Current-main source revalidation at `2d406c78032d767da5d4e6457fb3d0b23a384996` c
 DEC-GROUP-003 means external independent assessment is not an internal delivery prerequisite for this private project. The recorded review is Owner-led internal review; no independent certification is claimed. AD-040 scope remains distinct and is not represented as completed.
 
 **Disposition:** GAP-06 and GAP-07 remain OPEN; Issue #521 remains OPEN / BLOCKING W2; W1 remains OPEN; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted; TIA production integration remains after accepted W7. No runtime API/schema/migration, stream ID, bridge, reconciler, permission, provider, trust root, key custody, retention, export, replay/restore, deployment or production activation is approved.
+
+### 17.49 W1 D05 bounded Foundation producer/action call-site schedule — 2026-12-08
+
+A bounded GitHub code-search and direct source inspection pass produced draft `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`, containing **77 direct Foundation `AuditEvent(...)` constructor occurrences across 21 source files**. The schedule captures observed event ID, actor, action, resource, scope and outcome expressions where present, with candidate EC routing only.
+
+**Evidence limit:** this is not a repository-wide AST/static-analysis proof. Shared helper constructors are listed once and their callers are not fully expanded; dynamic permission actions, governance/TIA helpers, registry resource templates, outbox action values, model-usage event types, alternate entry points and non-audited branches remain open. Candidate EC labels are not row-level D05 approvals and do not confer witness eligibility.
+
+The bounded scan confirms `TaskOutputAuditSink` is a separate injected Protocol with no direct Foundation AuditEvent constructor in `tasks/outputs.py` and no concrete durable sink established by this review. `SecretAccessAuditEvent`, Group Tool witness and other injected audit ports remain distinct source models.
+
+**Next:** perform a reproducible exhaustive AST/static census or equivalent; expand every helper caller and dynamic value set; complete D05 row-level action/resource disposition; then D02 maps exact actor, resource, scope, transaction, outcome, append and acknowledgement semantics. W1/#521 remains OPEN / BLOCKING W2; no runtime bridge, reconciler or completeness claim is authorized.

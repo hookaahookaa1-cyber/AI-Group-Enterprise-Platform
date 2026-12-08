@@ -4267,3 +4267,14 @@
 - `ed43fab4fe94` test(tia): inspect structured broker log records
 
 <!-- activity-event:push:ed43fab4fe948d098bbd520d27d5f77859a7579d -->
+
+## 2026-12-08T16:09:31.006Z — PR #1109 synchronize: test(tia): cover sanitized pre-provider broker diagnostics
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ed43fab4fe948d098bbd520d27d5f77859a7579d
+- Base: main
+- Merged: false
+- Merge commit: e93e027007a96fe57bfb749d09dc6ea6eaf6ecda
+
+<!-- activity-event:pull_request:synchronize:5716444563:ed43fab4fe948d098bbd520d27d5f77859a7579d -->

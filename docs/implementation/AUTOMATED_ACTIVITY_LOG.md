@@ -3549,3 +3549,14 @@
 - `48c7302cf05e` test(tia): assert secret denial has no retained raw context
 
 <!-- activity-event:push:48c7302cf05ea3b12b428a99c82d20c682afd202 -->
+
+## 2026-12-08T15:32:04.256Z — PR #1102 synchronize: fix(tia): drop raw secret gateway exception context
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 48c7302cf05ea3b12b428a99c82d20c682afd202
+- Base: main
+- Merged: false
+- Merge commit: 5cf9811711a7c4c4b3f9304027612807be66deff
+
+<!-- activity-event:pull_request:synchronize:5715791112:48c7302cf05ea3b12b428a99c82d20c682afd202 -->

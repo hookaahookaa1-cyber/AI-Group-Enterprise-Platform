@@ -6682,3 +6682,11 @@
 - First line: FND-028–029 scoped-access source/caller characterization merged via PR #1140: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1140
 
 <!-- activity-event:comment:7528780937 -->
+
+## 2026-12-08T19:34:51.673Z — Git ref create: branch docs/w1-fnd074-company-provisioning-source-map
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w1-fnd074-company-provisioning-source-map:2af9a623aa975c8ec7d3c66e9a93294814216696 -->

@@ -22,7 +22,7 @@ from tia.agents.execution import AgentExecutionContext
 from tia.agents.invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,
 )
-from tia.agents.secret_gateway import TIAFoundationSecretGateway, TIASecretGrant
+from tia.agents.secret_gateway import TIAFoundationSecretGateway, TIASecretAccessDenied, TIASecretGrant
 from tia.agents.tool_broker import (
     ToolAccessDenied,
     ToolBroker,
@@ -172,7 +172,7 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
 
     def test_second_foundation_denial_after_started_is_known_not_executed_before_provider(self):
         self.authorizer.deny_on_call = 2
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(TIASecretAccessDenied):
             asyncio.run(self.broker.invoke(
                 self.context, self.spec.tool_id, {"action": "prepare"},
                 idempotency_key="e2e-second-denial",
@@ -187,7 +187,7 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
 
     def test_secret_access_policy_denial_is_recorded_only_by_secret_service(self):
         self.secret_policy._grants.clear()
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(TIASecretAccessDenied):
             asyncio.run(self.broker.invoke(
                 self.context, self.spec.tool_id, {"action": "prepare"},
                 idempotency_key="e2e-secret-policy-denial",
@@ -204,7 +204,7 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.broker.secret_gateway = TIAFoundationSecretGateway(
             self.secret_access, self.authorizer, (),
         )
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(TIASecretAccessDenied):
             asyncio.run(self.broker.invoke(
                 self.context, self.spec.tool_id, {"action": "prepare"},
                 idempotency_key="e2e-alias-denial",
@@ -220,7 +220,7 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
     def test_gateway_denial_survives_terminal_tia_audit_ack_loss(self):
         self.authorizer.deny_on_call = 2
         self.audit.fail_outcome = "not_executed_before_provider"
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(TIASecretAccessDenied):
             asyncio.run(self.broker.invoke(
                 self.context, self.spec.tool_id, {"action": "prepare"},
                 idempotency_key="e2e-denial-audit-ack-loss",

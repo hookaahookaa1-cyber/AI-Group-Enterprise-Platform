@@ -4342,3 +4342,14 @@
 - `05fc702f5541` test(tia): fix audit failure isolation setup
 
 <!-- activity-event:push:05fc702f55410b350f108db8024fe43c92798e79 -->
+
+## 2026-12-08T16:11:56.265Z — PR #1110 opened: test(tia): isolate pre-provider denial from logger failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 05fc702f55410b350f108db8024fe43c92798e79
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5716503493:05fc702f55410b350f108db8024fe43c92798e79 -->

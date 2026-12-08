@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.54 — W1 D05 audit-port implementation census refresh (2026-12-08)
+**Version:** 3.55 — W1 D05 audit service composition search refresh (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** 90f214d31a92058a5c9a5af7ab33c7ff25b25a36 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
@@ -2871,3 +2871,19 @@ A follow-up exact-method repository search supplements §17.70 and the existing 
 **Next D02 action:** inspect actual API/application/runtime composition for each unresolved port. Where the reviewed composition supplies only a fake or no implementation, preserve `NOT CONFIGURED / UNKNOWN`; do not infer Foundation coverage, event-class inclusion, witness eligibility or production durability. Keep exact read and mutation action values separate for D05 disposition.
 
 No runtime, tests, schema, API, permissions, provider, credential, key, retention, export, deployment or production behavior changed. No application tests were run. W1/#521 remains OPEN / BLOCKING W2; D02 technical contract remains NOT ACCEPTED; W0 remains ACTIVE / NOT CLOSED.
+
+
+### 17.72 W1 D05 — selected audit-service composition search — 2026-12-08
+
+A bounded exact constructor-call search was added to the audit-port supplement in PR #1106.
+
+- `TaskOutputApplicationService(` matched only `tests/test_task_output_application_service.py` and `tests/test_d01_integrated_task_cycle.py`; both are test compositions using injected test audit objects.
+- `OperationsQueryApplicationService(` matched only `tests/test_operations_query_service.py`, with a test Audit fake.
+- `TIAReconciliationService(` matched only `tests/test_tia_reconciliation.py` and `tests/test_tia_sqlite_reconciliation.py`; both inject local fake sinks.
+- `HRLifecycleApplicationService(` matched only `tests/test_hr_lifecycle_workflows.py`; the test injects `_Audit`.
+- `KnowledgeApplicationService(` matched only `tests/test_knowledge_learning_management.py`; the test injects `_Audit`.
+- Exact searches for `FinanceBudgetApplicationService(`, `ResearchApplicationService(` and `LegalApplicationService(` returned no constructor-call results.
+
+For the first five exact constructor names, no production constructor call was found in the bounded code-search results. This strengthens (but does not prove globally) the finding that their audit Protocols lack identified production composition in the reviewed source. Aliased factories, reflection, dependency containers, alternate constructors or unindexed paths remain possible; do not claim global absence or production NOT CONFIGURED without entry-point/dependency-graph tracing.
+
+No runtime/tests/schema/API/permissions/provider/credentials/key/retention/export/deployment/production behavior changed. No application tests run. W1/#521 remains OPEN / BLOCKING W2; D02 technical contract remains NOT ACCEPTED.

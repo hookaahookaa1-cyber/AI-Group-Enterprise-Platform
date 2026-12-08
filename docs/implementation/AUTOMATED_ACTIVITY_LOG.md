@@ -5935,3 +5935,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5718752739:25100d4e048da1949ad3e410590984bd172cc564 -->
+
+## 2026-12-08T18:25:11.232Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7526766789
+- First line: PR #1131 is open: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1131. It adds a docs-only EC-09 comparison of the reconciliation, provider-usage and model-usage audit outbox relays: deterministic source-row event 
+
+<!-- activity-event:comment:7526766789 -->

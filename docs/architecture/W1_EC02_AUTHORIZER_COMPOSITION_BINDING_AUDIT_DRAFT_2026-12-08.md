@@ -106,3 +106,55 @@ The source files inspected were:
 **Evidence limits:** this is a bounded source-reference/search result, not proof that no external deployment or out-of-repository launcher exists. The default API object being health-only is source-confirmed; the existence or absence of external runtime wiring is UNKNOWN.
 
 **Non-authorization:** no API launcher, composition root, adapter wiring, runtime service graph, permission, provider, schema, migration, deployment, credential or production activation is approved by this finding. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.
+
+
+## 9. AccessController.require caller/actor/append reconciliation — 2026-12-08
+
+**Main baseline:** `619847e787d6685a51d94a0a0c006e7e4427a736` (PR #1120 merge).
+
+A direct source re-read of `src/group_foundation/application.py`, `src/ai_group_platform/authorized_service.py`, and `src/group_foundation/access_control.py` sharpens the bounded ten-call schedule. It does not expand the 10-call count or establish runtime catalogue contents.
+
+### 9.1 Four FoundationApplication-owned call expressions
+
+| Source entrypoint | Actor passed to `require` | Permission argument | Business target | Identity boundary |
+|---|---|---|---|---|
+| `check_business_access_as(context, permission, business_id)` | `_trusted_employee_id(context)` | caller-supplied `permission` | caller-supplied Business ID | TrustedRequestContext is validated by the FoundationApplication helper |
+| `list_businesses_as(context, ...)` | trusted employee ID | caller-supplied permission; default `business:read` | each candidate Business ID | Trusted context is checked before enumeration; each candidate is separately authorized |
+| `check_business_access(actor_id, permission, business_id)` | raw caller-supplied `actor_id` | caller-supplied `permission` | caller-supplied Business ID | This lower-level method does not accept or validate TrustedRequestContext; do not treat its actor argument as independently trusted |
+| `transition_incident_as(context, ...)` | `_trusted_employee_id(context)` | fixed `incident:manage` | caller-supplied Business ID | Trusted context is validated; source additionally requires the incident registry to share the exact durable Foundation connection |
+
+The first, second and fourth paths derive an employee ID through the Foundation trusted-context boundary. The third is a raw-actor compatibility/application entrypoint and remains a separate actor-provenance risk; ownership by FoundationApplication does not make its supplied actor trusted.
+
+### 9.2 Six AuthorizedPlatformCommandService call expressions
+
+The source defines four exact permission constants:
+- `platform.event.publish`
+- `platform.schedule.manage`
+- `platform.schedule.audit.read`
+- `platform.dead_letter.read`
+
+They are used by six call expressions across event publish, schedule create/enable, schedule status/history reads and dead-letter listing. Each call derives `actor_id` from `context.principal.employee_id` after `request_guard.bind(request)`; Business scope comes from the envelope or explicit `business_id`.
+
+The constructor accepts an injected `access_controller`. Targeted default-branch search found only test constructions of `AuthorizedPlatformCommandService`; no non-test source construction was found. Therefore these constants are exact source values, but these six calls remain unbound candidates, not proven active Foundation producers. Tests include both a Foundation AccessController integration fixture and independent fake access controllers; neither proves a production composition root.
+
+### 9.3 Shared producer append and outcome semantics
+
+The current `AccessController.require(actor_id, permission, business_id)` implementation:
+- emits `action=permission` for denied and allowed outcomes;
+- uses `resource_type=business`, `resource_id=business_id`, and `scope_key=business:{business_id}`;
+- creates distinct denied events for missing Business, missing/inactive catalogue entry, unregistered employee, missing active assignment, missing role-permission mapping, inactive workforce identity, missing active grant and missing Owner-reserved approval;
+- emits `outcome=allowed` only after all checks pass.
+
+Denial branches call best-effort `_append_denial_audit`; caller-visible `RecordNotFoundError` / `AccessDeniedError` is preserved if append or diagnostic handling fails (bounded A10 correction). This does not establish durable denial evidence or an independent alert/exception channel.
+
+The allowed branch calls `repository.append_audit(...)` directly. In this authorization-only method there is no enclosing `repository.transaction()` around the decision append, and `append_audit` returns no typed COMMITTED/REJECTED/UNKNOWN acknowledgement. Concrete repository-adapter commit behavior and failure ambiguity remain to be mapped. No mutation is performed by `require` itself, but downstream business operations occur after the authorization event and are not atomically joined by this method.
+
+### 9.4 Updated row disposition
+
+- Four FoundationApplication-owned call expressions: Foundation producer reachability is source-established, but actor trust is mixed because `check_business_access` accepts a raw actor string. Dynamic permission values for generic methods remain unenumerated; `incident:manage` is a fixed source literal.
+- Six AuthorizedPlatformCommandService call expressions: exact permission constants and trusted-context actor derivation are source-established; Foundation authorizer binding remains unproven because only test constructions were found.
+- Runtime permission-catalogue membership/ACTIVE status remains UNKNOWN; no runtime database was inspected.
+- Allowed-event append acknowledgement, repository-specific durability, and end-to-end operation ordering remain OPEN.
+- The ten-call census remains bounded and is not proof of exhaustive caller coverage.
+
+**Closure requirement:** D02 must resolve the raw-actor FoundationApplication entrypoint, exact dynamic permission values/catalogue state, concrete repository append/commit/acknowledgement contract, and whether the downstream operation requires a joined durable decision record. No runtime change is authorized by this source characterization.

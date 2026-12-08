@@ -775,3 +775,11 @@
 - `b2734c923328` docs(w1): record bounded Foundation callsite census
 
 <!-- activity-event:push:b2734c9233283460a476b92652bbd823baf8d1f2 -->
+
+## 2026-12-08T05:55:00.983Z — Push to refs/heads/docs/w1-d05-source-schedule-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7ea0a7591d49` docs(w1): link D05 bounded callsite schedule to responsibility contract
+
+<!-- activity-event:push:7ea0a7591d49b8ab5a9fbb9d69745e543484bbc5 -->

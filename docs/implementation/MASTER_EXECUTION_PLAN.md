@@ -3116,3 +3116,17 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - Disposition: **EC-01 Architecture/Security source review PARTIALLY EVIDENCED; DENIAL-PRESERVATION AND END-TO-END TRUST/MINIMIZATION CONDITIONS OPEN; NOT ACCEPTED**.
 - Documentation/source review only. No application tests run; no runtime/schema/API/permission/provider/credential/key/retention/notification/export/replay/restore/deployment/production changes authorized. Routine authorized Group-wide commercial collaboration and internal reads/research/analysis remain low-friction.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.96 W1 EC-12 A4 SecretAccessService denial-preservation reconciliation — 2026-12-08
+
+- Added `docs/implementation/W1_A4_SECRET_DENIAL_PRESERVATION_RECONCILIATION_2026-12-08.md`.
+- Inspected current-branch `src/group_foundation/secrets.py`, `src/tia/agents/secret_gateway.py`, `tests/test_secret_provider.py`, D02 EC-12 contract §10.4, Architecture/Security EC-12 review Condition A4 and the TIA pre-Service denial source map.
+- Confirmed `SecretAccessService._authorize` appends a `denied` SecretAccessAuditEvent before raising AccessDeniedError. If `SecretAuditPort.record` raises, the sink exception replaces the intended denial. The injected reference test confirms the protected store read count remains zero; this is fail-closed for that read but does not preserve caller-visible denial classification.
+- The same authorization helper protects Secret write/activate/read/list/retire actions; exact per-action D05 schedule and conformance coverage remain required. No Secret event is fabricated for TIA-local or Foundation pre-Service denial.
+- Gateway wraps any SecretAccessService exception as generic `TIASecretAccessDenied`, so the adapter boundary does not expose typed internal distinction between policy denial and audit failure. The full ToolBroker → gateway → Foundation → Secret path remains a separate test requirement.
+- Existing `test_denial_audit_append_failure_replaces_access_denied` and allowed-retrieval append-failure tests were inspected, not run. The latter is a separate post-read outcome: the store read occurs before terminal allowed-event append failure; no material is returned. Do not conflate it with A4.
+- Reconciled the shared denial-preservation invariant with A10 Foundation scoped-access and EC-01 authentication/request-boundary findings while retaining distinct Foundation, SecretAccess and TIA source streams. No parallel queue, fabricated event or low-level inbox substitute.
+- No trusted exact-scope exception creation/acknowledgement API, stable exception identity, external delivery receipt or independent production failure-domain evidence was established. A4 remains **DEFECT CHARACTERIZED; FAIL-CLOSED STORE READ IN THE INJECTED TEST; CALLER-VISIBLE DENIAL REPLACED; EXCEPTION CHANNEL / FAILURE-DOMAIN PROOF OPEN**.
+- Documentation/source review only. No tests run; no runtime/API/schema/permission/provider/credential/key/notification/retention/export/replay/restore/deployment/production changes authorized. Routine authorized Group-wide internal reads/research/analysis/coordination remain low-friction.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.

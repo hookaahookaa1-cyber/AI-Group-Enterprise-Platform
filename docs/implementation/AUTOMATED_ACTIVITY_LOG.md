@@ -2839,3 +2839,14 @@
 - `caa7521143cb` docs(w1): reconcile A2 trusted actor and scope
 
 <!-- activity-event:push:caa7521143cb972775e38eed1606f4f58b384ffa -->
+
+## 2026-12-08T13:26:26.303Z — PR #1093 closed: docs(w1): reconcile A2 trusted actor and exact scope
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eca65ff35e5dfd715791f56e15c1086e40a770c2
+- Base: main
+- Merged: true
+- Merge commit: caa7521143cb972775e38eed1606f4f58b384ffa
+
+<!-- activity-event:pull_request:closed:5713522327:eca65ff35e5dfd715791f56e15c1086e40a770c2 -->

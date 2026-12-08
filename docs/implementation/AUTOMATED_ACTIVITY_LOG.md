@@ -2626,3 +2626,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-secret-gateway-known-preprovider-denial:fd634d62f044fc27ed35fccb52345e89bf713fdb -->
+
+## 2026-12-08T13:20:57.190Z — Push to refs/heads/fix/tia-secret-gateway-known-preprovider-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d96cf2468c71` fix(tia): classify trusted gateway denial before provider entry
+
+<!-- activity-event:push:d96cf2468c711ffd1e0bad09e4906b27ee2cfe56 -->

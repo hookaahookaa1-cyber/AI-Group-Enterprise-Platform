@@ -5216,3 +5216,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-ec02-accesscontroller-fanin-2026-12-08:619847e787d6685a51d94a0a0c006e7e4427a736 -->
+
+## 2026-12-08T17:45:02.261Z — Push to refs/heads/docs/w1-ec02-accesscontroller-fanin-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bdec0db97b59` docs(w1): deepen EC-02 access caller and append mapping
+
+<!-- activity-event:push:bdec0db97b599ecd31a1c73b838aaae428c7ad38 -->

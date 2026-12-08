@@ -52,3 +52,13 @@ No schema/API/event envelope, witness requirement or bridge, provider/topology, 
 ## 8. Later D05 disposition status reconciliation — 2026-12-05
 
 Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.
+
+## Current-main implementation and caller-census reconciliation — 2026-12-08
+
+PR #1073 merged the bounded A10 denial-preservation correction. `ScopedAccessMixin.require_scope` and `AccessController.require` now preserve the caller-visible `AccessDeniedError` / `RecordNotFoundError` when the denial-audit append fails, including when the best-effort diagnostic handler itself fails. The diagnostic contains only a fixed failure code and exception type; it is not an independent operational exception channel, alert-delivery guarantee or on-call notification. The EC-02 operational-signal requirement therefore remains OPEN.
+
+A separate bounded caller schedule, `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`, records 43 actual `require_scope` call expressions across 37 source files from 80 total code-search matches. Four calls directly delegate to Foundation access; one GroupToolBroker call is builder-bound to `FoundationGroupToolAuthorizer`; 38 injected authorizer Protocol calls still lack proven concrete Foundation binding. This schedule is not exhaustive and does not close the EC-02 producer/action inventory.
+
+The schedule covers `require_scope` callers only. Callers of the separate `AccessController.require` entry point, exact reachable permission IDs, map-key/value sets, composition-root bindings, transaction/append semantics and all alternate denial paths remain to be enumerated. The 77-row direct-constructor schedule remains a separate bounded inventory.
+
+**Disposition:** EC-02 policy boundary remains APPROVED WITH CONDITIONS. Denial preservation is implemented for the identified Foundation paths; independent operational signal, exhaustive producer/caller coverage and D02 actor/scope/transaction/acknowledgement mapping remain OPEN. No runtime or production authorization follows from this reconciliation.

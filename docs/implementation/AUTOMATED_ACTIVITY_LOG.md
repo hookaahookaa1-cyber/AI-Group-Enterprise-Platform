@@ -1006,3 +1006,11 @@
 - `6afefa15ec3a` docs(w1): record EC02 authorization caller status
 
 <!-- activity-event:push:6afefa15ec3a20badcc7e168076fa481a74de835 -->
+
+## 2026-12-08T06:04:44.044Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ae1ee132fcfc` docs(plan): record EC02 require_scope caller census
+
+<!-- activity-event:push:ae1ee132fcfce3c25f1bcb6da7a33a94b134ead1 -->

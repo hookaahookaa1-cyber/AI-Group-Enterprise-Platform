@@ -4383,3 +4383,13 @@
 - Merge commit: 409888a88d67d63935997ea018f578df6030a844
 
 <!-- activity-event:pull_request:closed:5716503493:05fc702f55410b350f108db8024fe43c92798e79 -->
+
+## 2026-12-08T16:13:10.231Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7523067150
+- First line: Additional A9 regression update (2026-12-08): PR #1110 merged as `409888a88d67d63935997ea018f578df6030a844`. Added a subtest that forces the ToolBroker diagnostic logger itself to raise while either (a) ledger denial-finalization fails or (
+
+<!-- activity-event:comment:7523067150 -->

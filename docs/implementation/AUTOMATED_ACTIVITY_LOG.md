@@ -3966,3 +3966,14 @@
 - `6979aa20aa59` docs(w1): record audit service composition search
 
 <!-- activity-event:push:6979aa20aa59882bde7f0c4c1744b424c2c25126 -->
+
+## 2026-12-08T15:54:49.288Z — PR #1106 synchronize: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6979aa20aa59882bde7f0c4c1744b424c2c25126
+- Base: main
+- Merged: false
+- Merge commit: d45cde1a0dc035c601eafe6ebfeab6072febfcf0
+
+<!-- activity-event:pull_request:synchronize:5716147762:6979aa20aa59882bde7f0c4c1744b424c2c25126 -->

@@ -11,12 +11,7 @@ A quote/comment-aware, balanced-delimiter source scan was run against the 21 pro
 
 This is a structural revalidation of the bounded inventory, **not** an exhaustive repository-wide AST census. It does not establish all alternate entry points, helper callers, dynamic values, production reachability, or runtime composition.
 
-The broader code-search result includes similarly named but separate objects and deserialization sites. Excluded from the Foundation producer count:
-- Two `SecretAccessAuditEvent` constructors in `src/group_foundation/secrets.py`.
-- Group Tool event construction/deserialization in `src/group_operating_systems/tools/audit.py` and `audit_witness.py`.
-- Two Foundation `AuditEvent` row-hydration constructors in `src/group_foundation/sqlite_repository.py`.
-
-These are not additional Foundation producer call sites. Secret and Group Tool evidence models remain distinct.
+The broader substring search also returns the distinct identifiers `SecretAccessAuditEvent` and `PreparedGroupToolAuditEvent`; exact-identifier matching excludes them from the Foundation `AuditEvent` count. Two exact `AuditEvent(...)` constructor expressions in `src/group_foundation/sqlite_repository.py` hydrate persisted rows and are not producer call sites. Preserve the separate Secret and Group Tool evidence models.
 
 ## 2. Per-file constructor reconciliation
 

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.65 — W1 FND-074 provisioning identity and append-boundary characterization (2026-12-08)
+**Version:** 3.66 — W1 FND-055 GovernanceService caller and actor disposition (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `744984d03c04e6e24bcf2020f18b90fb5726b3c4` (2026-12-08; PR #1117 reconciled FND-033 against the D05 EC-01 boundary)
+**Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3017,3 +3017,16 @@ The FND-074 row in `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026
 - `append_audit` inserts and updates the read model but returns no typed acknowledgement and does not commit. The repository transaction owns BEGIN/COMMIT only when no outer transaction exists; owned active transactions roll back on BaseException. A pre-COMMIT exception/rollback is not equivalent to a commit that succeeded while its acknowledgement was lost.
 
 This is source/test characterization and documentation only. No runtime/test code, idempotency field, schema, event contract, D02/D05 disposition or production behavior changed. D02 remains DRAFT / NOT ACCEPTED; FND-074 remains PARTIAL SOURCE/TRANSACTION EVIDENCE with append/ack/idempotency/recovery gates OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.83 W1 D02 — FND-055 GovernanceService caller, outcome and actor reconciliation — 2026-12-08
+
+The FND-055 unresolved-row record and helper fan-in register now include exact current-main caller-level source characterization.
+
+- Four exact actions remain split by D05 class: `decision.create/transition` (EC-03) and `policy.create/transition` (EC-04). Decision and policy status sets and valid transition graphs are explicitly enumerated; no wildcard helper action is inferred.
+- Trusted wrappers show different actor forms: decision create/non-Owner transitions use trusted employee IDs; Owner final decision transitions and policy lifecycle wrappers use the Owner principal ID. The lower-level governance service accepts raw actor strings and is not itself the trust boundary.
+- Creation validates Group/Company/Business scope against Foundation registries; transitions use persisted scope. The helper creates a fresh UUID event ID, does not explicitly supply correlation ID, and copies transition rationale into the audit reason field.
+- Successful mutation+append pairs share repository transactions. Existing governance tests cover lifecycle/SoD, persistence/reopen and broader rollback, but not direct append rejection, append-then-error, lost commit acknowledgement or retry identity conflict. Invalid/denied attempts do not emit a separate event in these four call paths.
+- D02 actor/correlation/retry and alternate-caller mapping remain open; D04 must decide the free-text rationale treatment. D05 EC-03/EC-04 class boundaries are unchanged.
+
+Documentation/source reconciliation only. No runtime or test code, event schema, policy disposition, permission, production setting or behavior changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; A9 OPEN / NOT PROVEN.

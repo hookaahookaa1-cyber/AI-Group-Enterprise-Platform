@@ -66,13 +66,22 @@ The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–06
 
 **Observed source:** `src/group_foundation/governance.py::_audit`; one helper constructor has four bounded callers: `decision.create`, `decision.transition`, `policy.create`, `policy.transition`.
 
-**What is established:** decision callers belong to EC-03 and policy callers to EC-04. Create/transition mutations and helper append are placed inside the shown repository transaction. Transition targets are enum-validated; decision and policy action families must remain separate. The helper generates a new UUID-based event ID for each append.
+**Exact caller/source revalidation:**
 
-**What remains unresolved:** the exact per-caller actor trust and scope lineage, complete enum/transition graph, event identity/retry semantics, append rejection/lost-ack behavior, and whether the observed helper callers are exhaustive across alternate APIs.
+- The four caller rows remain exactly `decision.create`, `decision.transition`, `policy.create`, `policy.transition`; decision actions are EC-03 and policy actions EC-04. They are not collapsed by their shared helper.
+- Decision transition outcomes are finite: `draft`, `submitted`, `under_review`, `approved`, `rejected`, `deferred`, `superseded`, `withdrawn`. Reachable edges: DRAFT→SUBMITTED/WITHDRAWN; SUBMITTED→UNDER_REVIEW/WITHDRAWN; UNDER_REVIEW→APPROVED/REJECTED/DEFERRED/WITHDRAWN; APPROVED→SUPERSEDED; DEFERRED→SUBMITTED/WITHDRAWN; REJECTED/SUPERSEDED/WITHDRAWN terminal.
+- Policy statuses are `draft`, `active`, `inactive`, `retired`; reachable edges: DRAFT→ACTIVE/RETIRED; ACTIVE→INACTIVE/RETIRED; INACTIVE→ACTIVE/RETIRED; RETIRED terminal.
+- Trusted wrapper actor lineage is mixed and caller-specific: decision create and non-Owner transitions use trusted employee IDs; Owner final decision transitions use Owner principal ID. Policy create/transition wrappers use Owner principal ID after trusted Owner checks. Lower-level governance methods accept caller-supplied actor strings and are not the trusted identity boundary.
+- Creation validates `scope_key` against existing Group/Company/Business registries; transition uses persisted record scope. This is bounded scope validation, not a separately typed audit scope.
+- The four successful mutation+append pairs are inside repository transactions. The helper generates a fresh random event ID per call, does not pass an explicit correlation ID, and copies transition rationale into the audit `reason` field. Stable event identity across retry and D04 disposition of free-text rationale are not established.
+- Invalid transitions, failed Owner/SoD checks and failed preconditions do not reach the helper; these four paths do not emit a separate denial event.
+- Existing `tests/test_decision_policy_governance.py` covers lifecycle/SoD, scope rejection, reopen and a broader transaction rollback. It does not inject direct audit append rejection, append-then-error, lost commit acknowledgement or retry identity conflict. Schema migration tests do not fill this producer-fault gap.
 
-**Closure evidence required:** four-row D02 mapping preserving EC-03/EC-04; caller actor and scope derivation; finite outcome sets and valid transition graph; transaction-connection proof; append rejection, lost-ack, restart and duplicate/conflict tests.
+**What remains unresolved:** D02 approval of exact actor/principal mapping and correlation semantics; deterministic or explicitly bounded event identity/retry behavior; append rejection/lost-ack/restart characterization; D04 reason-field minimization; and alternate API/reachable-caller completeness beyond the inspected Foundation wrappers.
 
-**Disposition:** OPEN / UNKNOWN for technical mapping; existing D05 class boundaries remain unchanged.
+**Closure evidence required:** (1) approve the four exact action rows and finite transition graphs without expanding either class; (2) bind employee/principal actor forms to trusted contexts and preserve Owner separation; (3) decide event/correlation identity and retry semantics; (4) D04 allowlist or exclude free-text rationale; (5) inject append rejection, append-then-error and commit ambiguity, then verify mutation+event rollback/read-back/restart behavior; (6) enumerate reachable API callers and confirm no alternate raw-actor path is treated as trusted.
+
+**Disposition:** PARTIAL SOURCE/CALLER EVIDENCE; D02 ACTOR/IDENTITY/ACK/RETRY AND D04 MINIMIZATION GATES OPEN. Existing D05 EC-03/EC-04 boundaries unchanged.
 
 ### 2.5 FND-061 — FoundationRegistryToolAuditSink (1 row)
 

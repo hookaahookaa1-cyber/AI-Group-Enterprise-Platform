@@ -178,6 +178,18 @@ For the exact `tia.tool.invoke` source action, D02 must decide and test:
 7. **Production composition:** identify the actual runtime ToolBroker, ledger, Foundation repository, connection/transaction boundaries, worker lifecycle, durability, retention and failure domains. Reference SQLite and fake audit tests are not production evidence.
 8. **D04/D01 integration:** constrain the source `reason` field separately from witness-side reason exclusion; define UNKNOWN/quarantine/incident ownership without creating a parallel exception queue or granting replay authority.
 
+### 11.5 Current-main actor/test evidence refinement — PR #1146
+
+The current-main FND-061 note §11 now reconciles the separate evidence surfaces:
+- Foundation authorizer fixture tests worker-to-authenticated-employee equality, exact role/scope authorization and temporary-session closure.
+- ToolBroker tests prove policy-bound `worker_id` + `attempt_id` audit field selection and role-only `role_id` fallback, but use directly constructed contexts with fake authorizer/audit objects.
+- Runtime composition proves the worker and ToolBroker share the same `FoundationAgentCapabilityAuthorizer`; its credential provider deliberately refuses credential retrieval during composition, so it does not execute a task.
+- Foundation sink tests prove event mapping and normal reference-SQLite reopen persistence, but do not authenticate the supplied actor or test append ambiguity.
+
+**Correction to shorthand in earlier queue text:** ToolBroker actor is not universally a role ID. It is `worker_id` on the policy-bound path and `role_id` on the role-only path. Neither string alone is a universal principal identity. Preserve principal ID, employee ID, worker ID, role ID and attempt ID as distinct provenance.
+
+No current test proves same-invocation continuity from authenticated Foundation employee and claimed worker through role/attempt/exact Scope to the persisted Foundation AuditEvent. This integrated test remains a post-D02/D05 acceptance requirement; no identity schema or runtime bridge is approved by this refinement.
+
 ### 11.4 EC-08 disposition
 
 **Bounded source finding:** local invocation deduplication and no-blind-replay controls exist in the inspected reference implementation. Foundation source-event idempotency, typed append acknowledgement, exact-event read-back, complete recovery and production durability remain OPEN / NOT PROVEN. The broader EC-08 inventory also remains open for employee/worker/role actor binding, exact Business scope, pre-service denial coverage, RFQ dispatch and other unlisted actions.

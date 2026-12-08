@@ -26537,3 +26537,14 @@
 - `0f1dcdaf4548` docs: align tool governance with existing architecture and roadmap
 
 <!-- activity-event:push:0f1dcdaf454882e9200cdff7ec6462fae4203087 -->
+
+## 2026-12-08T02:41:43.656Z — PR #1069 synchronize: docs: define central tool execution and resource governance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f1dcdaf454882e9200cdff7ec6462fae4203087
+- Base: main
+- Merged: false
+- Merge commit: 22149e67338a04ff9a8ae0a8075f68f6e0b4fcd7
+
+<!-- activity-event:pull_request:synchronize:5703954045:0f1dcdaf454882e9200cdff7ec6462fae4203087 -->

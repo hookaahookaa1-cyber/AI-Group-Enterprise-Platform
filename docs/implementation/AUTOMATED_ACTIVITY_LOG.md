@@ -3503,3 +3503,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-secret-gateway-drop-raw-exception-context:c38d4e679e03afa44b66b5ecb9a617c1e213dce1 -->
+
+## 2026-12-08T15:30:47.050Z — Push to refs/heads/fix/tia-secret-gateway-drop-raw-exception-context: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5078b7dce9e2` fix(tia): drop raw exception context at secret gateway
+
+<!-- activity-event:push:5078b7dce9e290682f46a6e7fe43df5e92510809 -->

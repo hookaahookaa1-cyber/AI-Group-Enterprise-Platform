@@ -4,9 +4,9 @@
 **Status:** Responsibility allocation approved; D05 policy-class boundaries EC-01–EC-12 recorded with conditions; exact producer/action schedule and D02/D01 technical/operational contracts remain DRAFT / NOT ACCEPTED  
 **Date:** 2026-12-04  
 **Scope:** Shared AI Group audit event classification, Foundation-to-witness design boundary, cross-store reconciliation ownership and operational handoffs  
-**Related work:** Issue #521; W1 GAP-06 through GAP-10; DEC-W1-001; `W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md`; `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md`; `PRODUCTION_INDEPENDENT_AUDIT_WITNESS_CONTRACT.md`; `INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md`
+**Related work:** Issue #521; W1 GAP-06 through GAP-10; DEC-W1-001; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md`; `W1_GAP06_GAP07_D02_SOURCE_SPECIFIC_CONTRACT_PROPOSAL_2026-12-07.md`; `W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md`; `W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md`; `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md`; `PRODUCTION_INDEPENDENT_AUDIT_WITNESS_CONTRACT.md`; `INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md`
 
- > This document records the approved functional responsibility allocation and current D05 class-level policy dispositions. It does not approve the exhaustive producer/action schedule, runtime APIs/schemas, Foundation-to-witness bridge, reconciler, permissions, replay/restore authority, retention values, production services, key custody, deployment or phase acceptance.
+> This document records the approved functional responsibility allocation and current D05 class-level policy dispositions. It does not approve the exhaustive producer/action schedule, runtime APIs/schemas, Foundation-to-witness bridge, reconciler, permissions, replay/restore authority, retention values, production services, key custody, deployment or phase acceptance.
 
 ## 1. Owner decision and scope
 
@@ -41,7 +41,7 @@ Owner/CEO retains reserved approval authority for material policy/risk decisions
 
 D05 decision records D05-W1-EC01-001 through D05-W1-EC12-001, plus supplemental D05-W1-EC03-002, record class-level policy boundaries with conditions. This is not an exhaustive Foundation producer/action schedule and does not imply that every event in a class is mapped or witness-eligible. The authoritative matrix is `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; the bounded source reconciliation is `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md`. The v0.1 producer/action schedule proposal remains NOT APPROVED.
 
-D05 shall prepare a draft catalogue using the actual source event producers, governing source specifications and applicable control objectives. The catalogue must distinguish:
+D05 shall complete the exact source-backed producer/action schedule under the recorded EC-01–EC-12 policy-class boundaries, using actual source call sites, governing source specifications and applicable control objectives. Any new class or change to an approved class boundary requires a separate D05 decision. The schedule must distinguish:
 
 1. **Policy class** — the governed reason an event is audit-relevant and its control treatment.
 2. **Producer event name** — the source-specific event/action identifier emitted by code or workflow.
@@ -131,7 +131,7 @@ The policy authors, technical implementers and operational operators must not re
 
 The responsibility allocation is approved. The following remain open and are not authorized by DEC-W1-001:
 
-- final event taxonomy and policy-class values;
+- exhaustive producer/action schedule, source-to-class mapping and event-level evidence obligations;
 - versioned runtime API/schema or source adapter changes;
 - Foundation-to-witness bridge or read-only reconciler implementation;
 - permission grants, replay/restore execution or append release;

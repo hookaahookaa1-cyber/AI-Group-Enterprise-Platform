@@ -26529,3 +26529,11 @@
 - First line: EC-12 A4 SecretAccessService denial-preservation reconciliation completed.
 
 <!-- activity-event:comment:7503478968 -->
+
+## 2026-12-08T02:41:41.299Z — Push to refs/heads/docs/central-tool-resource-governance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f1dcdaf4548` docs: align tool governance with existing architecture and roadmap
+
+<!-- activity-event:push:0f1dcdaf454882e9200cdff7ec6462fae4203087 -->

@@ -4,7 +4,7 @@
 **Version:** 3.62 — W1 cross-department closure gate register (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `8f4a8e5ad8ced20560ca94a369050ec3e8791042` (2026-12-08; PR #1113 extended the A9 repository-tree and broker-consumer census)
+**Current main HEAD before this documentation increment:** `a2682990618e2772dd14029712fc102a5fa3acbc` (2026-12-08; PR #1114 added the A9 semantic composition audit)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

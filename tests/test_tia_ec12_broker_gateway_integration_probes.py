@@ -5,6 +5,7 @@ They are test-only probes; they do not define or accept the D02 audit contract.
 """
 import asyncio
 import sqlite3
+import traceback
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -250,6 +251,41 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
                          [event["outcome"] for event in self.audit.events])
         self.assertEqual("not_executed_before_provider", self._ledger_status())
         self.assertEqual([], self.secret_audit.events)
+        self.assertEqual([], self.adapter.calls)
+
+    def test_secret_gateway_suppresses_raw_foundation_exception_context(self):
+        self.authorizer.deny_on_call = 2
+        with self.assertRaises(TIASecretAccessDenied) as captured:
+            asyncio.run(self.broker.invoke(
+                self.context, self.spec.tool_id, {"action": "prepare"},
+                idempotency_key="e2e-foundation-error-redaction",
+            ))
+
+        rendered = "".join(traceback.format_exception(captured.exception))
+        self.assertNotIn("Foundation authorization denied", rendered)
+        self.assertNotIn("ec12-secret-sentinel", rendered)
+        self.assertTrue(captured.exception.__suppress_context__)
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
+        self.assertEqual([], self.adapter.calls)
+
+    def test_secret_gateway_suppresses_raw_secret_service_exception_context(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            self.secret_access, "retrieve_jit",
+            side_effect=RuntimeError("private-secret-material-sentinel"),
+        ):
+            with self.assertRaises(TIASecretAccessDenied) as captured:
+                asyncio.run(self.broker.invoke(
+                    self.context, self.spec.tool_id, {"action": "prepare"},
+                    idempotency_key="e2e-secret-error-redaction",
+                ))
+
+        rendered = "".join(traceback.format_exception(captured.exception))
+        self.assertNotIn("private-secret-material-sentinel", rendered)
+        self.assertNotIn("ec12-secret-sentinel", rendered)
+        self.assertTrue(captured.exception.__suppress_context__)
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
         self.assertEqual([], self.adapter.calls)
 
     def test_successful_secret_retrieval_completes_both_audit_streams_without_leak(self):

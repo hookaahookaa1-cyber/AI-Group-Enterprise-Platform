@@ -92,8 +92,9 @@ class TIAFoundationSecretGateway:
         # Fresh credential + Foundation identity/assignment/permission check.
         try:
             await self._authorizer.authorize_tool(context, self._capability)
-        except Exception as exc:
-            raise TIASecretAccessDenied("Foundation denied secret retrieval") from exc
+        except Exception:
+            # Do not expose credential, identity or Foundation exception details.
+            raise TIASecretAccessDenied("Foundation denied secret retrieval") from None
 
         # This second policy gate must have an explicit grant for role, secret,
         # exact Business and action. It cannot override a Foundation denial.
@@ -103,6 +104,6 @@ class TIAFoundationSecretGateway:
         )
         try:
             return self._access.retrieve_jit(access_context, reference)
-        except Exception as exc:
-            # Do not surface provider or policy exception details to the agent.
-            raise TIASecretAccessDenied("Secret retrieval was denied or unavailable") from exc
+        except Exception:
+            # Suppress raw provider/policy exception context at the agent boundary.
+            raise TIASecretAccessDenied("Secret retrieval was denied or unavailable") from None

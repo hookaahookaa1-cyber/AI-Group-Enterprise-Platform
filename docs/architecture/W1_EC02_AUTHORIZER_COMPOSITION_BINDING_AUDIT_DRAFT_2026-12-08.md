@@ -79,3 +79,30 @@ Locate or establish (through the separately governed architecture phase) the aut
 On a proven Foundation-bound path, `require_scope` / `AccessController.require` uses the exact permission ID passed by the caller as the `AuditEvent.action`, and validates that ID against an active `PermissionDefinition` in the Foundation `permission_catalog`. Service-local keys such as `ledger_read`, `pause` or `review` are not the event action; they resolve through injected maps to the actual permission ID.
 
 The permission catalogue is governed separately under EC-04. The source repository does not establish the current runtime catalogue contents, and no runtime database was inspected. For injected authorizer Protocols without proven Foundation binding, the Foundation catalogue validation cannot be assumed.
+
+## 8. In-repository API and application-entrypoint composition check — 2026-12-08
+
+A follow-up source-reference pass checked the API factory, its Owner-only composition helper, package entry points and the bounded deployment-launcher search:
+
+| Surface | Current source evidence | Disposition |
+|---|---|---|
+| `src/ai_group_api/app.py` | Defines injectable `create_app(...)`; module-level `app = create_app()` calls it without a Foundation application or optional business/identity services | The default ASGI object is the health/OpenAPI surface only; it is not evidence of a live Foundation-backed business API |
+| `src/ai_group_api/owner_model_intelligence.py` | Defines `create_owner_model_intelligence_app(runtime, foundation_application, ...)` and explicitly composes Owner model-intelligence services over the same SQLite connection | A composition helper exists, but targeted source search found only its definition and a test caller; no non-test application caller was found |
+| `pyproject.toml` | The only declared `project.scripts` entry is `ai-group-model-research = ai_group_platform.model_research_runner:main` | The declared console command is a one-shot model-source research runner, not an API or Group Tool composition root |
+| `src/ai_group_platform/model_research_runner.py` | Opens a caller-supplied SQLite connection, constructs `PlatformRuntime`, and performs one bounded cycle only when `--execute` and `AI_GROUP_MODEL_RESEARCH_ENABLED=true` are both present | This is a narrow, explicitly gated research command; it does not compose Foundation/API/Group Tool/Operations services |
+| Launcher search | Targeted default-branch searches for `uvicorn`, `gunicorn`, `Dockerfile`, `create_owner_model_intelligence_app` and API app construction found no non-test launcher/caller beyond the source factories described above | No in-repository production API launch path was established by this bounded search; external deployment wiring is UNKNOWN and is not inferred |
+
+The source files inspected were:
+- `src/ai_group_api/app.py` (blob `54e5a90440295c21f1e215e3ee0ed1a171d5f8be`)
+- `src/ai_group_api/owner_model_intelligence.py` (blob `6f3eaee88a50510ccb8b3a682c8653c1d0b46ff8`)
+- `src/group_operating_systems/tools/foundation_context.py` (blob `20578eee0258ccf710c76e9a2d5d8a89b7d786af`)
+- `src/group_operating_systems/operations/tool_adapters.py` (current-main source inspected)
+- `src/group_foundation/application.py` (blob `a7ad3ff99c1b89224b6db3aa3fe7e403c2275a4a`)
+- `src/ai_group_platform/model_research_runner.py` (blob `5ddbc86edebcab26082a32809688e084e4fa8f8f`)
+- `pyproject.toml` (declares only the model-research console script)
+
+**Disposition:** The repository contains application factories and reference/test compositions, but this pass does not establish an authoritative production application lifecycle that constructs Foundation, Group Tool Broker, Operations services and the API as one governed graph. Do not count the injected calls as active production Foundation audit producers. Do not create a new API launcher, composition root, service graph or runtime wiring as an incidental D05/A10 fix. The correct next step is an explicit architecture/operations decision identifying the intended private runtime boundary and owner of its lifecycle, followed by source-specific wiring review only if that runtime boundary is approved.
+
+**Evidence limits:** this is a bounded source-reference/search result, not proof that no external deployment or out-of-repository launcher exists. The default API object being health-only is source-confirmed; the existence or absence of external runtime wiring is UNKNOWN.
+
+**Non-authorization:** no API launcher, composition root, adapter wiring, runtime service graph, permission, provider, schema, migration, deployment, credential or production activation is approved by this finding. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.

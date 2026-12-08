@@ -740,3 +740,8 @@ PR #1052 merged at `1ce6c1606b74b2ba05cfbf4c954624888f3881ad` after exact-head E
 ## Latest W0 continuation — D06 tax read audit coverage
 
 PR #1055 merged at `55a5d69e4eb3672ef7d1b3765553407d029857e5` after exact-head Final Enterprise Batch, Group Task Contract Tests and Append Event passed. Tests now cover tax evidence list authorization denial before audit and audit-sink exception propagation. The list remains unbounded; no pagination policy was invented. W0 §§6.132–6.135 track the current D05/D06 read-path evidence.
+
+
+## Latest W1 continuation — EC-02 API/application entrypoint composition (2026-12-08)
+
+PR #1079 merged at `84383c3ad96274d79a4e4e3319da31b19ac9ffba`; exact-head Audit Witness, Project Activity Ledger and Final Enterprise Batch checks succeeded. The follow-up source audit found that `src/ai_group_api/app.py` exports a default `app = create_app()` without Foundation/business services (health/OpenAPI only); the Owner model-intelligence factory has only a test caller; and the only declared console script is a gated one-shot model-research runner. No in-repository production API/Group Tool composition root or launcher was established by the bounded search. External runtime wiring remains UNKNOWN. Do not infer injected authorizer bindings or create a new composition root as a D05/A10 shortcut. See [EC-02 composition-binding audit](docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md) §8 and Master Execution Plan §17.54. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED.

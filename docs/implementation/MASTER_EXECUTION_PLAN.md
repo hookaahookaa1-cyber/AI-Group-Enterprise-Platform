@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.36 — W1 EC-02 permission-catalogue action semantics (2026-12-08)
+**Version:** 3.37 — W1 EC-02 API composition-entrypoint audit (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 8e09ac024dac8903de5510201366abc8631bd7c0 (2026-12-08; PR #1078 EC-02 caller census merged)
+**Current main HEAD before this documentation increment:** 84383c3ad96274d79a4e4e3319da31b19ac9ffba (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2510,3 +2510,11 @@ The full note is `docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT
 For proven Foundation-bound `require_scope` / `AccessController.require` calls, the event action is the exact permission ID passed by the caller and validated against an active `PermissionDefinition` in Foundation `permission_catalog`. Service-local permission-map keys are not event actions. Permission-catalogue lifecycle is governed separately under EC-04.
 
 The current runtime permission-catalogue contents were not inspected; static source scanning can identify keys/constants but cannot assert the active runtime set. This Foundation validation behavior must not be assumed for injected authorizers whose Foundation binding is unproven. The source action semantics and composition-binding audit are recorded in the EC-02 caller schedule and `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`.
+
+### 17.54 EC-02 API/application entrypoint composition check — 2026-12-08
+
+The follow-up source-reference pass inspected the API factory and package entrypoints. `src/ai_group_api/app.py` defines an injectable `create_app(...)`, but its module-level `app = create_app()` supplies neither a Foundation application nor optional identity/business services; the default ASGI object therefore exposes the health/OpenAPI surface, not a Foundation-backed business runtime. `src/ai_group_api/owner_model_intelligence.py` defines `create_owner_model_intelligence_app(runtime, foundation_application, ...)`, but targeted source search found only its definition and a test caller. `pyproject.toml` declares only the `ai-group-model-research` console script; its one-shot runner constructs a `PlatformRuntime` for gated public model-source research and does not compose Foundation, API, Group Tool or Operations services. Targeted launcher searches found no `uvicorn`, `gunicorn`, Dockerfile or non-test API launcher.
+
+**Disposition:** no authoritative in-repository production application lifecycle was established that composes Foundation, Group Tool Broker, Operations services and the API. External deployment wiring remains UNKNOWN; no absence is inferred outside the repository. Do not treat injected authorizer callsites as active Foundation producers, and do not create a new API launcher/composition root as an incidental D05/A10 fix. If an operational runtime is required, its intended private boundary and lifecycle owner must be explicitly decided in the architecture/operations workstream before wiring.
+
+Full evidence and source blob references: `docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md` §8. No runtime, API, permission, provider, credential, schema, migration, deployment or production change was made. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.

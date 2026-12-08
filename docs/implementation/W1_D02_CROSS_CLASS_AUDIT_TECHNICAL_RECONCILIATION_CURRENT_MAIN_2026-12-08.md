@@ -354,3 +354,41 @@ The relay should increment delivered count only for a confirmed ACKNOWLEDGED or 
 **Disposition:** source outbox creation and Foundation append-or-confirm are useful bounded reference patterns. The SQLite acknowledgement methods' accepted zero-row result leaves an unresolved missing-row ambiguity. This does not close D02, D01, D04, production composition or W1.
 
 Documentation/source reconciliation only. No application source, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 15. EC-11 relay construction versus execution/scheduling boundary — 2026-12-08
+
+**Evidence baseline:** current `main` after PR #1132 merge. Inspected:
+- `src/tia/agents/runtime.py::build_tia_agent_runtime`
+- `src/tia/agents/reconciliation_outbox.py`
+- `src/tia/agents/model_usage_audit.py`
+- `docs/operations/TIA_MODEL_USAGE_RELAY_OPERATIONS_CONTRACT.md`
+- bounded GitHub source search for relay constructors and invocation methods.
+
+### 15.1 Three distinct lifecycle states
+
+| Relay path | Construction/composition evidence | Execution/scheduling evidence in inspected source |
+|---|---|---|
+| Reconciliation audit outbox | `ReconciliationOutboxRelay` accepts injected outbox store and Foundation repository | Class exposes bounded relay methods; inspected source references are implementation and tests. No non-test scheduler/worker invocation was found in the bounded search. |
+| Provider-usage audit outbox | Reuses `ReconciliationOutboxRelay` with an injected usage outbox store | Same relay class exposes `relay_provider_usage_pending` and batch method; no non-test scheduled caller was found in the bounded search. |
+| Model-usage audit outbox | `build_tia_agent_runtime` constructs `SQLiteModelUsageAuditOutboxRelay` for a `RoutedLLMRoleExecutor`, injecting its model usage guard connection, Foundation repository and Foundation actor resolver | Runtime exposes `model_usage_audit_relay`; builder does not invoke `relay_pending`, start a background worker, own a scheduler, or set cadence/overlap policy. Operations contract explicitly assigns scheduling and lifecycle to the embedding host. |
+
+### 15.2 Consequence for evidence claims
+
+Construction is not execution. The model-usage path has a concrete runtime composition seam, but delivery occurs only if the embedding host explicitly schedules the exposed relay. For reconciliation and provider usage, the inspected source establishes relay classes and reference stores/tests, not a non-test host composition or scheduled invocation.
+
+The operations contract gives the model-usage host a bounded operational pattern: configured batch limit, one scheduler owner for the reference SQLite deployment, no overlapping ticks, explicit lifecycle, restart against the same stores, UTC age metrics, and host-owned alerting. It also states there is no packaged scheduler, approved cadence, numeric threshold, SLO, RTO or RPO in this reference contract. These are requirements for a future host, not evidence that one is deployed.
+
+### 15.3 D02 / D01 closure evidence
+
+Before claiming relay delivery is operational:
+1. Identify the actual host process, owner, scheduler identity, startup/shutdown path and invocation cadence for each relay separately.
+2. Prove the exact source and Foundation repositories/connections selected by that host, including durable storage, restart and backup/restore behavior.
+3. Demonstrate no overlapping ticks or define a tested lease/coordination contract; the SQLite reference store is not a distributed scheduler lease.
+4. Export and alert on pending count, oldest pending age, last successful tick, batch failures and durable delivery evidence without logging payloads or raw exception details.
+5. Define retry, quarantine, operator escalation and recovery ownership for permanently failing or ambiguous records; do not clear or manually mark pending rows delivered.
+6. Keep the independent Foundation witness gap separate: the inspected cross-store register states the Group Tool witness path is not a Foundation-event-to-witness bridge. Do not infer that relaying an event into Foundation `audit_events` means it has been independently witnessed.
+
+**Disposition:** model-usage relay construction is present in the reference runtime, while scheduling is caller-owned and not started by the builder. Reconciliation/provider-usage relays have bounded reference implementations but no non-test scheduled caller identified in the inspected search. No production scheduler, durable production repository, independent Foundation-event witness, operational alert owner or production acceptance is established. D02, D01, D04 and W1 remain open.
+
+Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

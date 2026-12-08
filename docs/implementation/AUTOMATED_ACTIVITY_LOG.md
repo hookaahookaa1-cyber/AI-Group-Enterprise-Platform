@@ -2293,3 +2293,14 @@
 - `ad1b9f02b4f1` fix(ec12): preserve secret access denial on audit failure
 
 <!-- activity-event:push:ad1b9f02b4f13a5f104330df43fc9ab007c8449f -->
+
+## 2026-12-08T13:10:46.583Z — PR #1086 closed: fix(ec12): preserve secret access denial when audit append fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e8c956795c59e0c44fa6c3b001af2dc91b272e29
+- Base: main
+- Merged: true
+- Merge commit: ad1b9f02b4f13a5f104330df43fc9ab007c8449f
+
+<!-- activity-event:pull_request:closed:5713237750:e8c956795c59e0c44fa6c3b001af2dc91b272e29 -->

@@ -2885,3 +2885,14 @@
 - `27a59eb56144` fix(tia): suppress raw secret gateway exception context
 
 <!-- activity-event:push:27a59eb56144dcdbe96b16c09b146e7e9182bb20 -->
+
+## 2026-12-08T13:27:33.270Z — PR #1094 opened: fix(tia): suppress raw secret gateway exception context
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5ced5aeab88c797c0565d7c067df646322d7c289
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713546504:5ced5aeab88c797c0565d7c067df646322d7c289 -->

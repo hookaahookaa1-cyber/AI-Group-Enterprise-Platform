@@ -104,7 +104,7 @@ Current Foundation listing filters by correlation/resource type/resource ID and 
 
 ## 6. D05 decision and reconciliation items
 
-1. Reconcile the EC-01 status inconsistency in `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md` against the exact D05-W1-EC01-001 decision record; do not infer approval from the matrix header alone.
+1. **Resolved editorially in this increment:** the EC-01 matrix row now cites D05-W1-EC01-001 (2026-12-04), APPROVE-WITH-CONDITIONS, and summarizes its bounded policy scope and open downstream conditions. The authoritative decision record was inspected directly; no policy boundary was changed.
 2. D05 must review the 2026-12-07 schedule proposal v0.1 against each approved EC boundary and issue an exact action/resource row disposition or explicitly defer it with accountable owner and evidence needed.
 3. D05 must decide treatment of dynamic authorization action names, denied/allowed authorization outcomes, routine read/list observations, governance/registry helper families and any currently unclassified producer.
 4. Preserve exact EC-06 exclusions/deferments for `principal_identity` and `assignment`; do not use the ten-value inventory as a wildcard approval.
@@ -128,3 +128,12 @@ Current Foundation listing filters by correlation/resource type/resource ID and 
 This is documentation/source reconciliation only. No application tests were run. No runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay, restore, notification, deployment or production change was made or authorized.
 
 W0 remains ACTIVE / NOT CLOSED. W1 / Issue #521 remains OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED. The three mandatory production gates remain NOT PROVEN. TIA production integration remains after accepted W7. PR #1067 remains Draft and unmerged. Routine authorized Group-wide commercial reads, research, comparison, verification, analysis and coordination remain low-friction.
+
+
+## 9. Follow-up: EC-01 matrix disposition correction
+
+The source decision record `W1_D05_EC01_IDENTITY_AUDIT_DECISION.md` was fetched and inspected at the PR head. It expressly records **D05-W1-EC01-001 — APPROVE-WITH-CONDITIONS — policy-class boundary only**, dated 2026-12-04. The class boundary is workforce/workload authentication outcomes, session lifecycle/inventory, external identity binding/state and workforce identity lifecycle. The linked `access.revoke.identity_lifecycle` permission-grant event remains EC-02, correlated but not merged or double-counted.
+
+The matrix row's former “Proposed — pending” text was stale. The matrix has now been corrected to cite the exact decision and its conditions. A second stale sentence in the EC-12 explanatory section (“the other eleven candidate classes remain pending”) was also corrected to defer to the respective recorded decision records. No class scope, condition, technical mapping or authority was altered.
+
+**Disposition:** EC-01 class-level D05 decision is confirmed; D02 producer/denial enumeration, audit-append fault tests, actor/scope mapping and credential/session-secret minimization remain open, as do D01, D04, Architecture/Security and AD-040 follow-through. This correction does not imply D05 schedule approval, D02 contract acceptance, witness eligibility, W1 closure or production readiness.

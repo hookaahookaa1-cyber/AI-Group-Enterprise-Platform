@@ -1,7 +1,8 @@
 # W1 A9 — Provider Adapter Registration and Hook Reachability Census
 
 **Review date:** 2026-12-08  
-**Baseline:** `main` at `545c4d590670493f1e9d770ff0bf237b4334dfbb`  
+**Initial census baseline:** `main` at `545c4d590670493f1e9d770ff0bf237b4334dfbb`  
+**Follow-up tree baseline:** `main` at `1fa0d3958342419a40d8971c00918e0556763182`  
 **Status:** BOUNDED SOURCE / TEST CENSUS — NOT A COMPLETE DEPLOYMENT OR RUNTIME REGISTRATION INVENTORY
 
 ## 1. Executive finding
@@ -92,3 +93,42 @@ The descriptor must not be treated as a generic ToolBroker exception envelope. D
 Documentation-only source/test census. No application tests run. No runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed.
 
 D02 remains DRAFT / NOT ACCEPTED. A9 remains OPEN / NOT PROVEN. EC-09/EC-12 remain PARTIAL / OPEN. W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 8. Follow-up repository-tree and consumer evidence (2026-12-08)
+
+A complete Git tree response for commit `1fa0d3958342419a40d8971c00918e0556763182` returned 982 entries, including 627 Python files, with `truncated=false`. This verifies tree enumeration, not a full semantic read of all 627 files.
+
+### 8.1 TIA-specific exact searches
+
+The following indexed exact-identifier searches were run against the default branch:
+
+| Search | Results | Returned paths |
+|---|---:|---|
+| `ToolBroker(` | 8 | `src/tia/agents/runtime.py`, six TIA/general test files, and `src/group_operating_systems/tools/foundation_context.py` |
+| `build_provider_tool_bindings(` | 2 | `src/tia/provider_tool_adapters.py`, `tests/test_tia_governed_provider_integration.py` |
+| `TIAProviderRegistry(` | 2 | `tests/test_tia_provider_registry.py`, `tests/test_tia_governed_provider_integration.py` |
+| `ProviderRegistration(` | 2 | Same two test files |
+| `tool_adapters:` | 1 | `src/tia/agents/runtime.py` |
+| `tool_adapters=` | 1 | `tests/test_tia_runtime_composition.py` |
+| `record_reconciliation_case` | 2 | `src/tia/agents/tool_broker.py`, `src/tia/provider_tool_adapters.py` |
+| `provider_registry.register(` | 0 | No indexed match |
+| `registry.register(ProviderRegistration` | 1 | `tests/test_tia_governed_provider_integration.py` |
+
+The exact `ToolBroker(` result in `src/group_operating_systems/tools/foundation_context.py` imports and constructs `GroupToolBroker` from `group_operating_systems.tools.broker`; it is a distinct broker class and not evidence of another TIA `record_reconciliation_case` dispatch. The TIA ToolBroker source still contains the single dynamic hook lookup at its post-`outcome_unknown` reconciliation boundary.
+
+### 8.2 Tree-path and deployment-file scan
+
+The complete tree path list was filtered for likely entrypoint, bootstrap, composition, dependency-container, deployment and provider-configuration names, plus conventional deployment filenames. It surfaced GitHub Actions workflows, `pyproject.toml`, API/platform runtime modules and the TIA runtime/factory files. No conventional Dockerfile, docker-compose file, Procfile, Terraform file, Cloud Build file or app.yaml appeared in that selected path-pattern scan.
+
+This is only a filename/path scan. It does not establish that no deployment configuration, launch command, hosted runtime composition, dynamic import, reflection, external plugin, or environment-specific injection exists.
+
+### 8.3 Updated reachability disposition
+
+- **Confirmed in repository source:** two factory-built TIA adapter classes share one inherited hook implementation; TIA ToolBroker accepts a caller-supplied adapter mapping and performs structural hook lookup; provider registry metadata does not enforce a hook protocol.
+- **Not established:** a production composition root joining provider registry, usage binding, `build_provider_tool_bindings`, and `build_tia_agent_runtime`; every external/dynamic registration path; deployment-specific composition; external telemetry and exception exporters.
+- **Separate broker:** GroupToolBroker consumers are not counted as TIA ToolBroker adapter/hook implementations.
+
+The next closure step is a semantic source-by-source audit of relevant Python composition candidates and any deployment/launch evidence available to the project, followed by D02/D04/D05/D01 and Architecture/Security review. Do not alter the runtime hook contract before those gates accept the design.
+
+**Updated status:** D02 DRAFT / NOT ACCEPTED; A9 OPEN / NOT PROVEN; EC-09/EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2. Documentation-only; no application tests run.

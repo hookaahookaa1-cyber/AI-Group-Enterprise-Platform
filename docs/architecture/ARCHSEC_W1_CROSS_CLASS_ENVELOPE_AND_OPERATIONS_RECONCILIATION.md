@@ -149,3 +149,15 @@ This review does not:
 - satisfy AD-040 or close W1/#521, Phase 6/#455 or Group W7.
 
 **Conclusion:** Architecture/Security review remains REVIEWED-WITH-BLOCKERS. W1/#521 remains OPEN; W2 remains BLOCKED pending W1 acceptance; Phase 6 remains IN PROGRESS; W7 remains NOT ACCEPTED; TIA production integration remains deferred behind W7.
+
+
+
+## 9. Owner-decision supersession and throughput clarification — 2026-12-07
+
+This bounded Architecture/Security review remains REVIEWED-WITH-BLOCKERS. Its earlier references to AD-040 reviewer appointment/independent assurance as a mandatory internal delivery gate are superseded by Owner-approved DEC-GROUP-003 in the current Decision Register. Internal development, W0–W7 progress, technical acceptance and operational learning must not depend on an external company, third-party assessor, independent human reviewer or separate assurance agent. The assistant performs documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation; the Owner retains final approval and reserved authority. No independent-assurance certification is claimed. External independent assessment is deferred until the Owner separately decides to explore commercialization.
+
+This does not waive internal verification, evidence, testing, security, failure-domain separation, exact-scope authorization, durable recovery, Owner approvals or production gates. AD-040 remains a documented scope/reference, not an internal W1 prerequisite. Conflicting statements in §§1, 6, 7 and 8 must be read subject to DEC-GROUP-003.
+
+The review also confirms that audit-witness eligibility and historical proof completeness are not access-control rules. DEC-GROUP-004 and DEC-TIA-DATA-001 require permitted Group commercial knowledge to be reusable by authorized Agents without routine per-record approval. Security controls must target actual protected data, secret material, source mutation and external commitments; they must not obstruct ordinary internal research, reads, comparison, analysis or coordination. Historical audit-log read/export is a separate capability and may retain justified controls.
+
+No runtime/schema/API/provider/permission/retention/deployment/production change is approved by this clarification.

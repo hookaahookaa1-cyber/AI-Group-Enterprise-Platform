@@ -1,0 +1,139 @@
+# W1 D05 Foundation Producer/Action Coverage — Bounded Current-Main Reconciliation
+
+**Date:** 2026-12-08  
+**Review type:** D05 policy-boundary to D02 producer/action source reconciliation  
+**Status:** BOUNDED SOURCE REVIEW COMPLETE; EXACT COVERAGE SCHEDULE NOT COMPLETE; D05/TECHNICAL DECISIONS OPEN  
+**Baseline:** current-main application/source baseline referenced by PR #1067; documentation branch is based on `cf765cd3479bf30eaafc577067758344761cb1f1`  
+**Related:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md`; `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`; D02 EC-01…EC-12 source mappings; A1–A10 closure records; Issue #521 / PR #1067
+
+## 1. Purpose and boundary
+
+This review asks a narrow question: do the existing D05 policy-class decisions and the bounded D02 source mappings establish an exact, exhaustive Foundation `AuditEvent` producer/action schedule suitable for technical mapping?
+
+**Answer: no.** The repository contains a useful bounded producer inventory and class-by-class D02 mappings, but they do not yet amount to a complete repository-wide call-site census or a D05-approved row-by-row Foundation producer/action schedule. Several exact source boundaries are explicit; others remain dynamic, caller-supplied, split across different evidence models, only partially enumerated, or unresolved at the actor/scope/transaction/acknowledgement layer.
+
+This review does not:
+- approve any Foundation producer/action pair for a witness bridge or mandatory witness coverage;
+- create a new EC class, expand an existing EC boundary, or silently reclassify a source;
+- infer that every `AuditEvent` belongs to EC-01…EC-12, or that every action in an approved class must be witnessed;
+- map Foundation events into the Group Tool `PreparedGroupToolAuditEvent` stream or the separate Secret stream;
+- approve an API, schema, resolver, adapter, permission, provider, key, retention/export rule, replay/restore behavior, deployment or production change.
+
+## 2. Governing distinctions
+
+Keep these three determinations independent for every row:
+
+1. **D05 class membership:** whether the exact action belongs to a policy class and under which approved decision/conditions.
+2. **D02 source feasibility:** whether the exact producer/call site, actor, resource, opaque scope, event identity, transaction and outcome can be bound without inference.
+3. **Witness/bridge eligibility:** whether a separate approved technical contract and control decision requires a witness, and whether the relevant source evidence can support it.
+
+An approved EC boundary does not approve all producer strings that look like that class. A source mapping does not itself establish a witness requirement. A witness/completeness state is not an access-control rule.
+
+The commercial-throughput guardrail remains controlling: authorized Group members and departments must be able to discover, read, reuse, compare, revalidate and analyze shared commercial information without per-record approvals or witness-dependent access. Controls must attach to the actual risk and consequential action, not to ordinary internal research or reading.
+
+## 3. Evidence reviewed
+
+The bounded source record and current D02 material establish:
+
+- Foundation `AuditEvent` fields: `event_id`, `actor_id`, `action`, `resource_type`, `resource_id`, `scope_key`, `outcome`, `reason`, `occurred_at`, `correlation_id`. It has no explicit event-class ID, schema version, source-outbox identity, stream/epoch, sequence, witness intent or receipt.
+- Foundation repository Protocol exposes `append_audit` and `list_audit_events(correlation_id, resource_type, resource_id)`; it does not establish event-ID lookup, exact scope filtering, bounded cursor, pinned snapshot, high-water mark, expected count or terminal completeness assertion.
+- The existing producer inventory explicitly labels itself representative/bounded, not a full repository census. Dynamic templates include registry, evidence helper, catalog approval and task-output review actions.
+- D05's EC-01…EC-12 class boundaries have recorded decision records with conditions. The disposition worksheet itself still contains a row-level status inconsistency: its introductory note says decisions are recorded for all twelve classes, while the EC-01 row still says “Proposed — pending”. That worksheet needs editorial reconciliation; this review does not resolve the underlying D05 authority.
+- The 2026-12-07 Foundation schedule proposal v0.1 explicitly says NOT APPROVED / NO WITNESS COVERAGE AUTHORIZED and requires correction against approved EC boundaries. It is not a controlling schedule.
+- The D02 cross-class reconciliation draft requires exact action/call-site enumeration, actor/scope binding, transaction and append semantics, and source completeness. It remains a draft.
+- The D05-W1-SOURCE-PORT-002 decision concerns the 11 injected audit-port Protocols and their bounded dispositions; it is not a universal Foundation `AuditEvent` catalogue and does not approve Foundation actions for witness mapping.
+
+## 4. Bounded class-to-producer coverage map
+
+The following is a reconciliation index, not a complete schedule. “Observed” means that a source path/action family is present in the inspected inventory/mapping; it does not mean every call site, outcome or scope has been proven.
+
+| D05 class | Foundation producer/action families observed in current records | Coverage finding / unresolved boundary |
+|---|---|---|
+| **EC-01 Identity, Authentication & Session** | `identity.authentication.*`; `identity.workload.authentication.*`; `identity.workload.assignment.denied`; `identity_session.*`; `external_identity.bind/state`; `identity.lifecycle.transition` | D02 has a bounded identity/authentication/session map. Pre-service request-boundary failures, workload vs human actor binding, session variants, and all alternate entry points require exhaustive call-site/outcome reconciliation. `access.revoke.identity_lifecycle` is an EC-02 permission consequence, not silently EC-01. |
+| **EC-02 Access, Permission & Authority Changes** | `access.grant/revoke`; `permission.grant/revoke`; `role_permission.grant/revoke`; `authority_rule.create/transition`; dynamic authorization action names from `require` and `require_scope`; identity-lifecycle permission revocation | Exact grant/revoke and authorization paths are mapped in part. Caller/catalogue-supplied permission strings are not a finite exact schedule. Scoped denial append can replace intended denial; legacy path fault coverage is not proven. Role/permission scope, transaction and raw actor compatibility paths remain open. `permission_catalog.*` belongs to EC-04. |
+| **EC-03 Approval, Decision & Reserved Authority** | `approval_request.*`; `approval.record`; `decision.create/transition`; provider-usage-overrun artifact create/approve/revoke; separate catalog approval case/event workflow; Company Factory Owner-decision preparation artifact | D02 distinguishes ApprovalRecord, DecisionRecord, catalog case/event stream and Owner-decision artifact. Exact producer, actor role, scope, version and transaction links are not interchangeable. Approval does not prove underlying action execution or external dispatch. |
+| **EC-04 Policy, Governance & Control Configuration** | `policy.create/transition`; `permission_catalog.create/transition`; `foundation.sod_policy.create_draft/approve` | D02 maps bounded families, but direct compatibility APIs/raw actor IDs, version/supersedes semantics, Owner approval binding, SoD transition coverage and append failure/lost-ack coverage remain open. `role_permission.*` and authority rules remain EC-02. |
+| **EC-05 Evidence, Records & Audit-History Access** | `evidence.register`; `evidence.integrity_check`; helper actions `metadata_read`, `integrity_verify`; `audit_history.read` | Exact action distinction is documented. Evidence resource-reference scope is not canonical Group/Company/Business scope; registration authorization and content/metadata split commit remain open. Audit-history read is not complete-history proof; no export/download producer is inferred. |
+| **EC-06 Registry Record Creation & Owner-Authorized Structural Writes** | `registry.create.{resource_type}`; `registry.owner_write.{resource_type}` | D05 decision bounds the included resource set to Group, Company, Business, LegalEntity, Department, Employee, Role and ReportingRelationship. `principal_identity` remains EC-01; `assignment` deferred. Inventory also observes ten resource values in bounded helper callers, so the dynamic source inventory and approved EC-06 set must remain explicitly distinguished. Per-resource caller, scope/parent validation, SYSTEM vs Owner actor and transaction/fault matrix remain incomplete. |
+| **EC-07 Workflow, Task & Operational Output** | `venture.task_binding.proposed/reviewed/read/list`; Company Factory provision/workforce-fit/workforce-preparation; exact five Task Output actions `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted`, `output.review.rejected` | Exact five Task Output actions remain the existing EC-07 boundary. No expansion to task create/transition/handoff, Operations read/evaluation or other injected ports is approved. Concrete TaskOutputAuditSink configuration and transaction/acknowledgement proof remain open. Company Factory Owner-decision creation remains EC-03; registry events EC-06. |
+| **EC-08 TIA Commercial Process & Tool Activity** | Fixed `tia.*` application actions including request/counterparty/evidence/website/discovery/verification/RFQ/offer/analysis/risk/report; `tia.tool.invoke` | Application audit and ToolBroker invocation are distinct paths and actor forms. `tia.rfq.dispatch` is an approval-basis action identifier, not proof of outbound send/delivery. Post-read append and external side-effect boundaries remain open. |
+| **EC-09 Provider, Model & Usage Accounting** | `tia.provider_reconciliation.{action}`; `tia.provider_usage.*`; `tia.model_usage.*` via source outboxes/relays | Current bounded values exist, and TIA relays have deterministic identity/read-back behavior for their own outboxes. This does not create universal Foundation append semantics or Group Tool witness proof. Exact enum/action value census, source/outbox atomicity, actor resolver and provider UNKNOWN boundary remain open. |
+| **EC-10 Group Tool Execution & Witness Proof** | `PreparedGroupToolAuditEvent`, witness intent/receipt, local outbox and anchor/history evidence | **Not Foundation AuditEvent producers.** Keep the Group Tool event model and its witness protocol separate. Foundation relays do not imply coverage by this stream. |
+| **EC-11 Recovery, Reconciliation & Evidence-Completeness Proof** | Group Tool recovery records/manifests/pages/receipts/checkpoints and reconciliation | **Not a Foundation producer catalogue.** Existing D05 decision says Group Tool recovery only; Foundation and Secret recovery remain UNKNOWN / NOT_PROVABLE. No Foundation coverage is inferred. |
+| **EC-12 Secret Access & Credential Material Lifecycle Audit** | Separate `SecretAccessAuditEvent` / `SecretAuditPort`, with secret operation and denial outcomes | **Not Foundation repository AuditEvent.** Preserve separate source/model. D05 class approval does not establish durable production anchoring, complete failure evidence or a Foundation bridge. |
+
+## 5. Cross-cutting exactness gaps
+
+### 5.1 Dynamic action/resource values and reachable call sites
+
+The source inventory records dynamic templates and selected bounded values, but does not prove all reachable producers or all values in all execution configurations. Remaining census work must cover:
+
+- every direct and indirect `append_audit(AuditEvent(...))` call site, including helper methods and wrappers;
+- all callers of dynamic action helpers and every permitted action value from the authoritative catalogue/configuration;
+- all resource-type values and all callers of dynamic registry templates, while preserving the narrower EC-06 decision boundary;
+- pre-service denial paths, exception branches, early returns and compatibility/legacy APIs;
+- source-outbox relays and their source records as separate producers from the relay-created Foundation copy;
+- alternate application/service entry points and internal callers, not only the primary facade.
+
+No wildcard string is a substitute for an exact finite action list.
+
+### 5.2 Actor, resource and scope provenance
+
+For every exact row, D02 still needs a source-backed mapping of the actual actor field (including SYSTEM, employee, Owner, role, workload identity and other principal forms), target/resource type and ID, opaque original `scope_key`, correlation linkage and the call-site validation that created them.
+
+- `scope_key` is opaque. No parsing, prefix/fuzzy matching, inferred ancestry, stale fallback or scope widening.
+- Evidence resource references and `governance:audit` are not automatically Group/Company/Business scopes.
+- Employee/identity references do not prove organizational membership or scope.
+- Caller-supplied scope strings are not trusted merely because they are passed to an audit helper.
+- Preserve SYSTEM and Owner actor forms as distinct where the source does so.
+- Do not automatically copy actor/resource/correlation fields into a future witness mapping; D05/D04 field-level justification and accepted D02 contract are required.
+
+### 5.3 Outcomes, transactions and acknowledgements
+
+A producer/action schedule must enumerate the exact outcome branches that actually emit records, and separately document branches that do not. It must identify mutation, source event, source outbox, Foundation append, relay acknowledgement and external side-effect boundaries.
+
+The current Foundation Protocol does not provide typed COMMITTED / REJECTED / UNKNOWN append acknowledgements, explicit transaction-ownership results or generic exact same-event resolution. A lost response, unavailable read-back or incomplete enumeration remains UNKNOWN; empty filtered reads are not proof of non-commit. TIA relay-specific exact confirmation is not a universal Foundation guarantee.
+
+### 5.4 Privacy and source equivalence
+
+Raw `reason` and its digest remain excluded from witness envelopes, mapping fingerprints, manifests, cursors, receipts, recovery records and cross-source proofs by default. An allowlist metadata-linkage fingerprint is not a full source-record integrity digest. Foundation remains authoritative for its complete original event. No payload, credentials, tokens, secrets, documents, prompts, model outputs or provider response bodies may be copied into a witness envelope.
+
+### 5.5 Completeness and historical enumeration
+
+Current Foundation listing filters by correlation/resource type/resource ID and has no proven immutable pinned snapshot, stable cursor, high-water mark, declared count/pages/root or terminal completeness assertion. No exact producer schedule can claim full historical coverage or complete recovery from the existing filtered read API.
+
+## 6. D05 decision and reconciliation items
+
+1. **Resolved editorially in this increment:** the EC-01 matrix row now cites D05-W1-EC01-001 (2026-12-04), APPROVE-WITH-CONDITIONS, and summarizes its bounded policy scope and open downstream conditions. The authoritative decision record was inspected directly; no policy boundary was changed.
+2. D05 must review the 2026-12-07 schedule proposal v0.1 against each approved EC boundary and issue an exact action/resource row disposition or explicitly defer it with accountable owner and evidence needed.
+3. D05 must decide treatment of dynamic authorization action names, denied/allowed authorization outcomes, routine read/list observations, governance/registry helper families and any currently unclassified producer.
+4. Preserve exact EC-06 exclusions/deferments for `principal_identity` and `assignment`; do not use the ten-value inventory as a wildcard approval.
+5. Preserve exact EC-07 five-action Task Output boundary; any task/handoff/operations extension requires a separate D05 decision.
+6. Keep SecretAccessAuditEvent, Group Tool witnessed events, catalog approval event streams and source outboxes as distinct evidence models unless a separately approved source-specific contract says otherwise.
+7. Record class membership, source feasibility and witness eligibility in separate fields. Do not use one status to imply the others.
+
+## 7. Required D02 follow-through before technical mapping can be called complete
+
+- Produce a repository-wide, reproducible call-site census (AST/static inventory or equivalent reviewable method) and reconcile it to this bounded inventory.
+- For each exact action, enumerate producer module/class/method/call site, reachable entry point, actor source, resource type/ID, exact opaque scope origin/validation, correlation/event identity, outcome branches, transaction connection(s), source/outbox boundaries and append/ack result.
+- Record exact D05 decision ID and condition for every row; unresolved rows remain OPEN / UNKNOWN / NOT_PROVABLE.
+- Identify missing event producers and non-audited outcomes explicitly; absence of a producer is not silently treated as coverage.
+- Complete per-producer append rejection, lost-ack/UNKNOWN, caller-result preservation, rollback/no-side-effect and safe metadata fault evidence only after accepted contracts make the cases executable.
+- Obtain bounded D05, D02, D01, D04 and Architecture/Security dispositions within their existing authorities. AD-040 status must not be represented as satisfied by this internal review.
+
+## 8. Status and non-authorization
+
+**Status:** BOUNDED SOURCE REVIEW COMPLETE; EXACT FOUNDATION PRODUCER/ACTION SCHEDULE NOT COMPLETE; D05 ROW-LEVEL RECONCILIATION REQUIRED; D02 SOURCE/ACTOR/SCOPE/TRANSACTION/ACK/COMPLETENESS OPEN.
+
+This is documentation/source reconciliation only. No application tests were run. No runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay, restore, notification, deployment or production change was made or authorized.
+
+W0 remains ACTIVE / NOT CLOSED. W1 / Issue #521 remains OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED. The three mandatory production gates remain NOT PROVEN. TIA production integration remains after accepted W7. PR #1067 remains Draft and unmerged. Routine authorized Group-wide commercial reads, research, comparison, verification, analysis and coordination remain low-friction.
+
+
+## 9. Follow-up: EC-01 matrix disposition correction
+
+The source decision record `W1_D05_EC01_IDENTITY_AUDIT_DECISION.md` was fetched and inspected at the PR head. It expressly records **D05-W1-EC01-001 — APPROVE-WITH-CONDITIONS — policy-class boundary only**, dated 2026-12-04. The class boundary is workforce/workload authentication outcomes, session lifecycle/inventory, external identity binding/state and workforce identity lifecycle. The linked `access.revoke.identity_lifecycle` permission-grant event remains EC-02, correlated but not merged or double-counted.
+
+The matrix row's former “Proposed — pending” text was stale. The matrix has now been corrected to cite the exact decision and its conditions. A second stale sentence in the EC-12 explanatory section (“the other eleven candidate classes remain pending”) was also corrected to defer to the respective recorded decision records. No class scope, condition, technical mapping or authority was altered.
+
+**Disposition:** EC-01 class-level D05 decision is confirmed; D02 producer/denial enumeration, audit-append fault tests, actor/scope mapping and credential/session-secret minimization remain open, as do D01, D04, Architecture/Security and AD-040 follow-through. This correction does not imply D05 schedule approval, D02 contract acceptance, witness eligibility, W1 closure or production readiness.

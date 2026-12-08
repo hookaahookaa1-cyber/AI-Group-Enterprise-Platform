@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.27 — D06 tax read audit coverage (2026-12-07)
+**Version:** 3.34 — D05 EC-01 matrix disposition correction (2026-12-08)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 55a5d69e4eb3672ef7d1b3765553407d029857e5 (2026-12-07; PR #1055 merged)
+**Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2434,3 +2434,699 @@ TIA tests `tests.test_tia_rfq_drafting` (8 cases) and `tests.test_tia_offer_inta
 W0 §6.70's addendum refreshes AD-073 against current main `82b0be56ae45f98d93cdbfe3776c1cd25c8afa7f`. D01 has typed `DepartmentServiceDefinition` catalogue metadata and OPS-SVC-001..004 seeds, but the seeded services remain DRAFT/provider-neutral. Shared task/output/handoff/SLA workflows provide real reference coordination and the canonical Enterprise Batch includes six relevant D01 test modules (integrated task cycle, catalogue, adapters, handoff, lifecycle and SLA). Their tests cover scope, approvals, evidence, idempotency, receiving-owner acceptance and bounded SLA reporting—not a complete Group-wide approved service portfolio, provider/consumer contracts, service-request fulfillment, SLA/OLA, capacity, cost attribution or intercompany accounting.
 
 **Disposition:** AD-073 remains PARTIALLY IMPLEMENTED at the D01 draft catalogue and task/handoff/SLA coordination foundation only. The D01 acceptance matrix remains a test contract, not approval to activate draft services. No service, SLA/OLA target, capacity, chargeback, intercompany fee, permission or production behavior is activated. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+### 17.46 W1 D02/D05 current-main audit-port and GAP-06/GAP-07 reconciliation — 2026-12-07
+
+The current-main bounded source/test reconciliation is recorded in `docs/implementation/W1_D02_D05_CURRENT_MAIN_AUDIT_RECONCILIATION_2026-12-07.md`, based on `main` SHA `cf765cd3479bf30eaafc577067758344761cb1f1`.
+
+- Refreshed the 11-port denominator: ten Group Operating Systems injected audit Protocols plus one Foundation WorkloadExchangeAuditSink. All 11 current source modules and nine focused test modules were fetched at the stated baseline; the document records each source/test blob SHA, transaction/side-effect boundary and bounded test evidence.
+- Corrected the stale Task Output test statement: current-main `tests/test_task_output_application_service.py` SHA `19a07429ec781496253a946f3871fc8b159cf68c` includes submission-audit rollback, replay-audit failure preserving the existing output, and review-audit rollback tests. These use a fake sink and do not establish a configured durable production sink or lost-ack recovery.
+- Reconciled D05 without expanding policy: D05-W1-SOURCE-PORT-001 remains the conservative hold; WorkloadExchange is a candidate EC-01 source; task creation/transition/handoff/Operations read/evaluation are candidate EC-07 extensions; only the exact five Task Output actions are already included in D05-W1-EC07-001; TalentProfile, AgentCapabilityProfile, TalentMatch and AgentCapabilityMatch remain UNCLASSIFIED pending D05 decision.
+- Preserved separate TIA ToolAuditSink (EC-08), ReconciliationAuditSink (EC-09), GroupToolAuditSink (EC-10), SecretAuditPort/SecretAccessAuditEvent (EC-12), Foundation AuditEvent and TIA source outboxes. No source identity, transaction, acknowledgement, witness or durability guarantee is transferred between them.
+- Prepared explicit Architecture/Security, D01, D04 and D05 review questions for GAP-06's Foundation-to-Group-Tool witness bridge and GAP-07's read-only complete-history enumeration. Both gaps remain OPEN / REVIEW REQUIRED; no schema, bridge, reconciler or runtime implementation is approved.
+- Closed stale draft PR #949 unmerged because its base no longer represented current main; its unique source/test findings were revalidated and carried into fresh PR #1067 (`docs/w1-d02-d05-current-main-reconciliation-20261207`), based on exact main SHA `cf765cd3479bf30eaafc577067758344761cb1f1`. PR #1067 remains Draft pending cross-department review; exact-head application acceptance was not run because this is documentation/source reconciliation. PR #950/#958 remain separate stale draft verification materials and are not acceptance evidence.
+- DEC-GROUP-003 controls the internal assurance model: external independent assurance/third-party reviewer is not an internal delivery prerequisite. Owner-led internal verification remains required; no independent certification is claimed.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+**Next dependency-safe action:** obtain the bounded D05 source/action dispositions and Architecture/Security review of the GAP-06 bridge and GAP-07 complete-enumeration questions; D01 and D04 then resolve their operational and records conditions. Continue only reversible documentation/source verification until those boundaries are reconciled. Do not implement a universal sink, witness bridge, reconciler, schema/API, permission, provider, credential, retention rule, replay/restore path or production cutover from this draft.
+
+
+### 17.47 W1 cross-department evidence crosswalk — GAP-06/GAP-07 and D05 source ports — 2026-12-07
+
+The bounded internal cross-department evidence review is recorded in `docs/implementation/W1_CROSS_DEPARTMENT_GAP06_GAP07_D05_REVIEW_CROSSWALK_2026-12-07.md`. It consolidates existing D05 decision records, D01's draft operations runbook, D04-W1-EC05-EC11-001 and existing Architecture/Security technical findings against the 11-port current-main inventory. It is an evidence crosswalk, not new departmental sign-off or technical acceptance.
+
+- D05: all twelve existing EC-01–EC-12 class boundaries have recorded decisions with conditions. The exact Task Output actions remain the only five actions in the current D05-W1-EC07-001 list. WorkloadExchange remains a candidate EC-01 source pending exact port/action mapping; task creation/transition/handoff/Operations read/evaluation remain candidate EC-07 extensions; four talent/workforce profile and matching ports remain UNCLASSIFIED under D05-W1-SOURCE-PORT-001. No wildcard or class expansion is inferred.
+- D01: the existing Foundation audit/identity/recovery runbook is explicitly draft/reference-only. It supports UNKNOWN, quarantine, preservation of stable event/intent identity, fresh authorization and no blind retry, but is not production runbook or restore-drill evidence. Operational ownership, alert delivery, escalation and source-specific resolution remain open.
+- D04: D04-W1-EC05-EC11-001 is ACCEPT-WITH-CONDITIONS for records/provenance objectives EC-05–EC-11. It does not set retention, sensitivity tiers, legal hold, deletion, archival provider, historical-read/export permission or production activation.
+- Architecture/Security: existing technical evidence continues to show Foundation AuditEvent and Group Tool PreparedGroupToolAuditEvent/witness as distinct models; inspected TIA relays append to Foundation and do not create a Foundation-to-Group-Tool witness bridge. Foundation list_audit_events has no bounded cursor/snapshot/high-water/completeness assertion. GAP-06 and GAP-07 remain OPEN / REVIEW REQUIRED.
+- DEC-GROUP-003 supersedes earlier W1 draft language that treats an external independent reviewer/AD-040 appointment as an internal delivery prerequisite. Owner-led internal verification remains required; no independent certification is claimed. Technical failure-domain separation and Owner-reserved decisions are not waived.
+- Added the bounded source/action decision queue and dependency-safe sequence. No schema, bridge, universal sink, reconciler, runtime, permission, provider, credential, retention, replay/restore or production behavior changed.
+
+**Disposition:** this crosswalk improves evidence alignment only. GAP-06/GAP-07 remain open; W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue with explicit D05 source/action decisions and Architecture/Security review before D02 contract design or implementation.
+
+
+### 17.48 Exact-head documentation validation result — 2026-12-07
+
+After §17.47, the exact PR HEAD `48297fac806abfa5bddffa82036eccc4a8e23ec2` was checked:
+- Project Activity Ledger run `47876961708`: **SUCCESS**; job `append-event` (`146831105786`) and all three steps completed successfully.
+- Final Enterprise Batch Acceptance Tests run `47876961245`: **SKIPPED** because the PR remains Draft. This is not a test pass.
+- PR #1067 remains open, Draft and mergeable, with no submitted reviews or inline review threads. No external or departmental sign-off is represented.
+- No application tests were run; documentation-only scope remains unchanged.
+
+This validates ledger recording only. It does not close GAP-06/GAP-07, accept W1, satisfy production gates or authorize merge/implementation.
+
+
+
+### 17.49 Delegated internal determinations — GAP-06/GAP-07 and 11 audit ports — 2026-12-07
+
+The interim departmental decision-surrogate authority under DEC-AUTH-001 and DEC-W1-001 was exercised within existing D01, D04, D05, Architecture and Security mandates. The complete decision record is `docs/implementation/W1_DELEGATED_DECISIONS_GAP06_GAP07_SOURCE_PORTS_2026-12-07.md`.
+
+- **D05-W1-SOURCE-PORT-002:** made an explicit current-inventory disposition without expanding EC-01–EC-12. Only the five exact Task Output actions remain included in EC-07. WorkloadExchange is deferred as a candidate EC-01 source pending exact mapping. Task creation, task transition, handoff, Operations read and evaluation ports are not included in EC-07 at this decision. TalentProfile, AgentCapabilityProfile, TalentMatch and AgentCapabilityMatch remain UNCLASSIFIED. Existing D05-W1-SOURCE-PORT-001 conservative hold remains in force.
+- **DEC-W1-GAP06-001 / DEC-W1-SEC06-001:** accepted bounded design/security guardrails preserving Foundation AuditEvent, Group Tool witness, TIA source outboxes and SecretAccessAuditEvent as distinct models and evidence boundaries. No universal witness rule, implicit identity/sequence mapping or bridge is approved; exact scope authorization and UNKNOWN/quarantine handling apply.
+- **DEC-W1-GAP07-001:** accepted bounded design guardrails for source-specific, snapshot/high-water-pinned, read-only enumeration. Completeness is limited to a named source/class/scope/range; partial or unprovable enumeration remains UNKNOWN / NOT_PROVABLE. No global completeness API or reconciler is approved.
+- **D01-W1-GAP06-GAP07-001:** approved internal operational handling principles for distinct PENDING/COMMITTED/REJECTED/UNKNOWN states, quarantine, same-identity resolution and no blind retry. Existing runbook remains draft until alerting, ownership, escalation, limits and restore-drill evidence are proven.
+- **D04-W1-GAP06-GAP07-001:** accepted provenance/minimization objectives with conditions only; no retention, sensitivity tier, legal hold, deletion, archive provider or historical export/read permission is selected.
+- These are internal delegated determinations, not external legal advice, independent certification, technical implementation or phase acceptance. Material architecture/scope changes, trust-root/key custody, provider/cost, production permissions, lifecycle decisions reserved to Owner/legal process, restore/cutover and deployment remain gated.
+
+**Next dependency-safe action:** D02 prepares source-specific GAP-06 mapping and GAP-07 enumeration contract proposals against the approved guardrails; Architecture/Security then review those concrete proposals. D01 and D04 review the resulting operational and records implications. No runtime/schema/API/permission/provider/credential/retention/replay/restore/production changes are authorized by this documentation decision. GAP-06 and GAP-07 remain OPEN for contract/evidence; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.50 D02 source-specific GAP-06/GAP-07 contract proposal — 2026-12-07
+
+Added `docs/architecture/W1_GAP06_GAP07_D02_SOURCE_SPECIFIC_CONTRACT_PROPOSAL_2026-12-07.md` as a D02 design proposal for internal Architecture/Security review.
+
+- **GAP-06:** Defines exact D05 schedule eligibility; preserves Foundation AuditEvent identity and opaque scope; proposes a separate Foundation-source witness mapping/stream rather than coercing Foundation records into `PreparedGroupToolAuditEvent`; leaves the immutable fingerprint preimage (especially `reason`) and stream namespace for D05/D04 and Architecture/Security disposition.
+- **GAP-07:** Defines immutable source snapshot semantics, stable deterministic pagination, counts/root/terminal proof and fail-closed PARTIAL/UNKNOWN/CONFLICT outcomes. It rejects `occurred_at,rowid`, timestamp-derived cursors and EOF as completeness evidence. A pinned SQLite read transaction plus event-ID ordering is recorded only as a reference-adapter candidate, not runtime authorization.
+- The proposal reuses the existing History-Proof and Independent Recovery-Source contracts and carries forward their unresolved trust-bootstrap, checkpoint namespace, key lifecycle, receipt/manifest coverage and common-mode failure-domain questions.
+- It explicitly records that D05-W1-SOURCE-PORT-002 applies only to the 11 injected Protocol ports and does not classify the full Foundation AuditEvent catalogue. No Foundation action is automatically eligible for witness coverage.
+- This is design documentation only. No code, schema, API, permission, provider, key, retention, export, replay/restore or production change is authorized.
+
+**Next dependency-safe action:** review the exact §7 checklist internally, resolve the D05/D04 fingerprint and producer/action questions, then Architecture/Security disposition stream/scope/snapshot/trust boundaries. Only after those contract gates may a separately scoped implementation proposal be considered. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.51 Bounded Architecture/Security review of D02 GAP-06/GAP-07 proposal — 2026-12-07
+
+Added `docs/architecture/W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md`. The delegated internal Architecture and Security functions reviewed D02 proposal v0.1 and **ACCEPTED WITH CONDITIONS for continued contract drafting only**.
+
+- Approved as design requirements: distinct Foundation/Group Tool/TIA/Secret evidence models; exact D05 producer/action eligibility; preservation of Foundation event ID and opaque scope key; no coercion into the Group Tool event type; immutable pinned snapshots; deterministic unique ordering; snapshot-bound cursors; count/page/root/terminal completeness proof; read-only reconciliation; exact-scope authorization at every source boundary; UNKNOWN/quarantine/same-identity handling.
+- Foundation witness stream must be distinct from `group-tool-audit/global-v1`, but exact partition key and serialized stream ID remain deferred as material architecture decisions. Scope-key interpretation requires an authoritative resolver.
+- D05/D04 must approve the exact immutable fingerprint preimage and `reason` treatment. Until then no full source-content equivalence may be claimed and no digest of `reason` is exported.
+- Trust bootstrap, historical key-revocation policy, key custody, independent checkpoint authority and common-mode failure-domain topology remain open; no production cryptographic/provider choice is made.
+- SQLite pinned read transaction and bytewise event-ID ordering remain reference-adapter candidates only. Connection loss invalidates the snapshot.
+- This is internal review, not independent certification, API/schema approval, implementation authorization or W1 acceptance.
+
+**Next dependency-safe action:** D05/D04 resolve the Foundation event fingerprint/privacy preimage and D05 supplies exact producer/action coverage; D02 defines the authoritative opaque-scope resolver proposal. Architecture/Security then review the concrete stream/scope/trust choices. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+
+### 17.52 D05/D04 metadata and D02 opaque-scope decisions — 2026-12-07
+
+Added `docs/implementation/W1_D05_D04_FOUNDATION_WITNESS_METADATA_AND_SCOPE_DECISIONS_2026-12-07.md`.
+
+- D05/D04 bounded policy decision: raw Foundation `reason` and its digest are excluded from Foundation witness envelopes, metadata-linkage fingerprints, manifests, cursors, receipts, recovery records and cross-source proofs by default.
+- Any future digest over the approved non-payload allowlist is explicitly a **metadata-linkage fingerprint**, not a full Foundation record/event digest and not proof that excluded `reason` is unchanged. Foundation remains authoritative for its full original event record.
+- Actor, resource and correlation references are not automatically included; exact D05 producer/action schedules must justify each field. No Foundation producer/action is approved for witness coverage by this decision.
+- D02 opaque-scope guardrail: preserve Foundation `scope_key` as opaque. Require a future authoritative, versioned, exact-match resolver; no parsing, prefix/fuzzy matching, inference, stale fallback or widening. Missing/ambiguous/revoked/unavailable resolution fails closed.
+- No new scope authority, database, API, schema, stream ID, provider, credential, key, retention, export, permission, replay/restore or production action is authorized.
+
+**Next dependency-safe action:** inventory existing authoritative Group/Company/Business scope mapping sources and owners on current main (read-only), then draft the resolver contract against the actual authority. In parallel, prepare a D05 Foundation producer/action schedule template without inventing coverage. Architecture/Security review concrete mappings before any implementation proposal. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.53 GAP-06 current-main Foundation scope-source inventory — 2026-12-07
+
+Added `docs/architecture/W1_GAP06_FOUNDATION_SCOPE_SOURCE_INVENTORY_2026-12-07.md` after a read-only current-main source search.
+
+- Current `Scope(group_id, company_id?, business_id?)` is a structured model, but no universal versioned resolver from every Foundation `AuditEvent.scope_key` to that model was found.
+- Observed producers use materially different scope conventions: Foundation approval workflow single-level `group:/company:/business:`; Group Operating Systems composite `group:...|company:...|business:...`; TIA ToolAuditSink selects Business/Company/Group; Foundation EvidenceService uses resource-reference keys such as `resource_type:resource_id`. These are not interchangeable.
+- The approval workflow validates parent-child Group/Company/Business registry relationships locally; that does not prove every producer uses that path or that historical readers can reconstruct ancestry.
+- Decision: do not create a universal parser/resolver. Inventory exact producer/call-site, trusted structured scope, validation path, scope semantics and historical resolvability per candidate action. If the producer/version or historical registry facts are insufficient, preserve UNKNOWN / NOT_PROVABLE.
+- This narrows the scope-binding design question but does not close GAP-06. No parser, resolver, mapping store, schema, API, migration, permission or runtime change is authorized.
+- Review-status clarification: the bounded Architecture/Security disposition in §17.51 is an Owner-led internal decision-surrogate design review under DEC-AUTH-001/DEC-GROUP-003, not a separate human departmental sign-off or independent assurance. Existing `ARCHSEC-W1-CROSS-CLASS-ENVELOPE-001` remains REVIEWED-WITH-BLOCKERS for the broader envelope. DEC-GROUP-003 removes external assessor appointment as an internal delivery prerequisite; it does not waive technical controls, internal verification or Owner-reserved gates.
+
+**Next dependency-safe action:** produce a producer/call-site inventory for candidate Foundation actions and their exact scope construction/validation, then use that evidence for a versioned D05 coverage schedule. Keep unresolvable historical sources out of witness scope or UNKNOWN until a separately approved source-specific path exists. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.54 Foundation AuditEvent producer/scope/call-site inventory — 2026-12-07
+
+Added `docs/implementation/W1_FOUNDATION_AUDIT_EVENT_PRODUCER_SCOPE_CALLSITE_INVENTORY_2026-12-07.md` as a bounded, read-only reconciliation of the existing Foundation producer inventory against current-main source call sites.
+
+- Reconciles access/permission, authentication/request boundary, workforce identity, approval, evidence, SoD, governance, registry, catalog, venture task-binding, Company Factory and TIA producer families.
+- Records materially different scope semantics: Group/Company/Business, composite Group Operating Systems scope, employee references, identity-domain labels, evidence resource references and TIA Business scope. It explicitly rejects a generic string parser or inferred historical ancestry.
+- Calls out dynamic permission/action templates, action-specific scope differences within one source file, and the distinction between read-event logging and authorization.
+- Reaffirms that TIA outbox append/confirm is not independent witness proof and that SecretAccessAuditEvent remains a separate model.
+- Adds the governing throughput clarification: audit-witness eligibility is not a Group collaboration/access rule. The inventory must not block authorized internal commercial reading, research, comparison or analysis, or add routine per-record approvals. Exact scope controls remain targeted to real cross-Group/protected-data risks.
+- Proposes the next D05 artifact as an exact producer/action schedule with explicit WITNESS_REQUIRED, FOUNDATION_ONLY / NOT_WITNESS_REQUIRED, EXCLUDED_WITH_REASON or UNKNOWN / NOT_PROVABLE disposition. No action is automatically approved.
+
+This is documentation/source reconciliation only. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change is authorized. No tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+### 17.55 D05 Foundation producer/action coverage schedule proposal v0.1 — 2026-12-07
+
+Added `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md` as a D05 review proposal grounded in the bounded producer/action and call-site inventories.
+
+- Assigns provisional, explicitly non-binding dispositions across Foundation access/permission, identity/session, approval/authority, evidence, SoD, governance, registry, catalog, venture task binding, Company Factory and TIA producer families.
+- Distinguishes proposed witness-required candidates for consequential authority/trust/approval/financial-control changes from routine reads and commercial research/analysis that should remain low-friction; unresolved scope/action lineage stays UNKNOWN / NOT_PROVABLE.
+- Keeps Foundation evidence, source-outbox acknowledgement, Group Tool witness receipts and complete-history proof as separate guarantees. Does not infer TIA RFQ dispatch delivery from the audit action.
+- Preserves the exact existing EC-07 Task Output action boundary and keeps SecretAccessAuditEvent outside the Foundation AuditEvent schedule.
+- Explicitly states that witness eligibility is not access policy: no new restriction on authorized Group-wide commercial knowledge sharing or per-record approval friction follows from this schedule.
+- D05 approval is still required for each row; D04/D02/Architecture review and Owner-reserved decisions remain applicable. No Foundation producer/action is approved for witness mapping by this proposal.
+
+Documentation only; no runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay/restore, deployment or production change. No application tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.56 Reconciliation of D05 producer/action proposal to approved EC-01…EC-12 boundaries — 2026-12-07
+
+Added `docs/implementation/W1_D05_FOUNDATION_SCHEDULE_TO_APPROVED_EC_BOUNDARY_RECONCILIATION_2026-12-07.md` after reopening the authoritative D05 event-class disposition matrix and exact EC decision records.
+
+- Identified that schedule proposal v0.1 had conflated three separate questions: D05 policy-class membership, D02 source/scope mapping feasibility, and independent witness/bridge eligibility.
+- Corrected the treatment of EC-05 evidence actions whose source scope key is a resource reference; EC-03 catalog case/event reads explicitly included as access evidence; EC-02 authorization evaluation outcomes; and the EC-03 versus EC-07 Company Factory action split.
+- Replaced broad EC-09 action templates with the exact D05-approved values, and constrained EC-06 registry actions to the exact D05 resource list/exclusions.
+- Reaffirmed that an approved D05 policy class does not itself approve mandatory witness coverage, a Foundation bridge, a resolver, schema, provider or production operation. Conversely, a non-organizational scope key does not exclude an action from its approved class.
+- Added a reconciliation notice to the v0.1 schedule. That proposal must be read with the corrective addendum and may not be used to override approved EC boundaries.
+- Explicitly preserves the throughput principle: class membership does not make routine internal reads/research/analysis dependent on a witness or per-record approval.
+
+Documentation/source reconciliation only. No runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay/restore, deployment or production change. No application tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.57 D02 exact EC-02 access / permission / authority producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC02_ACCESS_PERMISSION_EXACT_PRODUCER_OUTCOME_MAPPING_2026-12-07.md` from bounded inspection of the EC-02 D05 decision, Foundation producer methods, trusted application wrappers, and focused tests.
+
+- Mapped exact actions/outcomes and actor/scope forms for legacy Business grants, Group/Company/Business scoped grants, role-permission mappings, authority-rule lifecycle, identity-lifecycle grant revocation, and dynamic authorization evaluations from `require` / `require_scope`.
+- Confirmed key source distinctions: legacy Business and role-permission mutation paths use repository transactions; scoped grant/revoke methods append audit after mutation without an enclosing transaction; authorization evaluation appends inline before returning/raising.
+- Recorded the explicit test evidence that a scoped denial-audit append failure replaces the intended authorization denial (D05 EC-02 condition not satisfied); legacy require needs equivalent fault coverage.
+- Identified that role-permission revocation emits Group-only scope even when the stored mapping was Company/Business-scoped, losing exact scope symmetry.
+- Distinguished trusted-context Owner wrappers from compatibility/development methods that accept raw actor IDs. Production composition and complete permission-identifier inventory remain unresolved.
+- Preserved EC-03 approval evidence and EC-04 permission-catalogue boundaries. EC-02 audit mapping is not a second access-control layer and must not obstruct authorized Group-wide internal collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.58 D02 exact EC-01 identity / authentication / session producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC01_IDENTITY_AUTH_SESSION_EXACT_PRODUCER_OUTCOME_MAPPING_2026-12-07.md` from the approved D05-W1-EC01-001 policy boundary and bounded inspection of FoundationApplication, AuthenticationBoundary, WorkloadIdentityBoundary, RequestAuthenticationGuard, IdentityLifecycleService, and focused tests.
+
+- Mapped human and workload authentication failure/denial/success, workload assignment denial, session self/admin/bulk/boundary-validation revocation, session inventory, external identity bind/state, linked external-identity session revocation, and workforce identity lifecycle.
+- Preserved EC-01 / EC-02 non-duplication: `identity.lifecycle.transition` is EC-01; `access.revoke.identity_lifecycle` is the separate EC-02 permission-grant side effect.
+- Recorded known failure-path gaps: authentication/workload/request-boundary audit append failures can replace known denial results; workload replay marker consumption is a separate commit boundary; request-boundary correlation propagation needs verification; `resume_session` has no distinct observed audit action and its policy classification remains to be confirmed.
+- Recorded tested SQLite reference transaction boundaries for session success/revocation/inventory and external binding state changes without claiming production durability; in-memory transactions are no-op.
+- Kept generic request-boundary action and any session-resume classification bounded to the D05 decision; no inferred new action.
+- Preserved no-secret audit requirements and the throughput guardrail: no witness dependency or per-record approval for ordinary authorized Group-wide collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.59 D02 exact EC-03 approval / decision / reserved-authority producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC03_APPROVAL_DECISION_RESERVED_AUTHORITY_EXACT_PRODUCER_MAPPING_2026-12-07.md` from D05-W1-EC03-001/002 and bounded inspection of Foundation approval workflow, DecisionPolicyService, catalog approval application, Company Factory Owner-decision service and focused tests.
+
+- Mapped Foundation approval request create/evidence attach/submit/review/final decision/withdraw, successful ApprovalRecord, provider usage-overrun artifact create/approve/revoke; preserved the rule that rejected final requests do not create ApprovalRecord.
+- Mapped versioned DecisionRecord create/transition separately from ApprovalRequest and ApprovalRecord; identified caller-supplied actor/requester/preparer/reviewer IDs whose trusted identity composition is not yet proven.
+- Mapped catalog approval case creation/read/event-read/submit/review/CEO/director decision/withdraw, preserving catalog case-event stream separately from Foundation AuditEvent mirrors and principal-ID vs employee-ID attribution.
+- Mapped immutable Company Factory Owner-decision preparation artifact and exact Foundation approval request linkage; explicitly not a final approval or provisioning action.
+- Recorded transaction boundaries as source facts only; require append rejection/lost-ack/reopen tests and selected-adapter evidence before durability claims.
+- Reaffirmed no approval event proves underlying commercial/legal/financial action execution and no EC-03 gate is added to routine Group-wide research/read/analysis/collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.60 D02 exact EC-04 Policy / Permission Catalogue / SoD producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC04_POLICY_PERMISSION_CATALOG_SOD_EXACT_PRODUCER_MAPPING_2026-12-07.md` from D05-W1-EC04-001 and bounded inspection of `governance.py`, `permission_governance.py`, `sod_policy_registry.py`, `application.py`, SQLite persistence and focused tests.
+
+- Mapped `policy.create/transition`, exact PolicyStatus transitions, Owner-only transition requirement, rationale on deactivation/retirement, and retired-predecessor supersession into a new PolicyRecord ID/version.
+- Mapped `permission_catalog.create/transition`, Owner-only Draft→Active/Retired and Active→Retired lifecycle, retirement reason, catalogue namespace scope, and separate EC-02 grant/mapping consequences.
+- Identified PermissionDefinition has no version/supersedes field; source audit transitions are not a substitute for an approved version model.
+- Mapped SoD `create_draft/approve`, immutable payload, same SQLite connection, exact EC-03 Owner ApprovalRequest + ApprovalRecord + EC-05 evidence integrity binding, and fail-closed latest-version semantics where newer DRAFT/RETIRED blocks fallback.
+- Identified raw-ID compatibility/direct entry paths for policy/catalogue and raw actor/Owner parameters for SoD; production caller closure is not yet proven.
+- SoD enum includes RETIRED but no retirement producer/action was found; no inferred action added.
+- Existing tests cover core lifecycle, approval binding, supersession, reopen and latest-version behavior; per-producer append rejection/lost-ack/ambiguous commit coverage is not established.
+- Preserved D04 reason minimization, EC-02/EC-03/EC-05 boundaries and frictionless ordinary Group-wide collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/caller-restriction/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.61 D02 exact EC-05 evidence / integrity / metadata / history source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC05_EXACT_EVIDENCE_REGISTRATION_ACCESS_INTEGRITY_HISTORY_MAPPING_2026-12-07.md` from D05-W1-EC05-001, current PR #1067 source, the 2026-12-06 source reconciliation, bounded Architecture/Security review and focused test inspection.
+
+- Mapped `evidence.register` content-first publication, receipt digest/size comparison, EvidenceRecord + Foundation AuditEvent transaction, compensation, read-only orphan discovery and ambiguous outcomes.
+- Mapped `evidence.metadata_read` and `evidence.integrity_verify` access attempts, including missing/denied/allowed outcomes and current uploader-or-enrolled-Owner local rule; confirmed facade does not call exact-scope `require_scope`.
+- Preserved `evidence.integrity_verify` access event vs `evidence.integrity_check` persisted byte-integrity result. Read-only `check_integrity` is not the D05 result producer.
+- Mapped `audit_history.read` Owner gate and fixed `governance:audit` scope; current return is filtered tuple, not complete snapshot. In-memory order is `occurred_at`; SQLite order is `occurred_at,rowid`; neither is stable cross-adapter pagination/completeness proof.
+- Recorded immutable EvidenceRecord identity/digest/uploader/storage key; reason/note and content minimization; exact actor and scope limitations.
+- Reaffirmed no evidence permission identifier or uploader/Owner exception is approved, no download/export API inferred, and no per-record approval/witness barrier added to routine Group-wide collaboration.
+- Existing focused tests were inspected only; no tests run. Cross-store storage remains non-atomic, SQLite/filesystem are reference/local adapters, and lost-ack/production durability remain unproven.
+
+Documentation/source inspection only; no runtime/schema/API/resolver/permission/grant/provider/credential/key/retention/export/replay/restore/deployment/production change. EC-05 technical contract remains DRAFT; ARCHSEC review remains REVIEWED-WITH-BLOCKERS; AD-040 independent assurance remains outstanding. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+### 17.62 D02 exact EC-06 registry creation / Owner structural-write mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC06_EXACT_REGISTRY_CREATION_OWNER_WRITE_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC06-001 and current PR #1067 source.
+
+- Enumerated all ten current `RegistryService.register_*` action values and all ten current Foundation Owner-wrapper action values; explicitly separated the eight EC-06 resource types from `principal_identity` (EC-01) and `assignment` (deferred).
+- Mapped exact SYSTEM creation event actor, enrolled Owner employee actor, resource IDs, opaque scope strings, parent checks and compound Company + Business creation path. Preserved paired SYSTEM/Owner events as separate records.
+- Identified scope heterogeneity and gaps: no universal scope resolver; ReportingRelationship source does not prove manager/report Group membership; direct/internal SYSTEM events do not identify initiating principal; bounded source review is not repository-wide callsite census.
+- Inspected transaction/fault tests: only selected Group Owner-event append rejection proves rollback on SQLite reference adapter; no full per-resource SYSTEM/Owner append/lost-ack/ambiguous-commit matrix or production durability proof. Tests were inspected, not run.
+- Reconciled D01, D04, Architecture/Security, EC-01/02/03/07 boundaries and Company Factory cross-class links. Preserved no inference of legal incorporation, ownership transfer, permission grants, assignments, identity appointment or launch.
+- Explicitly kept ordinary authorized group-wide research/read/analysis/coordination low-friction; EC-06 is not a general internal access-control or per-record witness gate.
+
+Documentation/source inspection only. No runtime/schema/API/scope resolver/permission/grant/assignment/provider/credential/key/retention/export/replay/restore/deployment/production change. EC-06 D02 mapping remains bounded draft pending repository-wide callsite and cross-department closure; AD-040 independent assurance remains outstanding. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+### 17.63 D02 exact EC-07 task binding / task output / Company Factory mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC07_EXACT_TASK_BINDING_OUTPUT_COMPANY_FACTORY_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC07-001 and current PR #1067 source.
+
+- Mapped all four venture task-binding actions: proposal, independent review, read and list. Confirmed scoped Foundation permission checks, explicit preparer/reviewer resolution, immutable package fingerprint/mapping records, one-review constraint and shared Foundation SQLite transaction. Existing focused tests include append-failure rollback; inspected only.
+- Mapped all five task-output actions: submit, idempotent replay, review-queue read, accepted and rejected. Confirmed exact task/output versions, assignee-only submit, verified evidence refs, same-key digest/evidence equality, reviewer separation and payload-free sink arguments.
+- Confirmed the critical hard blocker: `TaskOutputAuditSink` is only an injected Protocol; repository search found no concrete adapter/runtime composition. Tests use list/failing fakes. Constructor does not enforce that the sink shares the repository transaction. Rollback tests prove output DB rollback on fake sink failure, not durable audit append, external acknowledgement or restart recovery. Production output audit remains UNKNOWN / NOT_PROVABLE.
+- Mapped Company Factory provisioning with exact Owner approval, shared transaction and separate EC-06 Company/Business registry events; mapped D09 workforce fit and workforce-preparation events, raw actor-ID API inputs, business scope keys and no-side-effect boundaries.
+- Preserved EC-03 catalog/Owner-decision artifacts, EC-06 registry writes, EC-02 permissions and EC-10 Group Tool execution/witness as distinct sources. No approval/provisioning/preparation/fit/binding/output event is inferred to mean execution, assignment, legal formation, permission grant or launch.
+- Reconciled D01 UNKNOWN/no-blind-retry, D04 reason/payload minimization, Architecture/Security concrete sink and actor binding, and AD-040 independent assurance. Preserved low-friction authorized group-wide collaboration.
+
+Documentation/source inspection only; no tests executed and no runtime/schema/API/sink/provider/permission/assignment/dispatch/credential/key/retention/export/replay/restore/deployment/production change. EC-07 D02 remains technically blocked by the missing concrete durable TaskOutputAuditSink/runtime composition and failure/recovery evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+### 17.64 D02 exact EC-08 TIA commercial / ToolBroker producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_EXACT_PRODUCER_MAPPING_2026-12-07.md` against D05-W1-EC08-001 and current-main source.
+
+- Mapped all exact D05 EC-08 actions: request/counterparty create/read; evidence add and website-inspection evidence; discovery; website inspection; verification; RFQ create/read/submit-for-approval; offer receive/read; analysis; risk review; report generation; and `tia.tool.invoke`.
+- Corrected the RFQ boundary: `tia.rfq.dispatch` is only the EC-03 Foundation ApprovalRequest action identifier. The observed TIA application transitions the RFQ to `ready_for_approval` and emits `tia.rfq.submit_for_approval`; no outbound dispatch/delivery producer was identified. Approval is not delivery.
+- Confirmed TIAApplication derives employee actor from TrustedRequestContext and writes Foundation AuditEvent with Business scope and completed outcome, but its constructor does not enforce shared connections. Existing tests use Foundation in-memory storage and separate TIA SQLite stores. The apparent transaction wrappers therefore do not prove atomic TIA-record + Foundation-event commits.
+- Mapped read-after-access audit append behavior for request/counterparty/RFQ/offer reads; append rejection/lost acknowledgement can leave actual access with incomplete/ambiguous history. Discovery/website adapters may create external effects that local rollback cannot reverse.
+- Confirmed a concrete `FoundationRegistryToolAuditSink` exists for ToolBroker, but it accepts any Foundation repository and only SQLite reference persistence is tested. Runtime accepts the sink by injection and does not universally prove its connection/provider/durability.
+- Mapped ToolBroker outcomes: started, completed, idempotent_replay, not_executed_* and outcome_unknown. Found a critical started-event ambiguity window: append exception triggers `release_unstarted`; if the append committed but its acknowledgement was lost, the same idempotency key may be claimed and the adapter invoked again. Terminal append failure follows committed invocation result. Actor is `worker_id or role_id`, not resolved to the application employee/principal identity.
+- Tests inspected, not run. No code/runtime/schema/API/provider/permission/outreach/dispatch/spending/credential/key/retention/export/replay/restore/deployment/production changes. Preserved low-friction authorized Group-wide commercial research and coordination.
+
+EC-08 D02 remains REVIEW REQUIRED / TECHNICALLY BLOCKED pending D01/D04/Architecture-Security treatment of read append failures, external-effect ambiguity, ToolBroker start/terminal acknowledgement recovery, actor binding, shared transaction/outbox semantics and production persistence. AD-040 remains open.
+
+### 17.65 D02 exact EC-09 provider / model usage source-outbox / relay mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_EXACT_SOURCE_OUTBOX_RELAY_MAPPING_2026-12-07.md` against D05-W1-EC09-001 and current-main source.
+
+- Mapped all ten exact D05 EC-09 Foundation actions across three distinct streams: provider reconciliation (settle/release/Owner-approved overrun), provider usage (reservation/settlement/pre-invocation release), and model usage (reservation/release/count/uncertain outcome).
+- Confirmed source mutation + terminal outbox insertion are designed within the same caller-managed SQLite transaction for reconciliation, provider usage and model usage. Deterministic event IDs, append-or-confirm and source acknowledgement-after-confirmation are implemented in the bounded relays.
+- Mapped coordinated reconciliation CAS across invocation ledger, provider reservation and case; exact provider evidence/no-execution evidence; independent reviewer role; and exact Owner-approved overrun linkage to EC-03 approval evidence.
+- Confirmed model usage has an actor resolver that authenticates role or exact worker+attempt and freezes employee actor ID before relay. Reconciliation and provider-usage relays currently preserve role/supplied actor IDs; trusted production actor mapping is not established.
+- Confirmed `ReconciliationAuditSink` remains Protocol-only in bounded search for inspect/decision/transaction failure/partial mismatch events; those calls are not included in the exact D05 Foundation event list and are not proven durably delivered.
+- Identified remaining limits: Foundation filtered event lookup has no completeness token/snapshot proof; reference SQLite is not independent production durability; provider usage envelope/call-site coverage and metering authenticity need exact caller proof; outbox fault/ack behavior must be verified per stream.
+- Tests inspected, not run. No paid usage, provider/model selection, spending, payment, credentials, key custody, retention, runtime/schema/API/provider/production changes. Preserved low-friction Group-wide commercial collaboration.
+
+EC-09 D02 remains REVIEW REQUIRED pending caller/source coverage, actor trust, ReconciliationAuditSink disposition, complete-history confirmation semantics and production failure-domain decisions. D01/D04/Architecture-Security and AD-040 remain open.
+
+
+### 17.66 D02 exact EC-10 Group Tool execution / witness source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC10_GROUP_TOOL_EXECUTION_WITNESS_EXACT_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC10-001 and bounded current-main inspection of the GroupToolBroker, local audit/outbox, Foundation context adapter, append-witness, anchor and witness-history modules.
+
+- Mapped the exact five `PreparedGroupToolAuditEvent` outcomes, per-event `PREPARED/COMMITTED` witness lifecycle, four local outbox states, separate local hash-chain verification, `AuditChainAnchor` and witness-history proof records. Preserved EC-08 TIA `tia.tool.invoke`, Foundation `AuditEvent`, EC-11 recovery packages and EC-12 SecretAccessAuditEvent as separate evidence families.
+- Confirmed GroupToolBroker revalidates trusted session, assigned employee, task package, exact tool/version, capability, permission, structured scope, contract, approval and idempotency before adapter invocation. Its mandatory audit port rejects legacy sinks that expose only `record_attempt`.
+- Identified a critical started-event lost-ack ambiguity: any exception from the `started` witness append currently releases the unstarted invocation claim. If the append committed but its acknowledgement was lost, the same idempotency key may be claimed and the adapter invoked again. Same-identity reconciliation is required before release/retry.
+- Mapped terminal append ambiguity: adapter effect/result may be committed before terminal audit append is confirmed; incomplete witness evidence cannot be represented as a witnessed completion.
+- Confirmed the five-operation `AuditAppendWitnessStore` is a Protocol; in-memory and SQLite witness stores are test/reference implementations. The production witness port lacks authenticated complete committed-history enumeration and cryptographic receipt verification. The witness-history completeness module is not integrated with coordinator/provider.
+- Confirmed `AuditAnchorStore` is a Protocol with in-memory tests only; no independently administered production anchor, trust root, authenticated receipt or anti-rollback proof is established. Local hash-chain integrity, per-event receipt and anchor remain distinct proofs.
+- Inspected focused test suites and reference lost-ack/restart/concurrency cases; tests were not run. None establishes production provider durability or independent failure-domain separation.
+- Preserved the commercial-throughput rule: EC-10 witness eligibility is not access control and must not obstruct authorized Group-wide collaboration or ordinary internal research/read/analysis/coordination.
+
+Documentation/source inspection only. No runtime/schema/API/provider/permission/credential/key/retention/recovery/restore/replay/deployment/production changes, no tool invocation or external commercial action. EC-10 D02 remains REVIEW REQUIRED / BLOCKED for production acceptance pending production witness/anchor, authenticated history/receipt proof, start/terminal ambiguity reconciliation, production identity/scope composition and fault evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.67 D02 exact EC-11 Recovery, Reconciliation & Evidence-Completeness source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC11_RECOVERY_RECONCILIATION_COMPLETENESS_EXACT_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC11-001 and bounded source/test inspection.
+
+- Mapped Group Tool `PreparedGroupToolAuditEvent` recovery-record creation and validation; provider-neutral `AuditRecoverySource` Protocol; signed `RecoveryManifest`, manifest-pinned pages, `RecoveryWriteReceipt`, `RecoveryCheckpoint`, epoch-transition lineage, read-only package loader, recovery/witness reconciliation, restore assessment and write-outcome resolution.
+- Confirmed the factory accepts Group Tool events only. Foundation `AuditEvent` and Secret `SecretAccessAuditEvent` have no mapped recovery adapter or complete enumeration; their coverage remains UNKNOWN / NOT_PROVABLE, not a source-loss finding.
+- Verified source logic requires exact trusted checkpoint, canonical event envelope, scope/identity match, contiguous sequence/hash chain, unique IDs, signed ordered-record root and terminal head. The reader requires exact manifest, manifest-bound cursor/pages and complete terminal range, using caller-supplied checkpoint/public key.
+- Write outcome resolution preserves one deterministic immutable identity: exact FOUND without receipt => RECEIPT_REQUIRED; exact signed receipt => DURABLE_ACKNOWLEDGED; authoritative NOT_FOUND without contradiction => RETRY_SAME_IDENTITY; unavailable => OUTCOME_UNKNOWN; conflicting identity/content/receipt => QUARANTINED. Every state remains append-blocked.
+- Recovery/witness comparison requires separately verified recovery and witness histories and exact high-water/entry matching. It does not merge stores or prove their independent durability.
+- Restore assessment is diagnostic only. Every classification, including VERIFIED_MATCH, keeps `append_blocked=true` and `requires_authorized_restore_decision=true`. No restore, replay, epoch reset or append resumption is authorized.
+- Confirmed `AuditRecoverySource` remains a Protocol; `DeterministicRecoverySourceFake` is test-only. Signed receipts/manifests prove assertions under supplied keys, not physical durability, independent administration, key custody or anti-rollback trust.
+- Inspected `tests/test_group_tool_audit_recovery_source.py` reference cases for lost-response same-identity resolution, immutable conflict, manifest-pinned pagination, signatures, checkpoint/epoch transitions, tampering, incomplete pages, witness reconciliation and append-blocked restore. Tests were not run.
+
+No runtime/provider/credential/key/retention/bridge/restore/replay/append-unblock/schema/API/deployment/production changes. Commercial-throughput guardrail preserved: recovery evidence is not access control and must not obstruct authorized Group-wide collaboration or routine internal research/read/analysis/coordination.
+
+EC-11 production recovery proof remains NOT PROVEN pending an independently administered durable source, authenticated complete read-back/enumeration, trusted keys/checkpoints, EC-10 witness-history proof, source coverage, records lifecycle and operational fault evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.68 D02 exact EC-12 Secret Access & Credential Material Lifecycle source mapping — 2026-12-07
+
+Reviewed D05-W1-EC12-001, `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` v1.1, `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_ASSESSMENT.md`, bounded D01/D04/Architecture-Security reviews, current SecretAccessService/TIA gateway source and focused tests. **Correction:** the separately named EC-12 exact-source-mapping file referenced in the prior plan entry is not present at the stated path; EC-12 has a D02 contract and technical assessment, but still requires a dedicated exact producer/action/outcome/actor/scope/identity/transaction/acknowledgement matrix. Do not count EC-12 as a completed dedicated source map until that file is created and reconciled.
+
+- Mapped current `SecretAccessAuditEvent` fields and `SecretAuditPort.record`; confirmed no event/stream/sequence/schema/operation/correlation identity, typed append acknowledgement, same-identity lookup or read-only completeness enumeration. `InMemorySecretAuditStore` is test/development only.
+- Mapped `secret.write/staged`, `secret.activate/active`, `secret.read/allowed|not_found`, `secret.list_versions/allowed`, `secret.retire/retired`, and SecretAccessService policy `denied`; identified that provider failures are not consistently recorded.
+- Confirmed F-01: write/activate/retire provider mutations precede audit append. Existing tests prove reference mutations persist when append fails; no stable operation identity/provider status lookup resolves ambiguity.
+- Confirmed F-02: denial append occurs before raising AccessDeniedError; `test_denial_audit_append_failure_replaces_access_denied` proves sink exception replaces the denial. D05/D01 require denial preservation and a separately governed bounded exception channel.
+- Confirmed successful read reaches provider before `allowed` append. A failed append prevents material return in the tested service path, but provider read occurred and no typed UNKNOWN is exposed. Not-found append failure can likewise replace the not-found result.
+- Mapped TIA pre-service local checks, Foundation denial, SecretAccessPolicy denial and ToolBroker pre/post-start audit as distinct sources. Existing tests prove Foundation denial before SecretAccessService leaves Secret stream empty; ToolBroker started/outcome_unknown is not a Secret event. TIA-local pre-start rejection characterization shows no invocation row/event; exact authoritative source for every local rejection remains UNKNOWN / NOT_PROVABLE.
+- Preserved Architecture/Security A10: Foundation `ScopedAccessControl._audit_scope_denial` append failure can also replace denial; it is a separate Foundation issue, not SecretAccess evidence.
+- Inspected gateway/provider/broker integration tests for dual authorization, exact Business alias, JIT access, rotation, redaction, policy denial, non-replayable UNKNOWN and terminal TIA append acknowledgement loss. Tests were not run; in-memory and SQLite reference fixtures do not prove production durability or independent failure domains.
+- Reconciled D01 F-01/F-02 operations, D04 records lifecycle/historical access, Architecture/Security A1–A10, and AD-040 independent assurance requirements. D02 v1.1 remains review-reconciliation draft; Architecture/Security remains REVIEWED-WITH-BLOCKERS.
+
+No runtime/schema/API/provider/permission/credential/key/retention/exception-channel/history/bridge/replay/restore/deployment/production changes. Secret bytes remain excluded from audit; ordinary authorized Group-wide commercial collaboration remains low-friction and is not restricted by audit eligibility.
+
+EC-12 exact source mapping recorded only. Cross-department D02 contract and production use remain gated; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.69 D02 cross-class integration reconciliation EC-01–EC-12 and Owner-decision correction — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_INTEGRATION_RECONCILIATION_EC01_EC12_2026-12-07.md`. **Superseded mapping-status note:** EC-08 and EC-09 exact source maps were subsequently added in §§17.70–17.71; the older statement that they remained missing is historical, not current.
+
+- Reconciled the three core event sources (Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent and SecretAccessAuditEvent), three distinct provider/model source outboxes and their Foundation relay copies, and separate witness/anchor/recovery/incident/notification proof objects.
+- Confirmed the D02 envelope is a typed correlation/link proposal only; source identities, operation identities, producer actions, actor IDs, scopes, outcomes and acknowledgements remain source-specific. Correlation does not merge records or transfer witness/recovery proof.
+- Reconciled source-map maturity: dedicated EC-01–EC-07 and EC-10–EC-12 maps exist on the current branch; dedicated exact D02 EC-08 and EC-09 maps remain missing and are next. A map's existence is not full producer/test acceptance.
+- Consolidated blockers: exact EC-08/09 producer mapping; actor and opaque-scope provenance; stable event/operation/attempt identity; boundary-specific append/relay/witness/recovery/incident outcomes; denial preservation; complete history enumeration; concrete TaskOutputAuditSink and ReconciliationAuditSink; production witness/anchor/recovery proof; D01 trusted incident/notification creation; D04 records lifecycle.
+- Corrected prior draft language requiring AD-040 external reviewer appointment/independent assurance as an internal W1 gate. Owner-approved DEC-GROUP-003 supersedes that language: external independent assessment is deferred until Owner separately explores commercialization. Internal verification, evidence, testing, security, failure-domain separation, exact-scope authorization, durable recovery, Owner approval and production gates remain mandatory. No independent certification is claimed.
+- Reaffirmed DEC-GROUP-004 and DEC-TIA-DATA-001: permitted Group commercial knowledge is reusable by authorized Agents without routine per-record approval. Audit-witness eligibility/history completeness are not access-control rules and must not block ordinary research, reads, comparison, analysis or coordination. Historical audit-log read/export remains separately governed.
+- Appended explicit supersession clarifications to the D02 cross-class draft, Architecture/Security review and AD-040 scope supplement. Their prior conflicting assurance-gate language must be read subject to DEC-GROUP-003.
+
+No runtime/schema/API/provider/permission/key/retention/bridge/history-export/replay/restore/deployment/production change. PR #1067 remains Draft. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.70 D02 exact EC-08 TIA Commercial Process & Tool Activity source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_EXACT_SOURCE_MAPPING_2026-12-07.md`; updated the EC-01–EC-12 integration matrix to record EC-08 as mapped and EC-09 as the remaining dedicated mapping.
+
+- Enumerated exact D05 EC-08 TIAApplication action call sites for request/counterparty/evidence/discovery/website/verification/RFQ/offer/analysis/risk/report. Confirmed all application records use authenticated employee ID, Business scope key, completed outcome, UUID generated at append time, and Foundation defaults for occurrence/correlation; no explicit operation ID.
+- Mapped the TIA ToolBroker `tia.tool.invoke` stream separately. Current sink actor is `worker_id or role_id`; adapter invocation actor is role ID. The sink stores task/tool/idempotency/payload-digest/approval/attempt metadata, one scope_key selected from Business/Company/Group, and a UUID event ID. Raw payload and secret material are excluded.
+- Enumerated ToolBroker observed outcomes: started, completed, idempotent_replay, not_executed_destination_fence_unavailable, not_executed_fence_unavailable, not_executed_stale_lease, not_executed_before_provider and outcome_unknown. Local pre-entry checks and Foundation call-time denial do not emit `tia.tool.invoke`; Foundation authorization is EC-02. No generic event/queue proposed.
+- Confirmed EC-08 `tia.rfq.submit_for_approval` links to separate EC-03 Foundation approval request action `tia.rfq.dispatch`; this is not evidence of external RFQ delivery. EC-05 evidence, EC-07 task/output, EC-09 usage, EC-10 witness and EC-12 Secret streams remain separate.
+- Identified application read-after-access audit append ambiguity; discovery/website adapters may have external effects before terminal audit; the Foundation transaction context does not prove atomicity with separately injected TIA repository connections (inspected acceptance tests use in-memory Foundation plus SQLite TIA stores); no typed append receipt or same-identity lookup.
+- Inspected `tests/test_tia_foundation_audit_sink.py`, `tests/test_tia_phase5_application.py`, `tests/test_tia_phase5_end_to_end.py`, and `tests/test_tia_request_to_report_acceptance.py`; tests were not executed. SQLite reopen and happy-path evidence do not prove production independence or append-failure conformance.
+- D02 cross-class integration map now marks EC-08 mapped with conditions; EC-09 remains the next dedicated exact source-map task.
+
+No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production changes. PR #1067 remains Draft. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN.
+
+
+### 17.71 D02 exact EC-09 Provider, Model & Usage Accounting source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_ACCOUNTING_EXACT_SOURCE_MAPPING_2026-12-07.md`; updated the cross-class EC-01–EC-12 integration matrix. Dedicated exact source-map documents now exist for all twelve D05 classes; this does not mean all conditions are closed.
+
+- Mapped three distinct EC-09 source streams: reconciliation case/invocation/provider-usage coordinated terminal outbox; provider-usage reservation/settlement/pre-invocation-release outbox; and LOCAL/FREE model-usage lifecycle/outbox. Foundation relay copies, local source rows, service-level audit protocol calls and Group Tool witness/recovery remain distinct.
+- Reconciliation settlement/release and Owner-approved overrun use deterministic case/action/evidence or approval-digest event identities; source state, invocation state, usage state and terminal outbox are committed in one exact shared SQLite connection transaction. Relay append-or-confirms exact immutable Foundation event before source acknowledgement.
+- Provider usage reserve/settle accept optional audit_event metadata; if omitted, the corresponding outbox event is not written. Pre-invocation release requires exact metadata and original reservation event. Over-reservation commits RECONCILIATION_REQUIRED and raises before normal settled outbox creation; later reconciliation/overrun has a distinct event. Actual caller composition remains to be proven.
+- Model usage creates source event and outbox in the same transaction as lifecycle state; relay uses exact role/worker resolver, persists resolved Foundation actor, appends/compares deterministic event identity and acknowledges after confirmation. Resolver is injected; no production configuration was identified.
+- `ReconciliationAuditSink` remains Protocol-only for inspect/decision_authorized/failure/partial/final service-level calls. F07 review and tests use fake sinks; D05 EC-09 excludes these actions absent a concrete adapter and approved exact mapping.
+- Inspected reconciliation, provider usage, model usage and overrun test suites for transaction rollback, append-before-ack retry, lost acknowledgement, exact-event conflict, incomplete read, resolver, exact approval binding and ambiguous terminal states. Tests were not executed; reference SQLite/fake adapters do not prove independent production durability.
+- AD-040 external reviewer assignment remains non-blocking under DEC-GROUP-003; internal Owner-led verification and all security/recovery/production gates remain required.
+
+No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.72 D02 cross-class actor/scope/identity/transaction/acknowledgement matrix — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_ACTOR_SCOPE_IDENTITY_TRANSACTION_ACK_MATRIX_2026-12-07.md` consolidating all twelve dedicated D02 source maps.
+
+- Compared all twelve classes by source authority, actor provenance, scope representation, event/source identity, transaction boundary, append/relay acknowledgement and principal unresolved conditions.
+- Reaffirmed that employee, principal, role, worker, SYSTEM and Owner identities are not interchangeable; no generic scope parser or inferred historical scope is allowed.
+- Separated source mutation, source outbox, Foundation relay, Group Tool witness, recovery receipt, historical enumeration, incident creation and external notification states. Proposed boundary-specific result vocabulary is explicitly a future drafting aid, not an accepted API/schema.
+- Prioritized cross-class blockers: denial preservation; actor/scope binding; exact transaction connection and commit order; stable same-identity append/ack and UNKNOWN/quarantine; complete history enumeration; concrete production composition for TaskOutputAuditSink, ReconciliationAuditSink, model actor resolver, Secret audit/provider, witness and recovery; D01 incident/notification; D04 records lifecycle.
+- Reaffirmed DEC-GROUP-004 and DEC-TIA-DATA-001: permitted Group commercial knowledge remains reusable by authorized Agents without routine per-record approval. Audit-witness eligibility and history completeness do not gate ordinary authorized research/read/analysis/coordination.
+- Reaffirmed DEC-GROUP-003 correction: AD-040 external reviewer appointment is not an internal delivery gate; Owner-led internal verification remains required and no independent certification is claimed.
+
+Dedicated exact source maps exist for EC-01–EC-11. EC-12 is represented by its D02 v1.1 technical contract and source assessment but still needs a separately filed exact producer/source matrix. This is documentary mapping progress, not D02 contract acceptance, W1 exit or production evidence. No runtime/schema/API/permission/provider/key/retention/history/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.73 D02 cross-class denial-preservation source reconciliation — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_DENIAL_PRESERVATION_SOURCE_RECONCILIATION_2026-12-07.md` and updated the cross-class D02 draft §12 / Gate F.
+
+- Reconciled EC-01 human/workload authentication and RequestAuthenticationGuard: Foundation append failure can replace AuthenticationError or AccessDeniedError; workload replay-marker consumption is a separate earlier commit and is not undone by preserving the denial.
+- Reconciled EC-02 AccessController and ScopedAccessMixin: denied access-evaluation branches append inline before raising; append failure can replace AccessDeniedError. Missing/inconsistent targets remain RecordNotFoundError, not a denial. Allowed-path append failures are separate and must not be relabelled as denied.
+- Reconciled EC-12 SecretAccessService `_authorize`: SecretAuditPort failure can replace AccessDeniedError. TIA pre-service local/Foundation denial is not a SecretAccess event; TIA-local source coverage remains UNKNOWN / NOT_PROVABLE where no authoritative event path is established.
+- Defined a result/evidence separation proposal: DENIED remains DENIED, NOT_FOUND remains NOT_FOUND, authentication failure remains its original result, and a possibly completed external effect with uncertain terminal evidence remains UNKNOWN. This is not a shared accepted enum/API.
+- D01 EC-12 requires a separate bounded operational exception and explicit UNKNOWN if that channel is unavailable. No single concrete production exception channel is established by reviewed source. Do not create a parallel queue or claim alert delivery without acknowledgement evidence.
+- Added source-specific append-failure fault cases. Existing tests were inspected, not executed; bounded searches did not identify the exact denial-append fault tests for EC-01/EC-02/EC-12.
+- Corrected D02 Gate F: Owner-led internal source review, adversarial analysis, test design/execution, integration checks and evidence reconciliation remain required. Under DEC-GROUP-003, AD-040/external independent reviewer appointment is not an internal W1 delivery prerequisite; no independent certification is claimed.
+
+### 17.74 Cross-class mapping count and status correction — 2026-12-07
+
+Corrected prior entries to avoid overstating documentary completion:
+- EC-01–EC-11 have dedicated exact D02 source-map documents in the current PR branch.
+- EC-12 has the D02 v1.1 technical contract and source assessment, but the separately referenced exact-source-mapping file was not found at the previously stated path. A dedicated EC-12 producer/action/outcome/actor/scope/identity/transaction/ack matrix remains required.
+- EC-08 and EC-09 maps are present (§§17.70–17.71); older §17.69 text saying they were still missing is superseded.
+
+This correction is material: a contract/assessment is not a substitute for the exact source matrix. No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production action is authorized. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.75 EC-12 exact source, identity, transaction and acknowledgement map — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC12_SECRET_ACCESS_EXACT_SOURCE_IDENTITY_TRANSACTION_ACK_MAP_2026-12-07.md` after re-opening current-main EC-12 source, tests, D02 v1.1, D01/D04 bounded reviews, Architecture/Security disposition and the existing TIA pre-service source map.
+
+- Mapped SecretAccessService `_authorize`, `put_version`, `activate_version`, `retrieve_jit`, `list_versions`, and `retire_version` to exact actions, observed outcomes, actor/scope source and effect-before-append ordering. Explicitly recorded `list_versions` policy action `secret.read` versus emitted action `secret.list_versions`.
+- Mapped ToolBroker pre-start checks and post-start secret-gateway rejections. Gateway-local and second Foundation denials after `started` currently escape as generic ToolBroker `outcome_unknown`; this does not establish provider invocation and must not be re-labelled as a Secret denial.
+- Mapped concrete FoundationAgentCapabilityAuthorizer: workload credential acquisition, virtual-agent authentication, worker identity check and scoped permission check remain Foundation source boundaries. Secret event actor currently means role ID, not automatically worker/employee/Foundation principal.
+- Recorded no Secret event ID, operation ID, stream ID, sequence, schema version or correlation ID; TIA correlation and idempotency data are not copied into SecretAccessAuditEvent. No generic identity synthesis approved.
+- Recorded separate provider and audit ports, provider effect before terminal append for write/activate/retire/read/list, denial append before AccessDeniedError, and absence of typed append acknowledgement, shared transaction, production composition or provider idempotency/status contract.
+- Corrected evidence inventory: PR #961 already added and merged the reference mutation-then-append-failure characterization tests for write/activate/retire, plus denial/read append-failure probes. Its exact-head TIA Reconciliation, Final Enterprise Batch and Project Activity Ledger runs passed. These are historical deterministic reference tests, not production durability or current PR #1067 checks; no tests were executed in this increment.
+- Reconciled D01 F-01/F-02 operational requirements, D04 provenance/history/lifecycle constraints and Architecture/Security A1–A10 blockers. A1–A10 remain open; this source map does not close them.
+
+EC-12 now has a dedicated exact source map as well as its D02 v1.1 contract and assessment. EC-01–EC-12 documentary source-map coverage is now present in this PR branch, but technical contracts remain unaccepted and the map is not implementation authorization. No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.76 EC-12 D02 governance gate reconciliation — 2026-12-07
+
+Updated `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` §12 to reconcile its review-sequence language with DEC-GROUP-003 (Owner decision, 2026-12-06).
+
+- Owner-led internal verification remains mandatory: exact source review, adversarial analysis, fault-test design/execution, integration checks, evidence reconciliation and explicit internal disposition of material conditions.
+- AD-040/external independent reviewer appointment is not an internal W1 delivery, D02 drafting or internal contract-acceptance prerequisite. External independent assessment is deferred unless the Owner separately elects to explore commercialization or requests it.
+- Historical contract references to AD-040 must not be read as an internal blocker or as proof of independent certification. Internal Architecture/Security, D01/D04, D05, evidence and Owner-reserved gates remain intact.
+- D02 v1.1 remains review-reconciliation draft / unaccepted; A1–A10 remain open. No runtime/production changes.
+
+
+### 17.77 D02 cross-class technical contract draft v0.2 — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_TECHNICAL_CONTRACT_DRAFT_V0_2_2026-12-07.md` as a consolidated review draft based on the EC-01–EC-12 exact source maps, the cross-class actor/scope/identity/transaction/acknowledgement matrix, denial-preservation reconciliation, D01/D04 bounded dispositions and GAP-06/GAP-07 proposals.
+
+- Establishes source-native identity, actor provenance, opaque exact scope, boundary-specific transaction/acknowledgement, UNKNOWN/same-identity resolution and conflict/quarantine principles without introducing a common runtime schema/API.
+- Consolidates the EC-01/EC-02 denial-append fault requirements and distinguishes DENIED, NOT_FOUND, authentication failure, allowed-path append failure and UNKNOWN external-effect ambiguity. EC-02's scoped denial fault test is existing characterization evidence; EC-01 dedicated denial-append tests were not found in the bounded search. No tests were executed.
+- Keeps Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent, SecretAccessAuditEvent, source outboxes, witness/recovery proofs, incidents and notifications distinct.
+- Reconciles D01 incident/notification creation gaps and D04 lifecycle/history/export open decisions without inventing a queue, API, retention value, legal-hold trigger or delivery proof.
+- Preserves DEC-GROUP-004 / DEC-TIA-DATA-001 low-friction authorized Group commercial sharing; witness eligibility and history completeness are not access-control gates.
+- Keeps GAP-06/GAP-07, D02, W1/#521 and production gates open. External independent reviewer appointment is not an internal prerequisite under DEC-GROUP-003; no independent certification is claimed.
+
+Documentation-only. No runtime/schema/API/permission/provider/credential/key/retention/history-export/bridge/replay/restore/deployment/production changes. D02 v0.2 is DRAFT / NOT ACCEPTED. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.78 EC-01 / EC-02 denial-append fault-test inventory — 2026-12-07
+
+Added `docs/implementation/W1_EC01_EC02_DENIAL_APPEND_FAULT_TEST_INVENTORY_2026-12-07.md` after bounded inspection of current-main `tests/test_request_boundary.py`, `tests/test_trusted_identity.py`, `tests/test_session_administration_atomicity.py`, `tests/test_scoped_access_control.py` and `tests/test_foundation.py`.
+
+- Distinguished normal authentication/denial tests and successful-session rollback tests from true denial-append-failure injection coverage.
+- Recorded exact EC-01 normal-path tests and the bounded-search result: no dedicated denial-append-failure test was located for human/workload authentication or RequestAuthenticationGuard denial paths.
+- Recorded EC-02's existing `test_denial_audit_append_failure_replaces_scoped_access_denial` as defect characterization, not a passing regression; equivalent legacy `AccessController.require` fault coverage was not located in the bounded search.
+- Added source-specific required fault cases for preserving AuthenticationError, AccessDeniedError and RecordNotFoundError, separating allowed-path append failure, and handling mutation-before-append ambiguity and exact scope.
+- Reaffirmed that no trusted D01 incident/notification exception channel is established; no direct low-level persistence or parallel queue is approved.
+
+Source/test inspection only. No tests were executed and no runtime behavior changed. D02 v0.2 remains DRAFT / NOT ACCEPTED; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.79 Architecture/Security A1–A10 closure evidence crosswalk — 2026-12-07
+
+Added `docs/implementation/W1_ARCHSEC_A1_A10_CLOSURE_EVIDENCE_CROSSWALK_2026-12-07.md` from the exact A1–A10 conditions in `SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` §§10.1–10.10 and the bounded Architecture/Security disposition.
+
+- Separates documented, partially evidenced, open and Owner-reserved work; no A1–A10 item is marked closed merely because a draft defines the target behavior.
+- Records current evidence and remaining closure requirements for TIA-local denial provenance, trusted actor/scope, durable intent/idempotency, Secret and Foundation denial preservation, provider UNKNOWN semantics, caller wrappers, historical read, common-mode failure domains and metadata minimization.
+- Recognizes historical PR #961 Secret denial fault characterization as defect evidence, not a passing fix. A10 Foundation fault coverage and A1/A6 TIA source classification remain incomplete.
+- Confirms DEC-GROUP-003: external independent reviewer appointment is not an internal prerequisite; Owner-led internal verification remains mandatory and no independent certification is claimed.
+- Preserves commercial throughput: audit witness/history completeness is not an access-control rule; ordinary authorized Group commercial knowledge sharing remains low-friction.
+
+Documentation-only; no tests were run and no runtime or production changes were made. A1–A10 remain OPEN; D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.80 A1 / A6 TIA denial-source and caller-outcome reconciliation — 2026-12-07
+
+Added W1_A1_A6_TIA_PRE_SERVICE_DENIAL_AND_CALLER_OUTCOME_RECONCILIATION_2026-12-07.md and corrected the A1/A6 rows in W1_ARCHSEC_A1_A10_CLOSURE_EVIDENCE_CROSSWALK_2026-12-07.md.
+
+- Corrects the prior evidence characterization: the current branch already contains seven integrated ToolBroker → TIA gateway → SecretAccessService characterization probes, not only direct gateway tests. They use a fake Foundation authorizer and in-memory test stores, so they do not prove concrete Foundation audit emission or production behavior.
+- Enumerates ToolBroker pre-start checks and separates input/configuration errors, task capability/effect/approval decisions, lease/fence decisions, Foundation authorization, and invocation-ledger lifecycle failures. No blanket new audit event is inferred.
+- Maps gateway-local and second Foundation denials after TIA started: they produce no Secret event and no adapter call, but the current ToolBroker stores generic outcome_unknown. This is not proof the provider was invoked.
+- Maps Secret policy denial to Secret denied plus TIA generic outcome_unknown; maps terminal TIA append acknowledgement loss after adapter completion to ledger completed with cached read-only replay possible. These are characterization findings, not accepted semantics.
+- A1/A6 remain PARTIALLY EVIDENCED / OPEN. Concrete Foundation authorizer/audit tests, exhaustive local branch tests, terminal-ack resolution and full redaction evidence remain open.
+
+No tests were executed. Documentation-only; no runtime/API/schema/permission/provider/credential/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.81 A2 trusted actor and exact scope source reconciliation — 2026-12-07
+
+Added W1_A2_TRUSTED_ACTOR_AND_EXACT_SCOPE_BINDING_RECONCILIATION_2026-12-07.md and updated A2 in the Architecture/Security closure crosswalk.
+
+- Distinguishes role_id, Foundation principal_id, employee_id, worker_id, attempt_id and task/correlation references. None is interchangeable by default.
+- Confirms the concrete policy-bound authorizer obtains worker-specific credentials and checks authenticated Foundation employee_id equals the exact task-store worker_id; task policy and lease bind worker/attempt.
+- Finds role-only ToolBroker actor_id and SecretAccessContext principal_id remain role_id metadata; Foundation principal/employee are not propagated into those records in inspected path.
+- Secret gateway maps alias to exact Business key and performs fresh Foundation authorization; Secret audit context does not carry Group/Company. No inferred scope widening or generic parser is authorized.
+- A2 remains PARTIALLY EVIDENCED / OPEN. Concrete identity-binding tests, Foundation audit actor/scope proof, role-only semantics, cross-source continuity, and authoritative versioned scope resolver remain open.
+
+No tests executed; documentation-only. No runtime/API/schema/permission/provider/credential/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three production gates NOT PROVEN; TIA production integration after accepted W7.
+
+
+### 17.82 A3 TIA invocation identity, idempotency and UNKNOWN outcome reconciliation — 2026-12-07
+
+Added `W1_A3_TIA_INVOCATION_IDEMPOTENCY_AND_UNKNOWN_OUTCOME_RECONCILIATION_2026-12-07.md` after current-branch inspection of ToolBroker, ToolInvocationLedger, Foundation audit sink, provider adapters, local discovery candidate destination and existing tests.
+
+- Confirmed the single TIA effect record is keyed by task ID + full tool contract reference + idempotency key and binds exact Group/Company/Business scope plus canonical payload digest. Policy-bound claims atomically check worker/attempt/fencing generation on the shared SQLite task-store connection. SQLite remains a reference/development adapter, not production durability proof.
+- Identified a critical start-audit ambiguity: any `started` audit exception triggers `release_unstarted` and deletes the ledger claim. Because the audit interface returns no commit receipt and does not distinguish definite rejection from committed-but-lost acknowledgement, a retry can potentially claim and invoke again after the first audit event committed.
+- Confirmed terminal audit append follows local ledger completion. If terminal append/acknowledgement fails, caller sees reconciliation error while ledger remains completed; READ_ONLY cached replay remains possible, while writes are not blindly replayed. No same-event receipt/resolution interface was established.
+- Mapped actual adapter boundaries: READ_ONLY provider calls pass a key and use governed usage receipts but provider-side deduplication is unproven; website fetch precedes parser usage reservation and has no task fence; local discovery candidate write has a same-SQLite destination fence but crash-after-destination-commit/before-ledger-complete remains ambiguous; no concrete TIA external-send adapter was found in the inspected matrix.
+- Existing ToolBroker tests cover read replay, key/payload mismatch, write non-replay, duplicate concurrent claims, timeout UNKNOWN and terminal audit failure. The start-audit failure test covers release/retry after an ordinary failure, not committed append with lost acknowledgement. Tests were inspected, not run.
+- Required closure evidence includes commit-vs-ack semantics, safe non-replayable handling of ambiguous start audit, stable operation identity across retries/attempts, same-identity terminal resolution, provider-specific idempotency/status/fencing evidence, crash/restart/concurrency fault tests, production persistence/failure domains and caller-vs-ledger-vs-audit-vs-provider state matrix.
+- No second effect journal is proposed. Preserve one ToolInvocationLedger; keep Foundation audit and provider-native receipts/status as distinct evidence sources. Preserve low-friction authorized Group-wide commercial collaboration; audit witness eligibility is not an access-control gate.
+
+A3 remains PARTIALLY EVIDENCED / OPEN. Documentation/source inspection only; no application tests were run and no runtime/API/schema/provider/credential/key/permission/retention/replay/restore/deployment/production change was made. A1–A10 remain OPEN; D02 v0.2 DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.83 A4 Secret denial preservation and exception-channel reconciliation — 2026-12-07
+
+Added `W1_A4_SECRET_DENIAL_PRESERVATION_AND_EXCEPTION_CHANNEL_RECONCILIATION_2026-12-07.md` after exact source/test inspection of `src/group_foundation/secrets.py`, `tests/test_secret_provider.py`, D01 EC-12 operational review, D02 EC-12 technical contract/test plan and Architecture/Security EC-12 review.
+
+- Confirmed current `SecretAccessService._authorize` records the `denied` SecretAccessAuditEvent before raising AccessDeniedError. If `SecretAuditPort.record` raises, its exception replaces the denial. The protected SecretStore operation is not entered on this branch.
+- Confirmed `test_denial_audit_append_failure_replaces_access_denied` explicitly characterizes the defect by expecting the sink RuntimeError and asserting no SecretStore read. It is not a passing denial-preservation regression.
+- Recorded historical PR #961/test-head/workflow evidence as historical characterization only; it was not rerun in this increment and is not proof of a fix or production behavior.
+- Reconciled D01's required behavior: preserve denial; separately report bounded metadata; if the exception/alert channel is unavailable or acknowledgement unknown, keep denial and track a separate UNKNOWN operational condition; no fabricated Secret event for pre-Service denial; no parallel queue.
+- Current trusted exact-scope incident/notification creation, cross-record acknowledgement, external delivery and independent exception-channel failure domain are NOT PROVEN. Low-level incident/inbox persistence is not a trusted API and must not be called directly from SecretAccessService.
+- Added exact-head fault-test requirements for denied audit append definite rejection and lost acknowledgement, exception-channel success/rejection/lost acknowledgement, common-mode failure, redaction and absence of protected side effects.
+- Kept Foundation denial paths/A10 separate; this EC-12 Secret source review does not imply that Foundation or TIA gateway denials are fixed.
+
+A4 remains DEFECT CONFIRMED / FIX AND EXCEPTION CHANNEL OPEN. A10 and A1–A3/A5–A9 remain as separately recorded. Documentation/source inspection only; no tests were run and no runtime/API/schema/permission/provider/credential/key/retention/incident/notification/queue/replay/restore/deployment/production change was made. D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.84 A5 TIA provider failure and UNKNOWN outcome reconciliation — 2026-12-07
+
+Added `W1_A5_TIA_PROVIDER_FAILURE_AND_UNKNOWN_OUTCOME_RECONCILIATION_2026-12-07.md` after exact current-branch inspection of `src/ai_group_platform/provider_execution.py`, `src/ai_group_platform/usage.py`, `src/tia/provider_tool_adapters.py`, ToolBroker/effect-fencing matrix and provider execution/TIA integration tests.
+
+- Confirmed Business-scoped provider usage reservation occurs before Discovery provider entry, with stable identity derived from Business/provider/ToolBroker idempotency key and `reject_existing=True`.
+- Confirmed async executor's `ProviderInvocationNotStarted` represents pre-provider release success; `ProviderOperationFailed` deliberately combines operation failure and unknown outcome after provider entry; `ProviderAccountingFailed` retains reservation when receipt/metering/settlement is uncertain.
+- Confirmed any generic exception or cancellation after operation entry becomes ProviderOperationFailed, without a provider-specific definitive-rejection/no-effect classifier. Therefore an HTTP/SDK error or provider exception cannot be treated as safe retry based on generic exception type/message.
+- Confirmed typed receipt identity validation (provider/service/attempt/currency), settlement from explicit receipt, overrun to RECONCILIATION_REQUIRED, and SQLite reference transaction for usage settlement plus immutable usage-audit outbox.
+- Identified pre-invocation nuance: if usage-reserved audit fails and reservation release succeeds, provider operation is not entered; if release itself fails, ProviderAccountingFailed is raised although provider operation was not entered by this executor path. Exception type alone is not sufficient to reconstruct entry state.
+- Identified Website Inspection split: pinned HTTP fetch happens before parser usage reservation; fetch and parser are distinct external/read boundaries and neither interface provides task fencing. Fetch cost/usage is not covered by parser reservation.
+- Inspected tests cover timeout/cancellation non-replay, duplicate reservation, receipt mismatch/missing, overrun, pre-invocation release, Discovery UNKNOWN and reconciliation case, and Website integration. Tests were inspected, not run; they do not prove provider remote deduplication/status lookup or production durability.
+- Added a proposed source-specific classification (pre-provider rejection, provider-rejected-no-effect with provider proof, provider outcome UNKNOWN, result-received/accounting-unknown, settled, conflict) and exact-head fault/evidence requirements. This is not an accepted shared enum/API.
+- Preserved no-blind-replay, no alternate-worker failover after ambiguous entry, one ToolInvocationLedger, and low-friction routine Group-wide internal commercial research/read collaboration.
+
+A5 remains PARTIALLY EVIDENCED / OPEN. Documentation/source inspection only; no tests or runtime changes. D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.85 A7 historical audit read and access-history reconciliation — 2026-12-07
+
+Added `W1_A7_HISTORICAL_AUDIT_READ_AND_ACCESS_HISTORY_RECONCILIATION_2026-12-07.md` after exact source inspection of FoundationApplication, RegistryRepository, SQLiteRegistryRepository, audit-history/trusted-identity tests, D05 EC-05-001, D02 EC-05 review/test plan, and GAP-07/history-proof reviews.
+
+- Current `audit_history_as_owner` validates trusted employee context, checks enrolled Owner identity, appends `audit_history.read` with allowed/denied outcome, then queries history. It records actor and a fixed `governance:audit` scope key, but no declared purpose, correlation filter, resource-type filter, snapshot, cursor/page, result count or export identity. Resource ID is requested resource_id or `*`.
+- The fixed scope key is not exact Group/Company/Business binding; scope_key remains opaque and must not be parsed.
+- Direct `audit_history` query helper exists and accepts correlation/resource_type/resource_id filters. External reachability is not established by source presence alone; exhaustive service/API call-site census remains required.
+- Foundation list contract has no event-ID/scope filter, bounded limit, cursor, snapshot token, high-water, expected count or terminal completeness assertion. In-memory sorts by occurred_at; SQLite orders by occurred_at,rowid; neither is a stable cross-store page boundary.
+- Existing tests characterize Owner-only allow/non-Owner deny, audit event creation, append-failure replacing non-Owner denial, filtered query behavior, persistence across SQLite reopen and empty result for unknown correlation. Tests inspected, not run.
+- No general history export/download API was observed in the inspected application facade. D05 EC-05-001 expressly does not imply every export/download is exposed or audited; no export permission/producer is inferred.
+- D02 and history-proof reviews require exact scope/filter/cursor binding, immutable high-water snapshot, stable bounded pages, counts, gap/duplicate detection, terminal proof, purpose/least-privilege review and export/retention/legal policy. These remain proposed/open; no runtime contract approved.
+- A7 remains DESIGN BASELINE PRESENT / POLICY AND PROOF OPEN. D05 EC-05-001 remains policy-class boundary only; it grants no access or export permission. GAP-07 remains OPEN.
+- Preserved separation of historical audit inspection from ordinary authorized Group-wide commercial knowledge reads/research/analysis. No per-record approval friction added.
+
+Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+## 17.86 — W1 A8 threat model and failure-domain independence reconciliation (2026-12-08)
+
+- Added `docs/implementation/W1_A8_THREAT_MODEL_AND_FAILURE_DOMAIN_INDEPENDENCE_RECONCILIATION_2026-12-08.md`.
+- Reviewed current branch source for SecretAccess (`secrets.py`), Group Tool witness (`audit_witness.py`), anchor (`audit_anchor.py`), recovery source/reader, Foundation SQLite audit persistence, and existing W1 D01 / witness / recovery evidence reviews.
+- Confirmed distinct logical event models and interfaces: SecretAccessAuditEvent/SecretAuditPort; Foundation AuditEvent/RegistryRepository; Group Tool PreparedGroupToolAuditEvent/local SQLite audit-outbox/witness; separate anchor Protocol; provider-neutral recovery source and checkpoint models.
+- Confirmed limits: Secret audit/store adapters are in-memory references; in-memory witness store is a test double without durability/anti-rollback; SQLite witness adapter evidence is test-only; anchor independent-store requirement is a Protocol, with no selected production provider; recovery source is a Protocol and current factory consumes Group Tool events only; Foundation and Secret recovery remain UNKNOWN / NOT_PROVABLE.
+- D01 reuse path includes HealthRegistry/MetricRegistry in-process primitives, HealthIncidentBridge, Business-scoped incident service and local SQLite internal inbox. No generic trusted Secret exception-creation path, external delivery receipt, paging/on-call service or independently administered exception channel is established by inspected sources.
+- No evidence establishes actual production provider/region/account/process topology, common or separate privileged administrators, identity-provider dependencies, key custody, backup/restore accounts, monitoring transport or independent failure domains. Distinct abstractions/tables/test doubles are not independence evidence.
+- Recorded common-mode threats and exact evidence required to resolve them. Preserved original denial semantics, no parallel exception queue/second effect journal/direct low-level persistence, and no added friction to routine authorized Group-wide commercial reads/research/analysis.
+- A8 status: **SOURCE INVENTORY COMPLETED FOR THIS BOUNDED REVIEW; FAILURE-DOMAIN INDEPENDENCE NOT PROVEN; OPEN**. Architecture/Security + D01 evidence and Owner-reserved decisions remain required where applicable.
+- Documentation/source inspection only. No application tests run; no runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+## 17.87 — W1 A9 metadata minimization and redaction reconciliation (2026-12-08)
+
+- Added `docs/implementation/W1_A9_METADATA_MINIMIZATION_AND_REDACTION_RECONCILIATION_2026-12-08.md`.
+- Reconciled D02 v1.1 §10.8 allowlist/prohibited-content and required coverage against source for `SecretMaterial`, `SecretAccessAuditEvent`, `InMemorySecretAuditStore`, TIA gateway/ToolBroker integration probes, Group Tool witness canonical envelope, and the existing D04/Architecture-Security records constraints.
+- Confirmed narrow local protections: SecretMaterial repr/str redacts `value`; SecretAccessAuditEvent is a metadata-only fixed dataclass; TIA integration probe `_assert_no_secret_leak` checks one sentinel against repr of TIA and Secret audit event collections in selected success and adapter-failure paths.
+- Confirmed limitations: sentinel assertion does not inspect caller exception chains, logs, traces, metrics, provider payload/response snapshots, incident/inbox metadata, witness envelopes/receipts, recovery pages/manifests/checkpoints, exports, reconciliation evidence or test/CI artifacts. Canonical witness JSON is deterministic serialization, not semantic redaction. Free-form metadata/error fields and comprehensive sink inventory remain unproven.
+- Existing assessment reports focused local redaction tests, but exact full test source assertions were not all located in this bounded fetch; no tests were run in this increment and no exact-head pass is claimed.
+- A9 status: **LOCAL PROTECTIONS PARTIALLY EVIDENCED; END-TO-END REDACTION NOT PROVEN; OPEN**. Source-specific allowlists, exhaustive producer/sink inventory, sentinel matrix and exact-head output-capture tests remain required.
+- Documentation/source inspection only. No runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+## 17.88 — W1 A10 Foundation denial-preservation reconciliation (2026-12-08)
+
+- Added `docs/implementation/W1_A10_FOUNDATION_DENIAL_PRESERVATION_RECONCILIATION_2026-12-08.md`.
+- Inspected exact source in `src/group_foundation/scoped_access.py`: `_audit_scope_denial` directly calls `append_audit`; `require_scope` calls it before raising the intended AccessDeniedError or RecordNotFoundError on scoped denial/not-found branches. An append exception therefore replaces the intended caller-visible result.
+- Inspected `src/group_foundation/access_control.py`: legacy `AccessController.require` also appends inline before raising on denial/not-found branches, with the same structural risk.
+- Existing scoped fault test `test_denial_audit_append_failure_replaces_scoped_access_denial` characterizes the defect; it is not a passing regression. Bounded inventory did not locate equivalent legacy-path injected-append coverage. Normal denial tests and successful-mutation transaction tests are not counted as denial fault evidence.
+- Added the source-specific fault matrix for definite rejection, lost acknowledgement/UNKNOWN, missing-target RecordNotFoundError preservation, allowed-path distinction, no protected side effect, no false allow and safe exception evidence.
+- D01 still does not establish a trusted exact-scope incident/notification API or external delivery acknowledgement. No low-level persistence substitute, parallel exception queue or second effect journal is introduced.
+- A10 status: **SOURCE MAPPED; SCOPED DENIAL-APPEND DEFECT CHARACTERIZED; LEGACY FAULT COVERAGE NOT PROVEN; FIX / REGRESSION TESTS / EXCEPTION EVIDENCE OPEN**.
+- Documentation/source inspection only. No tests run; no runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized. Routine authorized Group-wide commercial reads/research/analysis remain low-friction.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.89 W1 A1–A10 unified closure evidence and test-priority report — 2026-12-08
+
+- Added `docs/implementation/W1_A1_A10_UNIFIED_CLOSURE_AND_TEST_PRIORITY_REPORT_2026-12-08.md`.
+- Consolidates the ten bounded Architecture/Security findings while preserving each source record as authoritative for its detailed findings. It distinguishes source-confirmed behavior/defects, inspected test characterization, required conformance evidence and UNKNOWN / NOT PROVEN.
+- A1/A6 remain partially evidenced: seven integrated ToolBroker → Foundation/gateway → Secret characterization probes exist, but concrete Foundation event emission, complete pre-service rejection mapping and caller/ledger outcome conformance remain open.
+- A2 remains partially evidenced: worker-specific trusted employee binding exists; role/principal/employee/worker/attempt/Owner identities remain distinct; exact Group/Company binding and universal actor propagation are not proven.
+- A3/A5 remain partially evidenced: local invocation/usage controls block selected blind replays, but start-audit lost acknowledgement can release a possibly committed claim; provider-side idempotency/status resolution and production durability remain unproven.
+- A4 and A10 record source-confirmed denial-append exception replacement defects. A10 covers scoped and legacy Foundation paths; scoped fault characterization exists, equivalent legacy injected-append coverage was not located in the bounded search.
+- A7 retains the Owner-gated read baseline but lacks immutable snapshot, stable cursor/page and terminal completeness proof. A8 source inventory is complete only for the bounded review; production failure-domain independence remains NOT PROVEN. A9 local redaction safeguards are narrow; end-to-end minimization remains NOT PROVEN.
+- Report orders the closure plan: prerequisite D02 contracts; A10; A4; A3; A5; A1/A6; A2; A9; A7; A8. The sequence explicitly states dependencies and does not authorize implementation.
+- No application tests were executed for this consolidation. No runtime/schema/API/permission/provider/credential/key/retention/export/replay/restore/deployment/production changes were made or authorized. Routine authorized Group-wide commercial collaboration remains low-friction.
+- A1–A10 remain OPEN / NOT ACCEPTANCE. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and must not be merged automatically.
+
+
+### 17.90 A10 Foundation denial-preservation test contract draft — 2026-12-08
+
+- Added `docs/implementation/W1_A10_FOUNDATION_DENIAL_PRESERVATION_TEST_CONTRACT_DRAFT_2026-12-08.md` as a reviewable test-contract draft derived from the current A10 source reconciliation and D02 §§2.8, 3.2 and 10.1.
+- Enumerates scoped denial branches (scope not found/inconsistent, permission catalogue, employee, assignment, role-permission, subject grant, workforce identity and Owner approval) and legacy Business denial/not-found paths.
+- Separates definite append rejection from commit-then-lost-ack UNKNOWN. The current inspected Foundation `append_audit` contract does not establish typed acknowledgements or stable same-event resolution; the lost-ack case is therefore a required but not yet executable Foundation conformance case pending accepted contract/adapter semantics.
+- Keeps allowed-evaluation append failures separate from denials. Requires no protected operation, no false allow, preservation of `AccessDeniedError` / `RecordNotFoundError`, and exact actor/permission/scope binding.
+- Reconfirms no trusted exact-scope incident/notification/acknowledgement path is proven. No low-level inbox substitute, parallel exception queue, second effect journal or external delivery claim is authorized.
+- Documentation only. No tests run; no runtime fix, API/schema/permission/provider/credential/key/retention/notification/replay/restore/deployment/production changes authorized.
+- A10 remains OPEN / NOT ACCEPTANCE. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft.
+
+### 17.91 A10 Foundation append acknowledgement and same-event read-back gap review — 2026-12-08
+
+- Added `docs/implementation/W1_A10_FOUNDATION_APPEND_ACKNOWLEDGEMENT_AND_READBACK_GAP_REVIEW_2026-12-08.md` after bounded inspection of the Foundation Protocol, in-memory adapter, SQLite reference adapter, D02 GAP-06/GAP-07 proposal, and TIA reconciliation/model-usage relays and test definitions.
+- Confirmed generic Foundation `append_audit(event) -> None` has no typed COMMITTED / REJECTED / UNKNOWN acknowledgement, no explicit transaction-ownership result, and no dedicated event-ID lookup/read-after-unknown contract. `AuditEvent` does carry caller-supplied `event_id`; adapters enforce duplicate identity, but the Protocol does not require stable retry derivation/reuse or exact-content resolution semantics.
+- SQLite reference append participates in caller-owned transactions or uses autocommit for standalone statements; the append method itself neither opens nor commits a transaction. Its filtered read remains limited to correlation/resource filters and `occurred_at,rowid` ordering; this is not a pinned snapshot or completeness proof.
+- Clarified the bounded exception: TIA reconciliation and model-usage relays derive deterministic event IDs, scan filtered Foundation reads for exact IDs, compare immutable fields and acknowledge their own outboxes only after confirmation. Existing tests include commit-then-response-loss and read-back-unavailable cases. These source/test definitions were inspected only, not executed; they do not establish a universal Foundation contract or production adapter guarantee.
+- Disposition: definite pre-persistence rejection can be characterized separately. Generic Foundation commit-then-lost-ack remains REQUIRED / NOT EXECUTABLE AS GENERIC CONFORMANCE until an accepted Foundation-specific contract defines stable identity, acknowledgement, transaction ownership, exact same-event resolution and adapter consistency semantics. Empty filtered read is not proof of non-commit; duplicate ID alone is not exact-match confirmation.
+- Documentation/source review only. No tests run; no runtime/API/schema/permission/provider/credential/key/retention/notification/export/replay/restore/deployment/production changes authorized. No new queue, second effect journal or incident substitute.
+- A10 remains OPEN / NOT ACCEPTANCE. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft.
+
+### 17.92 A10 Foundation append contract decision requirements register — 2026-12-08
+
+- Added `docs/implementation/W1_A10_FOUNDATION_APPEND_CONTRACT_DECISION_REQUIREMENTS_2026-12-08.md` as a decision-requirements register grounded in the D02 GAP-06/GAP-07 proposal and the bounded Foundation append/read-back source review.
+- Registered 16 decision domains: append outcome semantics; transaction ownership; stable event identity; same-event resolution; caller-result preservation; exact producer/policy coverage; authoritative scope binding; Foundation-specific witness stream; privacy/fingerprint preimage; receipt/history proof; recovery boundary; complete enumeration; trust/failure domains; operational handling; retention/export; and production adapter/topology.
+- Preserved authority boundaries: D05 exact producer/action/policy schedule and privacy classification; Architecture/Security source, stream, scope, snapshot, receipt and failure-domain dispositions; D01 operational states/escalation; D04/D05 lifecycle and retention review; Owner-reserved trust roots/keys, production provider/topology, legal retention/export and deployment decisions.
+- Explicitly retained D02 invariants: UNKNOWN for lost response/unavailable/incomplete read; same identity and fingerprint on retry; changed content under same identity is CONFLICT; no blind retry or false acknowledgement; independent boundary states; no inference from empty filtered reads; and no blocking routine authorized internal business activity based on witness eligibility/completeness.
+- The register is review input only. It selects no API/schema/adapter/topology/provider, grants no implementation authority, and claims no tests run or passed. No runtime, permission, credential, key, retention, notification, export, replay, restore, deployment or production changes.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.93 D05 Foundation producer/action coverage reconciliation — 2026-12-08
+
+- Added `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md`.
+- Reconciled the bounded Foundation producer inventory, D05 EC-01…EC-12 disposition matrix, the unapproved 2026-12-07 Foundation schedule proposal, D02 cross-class technical reconciliation and the existing EC-specific source maps.
+- Finding: a useful bounded inventory and class-by-class D02 mappings exist, but they do not establish a complete repository-wide Foundation producer/action schedule. Dynamic/caller-supplied action values, alternate/legacy/pre-service call paths, actor/resource/scope provenance, outcome branches, transaction/append acknowledgement semantics and complete historical enumeration remain open.
+- Kept D05 class membership, D02 source feasibility and witness/bridge eligibility as separate determinations. D05-W1-SOURCE-PORT-002 remains scoped to the 11 injected audit-port Protocols, not a Foundation-wide catalogue. No Foundation producer/action is approved for witness mapping by this review.
+- Preserved exact boundaries: EC-06 excludes `principal_identity` (EC-01) and defers `assignment`; EC-07 Task Output remains the exact five-action set; EC-10 Group Tool, EC-11 recovery proof and EC-12 SecretAccessAuditEvent remain distinct evidence models. `tia.rfq.dispatch` is not external-send/delivery proof.
+- Recorded a D05 worksheet consistency issue: the matrix introduction says all twelve classes have recorded decisions, while the EC-01 row still says “Proposed — pending”. This requires reconciliation against the exact EC-01 decision record; this increment does not resolve the authority question.
+- Reaffirmed opaque `scope_key`, no parsing/inference/widening, metadata minimization (raw `reason` and digest excluded by default), UNKNOWN on lost acknowledgement/incomplete read, and no inference from empty filtered history.
+- Commercial-throughput guardrail preserved: witness eligibility/completeness is not access control and must not block authorized Group-wide internal reads, research, comparison, verification, analysis or coordination.
+- Documentation/source reconciliation only. No application tests were run; no runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/notification/deployment/production changes were made or authorized.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.94 D05 EC-01 disposition matrix correction — 2026-12-08
+
+- Reopened the exact authoritative record `docs/implementation/W1_D05_EC01_IDENTITY_AUDIT_DECISION.md` and confirmed D05-W1-EC01-001 dated 2026-12-04: **APPROVE-WITH-CONDITIONS — policy-class boundary only**.
+- Confirmed bounded EC-01 scope: workforce/workload authentication outcomes; session lifecycle/inventory; external identity binding/state; workforce identity lifecycle. `access.revoke.identity_lifecycle` remains EC-02 and may be correlated, not merged or double-counted.
+- Corrected the stale EC-01 row in `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md` to cite the exact decision and its open downstream conditions. Corrected the stale EC-12 explanatory sentence that said the other eleven classes remained pending; the respective per-class D05 decision records remain authoritative.
+- Updated `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md` to record the resolution. The inconsistency was editorial, not a missing D05 policy decision. No class boundary or decision was changed.
+- EC-01 downstream requirements remain open: D02 complete producer/denial mapping, audit-append fault tests, actor/scope mapping and credential/session-secret minimization; D01 operational handling; D04 records advice; Architecture/Security review; AD-040 independent assurance.
+- This documentation correction does not approve the Foundation producer/action schedule, witness mapping, technical contract, schema/API/runtime, permission, provider, retention, key custody, replay/restore, deployment or production operation.
+- No application tests run. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.95 W1 EC-01 Architecture/Security source and denial-path reconciliation — 2026-12-08
+
+- Added `docs/implementation/W1_EC01_ARCHSEC_SOURCE_AND_DENIAL_PATH_RECONCILIATION_2026-12-08.md`.
+- Reopened D05-W1-EC01-001 and the D02 EC-01 mapping; inspected current-branch Foundation application, request-boundary, workforce-identity and trusted-identity sources plus focused request/authentication/session/lifecycle test definitions.
+- Confirmed denial/failure audit append can replace the intended AuthenticationError/AccessDeniedError in human authentication, inactive workforce identity, workload verifier/replay failure, workload principal denial, workload assignment denial, missing-credential and generic request-boundary denial paths.
+- Confirmed useful source transaction grouping for successful session creation, session administration/inventory, external binding/state with linked session revocations, and Owner-context identity lifecycle with linked EC-01 session and EC-02 grant events. Existing SQLite rollback tests are reference-adapter evidence only; in-memory behavior and these tests do not prove production durability.
+- Reaffirmed workload replay-marker consumption is a separate commit boundary before later Foundation identity/assignment/session/audit outcomes. No blind replay or success inference; UNKNOWN remains necessary where terminal status is not established.
+- Preserved actor/scope/resource distinctions, SYSTEM attribution for un-attributable attempts, opaque scope handling, EC-01 identity/session events versus EC-02 `access.revoke.identity_lifecycle`, and no inferred `resume_session` / CSRF event.
+- Existing test definitions were inspected, not run. No exhaustive all-caller/adapter census, full denial-append fault matrix, generic Foundation lost-ack resolution, end-to-end secret-sink/output proof, or production topology/durability evidence is established.
+- Disposition: **EC-01 Architecture/Security source review PARTIALLY EVIDENCED; DENIAL-PRESERVATION AND END-TO-END TRUST/MINIMIZATION CONDITIONS OPEN; NOT ACCEPTED**.
+- Documentation/source review only. No application tests run; no runtime/schema/API/permission/provider/credential/key/retention/notification/export/replay/restore/deployment/production changes authorized. Routine authorized Group-wide commercial collaboration and internal reads/research/analysis remain low-friction.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.
+
+
+### 17.96 W1 EC-12 A4 SecretAccessService denial-preservation reconciliation — 2026-12-08
+
+- Added `docs/implementation/W1_A4_SECRET_DENIAL_PRESERVATION_RECONCILIATION_2026-12-08.md`.
+- Inspected current-branch `src/group_foundation/secrets.py`, `src/tia/agents/secret_gateway.py`, `tests/test_secret_provider.py`, D02 EC-12 contract §10.4, Architecture/Security EC-12 review Condition A4 and the TIA pre-Service denial source map.
+- Confirmed `SecretAccessService._authorize` appends a `denied` SecretAccessAuditEvent before raising AccessDeniedError. If `SecretAuditPort.record` raises, the sink exception replaces the intended denial. The injected reference test confirms the protected store read count remains zero; this is fail-closed for that read but does not preserve caller-visible denial classification.
+- The same authorization helper protects Secret write/activate/read/list/retire actions; exact per-action D05 schedule and conformance coverage remain required. No Secret event is fabricated for TIA-local or Foundation pre-Service denial.
+- Gateway wraps any SecretAccessService exception as generic `TIASecretAccessDenied`, so the adapter boundary does not expose typed internal distinction between policy denial and audit failure. The full ToolBroker → gateway → Foundation → Secret path remains a separate test requirement.
+- Existing `test_denial_audit_append_failure_replaces_access_denied` and allowed-retrieval append-failure tests were inspected, not run. The latter is a separate post-read outcome: the store read occurs before terminal allowed-event append failure; no material is returned. Do not conflate it with A4.
+- Reconciled the shared denial-preservation invariant with A10 Foundation scoped-access and EC-01 authentication/request-boundary findings while retaining distinct Foundation, SecretAccess and TIA source streams. No parallel queue, fabricated event or low-level inbox substitute.
+- No trusted exact-scope exception creation/acknowledgement API, stable exception identity, external delivery receipt or independent production failure-domain evidence was established. A4 remains **DEFECT CHARACTERIZED; FAIL-CLOSED STORE READ IN THE INJECTED TEST; CALLER-VISIBLE DENIAL REPLACED; EXCEPTION CHANNEL / FAILURE-DOMAIN PROOF OPEN**.
+- Documentation/source review only. No tests run; no runtime/API/schema/permission/provider/credential/key/notification/retention/export/replay/restore/deployment/production changes authorized. Routine authorized Group-wide internal reads/research/analysis/coordination remain low-friction.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7; PR #1067 remains Draft and unmerged.

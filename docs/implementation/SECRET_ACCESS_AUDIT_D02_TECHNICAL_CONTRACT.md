@@ -316,3 +316,15 @@ Next sequence:
 7. Any reserved Owner decision remains separately reserved.
 
 **Hard gate:** no runtime schema/API, provider, permission, credential/key custody, retention, legal hold/deletion, cross-source bridge, replay/restore, deployment, production alerting or activation is authorized by revision 1.1. W1/#521 and Phase 6 remain open.
+
+
+## 12. Governance clarification — Owner-led internal verification (2026-12-07)
+
+This section reconciles the review sequence in §§7, 10.7–10.10 and 11 with DEC-GROUP-003 (Owner decision, 2026-12-06):
+
+- Owner-led internal verification remains mandatory before any W1/D02 closure or implementation proposal: exact source review, adversarial analysis, fault-test design and execution, integration checks, evidence reconciliation, and explicit disposition of each material condition.
+- Appointment of AD-040 or another external independent reviewer is **not** an internal W1 delivery, D02 drafting, or internal contract-acceptance prerequisite. External independent assessment may be considered later only if the Owner separately decides to explore commercialization or requests that assurance.
+- References in this contract to AD-040 describe a possible later independent assurance activity or a recorded historical reviewer dependency; they must not be interpreted as blocking the internal work or as evidence that independent certification has occurred.
+- This clarification does not waive any internal Architecture/Security review, D01/D04 bounded remit, D05 policy boundary, exact evidence, test, or reserved Owner decision. It does not authorize runtime or production changes.
+
+The current D02 v1.1 status remains review-reconciliation draft / unaccepted. A1–A10 remain open until their exact evidence and internal dispositions are complete. No independent certification is claimed.

@@ -113,6 +113,8 @@ For `retrieve_jit`, the provider read occurs before the success audit append. Th
 
 **Condition A9:** D02 supplies field-level redaction tests for all success, denial, provider-failure and UNKNOWN paths, including errors and adapter boundaries. AD-040 must independently challenge the test coverage and evidence integrity.
 
+**A9 source reconciliation (2026-12-08):** `W1_A9_METADATA_MINIMIZATION_AND_REDACTION_RECONCILIATION_2026-12-08.md` confirms only local protections: `SecretMaterial` repr/str redaction, a metadata-only SecretAccessAuditEvent shape, and a TIA integration sentinel assertion over TIA/Secret in-memory event reprs on selected success/adapter-failure paths. These do not cover exception chains, logs/traces/metrics, provider payloads/responses, D01 incident metadata, witness/recovery/exports or test/CI output. No tests were run in this increment. A9 remains OPEN; end-to-end redaction is NOT PROVEN.
+
 ## 8. Required closure conditions
 
 | ID | Required closure evidence | Owner/reviewer |
@@ -125,7 +127,7 @@ For `retrieve_jit`, the provider read occurs before the success audit append. Th
 | A5 | Per-operation provider-failure and ambiguity mapping with redaction tests | D02; AD-040 |
 | A6 | Typed internal UNKNOWN state and safe caller-facing error mapping for read/audit failure | D02; Architecture/Security |
 | A7 | Separate least-privilege historical-read contract, attributable access history and fail-closed snapshot/page completeness | D02; D05; D04; Architecture/Security |
-| A8 | Common-mode failure-domain and privileged-administrator threat model | Architecture/Security; D01; AD-040 |
+| A8 | Bounded source-backed threat/failure-domain inventory completed in `docs/implementation/W1_A8_THREAT_MODEL_AND_FAILURE_DOMAIN_INDEPENDENCE_RECONCILIATION_2026-12-08.md`; logical component separation is documented, but production provider/region/account/process, privileged-admin, identity/key, backup/restore and monitoring independence remain NOT PROVEN; A8 stays OPEN pending actual topology/control-plane evidence | Architecture/Security; D01; AD-040 |
 | A9 | Field-level minimization/redaction conformance evidence and source-provenance tests | D02; AD-040 |
 
 ## 9. Final review boundary

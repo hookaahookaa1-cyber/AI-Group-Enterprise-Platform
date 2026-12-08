@@ -1030,3 +1030,11 @@
 - `52f48689e8cb` docs(readme): add EC02 caller census status
 
 <!-- activity-event:push:52f48689e8cbf7d673f78a473518cd0ebfea4ed4 -->
+
+## 2026-12-08T06:04:59.304Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8020b4f7351f` docs(continuity): record EC02 authorization caller checkpoint
+
+<!-- activity-event:push:8020b4f7351f160f6aa295c012eb9bbad672f6d7 -->

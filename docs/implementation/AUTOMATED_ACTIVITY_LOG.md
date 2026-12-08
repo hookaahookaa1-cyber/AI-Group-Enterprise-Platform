@@ -2658,3 +2658,11 @@
 - `ed312cf459d7` test(tia): assert typed secret gateway denial survives broker
 
 <!-- activity-event:push:ed312cf459d7060a51f03d5262804116afd3f00d -->
+
+## 2026-12-08T13:21:41.496Z — Push to refs/heads/fix/tia-secret-gateway-known-preprovider-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `719ae3a6e55c` fix(tia): preserve denial across pre-provider bookkeeping faults
+
+<!-- activity-event:push:719ae3a6e55c53a2d9a920a3aa718612368da9bd -->

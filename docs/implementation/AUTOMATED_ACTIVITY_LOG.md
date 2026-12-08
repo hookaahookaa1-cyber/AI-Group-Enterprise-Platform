@@ -5627,3 +5627,14 @@
 - First line: FND-061 D04 minimization refinement is under review in PR #1127: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1127. It separates the approved exclusion of raw Foundation `reason` from future witness metadata from
 
 <!-- activity-event:comment:7526464730 -->
+
+## 2026-12-08T18:14:08.981Z — Workflow completed: Final Enterprise Batch Acceptance Tests — success
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48127557247
+- Head SHA: f516fced47bd3a3bc273fe38809df607d0969c0c
+- Branch: docs/w1-fnd061-d04-source-reason-boundary-2026-12-08
+- Event: pull_request
+
+<!-- activity-event:workflow_run:48127557247:1:success -->

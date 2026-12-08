@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.38 — W1 D05 Foundation producer/action structural revalidation (2026-12-08)
+**Version:** 3.39 — W1 EC-12 A4 SecretAccessService denial preservation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 117f627a6bc70523b9721ad4702f2bdb0e0f052f (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** ad1b9f02b4f13a5f104330df43fc9ab007c8449f (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2585,3 +2585,16 @@ Next:
 4. Complete D04 provenance/minimization and fingerprint constraints, D01 operational UNKNOWN/quarantine handling, then obtain the bounded Architecture/Security review of the concrete source-specific contracts.
 
 This increment is documentation/source inspection only. No application tests were run; no runtime, API, schema, permission, provider, credential, key, retention, external communication, deployment, recovery activation or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.56 W1 EC-12 A4 — SecretAccessService denial preservation bounded fix merged — 2026-12-08
+
+PR #1086 merged to main as ad1b9f02b4f13a5f104330df43fc9ab007c8449f. The bounded change in src/group_foundation/secrets.py moves the SecretAccessService authorization-denial append into a dedicated best-effort helper. If SecretAuditPort.record raises, the service emits a payload-free technical diagnostic containing only a fixed failure code and exception type, then preserves the original AccessDeniedError. A failure in the logging handler is also swallowed so it cannot replace the authorization denial.
+
+**Exact-head validation:** PR head e8c956795c59e0c44fa6c3b001af2dc91b272e29; Final Enterprise Batch run [48067132705](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48067132705) completed successfully, including the focused Foundation SecretAccessService audit-append failure characterization step and the one-shot D01–D09 enterprise acceptance suite: **1,007 tests, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger run [48067132772](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48067132772) succeeded. No separate Audit Witness workflow result is claimed.
+
+**Bounded disposition:** A4's caller-visible denial-preservation defect is fixed for the shared SecretAccessService _authorize path, which is used by the service's read/list/write/activate/retire authorization gates. Regression tests verify the denied Secret store read remains uncalled, the diagnostic omits secret ID, scope and exception text, and a failing logging handler cannot replace the denial.
+
+**Still OPEN / NOT ACCEPTED:** this is not a durable or independent operational exception channel, alert-delivery guarantee, typed append COMMITTED/REJECTED/UNKNOWN contract, stable event identity, Secret audit persistence, mutation intent/terminal atomicity, provider idempotency/status resolution, end-to-end redaction, historical enumeration, independent failure-domain proof or W1 acceptance. Successful-operation _record behavior and mutation-before-terminal-audit behavior are unchanged. A4 is advanced only for caller-visible denial preservation; D02 EC-12 A4's separate operational exception requirement remains unproven.
+
+No new queue, API, schema, permission, provider, credential, key, retention, external communication, deployment or production behavior was introduced. SecretAccessAuditEvent remains a distinct stream; no Foundation or Group Tool bridge is implied. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7.

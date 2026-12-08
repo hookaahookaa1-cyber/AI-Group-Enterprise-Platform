@@ -4259,3 +4259,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48102161731:1:success -->
+
+## 2026-12-08T16:09:25.070Z — Push to refs/heads/tests/w1-a9-toolbroker-local-diagnostic-regressions-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed43fab4fe94` test(tia): inspect structured broker log records
+
+<!-- activity-event:push:ed43fab4fe948d098bbd520d27d5f77859a7579d -->

@@ -4334,3 +4334,11 @@
 - `65a5f4ed8ce4` test(tia): ensure diagnostic logger cannot replace denial
 
 <!-- activity-event:push:65a5f4ed8ce4c932dcf5ddba79866f555f9d1caa -->
+
+## 2026-12-08T16:11:44.943Z — Push to refs/heads/tests/w1-a9-toolbroker-diagnostic-failure-isolation-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05fc702f5541` test(tia): fix audit failure isolation setup
+
+<!-- activity-event:push:05fc702f55410b350f108db8024fe43c92798e79 -->

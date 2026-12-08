@@ -38,7 +38,7 @@ The bounded source record and current D02 material establish:
 - Foundation `AuditEvent` fields: `event_id`, `actor_id`, `action`, `resource_type`, `resource_id`, `scope_key`, `outcome`, `reason`, `occurred_at`, `correlation_id`. It has no explicit event-class ID, schema version, source-outbox identity, stream/epoch, sequence, witness intent or receipt.
 - Foundation repository Protocol exposes `append_audit` and `list_audit_events(correlation_id, resource_type, resource_id)`; it does not establish event-ID lookup, exact scope filtering, bounded cursor, pinned snapshot, high-water mark, expected count or terminal completeness assertion.
 - The existing producer inventory explicitly labels itself representative/bounded, not a full repository census. Dynamic templates include registry, evidence helper, catalog approval and task-output review actions.
-- D05's EC-01…EC-12 class boundaries have recorded decision records with conditions. The disposition worksheet itself still contains a row-level status inconsistency: its introductory note says decisions are recorded for all twelve classes, while the EC-01 row still says “Proposed — pending”. That worksheet needs editorial reconciliation; this review does not resolve the underlying D05 authority.
+- D05's EC-01…EC-12 class boundaries have recorded decision records with conditions. The disposition worksheet's former EC-01 “Proposed — pending” row contradicted the recorded D05-W1-EC01-001 decision. The accompanying documentation increment corrects that editorial inconsistency without changing the authoritative D05 decision or its conditions.
 - The 2026-12-07 Foundation schedule proposal v0.1 explicitly says NOT APPROVED / NO WITNESS COVERAGE AUTHORIZED and requires correction against approved EC boundaries. It is not a controlling schedule.
 - The D02 cross-class reconciliation draft requires exact action/call-site enumeration, actor/scope binding, transaction and append semantics, and source completeness. It remains a draft.
 - The D05-W1-SOURCE-PORT-002 decision concerns the 11 injected audit-port Protocols and their bounded dispositions; it is not a universal Foundation `AuditEvent` catalogue and does not approve Foundation actions for witness mapping.
@@ -123,7 +123,7 @@ Current Foundation listing filters by correlation/resource type/resource ID and 
 
 ## 8. Status and non-authorization
 
-**Status:** BOUNDED SOURCE REVIEW COMPLETE; EXACT FOUNDATION PRODUCER/ACTION SCHEDULE NOT COMPLETE; D05 ROW-LEVEL RECONCILIATION REQUIRED; D02 SOURCE/ACTOR/SCOPE/TRANSACTION/ACK/COMPLETENESS OPEN.
+**Status:** BOUNDED SOURCE REVIEW COMPLETE; EC-01 matrix editorial inconsistency corrected; EXACT FOUNDATION PRODUCER/ACTION SCHEDULE NOT COMPLETE; D02 SOURCE/ACTOR/SCOPE/TRANSACTION/ACK/COMPLETENESS OPEN.
 
 This is documentation/source reconciliation only. No application tests were run. No runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay, restore, notification, deployment or production change was made or authorized.
 

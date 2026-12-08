@@ -8143,3 +8143,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48189756538:1:skipped -->
+
+## 2026-12-08T23:45:54.985Z — PR #1160 ready_for_review: docs(d02): frame EC-08 contract decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 88528dfb89da4bdf9cf6f61c19ee38c3e4a50c2c
+- Base: main
+- Merged: false
+- Merge commit: 55d25d8f31718d3a74fe8ecfc81ebf2c1deb171a
+
+<!-- activity-event:pull_request:ready_for_review:5723505789:88528dfb89da4bdf9cf6f61c19ee38c3e4a50c2c -->

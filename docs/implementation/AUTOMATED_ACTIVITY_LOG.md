@@ -2401,3 +2401,14 @@
 - `80afc961292c` test(tia): block replay after unresolved start audit
 
 <!-- activity-event:push:80afc961292cc531990c6b82bed0d2fce9e68dc3 -->
+
+## 2026-12-08T13:13:56.247Z — PR #1088 opened: fix(tia): retain invocation claim on start audit uncertainty
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 80afc961292cc531990c6b82bed0d2fce9e68dc3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713311059:80afc961292cc531990c6b82bed0d2fce9e68dc3 -->

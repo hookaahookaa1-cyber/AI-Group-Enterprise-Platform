@@ -6631,3 +6631,14 @@
 - `800f90ccef28` docs(w1): characterize FND-028-029 scoped access callers
 
 <!-- activity-event:push:800f90ccef286d1243925babafde2bedf454973e -->
+
+## 2026-12-08T19:33:24.705Z — PR #1140 opened: docs(w1): characterize FND-028-029 scoped access callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 800f90ccef286d1243925babafde2bedf454973e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5719875952:800f90ccef286d1243925babafde2bedf454973e -->

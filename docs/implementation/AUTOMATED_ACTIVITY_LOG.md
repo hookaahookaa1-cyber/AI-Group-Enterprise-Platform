@@ -5704,3 +5704,14 @@
 - First line: FND-061 invocation/event identity follow-up is documented in PR #1128: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1128. The source mapping separates the SQLite TIA ledger key `(task_id, tool_ref, idempotency_ke
 
 <!-- activity-event:comment:7526556108 -->
+
+## 2026-12-08T18:17:56.697Z — Workflow completed: Final Enterprise Batch Acceptance Tests — success
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48128262154
+- Head SHA: 25f84c51a851cffe90e19d3416ef251e426df808
+- Branch: docs/w1-fnd061-invocation-vs-audit-event-identity-2026-12-08
+- Event: pull_request
+
+<!-- activity-event:workflow_run:48128262154:1:success -->

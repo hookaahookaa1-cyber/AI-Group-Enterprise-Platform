@@ -1477,3 +1477,14 @@
 - `0b4fef06cb64` docs(d05): cross-link EC02 composition binding audit
 
 <!-- activity-event:push:0b4fef06cb64cae2d360689cbfaf73bb9d26cc4a -->
+
+## 2026-12-08T06:13:11.131Z — PR #1079 opened: docs(w1): record EC-02 authorizer composition-binding gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0b4fef06cb64cae2d360689cbfaf73bb9d26cc4a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5706834510:0b4fef06cb64cae2d360689cbfaf73bb9d26cc4a -->

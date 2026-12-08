@@ -293,3 +293,14 @@
 - `e0eb300e99ef` ci(w1): run SQLite backup restore conformance tests
 
 <!-- activity-event:push:e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a -->
+
+## 2026-12-08T05:36:05.061Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a
+- Base: main
+- Merged: false
+- Merge commit: bfa8bad5453858d52a566cdb3ad344b5ebded11c
+
+<!-- activity-event:pull_request:synchronize:5706322995:e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a -->

@@ -2634,3 +2634,11 @@
 - `d96cf2468c71` fix(tia): classify trusted gateway denial before provider entry
 
 <!-- activity-event:push:d96cf2468c711ffd1e0bad09e4906b27ee2cfe56 -->
+
+## 2026-12-08T13:21:01.310Z — Push to refs/heads/fix/tia-secret-gateway-known-preprovider-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8dff2329b9b2` fix(tia): mark secret gateway denials as pre-provider
+
+<!-- activity-event:push:8dff2329b9b2f4204498b0fd9708258b4f0a0329 -->

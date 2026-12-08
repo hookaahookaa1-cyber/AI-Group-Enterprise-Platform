@@ -3998,3 +3998,14 @@
 - First line: W1 continuation update — PR #1106 now includes a bounded exact constructor-call search for selected audit-bearing services (Master Execution Plan v3.55 §§17.70–17.72).
 
 <!-- activity-event:comment:7522554973 -->
+
+## 2026-12-08T15:54:53.142Z — PR #1106 edited: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6979aa20aa59882bde7f0c4c1744b424c2c25126
+- Base: main
+- Merged: false
+- Merge commit: c014b749f1da423074f6b1f6a049addc1352c008
+
+<!-- activity-event:pull_request:edited:5716147762:6979aa20aa59882bde7f0c4c1744b424c2c25126 -->

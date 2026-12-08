@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.48 — D05 row-level Foundation producer/action witness disposition (2026-12-08)
+**Version:** 3.49 — D02 cross-class current-main source/transaction/ack reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 53b1cc2dffba37bcb3ce6c170248969a42fed8f7 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 10075014c2b98e34e21ce503d033698a813509ca (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2767,3 +2767,12 @@ This decision approves bounded policy/design guardrails and contract drafting on
 The delegated D05 decision in docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md assigns row-level policy dispositions to all 77 direct AuditEvent constructor expressions in the bounded source census: WITNESS_REQUIRED, FOUNDATION_ONLY, EXCLUDED_WITH_REASON, UNKNOWN/NOT_PROVABLE, or MIXED finite-value dispositions. It resolves exact D05 class assignments where source actions are static (including authority_rule/role_permission→EC-02, permission_catalog→EC-04, access.revoke.identity_lifecycle→EC-02) and enumerates allowed sub-values for registry, TIA, provider/model usage, reconciliation and catalog approval helpers.
 
 This approves policy eligibility only. Every witness-required row remains blocked on exact versioned opaque-scope resolution, D04 metadata allowlist, stable event identity, append acknowledgement/same-event read-back, independent witness/anchor failure-domain proof, D01 exception behavior and bounded D02/D04/D05/Architecture-Security validation. Routine reads and internal commercial research remain Foundation-only or excluded; no new per-record approval gate is introduced. The census remains non-exhaustive: indirect/helper callers and unlisted dynamic values remain UNKNOWN. No provider, API/schema, permission, key, retention, external action or production activation is authorized. W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.66 D02 cross-class technical reconciliation revalidated against current main — 2026-12-08
+
+The current-main D02 cross-class reconciliation in docs/implementation/W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_CURRENT_MAIN_2026-12-08.md consolidates the 12 EC classes, recent bounded code fixes and the remaining actor/scope/transaction/append/ack/completeness gaps. It is a source-mapping and technical review draft, NOT an accepted cross-department technical contract or phase acceptance.
+
+The D05-W1-ROW-001 schedule supplies policy dispositions for 77 direct Foundation AuditEvent constructor rows only; it does not establish exhaustive producer coverage or technical readiness. Recent A3/A4/A1-A6/A9 fixes improve denial preservation, known pre-provider classification, non-replay on uncertain start audit and caller traceback suppression, but typed append receipts, exact same-event read-back, production durability, provider-side status/idempotency and independent exception/failure domains remain open.
+
+All EC-01..EC-12 remain source-specific; no universal actor/scope/event schema or cross-stream merge is approved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

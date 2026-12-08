@@ -94,3 +94,14 @@
 - `94ef9b429396` test(backup): exercise replacement after snapshot verification
 
 <!-- activity-event:push:94ef9b4293964b9d67b28ac5e1917e7cab4baaa3 -->
+
+## 2026-12-08T05:31:57.052Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94ef9b4293964b9d67b28ac5e1917e7cab4baaa3
+- Base: main
+- Merged: false
+- Merge commit: 714b1e766c8c8428c18d1e8264f7803f14b5a9a3
+
+<!-- activity-event:pull_request:synchronize:5706322995:94ef9b4293964b9d67b28ac5e1917e7cab4baaa3 -->

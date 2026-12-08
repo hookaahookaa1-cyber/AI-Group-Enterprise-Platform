@@ -1095,3 +1095,14 @@
 - `dcc559ccc555` docs(d05): add bounded AccessController EC02 caller evidence
 
 <!-- activity-event:push:dcc559ccc555272ff705fe856c10d283a7dac138 -->
+
+## 2026-12-08T06:07:16.380Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dcc559ccc555272ff705fe856c10d283a7dac138
+- Base: main
+- Merged: false
+- Merge commit: c602e5c475ff812344a8b036687f4e7d8af91337
+
+<!-- activity-event:pull_request:synchronize:5706728961:dcc559ccc555272ff705fe856c10d283a7dac138 -->

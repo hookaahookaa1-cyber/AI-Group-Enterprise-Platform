@@ -56,11 +56,11 @@ The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–06
 
 **What is established:** the action and bounded source branch are exact. Existing tests assert that a denied request produces this event, including revoked-session re-entry coverage.
 
-**What remains unresolved:** the D05 EC-01 decision's exact action list does not currently include this action; policy-class membership is not inferred from its proximity to identity/session code. D02 must also establish event identity/correlation and append failure behavior at this boundary.
+**D05 boundary reconciliation:** D05-W1-EC01-001 §1 covers workforce/workload authentication outcomes and §5 condition 1 expressly requires D02 to enumerate generic request-boundary events and map each to EC-01 or its related class. However, the decision does not name `request.authentication_boundary.denied` as an individually approved action, and the D05-W1-ROW-001 row remains `EC-01 candidate / UNKNOWN / NOT_PROVABLE`. Therefore the broad EC-01 boundary is relevant, but this exact action is not yet row-level approved or technically mapped. D02 must preserve the distinction between generic request-context/session denial and credential-verification failure; the latter must not be used as a substitute classification. Event identity/correlation and append-failure behavior also remain to be established.
 
-**Closure evidence required:** D05 disposition of this exact action (or explicit out-of-class handling), source-level branch inventory, denial append failure behavior and test evidence; keep identity scope separate from organizational scope.
+**Closure evidence required:** (1) D05 records an explicit row-level disposition for this exact action under EC-01 or its related class, without changing the approved class boundary; (2) D02 maps all trusted request-context/session denial branches and differentiates them from missing-credential and credential-verification failures; (3) establish event identity/correlation and denial append-failure behavior, including known-denial preservation versus ambiguous evidence state; (4) retain `SYSTEM`, `authenticated_request`, correlation-ID resource and `identity` scope provenance; do not coerce identity scope into Group/Company/Business scope.
 
-**Disposition:** OPEN / UNKNOWN pending exact D05 classification and D02 boundary review.
+**Disposition:** OPEN / UNKNOWN pending explicit D05 row-level disposition and D02 source/identity/append mapping. D05's broad EC-01 boundary and explicit D02 enumeration condition are established; exact action approval is not.
 
 ### 2.4 FND-055 — GovernanceService._audit (1 row)
 

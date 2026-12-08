@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.62 — W1 cross-department closure gate register (2026-12-08)
+**Version:** 3.64 — W1 FND-033 EC-01 boundary reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `a2682990618e2772dd14029712fc102a5fa3acbc` (2026-12-08; PR #1114 added the A9 semantic composition audit)
+**Current main HEAD before this documentation increment:** `d397c2bcaa5770d76f3d4760a9471fcf9eca6f59` (2026-12-08; PR #1116 mapped the 15 unresolved Foundation producer rows)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2993,3 +2993,15 @@ The source-specific closure queue is recorded in `docs/implementation/W1_D02_UNR
 - The queue sets an execution order that prioritizes FND-074 targeted fault evidence, FND-033 policy reconciliation, FND-055 caller expansion, permission fan-in/composition, then FND-061 composition/actor/scope proof.
 
 Documentation/source reconciliation only. No application source/tests changed or executed. No D05 policy disposition or runtime authorization changed. D02 remains DRAFT / NOT ACCEPTED; A9 OPEN / NOT PROVEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted. No production setting, provider, credential, permission, key, retention, export or deployment changed.
+
+
+### 17.81 W1 D05/D02 — FND-033 exact EC-01 boundary reconciliation — 2026-12-08
+
+The D02 unresolved-row queue now records the exact relationship between FND-033 and the authoritative D05 EC-01 decision.
+
+- D05-W1-EC01-001 §1 establishes a broad EC-01 boundary covering workforce/workload authentication outcomes and session lifecycle. Its §5 condition 1 expressly requires D02 to enumerate generic RequestBoundary events and map each to EC-01 or its related class.
+- The decision does not name `request.authentication_boundary.denied` as an individually approved action. The D05-W1-ROW-001 row therefore remains `EC-01 candidate / UNKNOWN / NOT_PROVABLE`; broad policy relevance is not row-level approval.
+- The source event remains distinct from missing-credential / credential-verification failure: actor `SYSTEM`, resource `authenticated_request`, resource ID from request correlation, scope `identity`, outcome `denied`. Identity scope is not coerced into Group/Company/Business scope.
+- Closure requires explicit D05 row-level disposition, D02 enumeration of trusted request-context/session denial branches, stable identity/correlation and append-failure semantics, while preserving known denial versus ambiguous evidence state.
+
+This is a documentation-only reconciliation; no D05 decision, source code, tests or runtime behavior changed. It does not approve a new action, witness mapping, schema, API or production behavior. D02 remains DRAFT / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; A9 OPEN / NOT PROVEN.

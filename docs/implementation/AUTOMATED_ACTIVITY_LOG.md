@@ -619,3 +619,14 @@
 - `15aa4b520ad2` docs(w1): update GAP06 GAP07 matrix after internal review
 
 <!-- activity-event:push:15aa4b520ad23e03c2ff028a9a6730d2acedce23 -->
+
+## 2026-12-08T05:46:47.062Z — PR #1076 synchronize: docs(w1): record GAP-06/GAP-07 source-specific design guardrails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 15aa4b520ad23e03c2ff028a9a6730d2acedce23
+- Base: main
+- Merged: false
+- Merge commit: 4a8ba803837acc879eb47df67163e6dbd92c0be8
+
+<!-- activity-event:pull_request:synchronize:5706495803:15aa4b520ad23e03c2ff028a9a6730d2acedce23 -->

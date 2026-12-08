@@ -2010,3 +2010,11 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - Open conditions: exhaustive D05 producer/action schedule; D05/D04 fingerprint preimage and reason treatment; exact scope resolver; source-specific stream namespace and epoch; snapshot/cursor completeness contract and adversarial tests; trust bootstrap/key lifecycle/common-mode analysis; D01 UNKNOWN/quarantine runbook; D04 provenance/minimization review.
 - DEC-GROUP-003 means external independent assessment is not an internal delivery prerequisite; no independent certification is claimed. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
 - Next dependency-safe action: complete the exact D05 producer/action schedule and fingerprint/privacy disposition, then refine D02 source-scope and snapshot enumeration contracts. No runtime bridge or reconciler before those conditions are closed.
+## Current W1 D05 producer/action census checkpoint — 2026-12-08
+
+- Current main baseline before this documentation increment: `44cc337e5923bd7b162c8202c55f761c0077b7ab`.
+- Draft `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` records 77 direct Foundation AuditEvent constructor occurrences across 21 source files from bounded code search and source inspection.
+- The schedule is NOT exhaustive: helper callers and dynamic values remain open; no row-level D05 approval or witness eligibility is inferred from candidate EC labels.
+- `TaskOutputAuditSink` is a separate injected Protocol, not a direct Foundation AuditEvent constructor in `tasks/outputs.py`; no concrete durable sink is established by the bounded review. SecretAccessAuditEvent and Group Tool witness remain separate models.
+- Next dependency-safe action: run a reproducible exhaustive AST/static census or equivalent; expand helper callers, dynamic permission/resource/action values and non-audited branches; then complete D05 row-level dispositions and D02 actor/scope/transaction/acknowledgement mapping.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; no runtime bridge/reconciler or production activation authorized.

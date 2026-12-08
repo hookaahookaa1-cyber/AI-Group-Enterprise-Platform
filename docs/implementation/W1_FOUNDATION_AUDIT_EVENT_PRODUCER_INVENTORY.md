@@ -2,8 +2,8 @@
 
 **Document type:** Bounded source-code inventory for policy/contract drafting  
 **Status:** Descriptive evidence only — not an approved event-class catalogue  
-**Review date:** 2026-12-04  
-**Repository baseline:** `main` at `eb8417503554e19ca362d5352908ffea962c9e81`  
+**Review date:** 2026-12-08  
+**Repository baseline:** `main` at `44cc337e5923bd7b162c8202c55f761c0077b7ab`  
 **Purpose:** Give D05 Legal & Governance a source-backed view of existing audit producers and action identifiers before it drafts governed event classes and control objectives.
 
 > This inventory lists implementation-level event producers/actions found in the inspected paths. It does not decide which events are legally or operationally significant, which classes require witnessing, or which events may be excluded. A producer action is not itself an approved policy class.
@@ -43,7 +43,7 @@ The following are representative producer paths and observed action names/templa
 | Catalog approval records | `src/group_operating_systems/catalog/approval_application.py` | `catalog.approval.case.created`, `catalog.approval.case.read`, `catalog.approval.events.read`, `catalog.approval.{event}` |
 | Venture task binding | `src/group_operating_systems/strategy/venture_task_binding_application.py` | `venture.task_binding.proposed`, `venture.task_binding.reviewed`, `venture.task_binding.read`, `venture.task_binding.list` |
 | Company Factory and workforce preparation | `src/group_operating_systems/strategy/company_provisioning.py`; `src/group_operating_systems/workforce/company_factory_fit_service.py`; `company_factory_owner_decision.py`; `company_factory_workforce_preparation.py` | `company_factory.provision`, `company_factory.workforce_fit.assess`, `company_factory.owner_decision.create`, `company_factory.workforce_preparation.create` |
-| Task output lifecycle | `src/group_operating_systems/tasks/outputs.py` | `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.{target.value}` |
+| Task output lifecycle | `src/group_operating_systems/tasks/outputs.py` | Separate injected `TaskOutputAuditSink` Protocol; five EC-07 action values are recorded in the D05 decision, but there is no direct Foundation `AuditEvent(...)` constructor in this source file |
 
 **Dynamic templates:** values such as `registry.create.{resource_type}`, `registry.owner_write.{resource_type}`, `evidence.{action}`, `catalog.approval.{event}` and `output.review.{target.value}` are assembled by application code. Their runtime value set must be enumerated from the relevant call sites/configuration before D05 treats the list as complete.
 
@@ -98,7 +98,7 @@ The inventory does not propose or select actual policy-class values. D05 must no
 - No permissions, replay/restore authority, provider, key custody, retention value or production service is selected.
 - GAP-06/GAP-07 and W1/#521 remain open; Phase 6/#455 and Group W7 remain gated.
 
-**Next:** D05 prepares the draft event-class catalogue using the source inventory and approved requirements. D02 maps the resulting policy classes to a versioned envelope proposal; D01 specifies the operational acknowledgement/quarantine/replay lifecycle; D04 reviews records lifecycle; AD-040 independently reviews the resulting control/evidence design.
+**Next:** D05 completes the exact producer/action/control-objective schedule under the recorded EC-01–EC-12 class boundaries. D02 maps each exact row to the source-specific envelope/scope/transaction/acknowledgement contract; D01 specifies the operational UNKNOWN/quarantine/replay lifecycle; D04 reviews records lifecycle and minimization. External independent assurance remains a separate scope and is not an internal delivery prerequisite under DEC-GROUP-003.
 
 
 ## 2.1 Bounded concrete values for selected dynamic templates
@@ -136,3 +136,11 @@ The inspected `src/tia/application.py` shared `_audit()` helper appends Foundati
 `tia.request.create`, `tia.request.read`, `tia.counterparty.create`, `tia.counterparty.read`, `tia.evidence.add`, `tia.evidence.add.website_inspection`, `tia.website.inspect`, `tia.discovery.run`, `tia.verification.record`, `tia.rfq.create`, `tia.rfq.read`, `tia.rfq.submit_for_approval`, `tia.rfq.dispatch`, `tia.offer.receive`, `tia.offer.read`, `tia.analysis.run`, `tia.risk.review`, `tia.report.generate`.
 
 This list is bounded to the inspected `src/tia/application.py` call sites. The event records reflect the application operation being audited; external delivery must not be inferred solely from the presence of an action named `dispatch`.
+
+## 7. Current-main call-site revalidation — 2026-12-08
+
+A bounded GitHub code-search and direct source-file pass captured **77 direct Foundation `AuditEvent(...)` constructor occurrences across 21 source files**. The row-level expressions are recorded in `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`. This is a bounded search result, not an AST/static-analysis proof or exhaustive repository census; shared helper constructors are recorded once and their callers/dynamic value sets remain to be expanded.
+
+`src/group_operating_systems/tasks/outputs.py` does not directly construct Foundation `AuditEvent`. Its `TaskOutputAuditSink` is a separate injected Protocol; no concrete durable sink is established by the bounded review. `SecretAccessAuditEvent`, Group Tool `PreparedGroupToolAuditEvent`/witness, and the other injected audit ports remain separate source models and are not counted in the 77 Foundation constructor rows.
+
+The 77 candidate rows are not D05 row-level approvals and do not imply witness eligibility. Dynamic `permission` actions, `governance._audit`, TIA `_audit`, registry resource templates, outbox action values, model-usage event types and alternate call sites remain open. D05 must disposition exact rows; D02 must prove actor/resource/scope/transaction/acknowledgement semantics before any bridge proposal.

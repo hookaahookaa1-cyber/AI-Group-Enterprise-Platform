@@ -2031,3 +2031,14 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - Four exact permission constants in AuthorizedPlatformCommandService are recorded; FoundationApplication also accepts dynamic permission arguments and uses literal `incident:manage` once.
 - These 10 caller references complement, but do not add to, the 77 direct AuditEvent constructor rows. The 43 require_scope calls are a separate shared producer caller schedule.
 - Next: prove injected access-controller bindings, enumerate remaining permission IDs and map values, and complete per-caller transaction/append/ack semantics. No runtime bridge/reconciler or witness eligibility authorized.
+## Current EC-02 composition-binding checkpoint — 2026-12-08
+
+- Targeted source search found no non-test production construction/caller for OperationsToolServices, AuthorizedPlatformCommandService, build_operations_tool_adapters or build_foundation_group_tool_broker.
+- FoundationGroupToolAuthorizer and its builder exist, but the builder invocation found is test-only. AuthorizedPlatformCommandService and OperationsToolServices are also test-instantiated only in the bounded search.
+- 38 injected require_scope authorizer calls and six injected AccessController.require calls remain unbound source candidates. Four direct FoundationApplication calls remain direct source paths; external application lifecycle is not established.
+- Next: identify authoritative composition root or preserve these as unbound candidates; do not create a new composition root as a D05 shortcut. No runtime bridge/reconciler authorized.
+## Current EC-02 permission action checkpoint — 2026-12-08
+
+- On proven Foundation-bound require_scope / AccessController.require calls, AuditEvent.action is the exact permission ID passed by the caller and validated against an active Foundation permission_catalog entry.
+- Service-local permission map keys are not event actions. Permission catalogue lifecycle is EC-04.
+- Runtime catalogue contents were not inspected; this validation rule must not be assumed for injected authorizers whose Foundation binding is unproven.

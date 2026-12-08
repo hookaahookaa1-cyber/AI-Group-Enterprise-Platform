@@ -3,6 +3,7 @@
 **Status:** BOUNDED CALLER INVENTORY — NOT EXHAUSTIVE / NOT APPROVED
 **Review date:** 2026-12-08
 **Main baseline inspected:** `7c63a15be997c587d9a3daa3145796c0dc53ade0`
+**Composition-binding audit:** `docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`
 **Purpose:** enumerate the callers of the shared Foundation `ScopedAccessMixin.require_scope` authorization producer, because each allowed/denied/not-found outcome can create a Foundation AuditEvent with `action = permission` and scope-derived resource fields.
 
 ## 1. Rules
@@ -23,7 +24,7 @@
 | `src/group_operating_systems/tools/foundation_context.py` | 102 | `self.foundation.access` | `employee_id` | `self.permission_ref` | `Scope(str(envelope["group_id"]), company_id=envelope.get("company_id"), business_id=envelope.get("business_id"))` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tasks/application.py` | 127 | `self.authorizer` | `principal.employee_id` | `self.create_permission_ref` | `envelope.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/hr/service.py` | 90 | `self.authorizer` | `trusted.principal.employee_id` | `permission` | `target_scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
-| `src/group_operating_systems/tools/broker.py` | 357 | `self.authorizer` | `trusted.principal.employee_id` | `manifest.required_permission_ref` | `task.scope` | `FoundationGroupToolAuthorizer` wired by `build_foundation_group_tool_broker`; alternate broker construction unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
+| `src/group_operating_systems/tools/broker.py` | 357 | `self.authorizer` | `trusted.principal.employee_id` | `manifest.required_permission_ref` | `task.scope` | Source builder wires `FoundationGroupToolAuthorizer`, but `build_foundation_group_tool_broker` has no non-test caller found; not a production binding | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/audit_anchor.py` | 98 | `self.authorizer` | `trusted.principal.employee_id` | `permission` | `Scope(self.group_id)` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/audit.py` | 503 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_ref` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/legal/service.py` | 57 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[key]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
@@ -119,19 +120,19 @@
 ## 7. Bounded caller census summary
 
 - GitHub code search returned 80 total `require_scope(` matches; 38 matches were in 38 source files. One source file contains only the shared method definition. After excluding Protocol/method definitions, the bounded source inspection extracted **43 actual call expressions across 37 source files**.
-- Of the 43 call expressions, **4 are direct Foundation access-controller delegations** (`self.foundation.access` / `self.access`), **1 GroupToolBroker call is builder-bound** to `FoundationGroupToolAuthorizer` by `build_foundation_group_tool_broker`, and **38 use injected authorizer Protocols** whose concrete binding to Foundation `AccessController` is not yet proven.
+- Of the 43 call expressions, **4 are direct Foundation access-controller delegations** (`self.foundation.access` / `self.access`), **1 GroupToolBroker call uses a source builder that wires `FoundationGroupToolAuthorizer`, but the builder has no non-test caller found in the bounded search; it is not an established production binding. 38 use injected authorizer Protocols with no proven in-repository production Foundation binding.**
 - The shared `ScopedAccessMixin.require_scope` implementation emits the action as the evaluated permission ID, derives resource type/resource ID/scope key from the exact `Scope`, records an `allowed` event on success, and records `denied` for target-not-found or authorization-denied branches. This is one shared producer with multiple caller sites, not 43 separate event constructors.
 - Sections 2–6 cover `require_scope` callers; section 8 adds a bounded pass of 10 `AccessController.require` source calls across two files. This does not establish exhaustive caller coverage for either entry point.
 - The `audit_anchor.py` and `audit.py` adapter authorizers remain unproven because the broker builder receives adapters as an external argument and does not construct/bind those adapter authorizers. The permission expressions are mostly map-backed (`permission_refs`, `PERMISSIONS`, `permission_ref`), constant-backed in `AuthorizedPlatformCommandService`, or caller-supplied. Their exact reachable permission IDs must be expanded from the owning service maps and composition roots.
 
-**Remaining work:** prove all 38 remaining injected authorizer bindings (or explicitly exclude non-Foundation implementations), expand the exact permission IDs and their source call paths, expand the bounded 10-call `AccessController.require` pass into an exhaustive caller inventory, and map each callsite's transaction/append/acknowledgement behavior. Until then this is BOUNDED / DRAFT / NOT APPROVED; no witness eligibility or runtime authorization is implied.
+**Remaining work:** locate the authoritative production composition root; prove the 38 injected authorizer bindings and the test-only GroupToolBroker builder path (or explicitly exclude non-Foundation implementations), expand the exact permission IDs and their source call paths, expand the bounded 10-call `AccessController.require` pass into an exhaustive caller inventory, and map each callsite's transaction/append/acknowledgement behavior. Until then this is BOUNDED / DRAFT / NOT APPROVED; no witness eligibility or runtime authorization is implied.
 ## 8. AccessController.require caller references — bounded source pass
 
 The separate business-scoped `AccessController.require(actor_id, permission, business_id)` path has **10 actual source call expressions across 2 source files**:
 
 | Source file | Line | Callee | Actor expression | Permission/action expression | Business scope expression | Binding status | D05 status / note |
 |---|---:|---|---|---|---|---|---|
-| `src/ai_group_platform/authorized_service.py` | 32 | `self.access` | `actor_id` | `self.EVENT_PUBLISH_PERMISSION` | `envelope.business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/ai_group_platform/authorized_service.py` | 32 | `self.access` | `actor_id` | `self.EVENT_PUBLISH_PERMISSION` | `envelope.business_id` | Injected access_controller; `AuthorizedPlatformCommandService` construction found only in tests; no source production binding found | Candidate EC-02 only; exact permission values / binding still required |
 | `src/ai_group_platform/authorized_service.py` | 40 | `self.access` | `actor_id` | `self.SCHEDULE_MANAGE_PERMISSION` | `schedule.business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
 | `src/ai_group_platform/authorized_service.py` | 63 | `self.access` | `actor_id` | `self.SCHEDULE_MANAGE_PERMISSION` | `business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
 | `src/ai_group_platform/authorized_service.py` | 78 | `self.access` | `actor_id` | `self.SCHEDULE_AUDIT_READ_PERMISSION` | `business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
@@ -145,9 +146,19 @@ The separate business-scoped `AccessController.require(actor_id, permission, bus
 ### AccessController.require reconciliation
 
 - Four calls in `FoundationApplication` directly use the `AccessController` created and owned by that FoundationApplication.
-- Six calls in `AuthorizedPlatformCommandService` use an injected `access_controller`; its concrete Foundation binding is not proven by the source constructor alone.
+- Six calls in `AuthorizedPlatformCommandService` use an injected `access_controller`; targeted search found only test instantiations of the class and no source production construction.
 - `AuthorizedPlatformCommandService` defines four exact permission constants: `platform.event.publish`, `platform.schedule.manage`, `platform.schedule.audit.read`, and `platform.dead_letter.read` (with schedule permissions reused across multiple calls).
 - The FoundationApplication methods also accept a dynamic `permission` argument; the caller-supplied permission value set is not yet enumerated. One incident lifecycle call uses the literal `incident:manage`.
 - The `AccessController.require` producer records business-scoped resource identity (`resource_type=business`, `resource_id=business_id`, `scope_key=business:{business_id}`); exact transaction and append/ack semantics remain governed by the producer implementation and require D02 mapping.
 
 **Scope:** this section covers source call expressions only; it does not count tests or prove every runtime composition. These 10 callers complement, and do not add to, the 77 direct AuditEvent constructor occurrences.
+
+## 9. Permission-catalogue action semantics — 2026-12-08
+
+For a call that is proven to reach Foundation `ScopedAccessMixin.require_scope` or `AccessController.require`, the `action` value written to `AuditEvent` is the exact permission ID passed by the caller. The Foundation implementation looks that ID up in `repository.permission_catalog` and requires an active `PermissionDefinition` before authorizing. The event action is therefore a runtime permission-catalog ID, not the caller's local map key (`ledger_read`, `pause`, etc.) and not a generated display label.
+
+This creates a two-part source schedule: (1) caller map key / constant / manifest reference; (2) exact permission ID value resolved at runtime. The permission catalogue is governed separately under EC-04. A static source scan can identify constants and map keys, but it cannot assert the current active runtime catalogue contents. No runtime database was inspected in this review.
+
+For the injected authorizer Protocol calls whose Foundation binding is unproven, this Foundation catalogue-validation behavior must not be assumed. The exact authorizer implementation and permission resolution must be established before treating the event action as an EC-02 Foundation permission ID.
+
+**D05 rule:** retain the exact permission ID value in the source event; do not replace it with the local key or a normalized alias. Require active catalogue membership on the Foundation-bound path. Enumerate runtime catalogue contents only from the authoritative repository snapshot when one is available.

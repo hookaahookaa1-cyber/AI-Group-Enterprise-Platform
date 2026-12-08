@@ -6728,3 +6728,14 @@
 - `e0eae05dec38` docs(w1): refine FND-074 provisioning fault evidence
 
 <!-- activity-event:push:e0eae05dec3840b853bb1222a4b3169cf60db135 -->
+
+## 2026-12-08T19:36:30.713Z — PR #1141 closed: docs(w1): refine FND-074 provisioning fault evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d95385a9e930183d2fc25290a586326faa7c14b6
+- Base: main
+- Merged: true
+- Merge commit: e0eae05dec3840b853bb1222a4b3169cf60db135
+
+<!-- activity-event:pull_request:closed:5719911678:d95385a9e930183d2fc25290a586326faa7c14b6 -->

@@ -520,3 +520,11 @@
 - `beb73ba08668` docs(d05): reconcile EC01 class disposition and crosswalk
 
 <!-- activity-event:push:beb73ba086687c355e8059992459f2c98aa75cc8 -->
+
+## 2026-12-08T05:44:25.775Z — Push to refs/heads/docs/w1-gap06-gap07-guardrails-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af6f2dabf272` docs(w1): refresh event-class responsibility and gap disposition
+
+<!-- activity-event:push:af6f2dabf272b040e9bf4f707707dfbbd1ae1762 -->

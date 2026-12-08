@@ -26340,3 +26340,14 @@
 - First line: ## D05 EC-01 matrix disposition correction (2026-12-08)
 
 <!-- activity-event:comment:7502745278 -->
+
+## 2026-12-08T02:01:55.365Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7eeae7ec3affdb4e1acbfbec5e1d2221495ea3d9
+- Base: main
+- Merged: false
+- Merge commit: 1113a67b5e76fa81fb87aec9518fcae8b85e2092
+
+<!-- activity-event:pull_request:synchronize:5694979227:7eeae7ec3affdb4e1acbfbec5e1d2221495ea3d9 -->

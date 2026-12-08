@@ -8113,3 +8113,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d02-ec08-decision-options-packet:473a77ae874c7e5bf09781f555ddb6f03037432d -->
+
+## 2026-12-08T23:45:43.324Z — Push to refs/heads/docs/d02-ec08-decision-options-packet: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88528dfb89da` docs(d02): frame EC-08 contract decision options
+
+<!-- activity-event:push:88528dfb89da4bdf9cf6f61c19ee38c3e4a50c2c -->

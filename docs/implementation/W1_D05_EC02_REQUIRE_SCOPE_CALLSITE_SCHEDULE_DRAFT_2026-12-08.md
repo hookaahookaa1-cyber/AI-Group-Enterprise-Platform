@@ -125,3 +125,29 @@
 - The `audit_anchor.py` and `audit.py` adapter authorizers remain unproven because the broker builder receives adapters as an external argument and does not construct/bind those adapter authorizers. The permission expressions are mostly map-backed (`permission_refs`, `PERMISSIONS`, `permission_ref`) or caller-supplied. Their exact reachable permission IDs must be expanded from the owning service maps and composition roots.
 
 **Remaining work:** prove all 39 injected authorizer bindings (or explicitly exclude non-Foundation implementations), expand the exact permission IDs and their source call paths, enumerate `AccessController.require` callers, and map each callsite's transaction/append/acknowledgement behavior. Until then this is BOUNDED / DRAFT / NOT APPROVED; no witness eligibility or runtime authorization is implied.
+## 8. AccessController.require caller references — bounded source pass
+
+The separate business-scoped `AccessController.require(actor_id, permission, business_id)` path has **10 actual source call expressions across 2 source files**:
+
+| Source file | Line | Callee | Actor expression | Permission/action expression | Business scope expression | Binding status | D05 status / note |
+|---|---:|---|---|---|---|---|---|
+| `src/ai_group_platform/authorized_service.py` | 32 | `self.access` | `actor_id` | `self.EVENT_PUBLISH_PERMISSION` | `envelope.business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/ai_group_platform/authorized_service.py` | 40 | `self.access` | `actor_id` | `self.SCHEDULE_MANAGE_PERMISSION` | `schedule.business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/ai_group_platform/authorized_service.py` | 63 | `self.access` | `actor_id` | `self.SCHEDULE_MANAGE_PERMISSION` | `business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/ai_group_platform/authorized_service.py` | 78 | `self.access` | `actor_id` | `self.SCHEDULE_AUDIT_READ_PERMISSION` | `business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/ai_group_platform/authorized_service.py` | 91 | `self.access` | `actor_id` | `self.SCHEDULE_AUDIT_READ_PERMISSION` | `business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/ai_group_platform/authorized_service.py` | 104 | `self.access` | `actor_id` | `self.DEAD_LETTER_READ_PERMISSION` | `business_id` | Injected access_controller; concrete Foundation binding unproven | Candidate EC-02 only; exact permission values / binding still required |
+| `src/group_foundation/application.py` | 647 | `self.access` | `employee_id` | `permission` | `business_id` | Direct FoundationApplication-owned AccessController | Candidate EC-02 only; exact permission values / binding still required |
+| `src/group_foundation/application.py` | 681 | `self.access` | `employee_id` | `permission` | `business_id` | Direct FoundationApplication-owned AccessController | Candidate EC-02 only; exact permission values / binding still required |
+| `src/group_foundation/application.py` | 1341 | `self.access` | `actor_id` | `permission` | `business_id` | Direct FoundationApplication-owned AccessController | Candidate EC-02 only; exact permission values / binding still required |
+| `src/group_foundation/application.py` | 1364 | `self.access` | `employee_id` | `incident:manage` | `business_id` | Direct FoundationApplication-owned AccessController | Candidate EC-02 only; exact permission values / binding still required |
+
+### AccessController.require reconciliation
+
+- Four calls in `FoundationApplication` directly use the `AccessController` created and owned by that FoundationApplication.
+- Six calls in `AuthorizedPlatformCommandService` use an injected `access_controller`; its concrete Foundation binding is not proven by the source constructor alone.
+- `AuthorizedPlatformCommandService` defines four exact permission constants: `platform.event.publish`, `platform.schedule.manage`, `platform.schedule.audit.read`, and `platform.dead_letter.read` (with schedule permissions reused across multiple calls).
+- The FoundationApplication methods also accept a dynamic `permission` argument; the caller-supplied permission value set is not yet enumerated. One incident lifecycle call uses the literal `incident:manage`.
+- The `AccessController.require` producer records business-scoped resource identity (`resource_type=business`, `resource_id=business_id`, `scope_key=business:{business_id}`); exact transaction and append/ack semantics remain governed by the producer implementation and require D02 mapping.
+
+**Scope:** this section covers source call expressions only; it does not count tests or prove every runtime composition. These 10 callers complement, and do not add to, the 77 direct AuditEvent constructor occurrences.

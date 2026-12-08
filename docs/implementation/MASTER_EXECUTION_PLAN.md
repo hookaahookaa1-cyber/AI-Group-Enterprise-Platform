@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.32 — W1 D05 bounded producer/action call-site schedule (2026-12-08)
+**Version:** 3.33 — W1 EC-02 require_scope caller census (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 44cc337e5923bd7b162c8202c55f761c0077b7ab (2026-12-08; PR #1076 GAP-06/GAP-07 design guardrails merged)
+**Current main HEAD before this documentation increment:** 7c63a15be997c587d9a3daa3145796c0dc53ade0 (2026-12-08; PR #1077 bounded D05 constructor schedule merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2482,3 +2482,12 @@ A bounded GitHub code-search and direct source inspection pass produced draft `W
 The bounded scan confirms `TaskOutputAuditSink` is a separate injected Protocol with no direct Foundation AuditEvent constructor in `tasks/outputs.py` and no concrete durable sink established by this review. `SecretAccessAuditEvent`, Group Tool witness and other injected audit ports remain distinct source models.
 
 **Next:** perform a reproducible exhaustive AST/static census or equivalent; expand every helper caller and dynamic value set; complete D05 row-level action/resource disposition; then D02 maps exact actor, resource, scope, transaction, outcome, append and acknowledgement semantics. W1/#521 remains OPEN / BLOCKING W2; no runtime bridge, reconciler or completeness claim is authorized.
+### 17.50 W1 EC-02 shared require_scope caller census — 2026-12-08
+
+The draft `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` captures 43 actual `require_scope` call expressions across 37 source files from 80 total code-search matches, after excluding method/Protocol definitions. Four calls directly delegate to Foundation access, one GroupToolBroker call is builder-bound to `FoundationGroupToolAuthorizer`, and 38 injected authorizer Protocol calls still lack proven concrete Foundation binding.
+
+The schedule records actor, permission/action and scope expressions. The shared producer emits the evaluated permission ID as the action and derives resource/scope fields from `Scope`. Exact permission IDs/map values, composition-root bindings, all `AccessController.require` callers, and per-caller transaction/append/ack semantics remain open. This is a bounded caller inventory, not exhaustive D05 coverage or row-level approval.
+
+PR #1073 preserves the intended denial result for the identified Foundation `require_scope` / `AccessController.require` paths if denial-audit append or diagnostic handling fails. Its payload-free diagnostic is not an independent operational exception channel or alert-delivery guarantee; the EC-02 operational signal requirement remains open.
+
+**Next:** prove the 38 injected authorizer bindings or exclude non-Foundation implementations; expand exact permission IDs and map-key/value sets; enumerate `AccessController.require` callers; then complete D05 row-level producer/action/outcome dispositions and D02 actor/resource/scope/transaction/acknowledgement mapping. No runtime API/bridge/reconciler is authorized.

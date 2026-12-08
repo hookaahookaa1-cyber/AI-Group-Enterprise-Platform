@@ -26578,3 +26578,14 @@
 - Merge commit: 457b923b73184383d60dee89b8580763acffa747
 
 <!-- activity-event:pull_request:ready_for_review:5703954045:a82f39f6295910cb03a059c07e57dafea70b8d4e -->
+
+## 2026-12-08T02:42:04.298Z — PR #1069 synchronize: docs: define central tool execution and resource governance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a82f39f6295910cb03a059c07e57dafea70b8d4e
+- Base: main
+- Merged: false
+- Merge commit: 1d16fb791ef1fe3f63a5bcfcb123f865ef713532
+
+<!-- activity-event:pull_request:synchronize:5703954045:a82f39f6295910cb03a059c07e57dafea70b8d4e -->

@@ -6653,3 +6653,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48143425589:1:success -->
+
+## 2026-12-08T19:34:06.447Z — PR #1140 closed: docs(w1): characterize FND-028-029 scoped access callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 800f90ccef286d1243925babafde2bedf454973e
+- Base: main
+- Merged: true
+- Merge commit: 2af9a623aa975c8ec7d3c66e9a93294814216696
+
+<!-- activity-event:pull_request:closed:5719875952:800f90ccef286d1243925babafde2bedf454973e -->

@@ -606,3 +606,8 @@ The shared producer emits the evaluated permission ID as the action and derives 
 PR #1073 preserves the caller-visible denial for the identified `require_scope` / `AccessController.require` paths. Its payload-free diagnostic is not the independent operational exception channel required by EC-02; monitoring/alert delivery remains unproven.
 
 **Next:** prove injected authorizer bindings, enumerate exact permission ID values, inventory `AccessController.require` callers, and complete D05 row-level source/action/outcome dispositions. No runtime bridge or reconciler is authorized.
+## 25. EC-02 AccessController.require caller census — 2026-12-08
+
+A bounded source pass records 10 `AccessController.require` calls across two files: four direct FoundationApplication-owned calls and six calls through an injected `access_controller` in `AuthorizedPlatformCommandService` whose concrete Foundation binding is not proven. Four exact permission constants are present in that service; FoundationApplication also accepts dynamic permission arguments and uses one literal `incident:manage`.
+
+These are caller references, not additional event constructors. The shared AccessController producer is already represented in the 77-row direct-constructor schedule. Remaining permission values, composition bindings and transaction/append/ack semantics remain open.

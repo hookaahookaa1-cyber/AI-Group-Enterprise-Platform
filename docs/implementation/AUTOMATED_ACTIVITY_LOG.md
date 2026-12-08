@@ -358,3 +358,11 @@
 - Merge commit: 5649516c2c3961294546d5dbbe5755167c81626a
 
 <!-- activity-event:pull_request:synchronize:5706322995:fe457e529f1214dce61310c505cc87b736238bd9 -->
+
+## 2026-12-08T05:37:29.359Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7b8276f94943` docs(readme): record exact W1 backup regression CI results
+
+<!-- activity-event:push:7b8276f949433501ae15de1ffe3a6aaa58671c59 -->

@@ -1858,3 +1858,11 @@
 - First line: ### EC-02 API/application entrypoint source check — PR #1081 opened (2026-12-08)
 
 <!-- activity-event:comment:7508289254 -->
+
+## 2026-12-08T06:30:48.045Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de4854b05d94` docs(w1): record EC-02 API composition entrypoint evidence
+
+<!-- activity-event:push:de4854b05d941a0812ca351fca0e47256a5af0ac -->

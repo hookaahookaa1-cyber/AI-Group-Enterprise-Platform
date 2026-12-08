@@ -2182,3 +2182,11 @@
 - `6141a496b26c` docs(w1): add D05 producer structural revalidation
 
 <!-- activity-event:push:6141a496b26c93364c1a096f49f53eb7be2c49a8 -->
+
+## 2026-12-08T13:06:58.455Z — Push to refs/heads/docs/w1-d05-foundation-callsite-reconciliation-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e6a332722413` docs(w1): clarify exact AuditEvent identifier exclusions
+
+<!-- activity-event:push:e6a3327224137f0118e87741d356d6d22b24d509 -->

@@ -1591,3 +1591,11 @@
 - `b61b72bd74a2` docs(w1): record EC02 permission action source
 
 <!-- activity-event:push:b61b72bd74a21931a2f7490d1a9a98e563def575 -->
+
+## 2026-12-08T06:14:27.948Z — Push to refs/heads/docs/w1-ec02-composition-binding-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ceb8cddc1d20` docs(plan): record EC02 permission catalogue semantics
+
+<!-- activity-event:push:ceb8cddc1d2055dde7934bf2661d6d86d16592bf -->

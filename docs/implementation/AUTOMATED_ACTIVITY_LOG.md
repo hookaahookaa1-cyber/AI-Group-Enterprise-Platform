@@ -1496,3 +1496,11 @@
 - `45d1ed763384` docs(d05): define EC02 permission catalogue action semantics
 
 <!-- activity-event:push:45d1ed7633845b3cf3ac2fcca5c2263066529752 -->
+
+## 2026-12-08T06:13:59.399Z — Push to refs/heads/docs/w1-ec02-composition-binding-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23bccfe51258` docs(w1): record EC02 permission catalogue boundary
+
+<!-- activity-event:push:23bccfe51258a2c9a6c75453be3f47bd68b7bad8 -->

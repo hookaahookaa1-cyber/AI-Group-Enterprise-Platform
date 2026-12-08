@@ -1523,3 +1523,14 @@
 - `aa10d2de4bce` docs(d05): clarify EC02 permission ID event action
 
 <!-- activity-event:push:aa10d2de4bce41a19f3b88fda4e05187e0dfeac8 -->
+
+## 2026-12-08T06:14:06.113Z — PR #1079 synchronize: docs(w1): record EC-02 authorizer composition-binding gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 23bccfe51258a2c9a6c75453be3f47bd68b7bad8
+- Base: main
+- Merged: false
+- Merge commit: 543b6eab00806c914ee5742645ec2f23136675e1
+
+<!-- activity-event:pull_request:synchronize:5706834510:23bccfe51258a2c9a6c75453be3f47bd68b7bad8 -->

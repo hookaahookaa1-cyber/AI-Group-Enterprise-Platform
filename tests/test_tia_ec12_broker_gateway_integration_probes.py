@@ -264,7 +264,8 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         rendered = "".join(traceback.format_exception(captured.exception))
         self.assertNotIn("Foundation authorization denied", rendered)
         self.assertNotIn("ec12-secret-sentinel", rendered)
-        self.assertTrue(captured.exception.__suppress_context__)
+        self.assertIsNone(captured.exception.__context__)
+        self.assertIsNone(captured.exception.__cause__)
         self.assertEqual("not_executed_before_provider", self._ledger_status())
         self.assertEqual([], self.adapter.calls)
 

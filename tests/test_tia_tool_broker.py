@@ -22,6 +22,7 @@ from tia.agents.tool_broker import (
     ToolAccessDenied,
     ToolBroker,
     ToolBrokerError,
+    ToolAdapterNotStarted,
     ToolCallResult,
     ToolEffect,
     ToolRegistry,
@@ -937,6 +938,101 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertIsNone(context.worker_id)
         self.assertEqual(audit.events[0]["actor_id"], context.role.role_id)
         self.assertEqual(audit.events[0]["actor_id"], context.role.role_id)
+
+
+    def test_pre_provider_ledger_transition_failure_logs_only_fixed_diagnostic_fields(self):
+        from unittest.mock import patch
+
+        context = self._context(
+            "tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "secret.read",
+        )
+        spec = ToolSpec(
+            "secret-tool", "secret.read", "ApprovedTradeRequest",
+            "ProviderResult", secret_alias="mail-provider",
+        )
+
+        class DenyingGateway:
+            async def retrieve_for_adapter(self, context, alias):
+                raise ToolAdapterNotStarted("normalized pre-provider denial")
+
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        audit = FakeAudit()
+        adapter = FakeSecretAwareAdapter()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            secret_gateway=DenyingGateway(), invocation_ledger=ledger,
+            audit_sink=audit,
+        )
+
+        with patch.object(
+            ledger, "mark_not_executed",
+            side_effect=RuntimeError("private-ledger-exception-sentinel"),
+        ):
+            with self.assertLogs("tia.agents.tool_broker", level="ERROR") as captured:
+                with self.assertRaises(ToolAdapterNotStarted):
+                    asyncio.run(broker.invoke(
+                        context, spec.tool_id, {}, idempotency_key="a9-ledger-log-1",
+                    ))
+
+        self.assertEqual(1, len(captured.records))
+        record = captured.records[0]
+        self.assertEqual("tia_pre_provider_denial_ledger_transition_failed", record.failure_code)
+        self.assertEqual("RuntimeError", record.failure_type)
+        self.assertNotIn("private-ledger-exception-sentinel", repr(record.__dict__))
+        self.assertEqual(["started"], [event["outcome"] for event in audit.events])
+        self.assertEqual("started", ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()[0])
+        self.assertEqual([], adapter.calls)
+
+    def test_pre_provider_terminal_audit_failure_logs_only_fixed_diagnostic_fields(self):
+        context = self._context(
+            "tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "secret.read",
+        )
+        spec = ToolSpec(
+            "secret-tool", "secret.read", "ApprovedTradeRequest",
+            "ProviderResult", secret_alias="mail-provider",
+        )
+
+        class DenyingGateway:
+            async def retrieve_for_adapter(self, context, alias):
+                raise ToolAdapterNotStarted("normalized pre-provider denial")
+
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        audit = FakeAudit()
+        adapter = FakeSecretAwareAdapter()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            secret_gateway=DenyingGateway(), invocation_ledger=ledger,
+            audit_sink=audit,
+        )
+
+        async def fail_terminal_append(**event):
+            if event["outcome"] == "not_executed_before_provider":
+                raise RuntimeError("private-audit-exception-sentinel")
+            audit.events.append(event)
+
+        audit.record_attempt = fail_terminal_append
+        with self.assertLogs("tia.agents.tool_broker", level="ERROR") as captured:
+            with self.assertRaises(ToolAdapterNotStarted):
+                asyncio.run(broker.invoke(
+                    context, spec.tool_id, {}, idempotency_key="a9-audit-log-1",
+                ))
+
+        self.assertEqual(1, len(captured.records))
+        record = captured.records[0]
+        self.assertEqual("tia_pre_provider_denial_audit_append_failed", record.failure_code)
+        self.assertEqual("RuntimeError", record.failure_type)
+        self.assertNotIn("private-audit-exception-sentinel", repr(record.__dict__))
+        self.assertEqual("not_executed_before_provider", ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()[0])
+        self.assertEqual([], adapter.calls)
+
 
 if __name__ == "__main__":
     unittest.main()

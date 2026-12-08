@@ -2877,3 +2877,11 @@
 - `5ced5aeab88c` test(tia): verify secret gateway exception redaction
 
 <!-- activity-event:push:5ced5aeab88c797c0565d7c067df646322d7c289 -->
+
+## 2026-12-08T13:27:21.107Z — Push to refs/heads/fix/tia-secret-gateway-suppress-raw-error-context: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27a59eb56144` fix(tia): suppress raw secret gateway exception context
+
+<!-- activity-event:push:27a59eb56144dcdbe96b16c09b146e7e9182bb20 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.42 — W1 A1/A6 TIA known pre-provider denial classification (2026-12-08)
+**Version:** 3.43 — W1 A2 trusted actor and exact scope current-main reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** fe4ecec8ff1acf885dd9c38f43e1556211d7bae8 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** d7bcfe77a913391b4bb21c5c99e68304661ee4be (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2663,3 +2663,29 @@ Integrated regression coverage now distinguishes:
 **Still OPEN / NOT ACCEPTED:** A1/A6 remain partial. The TIA audit event records the no-provider-entry outcome, not a complete denial reason taxonomy. The first Foundation authorizer's concrete source-event/append behavior is not proven by the fake-authorizer integration probe. There is no durable independent operational exception channel, exact same-event audit read-back or complete denial/append-failure matrix. Gateway unavailability is still wrapped in TIASecretAccessDenied, so fine-grained denial-versus-unavailable caller semantics remain open. D02/D05/Architecture-Security review and W1 acceptance remain required.
 
 No provider, external dispatch, credential, key, paid usage, new permission, deployment or production activation was enabled. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.60 W1 A2 — trusted actor and exact scope current-main reconciliation — 2026-12-08
+
+Current-main review refines the prior A2 draft and corrects one material inventory error: AgentExecutionContext.worker_identity_verified **does have a downstream consumer** in ModelProviderAdapterRegistry. It is checked alongside immutable task execution policy, allowed worker ID, attempt ID, fencing generation and lease validator. However, AgentExecutionService sets this boolean to (task.execution_policy is not None) after the injected authorizer returns; it is a contextual gate, not an independently verifiable identity proof. The trust chain therefore depends on the concrete FoundationAgentCapabilityAuthorizer being wired and on AgentExecutionService/lease validation remaining the context-construction boundary. Tests that manually construct AgentExecutionContext with worker_identity_verified=True and a static lease validator prove provider-registry gating behavior, not Foundation identity authentication.
+
+The current repository does contain concrete Foundation identity tests omitted from the earlier A2 draft's gap list:
+- tests/test_tia_foundation_authorizer.py builds a real FoundationApplication over an in-memory registry/identity-binding store and exercises role credential authentication, exact worker-specific credential lookup, employee_id == worker_id, wrong worker/role/scope, inactive/missing authorization, revoked grants, credential replay/lifetime and session revocation.
+- FoundationModelUsageActorResolver resolves employee_id from a fresh Foundation-authenticated role/scope; its worker-specific method uses get_credential_for_worker and requires authenticated employee_id == worker_id.
+- build_tia_agent_runtime composes FoundationAgentCapabilityAuthorizer into the TIA task worker and ToolBroker, and composes FoundationModelUsageActorResolver into the model-usage audit relay when the routed executor has a usage guard. This is an in-repository runtime composition builder, not proof that a production queue worker, external launcher or deployment is live.
+- tests/test_tia_ec12_broker_gateway_integration_probes.py still uses a sequenced fake authorizer for the integrated Broker→Gateway→Secret probes; it does not prove the full real Foundation identity path through ToolBroker end-to-end.
+
+**Source-specific actor semantics remain distinct:**
+- Policy-bound ToolBroker calls use context.worker_id as actor_id only after the worker-specific authorizer has authenticated a Foundation principal whose employee_id exactly matches that worker ID; attempt_id is carried separately.
+- Role-only ToolBroker calls use context.role.role_id as actor_id. This is workload-role metadata, not a human employee_id or Foundation principal_id.
+- FoundationModelUsageActorResolver emits the authenticated employee_id for model-usage outbox actor identity; this is a separate stream.
+- SecretAccessContext uses role_id as principal_id with an exact Business scope key. SecretAccessAuditEvent is separate from Foundation and TIA tool audit streams.
+- Foundation TrustedPrincipal keeps principal_id and employee_id separate. Neither is interchangeable with role_id, worker_id, task_id, correlation_id or attempt_id.
+
+**Exact scope evidence:** AgentTaskEnvelope carries a structured Group/Company/Business Scope; FoundationAgentCapabilityAuthorizer passes that same Scope to authenticate_virtual_agent and check_scope_access_as. Worker-bound model-usage actor resolution requires exact Group/Company/Business scope. The Secret gateway requires a Business ID and exact (alias, business:<id>) mapping. FoundationRegistryToolAuditSink converts a Scope to an opaque scope_key using Business, else Company, else Group. These are source-specific bindings; no universal cross-stream scope resolver or proof that opaque keys are interchangeable is established.
+
+**Decision:** preserve the existing source-specific identity and scope fields. Do not relabel role_id as employee_id/principal_id, do not infer employee identity from task-store claims, do not treat worker_identity_verified alone as proof, and do not introduce a universal actor/scope field or parser. Any future consolidation must carry authenticated principal/employee identity and exact scope through a versioned contract, with D02/D05 and Architecture/Security review.
+
+A2 remains PARTIALLY EVIDENCED / OPEN. Remaining evidence includes the exact production composition and context-construction boundary; full real Foundation→AgentExecutionService→ToolBroker→Gateway→audit integration; proof that no caller can bypass the concrete authorizer with a manually constructed context in a production path; exact Foundation audit actor/scope/append behavior; role-only workload actor semantics; cross-stream identity/scope mapping; and task/worker/attempt identity continuity through provider receipts, model usage, recovery and audit. No runtime changes or tests were made in this source reconciliation. The latest exact-head enterprise batch on PR #1091 passed 1,007 tests (run 48069342440); this is prior CI baseline evidence, not a test run for this documentation increment.
+
+No new employee, principal, role, credential, permission, scope resolver, provider, API, schema, external action, deployment or production activation was created. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

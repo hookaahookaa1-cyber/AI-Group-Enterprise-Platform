@@ -6089,3 +6089,13 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-d02-ec11-relay-host-scheduling-boundary-2026-12-08:ffa8cf68c88ece025e29243e33920831aba3f5b1 -->
+
+## 2026-12-08T18:29:19.450Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7526871327
+- First line: PR #1133 opened: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1133. EC-11 maps relay construction vs execution/scheduling: model-usage relay is composed/exposed by the reference runtime but not started; host owns
+
+<!-- activity-event:comment:7526871327 -->

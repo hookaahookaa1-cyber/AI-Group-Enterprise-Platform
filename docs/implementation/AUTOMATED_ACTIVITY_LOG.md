@@ -1352,3 +1352,14 @@
 - `8e09ac024dac` docs(d05): map EC-02 authorization callers
 
 <!-- activity-event:push:8e09ac024dac8903de5510201366abc8631bd7c0 -->
+
+## 2026-12-08T06:09:58.648Z — PR #1078 closed: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 69e603ab5ef291873498731d52c32bb092dd69c0
+- Base: main
+- Merged: true
+- Merge commit: 8e09ac024dac8903de5510201366abc8631bd7c0
+
+<!-- activity-event:pull_request:closed:5706728961:69e603ab5ef291873498731d52c32bb092dd69c0 -->

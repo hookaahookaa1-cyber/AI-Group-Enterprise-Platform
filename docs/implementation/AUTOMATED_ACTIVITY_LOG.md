@@ -4020,3 +4020,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48099360351:1:skipped -->
+
+## 2026-12-08T15:58:40.372Z — PR #1106 ready_for_review: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6979aa20aa59882bde7f0c4c1744b424c2c25126
+- Base: main
+- Merged: false
+- Merge commit: c014b749f1da423074f6b1f6a049addc1352c008
+
+<!-- activity-event:pull_request:ready_for_review:5716147762:6979aa20aa59882bde7f0c4c1744b424c2c25126 -->

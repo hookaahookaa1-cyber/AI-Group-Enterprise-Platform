@@ -75,3 +75,14 @@
 - `9ee6ad020445` fix(backup): restore only from exact verified snapshot bytes
 
 <!-- activity-event:push:9ee6ad020445d582660ffb87c6a729fbbc6ee738 -->
+
+## 2026-12-08T05:31:26.763Z — PR #1075 opened: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9ee6ad020445d582660ffb87c6a729fbbc6ee738
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5706322995:9ee6ad020445d582660ffb87c6a729fbbc6ee738 -->

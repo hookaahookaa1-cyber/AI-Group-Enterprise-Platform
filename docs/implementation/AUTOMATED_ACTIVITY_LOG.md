@@ -3541,3 +3541,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48094501861:1:failure -->
+
+## 2026-12-08T15:32:01.244Z — Push to refs/heads/fix/tia-secret-gateway-drop-raw-exception-context: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48c7302cf05e` test(tia): assert secret denial has no retained raw context
+
+<!-- activity-event:push:48c7302cf05ea3b12b428a99c82d20c682afd202 -->

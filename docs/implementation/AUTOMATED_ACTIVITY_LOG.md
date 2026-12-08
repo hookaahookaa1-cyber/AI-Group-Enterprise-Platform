@@ -3276,3 +3276,11 @@
 - `b1a9c9f09859` docs(w1): add D05 row-level producer action dispositions
 
 <!-- activity-event:push:b1a9c9f09859f94ea795edac70aa8875ef604a49 -->
+
+## 2026-12-08T13:41:44.072Z — Push to refs/heads/docs/w1-d05-row-level-witness-disposition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `957ca9d1ca58` docs(w1): correct D05 mixed row disposition count
+
+<!-- activity-event:push:957ca9d1ca582c8bc220b2dd41735ef76d47969a -->

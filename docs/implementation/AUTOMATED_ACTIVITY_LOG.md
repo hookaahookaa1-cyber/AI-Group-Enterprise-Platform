@@ -26630,3 +26630,14 @@
 - `f64cb4c9d499` docs: align tool governance with existing Shared Core architecture
 
 <!-- activity-event:push:f64cb4c9d4997727f0c4c7fb636014fe80d684f2 -->
+
+## 2026-12-08T02:42:44.592Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47972922505
+- Head SHA: a82f39f6295910cb03a059c07e57dafea70b8d4e
+- Branch: docs/central-tool-resource-governance
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47972922505:1:failure -->

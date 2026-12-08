@@ -2666,3 +2666,11 @@
 - `719ae3a6e55c` fix(tia): preserve denial across pre-provider bookkeeping faults
 
 <!-- activity-event:push:719ae3a6e55c53a2d9a920a3aa718612368da9bd -->
+
+## 2026-12-08T13:21:49.230Z — Push to refs/heads/fix/tia-secret-gateway-known-preprovider-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f36d4676e9f3` test(tia): cover secret audit failure before provider entry
+
+<!-- activity-event:push:f36d4676e9f380c94ce759f639ceb37d2f23aad3 -->

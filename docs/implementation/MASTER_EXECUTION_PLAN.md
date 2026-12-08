@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.49 — D02 cross-class current-main source/transaction/ack reconciliation (2026-12-08)
+**Version:** 3.50 — EC-02 denial-preservation current-main source correction (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 10075014c2b98e34e21ce503d033698a813509ca (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** e43caeebd3286cd8282b3f195121b3db3ae220aa (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2776,3 +2776,12 @@ The current-main D02 cross-class reconciliation in docs/implementation/W1_D02_CR
 The D05-W1-ROW-001 schedule supplies policy dispositions for 77 direct Foundation AuditEvent constructor rows only; it does not establish exhaustive producer coverage or technical readiness. Recent A3/A4/A1-A6/A9 fixes improve denial preservation, known pre-provider classification, non-replay on uncertain start audit and caller traceback suppression, but typed append receipts, exact same-event read-back, production durability, provider-side status/idempotency and independent exception/failure domains remain open.
 
 All EC-01..EC-12 remain source-specific; no universal actor/scope/event schema or cross-stream merge is approved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.67 EC-02 denial-preservation source correction — 2026-12-08
+
+Current-main source review corrected the D02 cross-class note: AccessController.require and ScopedAccessMixin.require_scope already use ScopedAccessMixin._append_denial_audit. The helper catches repository append failure, emits a payload-free fixed-code/type diagnostic best-effort, and preserves the primary AccessDeniedError or RecordNotFoundError. tests/test_scoped_access_control.py includes denial-append failure, missing-scope/legacy business RecordNotFound preservation and logging-handler failure tests.
+
+Therefore the specific require/require_scope denied-path append replacement is NOT an open EC-02 defect. Remaining EC-02 gaps are dynamic permission value/catalogue and reachable caller enumeration; direct Owner-only mutation-precondition denials in governance/approval helpers; allowed-path append failure; grant/revoke mutation+audit transaction boundaries; exact actor/target/scope and acknowledgement/reconciliation semantics. This is a source correction only; no code change or tests were run in this increment. The latest exact-head Final Enterprise Batch on PR #1094 passed 1,007 tests (run 48070347892); this is prior CI baseline evidence only.
+
+EC-02 remains PARTIAL / OPEN. D02 remains DRAFT / NOT ACCEPTED; W1/#521 remains OPEN / BLOCKING W2.

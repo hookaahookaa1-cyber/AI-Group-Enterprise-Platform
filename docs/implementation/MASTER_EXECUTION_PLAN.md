@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.39 — W1 EC-12 A4 SecretAccessService denial preservation (2026-12-08)
+**Version:** 3.40 — W1 A3 TIA start-audit acknowledgement claim retention (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** ad1b9f02b4f13a5f104330df43fc9ab007c8449f (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** adff471981140ba9cf9728fd597df839a3f1494c (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2598,3 +2598,20 @@ PR #1086 merged to main as ad1b9f02b4f13a5f104330df43fc9ab007c8449f. The bounded
 **Still OPEN / NOT ACCEPTED:** this is not a durable or independent operational exception channel, alert-delivery guarantee, typed append COMMITTED/REJECTED/UNKNOWN contract, stable event identity, Secret audit persistence, mutation intent/terminal atomicity, provider idempotency/status resolution, end-to-end redaction, historical enumeration, independent failure-domain proof or W1 acceptance. Successful-operation _record behavior and mutation-before-terminal-audit behavior are unchanged. A4 is advanced only for caller-visible denial preservation; D02 EC-12 A4's separate operational exception requirement remains unproven.
 
 No new queue, API, schema, permission, provider, credential, key, retention, external communication, deployment or production behavior was introduced. SecretAccessAuditEvent remains a distinct stream; no Foundation or Group Tool bridge is implied. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.57 W1 A3 — TIA start-audit acknowledgement claim retention bounded fix merged — 2026-12-08
+
+PR #1088 merged to main as adff471981140ba9cf9728fd597df839a3f1494c. In src/tia/agents/tool_broker.py, an exception from the start-audit append no longer triggers ToolInvocationLedger.release_unstarted. The ToolAuditSink contract returns no typed REJECTED versus UNKNOWN acknowledgement, so an exception may occur after the audit event was committed but its acknowledgement was lost. ToolBroker now returns a safe ToolBrokerError and retains the existing invocation claim in its started state. A same-identity retry is rejected by the existing ledger with ToolReconciliationRequired; the adapter and secret gateway are not entered.
+
+**Exact-head validation:** PR head a8c5553a42665f4fb44e3c5c2affb8db6633c5e5. TIA Governed Tool Broker run [48068063375](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48068063375), TIA Agent Runtime run [48068063460](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48068063460), TIA Reconciliation run [48068063298](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48068063298), and TIA Governed Provider Integration run [48068063288](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48068063288) all succeeded. Final Enterprise Batch run [48068063340](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48068063340) passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger run [48068063396](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48068063396) succeeded. No separate Audit Witness workflow result is claimed.
+
+The regression coverage distinguishes:
+- append-then-raise: the fake audit sink stores the started event and then raises, modeling a committed append with lost acknowledgement; the claim remains and same-key replay is blocked;
+- raise-before-append: the sink raises before storing the event; because the contract cannot classify the exception as definite REJECTED, the claim is conservatively retained and same-key replay is blocked.
+
+**Bounded disposition:** the unsafe delete/reclaim path is removed from the ToolBroker start-audit boundary. The retained started row is non-replayable and indicates an unresolved start boundary; it does not mean the provider adapter was entered. No second effect journal or new schema/status is introduced.
+
+**Still OPEN / NOT ACCEPTED:** this does not provide typed Foundation append acknowledgement, stable audit event identity, exact same-event read-back, automatic resolution of a retained started claim, provider operation identity/receipt/status, provider-side idempotency proof, restart/recovery conformance, production ledger durability or a separate operational exception channel. The sink exception remains conservatively unresolved whether it happened before or after append. A caller using a different idempotency key could represent a new logical invocation; stable operation-key lifecycle across task/worker retries remains an A3 contract question. Do not infer external provider deduplication from the local ledger.
+
+No new provider, API, schema, permission, credential, key, external action, deployment or production wiring was introduced. The existing ToolInvocationLedger remains the single TIA effect record. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7.

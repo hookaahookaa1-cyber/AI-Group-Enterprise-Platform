@@ -5235,3 +5235,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5718115624:bdec0db97b599ecd31a1c73b838aaae428c7ad38 -->
+
+## 2026-12-08T17:45:20.305Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `975f0235bf0b` docs(w1): deepen EC-02 access caller and append mapping
+
+<!-- activity-event:push:975f0235bf0b87497bfe837ab03fabf4eeb0b959 -->

@@ -815,3 +815,14 @@
 - `8d7ca224af71` docs(readme): add D05 bounded source census status
 
 <!-- activity-event:push:8d7ca224af710cfcd7b7a52a7b0ca9770fa3165c -->
+
+## 2026-12-08T05:56:20.815Z — PR #1077 opened: docs(d05): add bounded Foundation producer/action call-site schedule
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d7ca224af710cfcd7b7a52a7b0ca9770fa3165c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5706616990:8d7ca224af710cfcd7b7a52a7b0ca9770fa3165c -->

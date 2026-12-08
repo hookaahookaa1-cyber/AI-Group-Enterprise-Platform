@@ -18,6 +18,17 @@ The authoritative specifications and decisions are maintained in the ChatGPT Pro
 - AI Group Organizational & Leadership Manual
 - Appendix A — TIA Expanded Business Vision
 
+## Current W0–W7 Gate Status
+
+The controlling execution sequence is W0–W7 in [PHASE_TRACKER.md](docs/implementation/PHASE_TRACKER.md); the legacy Phase 0–8 history below is not a substitute for those gates.
+
+- W0: **ACTIVE / NOT CLOSED**.
+- W1: **OPEN / BLOCKING W2** — shared Foundation persistence, identity, audit/witness/outbox and recovery evidence remain incomplete.
+- W2–W7: **NOT ACCEPTED**; each remains dependency-gated.
+- TIA production integration remains after accepted W7; Day-One launch remains **NOT AUTHORIZED / NOT STARTED**.
+
+Latest bounded W1 1A reference increment: PR [#1075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1075), exact tested head `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3`, Final Enterprise Batch run [47994979895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47994979895) **SUCCESS**. This hardens local SQLite restore to consume the same bytes that were hashed and integrity-checked; it is not production backup/DR acceptance and does not close W1.
+
 ## Non-Negotiable Controls
 
 - Holding Foundation first; TIA is built on shared foundations.

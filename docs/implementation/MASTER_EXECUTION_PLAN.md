@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.61 — W1 A9 semantic composition audit follow-up (2026-12-08)
+**Version:** 3.62 — W1 cross-department closure gate register (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `8f4a8e5ad8ced20560ca94a369050ec3e8791042` (2026-12-08; PR #1113 extended the A9 repository-tree and broker-consumer census)
+**Current main HEAD before this documentation increment:** `a2682990618e2772dd14029712fc102a5fa3acbc` (2026-12-08; PR #1114 added the A9 semantic composition audit)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2966,3 +2966,16 @@ The current-main semantic source follow-up is recorded in `docs/implementation/W
 - The in-repository production provider/runtime composition and external deployment wiring remain NOT ESTABLISHED / UNKNOWN, not globally absent. External telemetry/exporter and crash-reporting coverage also remain UNKNOWN.
 
 Documentation-only; no application source or tests changed or executed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09/EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2. No runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed.
+
+
+### 17.79 W1 — cross-department closure gate register — 2026-12-08
+
+The ordered cross-department closure queue is recorded in `docs/implementation/W1_CROSS_DEPARTMENT_CLOSURE_GATE_REGISTER_2026-12-08.md`.
+
+- The register reconciles the existing D02 cross-class draft, D01 bounded operational reviews, D04 cross-class records reconciliation, D05 policy-class matrix, Architecture/Security cross-class challenge and AD-040 assurance scope supplement without changing their dispositions.
+- Ten gates are separated: producer/action/denial inventory; trusted actor/exact scope; mutation/append/acknowledgement; complete history/read-only reconciliation; D01 UNKNOWN/quarantine/incident workflow; D04/D05 lifecycle and minimization; Architecture/Security challenge; independent AD-040 assurance; A9 raw-exception hook contract; Owner-reserved production controls.
+- D01's ACCEPT-WITH-CONDITIONS and D04's ACCEPT-WITH-CONDITIONS remain bounded to their stated remits. Architecture/Security remains REVIEWED-WITH-BLOCKERS. AD-040 remains NOT ASSIGNED / NOT STARTED.
+- The A9 section records that the proposed DTO cannot alone resolve hook registration/ownership, unsupported exception behavior, independent reconciliation/audit exception chaining or external telemetry/export coverage.
+- The sequencing is explicit: source/actor evidence → transaction and completeness contract → D01 operational model → D04/D05 lifecycle decisions → Architecture/Security challenge → independent AD-040 → separately scoped implementation proposal. Owner-reserved controls remain separate.
+
+Documentation-only. No application source or tests changed or executed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; mandatory production gates unmet. No runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed.

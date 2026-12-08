@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.41 — W1 A5 provider UNKNOWN outcome source reconciliation (2026-12-08)
+**Version:** 3.42 — W1 A1/A6 TIA known pre-provider denial classification (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 240576aa72176e9195829a1ee13dbfd70564a894 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** fe4ecec8ff1acf885dd9c38f43e1556211d7bae8 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2637,3 +2637,29 @@ The A5 proposal's source-derived outcome classes remain a review framework, not 
 **Remaining evidence before A5 closure:** provider-specific idempotency scope/retention and request/receipt semantics; definitive rejection proof and status lookup; stable operation identity across task/worker/process retries; authenticated same-operation result/no-execution evidence; Website fetch and parser outcome/usage split; crash/restart/concurrency and lost-response fault injection; exact caller/ledger/usage/provider state matrix; redaction; production persistence/failure-domain evidence and bounded D01/D02/D04/Architecture-Security review.
 
 No code or tests were changed in this reconciliation. The last exact-head enterprise batch on PR #1088 passed 1,007 tests (run 48068063340); this is prior baseline evidence, not a test run for this documentation increment. No provider, credential, paid usage, subscription, permission, external action, API/schema, deployment or production activation is authorized. Provider selection and engagement remain Owner-reserved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.59 W1 A1/A6 — trusted TIA secret-gateway pre-provider denial classification merged — 2026-12-08
+
+PR #1091 merged to main as fe4ecec8ff1acf885dd9c38f43e1556211d7bae8. A trusted ToolAdapterNotStarted signal now represents a gateway failure that proves the provider adapter was not entered. TIASecretAccessDenied derives from that signal. ToolBroker transitions the existing invocation claim to not_executed_before_provider and attempts the existing tia.tool.invoke audit event with the same outcome, instead of incorrectly marking the operation outcome_unknown.
+
+The signal is limited to the TIA secret gateway boundary: local alias/capability/Business-scope checks, the second Foundation authorization check, and SecretAccessService denial/unavailability before provider adapter entry. It must never be raised after a provider operation may have started. Provider/adapter failures after actual entry continue to be outcome_unknown.
+
+The broker preserves the original TIASecretAccessDenied if invocation-ledger finalization or terminal TIA audit append fails. Payload-free diagnostics record only fixed failure codes and exception type names. The existing claim remains non-replayable if the ledger transition fails (started remains); if the ledger transition succeeds but the terminal audit acknowledgement is lost, not_executed_before_provider remains and same-key replay is blocked.
+
+**Exact-head validation:** PR head f36d4676e9f380c94ce759f639ceb37d2f23aad3. TIA Agent Runtime run [48069342417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48069342417), TIA Reconciliation run [48069342303](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48069342303), TIA Governed Provider Integration run [48069342357](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48069342357), and TIA Governed Tool Broker run [48069342465](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48069342465) all succeeded. Final Enterprise Batch run [48069342440](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48069342440) passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger run [48069342514](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48069342514) succeeded. No separate Audit Witness workflow result is claimed.
+
+Integrated regression coverage now distinguishes:
+- first Foundation authorization denial before TIA start (no TIA invocation event; Foundation source remains authoritative);
+- gateway-local alias rejection after start;
+- second Foundation authorization denial after start;
+- SecretAccessService policy denial, with Secret denied event and TIA not-executed-before-provider event;
+- Secret denial-audit append failure, preserving caller denial and no provider entry;
+- TIA terminal audit append acknowledgement loss after a known pre-provider denial, preserving caller denial and non-replayable ledger state;
+- actual adapter failure after entry, which remains outcome_unknown.
+
+**Bounded disposition:** known pre-provider secret-gateway failures no longer appear as generic provider outcome_unknown. This reuses the existing tia.tool.invoke action and not_executed_before_provider outcome; no new event action, schema, permission, effect journal, provider, API or production wiring was added.
+
+**Still OPEN / NOT ACCEPTED:** A1/A6 remain partial. The TIA audit event records the no-provider-entry outcome, not a complete denial reason taxonomy. The first Foundation authorizer's concrete source-event/append behavior is not proven by the fake-authorizer integration probe. There is no durable independent operational exception channel, exact same-event audit read-back or complete denial/append-failure matrix. Gateway unavailability is still wrapped in TIASecretAccessDenied, so fine-grained denial-versus-unavailable caller semantics remain open. D02/D05/Architecture-Security review and W1 acceptance remain required.
+
+No provider, external dispatch, credential, key, paid usage, new permission, deployment or production activation was enabled. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

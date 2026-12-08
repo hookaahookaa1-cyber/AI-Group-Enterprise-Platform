@@ -3622,3 +3622,14 @@
 - `d348e4cbc0be` docs(w1): add A9 exception context removal evidence
 
 <!-- activity-event:push:d348e4cbc0be0962ab99a4eb26e19d6f6891b97d -->
+
+## 2026-12-08T15:33:51.847Z — PR #1103 opened: docs(w1): record A9 secret gateway context removal
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d348e4cbc0be0962ab99a4eb26e19d6f6891b97d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5715839843:d348e4cbc0be0962ab99a4eb26e19d6f6891b97d -->

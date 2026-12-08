@@ -26600,3 +26600,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47972917227:1:skipped -->
+
+## 2026-12-08T02:42:07.682Z — PR #1069 edited: docs: align tool governance with existing Shared Core architecture
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a82f39f6295910cb03a059c07e57dafea70b8d4e
+- Base: main
+- Merged: false
+- Merge commit: 457b923b73184383d60dee89b8580763acffa747
+
+<!-- activity-event:pull_request:edited:5703954045:a82f39f6295910cb03a059c07e57dafea70b8d4e -->

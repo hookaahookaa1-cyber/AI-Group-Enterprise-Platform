@@ -680,3 +680,14 @@
 - `44cc337e5923` docs(w1): record GAP-06/GAP-07 design guardrails
 
 <!-- activity-event:push:44cc337e5923bd7b162c8202c55f761c0077b7ab -->
+
+## 2026-12-08T05:47:56.709Z — PR #1076 closed: docs(w1): record GAP-06/GAP-07 source-specific design guardrails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 15aa4b520ad23e03c2ff028a9a6730d2acedce23
+- Base: main
+- Merged: true
+- Merge commit: 44cc337e5923bd7b162c8202c55f761c0077b7ab
+
+<!-- activity-event:pull_request:closed:5706495803:15aa4b520ad23e03c2ff028a9a6730d2acedce23 -->

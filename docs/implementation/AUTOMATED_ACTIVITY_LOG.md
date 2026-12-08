@@ -4372,3 +4372,14 @@
 - `409888a88d67` test(tia): isolate pre-provider denial from logger failures
 
 <!-- activity-event:push:409888a88d67d63935997ea018f578df6030a844 -->
+
+## 2026-12-08T16:12:57.773Z — PR #1110 closed: test(tia): isolate pre-provider denial from logger failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 05fc702f55410b350f108db8024fe43c92798e79
+- Base: main
+- Merged: true
+- Merge commit: 409888a88d67d63935997ea018f578df6030a844
+
+<!-- activity-event:pull_request:closed:5716503493:05fc702f55410b350f108db8024fe43c92798e79 -->

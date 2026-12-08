@@ -1397,3 +1397,11 @@
 - `11e6d887d80d` docs(d05): mark injected EC02 authorizers as unbound
 
 <!-- activity-event:push:11e6d887d80db6922ec0da19d9bac9ba4da6af16 -->
+
+## 2026-12-08T06:11:45.190Z — Push to refs/heads/docs/w1-ec02-composition-binding-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d1987cd98422` docs(d05): clarify no production EC02 composition binding
+
+<!-- activity-event:push:d1987cd984226b4f26aa6364b7c1df6335bbdfae -->

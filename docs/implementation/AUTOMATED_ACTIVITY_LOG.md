@@ -162,3 +162,11 @@
 - `37804085c82c` docs(w1): record exact-byte restore snapshot review evidence
 
 <!-- activity-event:push:37804085c82c547ba0f7a925674c93be5e547163 -->
+
+## 2026-12-08T05:34:09.286Z — Push to refs/heads/fix/w1-1a-restore-verified-snapshot-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f4fc0f13956` docs(continuity): record W1 1A restore snapshot checkpoint
+
+<!-- activity-event:push:7f4fc0f13956d57b0d8c6e0c59d75eed194e8f60 -->

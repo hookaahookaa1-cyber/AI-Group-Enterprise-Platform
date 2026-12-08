@@ -2674,3 +2674,14 @@
 - `f36d4676e9f3` test(tia): cover secret audit failure before provider entry
 
 <!-- activity-event:push:f36d4676e9f380c94ce759f639ceb37d2f23aad3 -->
+
+## 2026-12-08T13:22:00.820Z — PR #1091 opened: fix(tia): classify secret gateway denial before provider entry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f36d4676e9f380c94ce759f639ceb37d2f23aad3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713449722:f36d4676e9f380c94ce759f639ceb37d2f23aad3 -->

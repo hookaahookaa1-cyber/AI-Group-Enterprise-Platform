@@ -807,3 +807,11 @@
 - `96b3c6b1e536` docs(continuity): record D05 bounded callsite schedule checkpoint
 
 <!-- activity-event:push:96b3c6b1e536caf779240b25ec8a7e122e129045 -->
+
+## 2026-12-08T05:55:34.870Z — Push to refs/heads/docs/w1-d05-source-schedule-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d7ca224af71` docs(readme): add D05 bounded source census status
+
+<!-- activity-event:push:8d7ca224af710cfcd7b7a52a7b0ca9770fa3165c -->

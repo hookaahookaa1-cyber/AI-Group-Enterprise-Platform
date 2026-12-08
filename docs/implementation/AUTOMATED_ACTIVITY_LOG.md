@@ -3519,3 +3519,14 @@
 - `3377608cb536` test(tia): assert secret gateway retains no raw exception object
 
 <!-- activity-event:push:3377608cb536bbb68f82b6b435e4badea12376af -->
+
+## 2026-12-08T15:31:08.157Z — PR #1102 opened: fix(tia): drop raw secret gateway exception context
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3377608cb536bbb68f82b6b435e4badea12376af
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5715791112:3377608cb536bbb68f82b6b435e4badea12376af -->

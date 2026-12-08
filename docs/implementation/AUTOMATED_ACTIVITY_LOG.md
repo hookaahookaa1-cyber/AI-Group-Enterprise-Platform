@@ -5147,3 +5147,14 @@
 - `362373698b1e` docs(w1): record FND-055 governance caller disposition
 
 <!-- activity-event:push:362373698b1e2e19ca3d6ed0ef796c6279b44d5e -->
+
+## 2026-12-08T17:18:19.189Z — PR #1120 opened: docs(w1): map FND-055 governance caller semantics
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 362373698b1e2e19ca3d6ed0ef796c6279b44d5e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5717668950:362373698b1e2e19ca3d6ed0ef796c6279b44d5e -->

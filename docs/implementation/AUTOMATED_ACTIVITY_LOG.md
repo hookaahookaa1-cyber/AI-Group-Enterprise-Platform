@@ -735,3 +735,11 @@
 - `fc0987827a09` docs(d05): extend bounded Foundation callsite schedule
 
 <!-- activity-event:push:fc0987827a091cd5eba46b97f36c8bd1f0d621f7 -->
+
+## 2026-12-08T05:52:59.859Z — Push to refs/heads/docs/w1-d05-source-schedule-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2856a9025a70` docs(d05): add operating-system producer callsites
+
+<!-- activity-event:push:2856a9025a709ad94aa2cca1df59452fd028cf9e -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.59 — W1 A9 provider adapter hook reachability census (2026-12-08)
+**Version:** 3.60 — W1 A9 repository-tree and broker-consumer follow-up (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `545c4d590670493f1e9d770ff0bf237b4334dfbb` (2026-12-08; PR #1111 added D02 descriptor proposal)
+**Current main HEAD before this documentation increment:** `1fa0d3958342419a40d8971c00918e0556763182` (2026-12-08; PR #1112 added the bounded provider-adapter reachability census)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2938,3 +2938,17 @@ The bounded source/test census is recorded in `docs/implementation/W1_A9_PROVIDE
 - D02 must decide hook ownership, registration/conformance boundary, whether custom adapters may expose hooks, unsupported-type behavior, failure chaining and deployed composition evidence before runtime implementation.
 
 Documentation-only; no application tests run and no runtime, schema, API, provider, credential, permission, key, telemetry, retention, export, deployment or production behavior changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; EC-09/EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.
+
+
+### 17.77 W1 A9 — repository-tree and broker-consumer follow-up — 2026-12-08
+
+A follow-up inspection used the complete Git tree at `1fa0d3958342419a40d8971c00918e0556763182` (982 entries; 627 Python source files; tree response not truncated) and exact-identifier code searches. Findings are recorded in the updated `W1_A9_PROVIDER_ADAPTER_COMPOSITION_CENSUS_2026-12-08.md`.
+
+- The tree contains 627 Python files. Relevant TIA composition sources include `src/tia/provider_registry.py`, `src/tia/provider_tool_adapters.py`, `src/tia/agents/runtime.py`, `src/tia/agents/tool_broker.py`, `src/tia/discovery/ingestion.py` and `src/tia/website_intelligence/inspection.py`.
+- Exact `ToolBroker(` search returned the TIA runtime composition and several test call sites, plus `src/group_operating_systems/tools/foundation_context.py`. The latter composes a distinct `GroupToolBroker`, not the TIA `ToolBroker` class; it must not be conflated with the A9 exception-hook boundary.
+- Exact `record_reconciliation_case` search still returns only the TIA ToolBroker structural dispatch and the inherited implementation in `src/tia/provider_tool_adapters.py`. This bounds indexed source matches, not reflective/dynamic runtime implementations.
+- Exact `build_provider_tool_bindings(` results remain the definition and the governed provider integration test helper. Exact `TIAProviderRegistry(` and `ProviderRegistration(` results remain test-only construction call sites in indexed search. No production registration/composition root was established by these searches.
+- The tree-path scan identified GitHub Actions workflows and `pyproject.toml`, but no conventional Dockerfile, compose file, Procfile, Terraform file, Cloud Build file or app.yaml in the selected path-pattern scan. This is not proof that deployment configuration or external launch composition does not exist.
+- The source tree and indexed searches do not expose dynamic plugin loading, external dependency injection, environment-specific runtime assembly or hosted telemetry configuration with sufficient evidence. Those remain UNKNOWN / NOT PROVEN.
+
+This increment improves repository-tree and broker-consumer evidence only. It does not close the composition inventory, accept D02, or authorize a runtime hook/descriptor change. No application tests run; no runtime, schema, API, provider, credential, permission, telemetry, retention, export, deployment or production behavior changed. W1 remains OPEN / BLOCKING W2.

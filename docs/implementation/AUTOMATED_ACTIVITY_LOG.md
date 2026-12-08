@@ -701,3 +701,13 @@
 - First line: Selected GAP-06/GAP-07 design material has now been revalidated against current main and promoted through focused PR [#1076](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1076), merged as `44cc337e5923bd7b162c8202
 
 <!-- activity-event:comment:7507434759 -->
+
+## 2026-12-08T05:48:26.234Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7507438734
+- First line: ### GAP-06 / GAP-07 internal design guardrails recorded — PR #1076 merged (2026-12-08)
+
+<!-- activity-event:comment:7507438734 -->

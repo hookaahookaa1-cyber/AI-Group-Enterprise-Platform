@@ -600,3 +600,14 @@
 - `f9ffc6c5959d` docs(d02): reflect conditional internal architecture review
 
 <!-- activity-event:push:f9ffc6c5959dec4672588dd77870da4957431213 -->
+
+## 2026-12-08T05:46:14.820Z — PR #1076 opened: docs(w1): record GAP-06/GAP-07 source-specific design guardrails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9ffc6c5959dec4672588dd77870da4957431213
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5706495803:f9ffc6c5959dec4672588dd77870da4957431213 -->

@@ -1038,3 +1038,14 @@
 - `8020b4f7351f` docs(continuity): record EC02 authorization caller checkpoint
 
 <!-- activity-event:push:8020b4f7351f160f6aa295c012eb9bbad672f6d7 -->
+
+## 2026-12-08T06:05:21.406Z — PR #1078 opened: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 52f48689e8cbf7d673f78a473518cd0ebfea4ed4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5706728961:52f48689e8cbf7d673f78a473518cd0ebfea4ed4 -->

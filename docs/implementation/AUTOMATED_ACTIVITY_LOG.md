@@ -5348,3 +5348,14 @@
 - `675df2de5965` docs(w1): refine EC-02 permission caller fan-in
 
 <!-- activity-event:push:675df2de5965430d8cba9374e85ddc412fea4277 -->
+
+## 2026-12-08T17:49:18.301Z — PR #1123 opened: docs(w1): refine EC-02 permission caller fan-in
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 675df2de5965430d8cba9374e85ddc412fea4277
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5718183221:675df2de5965430d8cba9374e85ddc412fea4277 -->

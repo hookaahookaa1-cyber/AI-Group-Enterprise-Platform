@@ -918,3 +918,11 @@
 - `ba67c2e5d95f` docs(d05): exclude require_scope protocol definitions
 
 <!-- activity-event:push:ba67c2e5d95fc4cda4b74d86560d9d6df6199be7 -->
+
+## 2026-12-08T06:00:09.703Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c4a090b2731` docs(d05): expand EC02 caller census batch 2
+
+<!-- activity-event:push:0c4a090b273187c2523c14378c2623d0f17aacac -->

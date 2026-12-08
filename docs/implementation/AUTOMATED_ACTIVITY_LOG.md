@@ -894,3 +894,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-ec02-require-scope-census-20261208:7c63a15be997c587d9a3daa3145796c0dc53ade0 -->
+
+## 2026-12-08T05:59:05.858Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `56659349f99d` docs(d05): add EC02 require_scope caller schedule
+
+<!-- activity-event:push:56659349f99d09ec2317e9213406bf0c7939bb4d -->

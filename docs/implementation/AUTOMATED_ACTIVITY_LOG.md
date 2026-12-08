@@ -7127,3 +7127,14 @@
 - `9e605e35b284` docs(w1): order EC-08 identity evidence after disposition
 
 <!-- activity-event:push:9e605e35b284a6c8fc035b1689ba510bff975ce3 -->
+
+## 2026-12-08T19:58:50.018Z — PR #1147 synchronize: docs(w1): correct FND-061 worker and role actor mapping
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e605e35b284a6c8fc035b1689ba510bff975ce3
+- Base: main
+- Merged: false
+- Merge commit: 2470a35b3bab312d95243ebec2a3c6d845b79894
+
+<!-- activity-event:pull_request:synchronize:5720271044:9e605e35b284a6c8fc035b1689ba510bff975ce3 -->

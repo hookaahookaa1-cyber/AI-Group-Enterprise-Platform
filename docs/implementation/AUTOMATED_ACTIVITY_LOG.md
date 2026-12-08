@@ -2696,3 +2696,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48069342440:1:success -->
+
+## 2026-12-08T13:23:00.576Z — PR #1091 closed: fix(tia): classify secret gateway denial before provider entry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f36d4676e9f380c94ce759f639ceb37d2f23aad3
+- Base: main
+- Merged: true
+- Merge commit: fe4ecec8ff1acf885dd9c38f43e1556211d7bae8
+
+<!-- activity-event:pull_request:closed:5713449722:f36d4676e9f380c94ce759f639ceb37d2f23aad3 -->

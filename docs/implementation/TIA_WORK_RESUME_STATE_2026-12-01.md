@@ -2025,3 +2025,9 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - Exact permission IDs/map values, `AccessController.require` callers, composition roots, and per-caller transaction/append/ack semantics remain open.
 - PR #1073 preserves the caller-visible denial for the identified Foundation paths, but its payload-free diagnostic is not an independent operational alert channel.
 - Next: prove authorizer bindings, enumerate permission IDs and AccessController.require callers, then complete D05 row-level dispositions. No runtime bridge or reconciler authorized.
+## Current EC-02 AccessController.require checkpoint — 2026-12-08
+
+- Bounded source pass identifies 10 `AccessController.require` calls across two files: 4 direct FoundationApplication-owned calls and 6 calls through an injected `access_controller` whose Foundation binding is not proven.
+- Four exact permission constants in AuthorizedPlatformCommandService are recorded; FoundationApplication also accepts dynamic permission arguments and uses literal `incident:manage` once.
+- These 10 caller references complement, but do not add to, the 77 direct AuditEvent constructor rows. The 43 require_scope calls are a separate shared producer caller schedule.
+- Next: prove injected access-controller bindings, enumerate remaining permission IDs and map values, and complete per-caller transaction/append/ack semantics. No runtime bridge/reconciler or witness eligibility authorized.

@@ -449,10 +449,13 @@ class ToolBroker:
         try:
             await self.audit_sink.record_attempt(**audit_event, outcome="started")
         except Exception:
-            self.invocation_ledger.release_unstarted(
-                task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
-            )
-            raise
+            # The sink contract has no typed REJECTED vs UNKNOWN acknowledgement.
+            # Keep the same invocation claim: the append may have committed even
+            # though its acknowledgement was lost, so releasing it could replay
+            # the effect under the same logical identity.
+            raise ToolBrokerError(
+                "Tool start audit acknowledgement is unresolved; invocation claim is retained and requires reconciliation"
+            ) from None
 
         secret_bytes = None
         try:

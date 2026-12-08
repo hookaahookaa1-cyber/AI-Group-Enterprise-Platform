@@ -132,11 +132,14 @@ class FakeApprover:
 
 
 class FakeAudit:
-    def __init__(self, *, fail_outcome=None):
+    def __init__(self, *, fail_outcome=None, fail_before_append=False):
         self.events = []
         self.fail_outcome = fail_outcome
+        self.fail_before_append = fail_before_append
 
     async def record_attempt(self, **event):
+        if event["outcome"] == self.fail_outcome and self.fail_before_append:
+            raise RuntimeError("audit store unavailable")
         self.events.append(event)
         if event["outcome"] == self.fail_outcome:
             raise RuntimeError("audit store unavailable")
@@ -805,7 +808,7 @@ class ToolBrokerTests(unittest.TestCase):
             asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-4"))
         self.assertEqual(len(adapter.calls), 1)
 
-    def test_audit_failure_before_adapter_releases_claim(self):
+    def test_start_audit_lost_ack_retains_claim_and_blocks_same_identity_replay(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit(fail_outcome="started")
@@ -815,12 +818,49 @@ class ToolBrokerTests(unittest.TestCase):
             capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
             invocation_ledger=ledger,
         )
-        with self.assertRaisesRegex(RuntimeError, "audit store unavailable"):
+        with self.assertRaisesRegex(ToolBrokerError, "claim is retained"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-3"))
+
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual([event["outcome"] for event in audit.events], ["started"])
+        row = ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=? AND tool_ref=? AND idempotency_key=?",
+            (context.task.task_id, "tool-under-test|DiscoveryProfile|SourcedCandidateSet", "read-3"),
+        ).fetchone()
+        self.assertEqual("started", row[0])
+
+        audit.fail_outcome = None
+        with self.assertRaises(ToolReconciliationRequired):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-3"))
         self.assertEqual(adapter.calls, [])
+        self.assertEqual([event["outcome"] for event in audit.events], ["started"])
+
+    def test_start_audit_definite_rejection_also_retains_claim_without_typed_ack_contract(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        audit = FakeAudit(fail_outcome="started", fail_before_append=True)
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+
+        with self.assertRaisesRegex(ToolBrokerError, "claim is retained"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-rejected"))
+
+        self.assertEqual(audit.events, [])
+        self.assertEqual(adapter.calls, [])
+        row = ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=? AND tool_ref=? AND idempotency_key=?",
+            (context.task.task_id, "tool-under-test|DiscoveryProfile|SourcedCandidateSet", "read-rejected"),
+        ).fetchone()
+        self.assertEqual("started", row[0])
         audit.fail_outcome = None
-        asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-3"))
-        self.assertEqual(len(adapter.calls), 1)
+        with self.assertRaises(ToolReconciliationRequired):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-rejected"))
+        self.assertEqual(adapter.calls, [])
 
 
 

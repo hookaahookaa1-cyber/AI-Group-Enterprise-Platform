@@ -3511,3 +3511,11 @@
 - `5078b7dce9e2` fix(tia): drop raw exception context at secret gateway
 
 <!-- activity-event:push:5078b7dce9e290682f46a6e7fe43df5e92510809 -->
+
+## 2026-12-08T15:30:51.125Z — Push to refs/heads/fix/tia-secret-gateway-drop-raw-exception-context: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3377608cb536` test(tia): assert secret gateway retains no raw exception object
+
+<!-- activity-event:push:3377608cb536bbb68f82b6b435e4badea12376af -->

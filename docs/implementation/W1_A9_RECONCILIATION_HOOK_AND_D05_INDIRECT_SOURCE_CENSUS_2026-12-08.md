@@ -73,6 +73,23 @@ The source-outbox relays have their own event identity and append/confirmation s
 
 The Foundation repository's `append_audit` contract is a write boundary. Its `list_audit_events` interface does not establish complete-history enumeration, stable cursor/snapshot semantics or high-water proof; see the existing A10/A7 reconciliations.
 
+## 3.2 Application/runtime composition constructor search
+
+A separate exact constructor-call search was run for selected audit-bearing services to determine whether the Protocol-only finding could be closed by a production composition already present in the source tree.
+
+| Service constructor | Search results | Composition evidence |
+|---|---|---|
+| `TaskOutputApplicationService(` | `tests/test_task_output_application_service.py`, `tests/test_d01_integrated_task_cycle.py` | Both matches are tests; the integrated test injects its test audit object. No production constructor call found by exact search. |
+| `OperationsQueryApplicationService(` | `tests/test_operations_query_service.py` | Test-only composition with test Audit fake. |
+| `TIAReconciliationService(` | `tests/test_tia_reconciliation.py`, `tests/test_tia_sqlite_reconciliation.py` | Test-only compositions inject local fake Audit/AuditSink. |
+| `HRLifecycleApplicationService(` | `tests/test_hr_lifecycle_workflows.py` | Test-only composition injects `_Audit`. |
+| `KnowledgeApplicationService(` | `tests/test_knowledge_learning_management.py` | Test-only composition injects `_Audit`. |
+| `FinanceBudgetApplicationService(`, `ResearchApplicationService(`, `LegalApplicationService(` | No exact constructor-call result | No composition established by this exact search; absence is not proof of no indirect factory or alternate constructor. |
+
+**Interpretation:** for the first five exact constructor names, the bounded code-search results were confined to tests, not production API/runtime composition. Combined with the exact audit-method search, this strengthens the classification of those reviewed ports as `NO PRODUCTION COMPOSITION IDENTIFIED / UNKNOWN`. It does not prove global absence: factories may use aliases, reflection, dependency containers, different constructors or unindexed paths. A complete composition census must trace the application entry points and dependency graph, not rely on exact constructor-name search alone.
+
+Do not change these statuses to `NOT CONFIGURED` globally without a broader entry-point/dependency-injection trace. No production durability or authoritative audit coverage is claimed.
+
 ## 4. What is and is not proven
 
 **Proven within the bounded review**

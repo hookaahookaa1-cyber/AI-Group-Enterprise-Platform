@@ -2101,3 +2101,11 @@
 - `08437ac02689` docs(governance): add productivity-first execution delegation policy
 
 <!-- activity-event:push:08437ac02689d9c5d358bf25ec368cf82a27c775 -->
+
+## 2026-12-08T06:57:52.274Z — Push to refs/heads/governance/productivity-first-owner-delegation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0629e5d1a953` docs(governance): restore DEC-AUTH-002 in resume protocol
+
+<!-- activity-event:push:0629e5d1a9537daea3da6f90e35dd52de4880a5b -->

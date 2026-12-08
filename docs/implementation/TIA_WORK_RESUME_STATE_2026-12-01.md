@@ -1999,3 +1999,14 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - The change is limited to the local/reference adapter. It does not establish independent backup durability, production retention, encryption/key custody, cross-store consistency, RPO/RTO, production restore or DR acceptance.
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2. W2–W7 remain unaccepted; TIA production integration remains after accepted W7.
 - Next dependency-safe action: continue the source-backed W1 1A/1B/1C/1D evidence sequence without duplicating covered conformance tests. Keep production provider, independent store, retention and recovery authority decisions gated.
+
+## Current W1 GAP-06 / GAP-07 design checkpoint — 2026-12-08
+
+- Main baseline reviewed: `2d406c78032d767da5d4e6457fb3d0b23a384996`.
+- D05 policy-class boundaries EC-01–EC-12 are recorded with conditions; this is not an exhaustive Foundation producer/action schedule. The EC-01 matrix row was corrected to cite D05-W1-EC01-001 without changing policy scope.
+- The D02 source-specific GAP-06/GAP-07 proposal received Owner-delegated internal Architecture/Security disposition: ACCEPT-WITH-CONDITIONS for continued contract drafting only. No runtime API/schema/bridge/reconciler is approved.
+- Current source facts: Foundation AuditEvent remains distinct from Group Tool witness/TIA outbox/Secret events; Foundation history has no event-ID/scope cursor, pinned snapshot, high-water or completeness contract; SQLite ordering is `occurred_at, rowid`; Group Tool witness remains source-specific.
+- PR #1073 denial-preservation fix is relevant to selected EC-02 failure paths but does not establish a complete event schedule or independent alert delivery. PR #1075 backup restore hardening does not solve Foundation history enumeration.
+- Open conditions: exhaustive D05 producer/action schedule; D05/D04 fingerprint preimage and reason treatment; exact scope resolver; source-specific stream namespace and epoch; snapshot/cursor completeness contract and adversarial tests; trust bootstrap/key lifecycle/common-mode analysis; D01 UNKNOWN/quarantine runbook; D04 provenance/minimization review.
+- DEC-GROUP-003 means external independent assessment is not an internal delivery prerequisite; no independent certification is claimed. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+- Next dependency-safe action: complete the exact D05 producer/action schedule and fingerprint/privacy disposition, then refine D02 source-scope and snapshot enumeration contracts. No runtime bridge or reconciler before those conditions are closed.

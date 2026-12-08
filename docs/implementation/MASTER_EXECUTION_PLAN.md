@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.27 — D06 tax read audit coverage (2026-12-07)
-**Baseline date:** 2026-12-07  
+**Version:** 3.28 — central tool execution and resource governance alignment (2026-12-08)
+**Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 55a5d69e4eb3672ef7d1b3765553407d029857e5 (2026-12-07; PR #1055 merged)
+**Current main HEAD before this documentation increment:** f64cb4c9d4997727f0c4c7fb636014fe80d684f2 (2026-12-08; PR #1069 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -61,6 +61,7 @@ Use these sources together; do not silently resolve conflicts by inventing requi
 | Personal-first product and commercialization direction | `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md` | Private internal-first deployment; commercial consideration only after measured results and separate Owner decision |
 | Enterprise capability roadmap | `docs/organization/ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md` | Shared execution model, department P0 capabilities and TIA resumption criteria |
 | External provider integration lifecycle | `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md` | Mandatory provider-neutral contracts, adapters, reusable capability packs, company-specific modules, integration matrix and conformance lifecycle |
+| Central tool execution and resource governance | `docs/architecture/CENTRAL_TOOL_EXECUTION_AND_RESOURCE_GOVERNANCE.md` | Lean governance alignment for existing brokers, provider usage, invocation ledger and runtime; no duplicate subsystems or roadmap phase |
 | Current implementation evidence | `docs/implementation/PHASE_TRACKER.md`, relevant source/tests/workflows, PRs and CI | What exists and what has actually passed |
 | Operational readiness | `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` | Reference-vs-production evidence and Day-One gaps |
 | Persistence and transaction evidence | `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` | Store ownership, transaction, migration and recovery boundaries |

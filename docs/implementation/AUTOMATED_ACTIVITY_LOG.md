@@ -2869,3 +2869,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-secret-gateway-suppress-raw-error-context:caa7521143cb972775e38eed1606f4f58b384ffa -->
+
+## 2026-12-08T13:27:19.376Z — Push to refs/heads/fix/tia-secret-gateway-suppress-raw-error-context: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ced5aeab88c` test(tia): verify secret gateway exception redaction
+
+<!-- activity-event:push:5ced5aeab88c797c0565d7c067df646322d7c289 -->

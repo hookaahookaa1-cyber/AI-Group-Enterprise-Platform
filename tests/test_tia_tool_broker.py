@@ -1075,7 +1075,7 @@ class ToolBrokerTests(unittest.TestCase):
                         if event["outcome"] == "not_executed_before_provider":
                             raise RuntimeError("terminal audit sentinel")
                         audit.events.append(event)
-                    audit.record_attempt = fail_terminal_append
+                    failure_patch = patch.object(audit, "record_attempt", new=fail_terminal_append)
 
                 with patch(
                     "tia.agents.tool_broker._logger.error",

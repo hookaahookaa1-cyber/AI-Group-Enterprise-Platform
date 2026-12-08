@@ -476,8 +476,10 @@ Cross-store reads are not assumed atomic. The result vocabulary remains **CONFIR
 
 ### 21.5 Next dependency-safe work
 
-1. Architecture/Security review and explicit disposition of GAP-06 event-class policy, correlation envelope, acknowledgement states, stream mapping and quarantine/replay ownership.
-2. Architecture/Security approval of the GAP-07 read-only complete-enumeration contract and its UNKNOWN-vs-CONFIRMED_GAP rules.
+1. D05 completes the exact Foundation producer/action/control-objective schedule under the recorded EC-01–EC-12 class boundaries and resolves the immutable fingerprint preimage / `reason` treatment with D04.
+2. D02 refines the exact-scope resolver, source-specific stream/epoch contract, and snapshot-pinned GAP-07 enumeration semantics, including adversarial cursor/completeness cases.
+3. D01 defines operational UNKNOWN/quarantine/incident ownership and same-identity resolution; D04 completes provenance/minimization review.
+4. Architecture/Security reviews the concrete source-specific contracts after those inputs. The bounded internal guardrail review is complete with conditions for continued drafting only.
 3. Reconcile the GAP-08/09 reference code with the History-Proof and Recovery-Source contracts; add only missing reference tests if a specific uncovered failure hypothesis is identified. Do not repeat the 139 existing focused tests without such a hypothesis.
 4. Operations review of independent source/checkpoint administration, retention evidence, restore decision roles and actual drill requirements under #455/Phase 6.
 5. Keep W1/#521 open and W2/VS-01 blocked until the complete W1 gate is accepted. TIA production integration remains after Group W7.
@@ -566,3 +568,23 @@ Current-main source review identified `SecretAccessAuditEvent` in `src/group_fou
 The current `src/tia/application.py` call sites emit Foundation audit actions for request, counterparty, evidence, discovery, website inspection, verification, RFQ creation/read/submission/dispatch, offer receive/read, analysis, risk review and report generation. The exact action list is recorded in §3.3 of `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md` and §3.1 of `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`.
 
 D05 should review lifecycle boundaries and whether read actions are control-significant. A recorded `tia.rfq.dispatch` application action is not by itself proof of successful external delivery; delivery evidence must be separately established. No outbound automation or external dispatch authority is changed by this inventory.
+
+## 22. Current-main GAP-06 / GAP-07 design disposition — 2026-12-08
+
+**Review baseline:** `main` = `2d406c78032d767da5d4e6457fb3d0b23a384996`.
+
+The Owner-delegated internal Architecture/Security review of the D02 source-specific proposal is **ACCEPT WITH CONDITIONS for continued contract drafting only**. This is an internal Owner-led disposition under DEC-AUTH-001, DEC-W1-001 and DEC-GROUP-003; no independent certification is claimed, and an external independent assessor is not an internal delivery prerequisite for this private project.
+
+D05 policy-class boundaries EC-01–EC-12 are recorded with conditions; the EC-01 matrix row has been corrected to cite D05-W1-EC01-001. This is not an exhaustive Foundation producer/action schedule. The bounded D05 source reconciliation explicitly leaves exact call-site/action/outcome/scope coverage incomplete.
+
+Current-main source facts revalidated: Foundation `AuditEvent` remains separate from Group Tool witness, TIA source outboxes and SecretAccessAuditEvent; `RegistryRepository.list_audit_events` still lacks event-ID/scope filters, bounded cursor, pinned snapshot, high-water and completeness assertion; SQLite ordering remains `occurred_at, rowid`; the Group Tool witness port remains a distinct five-operation protocol. PR #1073's denial-preservation correction fixes the selected scoped-denial append-masking path but its diagnostic is not an alert-delivery guarantee. PR #1075's backup snapshot correction does not establish Foundation history enumeration.
+
+**Conditions still open:**
+- D05 exact producer/action/control-objective schedule and D05/D04-approved fingerprint preimage / `reason` treatment;
+- D02 authoritative exact-scope resolver for Foundation `scope_key`, source-specific stream namespace/partition/epoch, and trust-boundary design;
+- GAP-07 immutable snapshot-bound enumeration with deterministic ordering, stable cursor, declared counts, terminal proof and ordered integrity root;
+- adversarial tests for same-identity changed content, cursor/snapshot substitution, concurrent appends, incomplete enumeration and UNKNOWN/conflict handling;
+- trust bootstrap, key lifecycle, independent checkpoint authority and common-mode failure-domain analysis;
+- D01 operational UNKNOWN/quarantine/incident workflow and D04 provenance/minimization review.
+
+**Non-authorization:** no runtime API/schema/migration, Foundation-to-witness bridge, reconciler, permission, provider, trust root, key custody, retention/export, replay/restore, deployment or production activation is approved. GAP-06/GAP-07 and W1/#521 remain OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

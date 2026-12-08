@@ -1,12 +1,12 @@
 # W1 Audit Event Classification & Responsibility Contract
 
 **Document type:** Controlled provider-neutral governance/technical boundary contract  
-**Status:** Responsibility allocation approved by Owner (DEC-W1-001); detailed event taxonomy and technical/operational contracts remain DRAFT / NOT APPROVED  
+**Status:** Responsibility allocation approved; D05 policy-class boundaries EC-01–EC-12 recorded with conditions; exact producer/action schedule and D02/D01 technical/operational contracts remain DRAFT / NOT ACCEPTED  
 **Date:** 2026-12-04  
 **Scope:** Shared AI Group audit event classification, Foundation-to-witness design boundary, cross-store reconciliation ownership and operational handoffs  
-**Related work:** Issue #521; W1 GAP-06 through GAP-10; DEC-W1-001; `W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md`; `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md`; `PRODUCTION_INDEPENDENT_AUDIT_WITNESS_CONTRACT.md`; `INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md`
+**Related work:** Issue #521; W1 GAP-06 through GAP-10; DEC-W1-001; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md`; `W1_GAP06_GAP07_D02_SOURCE_SPECIFIC_CONTRACT_PROPOSAL_2026-12-07.md`; `W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md`; `W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md`; `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md`; `PRODUCTION_INDEPENDENT_AUDIT_WITNESS_CONTRACT.md`; `INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md`
 
-> This document records the approved functional responsibility allocation and defines the next contract work. It does not approve the detailed event taxonomy, runtime APIs/schemas, Foundation-to-witness bridge, reconciler, permissions, replay/restore authority, retention values, production services, key custody, deployment or phase acceptance.
+> This document records the approved functional responsibility allocation and current D05 class-level policy dispositions. It does not approve the exhaustive producer/action schedule, runtime APIs/schemas, Foundation-to-witness bridge, reconciler, permissions, replay/restore authority, retention values, production services, key custody, deployment or phase acceptance.
 
 ## 1. Owner decision and scope
 
@@ -37,9 +37,11 @@ This decision allocates responsibility. It does not transfer reserved authority 
 
 Owner/CEO retains reserved approval authority for material policy/risk decisions and all applicable production, trust, retention, restore and launch decisions.
 
-## 3. Event-class catalogue — D05 deliverable (not yet defined)
+## 3. Event-class policy boundaries — D05 decisions recorded; exact producer/action schedule remains open
 
-D05 shall prepare a draft catalogue using the actual source event producers, governing source specifications and applicable control objectives. The catalogue must distinguish:
+D05 decision records D05-W1-EC01-001 through D05-W1-EC12-001, plus supplemental D05-W1-EC03-002, record class-level policy boundaries with conditions. This is not an exhaustive Foundation producer/action schedule and does not imply that every event in a class is mapped or witness-eligible. The authoritative matrix is `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; the bounded source reconciliation is `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md`. The v0.1 producer/action schedule proposal remains NOT APPROVED.
+
+D05 shall complete the exact source-backed producer/action schedule under the recorded EC-01–EC-12 policy-class boundaries, using actual source call sites, governing source specifications and applicable control objectives. Any new class or change to an approved class boundary requires a separate D05 decision. The schedule must distinguish:
 
 1. **Policy class** — the governed reason an event is audit-relevant and its control treatment.
 2. **Producer event name** — the source-specific event/action identifier emitted by code or workflow.
@@ -112,16 +114,16 @@ AD-040 independently assesses whether:
 - test evidence and operational evidence support the claimed acceptance level;
 - separation of duties is effective in practice.
 
-The policy authors, technical implementers and operational operators must not provide their own independent assurance. This document does not appoint a named reviewer or certify any current control.
+The policy authors, technical implementers and operational operators must not represent their own work as independent assurance. Under DEC-GROUP-003, an external independent assessor is not an internal delivery prerequisite for this private project; owner-led internal Architecture/Security review may support continued internal drafting. This does not claim independent certification, appoint a named external reviewer or certify any current control.
 
 ## 9. Dependency-ordered deliverables
 
-1. **D05:** source-backed draft event-class catalogue and control-objective mapping.
+1. **D05:** exact source-backed producer/action schedule and control-objective mapping; class-level policy boundaries are already recorded with conditions.
 2. **D02:** event-producer inventory and versioned envelope/correlation contract mapped to the actual Foundation and Group Tool models.
 3. **D01:** acknowledgement/quarantine/replay/incident state model and runbook outline.
 4. **D04 + D05 + D02:** records lifecycle, legal/compliance and technical retention-control review.
-5. **Architecture/Security:** review and disposition of GAP-06/GAP-07 policy, envelope, enumeration and reconciliation contracts.
-6. **AD-040:** independent assurance plan and evidence criteria.
+5. **Architecture/Security:** owner-led internal review of GAP-06/GAP-07 design guardrails is recorded as ACCEPT-WITH-CONDITIONS for continued drafting; concrete source-specific contracts still require review.
+6. **AD-040:** independent assurance scope and evidence criteria remain distinct; external assessor appointment is not an internal delivery prerequisite under DEC-GROUP-003. No independent certification is claimed.
 7. **Owner:** reserved approvals where policy/risk/production/trust/retention/restore decisions require Owner authority.
 8. Only then may a separately scoped implementation proposal be prepared, tested and reviewed.
 
@@ -129,7 +131,7 @@ The policy authors, technical implementers and operational operators must not pr
 
 The responsibility allocation is approved. The following remain open and are not authorized by DEC-W1-001:
 
-- final event taxonomy and policy-class values;
+- exhaustive producer/action schedule, source-to-class mapping and event-level evidence obligations;
 - versioned runtime API/schema or source adapter changes;
 - Foundation-to-witness bridge or read-only reconciler implementation;
 - permission grants, replay/restore execution or append release;
@@ -140,3 +142,13 @@ The responsibility allocation is approved. The following remain open and are not
 - TIA production integration or launch.
 
 GAP-06/GAP-07 remain open pending approved contracts and complete evidence. GAP-08/GAP-09 remain open for runtime integration, independent durability and operational acceptance despite substantial reference conformance. GAP-10 remains operationally gated. The Group-first W0-W7 sequence remains unchanged.
+
+## 11. Current GAP-06 / GAP-07 internal design disposition — 2026-12-08
+
+The Owner-confirmed interim DEC-AUTH-001 delegation permits the assistant to act as a departmental decision surrogate within D01–D09 mandates. Under that authority, the bounded D05, D02, D01, D04 and Architecture/Security guardrails recorded in `W1_DELEGATED_DECISIONS_GAP06_GAP07_SOURCE_PORTS_2026-12-07.md` and the internal review disposition `W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md` are adopted as the working baseline for continued contract drafting.
+
+Architecture/Security disposition: ACCEPT WITH CONDITIONS for continued drafting only. The approved guardrails keep Foundation AuditEvent, Group Tool witness events, TIA source outboxes and SecretAccessAuditEvent distinct; require source-specific D05 producer/action eligibility; preserve exact source identity and scope; require immutable snapshot-bound complete enumeration for GAP-07; preserve UNKNOWN/PARTIAL and fail-closed conflict handling; and prohibit inference of witness coverage or completeness from a different source.
+
+Conditions still open: (1) exhaustive D05 producer/action/control-objective schedule; (2) D05/D04 approval of the immutable fingerprint preimage and `reason` treatment; (3) authoritative exact-scope resolver for Foundation `scope_key`; (4) source-specific stream namespace/partition/epoch and trust-boundary design; (5) adversarial snapshot/cursor/completeness contract and tests; (6) trust bootstrap, key lifecycle and common-mode failure-domain analysis; (7) D01 operational UNKNOWN/quarantine/incident procedures; and (8) D04 provenance/minimization review.
+
+No runtime API, schema, migration, stream ID, bridge, reconciler, permission, provider, trust root, key custody, retention, export, replay/restore, deployment or production activation is approved. GAP-06/GAP-07 and W1/#521 remain OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.

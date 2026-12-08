@@ -29,6 +29,8 @@ The controlling execution sequence is W0–W7 in [PHASE_TRACKER.md](docs/impleme
 
 Latest bounded W1 1A reference increment: PR [#1075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1075), code head `f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2`, focused CI workflow head `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a`. The explicit backup/restore step passed **7 tests**; Final Enterprise Batch run [47995526913](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526913) passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. This hardens local SQLite restore to consume the same bytes that were hashed and integrity-checked; it is not production backup/DR acceptance and does not close W1.
 
+Latest W1 design disposition: GAP-06/GAP-07 source-specific D02 guardrails received Owner-delegated internal Architecture/Security review **ACCEPT-WITH-CONDITIONS for continued drafting only**. D05 EC-01–EC-12 policy-class boundaries are recorded with conditions, but the exhaustive Foundation producer/action schedule and source-specific technical contracts remain open. No runtime bridge, reconciler, API/schema, provider or production activation is authorized. See `docs/architecture/W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md`, `docs/architecture/W1_GAP06_GAP07_D02_SOURCE_SPECIFIC_CONTRACT_PROPOSAL_2026-12-07.md` and the Master Execution Plan §17.48.
+
 ## Non-Negotiable Controls
 
 - Holding Foundation first; TIA is built on shared foundations.

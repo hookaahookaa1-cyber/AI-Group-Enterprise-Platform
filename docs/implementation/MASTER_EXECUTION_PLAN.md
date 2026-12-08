@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.30 — W1 1A verified backup snapshot evidence (2026-12-08)
+**Version:** 3.31 — W1 GAP-06/GAP-07 internal design guardrails (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 9799c66c93b64a4af36d00e603b0dd59053e80de (2026-12-08; A10 plan/tracker closeout merged)
-**Latest application-code baseline:** PR #1075 code head `f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2` with focused CI workflow coverage at PR head `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a` (W1 1A exact-byte backup restore hardening; local SQLite reference adapter)
+**Current main HEAD before this documentation increment:** 2d406c78032d767da5d4e6457fb3d0b23a384996 (2026-12-08; PR #1075 W1 1A restore snapshot merged)
+**Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; local SQLite reference adapter)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -2458,3 +2458,17 @@ PR #1075 adds a regression that replaces the source path after the verified stag
 The final PR head `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a` adds an explicit CI step for `tests.test_platform_backup`; it ran **7 tests successfully** in Final Enterprise Batch run [47995526913](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526913). The same exact run's D01–D09 suite passed **1,007 tests, 0 failures, 0 errors, 0 skipped**. Both Append Event checks [47995526852](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526852) and [47995518943](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995518943) succeeded.
 
 **Evidence limits:** this is a bounded local SQLite reference-adapter correction. It does not establish encrypted/remote/independent backup, manifest custody, cross-store consistency, retention, RPO/RTO, production restore authorization or a production DR drill. No schema, API, permission, provider, credential, deployment or production behavior changed. W1 1A remains Partial; Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; no later gate or TIA production integration is accepted.
+
+### 17.48 W1 GAP-06 / GAP-07 source-specific design guardrails — 2026-12-08
+
+The D05 policy-class boundaries EC-01 through EC-12 are recorded in their respective decision records with conditions; supplemental D05-W1-EC03-002 extends EC-03. This is class-level policy disposition only, not an exhaustive Foundation producer/action schedule. The EC-01 row in `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md` was corrected to cite D05-W1-EC01-001; no policy scope was changed.
+
+The owner-delegated internal Architecture/Security review of the D02 GAP-06/GAP-07 proposal is **ACCEPT-WITH-CONDITIONS for continued contract drafting only**. The working guardrails keep Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent/witness, TIA source outboxes and SecretAccessAuditEvent distinct; require explicit source-specific D05 producer/action eligibility; preserve source-local identity and exact scope; require immutable snapshot-bound deterministic complete enumeration for GAP-07; and preserve UNKNOWN/PARTIAL/NOT_PROVABLE and conflict quarantine. Cross-source acknowledgement, identity, sequence, cursor, witness coverage or completeness must not be inferred.
+
+Current-main source revalidation at `2d406c78032d767da5d4e6457fb3d0b23a384996` confirms Foundation `AuditEvent` still has no witness/stream/epoch/sequence identity, `RegistryRepository.list_audit_events` has no event-ID/scope/cursor/snapshot/high-water/completeness contract, SQLite ordering remains `occurred_at, rowid`, and Group Tool witness remains a distinct five-operation port. PR #1073's denial-preservation correction does not change these models or solve GAP-06/GAP-07. PR #1075's backup snapshot correction is unrelated to Foundation history enumeration.
+
+**Open conditions before any runtime proposal:** (1) exhaustive D05 producer/action/control-objective schedule; (2) D05/D04 approval of immutable fingerprint preimage and `reason` treatment; (3) authoritative exact-scope resolver for Foundation `scope_key`; (4) source-specific stream namespace/partition/epoch and trust-boundary design; (5) adversarial snapshot/cursor/completeness contract and tests; (6) trust bootstrap, key lifecycle and common-mode failure-domain analysis; (7) D01 operational UNKNOWN/quarantine/incident procedures; (8) D04 provenance/minimization review.
+
+DEC-GROUP-003 means external independent assessment is not an internal delivery prerequisite for this private project. The recorded review is Owner-led internal review; no independent certification is claimed. AD-040 scope remains distinct and is not represented as completed.
+
+**Disposition:** GAP-06 and GAP-07 remain OPEN; Issue #521 remains OPEN / BLOCKING W2; W1 remains OPEN; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted; TIA production integration remains after accepted W7. No runtime API/schema/migration, stream ID, bridge, reconciler, permission, provider, trust root, key custody, retention, export, replay/restore, deployment or production activation is approved.

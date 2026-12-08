@@ -2263,3 +2263,14 @@
 - `e8c956795c59` test(ec12): assert denial preservation on secret audit failure
 
 <!-- activity-event:push:e8c956795c59e0c44fa6c3b001af2dc91b272e29 -->
+
+## 2026-12-08T13:09:46.470Z — PR #1086 opened: fix(ec12): preserve secret access denial when audit append fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e8c956795c59e0c44fa6c3b001af2dc91b272e29
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713237750:e8c956795c59e0c44fa6c3b001af2dc91b272e29 -->

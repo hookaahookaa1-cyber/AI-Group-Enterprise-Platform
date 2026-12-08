@@ -1215,3 +1215,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47999609527:1:cancelled -->
+
+## 2026-12-08T06:08:13.102Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dd2c026db69f` docs(tracker): record AccessController.require caller evidence
+
+<!-- activity-event:push:dd2c026db69ffb730328b46d84fd7334966cfa82 -->

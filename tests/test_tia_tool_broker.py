@@ -1034,5 +1034,67 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertEqual([], adapter.calls)
 
 
+
+    def test_pre_provider_denial_survives_diagnostic_logger_failure(self):
+        from unittest.mock import patch
+        from tia.agents.tool_broker import ToolAdapterNotStarted
+
+        class DenyingGateway:
+            async def retrieve_for_adapter(self, context, alias):
+                raise ToolAdapterNotStarted("normalized pre-provider denial")
+
+        for failure_mode, expected_status in (
+            ("ledger", "started"),
+            ("audit", "not_executed_before_provider"),
+        ):
+            with self.subTest(failure_mode=failure_mode):
+                context = self._context(
+                    "tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "secret.read",
+                )
+                spec = ToolSpec(
+                    "secret-tool", "secret.read", "ApprovedTradeRequest",
+                    "ProviderResult", secret_alias="mail-provider",
+                )
+                ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+                audit = FakeAudit()
+                adapter = FakeSecretAwareAdapter()
+                broker = build_broker(
+                    ToolRegistry((spec,)), {spec.tool_id: adapter},
+                    capability_authorizer=FakeCapabilityAuthorizer(),
+                    secret_gateway=DenyingGateway(), invocation_ledger=ledger,
+                    audit_sink=audit,
+                )
+
+                if failure_mode == "ledger":
+                    failure_patch = patch.object(
+                        ledger, "mark_not_executed",
+                        side_effect=RuntimeError("ledger transition sentinel"),
+                    )
+                else:
+                    async def fail_terminal_append(**event):
+                        if event["outcome"] == "not_executed_before_provider":
+                            raise RuntimeError("terminal audit sentinel")
+                        audit.events.append(event)
+                    audit.record_attempt = fail_terminal_append
+
+                with patch(
+                    "tia.agents.tool_broker._logger.error",
+                    side_effect=RuntimeError("diagnostic logger sentinel"),
+                ):
+                    with failure_patch:
+                        with self.assertRaises(ToolAdapterNotStarted):
+                            asyncio.run(broker.invoke(
+                                context, spec.tool_id, {},
+                                idempotency_key=f"a9-logger-failure-{failure_mode}",
+                            ))
+
+                status = ledger.connection.execute(
+                    "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+                    (context.task.task_id,),
+                ).fetchone()[0]
+                self.assertEqual(expected_status, status)
+                self.assertEqual([], adapter.calls)
+
+
 if __name__ == "__main__":
     unittest.main()

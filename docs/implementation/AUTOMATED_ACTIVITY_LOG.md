@@ -3260,3 +3260,11 @@
 - `70734894fe11` docs(w1): link D05 row-level disposition decision
 
 <!-- activity-event:push:70734894fe11757d08052f32efa2b95e272b49da -->
+
+## 2026-12-08T13:40:59.311Z — Push to refs/heads/docs/w1-d05-row-level-witness-disposition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8fd5e2b0b11` docs(w1): link source census to row-level dispositions
+
+<!-- activity-event:push:c8fd5e2b0b11bf432e7513fc3a9b6136b27b51bc -->

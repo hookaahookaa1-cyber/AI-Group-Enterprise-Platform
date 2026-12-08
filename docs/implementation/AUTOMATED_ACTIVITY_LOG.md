@@ -1163,3 +1163,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47999585598:1:cancelled -->
+
+## 2026-12-08T06:07:25.837Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47999527092
+- Head SHA: d3ff992b30eb397c48a87e94d51e1db4b1e03eb2
+- Branch: docs/w1-ec02-require-scope-census-20261208
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47999527092:1:cancelled -->

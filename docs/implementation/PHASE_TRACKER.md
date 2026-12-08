@@ -3289,7 +3289,7 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`. Exact-head CI: 139
 - GAP-06 remains a formal event-class/correlation/acknowledgement contract review. GAP-07 remains a read-only completeness/high-water enumeration contract review. GAP-08/GAP-09 have reference semantics but remain open for runtime integration, independent durability and operational/production evidence. GAP-10 remains operationally gated.
 - Phase 6 remains In Progress; Issue #521 and #455 remain OPEN; Group W7 remains unaccepted; TIA production integration remains after W7. No phase acceptance status changes.
 
-**Next:** Architecture/Security review GAP-06 event-class policy and correlation/acknowledgement boundary; approve GAP-07 snapshot-pinned complete-enumeration contract. Operations must review independent recovery/checkpoint ownership, retention and restore-role/drill requirements. No runtime bridge, provider, production key custody or restore activation is authorized by this checkpoint.
+**Next:** D05 completes the exact Foundation producer/action/control-objective schedule under the recorded EC-01–EC-12 boundaries and resolves the fingerprint preimage / `reason` minimization decision with D04. D02 then refines the exact-scope resolver, source-specific stream/epoch contract and snapshot-pinned GAP-07 enumeration semantics. D01 supplies the operational UNKNOWN/quarantine/incident procedure; D04 completes provenance/minimization review. Architecture/Security reviews the concrete source-specific contracts after those inputs. No runtime bridge, provider, production key custody or restore activation is authorized.
 
 ## Owner approval — Group Command Center & multimodal interaction (DEC-GROUP-015, 2026-12-07)
 

@@ -90,11 +90,15 @@ class TIAFoundationSecretGateway:
             raise TIASecretAccessDenied("Secret alias is not registered for the task Business")
 
         # Fresh credential + Foundation identity/assignment/permission check.
+        foundation_denied = False
         try:
             await self._authorizer.authorize_tool(context, self._capability)
         except Exception:
-            # Do not expose credential, identity or Foundation exception details.
-            raise TIASecretAccessDenied("Foundation denied secret retrieval") from None
+            # Leave the exception handler before raising the normalized denial:
+            # "from None" hides formatted context but retains __context__.
+            foundation_denied = True
+        if foundation_denied:
+            raise TIASecretAccessDenied("Foundation denied secret retrieval")
 
         # This second policy gate must have an explicit grant for role, secret,
         # exact Business and action. It cannot override a Foundation denial.
@@ -102,8 +106,14 @@ class TIAFoundationSecretGateway:
             principal_id=context.role.role_id,
             scope_key=expected_scope_key,
         )
+        material = None
+        secret_access_denied = False
         try:
-            return self._access.retrieve_jit(access_context, reference)
+            material = self._access.retrieve_jit(access_context, reference)
         except Exception:
-            # Suppress raw provider/policy exception context at the agent boundary.
-            raise TIASecretAccessDenied("Secret retrieval was denied or unavailable") from None
+            # Leave the exception handler before raising so raw exception
+            # objects are not retained as implicit __context__.
+            secret_access_denied = True
+        if secret_access_denied:
+            raise TIASecretAccessDenied("Secret retrieval was denied or unavailable")
+        return material

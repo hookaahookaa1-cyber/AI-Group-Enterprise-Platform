@@ -1144,3 +1144,11 @@
 - Merge commit: 884ade6487fb918b3a3ab8c876d3281e536c1dc3
 
 <!-- activity-event:pull_request:synchronize:5706728961:a1b87e89054272e91a412ebc1f76fa93fb396fba -->
+
+## 2026-12-08T06:07:28.539Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0cd71a044083` docs(w1): add AccessController EC02 caller census
+
+<!-- activity-event:push:0cd71a044083e9e9f66926ccd790aaf1751ccb26 -->

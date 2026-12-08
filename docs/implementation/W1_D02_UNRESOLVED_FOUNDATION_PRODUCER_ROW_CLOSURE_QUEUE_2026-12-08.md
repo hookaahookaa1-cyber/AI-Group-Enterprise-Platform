@@ -83,6 +83,22 @@ The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–06
 
 **Disposition:** PARTIAL SOURCE/CALLER EVIDENCE; D02 ACTOR/IDENTITY/ACK/RETRY AND D04 MINIMIZATION GATES OPEN. Existing D05 EC-03/EC-04 boundaries unchanged.
 
+**Additional current-main repository/transaction characterization (2026-12-08):**
+
+- `DecisionPolicyService.create_decision`, `transition_decision`, `create_policy` and `transition_policy` each enter `repository.transaction()`, perform the record insert/update, then call the shared `_audit` helper. The helper constructs a fresh `audit:{uuid4().hex}` event and calls `repository.append_audit` without a typed result or explicit read-back.
+- `SQLiteRegistryRepository.append_audit` executes the `audit_events` INSERT, maps SQLite integrity failures through `_raise_integrity`, then updates the in-memory model. It does not begin/commit a transaction and returns no acknowledgement. With the path-constructed repository's autocommit connection, a direct append outside an explicit transaction is individually committed; inside the service transaction, it joins the current connection transaction.
+- `SQLiteRegistryRepository.transaction()` owns `BEGIN IMMEDIATE/COMMIT` only when the connection is not already in a transaction. Nested calls join the outer transaction without a savepoint or rollback-only marker. If a nested service call raises and the outer owner propagates the exception, the outer transaction rolls back. If an outer caller catches the nested exception inside its transaction block and exits normally, the outer owner can commit earlier mutation statements even though the audit append failed. No inspected FND-055 test exercises this caught-nested-failure case; it is a source-derived transaction-ownership boundary, not evidence that an existing production caller does so.
+- When the service owns the transaction and an append exception escapes, the context manager attempts rollback and reloads the in-memory read model. That establishes a local SQLite rollback path for pre-commit append exceptions; it does not resolve a COMMIT that succeeds while its response is lost, nor append-then-error after an independently committed write.
+- Existing `tests/test_governance_record_schema_migrations.py` verifies lifecycle persistence after repository reopen and that representative decision/policy audit events remain present. The broader lifecycle/SoD tests do not replace exact FND-055 append-rejection, append-then-error, nested outer-catch, lost-COMMIT-ack, or stable retry-identity tests.
+
+**Additional closure evidence required:**
+1. Specify whether FND-055 service methods may be called inside a caller-owned transaction; if yes, define rollback-only/propagation requirements so an audit failure cannot be caught and followed by a partial commit.
+2. Add fault-injected tests for append rejection with service-owned transaction, nested append rejection propagated by the outer owner, and nested append rejection caught by the outer owner. The expected atomicity must be an explicit D02 decision before implementation.
+3. Separately inject append-then-error and commit-response ambiguity; prove same-event resolution/read-back or retain UNKNOWN. A newly generated UUID on a fresh retry is not proof of same-event idempotency.
+4. Preserve the distinction between local transaction rollback and independent witness durability; neither current SQLite tests nor transaction nesting establishes production anchoring.
+
+**Disposition refinement:** PARTIAL LOCAL TRANSACTION SOURCE EVIDENCE; NESTED TRANSACTION FAILURE-PROPAGATION, TYPED ACK, LOST-COMMIT-ACK, RETRY IDENTITY AND D04 REASON-MINIMIZATION GATES OPEN. D05 EC-03/EC-04 boundaries unchanged.
+
 ### 2.5 FND-061 — FoundationRegistryToolAuditSink (1 row)
 
 **Observed source:** `src/tia/agents/audit_sink.py::FoundationRegistryToolAuditSink.record_attempt`. The action is fixed as `tia.tool.invoke`; resource is the task ID; scope is derived from a typed Group/Company/Business `Scope`; the event contains metadata/digest references, not raw tool payload bytes.

@@ -3896,3 +3896,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48099209331:1:skipped -->
+
+## 2026-12-08T15:54:13.252Z — PR #1106 synchronize: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2fcb7ed110054779e5a6025a80889a758b39af7e
+- Base: main
+- Merged: false
+- Merge commit: 1b44089971fc58ee08dbaca75bf8ee2cf4313e93
+
+<!-- activity-event:pull_request:synchronize:5716147762:2fcb7ed110054779e5a6025a80889a758b39af7e -->

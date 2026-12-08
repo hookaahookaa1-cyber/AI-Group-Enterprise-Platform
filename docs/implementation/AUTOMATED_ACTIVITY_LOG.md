@@ -576,3 +576,11 @@
 - `1587253c990f` docs(readme): add current GAP06 GAP07 internal disposition
 
 <!-- activity-event:push:1587253c990ffcd1099350b8e14c50330b79e3d3 -->
+
+## 2026-12-08T05:45:44.581Z — Push to refs/heads/docs/w1-gap06-gap07-guardrails-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `42f40b28d5a2` docs(w1): align audit responsibility contract to D05 decisions
+
+<!-- activity-event:push:42f40b28d5a2752a25a7fca0c110fa918d774a43 -->

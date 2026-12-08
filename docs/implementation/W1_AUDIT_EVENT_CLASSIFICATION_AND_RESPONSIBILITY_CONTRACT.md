@@ -166,3 +166,6 @@ The bounded EC-02 source schedule records 10 `AccessController.require` call exp
 ## 15. EC-02 production composition status — 2026-12-08
 
 The bounded source audit found no non-test production construction/caller for the service bundles and builders reviewed. The Group Tool Foundation authorizer/builder exist, but the builder invocation found is test-only; AuthorizedPlatformCommandService and OperationsToolServices are also test-instantiated only. Therefore 38 injected `require_scope` authorizer calls and six injected `AccessController.require` calls remain unbound source candidates, not proven production Foundation producers. Four direct FoundationApplication calls are direct code paths, but the external application lifecycle is not established. No external runtime binding is inferred.
+## 16. EC-02 permission action source — 2026-12-08
+
+On a proven Foundation-bound path, the event action is the exact permission ID passed by the caller and validated against an active Foundation `PermissionDefinition` in `permission_catalog`. Service-local permission-map keys are not event actions; the permission catalogue lifecycle is EC-04. Runtime catalogue contents were not inspected, and this Foundation behavior must not be assumed for unbound injected authorizers.

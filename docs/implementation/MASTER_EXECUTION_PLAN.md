@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.35 — W1 EC-02 authorizer composition-binding audit (2026-12-08)
+**Version:** 3.36 — W1 EC-02 permission-catalogue action semantics (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** 8e09ac024dac8903de5510201366abc8631bd7c0 (2026-12-08; PR #1078 EC-02 caller census merged)
@@ -2505,3 +2505,8 @@ Targeted source-reference search found no non-test production construction/calle
 Therefore, the 38 injected `require_scope` authorizer calls and six injected `AccessController.require` calls remain unbound source candidates, not proven in-repository production Foundation event producers. The one GroupToolBroker call uses a source builder that wires FoundationGroupToolAuthorizer, but that builder has no non-test caller found. Four direct FoundationApplication calls remain direct source paths; the external application lifecycle is not established. No external runtime binding is inferred.
 
 The full note is `docs/architecture/W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`. The next dependency-safe action is to identify the authoritative production composition root or preserve these calls as unbound candidates. Do not create a new runtime composition root as an incidental D05 fix. No runtime bridge, reconciler, API/schema, permission or production activation is approved.
+### 17.53 EC-02 permission-catalogue action semantics — 2026-12-08
+
+For proven Foundation-bound `require_scope` / `AccessController.require` calls, the event action is the exact permission ID passed by the caller and validated against an active `PermissionDefinition` in Foundation `permission_catalog`. Service-local permission-map keys are not event actions. Permission-catalogue lifecycle is governed separately under EC-04.
+
+The current runtime permission-catalogue contents were not inspected; static source scanning can identify keys/constants but cannot assert the active runtime set. This Foundation validation behavior must not be assumed for injected authorizers whose Foundation binding is unproven. The source action semantics and composition-binding audit are recorded in the EC-02 caller schedule and `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`.

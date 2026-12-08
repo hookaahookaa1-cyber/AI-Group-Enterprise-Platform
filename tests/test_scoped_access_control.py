@@ -204,6 +204,24 @@ class ScopedAccessControlTests(unittest.TestCase):
             with self.assertRaises(RecordNotFoundError):
                 access.require(EMPLOYEE, PERMISSION, "MISSING-BUSINESS")
 
+    def test_logging_failure_does_not_replace_primary_scoped_denial(self):
+        from unittest.mock import patch
+
+        repository = seeded_repository()
+        repository.role_permissions.clear()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with patch(
+            "group_foundation.scoped_access._logger.error",
+            side_effect=RuntimeError("logging handler unavailable"),
+        ):
+            with self.assertRaises(AccessDeniedError):
+                access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+
 
 if __name__ == "__main__":
     unittest.main()

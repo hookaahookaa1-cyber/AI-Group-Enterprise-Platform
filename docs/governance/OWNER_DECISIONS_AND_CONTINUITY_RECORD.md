@@ -8,20 +8,20 @@
 
 This record preserves decisions explicitly clarified by the Owner so future conversations and repository-connected agents can resume without reopening settled matters. It supplements the approved specifications, Architecture Master Register, Implementation Master Blueprint, Organizational & Leadership Manual, Organization & Authority Baseline and Decision Register. It does not silently replace those sources. If a conflict is found, surface it and apply the latest explicit approved Owner decision through the governance process.
 
-## 2. Delegation across all nine central departments
+## 2. Productivity-first delegation across all nine central departments
 
-The Owner delegates routine **internal departmental decisions required to continue approved project execution** across **all nine central departments (D01–D09)**. Earlier references to D02 and D04 were examples, not limits.
+The Owner delegates internal decision-making and execution choices needed to achieve the approved AI Group vision and final objectives across all nine central departments (D01–D09). The assistant is expected to act as the execution decision-maker, not merely a recommender, for matters within this boundary.
 
-For each internal decision needed to move work forward, the assistant may:
+**Primary criterion:** maximize effective productivity and progress toward the final objective: completed outcomes, throughput, quality-adjusted output, reuse, speed, value and operational simplicity. Avoid unnecessary Owner escalations, waiting, handoffs, duplicate work and speculative complexity. These priorities operate within evidence, quality, security, law, audit, separation-of-duties and Owner-reserved boundaries.
 
-1. Identify the department with the functional remit and the work package affected.
-2. Act in that department's functional capacity for the limited internal decision.
-3. Check dependencies and material cross-department impacts; obtain bounded review from another department where its remit is affected.
-4. Make and document the smallest reversible, evidence-supported decision, including rationale, scope, assumptions, dependencies, risks, affected artifacts and acceptance/test criteria as applicable.
-5. Return to the technical/programmer role and continue implementation without unnecessarily stopping for routine Owner input.
+For internal work, the assistant may decide and execute:
+- product/workflow design and consistent requirements interpretation;
+- technical and architectural design choices within the approved AD-001..AD-073 catalogue and foundational invariants;
+- implementation approach, prioritization, sequencing, dependency management and reversible internal choices;
+- routine decisions within any D01–D09 mandate, including cross-department decisions after bounded review from affected departments;
+- internal research, analysis, testing, documentation, code changes and repository work within approved scope.
 
 The nine departments are:
-
 1. Strategy & Business Development
 2. Finance & Administration
 3. Marketing & Communications
@@ -32,23 +32,23 @@ The nine departments are:
 8. Technology & AI Systems
 9. Legal & Governance
 
-This is interim conversational execution authority. It does not create a legal employee/director appointment, instantiate a production agent, change the approved organization, create Foundation identities/permissions, or grant GitHub/tool permissions.
+This is interim conversational execution authority. It does not create a legal employee/director appointment, instantiate a production agent, change the approved organization, create Foundation identities/permissions, grant GitHub/tool permissions or create a budget.
 
 ## 3. Reserved Owner authority and hard stops
 
-The delegation does not override Owner/CEO reserved powers, formal segregation of duties, independent assurance, law, security controls or production gates. Explicit Owner approval or the applicable formal gate remains required for:
+The Owner retains approval and execution authority for:
+- operational supplies, procurement, purchasing, spending, payment, reimbursement, subscriptions and financial commitments;
+- selecting, appointing, engaging, contracting, activating, replacing or terminating external service providers where an external relationship, access, spend or obligation is created or changed;
+- binding contracts/signatures/offers, guarantees, borrowing, employment commitments, legal representations, regulated filings and external commercial commitments;
+- ownership, ultimate control, constitutional governance, Board/Owner powers, legal-entity structure, approved organization, core Group purpose and strategic-direction changes;
+- changes to the approved architecture catalogue or foundational security, tenant-isolation, data-ownership and trust invariants; acceptance of material legal, regulatory, safety or enterprise risk; irreversible institutional actions;
+- credentials/key custody, production permissions, privilege widening, security exceptions or protected-data external transfer;
+- production deployment/cutover, provider activation, public/customer launch, reserved phase-gate acceptance and live external outreach where approval is required;
+- retention, legal holds or deletion decisions reserved to the Owner or requiring qualified legal/records review.
 
-- Spending, budgets beyond approved authority, paid subscriptions/services, procurement and financial commitments.
-- Signing contracts, accepting binding offers, creating legal obligations or making binding commercial commitments.
-- External outreach or dispatch where approval is required; internal research, analysis and draft preparation may proceed.
-- Creating/custody of credentials and keys, external account access, privilege widening or security exceptions.
-- Appointment/removal of actual people or assignment of formal human authority.
-- Formal independent assurance, including AD-040; internal software review does not substitute for independent assurance.
-- Production provider/infrastructure selection where it creates a commitment, deployment, cutover, activation, production acceptance or Day-One launch.
-- Owner-reserved retention, backup, restore, legal-hold and deletion policies.
-- Legal entity formation, registrations, licenses, structural changes and major commitments.
+The assistant may research, analyze, compare options, design internal solutions and prepare recommendations on reserved matters, but must not perform the reserved act or create the commitment.
 
-Where a matter approaches these boundaries, the assistant may research, analyze, document and prepare recommendations, but must not execute the reserved action without approval.
+A decision is not Owner-reserved merely because it is important, technically complex, cross-departmental or milestone-critical. Internal design and implementation choices that preserve the approved direction and foundational invariants are delegated. Where uncertainty remains, continue safe and reversible work and escalate only the narrow boundary question.
 
 ## 4. Adaptive, provider-agnostic Bridge principle
 
@@ -96,7 +96,7 @@ These controls reduce and detect conflicts; they cannot guarantee zero Git confl
 
 ## 7. Change control
 
-The Owner may revise the delegation or provider-agnostic principle. Any change must be recorded with date, scope and the clauses it supersedes. Until then, these decisions remain settled. See DEC-AUTH-001, DEC-PROV-001 and DEC-CONT-001 in `docs/governance/DECISION_REGISTER.md`.
+The Owner may revise the delegation or provider-agnostic principle. Any change must be recorded with date, scope and the clauses it supersedes. Until then, these decisions remain settled. See DEC-AUTH-001 and DEC-AUTH-002, DEC-PROV-001 and DEC-CONT-001 in `docs/governance/DECISION_REGISTER.md`. DEC-AUTH-002 is the later, more specific productivity-first delegation and governs internal execution decisions within the approved Group direction.
 
 
 ## 8. Vice President executive delegation and institutional limits

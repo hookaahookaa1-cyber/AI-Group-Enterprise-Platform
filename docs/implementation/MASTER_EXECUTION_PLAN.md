@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.47 — D05/D04/D02 witness metadata and opaque-scope guardrails reaffirmed (2026-12-08)
+**Version:** 3.48 — D05 row-level Foundation producer/action witness disposition (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 6a61d53f75dac89b387e4085c5e9968f8f233bdf (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 53b1cc2dffba37bcb3ce6c170248969a42fed8f7 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2760,3 +2760,10 @@ The existing bounded policy/design decision in docs/implementation/W1_D05_D04_FO
 - A separate exact D05 producer/action schedule remains mandatory before any Foundation witness coverage is approved.
 
 This decision approves bounded policy/design guardrails and contract drafting only. It does not approve any producer/action witness inclusion, scope resolver implementation, new service/database/API, stream ID, provider, trust root, credential/key, retention, export, production read, deployment or phase acceptance. GAP-06/GAP-07 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+### 17.65 D05-W1-ROW-001 — 77-row Foundation producer/action disposition approved with conditions — 2026-12-08
+
+The delegated D05 decision in docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md assigns row-level policy dispositions to all 77 direct AuditEvent constructor expressions in the bounded source census: WITNESS_REQUIRED, FOUNDATION_ONLY, EXCLUDED_WITH_REASON, UNKNOWN/NOT_PROVABLE, or MIXED finite-value dispositions. It resolves exact D05 class assignments where source actions are static (including authority_rule/role_permission→EC-02, permission_catalog→EC-04, access.revoke.identity_lifecycle→EC-02) and enumerates allowed sub-values for registry, TIA, provider/model usage, reconciliation and catalog approval helpers.
+
+This approves policy eligibility only. Every witness-required row remains blocked on exact versioned opaque-scope resolution, D04 metadata allowlist, stable event identity, append acknowledgement/same-event read-back, independent witness/anchor failure-domain proof, D01 exception behavior and bounded D02/D04/D05/Architecture-Security validation. Routine reads and internal commercial research remain Foundation-only or excluded; no new per-record approval gate is introduced. The census remains non-exhaustive: indirect/helper callers and unlisted dynamic values remain UNKNOWN. No provider, API/schema, permission, key, retention, external action or production activation is authorized. W1/#521 remains OPEN / BLOCKING W2.

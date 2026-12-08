@@ -183,3 +183,12 @@ This reconciliation records existing D05 decisions; it does not independently ap
 ## 7. Handoff to D02
 
 Following the recorded D05 dispositions, D02 has prepared W1_D02_VERSIONED_AUDIT_EVENT_ENVELOPE_AND_SOURCE_CORRELATION_DRAFT.md as a provider-neutral technical proposal. It remains DRAFT / NOT APPROVED. D01 operational state design, D04 records-lifecycle review, Architecture/Security review and AD-040 independent assurance remain required before any implementation proposal.
+
+
+## 18. D05-W1-ROW-001 — row-level disposition for the bounded 77-row producer census (2026-12-08)
+
+Status: APPROVED WITH CONDITIONS — delegated D05 decision, cross-reviewed with D04/D02. The separate row-level schedule is `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`.
+
+The schedule assigns WITNESS_REQUIRED, FOUNDATION_ONLY, EXCLUDED_WITH_REASON, UNKNOWN/NOT_PROVABLE or MIXED finite-value dispositions to each of the 77 direct AuditEvent constructor rows. It corrects static action-class mapping where source evidence supports it and explicitly leaves dynamic/unlisted values UNKNOWN.
+
+This is policy eligibility only, not live witness coverage. The schedule is bounded/non-exhaustive; indirect callers remain open. Every witness-required row is blocked pending exact opaque-scope resolution, D04 metadata approval, stable event identity, append acknowledgement/same-event read-back, independent witness/anchor failure-domain proof, D01 exception behavior and bounded D02/D04/D05/Architecture-Security validation. No provider, key, permission, API/schema or production activation is approved.

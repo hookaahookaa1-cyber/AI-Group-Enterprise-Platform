@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08  
 **Review type:** D05 policy-boundary to D02 producer/action source reconciliation  
-**Status:** BOUNDED SOURCE REVIEW COMPLETE; EXACT COVERAGE SCHEDULE NOT COMPLETE; D05/TECHNICAL DECISIONS OPEN  
+**Status:** BOUNDED SOURCE REVIEW COMPLETE; 77-ROW D05 POLICY DISPOSITION APPROVED WITH CONDITIONS; EXHAUSTIVE SOURCE COVERAGE / TECHNICAL MAPPING OPEN  
 **Historical review baseline:** `cf765cd3479bf30eaafc577067758344761cb1f1`; **current-main revalidation:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (2026-12-08)  
 **Related:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md`; `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`; D02 EC-01…EC-12 source mappings; A1–A10 closure records; Issue #521 / PR #1067
 
@@ -173,3 +173,12 @@ Therefore, the 38 injected `require_scope` authorizer Protocol calls and six inj
 ## 16. EC-02 permission-catalogue action semantics addendum — 2026-12-08
 
 For proven Foundation-bound authorization calls, the `AuditEvent.action` is the exact permission ID passed by the caller and validated against an active Foundation `PermissionDefinition` in `permission_catalog`. Service-local permission-map keys are not the event action. The catalogue lifecycle is EC-04; current runtime catalogue contents were not inspected. Non-Foundation injected authorizers may not share this behavior.
+
+
+## 17. D05-W1-ROW-001 row-level policy disposition addendum — 2026-12-08
+
+The bounded 77-row direct AuditEvent constructor census now has a separate delegated D05 policy disposition in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`. The 77 rows are classified as 35 WITNESS_REQUIRED, 12 FOUNDATION_ONLY, 8 EXCLUDED_WITH_REASON, 15 UNKNOWN/NOT_PROVABLE and 7 MIXED finite-value rows. The schedule resolves static action-to-EC assignments where source evidence supports it and lists exact finite-value sub-dispositions for the mixed helper rows.
+
+This closes only the D05 policy-disposition gap for those 77 direct constructor rows. It does not convert the bounded source census into an exhaustive producer inventory, bind indirect/helper callers, prove production composition reachability, complete D02 actor/scope/transaction/append/ack mapping, or authorize any witness bridge. Every WITNESS_REQUIRED value remains blocked on the D05/D04/D02/Architecture-Security implementation gates. Unknown and unlisted dynamic values remain UNKNOWN.
+
+Accordingly, “exact coverage schedule not complete” remains true for the repository-wide source and technical mapping, but no longer means that the bounded 77 direct rows lack a D05 policy disposition.

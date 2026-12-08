@@ -1,5 +1,7 @@
 # W1 D05 Foundation AuditEvent Producer/Action Call-Site Schedule — Draft v0.1
 
+> **Disposition update (2026-12-08):** This file remains the bounded source-location census, not the policy decision. Row-level D05 dispositions for all 77 direct constructor expressions are now recorded in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` (D05-W1-ROW-001). That schedule is policy eligibility only; no witness coverage is live, and the census remains non-exhaustive.
+
 **Status:** BOUNDED CURRENT-MAIN CODE-SEARCH CENSUS — NOT EXHAUSTIVE / NOT APPROVED
 **Review date:** 2026-12-08
 **Main baseline inspected:** `44cc337e5923bd7b162c8202c55f761c0077b7ab`

@@ -147,6 +147,8 @@ Architecture/Security acceptance of these guardrails does not approve a provider
 - fail closed for unresolved/ambiguous/out-of-scope scope mappings;
 - require a separate exact D05 producer/action schedule before witness coverage.
 
+As of 2026-12-08, D05-W1-ROW-001 supplies that separate policy schedule for 77 direct AuditEvent constructor rows only. It does not establish exhaustive source coverage or live witness implementation; helper/indirect callers and all runtime implementation gates remain open.
+
 **Not approved:**
 
 - any Foundation producer/action witness inclusion;

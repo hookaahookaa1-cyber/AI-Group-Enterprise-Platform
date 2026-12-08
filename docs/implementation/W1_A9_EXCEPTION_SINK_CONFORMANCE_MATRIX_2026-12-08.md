@@ -26,10 +26,25 @@ Repository searches covered `logger.exception(`, `logging.exception(`, `logger.e
 |---|---|---|---|---|
 | `group_foundation.secrets._record_denial` | Secret authorization denial audit append fails | Fixed message, fixed `failure_code=secret_denial_audit_append_failed`, exception type name | `tests/test_secret_provider.py` captures log and excludes secret ID, scope key and sentinel exception detail | Payload-minimized local log path; handler failure is swallowed. Not durable alert delivery. |
 | `group_foundation.scoped_access._append_denial_audit` | Foundation scoped-denial audit append fails | Fixed message, fixed `failure_code=authorization_denial_audit_append_failed`, exception type name | `tests/test_scoped_access_control.py` captures log and excludes employee/group IDs and sentinel exception detail | Payload-minimized local log path; handler failure is swallowed. Not durable alert delivery. |
-| `tia.agents.tool_broker` pre-provider ledger transition | Trusted `ToolAdapterNotStarted` denial cannot finalize invocation claim | Fixed message, fixed `failure_code=tia_pre_provider_denial_ledger_transition_failed`, exception type name | No exact logger-sink regression test identified in this bounded search | Caller denial is preserved and claim remains non-replayable; local diagnostic behavior is not proven through a captured logger test here. |
-| `tia.agents.tool_broker` pre-provider terminal audit append | Terminal `not_executed_before_provider` audit append fails | Fixed message, fixed `failure_code=tia_pre_provider_denial_audit_append_failed`, exception type name | No exact logger-sink regression test identified in this bounded search | Caller denial is preserved and audit gap remains; local diagnostic behavior is not proven through a captured logger test here. |
+| `tia.agents.tool_broker` pre-provider ledger transition | Trusted `ToolAdapterNotStarted` denial cannot finalize invocation claim | Fixed message, fixed `failure_code=tia_pre_provider_denial_ledger_transition_failed`, exception type name | `test_pre_provider_ledger_transition_failure_logs_only_fixed_diagnostic_fields`; `test_pre_provider_denial_survives_diagnostic_logger_failure` | Captured logger record contains only fixed failure code/type; sentinel exception text is absent; denial is preserved and the started claim remains non-replayable even when logger emission fails. |
+| `tia.agents.tool_broker` pre-provider terminal audit append | Terminal `not_executed_before_provider` audit append fails | Fixed message, fixed `failure_code=tia_pre_provider_denial_audit_append_failed`, exception type name | `test_pre_provider_terminal_audit_failure_logs_only_fixed_diagnostic_fields`; `test_pre_provider_denial_survives_diagnostic_logger_failure` | Captured logger record contains only fixed failure code/type; sentinel exception text is absent; denial is preserved and the invocation remains `not_executed_before_provider` even when logger emission fails. |
 
-The three modules contain four concrete `_logger.error` call sites in the inspected current-main source. The two Foundation sites have targeted sentinel/log-capture tests. The two ToolBroker sites do not have an identified equivalent log-capture regression in the bounded search. No site above establishes durable exception recording, paging, alert receipt, operator acknowledgement or an independent failure domain.
+The three modules contain four concrete `_logger.error` call sites in the inspected current-main source. All four sites now have bounded sentinel/log-capture evidence: the two Foundation tests and the two ToolBroker tests listed above. The ToolBroker suite also proves that a diagnostic logger failure cannot replace the caller-visible denial or make the invocation replayable. No site above establishes durable exception recording, paging, alert receipt, operator acknowledgement or an independent failure domain.
+
+### 2.1 ToolBroker logger regression tests — current-main correction (2026-12-08)
+
+The current `tests/test_tia_tool_broker.py` contains:
+- `test_pre_provider_ledger_transition_failure_logs_only_fixed_diagnostic_fields`;
+- `test_pre_provider_terminal_audit_failure_logs_only_fixed_diagnostic_fields`;
+- `test_pre_provider_denial_survives_diagnostic_logger_failure`.
+
+The first test injects a sentinel exception from `mark_not_executed`, captures the `tia.agents.tool_broker` logger, checks the fixed `failure_code` and exception type, asserts the sentinel is absent from the record fields, and confirms the ledger claim remains `started` and the adapter was not called.
+
+The second injects a sentinel terminal-audit append exception, captures the logger, checks the fixed `failure_code` and exception type, asserts the sentinel is absent from record fields, and confirms the ledger remains `not_executed_before_provider` and the adapter was not called.
+
+The third makes the diagnostic logger itself raise in both failure modes. It confirms the original `ToolAdapterNotStarted` denial survives, the expected non-replayable ledger state remains, and the adapter is not called.
+
+These tests close the previously stated local logger-capture gap for the two ToolBroker sites. They do not establish that a logger handler actually delivers records to an operator, nor do they sanitize chained exception objects, the post-provider reconciliation hook, tracing/exporters, CI logs, crash reporting or external sinks.
 
 ## 3. Exception propagation and object-retention boundaries
 

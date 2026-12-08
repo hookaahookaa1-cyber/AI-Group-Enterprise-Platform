@@ -5781,3 +5781,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5718668420:e3198bcce000adaf771cfe70a141676afd1b9794 -->
+
+## 2026-12-08T18:19:38.242Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7526623961
+- First line: EC-08 D02 source-specific append-contract delta is open in PR #1129: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1129. It extends the current-main cross-class reconciliation with the FND-061 distinction between 
+
+<!-- activity-event:comment:7526623961 -->

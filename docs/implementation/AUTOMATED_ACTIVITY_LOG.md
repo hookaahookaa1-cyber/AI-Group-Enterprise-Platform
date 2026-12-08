@@ -2958,3 +2958,14 @@
 - `dc6486e563c4` docs(w1): record A9 secret gateway redaction evidence
 
 <!-- activity-event:push:dc6486e563c449b35632ddd81e744ea570b43ddf -->
+
+## 2026-12-08T13:29:17.885Z — PR #1095 opened: docs(w1): record A9 secret gateway redaction fix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc6486e563c449b35632ddd81e744ea570b43ddf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713576608:dc6486e563c449b35632ddd81e744ea570b43ddf -->

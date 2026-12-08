@@ -4842,3 +4842,11 @@
 - Merge commit: 36350004823324c841bb3151ebeed338cbbbf643
 
 <!-- activity-event:pull_request:synchronize:5717474668:28b1efbb286258cae35f8190baccab114cf63d0c -->
+
+## 2026-12-08T17:06:53.556Z — Push to refs/heads/docs/w1-d02-unresolved-source-row-queue-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28b1efbb2862` docs(w1): correct unresolved row family count
+
+<!-- activity-event:push:28b1efbb286258cae35f8190baccab114cf63d0c -->

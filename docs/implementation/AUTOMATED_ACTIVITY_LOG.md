@@ -3268,3 +3268,11 @@
 - `c8fd5e2b0b11` docs(w1): link source census to row-level dispositions
 
 <!-- activity-event:push:c8fd5e2b0b11bf432e7513fc3a9b6136b27b51bc -->
+
+## 2026-12-08T13:41:02.692Z — Push to refs/heads/docs/w1-d05-row-level-witness-disposition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1a9c9f09859` docs(w1): add D05 row-level producer action dispositions
+
+<!-- activity-event:push:b1a9c9f09859f94ea795edac70aa8875ef604a49 -->

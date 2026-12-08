@@ -2747,3 +2747,14 @@
 - `01c3b2dca3c8` docs(w1): record A1 A6 pre-provider denial fix evidence
 
 <!-- activity-event:push:01c3b2dca3c81f580305511f1a9305ebf747f10c -->
+
+## 2026-12-08T13:24:03.257Z — PR #1092 opened: docs(w1): record A1/A6 known pre-provider denial fix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 01c3b2dca3c81f580305511f1a9305ebf747f10c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713484935:01c3b2dca3c81f580305511f1a9305ebf747f10c -->

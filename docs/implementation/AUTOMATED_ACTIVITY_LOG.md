@@ -427,3 +427,14 @@
 - `2d406c78032d` fix(backup): restore from exact verified snapshot
 
 <!-- activity-event:push:2d406c78032d767da5d4e6457fb3d0b23a384996 -->
+
+## 2026-12-08T05:38:53.142Z — PR #1075 closed: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7b8276f949433501ae15de1ffe3a6aaa58671c59
+- Base: main
+- Merged: true
+- Merge commit: 2d406c78032d767da5d4e6457fb3d0b23a384996
+
+<!-- activity-event:pull_request:closed:5706322995:7b8276f949433501ae15de1ffe3a6aaa58671c59 -->

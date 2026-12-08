@@ -3284,3 +3284,11 @@
 - `957ca9d1ca58` docs(w1): correct D05 mixed row disposition count
 
 <!-- activity-event:push:957ca9d1ca582c8bc220b2dd41735ef76d47969a -->
+
+## 2026-12-08T13:41:46.276Z — Push to refs/heads/docs/w1-d05-row-level-witness-disposition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bbf7a8fa6828` docs(w1): link D05 row-level policy schedule
+
+<!-- activity-event:push:bbf7a8fa6828958f9cd4b64611976c63e84c23c5 -->

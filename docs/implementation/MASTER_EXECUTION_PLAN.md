@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.52 — W1 A10 Foundation append acknowledgement current-main reconciliation (2026-12-08)
+**Version:** 3.55 — W1 D05 audit service composition search refresh (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** 90f214d31a92058a5c9a5af7ab33c7ff25b25a36 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
@@ -2826,3 +2826,64 @@ The in-memory adapter performs duplicate-ID detection but has immediate, non-dur
 **A10 disposition:** denial-preservation for the inspected scoped and legacy Business authorization paths is implemented and characterized; generic Foundation append acknowledgement, transaction ownership, same-event resolution, and complete history remain OPEN / NOT ESTABLISHED. A10 is not closed.
 
 No generic API/schema/receipt, event-ID contract, new queue, bridge, provider, permission, key, retention policy, export, replay, deployment or production behavior is approved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.70 W1 A9 — reconciliation-hook boundary and D05 indirect Foundation source census — 2026-12-08
+
+A bounded current-main source pass at `4cbf420feff7b3dc039caed2f7fe120bad980fa3` extends the A9 and D05 evidence without changing runtime behavior.
+
+**A9 reconciliation-hook census**
+- Repository code search for `record_reconciliation_case` returned exactly two current-main source matches: the dynamic hook lookup/invocation in `src/tia/agents/tool_broker.py` and the concrete implementation in `src/tia/provider_tool_adapters.py`.
+- The ToolBroker discovers the hook with `getattr(adapter, "record_reconciliation_case", None)`, then passes the original `invocation_error` object as `error` after the invocation ledger has been moved to `outcome_unknown`.
+- The concrete `_ProviderUsageAdapter.record_reconciliation_case` is the only implementation found by this code search. Its reviewed implementation accepts typed provider operation/accounting failures, checks reservation/provider/tool identity and constructs a minimized reconciliation case from typed fields; it does not need the raw exception message for its current persistence path.
+- This is not a closed interface boundary: ToolBroker's structural/dynamic hook contract does not require a sanitized immutable error DTO, does not restrict adapters from inspecting/stringifying the exception object, and does not enforce a complete allowlist of fields an implementation may persist or emit. Search found one concrete implementation, but the dynamic hook can be implemented by other registered adapters at runtime.
+- In the same invocation exception path, ToolBroker preserves exception chaining in multiple branches: stale-lease audit failure, pre-invocation provider failure audit failure, reconciliation-hook failure, terminal outcome-unknown audit failure and other ledger/provider paths. The special SecretAccessGateway denial path separately raises outside its handler, but this does not sanitize all post-entry provider exception chains.
+- Therefore no confirmed secret disclosure is established by this review, and the current provider adapter's typed persistence behavior is a positive bounded fact. The generic hook/exception-object boundary and other logging/tracing/export sinks remain NOT PROVEN. A9 remains OPEN / NOT PROVEN.
+
+**D05 indirect-source census extension**
+- The existing `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md` records 77 direct Foundation `AuditEvent(...)` constructor expressions across 21 source files, explicitly bounded and non-exhaustive.
+- Current-main code search also identifies indirect source surfaces that a constructor-only count does not capture: shared producer helpers (`governance._audit`, `TIA application._audit`, `registry_service._record_registry_creation`), repository append implementations/Protocol, injected sink Protocols (including TaskOutputAuditSink), and source-outbox relays (provider reconciliation/usage and model-usage relay).
+- `src/tia/agents/audit_sink.py` constructs Foundation events through the TIA tool sink; `src/tia/agents/reconciliation_outbox.py` and `src/tia/agents/model_usage_audit.py` append events from separate source outboxes. Their event identities and relay semantics are source-specific and must not be counted as additional direct constructors or confused with Group Tool witnessed events.
+- Foundation `RegistryRepository.append_audit` is a write boundary; the in-memory and SQLite implementations are persistence adapters, not business event producers. The repository Protocol's `list_audit_events` is not a complete-history enumeration contract (see §17.69).
+- `SecretAccessAuditEvent`, Group Tool `PreparedGroupToolAuditEvent`/witness, TaskOutputAuditSink and other injected audit ports remain separate event models/interfaces. They are not Foundation `AuditEvent` rows unless a concrete, reviewed adapter explicitly maps them.
+- This is a search-and-source-review extension, not a repository-wide AST/dataflow proof. Dynamic action values, indirect callers, runtime dependency injection, plugin/provider-specific sinks, framework logging/tracing/metrics, crash reporting, CI artifacts, incident/export/recovery surfaces and deployed configuration remain outside exhaustive proof.
+
+**Required follow-up**
+1. Keep the exact 77-row D05 schedule as a bounded direct-constructor register; separately enumerate helper callers, injected implementations and outbox-to-sink mappings with source IDs and finite dynamic values.
+2. Require any future reconciliation hook contract to receive a minimized typed failure classification/DTO rather than an arbitrary raw exception object, with explicit field allowlist and tests for message, args, context, cause and traceback non-propagation. This is a design requirement only; no implementation is authorized by this note.
+3. Complete A9 sink coverage across logs, tracing, metrics, incident/notification, test/CI artifacts and recovery/export before closure.
+4. Preserve D02/D04 decisions on metadata minimization and the distinct Foundation, Secret, TIA Tool, source-outbox and Group Tool witness evidence models.
+
+No runtime, tests, schema, API, permission, provider, credentials, keys, retention, export, deployment or production behavior changed. No application tests were run; this is documentation/source-review only. PR #1105 remains a separate Draft and is not treated as merged. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.71 W1 D05 — current-main audit-port implementation search refresh — 2026-12-08
+
+A follow-up exact-method repository search supplements §17.70 and the existing `W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md`. It does not replace the 77-row direct Foundation constructor register or assign new D05 classes/actions.
+
+- `TaskOutputAuditSink.record_task_output_event`: current source match is the Protocol/call in `tasks/outputs.py`; the matching test implementation is a list-appending fake. No concrete durable sink was identified by exact-method search.
+- `OperationsReadAuditSink.record_operations_read`: current source match is the Protocol/call in `operations/query_service.py`; the matching test implementation is a list-appending fake. No concrete durable sink was identified by exact-method search.
+- `ReconciliationAuditSink.record`: remains a Protocol; the current F-07 composition census documents test fakes and no concrete configured service-level sink. This is distinct from the terminal provider reconciliation/provider-usage/model-usage outbox relays.
+- Exact method searches for HR lifecycle, knowledge/learning, tax, budget, invoice, research, strategy, technology and legal audit methods found source call sites and test fakes. Strategy has multiple producer call sites across venture intake, blueprint, evaluation, owner-decision, classification and evaluation-report services. No concrete durable sink implementation was identified by those exact-method searches.
+- These are non-Foundation audit ports and do not create direct `AuditEvent(...)` constructor rows. A surrounding local transaction does not prove that an injected sink participates in that transaction or writes an authoritative durable stream.
+- The existing audit-port supplement is dated 2026-12-05 and explicitly bounded; the current-main exact-method refresh narrows the composition gap but is not a full runtime dependency-injection or deployment census.
+
+**Next D02 action:** inspect actual API/application/runtime composition for each unresolved port. Where the reviewed composition supplies only a fake or no implementation, preserve `NOT CONFIGURED / UNKNOWN`; do not infer Foundation coverage, event-class inclusion, witness eligibility or production durability. Keep exact read and mutation action values separate for D05 disposition.
+
+No runtime, tests, schema, API, permissions, provider, credential, key, retention, export, deployment or production behavior changed. No application tests were run. W1/#521 remains OPEN / BLOCKING W2; D02 technical contract remains NOT ACCEPTED; W0 remains ACTIVE / NOT CLOSED.
+
+
+### 17.72 W1 D05 — selected audit-service composition search — 2026-12-08
+
+A bounded exact constructor-call search was added to the audit-port supplement in PR #1106.
+
+- `TaskOutputApplicationService(` matched only `tests/test_task_output_application_service.py` and `tests/test_d01_integrated_task_cycle.py`; both are test compositions using injected test audit objects.
+- `OperationsQueryApplicationService(` matched only `tests/test_operations_query_service.py`, with a test Audit fake.
+- `TIAReconciliationService(` matched only `tests/test_tia_reconciliation.py` and `tests/test_tia_sqlite_reconciliation.py`; both inject local fake sinks.
+- `HRLifecycleApplicationService(` matched only `tests/test_hr_lifecycle_workflows.py`; the test injects `_Audit`.
+- `KnowledgeApplicationService(` matched only `tests/test_knowledge_learning_management.py`; the test injects `_Audit`.
+- Exact searches for `FinanceBudgetApplicationService(`, `ResearchApplicationService(` and `LegalApplicationService(` returned no constructor-call results.
+
+For the first five exact constructor names, no production constructor call was found in the bounded code-search results. This strengthens (but does not prove globally) the finding that their audit Protocols lack identified production composition in the reviewed source. Aliased factories, reflection, dependency containers, alternate constructors or unindexed paths remain possible; do not claim global absence or production NOT CONFIGURED without entry-point/dependency-graph tracing.
+
+No runtime/tests/schema/API/permissions/provider/credentials/key/retention/export/deployment/production behavior changed. No application tests run. W1/#521 remains OPEN / BLOCKING W2; D02 technical contract remains NOT ACCEPTED.

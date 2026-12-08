@@ -26914,3 +26914,14 @@
 - `a71d37083c3b` test(foundation): keep denial when diagnostic logging also fails
 
 <!-- activity-event:push:a71d37083c3b5a39f07b79a304c9c4866959a0bd -->
+
+## 2026-12-08T05:20:15.371Z — PR #1071 synchronize: fix(foundation): preserve authorization denials when audit append fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a71d37083c3b5a39f07b79a304c9c4866959a0bd
+- Base: main
+- Merged: false
+- Merge commit: 115ea5384da99b7a35a39f14a39a8112f9142e69
+
+<!-- activity-event:pull_request:synchronize:5706133476:a71d37083c3b5a39f07b79a304c9c4866959a0bd -->

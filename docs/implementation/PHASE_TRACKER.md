@@ -1,5 +1,7 @@
 # Implementation Phase Tracker
 
+**Appendix B impact assessment (2026-12-08):** The current-main requirement-to-code crosswalk is recorded in `docs/implementation/APPENDIX_B_IMPLEMENTATION_IMPACT_CROSSWALK_2026-12-08.md` (PR #1082 merged at `e6b7ea4ff53bb5ac5bd3e3aa2a0dc3e2c1b13caa`). This is a documentation-only W0 reconciliation; W0 remains ACTIVE / NOT CLOSED, W1 remains OPEN / BLOCKING W2, W2–W7 remain unaccepted, and TIA production integration remains after W7. DEC-GROUP-004's dedicated cross-company Group Intelligence runtime remains a W1 dependency; Issue #1053 retains the post-W7 TIA commercial-domain work. Appendix B PR #1080 remains proposed/unmerged.
+
 This tracker records actual implementation status. A phase is not complete until its gate is evidenced and approved.
 
 **Current controlling sequence (2026-12-08):** the table below is the sole current W0–W7 gate tracker. The legacy Phase 0–8 table that follows is retained only as historical/reference-delivery history and must not be used to bypass or reorder W0–W7. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED.

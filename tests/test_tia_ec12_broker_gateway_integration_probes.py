@@ -232,6 +232,26 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.assertEqual([], self.secret_audit.events)
         self.assertEqual([], self.adapter.calls)
 
+    def test_secret_audit_append_failure_preserves_pre_provider_denial(self):
+        from unittest.mock import patch
+
+        self.secret_policy._grants.clear()
+        with patch.object(
+            self.secret_audit, "record",
+            side_effect=RuntimeError("secret audit backend unavailable"),
+        ):
+            with self.assertRaises(TIASecretAccessDenied):
+                asyncio.run(self.broker.invoke(
+                    self.context, self.spec.tool_id, {"action": "prepare"},
+                    idempotency_key="e2e-secret-denial-audit-failure",
+                ))
+
+        self.assertEqual(["started", "not_executed_before_provider"],
+                         [event["outcome"] for event in self.audit.events])
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
+        self.assertEqual([], self.secret_audit.events)
+        self.assertEqual([], self.adapter.calls)
+
     def test_successful_secret_retrieval_completes_both_audit_streams_without_leak(self):
         result = asyncio.run(self.broker.invoke(
             self.context, self.spec.tool_id, {"action": "prepare"},

@@ -2174,3 +2174,11 @@
 - `a6f6b0dc9c1c` docs(w1): checkpoint D05 producer census status
 
 <!-- activity-event:push:a6f6b0dc9c1c89e956db3c4d0203b5bd58af00b7 -->
+
+## 2026-12-08T13:06:07.032Z — Push to refs/heads/docs/w1-d05-foundation-callsite-reconciliation-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6141a496b26c` docs(w1): add D05 producer structural revalidation
+
+<!-- activity-event:push:6141a496b26c93364c1a096f49f53eb7be2c49a8 -->

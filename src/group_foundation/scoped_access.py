@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 from uuid import uuid4
 
 from .errors import AccessDeniedError, RecordNotFoundError
 from .models import AssignmentStatus, IdentityStatus, PermissionStatus, Scope
 from .repository import AuditEvent, ScopedPermissionGrant
+
+
+_logger = logging.getLogger(__name__)
 
 
 class ScopedAccessMixin:
@@ -117,10 +121,28 @@ class ScopedAccessMixin:
         )
         return scoped or legacy_business
 
+    def _append_denial_audit(self, event: AuditEvent) -> None:
+        """Best-effort diagnostic only; audit failure must never replace a denial."""
+        try:
+            self.repository.append_audit(event)
+        except Exception as exc:
+            # Payload-free diagnostic; this does not guarantee alert delivery.
+            try:
+                _logger.error(
+                    "Authorization denial audit append failed; denial remains in force",
+                    extra={
+                        "failure_code": "authorization_denial_audit_append_failed",
+                        "failure_type": type(exc).__name__,
+                    },
+                )
+            except Exception:
+                # A failing logging handler must not replace the primary denial.
+                pass
+
     def _audit_scope_denial(self, actor_id: str, permission: str, scope: Scope, reason: str) -> None:
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
         resource_id = scope.business_id or scope.company_id or scope.group_id
-        self.repository.append_audit(AuditEvent(
+        self._append_denial_audit(AuditEvent(
             event_id=f"scope-authz-denied:{uuid4().hex}",
             actor_id=actor_id, action=permission, resource_type=resource_type,
             resource_id=resource_id, scope_key=self.scope_key_for(scope),

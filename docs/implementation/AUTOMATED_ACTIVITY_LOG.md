@@ -6623,3 +6623,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-fnd028-029-scopedaccess-source-map:5c662293db21bfd9f3056e666fabf4cdb0b0ac6b -->
+
+## 2026-12-08T19:33:16.734Z — Push to refs/heads/docs/w1-fnd028-029-scopedaccess-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `800f90ccef28` docs(w1): characterize FND-028-029 scoped access callers
+
+<!-- activity-event:push:800f90ccef286d1243925babafde2bedf454973e -->

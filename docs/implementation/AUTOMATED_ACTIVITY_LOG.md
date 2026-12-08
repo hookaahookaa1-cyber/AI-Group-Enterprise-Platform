@@ -4999,3 +4999,14 @@
 - `d83f9deda263` docs(w1): record FND-074 provisioning identity boundary
 
 <!-- activity-event:push:d83f9deda263577fa9b58ad8b6f25e7ccd50ad67 -->
+
+## 2026-12-08T17:13:25.915Z — PR #1118 opened: docs(w1): characterize FND-074 provisioning identity boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d83f9deda263577fa9b58ad8b6f25e7ccd50ad67
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5717586500:d83f9deda263577fa9b58ad8b6f25e7ccd50ad67 -->

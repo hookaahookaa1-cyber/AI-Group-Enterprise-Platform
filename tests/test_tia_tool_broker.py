@@ -975,10 +975,11 @@ class ToolBrokerTests(unittest.TestCase):
                         context, spec.tool_id, {}, idempotency_key="a9-ledger-log-1",
                     ))
 
-        rendered = "\n".join(captured.output)
-        self.assertIn("tia_pre_provider_denial_ledger_transition_failed", rendered)
-        self.assertIn("RuntimeError", rendered)
-        self.assertNotIn("private-ledger-exception-sentinel", rendered)
+        self.assertEqual(1, len(captured.records))
+        record = captured.records[0]
+        self.assertEqual("tia_pre_provider_denial_ledger_transition_failed", record.failure_code)
+        self.assertEqual("RuntimeError", record.failure_type)
+        self.assertNotIn("private-ledger-exception-sentinel", repr(record.__dict__))
         self.assertEqual(["started"], [event["outcome"] for event in audit.events])
         self.assertEqual("started", ledger.connection.execute(
             "SELECT status FROM tia_tool_invocations WHERE task_id=?",
@@ -1021,10 +1022,11 @@ class ToolBrokerTests(unittest.TestCase):
                     context, spec.tool_id, {}, idempotency_key="a9-audit-log-1",
                 ))
 
-        rendered = "\n".join(captured.output)
-        self.assertIn("tia_pre_provider_denial_audit_append_failed", rendered)
-        self.assertIn("RuntimeError", rendered)
-        self.assertNotIn("private-audit-exception-sentinel", rendered)
+        self.assertEqual(1, len(captured.records))
+        record = captured.records[0]
+        self.assertEqual("tia_pre_provider_denial_audit_append_failed", record.failure_code)
+        self.assertEqual("RuntimeError", record.failure_type)
+        self.assertNotIn("private-audit-exception-sentinel", repr(record.__dict__))
         self.assertEqual("not_executed_before_provider", ledger.connection.execute(
             "SELECT status FROM tia_tool_invocations WHERE task_id=?",
             (context.task.task_id,),

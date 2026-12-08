@@ -124,6 +124,7 @@ PR #1075 adds a bounded correction for the verify-then-reopen race identified in
 - The staged snapshot's SHA-256 is compared with the required expected digest, and SQLite integrity is checked against that same staged snapshot.
 - The restore copy reads only the staged snapshot; replacing the original path after staging does not change the bytes restored.
 - The regression test replaces the original path after `_create_verified_snapshot` has completed, asserts that the replacement is present at the original path, and asserts that the restored destination contains the original verified value.
-- Exact PR head `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3`; Final Enterprise Batch run `47994979895` succeeded; both Append Event checks succeeded.
+- Exact code head `f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2`; explicit focused CI coverage was added in workflow head `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a`.
+- The explicit `tests.test_platform_backup` step passed **7 tests**. Final Enterprise Batch run `47995526913` also passed **1,007 tests, 0 failures, 0 errors, 0 skipped**; Append Event runs `47995526852` and `47995518943` succeeded.
 
 This closes the specific local reference-path verify/reopen race for the tested implementation. It does not close the remaining §3 gaps: source artifact custody against privileged tampering, trusted manifest custody, encryption/key lifecycle, independent retention/failure domains, multi-store recovery, directory-entry power-loss durability, measured RPO/RTO, restore authorization, clean-room recovery or independent production restore drills. W1 1A and Issue #521 remain OPEN; SQLite remains reference/development/test-only.

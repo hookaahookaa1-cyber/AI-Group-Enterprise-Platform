@@ -3826,3 +3826,14 @@
 - `c0afe968ee6f` docs(w1): add A9 hook and D05 indirect source census
 
 <!-- activity-event:push:c0afe968ee6fb6e144c3942c625fa166736c4cb5 -->
+
+## 2026-12-08T15:51:13.319Z — PR #1106 opened: docs(w1): extend A9 hook and D05 indirect source census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c0afe968ee6fb6e144c3942c625fa166736c4cb5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5716147762:c0afe968ee6fb6e144c3942c625fa166736c4cb5 -->

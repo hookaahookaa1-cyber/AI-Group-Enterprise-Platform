@@ -1231,3 +1231,14 @@
 - `6df85c9c3276` docs(continuity): record AccessController.require caller checkpoint
 
 <!-- activity-event:push:6df85c9c32766f1fa68312134e929ef9bed908db -->
+
+## 2026-12-08T06:08:17.095Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6df85c9c32766f1fa68312134e929ef9bed908db
+- Base: main
+- Merged: false
+- Merge commit: 52424d00e661ff85034dba25d7a45f223ca51d01
+
+<!-- activity-event:pull_request:synchronize:5706728961:6df85c9c32766f1fa68312134e929ef9bed908db -->

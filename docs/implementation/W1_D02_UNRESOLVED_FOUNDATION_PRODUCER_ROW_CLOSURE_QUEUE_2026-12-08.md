@@ -1,0 +1,127 @@
+# W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
+
+**Document ID:** D02-W1-UNRESOLVED-ROWS-001  
+**Baseline main:** `7b15101929df3b0a4d65cd2b8441aad5f1fabcf7` (after PR #1115)  
+**Status:** BOUNDED SOURCE RECONCILIATION — NOT A TECHNICAL CONTRACT, NOT A D05 POLICY CHANGE, NO RUNTIME AUTHORIZATION  
+**Parent:** Issue #521; Master Execution Plan §17.80
+
+## 1. Purpose and boundary
+
+This queue turns the 15 rows marked `UNKNOWN / NOT_PROVABLE` in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` into concrete D02 source questions. It does not change their D05 disposition, claim exhaustive producer coverage, or authorize a witness bridge.
+
+The 15 rows group into five source families:
+
+- FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
+- FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
+- FND-033: one request-boundary denial action not yet reconciled to the exact D05 EC-01 action boundary.
+- FND-055: one shared GovernanceService helper constructor whose four callers span EC-03 and EC-04.
+- FND-061: one TIA ToolBroker Foundation audit sink with source-specific role actor and structured scope.
+- FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
+
+The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this 15-row count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+
+## 2. Exact row-family closure requirements
+
+### 2.1 FND-003–011 — AccessController.require (9 rows)
+
+**Observed source:** `src/group_foundation/access_control.py`, direct `AuditEvent` construction at the nine bounded schedule locations. The action is the `permission` argument for denied and allowed authorization outcomes; the code separately checks the target Business, active permission-catalogue definition, registered employee, active assignment, role-permission mapping, identity status, grant and Owner-reserved approval.
+
+**What is established:** the action is not a fixed action literal. It is the exact permission string supplied to `AccessController.require`; the Foundation implementation looks it up in the active `repository.permission_catalog`. The source schedule identifies the nine outcome branches. This does not prove the finite set of callers/permission IDs or production runtime catalogue contents.
+
+**Closure evidence required:**
+1. Enumerate all source callers of `AccessController.require`, including compatibility and alternate APIs, with exact argument expressions and actor provenance.
+2. Separate the four direct `FoundationApplication` calls from six `AuthorizedPlatformCommandService` injected-controller calls; the latter's concrete Foundation binding remains unproven in the bounded composition audit.
+3. For each proven caller, resolve the exact permission ID from its source constant/map and separately prove whether it can be present and ACTIVE in the governed catalogue. Do not infer runtime catalogue contents from tests.
+4. Map every branch to its exact event outcome and resource/scope expression; preserve Business target-not-found separately from permission/assignment/identity/grant/Owner-approval denial and allowed outcomes.
+5. Prove mutation/read transaction and append failure semantics, stable event identity, same-identity resolution and no-blind-retry behavior for each reachable branch.
+6. Keep any caller whose production Foundation binding is not proven as a candidate source call, not a production Foundation producer.
+
+**Disposition:** OPEN / UNKNOWN until exact caller, permission ID, catalogue state, actor/scope and composition evidence are joined.
+
+### 2.2 FND-028–029 — ScopedAccessMixin.require_scope (2 rows)
+
+**Observed source:** `src/group_foundation/scoped_access.py`; event action is the supplied `permission`, while resource type, resource ID and `scope_key` are derived from a typed Foundation `Scope`.
+
+**What is established:** the implementation rejects non-`Scope` input, checks scope existence/consistency, active permission, registered employee, active assignment, role-permission mapping, permission grant, identity state and Owner-reserved approval. Denial append is best-effort and preserves the original denial; the local fixed diagnostic is not alert-delivery evidence.
+
+**What remains unresolved:** the exact permission values and complete caller set; the production binding of injected authorizer Protocols; raw actor compatibility paths; and whether mutation plus audit append shares a transaction for each caller. The bounded caller schedule lists 43 `require_scope` calls across 37 files: four direct Foundation delegations, one builder-defined Group Tool path whose builder has only a test caller in the bounded search, and 38 injected Protocol calls. The composition audit finds no proven production Foundation binding for 39 of those 43 calls. External runtime wiring remains UNKNOWN.
+
+**Closure evidence required:** a caller-to-composition map; exact permission map keys and values; actor provenance; exact Group/Company/Business Scope ancestry; source-specific allowed/denied/not-found tests; transaction and append-failure tests. Do not treat a Protocol call or test fixture as proof of production Foundation emission.
+
+**Disposition:** OPEN / UNKNOWN until concrete composition and exact caller values are proven.
+
+### 2.3 FND-033 — request.authentication_boundary.denied (1 row)
+
+**Observed source:** `src/group_foundation/request_boundary.py::_audit_request_denial`. The event uses actor `SYSTEM`, resource type `authenticated_request`, resource ID equal to the request correlation ID, scope `identity`, and outcome `denied`. It is emitted after trusted request-context/session validation failures; the correlation ID is not a Group/Company/Business scope.
+
+**What is established:** the action and bounded source branch are exact. Existing tests assert that a denied request produces this event, including revoked-session re-entry coverage.
+
+**What remains unresolved:** the D05 EC-01 decision's exact action list does not currently include this action; policy-class membership is not inferred from its proximity to identity/session code. D02 must also establish event identity/correlation and append failure behavior at this boundary.
+
+**Closure evidence required:** D05 disposition of this exact action (or explicit out-of-class handling), source-level branch inventory, denial append failure behavior and test evidence; keep identity scope separate from organizational scope.
+
+**Disposition:** OPEN / UNKNOWN pending exact D05 classification and D02 boundary review.
+
+### 2.4 FND-055 — GovernanceService._audit (1 row)
+
+**Observed source:** `src/group_foundation/governance.py::_audit`; one helper constructor has four bounded callers: `decision.create`, `decision.transition`, `policy.create`, `policy.transition`.
+
+**What is established:** decision callers belong to EC-03 and policy callers to EC-04. Create/transition mutations and helper append are placed inside the shown repository transaction. Transition targets are enum-validated; decision and policy action families must remain separate. The helper generates a new UUID-based event ID for each append.
+
+**What remains unresolved:** the exact per-caller actor trust and scope lineage, complete enum/transition graph, event identity/retry semantics, append rejection/lost-ack behavior, and whether the observed helper callers are exhaustive across alternate APIs.
+
+**Closure evidence required:** four-row D02 mapping preserving EC-03/EC-04; caller actor and scope derivation; finite outcome sets and valid transition graph; transaction-connection proof; append rejection, lost-ack, restart and duplicate/conflict tests.
+
+**Disposition:** OPEN / UNKNOWN for technical mapping; existing D05 class boundaries remain unchanged.
+
+### 2.5 FND-061 — FoundationRegistryToolAuditSink (1 row)
+
+**Observed source:** `src/tia/agents/audit_sink.py::FoundationRegistryToolAuditSink.record_attempt`. The action is fixed as `tia.tool.invoke`; resource is the task ID; scope is derived from a typed Group/Company/Business `Scope`; the event contains metadata/digest references, not raw tool payload bytes.
+
+**What is established:** the sink validates non-empty metadata and typed scope. The ToolBroker's actor is a role ID, unlike the TIA application helper's employee ID. A9 source review identifies the ToolBroker actor form and separate audit stream. This sink is distinct from `TIAApplication._audit` and the Group Tool witnessed stream.
+
+**What remains unresolved:** trusted role-to-worker/principal binding at the composition boundary; exact selected-scope provenance; durable configured repository and shared transaction/append acknowledgement; post-read/adapter-side-effect versus terminal audit ordering; and production composition/deployment wiring.
+
+**Closure evidence required:** source-to-broker identity/scope map; exact configured sink/repository graph; transaction and acknowledgement semantics; fault tests for append rejection/lost ack after attempt and after adapter entry; no inference from a typed method signature alone.
+
+**Disposition:** OPEN / UNKNOWN until runtime composition and actor/scope/acknowledgement proof exist.
+
+### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (1 row)
+
+**Observed source:** `src/group_operating_systems/strategy/company_provisioning.py`. The service verifies exact Owner approval bound to blueprint version/scope/evidence, then writes registry changes, provisioning record and `company_factory.provision` audit event inside `foundation.repository.transaction()`. The constructor explicitly requires the blueprint and provisioning repositories to share the exact Foundation SQLite connection. The event outcome is `registered_planned`; the record prohibits legal-entity creation, permission grants, workforce/system provisioning and launch.
+
+**What is established:** same-connection transaction binding is explicit in the constructor; the provisioning event is appended inside the transaction; an existing test proves rollback of a Company registry insert when subsequent Business creation fails; successful tests assert REGISTERED_PLANNED and no workforce/system/launch flags. This is meaningful bounded transaction evidence.
+
+**What is not established:** a fault test for Foundation audit append rejection; lost acknowledgement/read-back; process interruption at commit boundary; stable event-ID retry resolution; complete source-history proof. The existing rollback test injects Business creation failure, not audit append failure.
+
+**Closure evidence required:**
+1. Inject Foundation `append_audit` rejection after the provisioning record and registry writes; assert all same-connection writes roll back.
+2. Inject commit/ack ambiguity and prove same provisioning identity and same event identity are used for read-back; do not create a second provisioning or event identity.
+3. Test restart and duplicate request after a committed-but-unacknowledged result.
+4. Verify exact event content, actor employee ID, Business scope, blueprint version/approval link and non-activation flags.
+5. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment or launch inference.
+
+**Disposition:** PARTIAL SOURCE/TRANSACTION EVIDENCE; APPEND/ACK/RECOVERY GATES OPEN.
+
+## 3. Cross-row execution order
+
+1. **FND-074 targeted fault evidence:** it has the clearest bounded same-connection mutation+audit transaction and a test harness. Add only the missing append-rejection/lost-ack/restart characterization after D02 agrees the required identity semantics; do not add a runtime change as part of this source audit.
+2. **FND-033 D05 reconciliation:** obtain exact policy disposition for the fixed request-boundary action, preserving its identity-domain scope.
+3. **FND-055 helper row expansion:** publish four caller-level D02 rows for EC-03 and EC-04, then add transaction/ack tests.
+4. **FND-003–011 and FND-028–029 permission fan-in:** complete permission-ID/caller and production composition evidence. The runtime catalogue must not be guessed.
+5. **FND-061 ToolBroker sink:** resolve actor/scope and configured sink/composition before asserting Foundation producer coverage.
+
+This ordering prioritizes source paths with the clearest inspectable transaction boundary and avoids inventing production wiring or policy values.
+
+## 4. Source evidence index and limitations
+
+- `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` — exact 77-row disposition and the 15 UNKNOWN rows.
+- `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` — bounded 77 direct constructor expressions.
+- `W1_D05_HELPER_CALLER_FANIN_REGISTER_2026-12-08.md` — four Governance callers, ten Registry callers and 17 TIA application helper calls.
+- `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` and `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md` — 43 require_scope and 10 AccessController.require candidate calls plus composition limits.
+- `W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_RECONCILIATION_2026-12-08.md` — bounded class-to-producer coverage and unresolved technical mapping.
+- `W1_D05_EC07_WORKFLOW_TASK_OUTPUT_DECISION.md` — Company Factory conditions and non-authorization boundary.
+- `W1_A9_PROVIDER_ADAPTER_COMPOSITION_CENSUS_2026-12-08.md` — ToolBroker provider adapter/hook reachability and unresolved runtime composition.
+- Source files: `access_control.py`, `scoped_access.py`, `request_boundary.py`, `governance.py`, `tia/agents/audit_sink.py`, `company_provisioning.py`; tests `test_request_boundary.py` and `test_strategy_company_provisioning.py`.
+
+**Validation:** documentation/source reconciliation only. No application source or tests changed or executed. No D05 disposition, runtime behavior, schema/API, permission, provider, credential, key, retention, export, deployment or production setting changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.

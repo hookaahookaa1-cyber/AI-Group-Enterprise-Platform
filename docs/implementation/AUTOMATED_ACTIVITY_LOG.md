@@ -3446,3 +3446,14 @@
 - `e2b2b3b1d313` docs(w1): correct EC02 current-main source mapping
 
 <!-- activity-event:push:e2b2b3b1d313981f9fc8d2b4472c19a037a50144 -->
+
+## 2026-12-08T13:48:21.973Z — PR #1101 opened: docs(w1): correct EC-02 denial preservation status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e2b2b3b1d313981f9fc8d2b4472c19a037a50144
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713896644:e2b2b3b1d313981f9fc8d2b4472c19a037a50144 -->

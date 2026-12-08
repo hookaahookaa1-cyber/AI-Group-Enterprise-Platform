@@ -2328,3 +2328,11 @@
 - `81e9010f963e` docs(w1): checkpoint EC-12 A4 bounded fix
 
 <!-- activity-event:push:81e9010f963ea8389117ec31e0c4b221fafa38eb -->
+
+## 2026-12-08T13:11:42.211Z — Push to refs/heads/docs/w1-a4-secret-denial-preservation-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d950d2baced0` docs(w1): record EC-12 A4 implementation evidence
+
+<!-- activity-event:push:d950d2baced0e6305295b2ffb941e1e5aff3124c -->

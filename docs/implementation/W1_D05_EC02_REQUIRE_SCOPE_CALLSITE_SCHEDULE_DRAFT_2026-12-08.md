@@ -18,7 +18,6 @@
 
 | Source file | Line | Callee | Actor expression | Permission/action expression | Scope expression | Binding status | D05 status / note |
 |---|---:|---|---|---|---|---|---|
-| `src/group_operating_systems/tools/foundation_context.py` | 49 | `def` | `self` | `actor_id: str` | `permission: str` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/foundation_context.py` | 50 | `self.foundation.access` | `actor_id` | `permission` | `scope` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/foundation_context.py` | 92 | `self.foundation.access` | `employee_id` | `self.permission_ref` | `Scope(event.group_id, company_id=event.company_id, business_id=event.business_id)` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/foundation_context.py` | 102 | `self.foundation.access` | `employee_id` | `self.permission_ref` | `Scope(
@@ -26,10 +25,8 @@
                 company_id=envelope.get("company_id"),
                 business_id=envelope.get("business_id"),
             )` | Direct Foundation access call | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
-| `src/group_operating_systems/tasks/application.py` | 33 | `def` | `self` | `actor_id: str` | `permission: str` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tasks/application.py` | 127 | `self.authorizer` | `principal.employee_id` | `self.create_permission_ref` | `envelope.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/hr/service.py` | 90 | `self.authorizer` | `trusted.principal.employee_id` | `permission` | `target_scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
-| `src/group_operating_systems/tools/broker.py` | 83 | `def` | `self` | `actor_id: str` | `permission: str` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/broker.py` | 357 | `self.authorizer` | `trusted.principal.employee_id` | `manifest.required_permission_ref` | `task.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/audit_anchor.py` | 98 | `self.authorizer` | `trusted.principal.employee_id` | `permission` | `Scope(self.group_id)` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
 | `src/group_operating_systems/tools/audit.py` | 503 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_ref` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; expand exact permission ID values and prove caller-to-Foundation binding; map allow/deny/not-found outcomes |
@@ -38,6 +35,6 @@
 ### Batch 1 reconciliation
 
 - Source files inspected: 8.
-- Actual call expressions extracted: 13.
+- Actual call expressions extracted: 10.
 - Protocol declarations are excluded from the call count.
 - A source-level call is not a proven Foundation audit producer until the concrete authorizer binding is traced through composition.

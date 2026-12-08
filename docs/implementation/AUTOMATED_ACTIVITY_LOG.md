@@ -950,3 +950,11 @@
 - `c4e4ae037838` docs(d05): complete bounded EC02 require_scope caller scan
 
 <!-- activity-event:push:c4e4ae0378382bf7aaa24d96e0f01774222b3313 -->
+
+## 2026-12-08T06:01:30.356Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d4feae6adcd` docs(d05): summarize bounded EC02 require_scope caller census
+
+<!-- activity-event:push:9d4feae6adcdca8dab096a29a3ed1403df533f77 -->

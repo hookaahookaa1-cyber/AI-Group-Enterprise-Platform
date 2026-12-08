@@ -158,3 +158,49 @@ The tests therefore do not establish rejection/ambiguous-commit classification o
 **Closure implication:** FND-061 still requires a D02-approved event identity and acknowledgement contract, explicit fault-injection tests, exact retry/reconciliation behavior, and evidence of the actual production repository and failure domain. Do not retrofit idempotency or alter append semantics as an incidental documentation fix.
 
 No application source or tests changed or ran in this follow-up. No runtime, schema, permission, provider, credential, key, retention/export, deployment or production setting changed. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 9. D04 minimization boundary: source reason versus witness metadata — current-main follow-up (2026-12-08)
+
+**Evidence baseline:** `main` after PR #1126 merge, `a16c51f24c71423de0a791b126f68f8c094a7219`.
+
+### 9.1 Existing bounded D05/D04 decision
+
+`W1_D05_D04_FOUNDATION_WITNESS_METADATA_AND_SCOPE_DECISIONS_2026-12-07.md` (reaffirmed under DEC-AUTH-002 on 2026-12-08) approves only a narrow *witness-mapping* rule for continued contract drafting:
+- raw Foundation `reason` and its digest are excluded from witness envelopes, mapping fingerprints, manifests, cursors, receipts, recovery records and cross-source proofs by default;
+- only the exact metadata allowlist in that decision may enter a future metadata-linkage fingerprint, subject to exact producer/action schedule and scope authorization;
+- that fingerprint is expressly not a full source-record integrity digest and does not prove that excluded `reason` remained unchanged;
+- the Foundation source remains authoritative for its original full event.
+
+This is not blanket approval of each source producer's `reason` content, retention, read/export, or production use. The decision explicitly says it approves no Foundation producer/action pair for witness mapping and grants no runtime or production implementation authority.
+
+### 9.2 TIA sink's source-record reason is a separate question
+
+The current `FoundationRegistryToolAuditSink.record_attempt` builds the Foundation source event's `reason` from:
+- `task_id`;
+- `tool_id`;
+- `idempotency_key`;
+- `payload_digest`;
+- optional `approval_ref`;
+- optional `attempt_id`.
+
+The adapter validates these values as non-empty strings when present, but the inspected implementation imposes no per-field maximum length, closed syntax/character set, digest-format validation, or bounded aggregate reason length. It records no raw tool payload in this method. The focused test asserts absence of one raw sentinel and presence of the digest/attempt metadata; it does not test oversize values, control characters, unexpected identifiers, personal/commercial data in references, or a general field allowlist.
+
+Therefore:
+- the witness decision prevents these source reason values from being copied into the witness mapping by default;
+- it does **not** by itself validate or minimize the Foundation source `reason` string;
+- the source record's reason minimization, exact allowed fields, format/length limits, retention and authorized read/export purposes remain a separate D04 source-record decision;
+- no new reason digest, encrypted copy, alternate store, or reconstruction path is authorized or implied.
+
+### 9.3 Required D04/D02 closure evidence
+
+1. Decide whether each of task ID, tool ID, idempotency key, payload digest, approval reference and attempt ID is necessary in the Foundation source record for the exact `tia.tool.invoke` action and its approved outcomes.
+2. Define a closed, versioned field allowlist and bounded syntax/length constraints, including treatment of empty optional approval reference and absent attempt ID.
+3. Prove identifier provenance and ensure values cannot smuggle arbitrary free text, secret material or unnecessary personal/commercial data.
+4. Define retention and exact-scope read/export purpose for the source event under D04/Owner controls.
+5. Add adversarial tests for overlong values, control characters, malformed digests, unexpected reference forms, and payload/secret sentinel material in every field; verify rejection occurs before append.
+6. Preserve the separate witness rule: raw `reason` and its digest remain excluded from witness metadata by default, and no full-record integrity claim is made.
+
+**Disposition:** witness-side `reason` exclusion is an APPROVED BOUNDED DESIGN GUARDRAIL; TIA Foundation source-reason field allowlist/format/length/retention decision remains OPEN / NOT ACCEPTED. No source implementation change is authorized by this characterization.
+
+No runtime, test, schema, permission, provider, credential, key, retention/export, deployment or production setting changed. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

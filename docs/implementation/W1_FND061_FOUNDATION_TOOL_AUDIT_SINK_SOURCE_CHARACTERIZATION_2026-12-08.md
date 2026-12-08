@@ -70,3 +70,45 @@ Consequences:
 **Disposition:** PARTIAL SOURCE SEMANTICS; ACTOR TRUST, PRODUCTION COMPOSITION, DURABLE APPEND ACKNOWLEDGEMENT, EVENT IDENTITY, D04 MINIMIZATION AND OPERATIONAL ALERT GATES OPEN.
 
 **Non-authorization:** no runtime API, sink implementation, schema, migration, permission, provider, credential, key, retention/export, worker lifecycle, deployment or production activation is authorized. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.
+
+
+## 7. Worker/role-to-Foundation actor provenance refinement — 2026-12-08
+
+**Main baseline:** `d3f10ebd18d3570ffc849b27ccbeac49d8cbbd49` (after PR #1123).
+
+A further source pass through `FoundationAgentCapabilityAuthorizer`, `AgentExecutionService`, `TIAAgentTaskWorker` and `ToolBroker` separates two materially different execution modes.
+
+### 7.1 Policy-bound worker execution
+
+For a task with an immutable `execution_policy`:
+
+1. Task-store claim supplies `lease.worker_id` and `lease.attempt_id` to `AgentExecutionService.execute`.
+2. The service calls `authorize_for_worker(task, role, worker_id)` before constructing the execution context.
+3. `FoundationAgentCapabilityAuthorizer.authorize_for_worker` checks the worker against the policy's primary/alternate worker allowlist and the role against the policy role allowlist.
+4. It obtains a worker-specific credential through `get_credential_for_worker(worker_id, role_id)`, authenticates it with `FoundationApplication.authenticate_virtual_agent(..., role_id, scope)`, and requires `context.principal.employee_id == worker_id`.
+5. `authenticate_virtual_agent` independently checks an Active virtual-agent identity and an active assignment matching the exact role and Group/Company/Business scope.
+6. The authorizer checks each capability against Foundation via `check_scope_access_as`, then revokes the temporary session.
+7. The execution context carries the claimed worker ID and attempt ID; the broker rechecks the current Foundation capability immediately before invocation.
+
+For this policy-bound path, `ToolBroker` records `context.worker_id` as the sink actor. Source therefore establishes an explicit worker-ID-to-Foundation-authenticated-employee equality check at authorization time, with task policy and exact-scope assignment checks. It does not, by itself, prove a production credential issuer/provider, external worker process, or durable sink composition.
+
+### 7.2 Role-only / ungoverned execution
+
+For a task without an immutable execution policy:
+
+- `authorize` obtains a role-scoped workload credential and authenticates a virtual agent for the task's role and scope, but it does not pin the authenticated employee to a separately claimed worker ID.
+- The execution context has no worker-bound identity; `ToolBroker` therefore records `context.role.role_id` as its audit actor.
+- The adapter also receives `context.role.role_id` as its actor.
+- This is a role-level actor label, not an employee/principal ID. The Foundation authorizer still performs workload authentication and scoped capability authorization, but the sink event does not preserve the authenticated employee ID as actor in this mode.
+
+The source contract rejects a worker ID on an ungoverned task and rejects a policy-bound task without worker-specific identity/fencing. Thus the two modes are deliberately distinguished; do not describe every ToolBroker event as worker-ID attributed.
+
+### 7.3 Remaining actor and scope gates
+
+- Prove the configured credential provider's worker-specific binding and issuer/audience/replay controls in the intended runtime; source Protocol alone does not establish the provider implementation or production secrets.
+- Decide whether role-only execution is permitted for audit-relevant operations, and if permitted whether role ID is an acceptable actor field or must be supplemented by the authenticated employee/principal identity.
+- Preserve both worker ID and role ID as distinct fields in the approved minimized audit contract rather than silently substituting one for the other.
+- Verify task scope provenance at task creation and the immutable execution-policy approval boundary. Foundation's assignment check verifies the requested scope against an active assignment, but this note does not establish who authorized the task's scope selection.
+- Keep the runtime composition limitation in §5: the supported builder composes the Foundation authorizer, but no live production worker lifecycle or concrete Foundation sink binding has been proven.
+
+**Updated disposition:** policy-bound source path provides worker-to-employee equality and exact assignment authorization; role-only path records a role label rather than employee actor. Production credential provider, task-scope approval provenance, role-only policy acceptability, sink durability and production composition remain OPEN.

@@ -38,3 +38,24 @@
 - Actual call expressions extracted: 10.
 - Protocol declarations are excluded from the call count.
 - A source-level call is not a proven Foundation audit producer until the concrete authorizer binding is traced through composition.
+
+## 3. Source caller references — batch 2
+
+| Source file | Line | Callee | Actor expression | Permission/action expression | Scope expression | Binding status | D05 status / note |
+|---|---:|---|---|---|---|---|---|
+| `src/group_operating_systems/strategy/venture_intake.py` | 247 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/tasks/sla_dead_letter_governance.py` | 92 | `self.authorizer` | `trusted.principal.employee_id` | `self.PERMISSIONS[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/strategy/company_blueprint.py` | 303 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/strategy/venture_evaluation.py` | 435 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/strategy/venture_classification.py` | 315 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/strategy/venture_evaluation_report.py` | 432 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_refs[action]` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/strategy/venture_approved_draft_task_creation.py` | 163 | `self.authorizer` | `trusted.principal.employee_id` | `self.permission_ref` | `proposal.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/group_operating_systems/strategy/venture_approved_draft_task_creation.py` | 323 | `self.task_creation.authorizer` | `trusted.principal.employee_id` | `self.task_creation.create_permission_ref` | `proposal.scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+| `src/ai_group_platform/incident_workflow.py` | 64 | `self.authorizer` | `trusted.principal.employee_id` | `permission` | `scope` | Injected authorizer Protocol; concrete Foundation binding unproven | Candidate EC-02 only; permission-map key/value expansion and concrete authorizer binding required |
+
+### Batch 2 reconciliation
+
+- Source files inspected: 8.
+- Actual call expressions extracted: 9.
+- Permission references are often dictionary-backed; exact values must be expanded from the owning service's permission map and the active permission catalogue.
+- `incident_workflow.py` uses an injected authorizer; composition binding to Foundation must be proven rather than assumed.

@@ -1133,3 +1133,14 @@
 - `a1b87e890542` docs(w1): record AccessController caller status
 
 <!-- activity-event:push:a1b87e89054272e91a412ebc1f76fa93fb396fba -->
+
+## 2026-12-08T06:07:26.975Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a1b87e89054272e91a412ebc1f76fa93fb396fba
+- Base: main
+- Merged: false
+- Merge commit: 884ade6487fb918b3a3ab8c876d3281e536c1dc3
+
+<!-- activity-event:pull_request:synchronize:5706728961:a1b87e89054272e91a412ebc1f76fa93fb396fba -->

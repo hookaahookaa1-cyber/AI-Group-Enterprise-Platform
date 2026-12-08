@@ -966,3 +966,11 @@
 - `8a6d0b99ad2b` docs(d05): repair multiline scope expression in EC02 schedule
 
 <!-- activity-event:push:8a6d0b99ad2bc875261e165fc162d9d663d3808d -->
+
+## 2026-12-08T06:03:32.569Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `64976b42d41c` docs(d05): refine EC02 authorizer binding evidence
+
+<!-- activity-event:push:64976b42d41c003e5d6224a0d133f26470b6b9dc -->

@@ -2358,3 +2358,11 @@
 - Merge commit: aac2d6e9d03b979a243fa3b540b445fd165ebaab
 
 <!-- activity-event:pull_request:closed:5713275569:d950d2baced0e6305295b2ffb941e1e5aff3124c -->
+
+## 2026-12-08T13:12:09.887Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aac2d6e9d03b` docs(w1): record EC-12 A4 denial-preservation evidence
+
+<!-- activity-event:push:aac2d6e9d03b979a243fa3b540b445fd165ebaab -->

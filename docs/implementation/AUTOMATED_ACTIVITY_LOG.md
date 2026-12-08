@@ -528,3 +528,11 @@
 - `af6f2dabf272` docs(w1): refresh event-class responsibility and gap disposition
 
 <!-- activity-event:push:af6f2dabf272b040e9bf4f707707dfbbd1ae1762 -->
+
+## 2026-12-08T05:44:29.233Z — Push to refs/heads/docs/w1-gap06-gap07-guardrails-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `77c1370faf93` docs(d05): reconcile EC02 denial evidence on current main
+
+<!-- activity-event:push:77c1370faf93d50874865d925462759ad459d3e3 -->

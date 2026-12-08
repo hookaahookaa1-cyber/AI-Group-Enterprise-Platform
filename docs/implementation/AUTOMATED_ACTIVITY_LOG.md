@@ -4162,3 +4162,11 @@
 - `bdd2ed100829` docs(w1): map A9 exception sink conformance
 
 <!-- activity-event:push:bdd2ed100829efa8f716357e144da182b342c85c -->
+
+## 2026-12-08T16:04:34.788Z — Push to refs/heads/docs/w1-a9-exception-sink-conformance-matrix-2026-12-08: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fc5dcfc9fe8` docs(w1): update plan for A9 exception sink matrix
+
+<!-- activity-event:push:8fc5dcfc9fe82698531615a4761d7936c71fdb09 -->

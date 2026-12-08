@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.44 — W1 A9 TIA secret gateway exception-context suppression (2026-12-08)
+**Version:** 3.45 — W1 A7 Foundation audit-history read/completeness reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 4f80b8729e72da4232968ab20b1e84ac6b71e568 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 52b841a81da89e9da6b1c3965d6460d6f5516618 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2702,3 +2702,23 @@ Regression tests inject distinct Foundation and Secret-service exception sentine
 A9 remains OPEN / NOT PROVEN. There is no universal field allowlist/sanitizer, no exhaustive producer/sink inventory, no complete sentinel suite across every event/receipt/error/exception/incident/log/trace/metric/page/manifest/checkpoint/export/reconciliation/test artifact, and no production telemetry or provider environment test. SecretAccessAuditEvent metadata fields and Foundation AuditEvent.reason remain source-specific strings; no broad schema or reason normalization is introduced here.
 
 No new event action, schema, permission, provider, credential, key, retention rule, exception queue, external action, deployment or production activation was added. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.62 W1 A7 — Foundation audit-history read and completeness current-main reconciliation — 2026-12-08
+
+Current-main source review confirms a bounded Owner-only audit-history facade, but not a complete-history or cross-stream history proof:
+- FoundationApplication.audit_history_as_owner validates a trusted employee context, checks principal_id equals the enrolled Owner, and appends audit_history.read with actor_id=employee_id, resource_type=audit_history, resource_id equal to the requested resource filter or "*", scope_key=governance:audit and outcome allowed/denied. Non-Owner callers are denied after the denial event append; Owner callers receive the filtered repository query.
+- FoundationApplication.audit_history is a lower-level unguarded query helper with optional correlation_id/resource_type/resource_id filters. It has no request context and must remain an internal trusted helper; it is not an authorization facade or public API.
+- RegistryRepository.list_audit_events accepts only correlation_id, resource_type and resource_id. It has no event_id/scope filter, bounded limit, cursor, snapshot token, high-water mark, declared count or completeness proof. In-memory ordering is occurred_at; SQLite ordering is occurred_at,rowid.
+- The SQLite audit_events table stores the Foundation AuditEvent fields and event_id primary key, but no source stream/epoch, monotonic sequence, schema/class ID, witness intent/receipt or independent checkpoint linkage.
+- tests/test_audit_history.py covers correlation reconstruction across resources, composable resource filters, persistence after database reopen and empty results for unknown correlation. Owner/denial access is exercised separately by trusted-identity and session-administration tests. These tests do not prove complete enumeration, cursor stability, snapshot pinning, cross-stream history or export integrity.
+- SQLiteModelUsageAuditOutboxRelay uses list_audit_events(resource_type,resource_id) to confirm one expected event ID and immutable content. That is point-event read-back for this relay, not a complete-history API or a general witness/receipt.
+- Foundation history contains only Foundation AuditEvent records actually appended to that repository. It does not automatically include SecretAccessAuditEvent, PreparedGroupToolAuditEvent, unrelayed TIA source outboxes, provider-native receipts or every other source stream.
+
+**D05 boundary:** D05-W1-EC05-001 includes audit_history.read as a bounded policy-class action, APPROVE-WITH-CONDITIONS only. It does not approve an export/download permission, schema, new API, witness provider, retention rule or production implementation. Do not infer export authority from Owner-only read.
+
+**Disposition:** retain the existing Owner-only facade and internal raw query helper separation. Do not add pagination, export, snapshot or cross-stream history API until D02/D05/D04 specify stable cursor/snapshot/high-water/completeness, exact-scope filtering, actor/access logging, immutable source correlation, retention and independent evidence requirements. The current list API is suitable for bounded internal lookup, not acceptance evidence for full historical completeness.
+
+A7 remains PARTIALLY EVIDENCED / OPEN. Required evidence includes complete event-source inventory, cross-stream inclusion/exclusion semantics, stable snapshot/cursor and high-water boundary, append/read acknowledgement, exact-scope authorization for every caller, tamper-evident manifest/checkpoint/recovery linkage, retention and deletion controls, and D01/D02/D04/Architecture-Security/AD-040 review.
+
+No code or tests were changed in this source reconciliation. The latest exact-head Final Enterprise Batch on PR #1094 passed 1,007 tests (run 48070347892); this is prior CI baseline evidence, not a test run for this documentation increment. No new read/export API, permission, provider, retention rule, schema, external action, deployment or production activation is authorized. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

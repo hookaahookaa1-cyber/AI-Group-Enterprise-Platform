@@ -269,3 +269,69 @@ These are useful reference-adapter and fake-audit tests. They do not establish F
 **Disposition:** local invocation deduplication and no-blind-replay behavior are present in the inspected reference implementation; Foundation event identity, typed append acknowledgement, exact-event read-back, crash-complete reconciliation and production durability remain OPEN / NOT PROVEN. This section is source characterization and contract drafting only.
 
 No application source, tests, schema, API, permissions, provider, credentials, keys, retention/export, deployment or production settings changed. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 11. Current-main identity evidence composition matrix — 2026-12-08
+
+**Evidence baseline:** `main` at `90a87e6f2f52623847017f5654dec0d66c3774a6`. This section reconciles the three relevant test surfaces without treating their separate coverage as one end-to-end proof.
+
+### 11.1 Foundation authorizer tests
+
+`tests/test_tia_foundation_authorizer.py` includes `test_policy_bound_task_requires_worker_specific_foundation_identity`. It:
+- builds a real in-memory `FoundationApplication` fixture with a workload identity binding and verifier;
+- configures a worker-specific credential-provider wrapper;
+- rejects the role-only `authorize` path for a policy-bound task;
+- accepts the exact worker through `authorize_for_worker`;
+- re-checks the capability through `authorize_tool`;
+- rejects a non-approved alternate worker when the credential identity does not resolve to that worker;
+- verifies temporary sessions are inactive after authorization;
+- rejects worker authorization when the provider lacks worker-specific credential support.
+
+This establishes the authorizer's local identity and session behavior against the in-memory Foundation fixture. It does not invoke `ToolBroker`, `FoundationRegistryToolAuditSink`, or a real external credential issuer.
+
+### 11.2 ToolBroker actor-selection tests
+
+`tests/test_tia_tool_broker.py` includes:
+- `test_policy_bound_tool_audit_uses_worker_and_attempt_identity`;
+- `test_policy_bound_tool_accepts_approved_alternate_worker`;
+- `test_unbound_tool_audit_preserves_role_id_as_role_reference`.
+
+The policy-bound tests assert that the broker passes the selected `worker_id` as the audit actor and preserves `attempt_id`. The role-only test asserts that the role ID remains the audit actor when no worker identity is present.
+
+However, these ToolBroker tests construct `AgentExecutionContext` directly and use `FakeCapabilityAuthorizer` and `FakeAudit`. They prove broker field selection and fencing behavior, not that the actor was authenticated by Foundation in the same invocation or persisted by the concrete Foundation sink.
+
+### 11.3 Runtime composition test
+
+`tests/test_tia_runtime_composition.py::test_worker_and_tool_broker_share_required_foundation_authorizer` proves that the runtime builder injects the same `FoundationAgentCapabilityAuthorizer` instance into the worker and ToolBroker, and injects the selected invocation ledger.
+
+The fixture's credential provider deliberately raises if credentials are requested during composition. The test does not execute a task or tool call. It passes `FoundationRegistryToolAuditSink(foundation.repository)` as a caller-created dependency, then checks authorizer/ledger wiring; it does not prove a completed worker→Foundation authentication→ToolBroker→Foundation audit event.
+
+### 11.4 Foundation sink tests
+
+`tests/test_tia_foundation_audit_sink.py` proves field mapping, typed Scope acceptance, optional attempt metadata, one normal SQLite close/reopen persistence path, and a bounded raw-payload sentinel exclusion. The helper supplies a role-like actor string directly. It does not authenticate or resolve that actor, correlate it to a worker/principal/employee, or inject append/commit ambiguity.
+
+### 11.5 Evidence matrix and gap statement
+
+| Claim | Existing evidence | What it does not prove |
+|---|---|---|
+| Claimed worker matches authenticated Foundation employee | Foundation authorizer test fixture | Same-call propagation through ToolBroker and sink; production issuer/provider |
+| Policy-bound broker audit actor is worker ID | ToolBroker test with direct context + fake authorizer/audit | Foundation authenticated that worker in the tested invocation |
+| Role-only actor remains role ID | ToolBroker test with fake authorizer/audit | Whether role-only mode is acceptable for each audit-relevant action under D05 |
+| Worker and broker share Foundation authorizer | Runtime composition identity assertion | Execution, credential retrieval, task lease, or audit append |
+| Foundation sink persists mapped event | Sink unit/reference SQLite tests | Trusted actor provenance, append-then-error, lost COMMIT acknowledgement, exact-event read-back |
+| Exact scope is checked by Foundation authorizer | Authorizer fixture tests | Provenance/approval of the task's initial scope selection or universal cross-stream scope mapping |
+
+**Updated finding:** the repository has separate positive evidence for (a) Foundation worker identity authorization, (b) ToolBroker worker/role actor field selection, (c) runtime dependency wiring, and (d) Foundation sink persistence. It does not yet have one integrated test proving the same policy-bound execution's authenticated Foundation employee, claimed worker, role, attempt, exact task Scope and resulting persisted Foundation AuditEvent remain correctly bound end-to-end.
+
+### 11.6 Next bounded acceptance evidence
+
+Before any implementation change, D02/D05 and Architecture/Security must settle:
+1. whether the canonical source event must record worker ID, authenticated employee ID, principal ID, role ID, or a versioned tuple of distinct fields;
+2. the role-only audit policy by action/effect class;
+3. whether a trusted immutable execution context may carry a verified identity reference, and how its provenance is protected from direct construction;
+4. the approved exact-scope provenance boundary and how task policy binds it;
+5. the Foundation append event identity, typed acknowledgement and exact-event read-back contract.
+
+After those decisions, the acceptance test should use one in-memory Foundation identity fixture and one policy-bound task lease, execute through the concrete `AgentExecutionService`/worker and ToolBroker with `FoundationRegistryToolAuditSink`, then assert the exact persisted event tuple (actor fields as approved, action, resource, scope, task/correlation, attempt and outcome). Negative cases must cover wrong worker, wrong role, wrong scope/assignment, revoked grant, role-only mode where prohibited, audit append rejection and ambiguous append outcome. This is a test design requirement only; it does not authorize implementing a new identity bridge or changing the current audit schema.
+
+**Disposition:** identity-source components are individually evidenced; integrated actor-to-event continuity remains PARTIAL / OPEN. No source, test, schema, API, permission, credential, provider, key, runtime composition, deployment or production setting changed in this section.

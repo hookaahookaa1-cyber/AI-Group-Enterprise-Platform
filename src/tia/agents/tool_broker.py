@@ -32,6 +32,14 @@ class ToolLeaseFenceRejected(ToolBrokerError):
     """Raised when a task's lease generation is stale or its validator is missing."""
 
 
+class ToolAdapterNotStarted(PermissionError):
+    """Trusted adapter/gateway signal that no provider operation was entered.
+
+    Raise only from a verified pre-provider boundary. Never use this signal
+    after an adapter/provider operation may have started.
+    """
+
+
 class ToolEffect(StrEnum):
     READ_ONLY = "read_only"
     INTERNAL_WRITE = "internal_write"
@@ -543,6 +551,26 @@ class ToolBroker:
                     raise ToolBrokerError(
                         "Stale task lease prevented adapter entry, but terminal audit delivery is pending"
                     ) from audit_exc
+                raise
+            if isinstance(invocation_error, ToolAdapterNotStarted):
+                # The trusted gateway proves it rejected the operation before
+                # the provider adapter was entered. Keep the caller's denial
+                # even if ledger/audit bookkeeping also fails.
+                try:
+                    self.invocation_ledger.mark_not_executed(
+                        task_id=context.task.task_id, tool_ref=tool_ref,
+                        idempotency_key=idempotency_key,
+                    )
+                except Exception:
+                    pass
+                try:
+                    await self.audit_sink.record_attempt(
+                        **audit_event, outcome="not_executed_before_provider",
+                    )
+                except Exception:
+                    # The caller-visible denial remains authoritative. The
+                    # existing claim stays non-replayable (started or terminal).
+                    raise invocation_error from None
                 raise
             if isinstance(invocation_error, ProviderInvocationNotStarted):
                 self.invocation_ledger.mark_not_executed(task_id=context.task.task_id,tool_ref=tool_ref,idempotency_key=idempotency_key)

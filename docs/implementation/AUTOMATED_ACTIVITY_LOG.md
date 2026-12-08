@@ -2820,3 +2820,14 @@
 - `eca65ff35e5d` docs(w1): add A2 current-main actor scope reconciliation
 
 <!-- activity-event:push:eca65ff35e5dfd715791f56e15c1086e40a770c2 -->
+
+## 2026-12-08T13:26:19.090Z — PR #1093 opened: docs(w1): reconcile A2 trusted actor and exact scope
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eca65ff35e5dfd715791f56e15c1086e40a770c2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713522327:eca65ff35e5dfd715791f56e15c1086e40a770c2 -->

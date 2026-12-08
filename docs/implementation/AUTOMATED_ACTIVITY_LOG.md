@@ -974,3 +974,11 @@
 - `64976b42d41c` docs(d05): refine EC02 authorizer binding evidence
 
 <!-- activity-event:push:64976b42d41c003e5d6224a0d133f26470b6b9dc -->
+
+## 2026-12-08T06:04:18.436Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96751be8bd37` docs(d05): reconcile EC02 A10 fix and caller census
+
+<!-- activity-event:push:96751be8bd37d2f78c0f923fef4307f4e3ca1102 -->

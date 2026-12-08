@@ -2042,3 +2042,12 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - On proven Foundation-bound require_scope / AccessController.require calls, AuditEvent.action is the exact permission ID passed by the caller and validated against an active Foundation permission_catalog entry.
 - Service-local permission map keys are not event actions. Permission catalogue lifecycle is EC-04.
 - Runtime catalogue contents were not inspected; this validation rule must not be assumed for injected authorizers whose Foundation binding is unproven.
+
+## Current EC-02 API/application entrypoint checkpoint — 2026-12-08
+
+- PR #1079 merged to main as `84383c3ad96274d79a4e4e3319da31b19ac9ffba`; exact-head Audit Witness, Project Activity Ledger and Final Enterprise Batch checks succeeded.
+- Follow-up source inspection found `src/ai_group_api/app.py` module-level `app = create_app()` passes no Foundation or optional business/identity services; default ASGI object is health/OpenAPI only.
+- `create_owner_model_intelligence_app` is defined but only a test caller was found. `pyproject.toml` exposes only the gated one-shot `ai-group-model-research` command, not an API/Group Tool composition root. Targeted launcher search found no uvicorn/gunicorn/Dockerfile launcher.
+- No authoritative in-repository production application lifecycle composing Foundation, Group Tool Broker, Operations and API was established. External deployment wiring remains UNKNOWN.
+- Next: keep injected authorizer calls unbound; identify the intended private runtime boundary and lifecycle owner through architecture/operations decision. Do not create a new composition root, API launcher or service graph as an incidental W1 fix.
+- W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; no production activation.

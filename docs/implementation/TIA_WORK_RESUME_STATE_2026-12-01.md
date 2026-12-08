@@ -1994,8 +1994,8 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 
 - Repository main baseline before PR #1075: `9799c66c93b64a4af36d00e603b0dd59053e80de`.
 - PR [#1075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1075) adds exact-byte source staging and verification for local SQLite backup restore, plus a deterministic path-replacement regression.
-- Exact tested head: `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3`.
-- Final Enterprise Batch run [47994979895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47994979895): SUCCESS. Both final-head Append Event checks succeeded.
+- Exact code head: `f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2`; focused CI workflow head: `e0eb300e99ef94ca6b6a419b22f801c77d8c1e9a`.
+- Explicit `tests.test_platform_backup` CI step: **7 passed**. Final Enterprise Batch run [47995526913](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526913): **1,007 passed, 0 failures, 0 errors, 0 skipped**. Append Event runs [47995526852](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995526852) and [47995518943](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47995518943) succeeded.
 - The change is limited to the local/reference adapter. It does not establish independent backup durability, production retention, encryption/key custody, cross-store consistency, RPO/RTO, production restore or DR acceptance.
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2. W2–W7 remain unaccepted; TIA production integration remains after accepted W7.
 - Next dependency-safe action: continue the source-backed W1 1A/1B/1C/1D evidence sequence without duplicating covered conformance tests. Keep production provider, independent store, retention and recovery authority decisions gated.

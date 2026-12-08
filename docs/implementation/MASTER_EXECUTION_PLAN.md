@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.52 — W1 A10 Foundation append acknowledgement current-main reconciliation (2026-12-08)
+**Version:** 3.53 — W1 A9 cross-sink redaction current-main reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 90f214d31a92058a5c9a5af7ab33c7ff25b25a36 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 4cbf420feff7b3dc039caed2f7fe120bad980fa3 (2026-12-08; PR #1104 A10 current-main reconciliation merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2826,3 +2826,16 @@ The in-memory adapter performs duplicate-ID detection but has immediate, non-dur
 **A10 disposition:** denial-preservation for the inspected scoped and legacy Business authorization paths is implemented and characterized; generic Foundation append acknowledgement, transaction ownership, same-event resolution, and complete history remain OPEN / NOT ESTABLISHED. A10 is not closed.
 
 No generic API/schema/receipt, event-ID contract, new queue, bridge, provider, permission, key, retention policy, export, replay, deployment or production behavior is approved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.70 W1 A9 — current-main cross-sink redaction reconciliation — 2026-12-08
+
+Current source review after PR #1102 confirms the narrow gateway fix: the two normalized TIASecretAccessDenied paths leave their exception handlers before raising; focused integration probes assert raw sentinel text is absent from formatted tracebacks and both __context__ and __cause__ are None. Exact-head Enterprise Batch evidence recorded for #1102 is 1,007 passed, 0 failures, 0 errors, 0 skipped.
+
+The inspected Foundation SecretAccessService, Foundation scoped-access and TIA ToolBroker denial diagnostics use fixed messages plus fixed failure_code and exception type metadata; they do not interpolate exception messages or secret material in the inspected logging calls. These are best-effort local diagnostics, not durable exception channels or alert-delivery proof.
+
+A bounded ToolBroker review identified remaining A9 boundaries: non-gateway exception wrapping still uses exception chaining; the broker passes the raw invocation_error object to the trusted record_reconciliation_case adapter hook after marking outcome_unknown. The current _ProviderUsageAdapter accepts only typed ProviderOperationFailed / ProviderAccountingFailed, validates reservation/receipt fields and does not stringify/persist the raw exception message in the inspected implementation. The general hook contract does not require a sanitized DTO or prohibit other adapter implementations from inspecting/logging the object.
+
+SecretAccessAuditEvent identifiers/scope and Foundation AuditEvent.reason remain metadata-minimization questions for D02/D04. This review does not establish tracing, metrics, exporters, crash reporting, CI/test artifacts, witness/recovery/export redaction, all adapter behavior or production telemetry configuration.
+
+See docs/implementation/W1_A9_CURRENT_MAIN_CROSS_SINK_REDACTION_RECONCILIATION_2026-12-08.md. A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2. Documentation-only; no application tests or runtime changes.

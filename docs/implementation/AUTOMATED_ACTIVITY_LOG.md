@@ -241,3 +241,14 @@
 - `f709ccf8e91f` test(backup): cover restore checksum rejection and cleanup
 
 <!-- activity-event:push:f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2 -->
+
+## 2026-12-08T05:34:49.825Z — PR #1075 synchronize: fix(backup): restore from the exact verified snapshot
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2
+- Base: main
+- Merged: false
+- Merge commit: 9d29dc3546a1a084fbb57d237ce14afd39f249d3
+
+<!-- activity-event:pull_request:synchronize:5706322995:f709ccf8e91f60120f5b13cca8ad0b8dc633b0c2 -->

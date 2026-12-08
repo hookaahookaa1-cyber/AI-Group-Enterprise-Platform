@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.51 — W1 A9 TIA secret gateway raw exception context removal (2026-12-08)
+**Version:** 3.52 — W1 A10 Foundation append acknowledgement current-main reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 7dde7e515df4c0732b22a01c91d707ac4c3bda99 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 90f214d31a92058a5c9a5af7ab33c7ff25b25a36 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2803,3 +2803,26 @@ The two sentinel integration probes now assert:
 **Bounded result:** the TIA secret gateway's normalized caller-facing denial no longer retains the raw Foundation or Secret service exception object in its Python exception context. This does not prove redaction in logs, traces, metrics, incident metadata, other provider wrappers, recovery/export artifacts, test/CI logs, or all producer/sink paths. It does not establish a universal sanitizer or approved D02 metadata allowlist. A9 remains OPEN / NOT PROVEN.
 
 No new schema, event, permission, provider, API, exception channel, deployment or production activation was introduced. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.69 W1 A10 — Foundation append acknowledgement and denial-preservation current-main reconciliation — 2026-12-08
+
+The current-main source review confirms two separate A10 facts that must not be conflated.
+
+**Denial preservation is already implemented for the inspected Foundation authorization paths.** ScopedAccessMixin._append_denial_audit catches audit-append exceptions and emits a payload-free, best-effort diagnostic. _audit_scope_denial routes the require_scope denial branches through that helper. The legacy AccessController.require path also uses the inherited helper. Current tests/test_scoped_access_control.py includes:
+- test_denial_audit_append_failure_preserves_scoped_access_denial_and_emits_safe_diagnostic;
+- test_missing_scope_audit_append_failure_preserves_record_not_found;
+- test_legacy_business_denial_audit_append_failure_preserves_record_not_found;
+- test_logging_failure_does_not_replace_primary_scoped_denial.
+
+These tests prove preservation of the caller-visible denial/not-found result when the injected append or logging operation fails. The diagnostic is not a durable independent exception channel, alert delivery or human acknowledgement. This corrects the stale A10 denial-preservation source draft in PR #1067, which described the pre-fix inline append sequence. Do not merge that stale denial defect statement unchanged.
+
+**Generic Foundation append acknowledgement remains unresolved.** Current RegistryRepository.append_audit(AuditEvent) -> None has no typed COMMITTED / REJECTED / UNKNOWN receipt and no transaction-ownership result. AuditEvent.event_id is caller-supplied; the Protocol does not establish stable identity derivation/reuse across retries. list_audit_events filters only by correlation_id, resource_type and resource_id; there is no event-ID lookup, scope filter, bounded cursor, pinned snapshot, high-water mark or completeness proof.
+
+The in-memory adapter performs duplicate-ID detection but has immediate, non-durable transaction semantics. SQLite append_audit inserts the event row and updates its read model; its method does not itself own/commit a transaction. The SQLite transaction context starts/commits only when it owns the transaction; nested calls join the caller-owned connection transaction. Thus standalone autocommit and caller-owned transaction behavior differ, and the generic Protocol does not report whether commit occurred before return.
+
+**Producer-specific TIA relays are narrower exceptions, not a Foundation-wide contract.** reconciliation_outbox.py and model_usage_audit.py derive deterministic Foundation event IDs, append, and on exception use resource-filtered list_audit_events to scan for the exact event ID and compare immutable fields before acknowledging their own outboxes. Their focused test modules contain commit-then-response-loss and ambiguous/unavailable read-back scenarios. This does not prove every Foundation producer has stable IDs or that all adapters share those read-after-write semantics.
+
+**A10 disposition:** denial-preservation for the inspected scoped and legacy Business authorization paths is implemented and characterized; generic Foundation append acknowledgement, transaction ownership, same-event resolution, and complete history remain OPEN / NOT ESTABLISHED. A10 is not closed.
+
+No generic API/schema/receipt, event-ID contract, new queue, bridge, provider, permission, key, retention policy, export, replay, deployment or production behavior is approved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

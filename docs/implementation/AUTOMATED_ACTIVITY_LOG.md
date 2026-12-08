@@ -544,3 +544,11 @@
 - `84faedbda7e1` docs(d05): close EC01 matrix editorial inconsistency
 
 <!-- activity-event:push:84faedbda7e1bbcaf0e600df179e2d6b1eb60563 -->
+
+## 2026-12-08T05:45:00.053Z — Push to refs/heads/docs/w1-gap06-gap07-guardrails-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3c3d6920c24` docs(plan): record GAP06 GAP07 internal design guardrails
+
+<!-- activity-event:push:b3c3d6920c2414262381e40d32ee56c3649a212b -->

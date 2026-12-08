@@ -2950,3 +2950,11 @@
 - `2b746be10309` docs(w1): checkpoint A9 narrow redaction fix
 
 <!-- activity-event:push:2b746be10309eca7fb0e478a14f6554e2e419e74 -->
+
+## 2026-12-08T13:29:00.715Z — Push to refs/heads/docs/w1-a9-secret-gateway-error-redaction-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc6486e563c4` docs(w1): record A9 secret gateway redaction evidence
+
+<!-- activity-event:push:dc6486e563c449b35632ddd81e744ea570b43ddf -->

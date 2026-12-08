@@ -1826,3 +1826,14 @@
 - `10289941fd9b` docs(readme): record latest W1 API composition findings
 
 <!-- activity-event:push:10289941fd9bffea7b3726c97fa23ea4c0da54d6 -->
+
+## 2026-12-08T06:29:24.838Z — PR #1081 opened: docs(w1): record EC-02 API composition entrypoint evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10289941fd9bffea7b3726c97fa23ea4c0da54d6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5707036438:10289941fd9bffea7b3726c97fa23ea4c0da54d6 -->

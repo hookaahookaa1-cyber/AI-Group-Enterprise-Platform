@@ -2018,3 +2018,10 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - `TaskOutputAuditSink` is a separate injected Protocol, not a direct Foundation AuditEvent constructor in `tasks/outputs.py`; no concrete durable sink is established by the bounded review. SecretAccessAuditEvent and Group Tool witness remain separate models.
 - Next dependency-safe action: run a reproducible exhaustive AST/static census or equivalent; expand helper callers, dynamic permission/resource/action values and non-audited branches; then complete D05 row-level dispositions and D02 actor/scope/transaction/acknowledgement mapping.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; no runtime bridge/reconciler or production activation authorized.
+## Current W1 EC-02 authorization caller checkpoint — 2026-12-08
+
+- Draft `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` records 43 actual `require_scope` calls across 37 source files from 80 code-search matches.
+- Binding split: 4 direct Foundation access delegations; 1 GroupToolBroker call builder-bound to `FoundationGroupToolAuthorizer`; 38 injected authorizer Protocol calls still lack proven Foundation binding.
+- Exact permission IDs/map values, `AccessController.require` callers, composition roots, and per-caller transaction/append/ack semantics remain open.
+- PR #1073 preserves the caller-visible denial for the identified Foundation paths, but its payload-free diagnostic is not an independent operational alert channel.
+- Next: prove authorizer bindings, enumerate permission IDs and AccessController.require callers, then complete D05 row-level dispositions. No runtime bridge or reconciler authorized.

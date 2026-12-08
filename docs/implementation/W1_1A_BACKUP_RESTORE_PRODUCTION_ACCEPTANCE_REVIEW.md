@@ -115,3 +115,15 @@ Re-read the current-main backup implementation, tests and recovery contract befo
 - The current recovery/migration contract continues to exclude production backup retention, encryption, RPO/RTO, multi-store orchestration and disaster-recovery certification.
 
 **Disposition remains unchanged:** local SQLite backup/verify/restore behavior is demonstrated for the named reference scenarios only. Production encrypted/remote/independent backup, trusted manifest custody, multi-store consistency, portable directory-entry durability, clean-room restore, measured RPO/RTO and an independently reviewed production restore drill are not established. The TOCTOU and filesystem durability items are acceptance questions, not claims that the current local helper is defective. This review is not independent assurance, formal Architecture/Security/Operations approval, or Owner acceptance. W1 1A and Issue #521 remain open; no provider, retention policy, encryption/key custody, runtime or deployment change is proposed.
+
+## 8. Exact-byte restore snapshot implementation evidence — 2026-12-08
+
+PR #1075 adds a bounded correction for the verify-then-reopen race identified in §3.6:
+
+- Restore opens the source once and stages its bytes into a private temporary snapshot.
+- The staged snapshot's SHA-256 is compared with the required expected digest, and SQLite integrity is checked against that same staged snapshot.
+- The restore copy reads only the staged snapshot; replacing the original path after staging does not change the bytes restored.
+- The regression test replaces the original path after `_create_verified_snapshot` has completed, asserts that the replacement is present at the original path, and asserts that the restored destination contains the original verified value.
+- Exact PR head `94ef9b4293964b9d67b28ac5e1917e7cab4baaa3`; Final Enterprise Batch run `47994979895` succeeded; both Append Event checks succeeded.
+
+This closes the specific local reference-path verify/reopen race for the tested implementation. It does not close the remaining §3 gaps: source artifact custody against privileged tampering, trusted manifest custody, encryption/key lifecycle, independent retention/failure domains, multi-store recovery, directory-entry power-loss durability, measured RPO/RTO, restore authorization, clean-room recovery or independent production restore drills. W1 1A and Issue #521 remain OPEN; SQLite remains reference/development/test-only.

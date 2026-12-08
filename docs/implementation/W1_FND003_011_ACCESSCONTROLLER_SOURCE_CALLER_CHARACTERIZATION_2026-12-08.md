@@ -43,12 +43,12 @@ The source's check order is material: Business existence → active catalogue de
 |---|---|---|---|---|
 | `check_business_access_as` | `_trusted_employee_id(context)` | caller-supplied `permission` | caller-supplied `business_id` | TrustedRequestContext validation |
 | `get_business_as` | `_trusted_employee_id(context)` | caller-supplied `permission`, default `business:read` | caller-supplied `business_id` | TrustedRequestContext validation |
-| `list_businesses_as` fan-in via `check_business_access_as` | trusted employee ID | caller-supplied `permission`, default `business:read` | each enumerated Business ID | Each candidate separately authorized; denial skips candidate |
+| `check_business` | caller-supplied raw `actor_id` | caller-supplied `permission` | caller-supplied `business_id` | Compatibility-style API; this method itself does not validate a TrustedRequestContext |
 | `transition_incident_as` | `_trusted_employee_id(context)` | literal `incident:manage` | caller-supplied `business_id` | Trusted context plus incident/Foundation exact shared-connection identity check |
 
-The direct call count is four source expressions in the existing bounded schedule. `list_companies_as` delegates to `list_businesses_as`; it does not introduce another distinct `AccessController.require` call expression.
+The direct call count is four source expressions in the existing bounded schedule. `list_businesses_as` does not add a fifth direct expression: it fans in through `check_business_access_as` once for each candidate Business. `list_companies_as` delegates to `list_businesses_as` and also introduces no distinct `AccessController.require` expression.
 
-The three Business-read paths above can pass dynamic permission values through the public Foundation API; only the default value `business:read` is fixed at the signature. The incident transition path supplies the exact literal `incident:manage`. The exact full set of reachable external callers of the dynamic public APIs is not established by this bounded source pass.
+The two `*_as` Business-read entry points validate a trusted context before passing the employee ID; their permission value is dynamic (with `business:read` as the `get_business_as` default). The `check_business` compatibility-style entry point accepts a raw caller-supplied actor ID and performs no trusted-context validation in that method. The incident transition path supplies the exact literal `incident:manage`. The exact full set of reachable callers of the dynamic and raw-actor APIs is not established by this bounded source pass.
 
 ### 3.2 Six injected AuthorizedPlatformCommandService calls
 

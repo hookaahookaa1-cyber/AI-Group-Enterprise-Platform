@@ -2431,3 +2431,14 @@
 - `a8c5553a4266` test(tia): retain unresolved start claim in EC12 probe
 
 <!-- activity-event:push:a8c5553a42665f4fb44e3c5c2affb8db6633c5e5 -->
+
+## 2026-12-08T13:14:57.037Z — PR #1088 synchronize: fix(tia): retain invocation claim on start audit uncertainty
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8c5553a42665f4fb44e3c5c2affb8db6633c5e5
+- Base: main
+- Merged: false
+- Merge commit: 62a1a8867b9febb74a1012376a9c9dedeeedd053
+
+<!-- activity-event:pull_request:synchronize:5713311059:a8c5553a42665f4fb44e3c5c2affb8db6633c5e5 -->

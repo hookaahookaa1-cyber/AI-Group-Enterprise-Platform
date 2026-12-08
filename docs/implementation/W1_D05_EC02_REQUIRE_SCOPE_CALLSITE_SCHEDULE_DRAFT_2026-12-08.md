@@ -119,3 +119,13 @@
 - Actual call expressions extracted: 6.
 - The source search's 38 source-file matches are now represented by 5 bounded batches; the total call count is calculated in the final summary below.
 - The scan remains dependent on the GitHub code-search result set and does not prove that every dynamically constructed authorizer call or indirect adapter binding was found.
+
+## 7. Bounded caller census summary
+
+- GitHub code search returned 80 total `require_scope(` matches; 38 matches were in 38 source files. After excluding Protocol/method definitions, the bounded source inspection extracted **43 actual call expressions across those 38 source files**.
+- Of the 43 call expressions, **4 are direct Foundation access-controller delegations** (`self.foundation.access` / `self.access`) and **39 use injected authorizer Protocols** whose concrete binding to Foundation `AccessController` is not yet proven.
+- The shared `ScopedAccessMixin.require_scope` implementation emits the action as the evaluated permission ID, derives resource type/resource ID/scope key from the exact `Scope`, records an `allowed` event on success, and records `denied` for target-not-found or authorization-denied branches. This is one shared producer with multiple caller sites, not 43 separate event constructors.
+- This schedule covers `require_scope` callers only. The caller inventory for the separate `AccessController.require` entry point remains open; its direct event constructors are included in the 77-row constructor schedule.
+- The permission expressions are mostly map-backed (`permission_refs`, `PERMISSIONS`, `permission_ref`) or caller-supplied. Their exact reachable permission IDs must be expanded from the owning service maps and composition roots.
+
+**Remaining work:** prove all 39 injected authorizer bindings (or explicitly exclude non-Foundation implementations), expand the exact permission IDs and their source call paths, enumerate `AccessController.require` callers, and map each callsite's transaction/append/acknowledgement behavior. Until then this is BOUNDED / DRAFT / NOT APPROVED; no witness eligibility or runtime authorization is implied.

@@ -250,7 +250,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             qualifications=(), experience=(),
             capacity=CapacitySnapshot(
                 period_start="2026-12-01T00:00:00+00:00",
-                period_end="2026-12-08T00:00:00+00:00",
+                period_end="2027-01-01T00:00:00+00:00",
                 available_hours=40, allocated_hours=0, reserved_hours=0,
                 updated_at=NOW,
             ),

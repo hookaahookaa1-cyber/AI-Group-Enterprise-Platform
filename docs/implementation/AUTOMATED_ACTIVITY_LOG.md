@@ -2423,3 +2423,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48067885319:1:failure -->
+
+## 2026-12-08T13:14:55.358Z — Push to refs/heads/fix/tia-start-audit-ack-claim-retention: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8c5553a4266` test(tia): retain unresolved start claim in EC12 probe
+
+<!-- activity-event:push:a8c5553a42665f4fb44e3c5c2affb8db6633c5e5 -->

@@ -2393,3 +2393,11 @@
 - `b091440ab687` fix(tia): retain invocation claim on start audit uncertainty
 
 <!-- activity-event:push:b091440ab68726eeaaba6d360da382cd90660ff4 -->
+
+## 2026-12-08T13:13:49.051Z — Push to refs/heads/fix/tia-start-audit-ack-claim-retention: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `80afc961292c` test(tia): block replay after unresolved start audit
+
+<!-- activity-event:push:80afc961292cc531990c6b82bed0d2fce9e68dc3 -->

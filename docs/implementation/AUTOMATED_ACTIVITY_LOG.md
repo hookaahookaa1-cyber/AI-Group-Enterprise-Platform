@@ -926,3 +926,11 @@
 - `0c4a090b2731` docs(d05): expand EC02 caller census batch 2
 
 <!-- activity-event:push:0c4a090b273187c2523c14378c2623d0f17aacac -->
+
+## 2026-12-08T06:00:29.954Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `78c33c2cddf1` docs(d05): expand EC02 caller census batch 3
+
+<!-- activity-event:push:78c33c2cddf11f774d3c10d0a07d5a6c1a0d4ebc -->

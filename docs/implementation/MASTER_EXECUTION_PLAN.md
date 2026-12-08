@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.40 — W1 A3 TIA start-audit acknowledgement claim retention (2026-12-08)
+**Version:** 3.41 — W1 A5 provider UNKNOWN outcome source reconciliation (2026-12-08)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** adff471981140ba9cf9728fd597df839a3f1494c (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
+**Current main HEAD before this documentation increment:** 240576aa72176e9195829a1ee13dbfd70564a894 (2026-12-08; PR #1079 EC-02 composition-binding audit merged)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2615,3 +2615,25 @@ The regression coverage distinguishes:
 **Still OPEN / NOT ACCEPTED:** this does not provide typed Foundation append acknowledgement, stable audit event identity, exact same-event read-back, automatic resolution of a retained started claim, provider operation identity/receipt/status, provider-side idempotency proof, restart/recovery conformance, production ledger durability or a separate operational exception channel. The sink exception remains conservatively unresolved whether it happened before or after append. A caller using a different idempotency key could represent a new logical invocation; stable operation-key lifecycle across task/worker retries remains an A3 contract question. Do not infer external provider deduplication from the local ledger.
 
 No new provider, API, schema, permission, credential, key, external action, deployment or production wiring was introduced. The existing ToolInvocationLedger remains the single TIA effect record. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7.
+
+
+### 17.58 W1 A5 — provider failure / UNKNOWN outcome current-main reconciliation — 2026-12-08
+
+Current-main source review confirms that the existing provider boundary is conservative for replay but not sufficient for A5 acceptance:
+- GovernedProviderExecutor reserves usage for the exact Business/provider/service/idempotency identity before Discovery provider entry.
+- After entering the async provider operation, both ordinary exceptions and cancellation are represented as ProviderOperationFailed; the reservation is retained and a best-effort usage_reconciliation_required event is attempted. This is intentionally not proof of a definitive no-effect rejection.
+- Typed ProviderUsageReceipt validation binds provider ID, service ID, attempt ID (equal to the reserved idempotency key) and currency. Missing, malformed or mismatched receipts and settlement failures become ProviderAccountingFailed; overrun becomes RECONCILIATION_REQUIRED.
+- The SQLite reference usage guard commits usage settlement and its immutable source outbox row in one local transaction. This does not prove provider-side effect, Foundation delivery, production durability or remote status.
+- TIA Discovery uses a Business-scoped reservation before provider entry. The idempotency key is passed to the provider, but no concrete remote deduplication/status contract is established by pass-through alone.
+- Website Inspection has two distinct network/parser boundaries: the pinned HTTP fetch occurs before parser usage reservation; the parser call is then governed. Fetch and parser do not share one atomic provider operation or task-fencing token. A fetch attempt must not be misreported as no network activity merely because parser execution was not entered.
+- The current registered TIA provider kinds are Discovery and Website Inspection; no concrete external-send adapter is established. No buyer/supplier dispatch is implied.
+
+**Execution decision within delegated internal authority:** retain the current fail-closed UNKNOWN behavior after provider entry. Do not add a universal PROVIDER_REJECTED_NO_EFFECT classification or automatic retry path without a provider-specific accepted contract proving that exact request was rejected before processing. Do not infer remote idempotency, status lookup, receipt authenticity or delivery from local idempotency keys, exception text, HTTP/transport exception class, or a local usage receipt shape.
+
+Existing source/test evidence inspected includes tests/test_provider_execution.py, tests/test_tia_governed_provider_integration.py and tests/test_tia_sqlite_reconciliation.py. They cover reservation-before-call, duplicate-key blocking, timeout/cancellation retention, typed receipt identity, usage overrun, missing/mismatched receipt, reconciliation state and local transaction rollback. The Discovery unknown-outcome integration probe asserts one provider call and blocks replay. These are local reference/fake-provider tests, not proof of remote provider deduplication/status.
+
+The A5 proposal's source-derived outcome classes remain a review framework, not an accepted shared enum/API: (1) local pre-entry/no invocation; (2) provider-specific definitive rejection with proof; (3) provider outcome UNKNOWN after entry; (4) result received/accounting UNKNOWN; (5) provider result settled locally; and (6) settlement conflict. A provider-specific implementation must preserve the distinction between provider state, local usage state, ToolInvocationLedger state and audit delivery.
+
+**Remaining evidence before A5 closure:** provider-specific idempotency scope/retention and request/receipt semantics; definitive rejection proof and status lookup; stable operation identity across task/worker/process retries; authenticated same-operation result/no-execution evidence; Website fetch and parser outcome/usage split; crash/restart/concurrency and lost-response fault injection; exact caller/ledger/usage/provider state matrix; redaction; production persistence/failure-domain evidence and bounded D01/D02/D04/Architecture-Security review.
+
+No code or tests were changed in this reconciliation. The last exact-head enterprise batch on PR #1088 passed 1,007 tests (run 48068063340); this is prior baseline evidence, not a test run for this documentation increment. No provider, credential, paid usage, subscription, permission, external action, API/schema, deployment or production activation is authorized. Provider selection and engagement remain Owner-reserved. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; TIA production integration remains after accepted W7.

@@ -2037,3 +2037,8 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - FoundationGroupToolAuthorizer and its builder exist, but the builder invocation found is test-only. AuthorizedPlatformCommandService and OperationsToolServices are also test-instantiated only in the bounded search.
 - 38 injected require_scope authorizer calls and six injected AccessController.require calls remain unbound source candidates. Four direct FoundationApplication calls remain direct source paths; external application lifecycle is not established.
 - Next: identify authoritative composition root or preserve these as unbound candidates; do not create a new composition root as a D05 shortcut. No runtime bridge/reconciler authorized.
+## Current EC-02 permission action checkpoint — 2026-12-08
+
+- On proven Foundation-bound require_scope / AccessController.require calls, AuditEvent.action is the exact permission ID passed by the caller and validated against an active Foundation permission_catalog entry.
+- Service-local permission map keys are not event actions. Permission catalogue lifecycle is EC-04.
+- Runtime catalogue contents were not inspected; this validation rule must not be assumed for injected authorizers whose Foundation binding is unproven.

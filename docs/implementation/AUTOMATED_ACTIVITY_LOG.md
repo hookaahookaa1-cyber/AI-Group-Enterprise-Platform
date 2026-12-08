@@ -1283,3 +1283,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47999655342:1:cancelled -->
+
+## 2026-12-08T06:08:40.896Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `69e603ab5ef2` docs(d05): reconcile EC02 caller summary counts
+
+<!-- activity-event:push:69e603ab5ef291873498731d52c32bb092dd69c0 -->

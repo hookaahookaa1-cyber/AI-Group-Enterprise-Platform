@@ -447,3 +447,68 @@ The existing TIA relay's exact-match read-back is a bounded append-recovery mech
 **Disposition:** the inspected code supports a separate Group Tool witness protocol and TIA-to-Foundation append/confirm relays. It does not establish a Foundation-to-witness bridge, Foundation recovery adapter, event-class eligibility policy or complete Foundation history. GAP-06/GAP-07 remain OPEN; D02 remains DRAFT / NOT ACCEPTED; Architecture/Security remains REVIEWED-WITH-BLOCKERS; AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 remains OPEN / BLOCKING W2.
 
 Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.
+
+
+## 17. EC-12 SecretAccessService current-main fault and composition delta — 2026-12-08
+
+**Evidence baseline:** current `main` after PR #1134 merge. Revalidated against:
+- `src/group_foundation/secrets.py`;
+- `tests/test_secret_provider.py`;
+- `tests/test_tia_ec12_broker_gateway_integration_probes.py`;
+- `docs/implementation/W1_A4_SECRET_DENIAL_PRESERVATION_IMPLEMENTATION_RECONCILIATION_2026-12-08.md`;
+- `docs/implementation/W1_EXECUTED_AUDIT_FAILURE_CHARACTERIZATION_RESULTS_2026-12-06.md`;
+- `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` r1.1;
+- `docs/implementation/D01_W1_EC12_OPERATIONAL_REVIEW.md`;
+- `docs/implementation/W1_EC12_TIA_PRE_SERVICE_DENIAL_SOURCE_MAP.md`.
+
+### 17.1 A4 is implemented narrowly; the independent exception obligation is not
+
+Current `SecretAccessService._record_denial` attempts the metadata-only `denied` event. If `SecretAuditPort.record` raises, it emits a best-effort local logger diagnostic with fixed `failure_code=secret_denial_audit_append_failed` and exception type name only. It excludes actor, scope, secret ID, exception message and secret material. A failing logging handler is swallowed; control then raises the original `AccessDeniedError`. The shared authorization gate therefore continues to block the protected store operation.
+
+The PR #1086 evidence record and focused tests establish this bounded caller-visible result, including logger-handler failure and zero protected reads. This supersedes the older F-02 source observation that the Secret audit exception replaced the denial.
+
+**Not established:** the logger is not a durable operational exception record, independent alert channel, delivery receipt or operator acknowledgement. D01 explicitly requires a separately governed exception/alert path and says that its own unavailable/unknown state must remain visible. A4 is therefore **CALLER DENIAL PRESERVATION: PROVEN WITHIN THE TESTED SECRET SERVICE PATH; INDEPENDENT EXCEPTION CHANNEL: NOT PROVEN**.
+
+### 17.2 Post-operation append ordering remains an actual ambiguity
+
+Current service ordering is:
+- `put_version`: provider write returns, then `_record(secret.write, staged)`;
+- `activate_version`: provider activation returns, then `_record(secret.activate, active)`;
+- `retire_version`: provider retirement returns, then `_record(secret.retire, retired)`;
+- `retrieve_jit`: provider read returns, then `_record(secret.read, allowed)`; secret material is not returned when that append raises, but the read has already occurred;
+- `list_versions`: provider listing returns, then `_record(secret.list_versions, allowed)`.
+
+The executed characterization record for PR #961 identifies passing tests for write, activation and retirement where the reference provider mutation persists although the caller receives the audit append exception. The A4 implementation record states the allowed-read append-failure test remains and the read may already have occurred. These tests characterize ordering and ambiguity; they do not prove production provider behavior, rollback, durable intent, stable operation identity, idempotency or authoritative status lookup.
+
+The current `SecretAuditPort.record` returns `None`; it has no typed COMMITTED/REJECTED/UNKNOWN acknowledgement. The source event has no stable event ID, operation ID, stream ID, sequence or schema version. No same-identity status/read-back contract exists.
+
+### 17.3 Outcome coverage remains below the approved D05 taxonomy
+
+D05-W1-EC12-001 includes provider/storage failure and audit-evidence failure/uncertain outcome as in-scope outcomes, and requires operation outcome to remain distinct from audit-recording outcome.
+
+Current service code explicitly records `secret.read / not_found` for `RecordNotFoundError`, but does not normalize provider exceptions for read, write, activate, list or retire into `provider_failure` events. A generic audit append exception after a successful provider action is not itself a durable Secret stream event; the separate exception path is still absent. No raw exception or secret payload may be copied as a workaround.
+
+### 17.4 Reference sink and production composition are not evidenced
+
+`InMemorySecretAuditStore` is an in-memory list and the module labels the included adapters as test/development references, not production secret management. A bounded exact search for `SecretAccessService(` found constructor wiring in the focused test modules; no non-test source composition was identified in that search. This is a bounded repository search, not proof that no external composition exists.
+
+No configured durable Secret audit repository, typed receipt/read-back, independently administered audit anchor, production SecretAccessService composition, or independent exception delivery was established by this review.
+
+### 17.5 TIA pre-service attribution must be reconciled to the later ToolBroker fix
+
+The 2026-12-05 pre-service source map correctly distinguishes TIA-local checks, Foundation authorization, and SecretAccessService events, and prohibits fabricating Secret events for requests that never reach the service. Its earlier statement that post-start gateway rejection is generically recorded as `outcome_unknown` must be read with the later PR #1091 change: the current ToolBroker recognizes `ToolAdapterNotStarted` / `TIASecretAccessDenied`, attempts the existing `not_executed_before_provider` terminal transition/audit, and preserves the caller denial if bookkeeping fails. The focused integrated probe `test_second_foundation_denial_after_started_is_known_not_executed_before_provider` exercises one second-Foundation-denial path.
+
+That later fix does not by itself establish exhaustive classification for every local gateway branch, a dedicated gateway audit sink, complete first-Foundation-denial call-site evidence, or a trusted cross-source correlation identity. The first Foundation authorization still occurs before ToolBroker's `started` event and relies on the Foundation source. Do not treat the Secret stream as a complete attempt ledger.
+
+### 17.6 Required closure evidence
+
+1. Reconcile D02 r1.1 F-01/F-03 and A1–A10 against the current source and exact tests; distinguish already implemented A4 denial preservation from the still-missing independent exception channel.
+2. Define durable intent-before-effect, stable operation/event identity, typed append acknowledgement and exact same-identity status resolution before any sensitive mutation can be considered production-eligible.
+3. Define normalized provider-failure outcomes for each operation without raw exception or secret material; preserve UNKNOWN when provider effect cannot be ruled out.
+4. Complete branch-by-branch TIA pre-service mapping against the later `ToolAdapterNotStarted` behavior, including first vs second Foundation authorization, local capability/role/Business/alias failures, and the authoritative source for each.
+5. Establish the actual SecretAccessService/audit composition, durable custody, read-only historical access, pinned complete enumeration, and a separate exception channel with independently reviewed failure domains and acknowledgement.
+6. Obtain D04 lifecycle advice, Architecture/Security closure, and AD-040 independent assurance; preserve all Owner-reserved decisions.
+
+**Disposition:** A4 caller-visible denial preservation is a bounded implemented control. Post-operation audit ambiguity, provider-failure coverage, stable identity/typed acknowledgement, durable Secret audit custody, complete TIA pre-service attribution, historical enumeration and the independent exception channel remain OPEN / NOT PROVEN. D02 r1.1 remains REVIEW-RECONCILIATION DRAFT / NOT ACCEPTED; A1–A10 remain open; AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 remains OPEN / BLOCKING W2.
+
+Documentation/source reconciliation only. No runtime, tests, schema, API, permissions, providers, credentials, keys, telemetry, retention/export, deployment or production settings changed. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

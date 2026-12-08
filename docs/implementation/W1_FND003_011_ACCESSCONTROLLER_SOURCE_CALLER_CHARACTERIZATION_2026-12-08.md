@@ -1,0 +1,111 @@
+# FND-003–011 — AccessController.require Source and Caller Characterization
+
+**Date:** 2026-12-08  
+**Baseline:** current `main` at branch creation; follow-up review after PR #1138  
+**Status:** BOUNDED SOURCE / CALLER RECONCILIATION — D05 ROWS UNKNOWN; D02 CONTRACT OPEN  
+**Related:** D05-W1-EC02-001; FND-003–011 in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`; `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`; `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`.
+
+## 1. Scope and decision boundary
+
+This note characterizes the nine direct event branches constructed by `AccessController.require(actor_id, permission, business_id)` and the bounded source callers found for that method. It does not change EC-02 membership, D05 row dispositions, production composition, catalogue state, or witness eligibility.
+
+D05 rows FND-003–011 remain **UNKNOWN / NOT_PROVABLE**. The D05 EC-02 class decision includes allow/deny/target-not-found authorization evaluations from `AccessController.require`, but each row's action expression is the caller-supplied `permission` value. The class-level decision does not prove the finite caller set, exact active catalogue IDs, or production composition for injected callers.
+
+## 2. Nine exact source branches
+
+Source: `src/group_foundation/access_control.py::AccessController.require`.
+
+All nine events use the exact caller-supplied `permission` as `AuditEvent.action`, `resource_type="business"`, the requested `business_id` as `resource_id`, and `scope_key=f"business:{business_id}"`. Outcomes and source checks are:
+
+| D05 row | Branch condition | Outcome | Event-ID expression | Fixed reason |
+|---|---|---|---|---|
+| FND-003 | Requested Business is absent from `repository.businesses` | `denied` | `authz-denied:business-not-found:{uuid4().hex}` | Target business does not exist |
+| FND-004 | Permission absent from catalogue or not ACTIVE | `denied` | `authz-denied:permission-catalogue:{uuid4().hex}` | Permission missing/inactive |
+| FND-005 | Actor ID is not a registered employee | `denied` | `authz-denied:unknown-employee:{actor}:{permission}:{business}:{uuid}` | Actor is not a registered employee |
+| FND-006 | No active assignment covers the Business | `denied` | `authz-denied:assignment:{actor}:{permission}:{business}:{uuid}` | No active role assignment covers this business scope |
+| FND-007 | No active role-permission mapping covers action and Business | `denied` | `authz-denied:role-permission:{actor}:{permission}:{business}:{uuid}` | No active Owner-approved role-permission mapping |
+| FND-008 | Existing workforce identity for actor is not ACTIVE | `denied` | `identity-denied:{actor}:{permission}:{business}:{uuid}` | Identity status is the enum value |
+| FND-009 | No active subject permission grant matches actor, permission and Business | `denied` | `authz-denied:{actor}:{permission}:{business}:{len(audit_events)}` | No active permission grant |
+| FND-010 | Permission definition is Owner-reserved and no approved matching Owner approval exists for action and Business scope | `denied` | `owner-approval-denied:{actor}:{permission}:{business}:{len(audit_events)}` | Explicit Owner approval is missing |
+| FND-011 | All preceding checks pass | `allowed` | `authz-allowed:{actor}:{permission}:{business}:{len(audit_events)}` | No reason supplied |
+
+The identity check is conditional: if no `PrincipalIdentity` row is found for the employee, this branch does not deny on identity status. The Owner-reserved check is conditional on the active catalogue definition's `owner_reserved` flag.
+
+The source's check order is material: Business existence → active catalogue definition → registered employee → active assignment → role-permission mapping → optional active workforce identity → active permission grant → optional Owner approval → allowed event. Preserve target-not-found as its own denial branch rather than merging it with generic authorization denial.
+
+## 3. Bounded caller inventory and composition
+
+### 3.1 Direct FoundationApplication-owned calls
+
+`FoundationApplication.__init__` constructs its own `AccessController(self.repository, ...)`. The four bounded direct `self.access.require` call expressions in `src/group_foundation/application.py` are:
+
+| Caller | Actor passed | Permission passed | Business ID passed | Entry boundary |
+|---|---|---|---|---|
+| `check_business_access_as` | `_trusted_employee_id(context)` | caller-supplied `permission` | caller-supplied `business_id` | TrustedRequestContext validation |
+| `get_business_as` | `_trusted_employee_id(context)` | caller-supplied `permission`, default `business:read` | caller-supplied `business_id` | TrustedRequestContext validation |
+| `list_businesses_as` fan-in via `check_business_access_as` | trusted employee ID | caller-supplied `permission`, default `business:read` | each enumerated Business ID | Each candidate separately authorized; denial skips candidate |
+| `transition_incident_as` | `_trusted_employee_id(context)` | literal `incident:manage` | caller-supplied `business_id` | Trusted context plus incident/Foundation exact shared-connection identity check |
+
+The direct call count is four source expressions in the existing bounded schedule. `list_companies_as` delegates to `list_businesses_as`; it does not introduce another distinct `AccessController.require` call expression.
+
+The three Business-read paths above can pass dynamic permission values through the public Foundation API; only the default value `business:read` is fixed at the signature. The incident transition path supplies the exact literal `incident:manage`. The exact full set of reachable external callers of the dynamic public APIs is not established by this bounded source pass.
+
+### 3.2 Six injected AuthorizedPlatformCommandService calls
+
+`src/ai_group_platform/authorized_service.py` contains six `self.access.require` expressions. The service takes `access_controller` as a constructor dependency; it does not instantiate or select a Foundation repository/controller itself.
+
+| Call | Method | Actor | Exact permission constant value | Business |
+|---|---|---|---|---|
+| 1 | `publish_event` | `context.principal.employee_id` | `platform.event.publish` | `envelope.business_id` |
+| 2 | `create_schedule` | same | `platform.schedule.manage` | `schedule.business_id` |
+| 3 | `set_schedule_enabled` | same | `platform.schedule.manage` | `business_id` |
+| 4 | `get_schedule_status` | same | `platform.schedule.audit.read` | `business_id` |
+| 5 | `list_schedule_control_history` | same | `platform.schedule.audit.read` | `business_id` |
+| 6 | `list_dead_letters` | same | `platform.dead_letter.read` | `business_id` |
+
+The service obtains the request context via its injected `request_guard` and derives actor ID from the verified principal. Its own class docstring says the permissions must already exist in Foundation's catalogue. That assertion is a code contract, not proof that the injected object is Foundation's `AccessController` or that the four permission IDs are currently active in a deployed catalogue.
+
+The bounded composition search found test instantiations of `AuthorizedPlatformCommandService` with `AccessController`, but no non-test in-repository production construction. Therefore these six calls remain **candidate source calls**, not proven production Foundation producers. Do not infer catalogue membership from the service constants or test fixtures.
+
+## 4. Authorization event versus protected operation
+
+`AccessController.require` records the authorization evaluation. It is not the protected operation's own audit event and does not prove the downstream operation succeeded.
+
+For example, `AuthorizedPlatformCommandService.publish_event` calls `require` and then invokes `runtime.publish`; schedule methods call `require` and then invoke scheduler operations. The authorization event is therefore a distinct source event before the operation. A successful authorization event must not be represented as proof of successful publication, schedule mutation, dead-letter read completion, or any other downstream effect.
+
+Likewise, the Foundation incident path authorizes before calling the incident registry transition. The authorization evaluation and incident lifecycle event remain separate evidence.
+
+## 5. Append, identity and fault behavior
+
+### Denial branches
+
+All eight denial branches call `_append_denial_audit(event)` before raising the original `RecordNotFoundError` or `AccessDeniedError`. The helper catches append exceptions and attempts a payload-free logger diagnostic; logger-handler exceptions are also swallowed. The caller-visible denial is preserved even if append or diagnostic logging fails.
+
+This is best-effort local diagnostic behavior. It is not durable denial evidence, independent witness custody, operational alert delivery, acknowledgement, or an on-call signal. Existing `tests/test_scoped_access_control.py` covers denial preservation when append and logging fail for representative scoped/business authorization paths; it does not prove all nine branch-specific event tuples or production adapter behavior.
+
+### Allowed branch
+
+The allowed event calls `repository.append_audit` directly after all checks. Its append exception is not caught by `AccessController.require`; it can therefore prevent the method from returning successfully and can surface as the caller-visible error. The source does not translate that failure into a typed authorization-evidence UNKNOWN result or resolve an append-then-error/lost-commit response.
+
+### Event identity and transaction
+
+- Denial event IDs use random UUIDs in most branches; the final grant/Owner-approval denial and allowed event IDs incorporate the current in-memory audit-event count. No caller idempotency key or same-event read-back is supplied.
+- The method itself does not open a repository transaction around the checks and append. It does not mutate the authorization records during evaluation. The downstream business operation may have its own transaction, but that is a separate source boundary.
+- The repository Protocol exposes `append_audit -> None`; this call has no typed COMMITTED / REJECTED / UNKNOWN acknowledgement.
+- No inspected source or focused test proves same-event retry, append-then-error resolution, lost-COMMIT-ack resolution, or restart reconciliation for this producer.
+
+## 6. D02 / D05 closure requirements
+
+1. Enumerate all reachable callers of the public dynamic-permission Foundation methods and identify the exact permission ID passed at each call, including external API/runtime callers where present.
+2. Prove active catalogue membership from the authoritative runtime repository snapshot; do not infer it from source constants, tests or documentation.
+3. Resolve the production binding of all six `AuthorizedPlatformCommandService` calls. If no production binding exists, retain them as candidate calls and do not count them as deployed Foundation producers.
+4. Add branch-specific event tuple tests for FND-003–011, including target-not-found, identity-absent versus inactive, Owner-reserved approval and exact scope/resource fields.
+5. Add allowed-append rejection, append-then-error and lost-commit-response fault tests; define caller-visible behavior and same-event resolution before any runtime contract change.
+6. Preserve the distinction between the authorization evaluation event and the subsequent protected operation's own outcome/audit.
+7. D05 must retain FND-003–011 as UNKNOWN / NOT_PROVABLE until exact caller, catalogue, actor/scope and composition evidence is joined. This note does not approve or exclude any permission ID.
+
+## 7. Current disposition and non-authorization
+
+**FND-003–011: PARTIAL SOURCE / CALLER CHARACTERIZATION; D05 UNKNOWN / NOT_PROVABLE; D02 OPEN.** The nine source branches and ten source call expressions (four direct FoundationApplication expressions plus six injected service expressions) are bounded and described; caller completeness, active catalogue contents and six injected production bindings are not established.
+
+This is documentation/source review only. No application source or tests were changed or executed. No schema, API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.

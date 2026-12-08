@@ -1659,3 +1659,14 @@
 - `3e5a0585738c` docs(continuity): record EC02 permission action semantics
 
 <!-- activity-event:push:3e5a0585738c0e4fb3a2a54906a2a74672ef883b -->
+
+## 2026-12-08T06:14:29.654Z — PR #1079 synchronize: docs(w1): record EC-02 authorizer composition-binding gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ceb8cddc1d2055dde7934bf2661d6d86d16592bf
+- Base: main
+- Merged: false
+- Merge commit: 53aed3c4d77eb494fe20e4195361414e3c8e6f03
+
+<!-- activity-event:pull_request:synchronize:5706834510:ceb8cddc1d2055dde7934bf2661d6d86d16592bf -->

@@ -112,3 +112,49 @@ The source contract rejects a worker ID on an ungoverned task and rejects a poli
 - Keep the runtime composition limitation in §5: the supported builder composes the Foundation authorizer, but no live production worker lifecycle or concrete Foundation sink binding has been proven.
 
 **Updated disposition:** policy-bound source path provides worker-to-employee equality and exact assignment authorization; role-only path records a role label rather than employee actor. Production credential provider, task-scope approval provenance, role-only policy acceptability, sink durability and production composition remain OPEN.
+
+
+## 8. Foundation append transaction and read-back semantics — current-main follow-up (2026-12-08)
+
+**Evidence baseline:** `main` after PR #1125 merge, `ad0a4210dcb48630d7650f34851885fac73863dd`.
+
+This section narrows the repository-side behavior behind §2 and §6. It is source characterization, not a production storage or failure-injection result.
+
+### 8.1 Repository protocol
+
+`RegistryRepository.append_audit(event)` is declared as returning `None`. The protocol does not expose a typed COMMITTED / REJECTED / UNKNOWN result, event-ID lookup, commit token, durable receipt, or append idempotency key separate from event ID.
+
+`list_audit_events` accepts only optional `correlation_id`, `resource_type` and `resource_id` filters. It does not expose a bounded limit/cursor, pinned snapshot, high-water mark, or completeness assertion. A caller may filter by resource type and task resource ID, then compare event IDs in returned results; this is not a dedicated exact-event lookup or complete-history proof contract.
+
+### 8.2 SQLite adapter behavior
+
+At the inspected source:
+
+1. When constructed from a database path, `SQLiteRegistryRepository` opens SQLite with `isolation_level=None` (autocommit mode). When supplied an existing connection, it retains that connection's transaction configuration; it rejects initialization if that connection is already inside a transaction.
+2. `append_audit` executes one INSERT into `audit_events`. On `sqlite3.IntegrityError`, it maps unique/primary-key conflicts to `DuplicateRecordError` using exception chaining. After the INSERT succeeds, it updates the in-memory read model through `super().append_audit(event)`.
+3. `append_audit` itself does not open a transaction, issue COMMIT, or return a typed acknowledgement.
+4. `SQLiteRegistryRepository.transaction()` opens `BEGIN IMMEDIATE` only when it owns the transaction. Nested calls join the existing transaction. On an exception while it owns an active transaction, it attempts ROLLBACK, refreshes the in-memory read model and re-raises. On normal exit it issues COMMIT.
+5. Consequently, a path-constructed SQLite repository called outside an explicit repository transaction performs its individual INSERT in SQLite autocommit mode. When called inside a repository transaction, the INSERT joins that transaction and the outer owner controls COMMIT/ROLLBACK. For a caller-supplied connection, the actual transaction behavior also depends on that connection's configured mode.
+
+This is local SQLite behavior, not evidence of an independently administered production audit anchor, remote durability, backup/restore, or a typed acknowledgement across process/network failure.
+
+### 8.3 Sink-specific test evidence and limits
+
+`tests/test_tia_foundation_audit_sink.py` contains four focused tests:
+- in-memory repository event mapping and payload-free reason assertion;
+- optional attempt ID recording;
+- normal SQLite persistence verified by closing the first repository and reopening the same temporary database;
+- rejection of a non-Foundation Scope.
+
+The SQLite reopen test establishes the normal path-constructed adapter's persisted event can be read after close/reopen in that test. The file does not inject INSERT rejection or duplicate event ID, append that persists and then raises to the caller, COMMIT failure or lost commit acknowledgement, process termination between append and read-back, read-back mismatch, or external store outage.
+
+The tests therefore do not establish rejection/ambiguous-commit classification or retry safety for `FoundationRegistryToolAuditSink`. The sink generates a fresh random event ID per call, so the same logical invocation retried at the sink boundary is not idempotently confirmed by the sink itself.
+
+### 8.4 Updated disposition
+
+- **Established in source:** append API returns `None`; SQLite adapter inserts and updates its read model; path-based SQLite uses autocommit for a standalone insert; explicit repository transactions group nested writes; normal close/reopen persistence is covered by one sink test.
+- **Not established:** typed commit acknowledgement; append-then-error/lost-ack behavior; production repository configuration; independent durability/retention/recovery; stable sink event identity across retries; complete Foundation audit history.
+
+**Closure implication:** FND-061 still requires a D02-approved event identity and acknowledgement contract, explicit fault-injection tests, exact retry/reconciliation behavior, and evidence of the actual production repository and failure domain. Do not retrofit idempotency or alter append semantics as an incidental documentation fix.
+
+No application source or tests changed or ran in this follow-up. No runtime, schema, permission, provider, credential, key, retention/export, deployment or production setting changed. W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted.

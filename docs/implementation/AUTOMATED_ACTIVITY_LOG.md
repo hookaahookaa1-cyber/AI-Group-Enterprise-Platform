@@ -7746,3 +7746,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48184299135:1:success -->
+
+## 2026-12-08T23:20:46.698Z — PR #1155 closed: docs(d02): characterize TIA RFQ authorization and audit sequencing
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6103f65f279ab54bffbc5d7d9f2e5bbf86af5416
+- Base: main
+- Merged: true
+- Merge commit: 7a38b0006732e4f06dd0027fda450851aebf863d
+
+<!-- activity-event:pull_request:closed:5723092419:6103f65f279ab54bffbc5d7d9f2e5bbf86af5416 -->

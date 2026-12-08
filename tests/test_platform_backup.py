@@ -37,9 +37,11 @@ class SQLiteBackupTests(unittest.TestCase):
         replacement_db.close()
 
         class ReplacingBackupManager(SQLiteBackupManager):
-            def verify_backup(inner_self, backup_path, *, expected_sha256=None):
-                verified=super().verify_backup(backup_path,expected_sha256=expected_sha256)
-                os.replace(replacement,backup_path)
+            def _create_verified_snapshot(inner_self, source_path, snapshot_path, *, expected_sha256):
+                verified=super()._create_verified_snapshot(
+                    source_path,snapshot_path,expected_sha256=expected_sha256
+                )
+                os.replace(replacement,source_path)
                 return verified
 
         restored=self.root/"restored.sqlite"
@@ -51,5 +53,11 @@ class SQLiteBackupTests(unittest.TestCase):
         finally:
             db.close()
         self.assertEqual(value,"persisted")
+        replaced_db=sqlite3.connect(backup)
+        try:
+            replaced_value=replaced_db.execute("SELECT value FROM records WHERE id='R1'").fetchone()[0]
+        finally:
+            replaced_db.close()
+        self.assertEqual(replaced_value,"replacement")
 
 if __name__=="__main__": unittest.main()

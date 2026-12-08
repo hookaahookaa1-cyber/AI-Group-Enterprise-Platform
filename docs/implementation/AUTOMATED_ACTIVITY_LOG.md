@@ -2336,3 +2336,14 @@
 - `d950d2baced0` docs(w1): record EC-12 A4 implementation evidence
 
 <!-- activity-event:push:d950d2baced0e6305295b2ffb941e1e5aff3124c -->
+
+## 2026-12-08T13:11:55.237Z — PR #1087 opened: docs(w1): record EC-12 A4 denial-preservation implementation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d950d2baced0e6305295b2ffb941e1e5aff3124c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5713275569:d950d2baced0e6305295b2ffb941e1e5aff3124c -->

@@ -1060,3 +1060,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47999318930:1:success -->
+
+## 2026-12-08T06:06:47.907Z — Push to refs/heads/docs/w1-ec02-require-scope-census-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3ff992b30eb` docs(d05): add AccessController.require caller schedule
+
+<!-- activity-event:push:d3ff992b30eb397c48a87e94d51e1db4b1e03eb2 -->

@@ -170,7 +170,7 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.assertEqual([], self.adapter.calls)
         self.assertIsNone(self._ledger_status())
 
-    def test_second_foundation_denial_after_started_is_unknown_not_secret_event(self):
+    def test_second_foundation_denial_after_started_is_known_not_executed_before_provider(self):
         self.authorizer.deny_on_call = 2
         with self.assertRaises(PermissionError):
             asyncio.run(self.broker.invoke(
@@ -179,9 +179,9 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
             ))
 
         self.assertEqual(2, len(self.authorizer.calls))
-        self.assertEqual(["started", "outcome_unknown"],
+        self.assertEqual(["started", "not_executed_before_provider"],
                          [event["outcome"] for event in self.audit.events])
-        self.assertEqual("outcome_unknown", self._ledger_status())
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
         self.assertEqual([], self.secret_audit.events)
         self.assertEqual([], self.adapter.calls)
 
@@ -193,11 +193,43 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
                 idempotency_key="e2e-secret-policy-denial",
             ))
 
-        self.assertEqual(["started", "outcome_unknown"],
+        self.assertEqual(["started", "not_executed_before_provider"],
                          [event["outcome"] for event in self.audit.events])
-        self.assertEqual("outcome_unknown", self._ledger_status())
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
         self.assertEqual(["denied"],
                          [event.outcome for event in self.secret_audit.events])
+        self.assertEqual([], self.adapter.calls)
+
+    def test_gateway_local_alias_denial_is_known_pre_provider_and_not_a_secret_event(self):
+        self.broker.secret_gateway = TIAFoundationSecretGateway(
+            self.secret_access, self.authorizer, (),
+        )
+        with self.assertRaises(PermissionError):
+            asyncio.run(self.broker.invoke(
+                self.context, self.spec.tool_id, {"action": "prepare"},
+                idempotency_key="e2e-alias-denial",
+            ))
+
+        self.assertEqual(1, len(self.authorizer.calls))
+        self.assertEqual(["started", "not_executed_before_provider"],
+                         [event["outcome"] for event in self.audit.events])
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
+        self.assertEqual([], self.secret_audit.events)
+        self.assertEqual([], self.adapter.calls)
+
+    def test_gateway_denial_survives_terminal_tia_audit_ack_loss(self):
+        self.authorizer.deny_on_call = 2
+        self.audit.fail_outcome = "not_executed_before_provider"
+        with self.assertRaises(PermissionError):
+            asyncio.run(self.broker.invoke(
+                self.context, self.spec.tool_id, {"action": "prepare"},
+                idempotency_key="e2e-denial-audit-ack-loss",
+            ))
+
+        self.assertEqual(["started", "not_executed_before_provider"],
+                         [event["outcome"] for event in self.audit.events])
+        self.assertEqual("not_executed_before_provider", self._ledger_status())
+        self.assertEqual([], self.secret_audit.events)
         self.assertEqual([], self.adapter.calls)
 
     def test_successful_secret_retrieval_completes_both_audit_streams_without_leak(self):

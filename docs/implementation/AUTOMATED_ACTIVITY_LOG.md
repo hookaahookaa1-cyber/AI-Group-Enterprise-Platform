@@ -2109,3 +2109,14 @@
 - `0629e5d1a953` docs(governance): restore DEC-AUTH-002 in resume protocol
 
 <!-- activity-event:push:0629e5d1a9537daea3da6f90e35dd52de4880a5b -->
+
+## 2026-12-08T06:58:09.708Z — PR #1084 opened: docs(governance): record productivity-first Owner execution delegation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0629e5d1a9537daea3da6f90e35dd52de4880a5b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5707419626:0629e5d1a9537daea3da6f90e35dd52de4880a5b -->

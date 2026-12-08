@@ -3571,3 +3571,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48094708272:1:success -->
+
+## 2026-12-08T15:33:03.731Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7dde7e515df4` fix(tia): drop raw secret gateway exception context
+
+<!-- activity-event:push:7dde7e515df4c0732b22a01c91d707ac4c3bda99 -->

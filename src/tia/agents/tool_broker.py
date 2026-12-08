@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import logging
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -20,6 +21,9 @@ from .execution import AgentExecutionContext
 from .recovery import AgentEffectClass
 
 
+_logger = logging.getLogger(__name__)
+
+
 class ToolBrokerError(RuntimeError):
     """Base class for denied or invalid tool invocations."""
 
@@ -30,6 +34,14 @@ class ToolAccessDenied(ToolBrokerError, PermissionError):
 
 class ToolLeaseFenceRejected(ToolBrokerError):
     """Raised when a task's lease generation is stale or its validator is missing."""
+
+
+class ToolAdapterNotStarted(PermissionError):
+    """Trusted adapter/gateway signal that no provider operation was entered.
+
+    Raise only from a verified pre-provider boundary. Never use this signal
+    after an adapter/provider operation may have started.
+    """
 
 
 class ToolEffect(StrEnum):
@@ -543,6 +555,47 @@ class ToolBroker:
                     raise ToolBrokerError(
                         "Stale task lease prevented adapter entry, but terminal audit delivery is pending"
                     ) from audit_exc
+                raise
+            if isinstance(invocation_error, ToolAdapterNotStarted):
+                # The trusted gateway proves it rejected the operation before
+                # the provider adapter was entered. Keep the caller's denial
+                # even if ledger/audit bookkeeping also fails.
+                try:
+                    self.invocation_ledger.mark_not_executed(
+                        task_id=context.task.task_id, tool_ref=tool_ref,
+                        idempotency_key=idempotency_key,
+                    )
+                except Exception as state_error:
+                    try:
+                        _logger.error(
+                            "TIA pre-provider denial could not finalize its invocation claim",
+                            extra={
+                                "failure_code": "tia_pre_provider_denial_ledger_transition_failed",
+                                "failure_type": type(state_error).__name__,
+                            },
+                        )
+                    except Exception:
+                        pass
+                    # The existing started claim is still non-replayable.
+                    raise invocation_error from None
+                try:
+                    await self.audit_sink.record_attempt(
+                        **audit_event, outcome="not_executed_before_provider",
+                    )
+                except Exception as audit_error:
+                    try:
+                        _logger.error(
+                            "TIA pre-provider denial terminal audit append was not acknowledged",
+                            extra={
+                                "failure_code": "tia_pre_provider_denial_audit_append_failed",
+                                "failure_type": type(audit_error).__name__,
+                            },
+                        )
+                    except Exception:
+                        pass
+                    # Keep the caller-visible denial; the ledger remains
+                    # non-replayable and the audit delivery gap stays explicit.
+                    raise invocation_error from None
                 raise
             if isinstance(invocation_error, ProviderInvocationNotStarted):
                 self.invocation_ledger.mark_not_executed(task_id=context.task.task_id,tool_ref=tool_ref,idempotency_key=idempotency_key)

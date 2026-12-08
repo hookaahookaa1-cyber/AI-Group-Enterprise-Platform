@@ -18,10 +18,10 @@ from group_foundation.secrets import (
 )
 
 from .execution import AgentExecutionContext
-from .tool_broker import ToolCapabilityAuthorizer
+from .tool_broker import ToolAdapterNotStarted, ToolCapabilityAuthorizer
 
 
-class TIASecretAccessDenied(PermissionError):
+class TIASecretAccessDenied(ToolAdapterNotStarted):
     """Raised when a task cannot retrieve a registered Business secret."""
 
 

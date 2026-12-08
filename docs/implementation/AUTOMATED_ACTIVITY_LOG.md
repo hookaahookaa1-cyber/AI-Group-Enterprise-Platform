@@ -1670,3 +1670,11 @@
 - Merge commit: 53aed3c4d77eb494fe20e4195361414e3c8e6f03
 
 <!-- activity-event:pull_request:synchronize:5706834510:ceb8cddc1d2055dde7934bf2661d6d86d16592bf -->
+
+## 2026-12-08T06:14:45.574Z — Push to refs/heads/docs/w1-ec02-composition-binding-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d84a9c34b127` docs(readme): add EC02 permission action rule
+
+<!-- activity-event:push:d84a9c34b127dd58a0f4713413a1e9a9f1c9acb1 -->

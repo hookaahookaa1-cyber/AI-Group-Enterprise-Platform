@@ -6564,3 +6564,14 @@
 - `4a9481efa6d5` docs(w1): correct FND-003-011 raw actor caller mapping
 
 <!-- activity-event:push:4a9481efa6d5fe7661ea11c9290a8b7743a11c74 -->
+
+## 2026-12-08T19:30:36.148Z — PR #1139 opened: docs(w1): characterize FND-003-011 AccessController callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4a9481efa6d5fe7661ea11c9290a8b7743a11c74
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5719828648:4a9481efa6d5fe7661ea11c9290a8b7743a11c74 -->

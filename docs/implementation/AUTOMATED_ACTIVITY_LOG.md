@@ -1291,3 +1291,14 @@
 - `69e603ab5ef2` docs(d05): reconcile EC02 caller summary counts
 
 <!-- activity-event:push:69e603ab5ef291873498731d52c32bb092dd69c0 -->
+
+## 2026-12-08T06:08:45.427Z — PR #1078 synchronize: docs(d05): map EC-02 require_scope caller paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 69e603ab5ef291873498731d52c32bb092dd69c0
+- Base: main
+- Merged: false
+- Merge commit: ea4bf1cace7aca5588723ef97cd5efb528cc7d26
+
+<!-- activity-event:pull_request:synchronize:5706728961:69e603ab5ef291873498731d52c32bb092dd69c0 -->

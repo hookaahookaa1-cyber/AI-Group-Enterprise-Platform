@@ -26734,3 +26734,11 @@
 - `48358437471a` test(foundation): require denial preservation when audit append fails
 
 <!-- activity-event:push:48358437471a16df76c215798226cd0d9a38ad9e -->
+
+## 2026-12-08T05:16:15.329Z — Push to refs/heads/fix/a10-denial-preservation-20261208: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `276d7be05588` fix(foundation): preserve denial when scoped audit append fails
+
+<!-- activity-event:push:276d7be055880441cf44066289c450a7eaec3e67 -->

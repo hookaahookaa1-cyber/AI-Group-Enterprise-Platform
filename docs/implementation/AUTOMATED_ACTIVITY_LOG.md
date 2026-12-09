@@ -15945,3 +15945,14 @@
 - `e2a40706acf2` docs(w1): distinguish original lost-ack evidence from supersession runtime change
 
 <!-- activity-event:push:e2a40706acf28d5019d39ca01c298f4c7dbde739 -->
+
+## 2026-12-09T19:24:53.390Z — PR #1244 opened: fix(w1): resolve Company Factory retry after Blueprint supersession
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e2a40706acf28d5019d39ca01c298f4c7dbde739
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5740655054:e2a40706acf28d5019d39ca01c298f4c7dbde739 -->

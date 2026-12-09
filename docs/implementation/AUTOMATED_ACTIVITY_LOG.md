@@ -9762,3 +9762,11 @@
 - `c5353170eb1b` test(tia-api): assert reporting routes remain opt-in
 
 <!-- activity-event:push:c5353170eb1b3df89d7ee3346aa10c03c30f1545 -->
+
+## 2026-12-09T03:46:10.019Z — Push to refs/heads/feat/tia-risk-review-and-report-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `31de221e9cd8` fix(tia-api): map missing report source records to not found
+
+<!-- activity-event:push:31de221e9cd834e67fcc3c4af0de02e6b46462a3 -->

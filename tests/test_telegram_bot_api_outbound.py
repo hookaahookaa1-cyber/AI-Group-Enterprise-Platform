@@ -170,6 +170,28 @@ class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
         })
         self.assertEqual(urlopen.call_args.kwargs["timeout"], 3.5)
 
+    def test_rejects_oversized_success_response_before_json_decode(self):
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b"x" * (
+            UrllibTelegramJsonHttpTransport.MAX_RESPONSE_BYTES + 1
+        )
+
+        with patch(
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
+            return_value=response,
+        ):
+            with self.assertRaises(TelegramBotApiProtocolError):
+                UrllibTelegramJsonHttpTransport().post_json(
+                    "https://api.telegram.org/botFAKE/sendMessage",
+                    {"chat_id": "1", "text": "Hello"},
+                    timeout_seconds=2,
+                )
+
+        response.read.assert_called_once_with(
+            UrllibTelegramJsonHttpTransport.MAX_RESPONSE_BYTES + 1
+        )
+
     def test_decodes_telegram_json_from_http_error_for_rate_limit_handling(self):
         payload = {
             "ok": False,

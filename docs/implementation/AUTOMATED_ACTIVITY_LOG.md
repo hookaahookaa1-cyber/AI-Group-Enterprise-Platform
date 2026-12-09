@@ -9431,3 +9431,14 @@
 - `d64d5eecab3d` fix(tia-api): map missing evidence subject to not found
 
 <!-- activity-event:push:d64d5eecab3d9a00d779e89073b2568fdbe1f156 -->
+
+## 2026-12-09T03:33:45.690Z — PR #1176 opened: feat(tia): expose counterparty and evidence intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d64d5eecab3d9a00d779e89073b2568fdbe1f156
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726068068:d64d5eecab3d9a00d779e89073b2568fdbe1f156 -->

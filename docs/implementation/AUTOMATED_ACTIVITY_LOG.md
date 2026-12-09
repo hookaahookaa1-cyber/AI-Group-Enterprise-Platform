@@ -19576,3 +19576,14 @@
 - `ceb1127e57c8` docs(w0): link AD-007 integration evidence
 
 <!-- activity-event:push:ceb1127e57c8155c762e140222dc65c595eb9cca -->
+
+## 2026-12-09T22:45:29.494Z — PR #1265 synchronize: docs(w0): reconcile AD-001 to AD-006 source and CI evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ceb1127e57c8155c762e140222dc65c595eb9cca
+- Base: main
+- Merged: false
+- Merge commit: 1e94cdf8ee77892aac04fb3b8041fa83388bde82
+
+<!-- activity-event:pull_request:synchronize:5743522847:ceb1127e57c8155c762e140222dc65c595eb9cca -->

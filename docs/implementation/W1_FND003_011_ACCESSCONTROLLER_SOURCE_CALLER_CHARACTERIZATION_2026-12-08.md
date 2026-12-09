@@ -109,3 +109,33 @@ The allowed event calls `repository.append_audit` directly after all checks. Its
 **FND-003–011: PARTIAL SOURCE / CALLER CHARACTERIZATION; D05 UNKNOWN / NOT_PROVABLE; D02 OPEN.** The nine source branches and ten source call expressions (four direct FoundationApplication expressions plus six injected service expressions) are bounded and described; caller completeness, active catalogue contents and six injected production bindings are not established.
 
 This is documentation/source review only. No application source or tests were changed or executed. No schema, API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+
+## 8. Current-main TIA dynamic caller expansion — 2026-12-09
+
+Re-read `src/tia/application.py` at current main (`43a071f2f7494d21af27d99ef92778a885ef45e9`). Sixteen call expressions to `_authorize_business` pass eleven exact permission values:
+
+- `tia.request.read` (lines 116, 124, 140)
+- `tia.request.transition` (160)
+- `tia.counterparty.read` (195, 204, 356)
+- `tia.discovery.run` (238, 254)
+- `tia.website.inspect` (319)
+- `tia.verification.record` (334)
+- `tia.rfq.read` (389)
+- `tia.rfq.submit` (400)
+- `tia.offer.read` (459)
+- `tia.risk.review` (493)
+- `tia.report.generate` (514)
+
+This is a caller expansion, not sixteen `AccessController.require` call expressions. `TIAApplication._authorize_business` calls `FoundationApplication.check_business_access_as` only when the Business is absent from the Foundation repository; that path reaches FND-003 (target-not-found). When the Business exists, it calls `check_scope_access_as` / `require_scope`, which is a distinct producer family. The listed TIA permission values must not be attributed to FND-004–011 on this evidence.
+
+The source-level caller census also establishes:
+- `list_businesses_as` fans into `check_business_access_as` for each candidate Business; `list_companies_as` delegates to it and defaults to `business:read`.
+- `get_business_as` defaults to `business:read`, but no non-test in-repository caller was found in the bounded search.
+- `check_business_access` accepts raw actor and dynamic permission; no non-test in-repository caller was found in the bounded search.
+- `transition_incident_as` uses literal `incident:manage`; the bounded source search found test callers only.
+- Four `AuthorizedPlatformCommandService` constants remain known source values, but the six injected calls have no proven non-test Foundation binding.
+
+This reduces the in-repository TIA dynamic-value unknown but does not prove the full public/external caller set, authoritative production ingress, active permission catalogue snapshot, or production composition. FND-003–011 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN. No permission IDs are approved, excluded or inferred from tests.
+
+Documentation/source review only. No application tests run or source/runtime/schema/API/permission/credential/provider/telemetry/retention/deployment/production changes. No witness mapping or bridge authorized.

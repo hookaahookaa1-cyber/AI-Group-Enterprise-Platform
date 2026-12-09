@@ -16575,3 +16575,11 @@
 - Merge commit: 72222fe1c5b71b39de75bd913b68d9372ee03f4e
 
 <!-- activity-event:pull_request:synchronize:5740939651:003d17d6f9bc8c36f7e8266ce53367cc813a707f -->
+
+## 2026-12-09T19:46:44.790Z — Push to refs/heads/feat/telegram-owner-message-ingress: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88ea6e467974` test(telegram): verify webhook route stays out of public schema
+
+<!-- activity-event:push:88ea6e46797499d68da2a3784785e4730d0c7cfb -->

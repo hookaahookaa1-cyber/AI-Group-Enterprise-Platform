@@ -38,8 +38,12 @@ class FoundationAuditContractTests(unittest.TestCase):
 
     def test_canonical_content_is_deterministic_and_full(self):
         first = envelope(provenance_refs=("task:T-1", "decision:DEC-1"))
-        second = envelope(provenance_refs=("decision:DEC-1", "task:T-1"))
+        second = envelope(provenance_refs=("task:T-1", "decision:DEC-1"))
         self.assertEqual(first.canonical_immutable_content(), second.canonical_immutable_content())
+        reordered = envelope(provenance_refs=("decision:DEC-1", "task:T-1"))
+        self.assertNotEqual(
+            first.canonical_immutable_content(), reordered.canonical_immutable_content(),
+        )
         self.assertNotEqual(
             first.canonical_immutable_content(),
             replace(first, actor_ref="principal:other").canonical_immutable_content(),

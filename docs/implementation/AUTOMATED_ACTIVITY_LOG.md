@@ -13733,3 +13733,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48371399866:1:success -->
+
+## 2026-12-09T18:17:06.754Z — PR #1230 closed: docs(d05): classify FND-055 governance helper callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f25e880b4d6dfa7684dc438a0a71b10977e18129
+- Base: main
+- Merged: true
+- Merge commit: 25174b2c3a708ae877ad5477239e41f5c9530d23
+
+<!-- activity-event:pull_request:closed:5739517637:f25e880b4d6dfa7684dc438a0a71b10977e18129 -->

@@ -19646,3 +19646,11 @@
 - `5821c307f585` docs(w0): add AD-008 source and test evidence
 
 <!-- activity-event:push:5821c307f585440f910d417472a7163e81ee5a80 -->
+
+## 2026-12-09T22:53:54.783Z — Push to refs/heads/docs/w0-ad008-source-test-evidence-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1e5071d63bed` docs(w0): link AD-008 evidence in source register
+
+<!-- activity-event:push:1e5071d63bed82b245b9b31be2214e2257afd0c3 -->

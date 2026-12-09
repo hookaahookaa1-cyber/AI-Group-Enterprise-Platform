@@ -3363,4 +3363,4 @@ This is a design/product approval only. It does not mark any phase or capability
 - W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; no runtime or production changes.
 
 
-**W1 D02 FND-055 implementation checkpoint (2026-12-09):** Implementation and regression tests are on branch `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2`; exact-head CI pending. The repository blocks public reads/writes while quarantined, rolls back repository-owned outer transactions, and preserves external caller ownership. Full rollback failure remains quarantined. W1/#521 remains OPEN / BLOCKING W2.
+**W1 D02 FND-055 implementation checkpoint (2026-12-09):** PR #1242 branch `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2` implements D02-W1-FND055-002. Application/test head `fc03791a1c6ddecfc58f8679c699521bf1e6701c` passed Final Enterprise Batch run #48381388101 (**1,016 passed, 0 failures/errors/skips**); focused Foundation persistence step passed 302 tests; Activity Ledger #48381388068 succeeded. Documentation-only closeout commits follow; final PR-head CI is rerunning. W1/#521 remains OPEN / BLOCKING W2.

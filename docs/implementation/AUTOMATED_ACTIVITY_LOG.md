@@ -15777,3 +15777,11 @@
 - `045b8959b3b2` docs(d02): decide FND-074 retry after blueprint supersession
 
 <!-- activity-event:push:045b8959b3b21596d9b1938006602e008177e8ba -->
+
+## 2026-12-09T19:19:03.838Z — Push to refs/heads/fix/w1-fnd074-superseded-retry-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc13eccf5b0b` fix(w1): resolve committed Company Factory intent before supersession gate
+
+<!-- activity-event:push:cc13eccf5b0b8512f3a3b01ddf2d185cd403e4cc -->

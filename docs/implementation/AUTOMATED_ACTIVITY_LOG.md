@@ -17310,3 +17310,14 @@
 - Merge commit: eebbf3df5c3530cee1387ef2a3669f3aa2bc593f
 
 <!-- activity-event:pull_request:ready_for_review:5741637995:10ccf0551be660e092496066a6da65289ec86cb9 -->
+
+## 2026-12-09T20:27:51.564Z — PR #1255 ready_for_review: fix(telegram): block outbound Bot API redirects
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94acc70039aac44cd4afdcdb34a77e53b6992f64
+- Base: feat/telegram-bot-api-outbound-transport
+- Merged: false
+- Merge commit: e1f08bb7743afba44462da569e063afe6c1529cc
+
+<!-- activity-event:pull_request:ready_for_review:5741606216:94acc70039aac44cd4afdcdb34a77e53b6992f64 -->

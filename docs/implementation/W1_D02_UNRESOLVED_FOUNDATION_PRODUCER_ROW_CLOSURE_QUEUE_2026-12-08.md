@@ -215,6 +215,6 @@ This ordering prioritizes source paths with the clearest inspectable transaction
 **Validation:** documentation/source reconciliation only. No application source or tests changed or executed. No D05 disposition, runtime behavior, schema/API, permission, provider, credential, key, retention, export, deployment or production setting changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
 
 
-## 3. Current-main count reconciliation — 2026-12-09
+## 4. Current-main count reconciliation — 2026-12-09
 
-Following D05-W1-EC01-002 and the 77-row recount recorded in `W1_D05_FND033_ROW_DISPOSITION_AND_77_ROW_COUNT_RECONCILIATION_2026-12-09.md`, the 14-row UNKNOWN queue is explicitly separated from FND-033's D02 technical follow-through. The five families above account for all 14 current UNKNOWN rows; FND-033 is not included in that arithmetic. No row status or technical requirement is changed by this editorial correction.
+Following D05-W1-EC01-002, D05-W1-FND055-001, D05-W1-FND061-001 and D05-W1-FND074-001 and the 77-row recount recorded in `W1_D05_FND033_ROW_DISPOSITION_AND_77_ROW_COUNT_RECONCILIATION_2026-12-09.md`, the 11-row UNKNOWN queue is explicitly separated from D02 technical follow-through for FND-033, FND-055, FND-061 and FND-074. The two remaining UNKNOWN source families account for all 11 rows: nine FND-003–011 rows and two FND-028–029 rows. No row status or technical requirement is changed by this editorial correction.

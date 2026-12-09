@@ -10742,3 +10742,11 @@
 - `b6f91b8dceae` test(tia): verify discovery batch rollback on adapter failure (#1193)
 
 <!-- activity-event:push:b6f91b8dceae03701b81ae4fe4545d24b8d6e43c -->
+
+## 2026-12-09T04:49:41.927Z — Git ref create: branch docs/tia-commercial-domain-source-to-code-review
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-commercial-domain-source-to-code-review:b6f91b8dceae03701b81ae4fe4545d24b8d6e43c -->

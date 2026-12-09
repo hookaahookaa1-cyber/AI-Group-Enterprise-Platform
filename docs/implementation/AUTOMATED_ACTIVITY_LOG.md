@@ -9065,3 +9065,11 @@
 - `7bce025b316f` test(tia): bind lease validator to invocation ledger fixture
 
 <!-- activity-event:push:7bce025b316fcc315c1351f032af41d5b531eef8 -->
+
+## 2026-12-09T03:20:31.209Z — Push to refs/heads/test/w1-fnd061-policy-bound-actor-chain-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1bbca91adc8c` docs(w1): bound FND-061 actor continuity evidence
+
+<!-- activity-event:push:1bbca91adc8c980fc981953e4fd160c23b9d8948 -->

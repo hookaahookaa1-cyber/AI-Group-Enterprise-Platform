@@ -13866,3 +13866,11 @@
 - `1ac6fdafaea9` docs(governance): place FND-061 decision in D05 register
 
 <!-- activity-event:push:1ac6fdafaea9f1f3ab0b2ee1889f1a2491a3afe8 -->
+
+## 2026-12-09T18:22:04.853Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d38a952263db` docs(w1): add FND-061 role-only effect gate gap
+
+<!-- activity-event:push:d38a952263db4f44527142a568d90537176641ef -->

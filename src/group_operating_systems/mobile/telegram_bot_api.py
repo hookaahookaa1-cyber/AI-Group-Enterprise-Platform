@@ -56,6 +56,13 @@ class TelegramJsonHttpTransport(Protocol):
         ...
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Prevent token-bearing Bot API URLs from being forwarded by redirects."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class UrllibTelegramJsonHttpTransport:
     """Standard-library HTTPS JSON transport for the Telegram Bot API.
 
@@ -85,9 +92,15 @@ class UrllibTelegramJsonHttpTransport:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+            with urllib.request.build_opener(_NoRedirectHandler()).open(
+                request, timeout=timeout_seconds
+            ) as response:
                 raw_body = response.read(self.MAX_RESPONSE_BYTES + 1)
         except urllib.error.HTTPError as error:
+            if 300 <= error.code < 400:
+                raise TelegramBotApiProtocolError(
+                    "Telegram Bot API redirects are not supported"
+                ) from None
             try:
                 raw_body = error.read(self.MAX_RESPONSE_BYTES + 1)
             except Exception:

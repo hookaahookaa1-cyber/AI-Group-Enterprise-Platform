@@ -1,11 +1,16 @@
 """Focused tests for the isolated Telegram Bot API outbound adapter."""
+import io
+import json
+import urllib.error
 import unittest
+from unittest.mock import patch
 
 from group_operating_systems.mobile.telegram_bot_api import (
     TelegramBotApiClient,
     TelegramBotApiProtocolError,
     TelegramBotApiRejected,
     TelegramBotApiTransportError,
+    UrllibTelegramJsonHttpTransport,
 )
 
 
@@ -114,6 +119,82 @@ class TelegramBotApiClientTests(unittest.TestCase):
             )
         with self.assertRaises(TypeError):
             TelegramBotApiClient(bot_token=TOKEN, transport=object())
+
+
+class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
+    def test_posts_json_over_https_and_decodes_success_response(self):
+        payload = {
+            "ok": True,
+            "result": {
+                "message_id": 21,
+                "date": 1796832000,
+                "chat": {"id": 987654},
+                "text": "Hello",
+            },
+        }
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = json.dumps(payload).encode("utf-8")
+
+        with patch(
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
+            return_value=response,
+        ) as urlopen:
+            result = UrllibTelegramJsonHttpTransport().post_json(
+                "https://api.telegram.org/botFAKE/sendMessage",
+                {"chat_id": "987654", "text": "Hello"},
+                timeout_seconds=3.5,
+            )
+
+        self.assertEqual(result, payload)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.method, "POST")
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+        self.assertEqual(json.loads(request.data.decode("utf-8")), {
+            "chat_id": "987654",
+            "text": "Hello",
+        })
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], 3.5)
+
+    def test_decodes_telegram_json_from_http_error_for_rate_limit_handling(self):
+        payload = {
+            "ok": False,
+            "error_code": 429,
+            "description": "Too Many Requests",
+            "parameters": {"retry_after": 6},
+        }
+        error = urllib.error.HTTPError(
+            "https://api.telegram.org/botFAKE/sendMessage",
+            429,
+            "Too Many Requests",
+            {},
+            io.BytesIO(json.dumps(payload).encode("utf-8")),
+        )
+        with patch(
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
+            side_effect=error,
+        ):
+            result = UrllibTelegramJsonHttpTransport().post_json(
+                "https://api.telegram.org/botFAKE/sendMessage",
+                {"chat_id": "1", "text": "Hello"},
+                timeout_seconds=2,
+            )
+        self.assertEqual(result["error_code"], 429)
+        self.assertEqual(result["parameters"]["retry_after"], 6)
+
+    def test_transport_failure_is_sanitized(self):
+        with patch(
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
+            side_effect=urllib.error.URLError("failed https://api.telegram.org/botSECRET"),
+        ):
+            with self.assertRaises(TelegramBotApiTransportError) as caught:
+                UrllibTelegramJsonHttpTransport().post_json(
+                    "https://api.telegram.org/botSECRET/sendMessage",
+                    {"chat_id": "1", "text": "Hello"},
+                    timeout_seconds=2,
+                )
+        self.assertNotIn("botSECRET", str(caught.exception))
+
 
 
 if __name__ == "__main__":

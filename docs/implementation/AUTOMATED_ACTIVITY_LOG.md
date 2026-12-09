@@ -19171,3 +19171,11 @@
 - Merge commit: a4698edd3426e583ca0e358b2730680a4b604302
 
 <!-- activity-event:pull_request:edited:5742733208:f57e291ccec1386d98b091abdd20309902fbbd5f -->
+
+## 2026-12-09T22:29:54.083Z — Push to refs/heads/feat/foundation-group-audit-contract-core-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `864bc9da1789` feat(foundation): refresh registry read model after shared rollback
+
+<!-- activity-event:push:864bc9da1789f8bfeec1ee399d54f92ddefbb068 -->

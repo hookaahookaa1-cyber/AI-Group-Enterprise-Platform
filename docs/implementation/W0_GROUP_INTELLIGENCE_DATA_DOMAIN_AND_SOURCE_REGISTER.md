@@ -5329,3 +5329,14 @@ The addendum revalidates the current-main Foundation model, repository, SQLite r
 **Qualification:** the CI head was PR #1264, not main. The listed AD source/test files were unchanged by that PR and their current-main blob SHAs are recorded in the addendum. The result is test-execution evidence, not a per-AD acceptance decision or proof of production operation.
 
 **Disposition:** AD-001/AD-002 remain Implemented, Not Fully Verified at the Foundation entity/organizational-record reference layer; AD-003 remains Partially Implemented at the typed scope, relational hierarchy and scoped-authorization layer. Production database composition, cross-domain identity/lineage, complete read-history semantics, independent recovery and operational evidence remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime, schema, permission, provider, credential, deployment or production behavior changed.
+
+
+## 6.140 AD-004 / AD-005 bounded identity, workforce and exact-head CI evidence — 2026-12-10
+
+A bounded Foundation identity/workforce evidence slice is recorded in [W0 AD-004 / AD-005 Source, Test and CI Evidence](W0_AD004_AD005_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md).
+
+- AD-004: registered virtual-workforce identity, human-talent registry and selected HR lifecycle reference tests. The exact PR #1265 head enterprise batch invoked `tests.test_human_talent_registry` and `tests.test_hr_lifecycle_workflows`. Shared human inbox, complete workforce orchestration, production assignment/deployment and live HR integration remain unproven.
+- AD-005: trusted-principal/external-binding reference tests and internal workload credential contract/key-lifecycle tests. The exact PR #1265 head batch invoked `tests.test_trusted_identity`; the named cases from `tests.test_cloud_run_workload_credential_contract` and `tests.test_workload_credential_key_lifecycle_contract` are visible in the run logs. The separate `tests.test_cloud_run_workload_identity` module was not in the executed-module list and is explicitly excluded from the pass claim.
+- Exact PR #1265 head `ef1f1cfd9b364a21eb559297b079c2be830bf736`, Final Enterprise Batch run #3031: 1,017 passed, 0 failures, 0 errors, 0 skipped. This is PR-head regression evidence, not a main-branch run or production proof.
+
+**Disposition:** AD-004 remains PARTIALLY IMPLEMENTED at the bounded identity/talent/HR reference layer. AD-005 has STRONG REFERENCE EVIDENCE while W1 identity, exact-scope authorization, key-lifecycle and operational gates remain open. No production identity/provider/key action or permission change is authorized. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

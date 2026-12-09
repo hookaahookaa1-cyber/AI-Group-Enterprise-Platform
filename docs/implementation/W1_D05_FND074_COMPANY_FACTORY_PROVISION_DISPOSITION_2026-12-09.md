@@ -39,7 +39,7 @@ The event records a high-impact structural provisioning operation after exact Ow
 
 ## 4. Conditions and remaining controls
 
-1. D02 must fault-inject successful COMMIT with lost acknowledgement and prove a fresh-composition retry resolves the same provisioning record and exact event using the stable `(blueprint_id, blueprint_version)` key.
+1. The SQLite reference regression `test_successful_commit_with_lost_ack_retries_by_blueprint_version` now executes COMMIT successfully and then loses the acknowledgement; a fresh file-backed connection retry resolves the same provisioning record and one exact event using the stable `(blueprint_id, blueprint_version)` key. D02 must still establish production adapter conformance and process-restart recovery.
 2. D02 must define typed append/commit acknowledgement, exact-event read-back, conflict handling and process-restart recovery. The current repository append returns no typed receipt.
 3. D04 must approve the reason-field allowlist and size bounds; no arbitrary rationale or sensitive payload should be retained.
 4. Independent audit durability, production database/adapter conformance, production composition and AD-040 independent assurance remain mandatory.

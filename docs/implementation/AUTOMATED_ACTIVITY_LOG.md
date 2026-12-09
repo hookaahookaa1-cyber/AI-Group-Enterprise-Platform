@@ -13170,3 +13170,11 @@
 - First line: PR #1224 merged and verified at main head f2fe02e313292ed551d2f2f78d57e4d68ad21166. FND-003–011 documentation now records 16 TIA `_authorize_business` callsites / 11 exact permission values and the key branch distinction: missing Business r
 
 <!-- activity-event:comment:7559400642 -->
+
+## 2026-12-09T17:09:22.115Z — Git ref create: branch w1-d02-fnd028-tia-require-scope-permission-expansion-20261209
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:w1-d02-fnd028-tia-require-scope-permission-expansion-20261209:f2fe02e313292ed551d2f2f78d57e4d68ad21166 -->

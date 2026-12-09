@@ -19385,3 +19385,14 @@
 - `f4b5623d933c` docs(w0): add AD-004 and AD-005 evidence slice
 
 <!-- activity-event:push:f4b5623d933cd30f179548c13febd2972d1f26b3 -->
+
+## 2026-12-09T22:38:53.727Z — PR #1265 synchronize: docs(w0): reconcile AD-001 to AD-003 source and CI evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f4b5623d933cd30f179548c13febd2972d1f26b3
+- Base: main
+- Merged: false
+- Merge commit: 23c6451f88a524d84ba394d5e33b35dda2a4381c
+
+<!-- activity-event:pull_request:synchronize:5743522847:f4b5623d933cd30f179548c13febd2972d1f26b3 -->

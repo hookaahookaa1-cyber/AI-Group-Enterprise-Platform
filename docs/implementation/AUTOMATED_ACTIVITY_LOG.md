@@ -9483,3 +9483,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48221877373:1:success -->
+
+## 2026-12-09T03:35:09.264Z — PR #1176 closed: feat(tia): expose counterparty and evidence intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1c179a724395bf57a8b3d025546d317c53e7b3b0
+- Base: main
+- Merged: true
+- Merge commit: ccf085eb560432a8fd8d362763b184900873ed13
+
+<!-- activity-event:pull_request:closed:5726068068:1c179a724395bf57a8b3d025546d317c53e7b3b0 -->

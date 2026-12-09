@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.68 — W1 A9 Option A storage-bound census correction (2026-12-09)
+**Version:** 3.69 — W1 A9 D02 exact-type descriptor boundary review (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3090,3 +3090,17 @@ Updated `docs/implementation/W1_A9_OPTION_A_BOUNDED_CONTRACT_REVIEW_2026-12-09.m
 - Requires D04 to check producers, consumers, tool-reference derivation, audit outboxes, exports, approval bindings and historical-row compatibility before adopting new limits.
 
 Documentation-only correction; no runtime/schema/test or production behavior changed, and no application tests ran. D02/D04/D01 and Architecture/Security acceptance remain OPEN; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.89 W1 A9 / D02 — Exact failure-type and descriptor boundary review — 2026-12-09
+
+Added `docs/implementation/W1_A9_D02_EXACT_TYPE_DESCRIPTOR_BOUNDARY_REVIEW_2026-12-09.md` against current main `6d0207ce71771673f713ec9afca97cbbf29b9bfc`.
+
+- Confirms the current concrete reconciliation hook uses `isinstance` for the two typed failure classes and then reads reservation/receipt attributes; this accepts subclasses and must be an explicit D02 decision.
+- Recommends exact class matching for the two failure types and exact typed receipt handling, subject to technical acceptance; unsupported subclasses/types must not reach the hook through a generic descriptor.
+- Defines descriptor construction at the ToolBroker catch boundary only after durable `outcome_unknown`, with no exception object or ambient exception metadata passed to the hook.
+- Calls out that current hook failure prevents the terminal outcome-unknown audit append, while audit failure after hook success is a separate path. D02/D01 must accept and test this ordering or define an explicit alternative that preserves independent business/audit outcomes and UNKNOWN semantics.
+- Reasserts that successful hook+audit currently re-raises the original invocation exception; descriptor scope is the hook argument only and does not sanitize other exception sinks.
+- Carries forward the corrected D04 storage census and withdraws unsupported blanket UTF-8-byte ceilings.
+
+Documentation-only review. No runtime, tests, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production changes; no application tests run. D02/D04/D01 and Architecture/Security remain OPEN; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.

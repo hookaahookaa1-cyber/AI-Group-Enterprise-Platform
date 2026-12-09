@@ -15977,3 +15977,14 @@
 - First line: D02-W1-FND074-002 is implemented on [PR #1244](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1244). It defines that a previously committed Company Factory intent keyed by `(blueprint_id, blueprint_version)` is res
 
 <!-- activity-event:comment:7563113093 -->
+
+## 2026-12-09T19:26:01.096Z — PR #1244 edited: fix(w1): resolve Company Factory retry after Blueprint supersession
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e2a40706acf28d5019d39ca01c298f4c7dbde739
+- Base: main
+- Merged: false
+- Merge commit: 30a05401ccc4b1018ce4dba544d1f7a8f479dd4a
+
+<!-- activity-event:pull_request:edited:5740655054:e2a40706acf28d5019d39ca01c298f4c7dbde739 -->

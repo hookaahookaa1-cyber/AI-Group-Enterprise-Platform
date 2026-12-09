@@ -127,6 +127,29 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
             "early-commit",
         )
 
+    def test_failed_read_model_refresh_keeps_rollback_outcome_unknown(self):
+        class RefreshFailureRepository:
+            def __init__(self, connection):
+                self.connection = connection
+
+            def refresh_after_unit_of_work_rollback(self):
+                raise RuntimeError("read-model refresh failed")
+
+        repository = RefreshFailureRepository(self.db)
+        factory = SQLiteRepositoryUnitOfWorkFactory(
+            self.db, repositories={"refresh": repository},
+        )
+        with self.assertRaisesRegex(RuntimeError, "abort"):
+            with factory.transaction() as uow:
+                self.db.execute("INSERT INTO records(value) VALUES('rollback')")
+                raise RuntimeError("abort")
+
+        self.assertFalse(self.db.in_transaction)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.UNKNOWN)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
+        )
+
     def test_lost_commit_acknowledgement_is_reported_unknown(self):
         class LostCommitAckFactory(SQLiteRepositoryUnitOfWorkFactory):
             def _commit(self):

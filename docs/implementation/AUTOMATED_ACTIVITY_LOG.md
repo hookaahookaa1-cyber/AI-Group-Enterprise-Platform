@@ -16746,3 +16746,11 @@
 - `c0b13ba8e215` ci(telegram): add outbound transport focused test workflow
 
 <!-- activity-event:push:c0b13ba8e215f7a6eec6a874a06ee60ea9df0e3a -->
+
+## 2026-12-09T19:53:41.921Z — Push to refs/heads/feat/telegram-bot-api-outbound-transport: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3688c7881097` fix(telegram): validate injected outbound transport safely
+
+<!-- activity-event:push:3688c7881097f3c2b6ebf35aa22e7f5b8271d892 -->

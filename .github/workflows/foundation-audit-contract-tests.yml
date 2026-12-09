@@ -6,7 +6,11 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/group_foundation/audit_contract.py"
+      - "src/group_foundation/audit_adapters.py"
+      - "src/ai_group_platform/unit_of_work.py"
       - "tests/test_foundation_audit_contract.py"
+      - "tests/test_foundation_audit_adapters.py"
+      - "tests/test_platform_unit_of_work.py"
       - ".github/workflows/foundation-audit-contract-tests.yml"
   workflow_dispatch:
 

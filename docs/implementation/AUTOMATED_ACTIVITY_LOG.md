@@ -13898,3 +13898,11 @@
 - `7afb0af7343f` docs(tia): record role-only effect gate boundary
 
 <!-- activity-event:push:7afb0af7343f9349e3618eb899dd79038c262c3c -->
+
+## 2026-12-09T18:22:23.566Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df74adcd689c` docs(plan): include FND-061 role-only effect gate
+
+<!-- activity-event:push:df74adcd689c7a70bc823107b0ae1a417d8018db -->

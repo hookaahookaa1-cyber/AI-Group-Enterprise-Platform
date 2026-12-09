@@ -114,3 +114,34 @@ The event resource/scope values are derived from the actual typed Scope at the s
 **FND-028–029: PARTIAL SHARED-PRODUCER / CALLER CHARACTERIZATION; D05 UNKNOWN / NOT_PROVABLE; D02 OPEN.** The two event constructors, eight denial conditions, Scope-derived resource/scope rules, append asymmetry and bounded 43-call schedule are characterized. Complete production caller composition, exact permission values, active catalogue contents and fault/retry contracts are not established.
 
 Documentation/source review only. No application source or tests were changed or executed. No schema, API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+
+## 7. Current-main TIA exact permission and scope caller expansion — 2026-12-09
+
+Re-read `src/tia/application.py` at current main (`43a071f2f7494d21af27d99ef92778a885ef45e9`). There are **23** call expressions to `_authorize` / `_authorize_business`, covering **17 exact permission IDs**:
+
+| Permission ID | Lines |
+|---|---|
+| `tia.request.create` | 106 |
+| `tia.request.read` | 116, 124, 140 |
+| `tia.request.transition` | 160 |
+| `tia.counterparty.create` | 186, 288 |
+| `tia.counterparty.read` | 195, 204, 356 |
+| `tia.evidence.add` | 222 |
+| `tia.discovery.run` | 238, 254 |
+| `tia.website.inspect` | 319 |
+| `tia.verification.record` | 334 |
+| `tia.rfq.create` | 369 |
+| `tia.rfq.read` | 389 |
+| `tia.rfq.submit` | 400 |
+| `tia.offer.receive` | 446 |
+| `tia.offer.read` | 459 |
+| `tia.analysis.run` | 477 |
+| `tia.risk.review` | 493 |
+| `tia.report.generate` | 514 |
+
+Seven direct `_authorize` calls pass typed scopes from the relevant request/item/candidate/RFQ/offer/analysis record. Sixteen `_authorize_business` calls resolve the Business and, when found, construct the exact `Scope(business.group_id, business.company_id, business.business_id)` before delegating to `_authorize`. The latter calls Foundation `check_scope_access_as`, which calls the FoundationApplication-owned `AccessController.require_scope`. If the Business is absent, `_authorize_business` instead calls `check_business_access_as`, the separate FND-003 path.
+
+Thus these are 23 TIA source-level authorization callsites that converge on the shared scoped producer for the relevant branch; they are not 23 AuditEvent constructors or proof of deployed production reachability. They do not establish the remaining 38 injected Protocol call bindings, complete repository-wide callers, active catalogue contents or runtime composition. FND-028–029 remain UNKNOWN / NOT_PROVABLE and D02 OPEN.
+
+Documentation/source review only. No application tests run or runtime/source/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes. No witness mapping or bridge authorized.

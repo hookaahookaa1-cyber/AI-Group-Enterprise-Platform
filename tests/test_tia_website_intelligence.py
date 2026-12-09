@@ -104,6 +104,25 @@ class WebsiteInspectionTests(unittest.TestCase):
             records[0],
         )
 
+    def test_default_inspector_fetches_parses_and_persists_real_html_evidence(self):
+        self.fetcher._request_once = lambda url, ip, *, deadline: (
+            200, {"content-type": "text/html"},
+            b"<html><head><title>Pacific Marine Oils</title>"
+            b'<meta name="description" content="Marine oil supplier"></head>'
+            b"<body><h1>Crude Fish Oil</h1>"
+            b'<a href="mailto:sales@example.org">Contact</a></body></html>',
+        )
+        records = self.service.inspect(counterparty())
+        self.assertGreaterEqual(len(records), 3)
+        self.assertTrue(all(item.subject_id == "CP-001" for item in records))
+        self.assertTrue(all(item.source_url == "https://example.org/" for item in records))
+        self.assertTrue(all(item.source_name == "Pacific Marine Oils" for item in records))
+        by_key = {item.claim_key: item for item in records}
+        self.assertEqual(by_key["website_description"].observation, "Marine oil supplier")
+        self.assertEqual(by_key["published_mailto"].observation, "sales@example.org")
+        self.assertIn("Crude Fish Oil", [item.observation for item in records])
+        self.assertTrue(all(item.collected_at.endswith("Z") for item in records))
+
     def test_adapter_cannot_supply_or_override_source_urls(self):
         adapter = FakeWebsiteAdapter(
             inspection_result(requested_url="https://different.example.org")

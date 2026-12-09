@@ -9518,3 +9518,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-expose-rfq-and-offer-workflow-api-20261209:ccf085eb560432a8fd8d362763b184900873ed13 -->
+
+## 2026-12-09T03:37:45.687Z — Push to refs/heads/feat/tia-expose-rfq-and-offer-workflow-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d9b964fc8d7` feat(tia): expose RFQ approval handoff and offer intake API
+
+<!-- activity-event:push:2d9b964fc8d774ff4ca37ba55e3fc255d1f10766 -->

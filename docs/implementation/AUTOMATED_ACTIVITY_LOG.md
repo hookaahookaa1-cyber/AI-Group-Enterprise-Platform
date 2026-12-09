@@ -18094,3 +18094,11 @@
 - `1cfe35f961d3` fix(tia): prove exact invocation unknown transition
 
 <!-- activity-event:push:1cfe35f961d30bafbed9d9ceee00de7328cbdd98 -->
+
+## 2026-12-09T20:58:13.893Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6945954b26df` fix(tia): prevent duplicate unknown reconciliation effects
+
+<!-- activity-event:push:6945954b26dfbeb571f28bee17ce0f63dafab2b7 -->

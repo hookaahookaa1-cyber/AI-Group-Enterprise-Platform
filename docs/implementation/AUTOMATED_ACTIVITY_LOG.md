@@ -15070,3 +15070,11 @@
 - First line: PR #1238 merged and verified: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1238
 
 <!-- activity-event:comment:7562356793 -->
+
+## 2026-12-09T18:58:11.607Z — Push to refs/heads/chore/add-playwright-dashboard-e2e: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `57e7db1a5f02` test(web): scope overview metric assertion to metric cards
+
+<!-- activity-event:push:57e7db1a5f02a9f674a10cc9c9dde5319f11e248 -->

@@ -14502,3 +14502,13 @@
 - `9413a542fd67` docs(w1): correct FND-074 lost ack test status
 
 <!-- activity-event:push:9413a542fd677e66c3e097ff7dec4dddf5f99dc0 -->
+
+## 2026-12-09T18:43:28.167Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7561981309
+- First line: Added a test-only FND-074 reference regression on branch `test-w1-fnd074-commit-ack-lost-retry-20261209`: `test_successful_commit_with_lost_ack_retries_by_blueprint_version` uses a test-only sqlite3.Connection subclass that executes the rea
+
+<!-- activity-event:comment:7561981309 -->

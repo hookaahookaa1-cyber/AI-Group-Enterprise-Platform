@@ -410,6 +410,16 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             self._connection.execute(f"SAVEPOINT {savepoint}")
         try:
             yield
+            if savepoint is not None:
+                try:
+                    self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+                except BaseException as cleanup_error:
+                    self._transaction_poisoned = True
+                    raise SQLiteTransactionCleanupError(
+                        "Nested SAVEPOINT release failed; the active transaction is not safe to commit"
+                    ) from cleanup_error
+            elif owns_transaction and not self._transaction_poisoned:
+                self._connection.execute("COMMIT")
         except BaseException:
             if savepoint is not None:
                 if self._transaction_poisoned:
@@ -423,7 +433,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 except BaseException as cleanup_error:
                     self._transaction_poisoned = True
                     raise SQLiteTransactionCleanupError(
-                        "Nested SAVEPOINT cleanup failed; the active transaction is not safe to commit"
+                        "Nested SAVEPOINT cleanup or read-model recovery failed; the active transaction is not safe to commit"
                     ) from cleanup_error
             elif owns_transaction:
                 if self._transaction_poisoned:
@@ -433,21 +443,11 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                     self._load_records()
             raise
         else:
-            if savepoint is not None:
-                try:
-                    self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-                except BaseException as cleanup_error:
-                    self._transaction_poisoned = True
-                    raise SQLiteTransactionCleanupError(
-                        "Nested SAVEPOINT release failed; the active transaction is not safe to commit"
-                    ) from cleanup_error
-            elif owns_transaction:
-                if self._transaction_poisoned:
-                    self._rollback_poisoned_outer_transaction()
-                    raise SQLiteTransactionAbortedError(
-                        "Outer Foundation transaction was rolled back because nested SAVEPOINT cleanup failed"
-                    )
-                self._connection.execute("COMMIT")
+            if owns_transaction and self._transaction_poisoned:
+                self._rollback_poisoned_outer_transaction()
+                raise SQLiteTransactionAbortedError(
+                    "Outer Foundation transaction was rolled back because nested SAVEPOINT cleanup failed"
+                )
 
     def _rollback_poisoned_outer_transaction(self) -> None:
         """Roll back an owned outer transaction after nested cleanup is uncertain."""

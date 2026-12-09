@@ -10107,3 +10107,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48225351360:1:success -->
+
+## 2026-12-09T04:04:38.636Z — PR #1182 closed: feat(tia): expose scoped discovery candidate results
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cd583f514b07014ba611bae63829769b29be4200
+- Base: main
+- Merged: true
+- Merge commit: 4837641246b23c2d47821ab5337385978aa8d6e6
+
+<!-- activity-event:pull_request:closed:5726309961:cd583f514b07014ba611bae63829769b29be4200 -->

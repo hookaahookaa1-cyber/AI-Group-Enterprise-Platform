@@ -229,8 +229,16 @@ class TelegramOwnerMessageGateway:
             if self.voice_intake is None:
                 raise TelegramOwnerMessageDenied("Secure voice-note intake is not configured")
             internal_content_ref = self.voice_intake.stage(update, principal=principal)
-            if not isinstance(internal_content_ref, str) or not internal_content_ref.strip():
-                raise TelegramOwnerMessageError("Voice intake did not return an internal content reference")
+            if (
+                not isinstance(internal_content_ref, str)
+                or not internal_content_ref.strip()
+                or len(internal_content_ref) > 512
+                or internal_content_ref == update.voice_file_id
+                or internal_content_ref.lower().startswith(("http://", "https://"))
+            ):
+                raise TelegramOwnerMessageError(
+                    "Voice intake must return a bounded opaque internal content reference"
+                )
 
         payload = {
             "actor_ref": principal.actor_ref,

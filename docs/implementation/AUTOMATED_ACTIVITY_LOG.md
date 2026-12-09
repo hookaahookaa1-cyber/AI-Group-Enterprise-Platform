@@ -17958,3 +17958,11 @@
 - First line: W0 freshness/offer-validity increment: PR #1261 records a delegated internal policy baseline for decision-specific source freshness and supplier offer validity. It distinguishes source publication/observation/collection/assessment, quote ti
 
 <!-- activity-event:comment:7565291779 -->
+
+## 2026-12-09T20:45:56.262Z — Push to refs/heads/docs/w0-readiness-live-addendum-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dee5cf0ef19f` docs(w0): record TIA freshness policy increment
+
+<!-- activity-event:push:dee5cf0ef19f29ec2b7a84fce958b8b5254ea6a6 -->

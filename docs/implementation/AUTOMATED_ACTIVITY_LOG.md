@@ -13390,3 +13390,13 @@
 - `39f2ac00c6f9` docs(w1): record FND-061 credential provider evidence
 
 <!-- activity-event:push:39f2ac00c6f9d336f4a94cb78e03c1e832b3b86d -->
+
+## 2026-12-09T18:03:44.921Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7560916324
+- First line: FND-061 credential-provider / issuer boundary review, current-main baseline `5c3379f80d57febb65b193af64d9fe4a1ca0147e`:
+
+<!-- activity-event:comment:7560916324 -->

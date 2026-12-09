@@ -295,7 +295,7 @@ class TIAApplication:
     def inspect_counterparty_website_as(
         self, context: TrustedRequestContext, *,
         counterparty_id: str, business_id: str,
-        adapter: WebsiteInspectionAdapter,
+        adapter: WebsiteInspectionAdapter | None = None,
     ) -> tuple[EvidenceItem, ...]:
         actor = self._authorize_business(context, "tia.website.inspect", business_id)
         item = self.counterparties.get(counterparty_id, business_id=business_id)

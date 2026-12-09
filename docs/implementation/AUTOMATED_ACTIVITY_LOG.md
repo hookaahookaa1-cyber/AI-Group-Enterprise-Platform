@@ -10085,3 +10085,14 @@
 - `cd583f514b07` fix(tia): deny unknown business in discovery reads
 
 <!-- activity-event:push:cd583f514b07014ba611bae63829769b29be4200 -->
+
+## 2026-12-09T04:02:05.351Z — PR #1182 synchronize: feat(tia): expose scoped discovery candidate results
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cd583f514b07014ba611bae63829769b29be4200
+- Base: main
+- Merged: false
+- Merge commit: 7245d0e925f563bd0f9e4af4b96fd2c7ca307e71
+
+<!-- activity-event:pull_request:synchronize:5726309961:cd583f514b07014ba611bae63829769b29be4200 -->

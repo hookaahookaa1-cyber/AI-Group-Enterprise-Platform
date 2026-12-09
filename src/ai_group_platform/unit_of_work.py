@@ -125,6 +125,14 @@ class SQLiteRepositoryUnitOfWorkFactory:
     def _rollback(self) -> None:
         self._connection.rollback()
 
+    def _rollback_and_refresh(self) -> None:
+        """Rollback the shared transaction, then refresh registered cached views."""
+        self._rollback()
+        for repository in self._repositories.values():
+            refresh = getattr(repository, "refresh_after_unit_of_work_rollback", None)
+            if callable(refresh):
+                refresh()
+
     @contextmanager
     def transaction(self):
         if self._connection.in_transaction:
@@ -138,7 +146,7 @@ class SQLiteRepositoryUnitOfWorkFactory:
         except BaseException:
             if self._connection.in_transaction:
                 try:
-                    self._rollback()
+                    self._rollback_and_refresh()
                     unit_of_work._resolve(UnitOfWorkOutcome.ROLLED_BACK)
                 except BaseException:
                     unit_of_work._resolve(UnitOfWorkOutcome.UNKNOWN)
@@ -156,7 +164,7 @@ class SQLiteRepositoryUnitOfWorkFactory:
             except BaseException:
                 if self._connection.in_transaction:
                     try:
-                        self._rollback()
+                        self._rollback_and_refresh()
                         unit_of_work._resolve(UnitOfWorkOutcome.ROLLED_BACK)
                     except BaseException:
                         unit_of_work._resolve(UnitOfWorkOutcome.UNKNOWN)

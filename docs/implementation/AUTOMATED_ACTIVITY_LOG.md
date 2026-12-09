@@ -8642,3 +8642,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48204357329:1:success -->
+
+## 2026-12-09T01:24:00.403Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b484a1b2bab8` feat(tia): expose versioned trade request lifecycle transitions
+
+<!-- activity-event:push:b484a1b2bab8f724fb75ab065666c3d5f8aa1fb6 -->

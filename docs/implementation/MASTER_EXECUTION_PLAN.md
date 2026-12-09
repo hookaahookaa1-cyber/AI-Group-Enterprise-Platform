@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.69 — W1 A9 D02 exact-type descriptor boundary review (2026-12-09)
+**Version:** 3.70 — W1 A9 D04 provider identifier lifecycle census (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3104,3 +3104,17 @@ Added `docs/implementation/W1_A9_D02_EXACT_TYPE_DESCRIPTOR_BOUNDARY_REVIEW_2026-
 - Carries forward the corrected D04 storage census and withdraws unsupported blanket UTF-8-byte ceilings.
 
 Documentation-only review. No runtime, tests, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production changes; no application tests run. D02/D04/D01 and Architecture/Security remain OPEN; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
+
+### 17.90 W1 A9 / D04 — provider identifier lifecycle census — 2026-12-09
+
+Added `docs/implementation/W1_A9_D04_PROVIDER_IDENTIFIER_LIFECYCLE_CENSUS_2026-12-09.md` against main `cf7481d9421b42d11e250ccff7da87a9762d5d43`.
+
+- Traces `provider_request_id` and `provider_receipt_ref` from typed receipts into provider-usage outbox storage, Foundation audit relay `reason`, overrun-case storage, scoped reads and settlement reconstruction.
+- Confirms the provider-usage relay copies both raw provider references into Foundation `AuditEvent.reason`; append-or-confirm protects delivery identity/content but does not itself establish classification, masking, access, retention or export policy.
+- Distinguishes the ordinary reconciliation case/outbox path, which stores attempt/provider/tool identity and evidence digest rather than raw provider request/receipt references, from the provider-usage and overrun paths that do retain them.
+- Traces contract version into generated provider tool IDs, reconciliation/overrun records and exact Owner approval checks. Notes that the Foundation approval artifact has a separate 256-character bound on its listed identity/reference fields; this does not prove a universal upstream/downstream limit.
+- Does not accept the candidate 256/512-character request/receipt ceilings or 128-character contract-version ceiling. Calls for classification, audit minimization, complete export/retention consumer inventory, persisted-value census and historical read/migration compatibility before any limit is selected.
+- Preserves no truncation, no silent identity rewrite, Business-scoped reads, exact Owner approval binding, `outcome_unknown`, unresolved reservation and no-blind-replay.
+
+Documentation/source-characterization only. No application code/tests/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production settings changed; no application tests run. D04 remains OPEN / NOT ACCEPTED pending decisions and evidence; D02/D01 and Architecture/Security remain open; A9 remains OPEN / NOT PROVEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.
+

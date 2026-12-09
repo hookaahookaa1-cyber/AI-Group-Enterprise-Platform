@@ -87,13 +87,20 @@ class SavepointCleanupFailureConnection(sqlite3.Connection):
         super().__init__(*args, **kwargs)
         self.fail_next_rollback_to = False
         self.fail_next_release = False
+        self.fail_release_after_rollback = False
         self.fail_next_outer_rollback = False
 
     def execute(self, sql, parameters=()):
         statement = sql.strip().upper()
-        if self.fail_next_rollback_to and statement.startswith("ROLLBACK TO SAVEPOINT"):
-            self.fail_next_rollback_to = False
-            raise sqlite3.OperationalError("injected ROLLBACK TO SAVEPOINT failure")
+        if statement.startswith("ROLLBACK TO SAVEPOINT"):
+            if self.fail_next_rollback_to:
+                self.fail_next_rollback_to = False
+                raise sqlite3.OperationalError("injected ROLLBACK TO SAVEPOINT failure")
+            cursor = super().execute(sql, parameters)
+            if self.fail_release_after_rollback:
+                self.fail_release_after_rollback = False
+                self.fail_next_release = True
+            return cursor
         if self.fail_next_release and statement.startswith("RELEASE SAVEPOINT"):
             self.fail_next_release = False
             raise sqlite3.OperationalError("injected RELEASE SAVEPOINT failure")
@@ -587,7 +594,10 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                             Employee("EMP-OUTER-KEPT", "Outer transaction record"),
                         )
                         fault_repository.append_audit = append_then_raise_for_provisioning
-                        setattr(fault_connection, f"fail_next_{failure_kind}", True)
+                        if failure_kind == "release":
+                            fault_connection.fail_release_after_rollback = True
+                        else:
+                            fault_connection.fail_next_rollback_to = True
                         with self.assertRaises(SQLiteTransactionCleanupError) as caught:
                             fault_service.provision(
                                 fault_owner_context, blueprint.blueprint_id,

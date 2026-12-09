@@ -15913,3 +15913,11 @@
 - `20953b72ecd4` docs(d02): add FND-074 transaction revalidation conformance test
 
 <!-- activity-event:push:20953b72ecd4d714afea3b8e0d5a45fe1205771f -->
+
+## 2026-12-09T19:23:57.053Z — Push to refs/heads/fix/w1-fnd074-superseded-retry-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bbc504f1c101` docs(w1): record FND-074 supersession race regression
+
+<!-- activity-event:push:bbc504f1c101ee4ca9d7100e2e884dd5e77ac4ad -->

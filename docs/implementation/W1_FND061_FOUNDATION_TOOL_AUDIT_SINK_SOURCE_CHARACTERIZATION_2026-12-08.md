@@ -321,7 +321,7 @@ The fixture's credential provider deliberately raises if credentials are request
 | Foundation sink persists mapped event | Sink unit/reference SQLite tests | Trusted actor provenance, append-then-error, lost COMMIT acknowledgement, exact-event read-back |
 | Exact scope is checked by Foundation authorizer | Authorizer fixture tests | Provenance/approval of the task's initial scope selection or universal cross-stream scope mapping |
 
-**Updated finding:** the repository has separate positive evidence for (a) Foundation worker identity authorization, (b) ToolBroker worker/role actor field selection, (c) runtime dependency wiring, and (d) Foundation sink persistence. It does not yet have one integrated test proving the same policy-bound execution's authenticated Foundation employee, claimed worker, role, attempt, exact task Scope and resulting persisted Foundation AuditEvent remain correctly bound end-to-end.
+**Historical finding (superseded by the 2026-12-09 regression below):** the four test surfaces were initially separate. The later bounded policy-bound actor-to-event regression in §8 now joins the real SQLite task claim/lease and invocation ledger, Foundation worker authorization, ToolBroker and concrete Foundation sink in one in-process execution. The regression proves the policy-bound worker/employee and attempt continuity into the persisted Foundation AuditEvents for that reference fixture. It does not prove external issuer/provider configuration, independent audit durability, typed append acknowledgement, append lost-ack recovery, production composition/deployment, task-scope provenance at initial task creation, or role-only policy acceptability.
 
 ### 11.6 Next bounded acceptance evidence
 
@@ -349,3 +349,19 @@ The single in-process execution asserts:
 - Both persisted events retain the exact Business scope, correlation and attempt reference; the temporary Foundation sessions are revoked.
 
 **Evidence boundary:** this is an in-process reference integration test with an in-memory Foundation repository and a real SQLite reference task store / invocation ledger sharing one connection. It does not establish external issuer/provider configuration, independently durable audit storage, typed append acknowledgement, append lost-ack recovery, production composition, or deployment. It does not prove that the selected scope was independently authorized at task creation, and it does not test or approve the role-only actor path. FND-061 remains PARTIAL / OPEN.
+
+
+## 12. Current-main matrix correction — 2026-12-09
+
+The earlier §11.5 sentence stating that no integrated worker-to-event test existed is superseded by §8. The current regression `test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor` in `tests/test_tia_foundation_authorizer.py` now exercises one policy-bound path through the real SQLite task claim/lease and invocation ledger, `FoundationAgentCapabilityAuthorizer`, `ToolBroker`, and concrete `FoundationRegistryToolAuditSink` writing to the in-memory Foundation reference repository.
+
+The test asserts:
+- selected worker equals the authenticated Foundation employee;
+- a real lease-generated attempt ID reaches the execution context and persisted `started` / `completed` events;
+- persisted events carry `action=tia.tool.invoke`, exact Business scope, task resource/correlation, worker actor and attempt metadata;
+- the adapter still receives the distinct role ID; and
+- temporary Foundation sessions are revoked.
+
+The correction is limited to the policy-bound reference execution. It does not close role-only actor policy, scope provenance at task creation, external credential issuer/provider configuration, independently durable audit storage, typed append acknowledgement, append rejection/lost-ack recovery, exact-event read-back, production composition/deployment or AD-040 assurance. FND-061 remains PARTIAL / OPEN.
+
+Documentation/source reconciliation only. No application tests run in this documentation change; no source/test/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes.

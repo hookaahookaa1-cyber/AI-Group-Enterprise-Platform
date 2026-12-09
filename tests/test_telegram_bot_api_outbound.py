@@ -119,6 +119,20 @@ class TelegramBotApiClientTests(unittest.TestCase):
             )
         with self.assertRaises(TypeError):
             TelegramBotApiClient(bot_token=TOKEN, transport=object())
+        with self.assertRaises(ValueError):
+            TelegramBotApiClient(
+                bot_token=TOKEN,
+                transport=FakeTransport(),
+                api_base_url="https://attacker.example",
+            )
+        with self.assertRaises(ValueError):
+            TelegramBotApiClient(
+                bot_token=TOKEN,
+                transport=FakeTransport(),
+                api_base_url="https://api.telegram.org:8443",
+            )
+        with self.assertRaises(ValueError):
+            TelegramBotApiClient(bot_token="123:token/extra", transport=FakeTransport())
 
 
 class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):

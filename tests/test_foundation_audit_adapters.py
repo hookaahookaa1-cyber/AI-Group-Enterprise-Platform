@@ -11,6 +11,8 @@ from group_foundation.audit_adapters import (
     SQLiteFoundationAuditAppendAdapter,
 )
 from ai_group_platform.unit_of_work import SQLiteRepositoryUnitOfWorkFactory, UnitOfWorkOutcome
+from group_foundation.models import Group
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.audit_contract import (
     AppendDisposition,
     ExactEventDisposition,
@@ -393,6 +395,66 @@ class FoundationAuditUnitOfWorkIntegrationTests(unittest.TestCase):
             staged, transaction_outcome=AppendDisposition.UNKNOWN,
         )
         self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+
+
+
+class FoundationAuditRegistryUnitOfWorkIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:", isolation_level=None)
+        self.registry = SQLiteRegistryRepository(connection=self.connection)
+        self.audit = SQLiteFoundationAuditAppendAdapter(self.connection)
+        self.factory = SQLiteRepositoryUnitOfWorkFactory(
+            self.connection,
+            repositories={"registry": self.registry, "foundation_audit": self.audit},
+        )
+        self.event = envelope(source_event_id="registry:group:G-UOW:created")
+
+    def tearDown(self):
+        self.registry.close()
+        self.connection.close()
+
+    def test_registry_and_foundation_append_commit_in_one_shared_uow(self):
+        with self.factory.transaction() as uow:
+            uow.repository("registry").add_group(Group("G-UOW", "Unit of Work Group"))
+            staged = uow.repository("foundation_audit").append(
+                self.event, transaction_ref=uow.transaction_ref,
+            )
+            self.assertEqual(staged.disposition, AppendDisposition.STAGED)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.COMMITTED)
+        resolved = self.audit.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+        self.assertIn("G-UOW", self.registry.groups)
+        self.assertEqual(
+            self.audit.read_exact(self.event).disposition,
+            ExactEventDisposition.FOUND_MATCH,
+        )
+
+    def test_shared_uow_rollback_refreshes_registry_cache_and_rejects_audit(self):
+        with self.assertRaisesRegex(RuntimeError, "abort shared work"):
+            with self.factory.transaction() as uow:
+                uow.repository("registry").add_group(Group("G-ROLLBACK", "Rollback Group"))
+                staged = uow.repository("foundation_audit").append(
+                    self.event, transaction_ref=uow.transaction_ref,
+                )
+                self.assertIn("G-ROLLBACK", self.registry.groups)
+                raise RuntimeError("abort shared work")
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.ROLLED_BACK)
+        resolved = self.audit.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
+        self.assertNotIn("G-ROLLBACK", self.registry.groups)
+        self.assertIsNone(
+            self.connection.execute(
+                "SELECT group_id FROM groups WHERE group_id = ?", ("G-ROLLBACK",),
+            ).fetchone(),
+        )
+        self.assertEqual(
+            self.audit.read_exact(self.event).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
 
 
 if __name__ == "__main__":

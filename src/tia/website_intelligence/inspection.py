@@ -11,6 +11,7 @@ from tia.companies.models import CounterpartyProfile
 from tia.evidence.models import EvidenceItem, EvidencePolarity
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository, EvidenceAlreadyExists
 from .ports import WebsiteInspectionAdapter
+from .html_parser import BasicHTMLWebsiteInspectionAdapter
 from .models import (
     ExtractedWebsiteFact, WebsiteInspectionContent, WebsiteInspectionResult,
     WebsitePageDocument,
@@ -117,13 +118,14 @@ class WebsiteInspectionService:
         )
 
     def inspect(
-        self, counterparty: CounterpartyProfile, adapter: WebsiteInspectionAdapter,
+        self, counterparty: CounterpartyProfile, adapter: WebsiteInspectionAdapter | None = None,
         *, evidence_id_namespace: str | None = None,
     ) -> tuple[EvidenceItem, ...]:
         if not isinstance(counterparty, CounterpartyProfile):
             raise TypeError("counterparty must be a CounterpartyProfile")
         if not counterparty.website_url:
             raise WebsiteInspectionError("Counterparty has no registered website URL")
+        adapter = adapter or BasicHTMLWebsiteInspectionAdapter()
         if callable(getattr(adapter, "inspect", None)) or not callable(
             getattr(adapter, "inspect_document", None)
         ):

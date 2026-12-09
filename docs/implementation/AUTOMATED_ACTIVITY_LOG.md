@@ -9328,3 +9328,11 @@
 - `7dffc56e4c4a` test(foundation): cover savepoint rollback across governance callers
 
 <!-- activity-event:push:7dffc56e4c4aab2af66a4c31c3f9651fe303530b -->
+
+## 2026-12-09T03:27:37.253Z — Push to refs/heads/test/w1-fnd055-all-governance-audit-callers-savepoint-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b8ce7c69e0b4` docs(w1): map savepoint regression to four governance callers
+
+<!-- activity-event:push:b8ce7c69e0b417a2f921e5437bcc55f999f4c424 -->

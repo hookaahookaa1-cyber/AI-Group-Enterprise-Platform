@@ -13858,3 +13858,11 @@
 - `b5dae9ce328b` docs(w1): refine FND-061 D02 closure requirements
 
 <!-- activity-event:push:b5dae9ce328ba2523883b115a3b24414c3c535da -->
+
+## 2026-12-09T18:21:29.968Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1ac6fdafaea9` docs(governance): place FND-061 decision in D05 register
+
+<!-- activity-event:push:1ac6fdafaea9f1f3ab0b2ee1889f1a2491a3afe8 -->

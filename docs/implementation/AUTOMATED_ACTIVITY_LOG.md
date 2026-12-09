@@ -9651,3 +9651,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-expose-landed-cost-analysis-api-20261209:e2c92187fccb17a30d9310d3fe496687a9cc051f -->
+
+## 2026-12-09T03:42:04.764Z — Push to refs/heads/feat/tia-expose-landed-cost-analysis-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14806e74ec3c` feat(tia): expose explicit landed-cost analysis API
+
+<!-- activity-event:push:14806e74ec3c27cfa816066f8936b12fc0b04f66 -->

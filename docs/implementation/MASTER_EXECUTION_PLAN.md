@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.71 — W1 A9 D01 UNKNOWN business and audit outcome ordering review (2026-12-09)
+**Version:** 3.72 — W1 A10 Foundation append and denial-preservation current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3130,4 +3130,16 @@ Added `docs/implementation/W1_A9_D01_UNKNOWN_BUSINESS_AND_AUDIT_OUTCOME_REVIEW_2
 - Lists fault tests for zero-row/conflicting ledger transitions, commit-then-error, hook/audit both-fail, append-then-error, crash after provider effect, completion-before-audit failure and same-key replay blocking.
 
 Documentation/source-characterization only. No application source/tests/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production settings changed; no application tests run. D01 and D02 remain OPEN / NOT ACCEPTED; D04 and Architecture/Security remain open; A9 remains OPEN / NOT PROVEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.
+
+### 17.92 W1 A10 — Foundation append and denial-preservation current-main revalidation — 2026-12-09
+
+Added `docs/implementation/W1_A10_FOUNDATION_APPEND_CURRENT_MAIN_REVALIDATION_2026-12-09.md` against main `587fb0582ad90142b2a3e73f023ec3c0aa596708`.
+
+- Corrects the stale PR #1067 A10 denial-preservation draft: current main routes scoped Group/Company/Business and legacy Business authorization denial paths through `_append_denial_audit`, which catches append failure, emits fixed payload-minimized diagnostic fields and swallows logger-handler failure before the intended `AccessDeniedError` / `RecordNotFoundError` is raised.
+- Revalidates current source blobs for scoped access, legacy access controller, Foundation repository Protocol, SQLite reference adapter and scoped-access tests.
+- Limits the positive finding to caller-result preservation for inspected paths and representative injected-append/logger-failure tests. Branch-exhaustive fault coverage, durable exception capture, alert delivery, operator acknowledgement and allowed-path append semantics are not established.
+- Confirms the generic Foundation `append_audit -> None` Protocol still lacks typed COMMITTED/REJECTED/UNKNOWN acknowledgement, transaction-ownership result, exact event-ID lookup, pinned snapshot or completeness proof. TIA append-or-confirm remains producer-specific.
+- Preserves UNKNOWN/no-blind-replay and requires an accepted Foundation identity, transaction, acknowledgement and same-event resolution contract before generic lost-ack conformance.
+
+Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A10, A9, D01/D02/D04, GAP-07 and Architecture/Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

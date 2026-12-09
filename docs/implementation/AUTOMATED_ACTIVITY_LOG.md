@@ -18150,3 +18150,14 @@
 - `9d405e49ac4d` test(tia): verify unknown readback never crosses invocation keys
 
 <!-- activity-event:push:9d405e49ac4d24c0ab61153620d31fbd8cdd84a3 -->
+
+## 2026-12-09T20:59:41.521Z — PR #1262 opened: fix(tia): prove exact invocation UNKNOWN transition before recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9d405e49ac4d24c0ab61153620d31fbd8cdd84a3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5742153268:9d405e49ac4d24c0ab61153620d31fbd8cdd84a3 -->

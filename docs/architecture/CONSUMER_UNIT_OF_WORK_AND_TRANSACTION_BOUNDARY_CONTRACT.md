@@ -57,3 +57,14 @@ The provider-neutral repository unit-of-work contract is now owned by `ai_group_
 PR [#585](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/585) merged at `b3550bea084bc18e26b17ec5e4a1ecadf060e0a4`; Enterprise Batch [46599125518](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599125518) passed 842 tests with 0 failures/errors/skips.
 
 This is a transaction-boundary foundation, not a complete persistence engine. Optimistic concurrency, repository idempotency, schema migration/version governance, cross-database atomicity, backup/restore acceptance and production storage remain separate work under Issue #521. No production database has been selected.
+
+
+## Transaction identity and final outcome — additive contract extension
+
+The repository-only unit-of-work view now exposes:
+- `transaction_ref`: an opaque reference unique to this exact outer transaction. It is not an event ID, idempotency key, invocation ID or correlation ID.
+- `outcome`: `ACTIVE` while the context is open; `COMMITTED` after the owner receives a successful commit acknowledgement; `ROLLED_BACK` only after rollback is confirmed; and `UNKNOWN` when commit/rollback completion cannot be proven (including a lost COMMIT acknowledgement after the database may have committed).
+
+The unit-of-work factory remains the sole transaction owner. Repositories joining the transaction must use the exact shared connection and return only staged receipts bound to `transaction_ref`. After the context exits, the owner resolves those receipts from the final outcome. If the outcome is `UNKNOWN`, the receipt remains ambiguous until the repository performs exact-event read-back against an authoritative consistency boundary; a missing or stale lookup must not be treated as rejection.
+
+The SQLite reference adapter exposes this contract for local conformance tests only. The transaction reference does not establish distributed transaction support, production durability, independent failure domains or a production database selection.

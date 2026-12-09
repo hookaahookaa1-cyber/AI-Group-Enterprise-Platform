@@ -10780,3 +10780,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48231404477:1:success -->
+
+## 2026-12-09T04:51:23.069Z — Push to refs/heads/docs/tia-commercial-domain-source-to-code-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ee4ec25a446d` docs(tia): clarify D07 opportunity ownership boundary
+
+<!-- activity-event:push:ee4ec25a446d8d9f49d6ba5586b716013f96378c -->

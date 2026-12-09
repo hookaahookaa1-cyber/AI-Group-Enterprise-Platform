@@ -69,7 +69,10 @@ The unresolved count is 9 + 2 + 1 + 1 + 1 = 14. FND-033 is no longer part of the
 **Exact caller/source revalidation remains unchanged:**
 
 - The four caller rows remain exactly `decision.create`, `decision.transition`, `policy.create`, `policy.transition`; decision actions are EC-03 and policy actions EC-04.
-- Decision and policy transition graphs remain the finite source-enumerated sets recorded below; no new action values or event classes are introduced.
+- Decision transition outcomes are finite: `draft`, `submitted`, `under_review`, `approved`, `rejected`, `deferred`, `superseded`, `withdrawn`. Reachable edges: DRAFT→SUBMITTED/WITHDRAWN; SUBMITTED→UNDER_REVIEW/WITHDRAWN; UNDER_REVIEW→APPROVED/REJECTED/DEFERRED/WITHDRAWN; APPROVED→SUPERSEDED; DEFERRED→SUBMITTED/WITHDRAWN; REJECTED/SUPERSEDED/WITHDRAWN terminal.
+- Policy statuses are `draft`, `active`, `inactive`, `retired`; reachable edges: DRAFT→ACTIVE/RETIRED; ACTIVE→INACTIVE/RETIRED; INACTIVE→ACTIVE/RETIRED; RETIRED terminal. No new action values or event classes are introduced.
+- Invalid transitions, failed Owner/SoD checks and failed preconditions do not reach the audit helper; these four paths do not emit a separate denial event.
+- Existing `tests/test_decision_policy_governance.py` covers lifecycle/SoD, scope rejection, reopen and broader transaction rollback; the new regressions add nested append-then-error, outer rollback and caller-owned transaction behavior.
 - Trusted wrapper actor lineage remains mixed and caller-specific. Lower-level governance methods still accept caller-supplied actor strings and are not the trusted identity boundary.
 - Creation validates `scope_key` against existing Group/Company/Business registries; transition uses persisted record scope.
 - The helper still generates a fresh random event ID, does not explicitly pass correlation ID and copies transition rationale into audit `reason`. Stable retry identity, actor/principal mapping, caller completeness and D04 rationale minimization remain open.

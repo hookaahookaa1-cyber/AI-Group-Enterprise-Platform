@@ -13493,3 +13493,14 @@
 - First line: FND-074 current-main correction against `1639aec2200a6b5f2f34d80355df28ead032d117`:
 
 <!-- activity-event:comment:7560993098 -->
+
+## 2026-12-09T18:06:39.701Z — PR #1228 opened: docs(w1): correct FND-074 nested transaction evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 21b037a71c0f79d6ea251db468e3f09295fbeacb
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739389235:21b037a71c0f79d6ea251db468e3f09295fbeacb -->

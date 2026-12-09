@@ -212,6 +212,32 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
         )
         self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
 
+    def test_exact_absence_is_unknown_while_another_writer_is_uncommitted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = f"{directory}/foundation-audit-writer.sqlite"
+            writer = sqlite3.connect(path, isolation_level=None)
+            reader = sqlite3.connect(path, isolation_level=None, timeout=0.05)
+            try:
+                writer_adapter = SQLiteFoundationAuditAppendAdapter(writer)
+                reader_adapter = SQLiteFoundationAuditAppendAdapter(reader)
+                writer.execute("BEGIN IMMEDIATE")
+                staged = writer_adapter.append(self.event, transaction_ref="uow:writer")
+                self.assertEqual(staged.disposition, AppendDisposition.STAGED)
+                self.assertEqual(
+                    reader_adapter.read_exact(self.event).disposition,
+                    ExactEventDisposition.UNKNOWN,
+                )
+                writer.commit()
+                self.assertEqual(
+                    reader_adapter.read_exact(self.event).disposition,
+                    ExactEventDisposition.FOUND_MATCH,
+                )
+            finally:
+                if writer.in_transaction:
+                    writer.rollback()
+                writer.close()
+                reader.close()
+
     def test_event_survives_connection_reopen(self):
         with tempfile.TemporaryDirectory() as directory:
             path = f"{directory}/foundation-audit.sqlite"

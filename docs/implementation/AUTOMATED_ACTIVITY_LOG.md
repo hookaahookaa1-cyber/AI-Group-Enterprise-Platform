@@ -9336,3 +9336,14 @@
 - `b8ce7c69e0b4` docs(w1): map savepoint regression to four governance callers
 
 <!-- activity-event:push:b8ce7c69e0b417a2f921e5437bcc55f999f4c424 -->
+
+## 2026-12-09T03:27:44.037Z — PR #1175 opened: test(foundation): cover savepoint rollback across governance callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b8ce7c69e0b417a2f921e5437bcc55f999f4c424
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726005737:b8ce7c69e0b417a2f921e5437bcc55f999f4c424 -->

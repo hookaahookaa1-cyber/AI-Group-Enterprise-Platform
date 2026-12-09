@@ -13954,3 +13954,14 @@
 - `db011450ceaf` docs(d05): classify FND-061 ToolBroker actor and effect paths (#1231)
 
 <!-- activity-event:push:db011450ceafec41378cc6c7fd3e71a4874aa05f -->
+
+## 2026-12-09T18:23:42.313Z — PR #1231 closed: docs(d05): classify FND-061 ToolBroker actor and effect paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 724817f05a13e5c759a7d89d495e28d2ca29d250
+- Base: main
+- Merged: true
+- Merge commit: db011450ceafec41378cc6c7fd3e71a4874aa05f
+
+<!-- activity-event:pull_request:closed:5739646531:724817f05a13e5c759a7d89d495e28d2ca29d250 -->

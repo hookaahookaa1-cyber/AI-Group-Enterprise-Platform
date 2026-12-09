@@ -103,7 +103,7 @@ class SQLiteFoundationAuditAppendAdapter:
         if connection.in_transaction:
             raise RuntimeError("adapter initialization requires an idle connection")
         self._connection = connection
-        self._staged_by_transaction: dict[str, set[tuple[str, str]]] = {}
+        self._staged_by_transaction: dict[str, dict[tuple[str, str], int]] = {}
         self._connection.execute(
             f"""
             CREATE TABLE IF NOT EXISTS {self._TABLE} (
@@ -251,7 +251,8 @@ class SQLiteFoundationAuditAppendAdapter:
                     return FoundationAuditAppendReceipt.for_envelope(
                         envelope, AppendDisposition.COMMITTED,
                     )
-            self._staged_by_transaction.setdefault(transaction_ref, set()).add(envelope.identity)
+            pending = self._staged_by_transaction.setdefault(transaction_ref, {})
+            pending[envelope.identity] = pending.get(envelope.identity, 0) + 1
             return FoundationAuditAppendReceipt.for_envelope(
                 envelope, AppendDisposition.STAGED, transaction_ref=transaction_ref,
             )
@@ -321,7 +322,9 @@ class SQLiteFoundationAuditAppendAdapter:
         if expected.identity != receipt.identity:
             return receipt.resolve(AppendDisposition.UNKNOWN)
         lookup = self.read_exact(expected)
-        staged_identities.discard(receipt.identity)
+        staged_identities[receipt.identity] -= 1
+        if staged_identities[receipt.identity] <= 0:
+            del staged_identities[receipt.identity]
         if not staged_identities:
             self._staged_by_transaction.pop(transaction_ref, None)
         if lookup.disposition == ExactEventDisposition.FOUND_MATCH:

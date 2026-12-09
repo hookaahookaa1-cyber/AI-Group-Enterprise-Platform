@@ -10047,3 +10047,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48224915386:1:failure -->
+
+## 2026-12-09T04:00:03.560Z — Push to refs/heads/fix/tia-discovery-business-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `978ae5728144` fix(tia): scope discovery candidate reads to request
+
+<!-- activity-event:push:978ae5728144bb3f070f01123c57496c035a56d6 -->

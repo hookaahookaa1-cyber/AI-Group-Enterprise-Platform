@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.74 — W1 D02 EC-11 recovery proof current-main revalidation (2026-12-09)
+**Version:** 3.75 — W1 D02 EC-10 Group Tool witness current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3166,4 +3166,16 @@ Added `docs/implementation/W1_D02_EC11_RECOVERY_PROOF_CURRENT_MAIN_REVALIDATION_
 - Reasserts that even VERIFIED_MATCH and write-outcome resolution retain `append_blocked=True`; no restore/replay/append-unblock authority follows from proof verification.
 
 Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. EC-11 D02, EC-10 witness/anchor and Architecture/Security remain open; D01/D04 and AD-040 remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.95 W1 D02 EC-10 — Group Tool Witness current-main revalidation — 2026-12-09
+
+Added `docs/implementation/W1_D02_EC10_GROUP_TOOL_WITNESS_CURRENT_MAIN_REVALIDATION_2026-12-09.md` against main `13aefed17a0f7dc41b4bb7dca7a0cbcd83e5b6fb`.
+
+- Revalidates immutable Group Tool event/hash-chain, fail-closed append-witness coordinator, Foundation composition factory, separate witness-history proof reader and independent anchor Protocol.
+- Confirms `AuditAppendWitnessStore` still exposes point intent/head reads, prepare/finalize and unresolved `list_prepared`; it does not expose authenticated complete committed-history enumeration or cryptographic receipt verification in the runtime contract.
+- Correctly distinguishes the separate signed `AuditWitnessHistoryReader` reference module from integration with the append coordinator; no concrete production history reader, witness store or anchor store was identified.
+- Factory accepts caller-supplied witness store and audit connection; it selects no production provider or independent failure domain. In-memory and test SQLite adapters remain reference/test implementations.
+- Preserves EC-10/EC-11 and Foundation/TIA/provider evidence separation, fail-closed UNKNOWN/no-blind-replay, and no restore/replay/append-unblock authorization.
+
+Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. EC-10 D02 and Architecture/Security remain open; D01/D04 and AD-040 remain separate gates; EC-11 recovery remains Group Tool-only and append-blocked; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

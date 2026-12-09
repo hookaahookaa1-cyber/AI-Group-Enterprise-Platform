@@ -1,5 +1,6 @@
 """HTTP adapter tests for the opt-in Telegram Owner message webhook."""
 
+import asyncio
 import sqlite3
 import unittest
 
@@ -19,6 +20,7 @@ from group_operating_systems.mobile.telegram_owner_messages import (
 )
 from ai_group_api.telegram_webhook import (
     TELEGRAM_OWNER_MESSAGE_WEBHOOK_PATH,
+    _read_bounded_body,
     register_telegram_owner_message_webhook,
 )
 
@@ -172,6 +174,44 @@ class TelegramWebhookRouteTests(unittest.TestCase):
             headers={**self.headers(), "Content-Type": "application/json"},
         )
         self.assertEqual(response.status_code, 413)
+
+
+    def test_bounded_body_reader_stops_consuming_chunks_at_limit(self):
+        class ChunkedRequest:
+            def __init__(self):
+                self.consumed = 0
+
+            async def stream(self):
+                self.consumed += 1
+                yield b"a" * 60000
+                self.consumed += 1
+                yield b"b" * 5536
+
+        request = ChunkedRequest()
+        body = asyncio.run(_read_bounded_body(request))
+        self.assertEqual(len(body), 65536)
+        self.assertEqual(request.consumed, 2)
+
+    def test_bounded_body_reader_rejects_before_consuming_later_chunks(self):
+        from fastapi import HTTPException
+
+        class ChunkedRequest:
+            def __init__(self):
+                self.consumed = 0
+
+            async def stream(self):
+                self.consumed += 1
+                yield b"a" * 60000
+                self.consumed += 1
+                yield b"b" * 6000
+                self.consumed += 1
+                yield b"must-not-be-read"
+
+        request = ChunkedRequest()
+        with self.assertRaises(HTTPException) as caught:
+            asyncio.run(_read_bounded_body(request))
+        self.assertEqual(caught.exception.status_code, 413)
+        self.assertEqual(request.consumed, 2)
 
     def test_webhook_route_is_not_exposed_in_openapi(self):
         schema = self.client.get("/openapi.json")

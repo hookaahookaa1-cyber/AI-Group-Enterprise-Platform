@@ -329,6 +329,75 @@ class TIARequestApiTests(unittest.TestCase):
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertIn("tia.discovery.run", actions)
 
+    def test_manual_discovery_api_rejects_invalid_source_metadata_before_write(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Fish oil supplier discovery",
+                "product": {
+                    "product_name": "Crude Fish Oil",
+                    "grade_or_intended_use": "Food-grade raw material",
+                },
+                "target_countries": ["Peru"],
+                "annual_quantity_tonnes": "30000",
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        for expected, target in [
+            (1, "ready_for_discovery"), (2, "in_discovery"),
+        ]:
+            response = self.client.patch(
+                f"/api/v1/tia/requests/{request_id}",
+                params={"business_id": "BUS-TIA"},
+                headers=self.headers,
+                json={"expected_version": expected, "target_status": target},
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+
+        valid = {
+            "legal_name": "Andes Marine Oils SAC",
+            "country": "Peru",
+            "roles": ["manufacturer", "exporter"],
+            "source_url": "https://supplier.example/about",
+            "source_name": "Supplier public website",
+            "discovered_at": "2026-12-09T12:00:00Z",
+            "website_url": "https://supplier.example",
+        }
+        invalid_seeds = []
+        credentialed_source = dict(valid, source_url="https://user:secret@supplier.example/about")
+        invalid_seeds.append(credentialed_source)
+        malformed_website = dict(valid, website_url="https://")
+        invalid_seeds.append(malformed_website)
+        timezone_naive = dict(valid, discovered_at="2026-12-09T12:00:00")
+        invalid_seeds.append(timezone_naive)
+
+        for seed in invalid_seeds:
+            with self.subTest(seed=seed):
+                response = self.client.post(
+                    f"/api/v1/tia/requests/{request_id}/discovery-candidates",
+                    params={"business_id": "BUS-TIA"},
+                    headers=self.headers,
+                    json={"candidates": [seed]},
+                )
+                self.assertEqual(response.status_code, 422, response.text)
+
+        self.assertEqual(
+            self.discovery_repository.list_for_request(
+                request_id, business_id="BUS-TIA",
+            ),
+            (),
+        )
+        self.assertNotIn(
+            "tia.discovery.run",
+            {event.action for event in self.foundation.repository.audit_events},
+        )
+
     def test_discovery_candidate_acceptance_promotes_counterparty_idempotently(self):
         created = self.client.post(
             "/api/v1/tia/requests",

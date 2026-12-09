@@ -13202,3 +13202,14 @@
 - `9df3e4c6971b` docs(w1): log FND-028 TIA permission expansion
 
 <!-- activity-event:push:9df3e4c6971bf8ced24ac2e0dc6e0221f5491227 -->
+
+## 2026-12-09T17:09:39.152Z — PR #1225 opened: docs(w1): expand FND-028 TIA scoped permission callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9df3e4c6971bf8ced24ac2e0dc6e0221f5491227
+- Base: main
+- Merged: false
+- Merge commit: a5b1ea56ae0b6cd614a30ff26c39b2cac06fe92c
+
+<!-- activity-event:pull_request:opened:5738442325:9df3e4c6971bf8ced24ac2e0dc6e0221f5491227 -->

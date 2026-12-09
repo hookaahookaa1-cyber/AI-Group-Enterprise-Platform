@@ -18110,3 +18110,11 @@
 - `7462bcbbebec` test(tia): cover unknown transition proof and lost acknowledgement
 
 <!-- activity-event:push:7462bcbbebeca9a9a5b9ee88c93228246013e3c4 -->
+
+## 2026-12-09T20:58:44.787Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d4e8845e431e` fix(tia): resolve unknown transition through exact readback
+
+<!-- activity-event:push:d4e8845e431ebdae6b2b9accef73963419b89cb5 -->

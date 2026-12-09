@@ -11240,3 +11240,13 @@
 - First line: ## D07 status reconciliation — 2026-12-09
 
 <!-- activity-event:comment:7541253299 -->
+
+## 2026-12-09T05:20:05.113Z — PR #1195 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1195#issuecomment-7541252266
+- First line: Closing this older design draft as superseded by the current-main, separately reviewed artifacts: #1196 (TIA–D07 linkage), #1197 (Product/Service reference), #1198 (Counterparty Capability Network), #1199 (Capability-Led Intake & Commercial
+
+<!-- activity-event:comment:7541252266 -->

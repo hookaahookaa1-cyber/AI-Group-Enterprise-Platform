@@ -597,6 +597,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                         self.assertEqual(caught.exception.stage, failure_kind)
                         self.assertEqual(caught.exception.operation_error_type, "RuntimeError")
                         self.assertEqual(caught.exception.cleanup_error_type, "OperationalError")
+                        self.assertNotIn("original nested provisioning audit failure", str(caught.exception))
                         self.assertTrue(fault_connection.in_transaction)
                         with self.assertRaises(SQLiteRepositoryQuarantinedError):
                             with fault_repository.transaction():
@@ -625,7 +626,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                     restart_repository.list_audit_events(
                         resource_type="company_provisioning",
                     ),
-                    [],
+                    (),
                 )
             finally:
                 restart_connection.close()

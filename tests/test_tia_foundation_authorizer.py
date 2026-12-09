@@ -19,9 +19,13 @@ from group_foundation.trusted_identity import (
 )
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.execution import AgentExecutionDenied
+from tia.agents.execution import AgentExecutionDenied, AgentExecutionService
+from tia.agents.contracts import AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer, FoundationModelUsageActorResolver
+from tia.agents.audit_sink import FoundationRegistryToolAuditSink
+from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
+from tia.agents.tool_broker import ToolBroker, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec
 
 
 ISSUER = "https://workload.example"
@@ -390,6 +394,115 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             )
         finally:
             db.close()
+
+
+    def test_policy_bound_execution_persists_authenticated_worker_as_foundation_tool_actor(self):
+        app, task, role, base_authorizer = build_fixture(rotating=True)
+        provider = WorkerCredentialProvider(base_authorizer.credential_provider)
+        authorizer = FoundationAgentCapabilityAuthorizer(app, credential_provider=provider)
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id=EMPLOYEE,
+            allowed_alternate_worker_ids=("EMPLOYEE-OTHER",),
+            allowed_role_ids=(ROLE_ID,), effect_class=AgentEffectClass.READ_ONLY,
+        )
+        policy_task = replace(task, execution_policy=policy)
+
+        db = sqlite3.connect(":memory:")
+        ledger = SQLiteTIAToolInvocationLedger(db)
+        tool_id = "tia.test.policy-bound-audit"
+        output_contract = role.output_contracts[0]
+        spec = ToolSpec(
+            tool_id, CAPABILITY, role.input_contracts[0], output_contract,
+            effect=ToolEffect.READ_ONLY,
+        )
+
+        class Adapter:
+            def __init__(self):
+                self.actor_ids = []
+                self.scopes = []
+
+            async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
+                self.actor_ids.append(actor_id)
+                self.scopes.append((scope, correlation_id, task_id))
+                return ToolCallResult(
+                    tool_id=tool_id, output_contract=output_contract,
+                    payload={"accepted": True},
+                )
+
+        class LeaseValidator:
+            def __init__(self):
+                self.calls = []
+
+            def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
+                self.calls.append((task_id, worker_id, attempt_id, fencing_generation))
+                return (
+                    task_id == policy_task.task_id
+                    and worker_id == EMPLOYEE
+                    and attempt_id == "attempt-fnd061-1"
+                    and fencing_generation == 1
+                )
+
+        adapter = Adapter()
+        sink = FoundationRegistryToolAuditSink(app.repository)
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {tool_id: adapter},
+            capability_authorizer=authorizer, audit_sink=sink,
+            invocation_ledger=ledger,
+        )
+        lease_validator = LeaseValidator()
+
+        class Executor:
+            async def run(self, context):
+                self.context = context
+                await broker.invoke(
+                    context, tool_id, {"request": "bounded-test"},
+                    idempotency_key="fnd061-policy-bound-invocation-1",
+                )
+                now = datetime.now(timezone.utc)
+                return AgentTaskResult(
+                    task_id=context.task.task_id, role_id=context.role.role_id,
+                    scope=context.task.scope, correlation_id=context.task.correlation_id,
+                    status=AgentTaskStatus.SUCCEEDED,
+                    output_contract=context.role.output_contracts[0],
+                    output_payload={"completed": True}, evidence_ids=(), warnings=(),
+                    started_at=now, finished_at=now,
+                )
+
+        executor = Executor()
+        try:
+            result = asyncio.run(AgentExecutionService().execute(
+                policy_task, authorizer=authorizer, executor=executor,
+                fencing_generation=1, lease_validator=lease_validator,
+                worker_id=EMPLOYEE, attempt_id="attempt-fnd061-1",
+            ))
+
+            self.assertEqual(result.status, AgentTaskStatus.SUCCEEDED)
+            self.assertTrue(executor.context.worker_identity_verified)
+            self.assertEqual(executor.context.worker_id, EMPLOYEE)
+            self.assertEqual(executor.context.attempt_id, "attempt-fnd061-1")
+            self.assertEqual(lease_validator.calls, [
+                (policy_task.task_id, EMPLOYEE, "attempt-fnd061-1", 1),
+                (policy_task.task_id, EMPLOYEE, "attempt-fnd061-1", 1),
+            ])
+            self.assertEqual(adapter.actor_ids, [ROLE_ID])
+            self.assertEqual(adapter.scopes, [(SCOPE, "CORR-1", "TASK-1")])
+
+            events = app.repository.list_audit_events(
+                correlation_id="CORR-1", resource_type="tia_tool_invocation",
+                resource_id="TASK-1",
+            )
+            self.assertEqual([event.outcome for event in events], ["started", "completed"])
+            self.assertTrue(all(event.actor_id == EMPLOYEE for event in events))
+            self.assertTrue(all(event.action == "tia.tool.invoke" for event in events))
+            self.assertTrue(all(event.scope_key == "business:BUSINESS-1" for event in events))
+            self.assertTrue(all("attempt_id=attempt-fnd061-1" in event.reason for event in events))
+            self.assertTrue(all("raw-secret-or-payload" not in event.reason for event in events))
+            sessions = app.sessions.list_for_employee(EMPLOYEE)
+            self.assertTrue(sessions)
+            self.assertTrue(all(not session.active for session in sessions))
+        finally:
+            db.close()
+
 
 
 if __name__ == "__main__":

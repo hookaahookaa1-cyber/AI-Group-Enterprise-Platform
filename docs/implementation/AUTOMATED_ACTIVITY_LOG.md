@@ -10164,3 +10164,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48225827148:1:success -->
+
+## 2026-12-09T04:06:38.001Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93a133deca05` feat(tia): ingest manually sourced discovery candidates (#1183)
+
+<!-- activity-event:push:93a133deca05488a45e5a83ecb84ed6fa9ceabd6 -->

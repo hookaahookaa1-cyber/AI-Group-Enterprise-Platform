@@ -446,6 +446,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             request_id="APR-CF-NESTED-AUDIT-FAIL", blueprint_id=blueprint.blueprint_id,
         )
         original_append = self.repository.append_audit
+        baseline_events = self.repository.list_audit_events()
 
         def append_then_raise_for_provisioning(event):
             original_append(event)
@@ -471,10 +472,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                 self.assertEqual(self.repository.list_audit_events(
                     resource_type="company_provisioning",
                 ), ())
-                self.assertFalse(any(
-                    event.action in {"company.create", "business.create"}
-                    for event in self.repository.list_audit_events()
-                ))
+                self.assertEqual(self.repository.list_audit_events(), baseline_events)
         finally:
             self.repository.append_audit = original_append
 

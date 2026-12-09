@@ -33,4 +33,4 @@ jobs:
       - name: Run Group Foundation audit contract tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_foundation_audit_contract
+        run: python -m unittest -v tests.test_foundation_audit_contract tests.test_foundation_audit_adapters

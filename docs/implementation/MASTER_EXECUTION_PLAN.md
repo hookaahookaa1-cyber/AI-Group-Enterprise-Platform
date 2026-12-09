@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.96 — FND-074 successful-COMMIT/lost-ack reference regression (2026-12-09)
+**Version:** 3.97 — FND-055 nested SAVEPOINT cleanup-failure characterization (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `06883bb724e4f88396918618c6dc28a238c0e9a9` (2026-12-09; PR #1234 closed FND-074 D05 row classification)
+**Current main HEAD before this documentation increment:** `435fa9022d3050fbef5cce352242942a4438b78f` (2026-12-09; PR #1236 characterized FND-055 rollback-to cleanup failure)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3418,3 +3418,12 @@ Added `test_successful_commit_with_lost_ack_retries_by_blueprint_version` to `te
 - This closes the successful-COMMIT/lost-ack retry characterization for the local SQLite reference adapter.
 - It does not add a typed append/commit receipt, exact-event lookup API, process-kill/restart proof, independent audit durability or production database conformance.
 - No runtime or schema change. D05 FND-074 remains WITNESS_REQUIRED; D02 FND-074 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.116 W1 D02 / FND-055 — nested SAVEPOINT cleanup-failure hazard — 2026-12-09
+
+PR #1236 adds `test_nested_savepoint_cleanup_failure_can_be_caught_and_committed` to the Company Factory transaction regression suite. A test-only SQLite connection raises before executing ROLLBACK TO SAVEPOINT after the nested provisioning audit append fails. The cleanup error masks the original append error; the outer caller catches it and commits, and a fresh file-backed connection confirms that nested Company/Business/provisioning/audit writes persisted alongside unrelated outer work.
+
+- This is a demonstrated cleanup-failure hazard, not an accepted behavior.
+- RELEASE SAVEPOINT failure is not tested. D02 must decide outer rollback-only propagation, connection quarantine/read-model invalidation and caller-visible error precedence before any runtime remediation.
+- Test-only characterization; no runtime/schema change. FND-055 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.

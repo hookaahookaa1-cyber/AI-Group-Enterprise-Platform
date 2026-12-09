@@ -1,8 +1,8 @@
 # W1 D02 — FND-055 Nested SAVEPOINT Cleanup-Failure Reconciliation
 
 **Date:** 2026-12-09  
-**Baseline:** `main` at `8bf318a09b1c75a30253dd47b63f85d2b2de4d94`  
-**Status:** BOUNDED SOURCE / TEST REVIEW — NORMAL SAVEPOINT FAILURE ISOLATION IMPLEMENTED; SAVEPOINT CLEANUP-FAILURE SAFETY NOT PROVEN  
+**Baseline:** `main` at `435fa9022d3050fbef5cce352242942a4438b78f` (post-PR #1236)  
+**Status:** BOUNDED SOURCE / TEST REVIEW — NORMAL SAVEPOINT ISOLATION IMPLEMENTED; ROLLBACK-TO CLEANUP-FAILURE HAZARD CHARACTERIZED; D02 REMEDIATION DECISION OPEN  
 **Related:** Issue #521; FND-055; D02-W1-FND055-001; PR #1171; `src/group_foundation/sqlite_repository.py`; `tests/test_decision_policy_governance.py`; `W1_FND055_NESTED_TRANSACTION_FAILURE_PROPAGATION_D02_PROPOSAL_2026-12-08.md`.
 
 ## 1. Scope
@@ -65,6 +65,23 @@ No runtime implementation is authorized by this review. Any change to transactio
 
 ## 6. Disposition and non-authorization
 
-**FND-055 remains PARTIAL / OPEN.** D02-W1-FND055-001 closes the ordinary nested SAVEPOINT behavior for the SQLite reference adapter, not cleanup failure handling, generic Foundation audit acknowledgement, lost-COMMIT-ack recovery, stable event identity, actor/principal mapping, D04 reason-field treatment, independent witness durability, production database conformance or AD-040.
+**FND-055 remains PARTIAL / OPEN.** D02-W1-FND055-001 closes ordinary nested SAVEPOINT behavior for the SQLite reference adapter only. PR #1236 adds a test-only characterization proving that a failure of ROLLBACK TO SAVEPOINT can mask the original nested audit-append failure and permit nested writes to persist if the outer caller catches the cleanup error and commits. This is a demonstrated hazard, not an accepted behavior or remediation.
 
-Documentation/source review only. No application source or tests changed or run. No runtime, test, schema, API, permission, provider, credential, key, telemetry, retention/export, deployment or production setting changed. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain NOT ACCEPTED.
+The RELEASE SAVEPOINT failure branch, outer rollback-only/quarantine semantics, read-model invalidation, caller-visible error precedence, typed Foundation audit acknowledgement, stable event identity, actor/principal mapping, D04 reason treatment, independent witness durability, production database conformance and AD-040 remain open.
+
+PR #1236 changed tests only; no local tests were run. No runtime, schema, API, permission, provider, credential, key, telemetry, retention/export, deployment or production setting changed. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain NOT ACCEPTED.
+
+
+## 7. ROLLBACK TO SAVEPOINT cleanup-failure characterization — 2026-12-09
+
+PR #1236 adds `test_nested_savepoint_cleanup_failure_can_be_caught_and_committed` to `tests/test_strategy_company_provisioning.py`:
+
+1. A test-only SQLite connection subclass injects an OperationalError **before** executing `ROLLBACK TO SAVEPOINT`.
+2. The Company Factory nested operation first inserts Company/Business/provisioning/audit rows; the test audit wrapper then raises the original append error.
+3. The nested transaction cleanup attempts `ROLLBACK TO SAVEPOINT`, but the injected cleanup error replaces/masks the original append error. No rollback-only marker or connection quarantine is set.
+4. The outer caller catches the cleanup error and exits its own transaction normally. The outer COMMIT persists the nested Company, Business, provisioning record and audit event alongside an unrelated outer employee write.
+5. A fresh file-backed connection confirms the persisted state.
+
+This demonstrates the exact hazard: **nested cleanup failure can defeat savepoint isolation if the outer caller catches the cleanup exception and commits.** The test uses a synthetic fault injection, not a real disk/device failure. It does not test RELEASE SAVEPOINT failure. The result must not be treated as acceptable transaction behavior.
+
+**D02 decision required before remediation:** decide whether cleanup failure marks the outer transaction rollback-only, quarantines the connection and invalidates the in-memory read model; define caller-visible precedence for original-operation vs cleanup failure; and add separate RELEASE-failure coverage. No runtime fix is authorized by this characterization.

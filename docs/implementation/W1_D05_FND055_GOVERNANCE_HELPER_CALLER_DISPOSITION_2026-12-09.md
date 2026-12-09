@@ -42,7 +42,7 @@ These source facts do not prove that the actor strings are authenticated or auth
 2. D02 must prove exact-scope authorization and immutable scope binding. Registry existence validation is not permission authorization.
 3. D02 must define stable event identity, correlation propagation, append acknowledgement, append-then-error and successful-COMMIT/lost-ack recovery, exact-event read-back and conflict handling.
 4. D04 must approve reason-field minimization and treatment of free-text rationale; no unnecessary commercial or personal details should be copied into audit metadata.
-5. Normal nested SQLite SAVEPOINT isolation is implemented under D02-W1-FND055-001, but SAVEPOINT cleanup failure (ROLLBACK TO / RELEASE failure), outer-transaction quarantine and read-model state remain unproven.
+5. Normal nested SQLite SAVEPOINT isolation is implemented under D02-W1-FND055-001. PR #1236 now characterizes a ROLLBACK TO SAVEPOINT cleanup failure: it masks the original nested append error and can allow nested writes to persist if the outer caller catches the cleanup error and commits. This is a demonstrated hazard, not an accepted behavior. RELEASE failure, outer rollback-only/quarantine, read-model invalidation and caller-visible error precedence still require a separate D02 decision.
 6. Architecture/Security review and AD-040 independent assurance remain mandatory before any implementation or phase acceptance.
 
 ## 5. Non-authorization

@@ -19985,3 +19985,11 @@
 - `f0a07553039d` docs(w0): add AD-013 continuity and recovery evidence
 
 <!-- activity-event:push:f0a07553039de8e8227280ee617565aa2c096d7a -->
+
+## 2026-12-09T23:04:53.536Z — Push to refs/heads/docs/w0-ad013-resilience-source-evidence-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99628075af60` docs(w0): link AD-013 resilience evidence
+
+<!-- activity-event:push:99628075af60a4c631b60b54e441fa04fef26e2b -->

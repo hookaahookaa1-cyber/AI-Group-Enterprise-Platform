@@ -750,6 +750,9 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         request = self.approved_request(
             request_id="APR-CF-COMMIT-ACK-LOST", blueprint_id=blueprint.blueprint_id,
         )
+        alternate_request = self.approved_request(
+            request_id="APR-CF-COMMIT-ACK-LOST-ALT", blueprint_id=blueprint.blueprint_id,
+        )
 
         with tempfile.TemporaryDirectory() as directory:
             database_path = f"{directory}/company-factory-commit-ack-lost.sqlite3"
@@ -822,6 +825,22 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                     clock=lambda: "2026-11-30T12:00:00Z",
                 )
 
+                # A newer version becomes latest after the original COMMIT
+                # succeeded but its acknowledgement was lost.
+                superseding_blueprint = replace(
+                    blueprint,
+                    blueprint_id="CBP-COMMIT-ACK-LOST-V2",
+                    version=2,
+                    created_at="2026-11-30T12:30:00Z",
+                )
+                restart_blueprints.create(superseding_blueprint)
+                self.assertEqual(
+                    restart_blueprints.latest_for_brief(
+                        blueprint.brief_id, scope=blueprint.scope,
+                    ).version,
+                    2,
+                )
+
                 retried = restart_service.provision(
                     restart_owner_context, blueprint.blueprint_id,
                     approval_request_id=request.request_id,
@@ -851,6 +870,18 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                 self.assertEqual(event.correlation_id, "lost-commit-ack")
                 self.assertEqual(len(restart_repository.companies), 2)
                 self.assertEqual(len(restart_repository.businesses), 1)
+                with self.assertRaises(CompanyProvisioningConflict):
+                    restart_service.provision(
+                        restart_owner_context, blueprint.blueprint_id,
+                        approval_request_id=alternate_request.request_id,
+                        correlation_id="retry-after-supersession-mismatched-approval",
+                    )
+                self.assertEqual(
+                    len(restart_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    )),
+                    1,
+                )
             finally:
                 restart_connection.close()
 

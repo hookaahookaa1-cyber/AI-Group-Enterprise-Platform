@@ -1,0 +1,194 @@
+"""Conformance tests for Group Foundation in-memory and SQLite audit adapters."""
+import sqlite3
+import unittest
+from dataclasses import replace
+
+from group_foundation.audit_adapters import (
+    InMemoryFoundationAuditAppendAdapter,
+    SQLiteFoundationAuditAppendAdapter,
+)
+from group_foundation.audit_contract import (
+    AppendDisposition,
+    ExactEventDisposition,
+    FoundationAuditEnvelopeV1,
+)
+
+
+def envelope(**changes):
+    values = dict(
+        source_system="tia",
+        source_event_id="invocation-1:started",
+        producer_event_name="tia.tool.invoke.started",
+        actor_ref="principal:worker-1",
+        actor_kind="WORKLOAD",
+        scope_ref="business:B-1",
+        resource_type="tool_invocation",
+        resource_id="invocation-1",
+        outcome="STARTED",
+        occurred_at="2026-12-09T20:00:00Z",
+        correlation_id="corr-1",
+        provenance_refs=("task:T-1",),
+    )
+    values.update(changes)
+    return FoundationAuditEnvelopeV1(**values)
+
+
+class InMemoryFoundationAuditAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = InMemoryFoundationAuditAppendAdapter()
+        self.event = envelope()
+
+    def test_append_and_exact_readback_match(self):
+        receipt = self.adapter.append(self.event)
+        self.assertEqual(receipt.disposition, AppendDisposition.COMMITTED)
+        lookup = self.adapter.read_exact(self.event)
+        self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_MATCH)
+        self.assertEqual(lookup.stored_envelope, self.event)
+
+    def test_same_identity_same_content_is_idempotent(self):
+        first = self.adapter.append(self.event)
+        second = self.adapter.append(self.event)
+        self.assertEqual(first.disposition, AppendDisposition.COMMITTED)
+        self.assertEqual(second.disposition, AppendDisposition.COMMITTED)
+
+    def test_same_identity_different_content_is_rejected_without_overwrite(self):
+        self.adapter.append(self.event)
+        conflicting = replace(self.event, actor_ref="principal:other")
+        receipt = self.adapter.append(conflicting)
+        self.assertEqual(receipt.disposition, AppendDisposition.REJECTED)
+        lookup = self.adapter.read_exact(conflicting)
+        self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_CONFLICT)
+        self.assertEqual(lookup.stored_envelope, self.event)
+
+    def test_exact_absence_is_complete_for_in_memory_store(self):
+        self.assertEqual(
+            self.adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
+    def test_in_memory_adapter_rejects_caller_owned_transaction(self):
+        with self.assertRaisesRegex(ValueError, "does not join"):
+            self.adapter.append(self.event, transaction_ref="uow:1")
+
+
+class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:", isolation_level=None)
+        self.adapter = SQLiteFoundationAuditAppendAdapter(self.connection)
+        self.event = envelope()
+
+    def tearDown(self):
+        self.connection.close()
+
+    def test_standalone_append_commits_and_exact_readback_matches(self):
+        receipt = self.adapter.append(self.event)
+        self.assertEqual(receipt.disposition, AppendDisposition.COMMITTED)
+        self.assertFalse(self.connection.in_transaction)
+        self.assertEqual(
+            self.adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.FOUND_MATCH,
+        )
+
+    def test_same_identity_same_content_is_idempotent(self):
+        first = self.adapter.append(self.event)
+        second = self.adapter.append(self.event)
+        self.assertEqual(first.disposition, AppendDisposition.COMMITTED)
+        self.assertEqual(second.disposition, AppendDisposition.COMMITTED)
+        count = self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit_contract_events"
+        ).fetchone()[0]
+        self.assertEqual(count, 1)
+
+    def test_same_identity_different_content_is_rejected_without_overwrite(self):
+        self.adapter.append(self.event)
+        conflicting = replace(self.event, outcome="DENIED")
+        receipt = self.adapter.append(conflicting)
+        self.assertEqual(receipt.disposition, AppendDisposition.REJECTED)
+        lookup = self.adapter.read_exact(conflicting)
+        self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_CONFLICT)
+        self.assertEqual(lookup.stored_envelope, self.event)
+
+    def test_exact_absence_is_authoritative(self):
+        self.assertEqual(
+            self.adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
+    def test_caller_owned_transaction_requires_reference(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        with self.assertRaisesRegex(ValueError, "transaction_ref"):
+            self.adapter.append(self.event)
+        self.connection.rollback()
+
+    def test_caller_owned_transaction_returns_staged_until_commit(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:commit-1")
+        self.assertEqual(staged.disposition, AppendDisposition.STAGED)
+        self.assertEqual(staged.transaction_ref, "uow:commit-1")
+        self.assertEqual(
+            self.adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.UNKNOWN,
+        )
+        self.connection.commit()
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+        self.assertIsNone(resolved.transaction_ref)
+
+    def test_outer_rollback_resolves_staged_receipt_as_rejected(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:rollback-1")
+        self.connection.rollback()
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
+        self.assertEqual(
+            self.adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
+    def test_exact_readback_resolves_unknown_commit_acknowledgement(self):
+        class LostCommitAckAdapter(SQLiteFoundationAuditAppendAdapter):
+            def _commit(self):
+                self._connection.commit()
+                raise RuntimeError("simulated lost commit acknowledgement")
+
+        adapter = LostCommitAckAdapter(self.connection)
+        receipt = adapter.append(self.event)
+        self.assertEqual(receipt.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(
+            adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.FOUND_MATCH,
+        )
+
+    def test_transaction_reference_is_rejected_without_active_transaction(self):
+        with self.assertRaisesRegex(ValueError, "only inside"):
+            self.adapter.append(self.event, transaction_ref="uow:orphan")
+
+    def test_staged_resolution_waits_until_transaction_ends(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:active")
+        early = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.UNKNOWN,
+        )
+        self.assertEqual(early.disposition, AppendDisposition.UNKNOWN)
+        self.connection.commit()
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.UNKNOWN,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+
+    def test_staged_resolution_rejects_invalid_owner_outcome(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:invalid")
+        self.connection.rollback()
+        with self.assertRaisesRegex(ValueError, "transaction_outcome"):
+            self.adapter.resolve_staged(
+                staged, transaction_outcome=AppendDisposition.STAGED,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

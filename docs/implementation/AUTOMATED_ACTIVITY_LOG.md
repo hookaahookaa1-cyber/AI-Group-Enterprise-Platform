@@ -9624,3 +9624,14 @@
 - `e2c92187fccb` feat(tia): expose RFQ approval handoff and offer intake API (#1177)
 
 <!-- activity-event:push:e2c92187fccb17a30d9310d3fe496687a9cc051f -->
+
+## 2026-12-09T03:40:09.813Z — PR #1177 closed: feat(tia): expose RFQ approval handoff and offer intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a289e953d2bbf3dbdb009c923a3fca9f3d7f97b
+- Base: main
+- Merged: true
+- Merge commit: e2c92187fccb17a30d9310d3fe496687a9cc051f
+
+<!-- activity-event:pull_request:closed:5726117107:8a289e953d2bbf3dbdb009c923a3fca9f3d7f97b -->

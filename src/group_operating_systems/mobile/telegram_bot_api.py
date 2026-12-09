@@ -9,8 +9,10 @@ never contacts Telegram and requires no bot token.
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from dataclasses import dataclass
 from typing import Mapping, Protocol
 
@@ -137,12 +139,23 @@ class TelegramBotApiClient:
         api_base_url: str = "https://api.telegram.org",
         timeout_seconds: float = 10.0,
     ) -> None:
-        if not isinstance(bot_token, str) or not bot_token.strip():
-            raise ValueError("A Telegram bot token is required when constructing the client")
+        if not isinstance(bot_token, str) or not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", bot_token.strip()):
+            raise ValueError("A valid Telegram bot token is required when constructing the client")
         if not callable(getattr(transport, "post_json", None)):
             raise TypeError("An injected Telegram JSON HTTP transport is required")
-        if not isinstance(api_base_url, str) or not api_base_url.startswith("https://"):
-            raise ValueError("Telegram API base URL must use HTTPS")
+        parsed_api_base = urlsplit(api_base_url) if isinstance(api_base_url, str) else None
+        if (
+            parsed_api_base is None
+            or parsed_api_base.scheme != "https"
+            or parsed_api_base.hostname != "api.telegram.org"
+            or parsed_api_base.username is not None
+            or parsed_api_base.password is not None
+            or parsed_api_base.port is not None
+            or parsed_api_base.path not in ("", "/")
+            or parsed_api_base.query
+            or parsed_api_base.fragment
+        ):
+            raise ValueError("Telegram API base URL must be the official HTTPS API host")
         if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)):
             raise ValueError("timeout_seconds must be a positive number")
         if timeout_seconds <= 0:

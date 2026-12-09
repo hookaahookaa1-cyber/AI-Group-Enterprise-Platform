@@ -145,3 +145,14 @@ Seven direct `_authorize` calls pass typed scopes from the relevant request/item
 Thus these are 23 TIA source-level authorization callsites that converge on the shared scoped producer for the relevant branch; they are not 23 AuditEvent constructors or proof of deployed production reachability. They do not establish the remaining 38 injected Protocol call bindings, complete repository-wide callers, active catalogue contents or runtime composition. FND-028–029 remain UNKNOWN / NOT_PROVABLE and D02 OPEN.
 
 Documentation/source review only. No application tests run or runtime/source/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes. No witness mapping or bridge authorized.
+
+
+## 8. Permission identifier input and audit-field boundary — 2026-12-09
+
+Current-main review of PermissionDefinition, PermissionGovernanceMixin, permission_catalog schema and AuditEvent adds a D04/D02 input-boundary finding:
+
+- ScopedAccessMixin.require_scope receives permission as a dynamic string and uses it as AuditEvent.action for both FND-028 denial and FND-029 allow events. The FND-028 missing/inactive-permission path can emit the caller-supplied permission before any active catalogue entry is established.
+- PermissionDefinition has no field validation; create_permission_definition only requires a non-empty stripped value. The permission_catalog DDL is permission_id TEXT PRIMARY KEY without a length or grammar CHECK. AuditEvent.action is a plain str field with no field-level length/grammar validation in the inspected model.
+- TIA's 17 exact permission IDs across 23 source-level _authorize/_authorize_business helper callsites are a bounded in-repository value set, not proof of the complete external caller set, active production catalogue or production composition. The 38 injected authorizer Protocol calls remain unbound. The TIA helper calls converge on Foundation require_scope only when Business exists; missing Business takes the separate FND-003 path.
+
+**D04/D02 closure requirement:** approve a finite permission-ID grammar and maximum UTF-8 byte length; enforce it at catalogue creation and public scoped-authorization boundaries before event construction; retain opaque bounded event IDs; and use fixed diagnostics for invalid input. Do not truncate permission IDs or copy arbitrary caller text into action/event_id/reason. No limit is selected here. FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN pending full caller/catalogue/production evidence.

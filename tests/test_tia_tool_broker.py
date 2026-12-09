@@ -1096,5 +1096,62 @@ class ToolBrokerTests(unittest.TestCase):
                 self.assertEqual([], adapter.calls)
 
 
+    def test_post_entry_reconciliation_hook_receives_raw_exception_object_characterization(self):
+        # Characterization only: this records the current structural hook behavior.
+        # It is not approval to expose arbitrary exception objects to future adapters.
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        audit = FakeAudit()
+        sentinel = RuntimeError("private-provider-error-sentinel")
+        observations = []
+
+        class ReconciliationHookAdapter:
+            async def invoke(
+                self, payload, *, scope, correlation_id, idempotency_key,
+                actor_id, task_id,
+            ):
+                raise sentinel
+
+            async def record_reconciliation_case(
+                self, *, context, tool_ref, idempotency_key, payload_digest, error,
+            ):
+                status = ledger.connection.execute(
+                    "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+                    (context.task.task_id,),
+                ).fetchone()[0]
+                observations.append((error, status))
+
+        adapter = ReconciliationHookAdapter()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=audit,
+        )
+
+        with self.assertRaises(RuntimeError) as raised:
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {}, idempotency_key="a9-raw-hook-characterization-1",
+            ))
+
+        self.assertIs(raised.exception, sentinel)
+        self.assertEqual(1, len(observations))
+        self.assertIs(observations[0][0], sentinel)
+        self.assertEqual("outcome_unknown", observations[0][1])
+        self.assertEqual(["started", "outcome_unknown"], [
+            event["outcome"] for event in audit.events
+        ])
+        self.assertNotIn(
+            "private-provider-error-sentinel",
+            repr(audit.events),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

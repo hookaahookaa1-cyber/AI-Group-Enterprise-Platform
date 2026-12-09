@@ -13,7 +13,6 @@ The 11 UNKNOWN rows group into two unresolved source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
-- FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
 **Separate from the 11 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
 
@@ -193,7 +192,7 @@ This expands exact TIA source permission values only. It does not prove the full
 
 ## 3. Cross-row execution order
 
-1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Stable intent identity is already blueprint_id/version, enforced by UNIQUE and checked before/inside the transaction. Remaining work is successful-COMMIT/lost-response fault injection, typed append acknowledgement, independent exact-event read-back and restart/recovery semantics; retry after blueprint supersession is uncharacterized.
+1. **FND-074 D02 commit-unknown closure:** D05 row classification is WITNESS_REQUIRED under D05-W1-FND074-001. Owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Stable intent identity is already blueprint_id/version, enforced by UNIQUE and checked before/inside the transaction. Remaining work is successful-COMMIT/lost-response fault injection, typed append acknowledgement, independent exact-event read-back and restart/recovery semantics; retry after blueprint supersession is uncharacterized.
 2. **FND-033:** D05 fixed request-boundary action classification is closed by D05-W1-EC01-002; D02 identity/append/acknowledgement technical follow-through remains open.
 3. **FND-055:** D05 four-caller EC-03/EC-04 row classification is closed by D05-W1-FND055-001. D02 normal nested SAVEPOINT behavior is implemented/tested; cleanup failure of ROLLBACK TO / RELEASE, actor/principal mapping, stable event identity, typed append acknowledgement and lost-COMMIT-ack remain open.
 4. **FND-003–011 and FND-028–029:** complete caller/permission/catalogue/production-composition evidence. D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length; D02 must validate before event creation and avoid raw actor/permission/business interpolation in event IDs. The active runtime catalogue must not be guessed.

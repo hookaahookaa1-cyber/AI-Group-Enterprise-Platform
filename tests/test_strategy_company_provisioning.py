@@ -77,6 +77,25 @@ class CommitAckLostConnection(sqlite3.Connection):
         return cursor
 
 
+class RollbackToFailureConnection(sqlite3.Connection):
+    """Inject a failure before executing the next nested savepoint rollback."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fail_next_rollback_to = False
+
+    def execute(self, sql, parameters=()):
+        if (
+            self.fail_next_rollback_to
+            and sql.strip().upper().startswith("ROLLBACK TO SAVEPOINT")
+        ):
+            self.fail_next_rollback_to = False
+            raise sqlite3.OperationalError(
+                "injected ROLLBACK TO SAVEPOINT failure"
+            )
+        return super().execute(sql, parameters)
+
+
 class CompanyProvisioningAcceptanceTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:", check_same_thread=False)
@@ -516,6 +535,103 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             resource_type="company_provisioning",
         ), ())
 
+
+    def test_nested_savepoint_cleanup_failure_can_be_caught_and_committed(self):
+        blueprint = self.blueprint(blueprint_id="CBP-NESTED-CLEANUP-FAIL")
+        request = self.approved_request(
+            request_id="APR-CF-NESTED-CLEANUP-FAIL",
+            blueprint_id=blueprint.blueprint_id,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = f"{directory}/company-factory-savepoint-cleanup.sqlite3"
+            fault_connection = sqlite3.connect(
+                database_path, isolation_level=None, check_same_thread=False,
+                factory=RollbackToFailureConnection,
+            )
+            self.db.backup(fault_connection)
+            fault_repository = SQLiteRegistryRepository(connection=fault_connection)
+            fault_foundation = FoundationApplication(
+                fault_repository, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example",
+                expected_audience="company-factory-tests",
+            )
+            fault_owner_context = fault_foundation.authenticate("owner-credential")
+            fault_blueprints = SQLiteCompanyBlueprintRepository(fault_connection)
+            fault_provisioning = SQLiteCompanyProvisioningRepository(fault_connection)
+            fault_service = CompanyProvisioningApplicationService(
+                foundation_application=fault_foundation,
+                blueprint_repository=fault_blueprints,
+                repository=fault_provisioning,
+                clock=lambda: "2026-11-30T12:00:00Z",
+            )
+
+            original_append = fault_repository.append_audit
+
+            def append_then_raise_for_provisioning(event):
+                original_append(event)
+                if event.action == "company_factory.provision":
+                    raise RuntimeError("original nested provisioning audit failure")
+
+            try:
+                with fault_repository.transaction():
+                    fault_repository.add_employee(
+                        Employee("EMP-OUTER-KEPT", "Outer transaction record"),
+                    )
+                    fault_repository.append_audit = append_then_raise_for_provisioning
+                    fault_connection.fail_next_rollback_to = True
+                    try:
+                        with self.assertRaisesRegex(
+                            sqlite3.OperationalError,
+                            "injected ROLLBACK TO SAVEPOINT failure",
+                        ) as caught:
+                            fault_service.provision(
+                                fault_owner_context, blueprint.blueprint_id,
+                                approval_request_id=request.request_id,
+                                correlation_id="nested-savepoint-cleanup-failure",
+                            )
+                        self.assertNotIn(
+                            "original nested provisioning audit failure",
+                            str(caught.exception),
+                        )
+                        self.assertFalse(fault_connection.fail_next_rollback_to)
+                        self.assertTrue(fault_connection.in_transaction)
+                        self.assertIn("EMP-OUTER-KEPT", fault_repository.employees)
+                    finally:
+                        fault_repository.append_audit = original_append
+            finally:
+                fault_repository.close()
+                fault_connection.close()
+
+            restart_connection = sqlite3.connect(
+                database_path, isolation_level=None, check_same_thread=False,
+            )
+            try:
+                restart_repository = SQLiteRegistryRepository(
+                    connection=restart_connection,
+                )
+                restart_provisioning = SQLiteCompanyProvisioningRepository(
+                    restart_connection,
+                )
+                stored = restart_provisioning.get_for_blueprint(
+                    blueprint.blueprint_id, blueprint.version,
+                )
+                events = restart_repository.list_audit_events(
+                    resource_type="company_provisioning",
+                )
+
+                self.assertIn("EMP-OUTER-KEPT", restart_repository.employees)
+                self.assertEqual(len(restart_repository.companies), 2)
+                self.assertEqual(len(restart_repository.businesses), 1)
+                self.assertIsNotNone(stored)
+                self.assertEqual(len(events), 1)
+                self.assertEqual(
+                    events[0].event_id,
+                    f"audit:company-provisioning:{stored.provisioning_id}",
+                )
+                self.assertEqual(events[0].correlation_id, "nested-savepoint-cleanup-failure")
+            finally:
+                restart_connection.close()
 
     def test_successful_commit_with_lost_ack_retries_by_blueprint_version(self):
         blueprint = self.blueprint(blueprint_id="CBP-COMMIT-ACK-LOST")

@@ -1,7 +1,7 @@
 # FND-074 — Company Provisioning Event: Current-Main Transaction and Fault Gap
 
 **Date:** 2026-12-09  
-**Baseline:** `main` at `b61950ca0503118d4e3f3ba7211692fbf031b240` (post-PR #1243; PR #1242 FND-055 cleanup quarantine merged)  
+**Baseline:** `main` at `8e35b1b523b963166c5a011e0c1d7610d1615228` (post-PR #1244 FND-074 supersession retry; PR #1242 FND-055 cleanup quarantine merged)  
 **Status:** PARTIAL SOURCE / LOCAL TRANSACTION CHARACTERIZATION — D02 APPEND / ACK / RETRY / RECOVERY GATES OPEN  
 **Related:** D05-W1-EC07-001; FND-074 in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`; §2.6 of `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`; `W1_D05_EC07_WORKFLOW_TASK_OUTPUT_DECISION.md`.
 
@@ -117,7 +117,7 @@ The fresh-composition test backs up a committed fixture to a file-backed SQLite 
 
 The nested SQLite transaction hazard previously identified for FND-074 is closed for the inspected reference adapter by PR #1171 and its specific regression test. The SQLite reference path includes a fault-injected successful-COMMIT/lost-ack test and fresh-connection retry through the stable blueprint/version key. D02-W1-FND074-002 now resolves the supersession edge: an already committed same-approval intent is returned before latest-version/DRAFT gates; a mismatched approval conflicts; a never-provisioned superseded version remains ineligible. Remaining gaps include typed append acknowledgement, independent exact-event read-back, actual OS process restart, independent recovery-source durability, production adapter conformance and production composition. The stable intent identity (blueprint_id, blueprint_version) is already enforced by a UNIQUE constraint and checked before/inside the transaction; it is not an open gap. These are separate from the now-tested nested SAVEPOINT behavior.
 
-This note records source/test evidence. D02-W1-FND074-002 changes the Company Factory reference service's retry/eligibility ordering and adds a successful-COMMIT/lost-ack-after-supersession regression; no schema or generic API changes are made. PR/CI validation is pending; no local test run is claimed. No API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+This note records source/test evidence. D02-W1-FND074-002 changes the Company Factory reference service's retry/eligibility ordering and adds a successful-COMMIT/lost-ack-after-supersession regression; no schema or generic API changes are made. D02-W1-FND074-002 merged by PR #1244 as `8e35b1b523b963166c5a011e0c1d7610d1615228`. Final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015 (1,017 passed, 0 failures/errors/skips); Activity Ledger #48385576098 succeeded. No local test run is claimed. No API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
 
 
 ## 7. Stable intent identity correction — 2026-12-09

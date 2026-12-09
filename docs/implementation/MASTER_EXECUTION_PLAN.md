@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.87 — W1 FND-061 integrated actor-to-event matrix correction (2026-12-09)
+**Version:** 3.88 — W1 FND-061 workload credential issuer/provider boundary reconciliation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `a2c09c29bc1443359a7289527be43b3a79771474` (2026-12-09; PR #1222 reconciled FND-033 and the D05 77-row disposition counts)
+**Current main HEAD before this documentation increment:** `5c3379f80d57febb65b193af64d9fe4a1ca0147e` (2026-12-09; PR #1226 merged FND-061 integrated actor-to-event evidence matrix correction)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3312,3 +3312,18 @@ Documentation/source review only. No application tests run or source/runtime/sch
 Revalidated the current-main test `test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor` and corrected the stale §11.5 gap sentence in `W1_FND061_FOUNDATION_TOOL_AUDIT_SINK_SOURCE_CHARACTERIZATION_2026-12-08.md`. The 2026-12-09 §8 regression now joins the SQLite reference task claim/lease and invocation ledger, Foundation worker authorization, ToolBroker and concrete Foundation sink in one in-process policy-bound execution. It asserts worker/employee equality, attempt continuity, exact task/scope/correlation and persisted `started`/`completed` event fields, while preserving the adapter's distinct role ID.
 
 Remaining FND-061 blockers are unchanged: role-only actor policy, task-scope provenance at creation, external credential issuer/provider, independent audit durability, typed append acknowledgement and lost-ack recovery, exact-event read-back, production composition/deployment and AD-040. Documentation/source correction only; no application tests run in this documentation PR and no runtime/production changes. W1/#521 OPEN / BLOCKING W2.
+
+
+### 17.108 W1 D02 / FND-061 — workload credential issuer/provider and runtime composition boundary — 2026-12-09
+
+Added `docs/implementation/W1_FND061_WORKLOAD_CREDENTIAL_ISSUER_PROVIDER_COMPOSITION_RECONCILIATION_2026-12-09.md` against main `5c3379f80d57febb65b193af64d9fe4a1ca0147e`.
+
+- Re-read `src/tia/agents/foundation_authorizer.py`, `src/tia/agents/runtime.py`, `src/group_foundation/application.py`, `src/group_foundation/trusted_identity.py` and `tests/test_tia_foundation_authorizer.py`.
+- Confirmed TIA defines only the injected `AgentWorkloadCredentialProvider` Protocol. The authorizer requests role credentials or worker-bound credentials, but no concrete provider implementation was found in the bounded production-source search. `build_tia_agent_runtime` requires a caller-supplied provider and does not create, select or configure one.
+- Confirmed Foundation workload authentication is disabled unless a verifier, expected issuer and expected audience are supplied together. `trusted_identity.py` explicitly delegates JWT/OIDC cryptographic verification to a provider adapter; it defines a verifier Protocol and verified-claims contract, not a cryptographic provider.
+- Tests use stub/rotating verifiers and credential providers. The worker-provider test wrapper returns the base role credential for accepted worker IDs; Foundation employee equality rejects a mismatch. These tests exercise the Foundation binding/authorization logic but do not prove a concrete issuer, credential minting service, signing-key lifecycle, provider configuration or production secret custody.
+- No provider/issuer configuration was found in the bounded repository search beyond the constructor injection points and test fixtures. This is not proof that an external host does not supply configuration.
+- Closure evidence still requires an identified authorized host composition and concrete verifier/credential-provider binding, authenticated worker-specific issuance, issuer/audience/key rotation/revocation/replay tests and operational custody evidence. Provider/key selection and production activation remain Owner-reserved; no such selection or configuration is made here.
+- FND-061 remains PARTIAL / OPEN. This finding is distinct from task-scope provenance, role-only actor policy, audit append acknowledgement/read-back, independent durability and AD-040.
+
+Documentation/source review only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production changes. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

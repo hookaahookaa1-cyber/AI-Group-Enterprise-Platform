@@ -19485,3 +19485,14 @@
 - `49bae5404c24` docs(w0): link AD-006 infrastructure evidence
 
 <!-- activity-event:push:49bae5404c24399a2427207c2cbd9b2cbdfc2d05 -->
+
+## 2026-12-09T22:42:56.039Z — PR #1265 synchronize: docs(w0): reconcile AD-001 to AD-005 source and CI evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 49bae5404c24399a2427207c2cbd9b2cbdfc2d05
+- Base: main
+- Merged: false
+- Merge commit: 6307f6b92031cfa54c1bc4e58749e29942284092
+
+<!-- activity-event:pull_request:synchronize:5743522847:49bae5404c24399a2427207c2cbd9b2cbdfc2d05 -->

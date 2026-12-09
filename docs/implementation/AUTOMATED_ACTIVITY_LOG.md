@@ -17389,3 +17389,14 @@
 - `8718bb5389b2` feat(telegram): add secure Owner text and voice message ingress (#1248)
 
 <!-- activity-event:push:8718bb5389b2cfee63e48b8f9d4848824b0c7792 -->
+
+## 2026-12-09T20:29:43.263Z — PR #1251 closed: feat(telegram): prepare isolated Bot API outbound transport adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 09d25116b851767600b9991c377b1c715c4f9ed6
+- Base: main
+- Merged: true
+- Merge commit: 0043846c1bb23e1a18e224abe69f4065e238d4d2
+
+<!-- activity-event:pull_request:closed:5741107574:09d25116b851767600b9991c377b1c715c4f9ed6 -->

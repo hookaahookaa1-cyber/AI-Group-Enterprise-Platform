@@ -47,6 +47,36 @@ class MultiCredentialVerifier:
         )
 
 
+class CommitAckLostConnection(sqlite3.Connection):
+    """SQLite connection that commits once, then loses the caller acknowledgement."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lose_provisioning_commit_ack = False
+        self._lose_next_commit_ack_after_provisioning_event = False
+
+    def execute(self, sql, parameters=()):
+        statement = sql.strip().lower()
+        cursor = super().execute(sql, parameters)
+        if (
+            self.lose_provisioning_commit_ack
+            and statement.startswith("insert into audit_events")
+            and len(parameters) > 2
+            and parameters[2] == "company_factory.provision"
+        ):
+            self._lose_next_commit_ack_after_provisioning_event = True
+        if (
+            self._lose_next_commit_ack_after_provisioning_event
+            and statement.upper() == "COMMIT"
+        ):
+            self._lose_next_commit_ack_after_provisioning_event = False
+            self.lose_provisioning_commit_ack = False
+            raise sqlite3.OperationalError(
+                "simulated provisioning COMMIT acknowledgement lost after durable commit"
+            )
+        return cursor
+
+
 class CompanyProvisioningAcceptanceTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:", check_same_thread=False)
@@ -486,6 +516,115 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             resource_type="company_provisioning",
         ), ())
 
+
+    def test_successful_commit_with_lost_ack_retries_by_blueprint_version(self):
+        blueprint = self.blueprint(blueprint_id="CBP-COMMIT-ACK-LOST")
+        request = self.approved_request(
+            request_id="APR-CF-COMMIT-ACK-LOST", blueprint_id=blueprint.blueprint_id,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = f"{directory}/company-factory-commit-ack-lost.sqlite3"
+            fault_connection = sqlite3.connect(
+                database_path, isolation_level=None, check_same_thread=False,
+                factory=CommitAckLostConnection,
+            )
+            self.db.backup(fault_connection)
+            fault_repository = SQLiteRegistryRepository(connection=fault_connection)
+            fault_foundation = FoundationApplication(
+                fault_repository, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example",
+                expected_audience="company-factory-tests",
+            )
+            fault_owner_context = fault_foundation.authenticate("owner-credential")
+            fault_blueprints = SQLiteCompanyBlueprintRepository(fault_connection)
+            fault_provisioning = SQLiteCompanyProvisioningRepository(fault_connection)
+            fault_service = CompanyProvisioningApplicationService(
+                foundation_application=fault_foundation,
+                blueprint_repository=fault_blueprints,
+                repository=fault_provisioning,
+                clock=lambda: "2026-11-30T12:00:00Z",
+            )
+
+            fault_connection.lose_provisioning_commit_ack = True
+            try:
+                with self.assertRaisesRegex(
+                    sqlite3.OperationalError,
+                    "simulated provisioning COMMIT acknowledgement lost after durable commit",
+                ):
+                    fault_service.provision(
+                        fault_owner_context, blueprint.blueprint_id,
+                        approval_request_id=request.request_id,
+                        correlation_id="lost-commit-ack",
+                    )
+                self.assertFalse(fault_connection.in_transaction)
+                self.assertFalse(fault_connection.lose_provisioning_commit_ack)
+                self.assertFalse(
+                    fault_connection._lose_next_commit_ack_after_provisioning_event,
+                )
+            finally:
+                fault_repository.close()
+                fault_connection.close()
+
+            restart_connection = sqlite3.connect(
+                database_path, isolation_level=None, check_same_thread=False,
+            )
+            try:
+                restart_repository = SQLiteRegistryRepository(
+                    connection=restart_connection,
+                )
+                restart_foundation = FoundationApplication(
+                    restart_repository, credential_verifier=self.verifier,
+                    expected_issuer="https://issuer.example",
+                    expected_audience="company-factory-tests",
+                )
+                restart_owner_context = restart_foundation.authenticate(
+                    "owner-credential",
+                )
+                restart_blueprints = SQLiteCompanyBlueprintRepository(
+                    restart_connection,
+                )
+                restart_provisioning = SQLiteCompanyProvisioningRepository(
+                    restart_connection,
+                )
+                restart_service = CompanyProvisioningApplicationService(
+                    foundation_application=restart_foundation,
+                    blueprint_repository=restart_blueprints,
+                    repository=restart_provisioning,
+                    clock=lambda: "2026-11-30T12:00:00Z",
+                )
+
+                retried = restart_service.provision(
+                    restart_owner_context, blueprint.blueprint_id,
+                    approval_request_id=request.request_id,
+                    correlation_id="retry-after-lost-commit-ack",
+                )
+                stored = restart_provisioning.get_for_blueprint(
+                    blueprint.blueprint_id, blueprint.version,
+                )
+                events = restart_repository.list_audit_events(
+                    resource_type="company_provisioning",
+                )
+
+                self.assertIsNotNone(stored)
+                self.assertEqual(retried.provisioning_id, stored.provisioning_id)
+                self.assertEqual(len(events), 1)
+                event = events[0]
+                self.assertEqual(
+                    event.event_id,
+                    f"audit:company-provisioning:{stored.provisioning_id}",
+                )
+                self.assertEqual(event.action, "company_factory.provision")
+                self.assertEqual(event.resource_type, "company_provisioning")
+                self.assertEqual(event.resource_id, stored.provisioning_id)
+                self.assertEqual(event.actor_id, "EMP-OWNER")
+                self.assertEqual(event.scope_key, "group:G-1")
+                self.assertEqual(event.outcome, "registered_planned")
+                self.assertEqual(event.correlation_id, "lost-commit-ack")
+                self.assertEqual(len(restart_repository.companies), 2)
+                self.assertEqual(len(restart_repository.businesses), 1)
+            finally:
+                restart_connection.close()
 
     def test_committed_retry_survives_fresh_file_backed_composition(self):
         blueprint = self.blueprint(blueprint_id="CBP-FRESH-COMPOSITION")

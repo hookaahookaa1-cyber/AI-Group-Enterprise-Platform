@@ -2074,9 +2074,18 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 
 ## Current W1 continuation checkpoint — FND-074 supersession retry (2026-12-09)
 
-- Current main baseline before this increment: `b61950ca0503118d4e3f3ba7211692fbf031b240` (post-PR #1243; PR #1242 FND-055 cleanup quarantine merged).
+- Current main baseline after this increment: `8e35b1b523b963166c5a011e0c1d7610d1615228` (PR #1244 FND-074 supersession retry merged; PR #1242 FND-055 cleanup quarantine merged).
 - D02-W1-FND074-002 approves idempotent resolution of a prior committed Company Factory intent before latest-version/DRAFT gates when the exact `(blueprint_id, blueprint_version)` and `approval_request_id` match. Different approval conflicts; a never-provisioned superseded version remains ineligible. New provisioning rechecks the Blueprint snapshot/latest/DRAFT inside the transaction.
-- Implementation branch: `fix/w1-fnd074-superseded-retry-20261209`; source commit `cc13eccf5b0b8512f3a3b01ddf2d185cd403e4cc`; regression commit `0ec65ebcd58c32010d9bf2bd2baa7667478108ad`. The successful-COMMIT/lost-ack test now creates a newer Blueprint version before retry and verifies no duplicate Company/Business/provisioning/audit event.
-- PR/CI validation pending; no local test run is claimed. Master Execution Plan path remains held by Draft PR #1067 and is intentionally not modified in this increment.
-- This closes only retry-after-supersession behavior in the SQLite reference adapter. Typed append/commit acknowledgement, independent exact-event read-back, OS process-kill/restart, independent durability and production conformance remain open. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
+- Merged PR #1244 as `8e35b1b523b963166c5a011e0c1d7610d1615228`; final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015 (1,017 passed, 0 failures/errors/skips); Activity Ledger #48385576098 succeeded. The successful-COMMIT/lost-ack test creates a newer Blueprint version before retry and verifies no duplicate Company/Business/provisioning/audit event.
+- No local test run is claimed. Master Execution Plan path remains held by Draft PR #1067 and is intentionally not modified in this increment.
+- This closes only retry-after-supersession and validation/transaction race behavior in the SQLite reference adapter. Typed append/commit acknowledgement, independent exact-event read-back, OS process-kill/restart, independent durability and production conformance remain open. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
 - Next after this increment: prepare the D02 generic append/commit acknowledgement contract for Architecture/Security and D01/D04 review; do not implement generic runtime behavior until those cross-domain dispositions are accepted.
+
+
+## Post-merge checkpoint — FND-074 supersession retry (2026-12-09)
+
+- Current main: `8e35b1b523b963166c5a011e0c1d7610d1615228`, PR #1244 merge.
+- D02-W1-FND074-002 is implemented and merged. Final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015 (1,017 passed, 0 failures/errors/skips); Activity Ledger #48385576098 succeeded.
+- FND-074 remains PARTIAL / OPEN for typed append/commit acknowledgement, independent exact-event read-back, OS process-kill/restart, independent durability and production conformance.
+- Next D02 action: prepare the generic append/commit acknowledgement contract for Architecture/Security and D01/D04 review; do not implement generic runtime behavior until those dispositions are accepted. D05's separate next item remains the exhaustive AST/static producer census.
+- W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED. No production or TIA activation.

@@ -17299,3 +17299,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5741637995:10ccf0551be660e092496066a6da65289ec86cb9 -->
+
+## 2026-12-09T20:27:32.258Z — PR #1256 ready_for_review: fix(telegram): enforce webhook body limit while streaming
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10ccf0551be660e092496066a6da65289ec86cb9
+- Base: feat/telegram-owner-message-ingress
+- Merged: false
+- Merge commit: eebbf3df5c3530cee1387ef2a3669f3aa2bc593f
+
+<!-- activity-event:pull_request:ready_for_review:5741637995:10ccf0551be660e092496066a6da65289ec86cb9 -->

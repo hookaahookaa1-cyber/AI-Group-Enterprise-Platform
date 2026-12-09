@@ -133,6 +133,44 @@ class DiscoveryIngestionTests(unittest.TestCase):
                 discovered_at="2026-11-27T08:10:00Z",
             )
 
+    def test_candidate_source_rejects_malformed_or_credentialed_urls(self):
+        for value in (
+            "https://",
+            "https://example.org with-space",
+            "https://user:password@example.org/profile",
+            "https://example.org:invalid/profile",
+            "file:///etc/passwd",
+        ):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    CandidateSeed(
+                        legal_name="Unknown", country="Peru",
+                        roles=(CounterpartyRole.SUPPLIER,),
+                        source_url=value, source_name="Public profile",
+                        discovered_at="2026-11-27T08:10:00Z",
+                    )
+
+    def test_candidate_discovery_timestamp_requires_iso8601_offset(self):
+        for value in ("yesterday", "2026-11-27T08:10:00", "2026-11-27"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    CandidateSeed(
+                        legal_name="Unknown", country="Peru",
+                        roles=(CounterpartyRole.SUPPLIER,),
+                        source_url="https://example.org/profile",
+                        source_name="Public profile", discovered_at=value,
+                    )
+
+    def test_candidate_website_url_is_validated_by_the_same_source_policy(self):
+        with self.assertRaises(ValueError):
+            CandidateSeed(
+                legal_name="Unknown", country="Peru",
+                roles=(CounterpartyRole.SUPPLIER,),
+                source_url="https://example.org/profile",
+                source_name="Public profile",
+                discovered_at="2026-11-27T08:10:00Z",
+                website_url="https://user:password@example.org",
+            )
 
     def test_country_case_and_spacing_variants_share_candidate_identity(self):
         request = ready_request()

@@ -692,6 +692,10 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                     _ = fault_repository.companies
                 with self.assertRaises(SQLiteRepositoryQuarantinedError):
                     _ = fault_repository.connection
+                with self.assertRaises(SQLiteRepositoryQuarantinedError):
+                    fault_repository.add_employee(
+                        Employee("EMP-QUARANTINED-WRITE", "Must not be written"),
+                    )
                 # The raw caller owns this outer transaction; the repository
                 # quarantines itself but must not commit or roll it back.
                 fault_connection.rollback()

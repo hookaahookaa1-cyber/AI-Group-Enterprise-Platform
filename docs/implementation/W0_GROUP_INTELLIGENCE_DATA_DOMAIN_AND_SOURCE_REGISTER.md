@@ -5318,3 +5318,8 @@ Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise
 The Company Factory capability specification and DEC-GROUP-005 distinguish Group Core, versioned Industry/Commodity Specialist Packs and Company-specific configuration. Existing code establishes substantial reference lifecycle and planning coverage, but does not establish complete specialist-pack catalogue resolution/compatibility or production activation. Company registry provisioning, legal-entity formation, workforce/agent assignment and permission grants, provider/system integration, external interfaces, controlled pilot, operational continuity and launch remain separate gated actions. W4/W7 and the applicable W1 controls remain prerequisites; no new AD, department, employee, system of record or production authority is introduced.
 
 **Disposition:** AD-066 has broad reference lifecycle coverage with a concrete enterprise-runner omission now corrected on this branch. This is W0 evidence/test-discovery work, not W4 acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
+## 6.143 AD-008 Business Applications & Functional Systems source/test evidence — 2026-12-10
+
+See `docs/implementation/W0_AD008_SOURCE_TEST_EVIDENCE_2026-12-10.md` for the bounded current-main source/test crosswalk, reference-test limits, unproven P0/API/Owner-VP acceptance, and dependency-safe next actions. The source baseline is `102098cbea49d5de221d1b7fc96add448fb41506`. This is documentation/source inspection only; no AD-008, W0, W1, production or operational acceptance is claimed.

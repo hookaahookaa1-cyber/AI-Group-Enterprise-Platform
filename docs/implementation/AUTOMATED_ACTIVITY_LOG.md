@@ -8970,3 +8970,14 @@
 - `dab2a6fd8170` docs(w1): retain exact FND-055 lifecycle source evidence
 
 <!-- activity-event:push:dab2a6fd8170b164308a76ae847027a5e65012c9 -->
+
+## 2026-12-09T03:15:36.298Z — PR #1171 opened: fix(foundation): isolate nested SQLite transaction failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dab2a6fd8170b164308a76ae847027a5e65012c9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5725875718:dab2a6fd8170b164308a76ae847027a5e65012c9 -->

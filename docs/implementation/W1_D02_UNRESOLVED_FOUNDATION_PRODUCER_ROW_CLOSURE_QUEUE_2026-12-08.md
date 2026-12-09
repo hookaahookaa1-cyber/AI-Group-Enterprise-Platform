@@ -1,26 +1,25 @@
 # W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
-**Baseline main:** `b9e32cd26cdf3118e976a3f6a9470bfe8c01aa79` (2026-12-09; post-PR #1229)  
-**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001, NOT A TECHNICAL CONTRACT, NO RUNTIME AUTHORIZATION  
+**Baseline main:** `25174b2c3a708ae877ad5477239e41f5c9530d23` (2026-12-09; post-PR #1230)  
+**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, NOT A TECHNICAL CONTRACT, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
 
-This queue tracks the **13 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 disposition; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **12 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 disposition; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 13 UNKNOWN rows group into four unresolved source families:
+The 12 UNKNOWN rows group into three unresolved source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
-- FND-061: one TIA ToolBroker Foundation audit sink with source-specific role actor and structured scope.
 - FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-**Separate from the 13 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
+**Separate from the 12 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
 
-FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; the separate D02 technical gaps remain tracked in §2.4.
+FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5.
 
-The UNKNOWN count is 9 + 2 + 1 + 1 = 13. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+The UNKNOWN count is 9 + 2 + 1 = 12. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -141,9 +140,11 @@ This expands exact TIA source permission values only. It does not prove the full
 
 **Disposition:** NESTED SQLITE REFERENCE-ADAPTER FAILURE ISOLATION IMPLEMENTED IN THE ASSOCIATED PR; FND-055 REMAINS PARTIAL / OPEN FOR ACKNOWLEDGEMENT, RETRY IDENTITY, ACTOR MAPPING, D04 MINIMIZATION AND INDEPENDENT ASSURANCE. D05 EC-03/EC-04 boundaries unchanged.
 
-### 2.5 FND-061 — FoundationRegistryToolAuditSink (1 row)
+### 2.5 FND-061 — FoundationRegistryToolAuditSink (D05 disposition MIXED; D02 technical follow-through remains)
 
 **Observed source:** `src/tia/agents/audit_sink.py::FoundationRegistryToolAuditSink.record_attempt`. The action is fixed as `tia.tool.invoke`; resource is the task ID; scope is derived from a typed Group/Company/Business `Scope`; the event contains metadata/digest references, not raw tool payload bytes.
+
+**D05-W1-FND061-001 (2026-12-09):** policy-bound READ_ONLY tool invocations are FOUNDATION_ONLY; policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT invocations are WITNESS_REQUIRED; role-only invocations using role_id as the Foundation event actor remain UNKNOWN / NOT_PROVABLE for all effect classes and are not accepted for EC-08 attributable-actor closure. This is a future policy eligibility disposition, not a runtime block or live witness mapping.
 
 **What is established (current-main refinement, PR #1146):**
 - `FoundationRegistryToolAuditSink` validates non-empty metadata and typed Foundation `Scope`, but does not authenticate its `actor_id`.

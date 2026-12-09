@@ -21,7 +21,7 @@ from tia.offers.intake import OfferIntakeService
 from tia.offers.sqlite_repository import SQLiteOfferRepository
 from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
-from tia.discovery.models import DiscoveryCandidate
+from tia.discovery.models import CandidateSeed, DiscoveryCandidate
 from tia.discovery.ingestion import DiscoveryIngestionService
 from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
 from tia.companies.models import CounterpartyRole
@@ -328,6 +328,72 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(candidate["status"], "discovered")
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertIn("tia.discovery.run", actions)
+
+    def test_discovery_batch_rolls_back_when_adapter_fails_after_a_valid_candidate(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Fish oil supplier discovery",
+                "product": {
+                    "product_name": "Crude Fish Oil",
+                    "grade_or_intended_use": "Food-grade raw material",
+                },
+                "target_countries": ["Peru"],
+                "annual_quantity_tonnes": "30000",
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        for expected, target in [
+            (1, "ready_for_discovery"), (2, "in_discovery"),
+        ]:
+            response = self.client.patch(
+                f"/api/v1/tia/requests/{request_id}",
+                params={"business_id": "BUS-TIA"},
+                headers=self.headers,
+                json={"expected_version": expected, "target_status": target},
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+
+        valid_seed = CandidateSeed(
+            legal_name="Andes Marine Oils SAC",
+            country="Peru",
+            roles=(CounterpartyRole.MANUFACTURER, CounterpartyRole.EXPORTER),
+            source_url="https://supplier.example/about",
+            source_name="Supplier public website",
+            discovered_at="2026-12-09T12:00:00Z",
+            website_url="https://supplier.example",
+        )
+
+        class _FailingBatch:
+            def discover(self, _request):
+                yield valid_seed
+                yield object()
+
+        context = self.foundation.resume_session("s" * 32)
+        with self.assertRaisesRegex(ValueError, "CandidateSeed"):
+            self.tia.run_discovery_as(
+                context,
+                request_id=request_id,
+                business_id="BUS-TIA",
+                adapter=_FailingBatch(),
+            )
+
+        self.assertEqual(
+            self.discovery_repository.list_for_request(
+                request_id, business_id="BUS-TIA",
+            ),
+            (),
+        )
+        self.assertNotIn(
+            "tia.discovery.run",
+            {event.action for event in self.foundation.repository.audit_events},
+        )
 
     def test_manual_discovery_api_rejects_invalid_source_metadata_before_write(self):
         created = self.client.post(

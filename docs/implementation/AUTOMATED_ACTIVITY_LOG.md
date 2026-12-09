@@ -10530,3 +10530,14 @@
 - `fd57387eb04d` feat(tia): surface unverified criteria in report open items
 
 <!-- activity-event:push:fd57387eb04d7c6cd08ab30a6a8f9a36f0566e0e -->
+
+## 2026-12-09T04:21:22.006Z — PR #1190 opened: feat(tia): surface unverified criteria in report open items
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fd57387eb04d7c6cd08ab30a6a8f9a36f0566e0e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726568547:fd57387eb04d7c6cd08ab30a6a8f9a36f0566e0e -->

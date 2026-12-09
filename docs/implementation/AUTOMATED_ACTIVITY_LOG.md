@@ -9754,3 +9754,11 @@
 - `83156fd0a2a6` feat(tia): expose evidence-backed risk review and reporting API
 
 <!-- activity-event:push:83156fd0a2a60f3ad593e0a0b35a3a113d37a50b -->
+
+## 2026-12-09T03:45:43.946Z — Push to refs/heads/feat/tia-risk-review-and-report-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5353170eb1b` test(tia-api): assert reporting routes remain opt-in
+
+<!-- activity-event:push:c5353170eb1b3df89d7ee3346aa10c03c30f1545 -->

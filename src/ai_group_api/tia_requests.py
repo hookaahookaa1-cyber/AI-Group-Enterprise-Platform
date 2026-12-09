@@ -52,6 +52,11 @@ class TIATradeRequestCreateInput(BaseModel):
     open_questions: list[str] = Field(default_factory=list, max_length=100)
 
 
+class TIATradeRequestTransitionInput(BaseModel):
+    expected_version: int = Field(ge=1)
+    target_status: TradeRequestStatus
+
+
 def _request_payload(record: TradeRequest) -> dict[str, object]:
     product = record.product
     return {

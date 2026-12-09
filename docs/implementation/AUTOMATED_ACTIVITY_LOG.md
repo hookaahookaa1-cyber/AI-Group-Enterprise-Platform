@@ -13586,3 +13586,14 @@
 - First line: FND-055 residual identified after re-reading current-main `SQLiteRegistryRepository.transaction()` against the original D02 proposal matrix:
 
 <!-- activity-event:comment:7561058822 -->
+
+## 2026-12-09T18:09:09.167Z — PR #1229 opened: docs(w1): characterize FND-055 savepoint cleanup failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 30ab858573cf019097eafb0a52dbd5f0df3278ff
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739429303:30ab858573cf019097eafb0a52dbd5f0df3278ff -->

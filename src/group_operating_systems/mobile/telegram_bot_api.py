@@ -80,9 +80,7 @@ class TelegramBotApiClient:
     ) -> None:
         if not isinstance(bot_token, str) or not bot_token.strip():
             raise ValueError("A Telegram bot token is required when constructing the client")
-        if not isinstance(transport, TelegramJsonHttpTransport):
-            # Runtime protocol checking makes a missing transport fail at setup,
-            # before any attempt to send a message.
+        if not callable(getattr(transport, "post_json", None)):
             raise TypeError("An injected Telegram JSON HTTP transport is required")
         if not isinstance(api_base_url, str) or not api_base_url.startswith("https://"):
             raise ValueError("Telegram API base URL must use HTTPS")

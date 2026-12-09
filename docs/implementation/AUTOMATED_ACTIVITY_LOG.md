@@ -18142,3 +18142,11 @@
 - `48d9f15d6992` fix(tia): keep exact readback failure handling minimal
 
 <!-- activity-event:push:48d9f15d69920646dd7e867349f9d3b9fc9b3edd -->
+
+## 2026-12-09T20:59:30.784Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d405e49ac4d` test(tia): verify unknown readback never crosses invocation keys
+
+<!-- activity-event:push:9d405e49ac4d24c0ab61153620d31fbd8cdd84a3 -->

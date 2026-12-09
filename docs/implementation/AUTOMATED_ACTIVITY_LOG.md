@@ -10207,3 +10207,14 @@
 - `1d1a177ae8dd` fix(tia): enforce request scope on candidate decisions
 
 <!-- activity-event:push:1d1a177ae8ddcc47ddd2d073389d517b47d5a50b -->
+
+## 2026-12-09T04:09:17.487Z — PR #1184 opened: feat(tia): review and promote discovery candidates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1d1a177ae8ddcc47ddd2d073389d517b47d5a50b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726440061:1d1a177ae8ddcc47ddd2d073389d517b47d5a50b -->

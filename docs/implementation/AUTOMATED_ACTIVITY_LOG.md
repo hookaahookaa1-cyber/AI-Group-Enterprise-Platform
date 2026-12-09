@@ -10560,3 +10560,14 @@
 - `b011061c0eae` feat(tia): surface unverified criteria in report open items (#1190)
 
 <!-- activity-event:push:b011061c0eae30f114e5ee4e4887a14c0a9b1024 -->
+
+## 2026-12-09T04:36:02.030Z — PR #1190 closed: feat(tia): surface unverified criteria in report open items
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fd57387eb04d7c6cd08ab30a6a8f9a36f0566e0e
+- Base: main
+- Merged: true
+- Merge commit: b011061c0eae30f114e5ee4e4887a14c0a9b1024
+
+<!-- activity-event:pull_request:closed:5726568547:fd57387eb04d7c6cd08ab30a6a8f9a36f0566e0e -->

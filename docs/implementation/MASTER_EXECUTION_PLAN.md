@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.78 — W1 A8–A9 failure-domain and redaction current-main revalidation (2026-12-09)
+**Version:** 3.79 — W1 D01 mark_unknown ledger transition contract review (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3214,4 +3214,16 @@ Added `docs/implementation/W1_A8_A9_FAILURE_DOMAIN_AND_REDACTION_CURRENT_MAIN_RE
 - Confirms current workflow source files have no artifact upload/download steps and `pyproject.toml` declares the OpenTelemetry API without an SDK/exporter declaration; explicitly limits these to repository-file observations, not proof of hosted retention or deployed telemetry absence.
 
 Documentation/source/workflow revalidation only. No application tests run by this increment. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A8/A9 remain OPEN / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.99 W1 D01 — TIA `mark_unknown` ledger transition contract review — 2026-12-09
+
+Added `docs/implementation/W1_D01_MARK_UNKNOWN_LEDGER_TRANSITION_CONTRACT_REVIEW_2026-12-09.md` against main `ddad26a2e4c70fa0979884cde82a56d35e6023dc`.
+
+- Confirms current SQLite `complete` and `mark_not_executed` require exactly one affected `started` row, while `mark_unknown` discards its cursor and does not prove the transition.
+- ToolBroker proceeds from `mark_unknown` to the optional reconciliation hook and terminal UNKNOWN audit append; zero-row/missing/conflicting state can therefore be silently treated as a successful UNKNOWN transition.
+- Proposes exact invocation identity transition proof, safe idempotent read-back only if D02 approves it, conflict/missing-row error, commit-then-error handling, and no overwrite/release/replay.
+- Defines a minimum fault matrix covering missing/conflicting rows, already-UNKNOWN, commit-then-error, hook/audit combined failures, append-then-error and restart after provider effect.
+- Leaves hook/audit independent outcomes, terminal audit attempt policy, deterministic caller-visible precedence, durable notification channel and production composition as explicit D01/D02 decisions.
+
+Documentation/source review only. No application tests run or runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. D01/D02 remain OPEN / NOT ACCEPTED; D04 and Architecture/Security remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

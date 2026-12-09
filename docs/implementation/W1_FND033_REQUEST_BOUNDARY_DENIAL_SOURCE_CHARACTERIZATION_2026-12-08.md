@@ -3,18 +3,18 @@
 **Date:** 2026-12-08  
 **Baseline:** `main` at `2a8115d3f52fcb7146dabdad26d0d167d1a30f47`  
 **Review type:** bounded source / D02 technical characterization  
-**Status:** SOURCE CHARACTERIZED; D05 ROW-LEVEL POLICY DISPOSITION OPEN; D02 APPEND-FAILURE CONTRACT OPEN  
+**Status:** SOURCE CHARACTERIZED; D05 ROW-LEVEL POLICY DISPOSITION CLOSED BY D05-W1-EC01-002; D02 APPEND/IDENTITY CONTRACT OPEN  
 **Related:** `D05-W1-EC01-001`; `D05-W1-ROW-001` / FND-033; `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`; `W1_D05_FOUNDATION_PRODUCER_ACTION_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`
 
 ## 1. Decision boundary
 
-This note records source facts and technical gaps only. It does not grant a D05 policy disposition, change the EC-01 class boundary, authorize a witness mapping, or approve runtime/schema/API/production changes.
+This note records source facts and technical gaps. The exact D05 row-level disposition is now recorded separately in D05-W1-EC01-002; this source characterization does not authorize a live witness mapping or approve runtime/schema/API/production changes.
 
 The exact observed action is:
 
 `request.authentication_boundary.denied`
 
-The bounded source row remains **EC-01 candidate / UNKNOWN / NOT_PROVABLE** under D05-W1-ROW-001 FND-033. The EC-01 class-level decision D05-W1-EC01-001 is APPROVE-WITH-CONDITIONS, but it does not individually name this action. Its §5 condition 1 explicitly requires D02 to enumerate generic request-boundary events and map each to EC-01 or a related class. That condition is not itself an action-level approval.
+D05-W1-EC01-002 explicitly classifies this exact action under EC-01 with row-level disposition **WITNESS_REQUIRED**. The classification is limited to the two characterized trusted request-context/session validation branches; it does not broaden EC-01 to missing credentials, credential-verifier failures, malformed request envelopes or other application denials. D02 technical mapping and append-failure conditions remain open.
 
 ## 2. Exact source behavior
 
@@ -66,7 +66,7 @@ These are source-derived risks and test gaps, not proof that a particular produc
 
 Keep three questions independent:
 
-1. **D05 policy membership:** unresolved for this exact action. The action concerns trusted request-context/session/workforce revalidation and is a plausible EC-01 candidate under the broad identity/session class boundary, but the row-level decision must be made explicitly by D05. Do not silently promote the schedule draft's EC-01 label to approval.
+1. **D05 policy membership:** resolved by D05-W1-EC01-002 as EC-01 / WITNESS_REQUIRED for future implementation only. This does not itself approve a witness envelope or live mapping.
 2. **D02 technical mapping:** source fields and two bounded emission branches are now characterized above. Append-failure preservation, stable event identity/retry semantics and adapter-specific transaction/acknowledgement behavior remain open.
 3. **Organizational scope:** the source uses `scope_key="identity"`. This is an identity-domain scope, not an incomplete Group/Company/Business scope to be inferred or repaired. Preserve it exactly; do not synthesize organizational ancestry or attach a business scope from the request correlation ID.
 

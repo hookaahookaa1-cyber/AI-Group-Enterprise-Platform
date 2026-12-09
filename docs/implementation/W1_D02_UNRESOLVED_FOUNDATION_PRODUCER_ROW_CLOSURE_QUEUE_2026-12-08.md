@@ -7,9 +7,9 @@
 
 ## 1. Purpose and boundary
 
-This queue turns the 15 rows marked `UNKNOWN / NOT_PROVABLE` in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` into concrete D02 source questions. It does not change their D05 disposition, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue retains the 14 rows still marked `UNKNOWN / NOT_PROVABLE` in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` and the separate FND-033 technical follow-through after its D05 row-level disposition. It does not change their D05 disposition, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 15 rows group into six source families:
+The 14 still-unknown rows group into five unresolved source families; FND-033 remains a separate, D05-classified technical follow-through row:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
@@ -18,7 +18,7 @@ The 15 rows group into six source families:
 - FND-061: one TIA ToolBroker Foundation audit sink with source-specific role actor and structured scope.
 - FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this 15-row count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+The unresolved count is 9 + 2 + 1 + 1 + 1 = 14. FND-033 is no longer part of the UNKNOWN count: D05-W1-EC01-002 classifies its exact action as EC-01 / WITNESS_REQUIRED, while its D02 technical closure remains open. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -50,17 +50,17 @@ The row count is 9 + 2 + 1 + 1 + 1 + 1 = 15. Rows FND-054, FND-060, FND-062–06
 
 **Disposition:** OPEN / UNKNOWN until concrete composition and exact caller values are proven.
 
-### 2.3 FND-033 — request.authentication_boundary.denied (1 row)
+### 2.3 FND-033 — request.authentication_boundary.denied (1 technical follow-through row)
 
-**Observed source:** `src/group_foundation/request_boundary.py::_audit_request_denial`. The event uses actor `SYSTEM`, resource type `authenticated_request`, resource ID equal to the request correlation ID, scope `identity`, and outcome `denied`. It is emitted after trusted request-context/session validation failures; the correlation ID is not a Group/Company/Business scope.
+**D05 disposition:** D05-W1-EC01-002 (2026-12-09) explicitly classifies this exact action under EC-01 with row-level disposition **WITNESS_REQUIRED**. It is no longer an UNKNOWN D05 policy row and is excluded from the 14-row UNKNOWN count.
 
-**What is established:** the action and bounded source branch are exact. Existing tests assert that a denied request produces this event, including revoked-session re-entry coverage.
+**Observed source:** `src/group_foundation/request_boundary.py::_audit_request_denial`. The event uses actor `SYSTEM`, resource type `authenticated_request`, resource ID equal to the request correlation ID, scope `identity`, and outcome `denied`. It is emitted only after the two characterized trusted request-context/session validation failure branches; the correlation ID is not a Group/Company/Business scope.
 
-**D05 boundary reconciliation:** D05-W1-EC01-001 §1 covers workforce/workload authentication outcomes and §5 condition 1 expressly requires D02 to enumerate generic request-boundary events and map each to EC-01 or its related class. However, the decision does not name `request.authentication_boundary.denied` as an individually approved action, and the D05-W1-ROW-001 row remains `EC-01 candidate / UNKNOWN / NOT_PROVABLE`. Therefore the broad EC-01 boundary is relevant, but this exact action is not yet row-level approved or technically mapped. D02 must preserve the distinction between generic request-context/session denial and credential-verification failure; the latter must not be used as a substitute classification. Event identity/correlation and append-failure behavior also remain to be established.
+**D02 technical closure remains OPEN:** map both branches and all reachable callers; preserve distinction from missing-credential / credential-verifier failure and the separate session-revocation event; define stable event identity and same-event resolution; fault-test append rejection, append-then-error and lost acknowledgement, including the two-write immediate-validation branch. A known denial must not be silently replaced by evidence-channel failure; ambiguous persistence remains UNKNOWN.
 
-**Closure evidence required:** (1) D05 records an explicit row-level disposition for this exact action under EC-01 or its related class, without changing the approved class boundary; (2) D02 maps all trusted request-context/session denial branches and differentiates them from missing-credential and credential-verification failures; (3) establish event identity/correlation and denial append-failure behavior, including known-denial preservation versus ambiguous evidence state; (4) retain `SYSTEM`, `authenticated_request`, correlation-ID resource and `identity` scope provenance; do not coerce identity scope into Group/Company/Business scope.
+**D04 / scope conditions remain OPEN:** preserve `SYSTEM`, `authenticated_request`, opaque `identity` scope and fixed non-secret reason. This decision does not approve actor, resource ID or correlation ID for witness metadata. No witness append or completeness claim may proceed until the existing opaque-scope rule can resolve the source value exactly without inference or widening.
 
-**Disposition:** OPEN / UNKNOWN pending explicit D05 row-level disposition and D02 source/identity/append mapping. D05's broad EC-01 boundary and explicit D02 enumeration condition are established; exact action approval is not.
+**Disposition:** D05 policy classification CLOSED; D02 source/identity/append semantics OPEN. No runtime witness mapping, schema, resolver, provider, key, retention, export or production operation is authorized.
 
 ### 2.4 FND-055 — GovernanceService._audit (1 row)
 

@@ -13,14 +13,16 @@ D05 approves the following **row-level policy dispositions** for the 77 direct F
 
 This is a D05 policy disposition, not a production witness implementation approval. It does not close D05 EC-01..EC-12, A1–A10, GAP-06/GAP-07 or W1/#521. It does not prove the 77 rows are an exhaustive producer inventory. Helper callers, indirect constructors, future source files and unenumerated dynamic values remain outside this bounded census.
 
+**Supplemental decision:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation, subject to D02/D04/Architecture-Security/AD-040 conditions. This changes only the exact row-level policy disposition; it does not authorize a live witness mapping.
+
 ## 2. Disposition counts
 
 | Disposition | Direct rows | Meaning |
 |---|---:|---|
-| WITNESS_REQUIRED | 35 | Future policy requirement for the named source/action; implementation remains blocked |
+| WITNESS_REQUIRED | 36 | Future policy requirement for the named source/action; implementation remains blocked |
 | FOUNDATION_ONLY | 12 | Keep the authoritative Foundation event; no additional witness gate |
 | EXCLUDED_WITH_REASON | 8 | Excluded only from this organizational-scope witness schedule; retain native evidence/access controls |
-| UNKNOWN / NOT_PROVABLE | 15 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
+| UNKNOWN / NOT_PROVABLE | 14 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
 | MIXED | 7 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
 
 Mixed rows are not a fifth permission class. They require exact finite-value validation at runtime before any future mapping can be considered.
@@ -61,7 +63,7 @@ Mixed rows are not a fifth permission class. They require exact finite-value val
 | FND-030 | src/group_foundation/scoped_access.py:225 | EC-02 | "permission.grant" | resource_type | self.scope_key_for(scope) | "allowed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
 | FND-031 | src/group_foundation/scoped_access.py:243 | EC-02 | "permission.revoke" | resource_type | self.scope_key_for(grant.scope) | "allowed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
 | FND-032 | src/group_foundation/request_boundary.py:86 | EC-01 | "identity.authentication.failure" | "authentication_attempt" | "identity" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
-| FND-033 | src/group_foundation/request_boundary.py:99 | EC-01 candidate | "request.authentication_boundary.denied" | "authenticated_request" | "identity" | "denied" | UNKNOWN / NOT_PROVABLE | Observed request-boundary action is not in the exact approved EC-01 action list; reconcile with D05 before coverage. |
+| FND-033 | src/group_foundation/request_boundary.py:99 | EC-01 | "request.authentication_boundary.denied" | "authenticated_request" | "identity" | "denied" | WITNESS_REQUIRED | D05-W1-EC01-002 classifies this exact trusted request-context/session revalidation denial under EC-01; D02 append/identity semantics, D04 field minimization, exact opaque-scope resolution, Architecture/Security and AD-040 remain gating conditions. |
 | FND-034 | src/group_foundation/workforce_identity.py:58 | EC-02 | "access.revoke.identity_lifecycle" | "permission_grant" | f"business:{grant.business_id}" | "completed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
 | FND-035 | src/group_foundation/workforce_identity.py:65 | EC-01 | "identity.lifecycle.transition" | "principal_identity" | f"employee:{identity.employee_id}" | target.value | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
 | FND-036 | src/group_foundation/application.py:125 | EC-01 | "identity.authentication.failure" | "authentication_attempt" | "identity" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |

@@ -18183,3 +18183,11 @@
 - Merge commit: 36e856738a888dd1937ee7508f03b1d7a3231a0a
 
 <!-- activity-event:pull_request:ready_for_review:5742153268:9d405e49ac4d24c0ab61153620d31fbd8cdd84a3 -->
+
+## 2026-12-09T21:00:44.687Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10ca225d2404` test(tia): clarify already-unknown recovery invariant
+
+<!-- activity-event:push:10ca225d2404331e8a6b6189b6b536e5950b00e6 -->

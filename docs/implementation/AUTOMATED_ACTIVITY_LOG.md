@@ -14073,3 +14073,14 @@
 - First line: EC-02 permission identifier / audit-input boundary added to the W1 evidence queue (branch `w1-ec02-permission-id-audit-input-boundary-reconciliation-20261209`, EMP v3.93):
 
 <!-- activity-event:comment:7561584327 -->
+
+## 2026-12-09T18:28:45.807Z — PR #1232 opened: docs(w1): reconcile EC-02 permission identifier audit bounds
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bfb28d45eeeb2e38c68c4fa3e08e6cba48e28151
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739740889:bfb28d45eeeb2e38c68c4fa3e08e6cba48e28151 -->

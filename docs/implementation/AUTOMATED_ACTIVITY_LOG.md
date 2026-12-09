@@ -9822,3 +9822,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48223510682:1:success -->
+
+## 2026-12-09T03:48:13.213Z — PR #1179 closed: feat(tia): expose evidence-backed risk review and reporting API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 442b49719fa26a3743faa016056ef06c1e3320fe
+- Base: main
+- Merged: true
+- Merge commit: d4300838c1856c99fef6b5b0ff6a9d387c3ce78d
+
+<!-- activity-event:pull_request:closed:5726200865:442b49719fa26a3743faa016056ef06c1e3320fe -->

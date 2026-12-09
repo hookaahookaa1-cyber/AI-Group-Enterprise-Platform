@@ -103,6 +103,7 @@ class SQLiteFoundationAuditAppendAdapter:
         if connection.in_transaction:
             raise RuntimeError("adapter initialization requires an idle connection")
         self._connection = connection
+        self._staged_by_transaction: dict[str, set[tuple[str, str]]] = {}
         self._connection.execute(
             f"""
             CREATE TABLE IF NOT EXISTS {self._TABLE} (
@@ -176,9 +177,8 @@ class SQLiteFoundationAuditAppendAdapter:
                 expected.identity, ExactEventDisposition.UNKNOWN,
             )
 
-    def _insert_or_compare(self, envelope: FoundationAuditEnvelopeV1) -> bool:
-        content = envelope.canonical_immutable_content()
-        existing = self._connection.execute(
+    def _existing_content(self, envelope: FoundationAuditEnvelopeV1) -> str | None:
+        row = self._connection.execute(
             f"""
             SELECT immutable_content
             FROM {self._TABLE}
@@ -186,8 +186,14 @@ class SQLiteFoundationAuditAppendAdapter:
             """,
             envelope.identity,
         ).fetchone()
+        return None if row is None else row[0]
+
+    def _insert_or_compare(self, envelope: FoundationAuditEnvelopeV1) -> tuple[bool, bool]:
+        """Return (content_matches, inserted_in_current_transaction)."""
+        content = envelope.canonical_immutable_content()
+        existing = self._existing_content(envelope)
         if existing is not None:
-            return existing[0] == content
+            return existing == content, False
         self._connection.execute(
             f"""
             INSERT INTO {self._TABLE}
@@ -196,7 +202,7 @@ class SQLiteFoundationAuditAppendAdapter:
             """,
             (*envelope.identity, content),
         )
-        return True
+        return True, True
 
     def _commit(self) -> None:
         """Isolated seam for deterministic lost-ack fault injection in tests."""
@@ -220,17 +226,34 @@ class SQLiteFoundationAuditAppendAdapter:
                     "caller-owned transaction requires a non-empty transaction_ref"
                 )
             try:
-                matched = self._insert_or_compare(envelope)
+                matched, inserted = self._insert_or_compare(envelope)
             except sqlite3.Error:
                 return FoundationAuditAppendReceipt.for_envelope(
                     envelope, AppendDisposition.UNKNOWN,
                 )
-            disposition = (
-                AppendDisposition.STAGED if matched else AppendDisposition.REJECTED
-            )
+            if not matched:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.REJECTED,
+                )
+            if not inserted:
+                # An exact event already durable before this transaction is not
+                # made contingent on the caller's later commit/rollback.
+                staged_elsewhere = any(
+                    envelope.identity in identities
+                    for ref, identities in self._staged_by_transaction.items()
+                    if ref != transaction_ref
+                )
+                if staged_elsewhere:
+                    return FoundationAuditAppendReceipt.for_envelope(
+                        envelope, AppendDisposition.UNKNOWN,
+                    )
+                if envelope.identity not in self._staged_by_transaction.get(transaction_ref, set()):
+                    return FoundationAuditAppendReceipt.for_envelope(
+                        envelope, AppendDisposition.COMMITTED,
+                    )
+            self._staged_by_transaction.setdefault(transaction_ref, set()).add(envelope.identity)
             return FoundationAuditAppendReceipt.for_envelope(
-                envelope, disposition,
-                transaction_ref=transaction_ref if matched else None,
+                envelope, AppendDisposition.STAGED, transaction_ref=transaction_ref,
             )
 
         if transaction_ref is not None:
@@ -244,7 +267,7 @@ class SQLiteFoundationAuditAppendAdapter:
             )
 
         try:
-            matched = self._insert_or_compare(envelope)
+            matched, _inserted = self._insert_or_compare(envelope)
             if not matched:
                 self._rollback()
                 return FoundationAuditAppendReceipt.for_envelope(
@@ -287,11 +310,23 @@ class SQLiteFoundationAuditAppendAdapter:
         if self._connection.in_transaction:
             return receipt.resolve(AppendDisposition.UNKNOWN)
 
+        transaction_ref = receipt.transaction_ref
+        if transaction_ref is None:
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+        staged_identities = self._staged_by_transaction.get(transaction_ref)
+        if staged_identities is None or receipt.identity not in staged_identities:
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+
         expected = self._decode_envelope(receipt.immutable_content)
         if expected.identity != receipt.identity:
             return receipt.resolve(AppendDisposition.UNKNOWN)
         lookup = self.read_exact(expected)
+        staged_identities.discard(receipt.identity)
+        if not staged_identities:
+            self._staged_by_transaction.pop(transaction_ref, None)
         if lookup.disposition == ExactEventDisposition.FOUND_MATCH:
+            if transaction_outcome == AppendDisposition.REJECTED:
+                return receipt.resolve(AppendDisposition.UNKNOWN)
             return receipt.resolve(AppendDisposition.COMMITTED)
         if lookup.disposition == ExactEventDisposition.FOUND_CONFLICT:
             return receipt.resolve(AppendDisposition.REJECTED)

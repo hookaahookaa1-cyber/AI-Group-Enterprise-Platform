@@ -121,3 +121,8 @@ This note records source/test evidence only. No application source or tests were
 ## 7. Stable intent identity correction — 2026-12-09
 
 The earlier wording that no stable pre-mutation intent identity existed is superseded by this source re-read. The service uses (blueprint_id, blueprint_version) as its stable business-intent key, backed by a UNIQUE constraint in group_company_provisionings and get_for_blueprint lookups before and inside the transaction. approval_request_id binds the exact Owner approval and a different request conflicts for the same blueprint version. The remaining D02 gap is not key absence; it is fault-injected successful-COMMIT/lost-ack resolution and independent exact-event confirmation/read-back, plus the superseded-blueprint retry edge. No schema or runtime change is required or authorized by this correction.
+
+
+## 8. D05 row-level disposition — 2026-12-09
+
+D05-W1-FND074-001 classifies the exact Company Factory provisioning event as WITNESS_REQUIRED for future implementation. The event is bound to the authenticated Owner employee, the exact approval scope, the CompanyProvisioningRecord resource and the registered_planned outcome. This policy classification does not close D02 transaction acknowledgement, lost-COMMIT-ack recovery, exact-event read-back, process restart, independent durability, D04 reason minimization or production conformance. No live witness mapping is authorized.

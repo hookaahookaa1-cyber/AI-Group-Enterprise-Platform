@@ -10,6 +10,7 @@ from group_foundation.audit_adapters import (
     InMemoryFoundationAuditAppendAdapter,
     SQLiteFoundationAuditAppendAdapter,
 )
+from ai_group_platform.unit_of_work import SQLiteRepositoryUnitOfWorkFactory, UnitOfWorkOutcome
 from group_foundation.audit_contract import (
     AppendDisposition,
     ExactEventDisposition,
@@ -284,6 +285,67 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
                 self.assertEqual(count, 1)
             finally:
                 verify.close()
+
+
+
+class FoundationAuditUnitOfWorkIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:", isolation_level=None)
+        self.adapter = SQLiteFoundationAuditAppendAdapter(self.connection)
+        self.factory = SQLiteRepositoryUnitOfWorkFactory(
+            self.connection, repositories={"foundation_audit": self.adapter},
+        )
+        self.event = envelope()
+
+    def tearDown(self):
+        self.connection.close()
+
+    def test_outer_unit_of_work_resolves_staged_append_as_committed(self):
+        with self.factory.transaction() as uow:
+            self.assertIs(uow.repository("foundation_audit"), self.adapter)
+            staged = self.adapter.append(
+                self.event, transaction_ref=uow.transaction_ref,
+            )
+            self.assertEqual(staged.disposition, AppendDisposition.STAGED)
+            self.assertEqual(staged.transaction_ref, uow.transaction_ref)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.COMMITTED)
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+
+    def test_outer_unit_of_work_rollback_resolves_staged_append_as_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, "abort outer work"):
+            with self.factory.transaction() as uow:
+                staged = self.adapter.append(
+                    self.event, transaction_ref=uow.transaction_ref,
+                )
+                raise RuntimeError("abort outer work")
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.ROLLED_BACK)
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
+
+    def test_lost_outer_commit_ack_is_resolved_by_exact_readback(self):
+        class LostCommitAckFactory(SQLiteRepositoryUnitOfWorkFactory):
+            def _commit(self):
+                super()._commit()
+                raise RuntimeError("lost outer commit acknowledgement")
+
+        factory = LostCommitAckFactory(
+            self.connection, repositories={"foundation_audit": self.adapter},
+        )
+        with self.assertRaisesRegex(RuntimeError, "lost outer commit acknowledgement"):
+            with factory.transaction() as uow:
+                staged = self.adapter.append(
+                    self.event, transaction_ref=uow.transaction_ref,
+                )
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.UNKNOWN)
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.UNKNOWN,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
 
 
 if __name__ == "__main__":

@@ -8650,3 +8650,14 @@
 - `b484a1b2bab8` feat(tia): expose versioned trade request lifecycle transitions
 
 <!-- activity-event:push:b484a1b2bab8f724fb75ab065666c3d5f8aa1fb6 -->
+
+## 2026-12-09T01:24:02.289Z — PR #1165 closed: feat(tia): expose versioned trade request lifecycle transitions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1fccfd52f0d3899f41d13e5c1e8d0246eb64a08c
+- Base: main
+- Merged: true
+- Merge commit: b484a1b2bab8f724fb75ab065666c3d5f8aa1fb6
+
+<!-- activity-event:pull_request:closed:5724643443:1fccfd52f0d3899f41d13e5c1e8d0246eb64a08c -->

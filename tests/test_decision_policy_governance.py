@@ -341,5 +341,50 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         ))
 
 
+    def test_nested_failure_isolated_inside_caller_owned_connection_transaction(self):
+        connection = self.repository.connection
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "decision.create" and event.resource_id == "DEC-CALLER-NESTED-FAIL":
+                raise RuntimeError("caller-owned nested audit acknowledgement lost")
+
+        connection.execute("BEGIN IMMEDIATE")
+        self.repository.append_audit = append_then_raise
+        try:
+            self.app.create_decision(
+                decision_id="DEC-CALLER-OUTER-KEEP", decision_type="operating",
+                scope_key="business:B-1", requester_id="A", preparer_id="B",
+                content="Caller outer decision", rationale="Must remain committable",
+            )
+            with self.assertRaisesRegex(RuntimeError, "caller-owned nested audit"):
+                self.app.create_decision(
+                    decision_id="DEC-CALLER-NESTED-FAIL", decision_type="operating",
+                    scope_key="business:B-1", requester_id="A", preparer_id="B",
+                    content="Caller nested failure", rationale="Must roll back to savepoint",
+                )
+            self.assertTrue(connection.in_transaction)
+            self.assertIn("DEC-CALLER-OUTER-KEEP", self.repository.decisions)
+            self.assertNotIn("DEC-CALLER-NESTED-FAIL", self.repository.decisions)
+            self.assertFalse(any(
+                event.resource_id == "DEC-CALLER-NESTED-FAIL"
+                for event in self.repository.audit_events
+            ))
+            connection.execute("COMMIT")
+        finally:
+            self.repository.append_audit = original_append
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
+
+        self.assertIn("DEC-CALLER-OUTER-KEEP", self.repository.decisions)
+        self.assertNotIn("DEC-CALLER-NESTED-FAIL", self.repository.decisions)
+        self.assertFalse(any(
+            event.resource_id == "DEC-CALLER-NESTED-FAIL"
+            for event in self.repository.audit_events
+        ))
+
+
+
 if __name__ == "__main__":
     unittest.main()

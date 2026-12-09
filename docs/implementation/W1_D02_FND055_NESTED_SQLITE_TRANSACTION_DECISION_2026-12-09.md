@@ -27,7 +27,7 @@ This decision applies only to `SQLiteRegistryRepository`, the local/reference ad
 1. Fault-inject append-then-error inside a nested governance service; verify both the decision/policy mutation and inserted audit event are rolled back from the nested savepoint.
 2. Catch that nested failure inside an outer repository transaction; verify unrelated earlier outer work can commit and the failed nested work does not.
 3. Verify successful nested work is still rolled back if the outer transaction later fails.
-4. Verify a caller-owned connection transaction remains open after nested service success and is committed only by its owner.
+4. Verify a caller-owned connection transaction remains open after nested service success and is committed only by its owner; inject a nested append-then-error, catch it, and prove the savepoint rolls back while the caller-owned outer transaction remains usable.
 5. Verify the in-memory read model is refreshed after nested rollback and agrees with the current connection transaction view.
 
 ## 4. Explicit non-decisions

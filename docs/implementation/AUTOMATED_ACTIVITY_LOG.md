@@ -19654,3 +19654,14 @@
 - `1e5071d63bed` docs(w0): link AD-008 evidence in source register
 
 <!-- activity-event:push:1e5071d63bed82b245b9b31be2214e2257afd0c3 -->
+
+## 2026-12-09T22:53:58.500Z — PR #1266 opened: docs(w0): add AD-008 business application evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1e5071d63bed82b245b9b31be2214e2257afd0c3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5743794625:1e5071d63bed82b245b9b31be2214e2257afd0c3 -->

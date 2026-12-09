@@ -14297,3 +14297,11 @@
 - `a264921145e2` docs(w1): update FND-074 D05 disposition
 
 <!-- activity-event:push:a264921145e267b87962f5179f93cac490ea315a -->
+
+## 2026-12-09T18:36:26.105Z — Push to refs/heads/w1-d05-fnd074-company-factory-provision-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `78af89d72a48` docs(d05): link FND-074 row disposition to EC-07
+
+<!-- activity-event:push:78af89d72a482e894d580c39e3a804a950954201 -->

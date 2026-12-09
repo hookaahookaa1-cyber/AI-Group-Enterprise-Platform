@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.93 — W1 EC-02 permission identifier audit-input boundary (2026-12-09)
+**Version:** 3.94 — W1 FND-074 stable blueprint/version intent identity correction (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; PR #1231 closed FND-061 D05 actor/effect row classification)
+**Current main HEAD before this documentation increment:** `f1fcad29285a5c5421f515514bb3daa30821e0b8` (2026-12-09; PR #1232 recorded EC-02 permission-ID input bounds gap)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3337,7 +3337,7 @@ Re-read current-main `src/group_foundation/sqlite_repository.py`, `src/group_ope
 - Current FND-074 test `test_nested_provisioning_audit_failure_rolls_back_only_nested_savepoint` injects append-then-error inside an outer repository transaction, catches the nested exception, and proves unrelated outer work remains while nested Company, Business, provisioning row and event are removed.
 - Recounted `tests/test_strategy_company_provisioning.py`: **12** current test methods. The success path asserts the exact EC-07 event tuple and same-approval retry creates no duplicate event; separate tests cover append rejection, append-then-error, nested savepoint rollback and fresh file-backed composition with mismatched-approval rejection.
 - The earlier statement that nested FND-074 caller safety was untested is now false for the SQLite reference adapter and is corrected. This does not establish production database semantics or successful COMMIT with a lost response.
-- Remaining FND-074 gaps: typed append acknowledgement, successful COMMIT/lost-ack resolution, independent exact-event read-back, pre-mutation intent identity when no provisioning row committed, actual process restart, independent recovery-source durability, production adapter conformance and production composition.
+- Stable provisioning intent identity is already (blueprint_id, blueprint_version), enforced by a UNIQUE constraint and get_for_blueprint checks before/inside the transaction; it is not an open gap. Remaining FND-074 gaps: typed append acknowledgement, successful COMMIT/lost-ack resolution, independent exact-event read-back, actual process restart, independent recovery-source durability, production adapter conformance and production composition. Retry after blueprint supersession remains uncharacterized.
 - Reaffirmed separate EC-03 approval, EC-06 registry creation and EC-07 provisioning event boundaries; no legal formation, grants, workforce/system provisioning, deployment or launch is inferred.
 
 The nested SAVEPOINT implementation is already merged in PR #1171 (commit `b6efc8e7de7a0db11802ef748c50f19ffe1b61de`); its exact-head Final Enterprise Batch run `48219556091` and Project Activity Ledger run `48219665091` succeeded. This documentation reconciliation adds no application test execution. FND-074 remains PARTIAL / OPEN; FND-055 remains PARTIAL / OPEN for append acknowledgement, stable event identity, actor/principal mapping and D04 treatment. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

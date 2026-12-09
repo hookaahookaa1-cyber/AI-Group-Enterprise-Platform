@@ -176,20 +176,22 @@ This expands exact TIA source permission values only. It does not prove the full
 
 **D02-W1-FND074-001 bounded technical evidence increment (not a phase-acceptance decision):** the above evidence demonstrates owned-transaction append rejection/append-then-error rollback, exact committed event content, fresh-composition committed retry and caller-owned nested failure isolation in the SQLite reference adapter. It does not choose a production persistence provider or define generic commit acknowledgement semantics.
 
-**What remains unresolved:** actual OS process-kill/restart after uncertain commit; successful COMMIT with lost acknowledgement; durable recovery when no provisioning row was committed; a stable pre-mutation request identity for retries where no durable intent exists; typed COMMITTED / REJECTED / UNKNOWN result and exact read-back/history completeness; independent audit witness durability; and production database conformance. Existing file-backed snapshot evidence must not be promoted to process-restart proof.
+**What remains unresolved:** actual OS process-kill/restart after uncertain commit; successful COMMIT with lost acknowledgement; typed COMMITTED / REJECTED / UNKNOWN result and exact read-back/history completeness; independent audit witness durability; production database conformance; and retry semantics after a newer blueprint version supersedes the provisioned version. The stable intent key (blueprint_id, blueprint_version) is already backed by a UNIQUE constraint and checked before/inside the transaction; it is not an open gap. Existing file-backed snapshot evidence must not be promoted to process-restart proof.
 
 **Closure evidence required:**
-1. D02 must decide the pre-mutation idempotency identity and the supported guarantee when no provisioning row committed; do not add a caller idempotency field/schema without that decision.
-2. Separately characterize successful COMMIT with lost response and restart/read-back; do not conflate it with append-then-error rollback before COMMIT.
-3. Define typed append/commit outcome, exact-event read-back and history completeness; retain the existing exact event tuple assertions.
-4. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment, spending or launch inference.
-5. Keep independent witness durability and production adapter conformance under the shared D02/W1 gate.
+1. Treat (blueprint_id, blueprint_version) as the existing stable business-intent key; it is backed by UNIQUE and checked before/inside the shared transaction. No new idempotency field/schema is proposed.
+2. Fault-inject successful COMMIT with lost acknowledgement, then retry from a fresh composition and prove the same provisioning record and exact audit event are resolved through the stable key.
+3. Separately characterize actual process-kill/restart and exact-event read-back/history completeness; do not conflate these with append-then-error rollback before COMMIT or file-backed snapshot composition.
+4. Define typed append/commit outcome and preserve the existing exact event tuple assertions.
+5. Characterize retry after a newer blueprint version supersedes the previously provisioned version.
+6. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment, spending or launch inference.
+7. Keep independent witness durability and production adapter conformance under the shared D02/W1 gate.
 
-**Disposition:** PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, committed fresh-composition retry and nested caller-owned savepoint evidence. Commit-unknown recovery, pre-mutation idempotency and independent assurance remain open.
+**Disposition:** PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry and nested caller-owned savepoint evidence. Successful-COMMIT/lost-ack recovery, typed acknowledgement, exact-event read-back, process restart and independent assurance remain open.
 
 ## 3. Cross-row execution order
 
-1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Remaining work is successful-COMMIT/lost-response, typed append acknowledgement, independent exact-event read-back, pre-mutation intent identity and restart/recovery semantics.
+1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Stable intent identity is already blueprint_id/version, enforced by UNIQUE and checked before/inside the transaction. Remaining work is successful-COMMIT/lost-response fault injection, typed append acknowledgement, independent exact-event read-back and restart/recovery semantics; retry after blueprint supersession is uncharacterized.
 2. **FND-033:** D05 fixed request-boundary action classification is closed by D05-W1-EC01-002; D02 identity/append/acknowledgement technical follow-through remains open.
 3. **FND-055:** D05 four-caller EC-03/EC-04 row classification is closed by D05-W1-FND055-001. D02 normal nested SAVEPOINT behavior is implemented/tested; cleanup failure of ROLLBACK TO / RELEASE, actor/principal mapping, stable event identity, typed append acknowledgement and lost-COMMIT-ack remain open.
 4. **FND-003–011 and FND-028–029:** complete caller/permission/catalogue/production-composition evidence. D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length; D02 must validate before event creation and avoid raw actor/permission/business interpolation in event IDs. The active runtime catalogue must not be guessed.

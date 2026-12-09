@@ -1,7 +1,7 @@
 # FND-074 — Company Provisioning Event: Current-Main Transaction and Fault Gap
 
 **Date:** 2026-12-09  
-**Baseline:** `main` at `1639aec2200a6b5f2f34d80355df28ead032d117` (post-PR #1227); nested SQLite transaction implementation from PR #1171  
+**Baseline:** `main` at `f1fcad29285a5c5421f515514bb3daa30821e0b8` (post-PR #1232); nested SQLite transaction implementation from PR #1171  
 **Status:** PARTIAL SOURCE / LOCAL TRANSACTION CHARACTERIZATION — D02 APPEND / ACK / RETRY / RECOVERY GATES OPEN  
 **Related:** D05-W1-EC07-001; FND-074 in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`; §2.6 of `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`; `W1_D05_EC07_WORKFLOW_TASK_OUTPUT_DECISION.md`.
 
@@ -54,24 +54,27 @@ The exact event tuple is:
 
 The proposed-platform-Company path separately invokes the Owner registry creation method, which appends Company and Business registry events in the same shared transaction. Those remain separate EC-06 events and do not replace the EC-07 provisioning event.
 
-## 3. Retry identity and transaction ownership limits
+## 3. Stable provisioning identity and transaction ownership limits
 
-The provisioning ID is generated inside the transaction, not supplied by the caller as a stable intent/idempotency key. Therefore:
+The current source already has a stable business-intent identity: **(blueprint_id, blueprint_version)**.
 
-- After a committed provisioning, a repeat for the same blueprint/version and approval request discovers the durable row and returns its same provisioning ID. The corresponding event ID is deterministically derived from that stored ID.
-- A repeat with a different approval request conflicts.
-- If the first attempt did not commit and no durable intent row remains, a later attempt can generate new Company/Business/provisioning IDs. The current API does not accept a caller-supplied idempotency key or persist the correlation ID in `CompanyProvisioningRecord`.
-- A same-approval retry that returns the prior row does not perform an independent exact Foundation audit-event read-back. The success-path test confirms the existing event remains and no duplicate is appended, but the service retry path relies on the committed provisioning row/shared transaction rather than a separate event confirmation step.
+- The caller identifies the immutable Company Blueprint; the service loads its exact blueprint ID/version and requires it to be the latest eligible DRAFT version.
+- The provisioning table declares `UNIQUE(blueprint_id, blueprint_version)`. `get_for_blueprint(blueprint_id, version)` reads the existing row, and the service checks it both before entering and again inside the shared Foundation transaction.
+- For the same blueprint ID/version and same approval_request_id, the service returns the existing committed provisioning record and does not create another Company, Business, provisioning row or audit event. A different approval_request_id for the same blueprint version conflicts.
+- Therefore blueprint ID/version is the stable idempotency key for this bounded provisioning flow; the random provisioning_id is an output identifier generated only when the unique intent has no committed row. The approval_request_id is the exact authorization binding, not the idempotency key. No additional caller-supplied idempotency token is shown to be necessary for this source path.
+- This guarantee is bounded by the service's initial latest-version and DRAFT checks: if a newer blueprint version supersedes the original, a retry against the older version may be rejected before the prior provisioning row is looked up. The existing committed record remains durable; no duplicate provisioning is implied.
+- The current tests prove same-key/same-approval retry after a known successful commit and fresh file-backed composition. They do **not** inject a successful COMMIT whose acknowledgement is lost, then prove a new composition resolves the outcome solely through the stable blueprint/version key and exact event evidence.
+
+The provisioning_id is generated inside the transaction and the event ID is deterministically derived from it. The repository append_audit returns no typed acknowledgement. A pre-COMMIT append exception/append-then-error rolled back by the local transaction is not equivalent to a successful COMMIT with a lost response.
 
 **Nested transaction behavior was corrected by PR #1171** under approved decision D02-W1-FND055-001:
 
-- `SQLiteRegistryRepository.transaction()` starts `BEGIN IMMEDIATE` only when it owns the outermost transaction.
+- SQLiteRegistryRepository.transaction starts BEGIN IMMEDIATE only when it owns the outermost transaction.
 - Every nested scope now creates a unique SQLite SAVEPOINT. Success releases only that savepoint and remains subject to the outer transaction's eventual commit/rollback.
 - Nested failure rolls back to and releases only that savepoint, then reloads the in-memory read model from the current connection transaction view.
-- The FND-074-specific test `test_nested_provisioning_audit_failure_rolls_back_only_nested_savepoint` injects append-then-error, catches the failure inside an outer repository transaction, and proves the outer employee write remains while the nested Company, Business, provisioning row and provisioning event disappear.
+- The FND-074-specific test test_nested_provisioning_audit_failure_rolls_back_only_nested_savepoint injects append-then-error, catches the failure inside an outer repository transaction, and proves the outer employee write remains while the nested Company, Business, provisioning row and provisioning event disappear.
 - This closes the previously described local SQLite nested catch-and-commit hazard for the inspected Company Factory path. It does not establish production database or distributed transaction behavior, and it does not close lost outer-COMMIT acknowledgement.
 
-The repository `append_audit` still returns no typed acknowledgement and does not resolve a commit whose response is lost. A pre-COMMIT append exception/append-then-error rolled back by the local transaction is not equivalent to a successful COMMIT with a lost response.
 
 ## 4. Focused test inventory — current-main count
 
@@ -101,15 +104,20 @@ The fresh-composition test backs up a committed fixture to a file-backed SQLite 
 1. Inject Foundation audit append rejection after registry and provisioning writes; prove same-connection rollback and in-memory read-model consistency when this service owns the transaction. **Covered by the focused SQLite test.**
 2. Separately test append-then-error and lost-COMMIT-ack; preserve UNKNOWN until exact same-event/read-back evidence resolves the outcome. Append-then-error before commit is covered as rollback evidence; successful COMMIT with lost response remains open.
 3. Caller-owned/nested transaction use is now supported for the inspected SQLite reference adapter under D02-W1-FND055-001. The FND-074-specific outer-catch regression proves nested savepoint isolation and preservation of unrelated outer work. Production adapter semantics remain unproven.
-4. Decide what stable identity is available before mutation. Either approve a versioned caller intent/idempotency key and its storage/mapping, or explicitly bound the current guarantee to retries after a committed provisioning row exists. This note does not authorize a new field or schema.
-5. Fresh file-backed composition and committed same-approval retry are covered; a different valid approval is rejected without changing the committed record/event or duplicating registry rows. An actual process-kill/restart and uncertain/missing-row recovery remain open.
-6. Exact event tuple is asserted in the success-path test. D04 reason-field minimization/length policy, stable retry identity and independent exact-event confirmation remain separate gates.
+4. Stable business-intent identity is already (blueprint_id, blueprint_version), backed by UNIQUE and get_for_blueprint checks before and inside the transaction. No new key/schema is proposed. Add a fault-injection test for successful COMMIT with lost acknowledgement and prove retry from a fresh composition resolves the same provisioning row and exact audit event.
+5. Fresh file-backed composition and committed same-approval retry are covered; a different valid approval is rejected without changing the committed record/event or duplicating registry rows. Successful-COMMIT/lost-ack recovery, actual process-kill/restart and exact-event read-back remain open. Retry after blueprint supersession is also not characterized.
+6. Exact event tuple is asserted in the success-path test. D04 reason-field minimization/length policy and independent exact-event confirmation remain separate gates; stable blueprint/version intent identity is source-established.
 7. Preserve separate EC-03 approval, EC-06 Company/Business registry events and EC-07 provisioning event. Do not infer legal formation, workforce provisioning, permission grants, system activation or launch.
 
 ## 6. Current disposition and non-authorization
 
 **FND-074: PARTIAL SOURCE / LOCAL SQLITE TRANSACTION CHARACTERIZATION; D02 APPEND ACK / LOST-COMMIT-ACK / RECOVERY OPEN.** Current source establishes exact shared-connection composition, the transaction-owned registry+provisioning+audit sequence, deterministic event identity derived from the committed provisioning ID, and same-approval committed-row retry. Focused tests now cover exact event fields, direct append rejection, append-then-error rollback, nested savepoint rollback with a caught outer exception, same-approval no-duplicate retry, and fresh file-backed application/repository composition with mismatched-approval rejection.
 
-The nested SQLite transaction hazard previously identified for FND-074 is closed for the inspected reference adapter by PR #1171 and its specific regression test. Remaining gaps include successful COMMIT with lost response, typed append acknowledgement, independent exact-event read-back, pre-mutation intent identity for retries when no provisioning row committed, actual process restart, independent recovery-source durability, production adapter conformance and production composition. These are separate from the now-tested nested SAVEPOINT behavior.
+The nested SQLite transaction hazard previously identified for FND-074 is closed for the inspected reference adapter by PR #1171 and its specific regression test. Remaining gaps include successful COMMIT with lost response, typed append acknowledgement, independent exact-event read-back, actual process restart, independent recovery-source durability, production adapter conformance and production composition. The stable intent identity (blueprint_id, blueprint_version) is already enforced by a UNIQUE constraint and checked before/inside the transaction; it is not an open gap. Retry behavior after a newer blueprint version supersedes the provisioned version remains uncharacterized. These are separate from the now-tested nested SAVEPOINT behavior.
 
 This note records source/test evidence only. No application source or tests were changed or executed by this documentation update. No schema, API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+
+## 7. Stable intent identity correction — 2026-12-09
+
+The earlier wording that no stable pre-mutation intent identity existed is superseded by this source re-read. The service uses (blueprint_id, blueprint_version) as its stable business-intent key, backed by a UNIQUE constraint in group_company_provisionings and get_for_blueprint lookups before and inside the transaction. approval_request_id binds the exact Owner approval and a different request conflicts for the same blueprint version. The remaining D02 gap is not key absence; it is fault-injected successful-COMMIT/lost-ack resolution and independent exact-event confirmation/read-back, plus the superseded-blueprint retry edge. No schema or runtime change is required or authorized by this correction.

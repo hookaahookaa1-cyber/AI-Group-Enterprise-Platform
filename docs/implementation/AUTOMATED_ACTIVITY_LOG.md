@@ -13160,3 +13160,13 @@
 - `f2fe02e31329` docs(w1): expand FND-003 TIA dynamic permission caller census (#1224)
 
 <!-- activity-event:push:f2fe02e313292ed551d2f2f78d57e4d68ad21166 -->
+
+## 2026-12-09T17:08:59.697Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559400642
+- First line: PR #1224 merged and verified at main head f2fe02e313292ed551d2f2f78d57e4d68ad21166. FND-003–011 documentation now records 16 TIA `_authorize_business` callsites / 11 exact permission values and the key branch distinction: missing Business r
+
+<!-- activity-event:comment:7559400642 -->

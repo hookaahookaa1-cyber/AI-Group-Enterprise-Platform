@@ -192,3 +192,8 @@ Status: APPROVED WITH CONDITIONS — delegated D05 decision, cross-reviewed with
 The schedule assigns WITNESS_REQUIRED, FOUNDATION_ONLY, EXCLUDED_WITH_REASON, UNKNOWN/NOT_PROVABLE or MIXED finite-value dispositions to each of the 77 direct AuditEvent constructor rows. It corrects static action-class mapping where source evidence supports it and explicitly leaves dynamic/unlisted values UNKNOWN.
 
 This is policy eligibility only, not live witness coverage. The schedule is bounded/non-exhaustive; indirect callers remain open. Every witness-required row is blocked pending exact opaque-scope resolution, D04 metadata approval, stable event identity, append acknowledgement/same-event read-back, independent witness/anchor failure-domain proof, D01 exception behavior and bounded D02/D04/D05/Architecture-Security validation. No provider, key, permission, API/schema or production activation is approved.
+
+
+### EC-07 row-level reconciliation (2026-12-09)
+
+FND-074's exact `company_factory.provision` event is WITNESS_REQUIRED under D05-W1-FND074-001. This is a row-level policy disposition for the Company Factory aggregate provisioning result; it does not infer legal formation or launch and does not close D02 transaction/acknowledgement or AD-040 gates.

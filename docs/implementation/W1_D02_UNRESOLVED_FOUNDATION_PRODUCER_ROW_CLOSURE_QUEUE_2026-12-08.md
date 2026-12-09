@@ -2,24 +2,23 @@
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
 **Baseline main:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; post-PR #1231)  
-**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
+**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001 / D05-W1-FND074-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
 
-This queue tracks the **12 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 and D05-W1-FND061-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **11 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001, D05-W1-FND061-001 and D05-W1-FND074-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 12 UNKNOWN rows group into three unresolved source families:
+The 11 UNKNOWN rows group into two unresolved source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
-- FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-**Separate from the 12 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
+**Separate from the 11 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
 
-FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5.
+FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5. FND-074 is now WITNESS_REQUIRED under D05-W1-FND074-001; its D02 transaction/acknowledgement gaps remain tracked in §2.6.
 
-The UNKNOWN count is 9 + 2 + 1 = 12. Permission-ID bounds are a cross-cutting D04/D02 field-contract gap affecting FND-003–011 and FND-028/029; it does not change the D05 row count. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+The UNKNOWN count is 9 + 2 = 11. FND-074 remains a D02 technical follow-through item but is no longer a D05 UNKNOWN row. Permission-ID bounds are a cross-cutting D04/D02 field-contract gap affecting FND-003–011 and FND-028/029; it does not change the D05 row count. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -161,9 +160,11 @@ This expands exact TIA source permission values only. It does not prove the full
 
 **Disposition:** D05 ROW-LEVEL POLICY DISPOSITION MIXED; POLICY-BOUND SQLITE REFERENCE TASK-CLAIM / ACTOR-CONTINUITY SLICE TESTED; ROLE-ONLY ACTOR NOT ACCEPTED FOR EC-08 ATTRIBUTABLE-ACTOR CLOSURE. FND-061 REMAINS PARTIAL / OPEN for typed actor/effect contract, trusted scope provenance, provider/issuer configuration, independent audit durability/acknowledgement and production composition.
 
-### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (1 row)
+### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (D05 WITNESS_REQUIRED; D02 technical follow-through remains)
 
 **Observed source:** `src/group_operating_systems/strategy/company_provisioning.py`. The service verifies exact Owner approval bound to blueprint version/scope/evidence, then writes registry changes, provisioning record and `company_factory.provision` audit event inside `foundation.repository.transaction()`. The constructor explicitly requires the blueprint and provisioning repositories to share the exact Foundation SQLite connection. The event outcome is `registered_planned`; the record prohibits legal-entity creation, permission grants, workforce/system provisioning and launch.
+
+**D05-W1-FND074-001 (2026-12-09):** this exact Owner-approved Company Factory provisioning event is WITNESS_REQUIRED for future implementation. It records Company/Business registry creation plus a provisioning record under one transaction. It does not represent legal formation, workforce assignment, permission grant, deployment or operational launch. This closes D05 row classification only; D02 transaction acknowledgement/read-back and production evidence remain open.
 
 **Current-main evidence now present in `tests/test_strategy_company_provisioning.py`:**
 
@@ -187,11 +188,11 @@ This expands exact TIA source permission values only. It does not prove the full
 6. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment, spending or launch inference.
 7. Keep independent witness durability and production adapter conformance under the shared D02/W1 gate.
 
-**Disposition:** PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry and nested caller-owned savepoint evidence. Successful-COMMIT/lost-ack recovery, typed acknowledgement, exact-event read-back, process restart and independent assurance remain open.
+**Disposition:** D05 ROW CLASSIFICATION WITNESS_REQUIRED; D02 PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry and nested caller-owned savepoint evidence. Successful-COMMIT/lost-ack recovery, typed acknowledgement, exact-event read-back, process restart, independent assurance and production conformance remain open.
 
 ## 3. Cross-row execution order
 
-1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Stable intent identity is already blueprint_id/version, enforced by UNIQUE and checked before/inside the transaction. Remaining work is successful-COMMIT/lost-response fault injection, typed append acknowledgement, independent exact-event read-back and restart/recovery semantics; retry after blueprint supersession is uncharacterized.
+1. **FND-074 D02 commit-unknown closure:** D05 row classification is WITNESS_REQUIRED under D05-W1-FND074-001. Owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Stable intent identity is already blueprint_id/version, enforced by UNIQUE and checked before/inside the transaction. Remaining work is successful-COMMIT/lost-response fault injection, typed append acknowledgement, independent exact-event read-back and restart/recovery semantics; retry after blueprint supersession is uncharacterized.
 2. **FND-033:** D05 fixed request-boundary action classification is closed by D05-W1-EC01-002; D02 identity/append/acknowledgement technical follow-through remains open.
 3. **FND-055:** D05 four-caller EC-03/EC-04 row classification is closed by D05-W1-FND055-001. D02 normal nested SAVEPOINT behavior is implemented/tested; cleanup failure of ROLLBACK TO / RELEASE, actor/principal mapping, stable event identity, typed append acknowledgement and lost-COMMIT-ack remain open.
 4. **FND-003–011 and FND-028–029:** complete caller/permission/catalogue/production-composition evidence. D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length; D02 must validate before event creation and avoid raw actor/permission/business interpolation in event IDs. The active runtime catalogue must not be guessed.

@@ -76,3 +76,8 @@ No task dispatch, tool execution, workforce assignment, identity creation, permi
 ## 8. Later D05 disposition status reconciliation — 2026-12-05
 
 Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.
+
+
+## 9. FND-074 row-level disposition — 2026-12-09
+
+D05-W1-FND074-001 classifies the exact Company Factory event `company_factory.provision` as WITNESS_REQUIRED for future implementation. The source event records an Owner-approved structural provisioning operation that creates Company/Business registry records plus a CompanyProvisioningRecord under the same transaction, with authenticated Owner employee actor, approval scope, resource type company_provisioning and outcome registered_planned. It is not legal formation, workforce assignment, permission grant, deployment or operational launch. D02 acknowledgement/lost-COMMIT-ack/read-back, D04 reason minimization, production conformance and AD-040 remain open. No live witness mapping or runtime change is authorized.

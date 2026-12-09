@@ -13,16 +13,16 @@ D05 approves the following **row-level policy dispositions** for the 77 direct F
 
 This is a D05 policy disposition, not a production witness implementation approval. It does not close D05 EC-01..EC-12, A1–A10, GAP-06/GAP-07 or W1/#521. It does not prove the 77 rows are an exhaustive producer inventory. Helper callers, indirect constructors, future source files and unenumerated dynamic values remain outside this bounded census.
 
-**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. D05-W1-FND061-001 (2026-12-09) classifies the exact EC-08 ToolBroker actor/effect branches. These change only bounded row-level policy disposition; none authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
+**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. D05-W1-FND061-001 (2026-12-09) classifies the exact EC-08 ToolBroker actor/effect branches. D05-W1-FND074-001 (2026-12-09) classifies the exact EC-07 Company Factory provisioning event as WITNESS_REQUIRED. These change only bounded row-level policy disposition; none authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
 
 ## 2. Disposition counts
 
 | Disposition | Direct rows | Meaning |
 |---|---:|---|
-| WITNESS_REQUIRED | 36 | Future policy requirement for the named source/action; implementation remains blocked |
+| WITNESS_REQUIRED | 37 | Future policy requirement for the named source/action; implementation remains blocked |
 | FOUNDATION_ONLY | 12 | Keep the authoritative Foundation event; no additional witness gate |
 | EXCLUDED_WITH_REASON | 8 | Excluded only from this organizational-scope witness schedule; retain native evidence/access controls |
-| UNKNOWN / NOT_PROVABLE | 12 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
+| UNKNOWN / NOT_PROVABLE | 11 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
 | MIXED | 9 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
 
 Mixed rows are not a fifth permission class. They require exact finite-value validation at runtime before any future mapping can be considered.
@@ -104,7 +104,7 @@ Mixed rows are not a fifth permission class. They require exact finite-value val
 | FND-071 | src/group_operating_systems/strategy/venture_task_binding_application.py:397 | EC-07 | "venture.task_binding.reviewed" | "venture_task_binding" | self._scope_key(proposal.scope) | review.outcome.value | FOUNDATION_ONLY | Internal planning/task-binding proposal or review; no external/financial commitment evidenced. |
 | FND-072 | src/group_operating_systems/strategy/venture_task_binding_application.py:415 | EC-07 | "venture.task_binding.read" | "venture_task_binding" | self._scope_key(proposal.scope) | "read" | EXCLUDED_WITH_REASON | Read/list observation; no witness gate. |
 | FND-073 | src/group_operating_systems/strategy/venture_task_binding_application.py:432 | EC-07 | "venture.task_binding.list" | "venture_evaluation_plan" | self._scope_key(plan.scope) | "read" | EXCLUDED_WITH_REASON | Read/list observation; no witness gate. |
-| FND-074 | src/group_operating_systems/strategy/company_provisioning.py:389 | EC-07 | "company_factory.provision" | "company_provisioning" | scope_key | record.status.value | UNKNOWN / NOT_PROVABLE | Provisioning effect/commit boundary, actor/scope and transaction/ack semantics require exact source review. |
+| FND-074 | src/group_operating_systems/strategy/company_provisioning.py:389 | EC-07 | "company_factory.provision" | "company_provisioning" | scope_key | record.status.value | WITNESS_REQUIRED | D05-W1-FND074-001: exact Owner-approved Company Factory provisioning creates Company/Business plus provisioning record and emits registered_planned; no legal formation or launch inference. D02 commit-ack/read-back, D04 reason minimization, independent assurance and production conformance remain open. |
 | FND-075 | src/group_operating_systems/workforce/company_factory_fit_service.py:189 | EC-07 | "company_factory.workforce_fit.assess" | "company_workforce_fit_assessment" | f"business:{preparation.business_id}" | result.status.value | FOUNDATION_ONLY | Assessment output, not provisioning or legal commitment. |
 | FND-076 | src/group_operating_systems/strategy/company_factory_owner_decision.py:272 | EC-03 | "company_factory.owner_decision.create" | "company_factory_owner_decision" | f"business:{scope.business_id}" | "draft" | FOUNDATION_ONLY | Draft Owner-decision preparation artifact, not final decision or commitment. |
 | FND-077 | src/group_operating_systems/strategy/company_factory_workforce_preparation.py:469 | EC-07 | "company_factory.workforce_preparation.create" | "company_workforce_preparation" | f"business:{decision.business_id}" | "draft" | FOUNDATION_ONLY | Workforce-preparation artifact, not a final staffing commitment. |

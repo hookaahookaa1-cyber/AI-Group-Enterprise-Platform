@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.94 — W1 FND-074 stable blueprint/version intent identity correction (2026-12-09)
+**Version:** 3.95 — D05 FND-074 Company Factory provisioning row disposition (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `f1fcad29285a5c5421f515514bb3daa30821e0b8` (2026-12-09; PR #1232 recorded EC-02 permission-ID input bounds gap)
+**Current main HEAD before this documentation increment:** `3dfc412bf566b28ba11275af4b277a56d5a23b7e` (2026-12-09; PR #1233 corrected FND-074 stable intent identity)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3397,3 +3397,15 @@ Current-main source review of AccessController, ScopedAccessMixin, PermissionDef
 - D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length. D02 must validate before event construction and use opaque bounded event IDs; no truncation or arbitrary raw caller text in action/event_id/reason. No limit is selected here.
 
 FND-003–011 and FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN. No runtime/schema/API/permission change made. W1/#521 OPEN / BLOCKING W2.
+
+
+### 17.114 W1 D05 / FND-074 — Company Factory provisioning row disposition — 2026-12-09
+
+Added `docs/implementation/W1_D05_FND074_COMPANY_FACTORY_PROVISION_DISPOSITION_2026-12-09.md`.
+
+- D05-W1-FND074-001 classifies the exact `company_factory.provision` EC-07 event as WITNESS_REQUIRED for future implementation. The event records an Owner-approved Company/Business registry provisioning operation with resource type `company_provisioning`, approval scope, authenticated Owner employee actor and outcome `registered_planned`.
+- This is a structural registry/provisioning event only; it does not establish legal formation, workforce assignment, permission grant, deployment or operational launch.
+- FND-074 moves from UNKNOWN to WITNESS_REQUIRED in the 77-row schedule; WITNESS_REQUIRED increases 36→37 and UNKNOWN decreases 12→11.
+- D02 technical gaps remain: successful-COMMIT/lost-ack fault injection, typed append acknowledgement, independent exact-event read-back, actual process restart, independent durability and production conformance. Stable `(blueprint_id, blueprint_version)` intent identity is already unique-enforced; retry after blueprint supersession remains uncharacterized. D04 reason minimization and AD-040 remain open.
+
+D05 row classification only; no live witness mapping or runtime change authorized. W1/#521 remains OPEN / BLOCKING W2.

@@ -9399,3 +9399,11 @@
 - Merge commit: 44a17cfee599b302bd88f3c505827a3c711b80d0
 
 <!-- activity-event:pull_request:closed:5726005737:59bfeeb42d3c15db277e47ff3c54bd10f4517ea2 -->
+
+## 2026-12-09T03:29:31.764Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44a17cfee599` test(foundation): cover savepoint rollback across governance callers (#1175)
+
+<!-- activity-event:push:44a17cfee599b302bd88f3c505827a3c711b80d0 -->

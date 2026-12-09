@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.66 — W1 FND-055 GovernanceService caller and actor disposition (2026-12-08)
+**Version:** 3.67 — W1 A9 Option A bounded contract review packet (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3064,3 +3064,16 @@ Applied to the W1 A9 / D02 provider-reconciliation boundary, Owner selected **Op
 This is a design-direction decision only. Before runtime implementation, D02 / D04 / D01 and Architecture/Security must review the descriptor allowlist and field bounds (including currently unbounded receipt identifiers), unsupported exception handling, hook/audit failure propagation, caller-visible behavior, hostile-adapter reachability and fault tests. Preserve `outcome_unknown`, no blind replay, Business-bound provider usage and separation of business vs audit outcomes. Option B is contingency-only on demonstrated need; Option C is not selected.
 
 No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production change is authorized by this direction. No new sink, queue or external workflow. A9 remains OPEN / NOT PROVEN; D02 remains DRAFT / NOT ACCEPTED pending technical contract review; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.
+
+
+### 17.87 W1 A9 / D02 — Option A bounded contract review packet — 2026-12-09
+
+Added `docs/implementation/W1_A9_OPTION_A_BOUNDED_CONTRACT_REVIEW_2026-12-09.md` against main `741fd19edd0c9768f56a9694c03dc6e72eacf72d`.
+
+- Converts the Owner-selected Option A direction into a narrow reviewable descriptor contract while retaining the existing provider-specific hook and adapter factory path; no new port, queue, service, store or composition layer.
+- Confirms current source behavior: the ToolBroker marks `outcome_unknown` before hook invocation; the concrete Discovery and Website Inspection adapters inherit the provider usage hook; exact typed failures are `ProviderOperationFailed` and `ProviderAccountingFailed`; raw exception objects currently cross the structural hook.
+- Identifies missing maximum lengths not only on ProviderUsageReceipt identifiers but also on provider registry identity/version and ProviderUsageBinding service/policy IDs. Provides candidate byte ceilings for D04 review only; none are accepted or authorized until D04 confirms downstream compatibility.
+- Separates unsupported exception handling, hook failure, terminal audit failure, both-fail ordering, append-then-error ambiguity and caller-visible exception behavior. Explicitly records that descriptor replacement does not sanitize other A9 sinks or the original exception re-raised to callers.
+- Defines minimum fault/adversarial acceptance tests and review ownership for D02, D04, D01 and Architecture/Security.
+
+Documentation-only increment. No runtime, test, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production behavior changed; no application tests run. Candidate limits remain proposals. D02 remains DRAFT / NOT ACCEPTED; D04/D01 and Architecture/Security reviews remain OPEN; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.

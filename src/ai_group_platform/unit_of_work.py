@@ -3,18 +3,41 @@
 The unit-of-work object exposes named application repositories only. The
 factory owns transaction begin/commit/rollback; repositories participating in
 a SQLite unit must share the exact connection and must not commit themselves.
-This is a reference adapter, not a production database selection.
+The opaque transaction reference and final outcome let transaction-scoped
+append ports bind STAGED receipts to the actual outer owner. This is a
+reference adapter, not a production database selection.
 """
 from __future__ import annotations
 
 from contextlib import AbstractContextManager, contextmanager
+from enum import StrEnum
 import sqlite3
 from typing import Mapping, Protocol, runtime_checkable
+from uuid import uuid4
+
+
+class UnitOfWorkOutcome(StrEnum):
+    """Final transaction-owner observation for one unit of work."""
+
+    ACTIVE = "ACTIVE"
+    COMMITTED = "COMMITTED"
+    ROLLED_BACK = "ROLLED_BACK"
+    UNKNOWN = "UNKNOWN"
 
 
 @runtime_checkable
 class RepositoryUnitOfWorkPort(Protocol):
     """Transaction-scoped repository access without a raw connection."""
+
+    @property
+    def transaction_ref(self) -> str:
+        """Opaque identity for this exact outer transaction."""
+        ...
+
+    @property
+    def outcome(self) -> UnitOfWorkOutcome:
+        """ACTIVE inside the context; final owner outcome after context exit."""
+        ...
 
     def repository(self, name: str) -> object:
         """Return a named repository participating in the active transaction."""
@@ -37,8 +60,27 @@ class RepositoryNotFound(KeyError):
 class SQLiteRepositoryUnitOfWork:
     """Repository-only view over one active SQLite transaction."""
 
-    def __init__(self, repositories: Mapping[str, object]):
+    def __init__(self, repositories: Mapping[str, object], transaction_ref: str):
+        if not isinstance(transaction_ref, str) or not transaction_ref.strip():
+            raise ValueError("transaction_ref is required")
         self._repositories = dict(repositories)
+        self._transaction_ref = transaction_ref
+        self._outcome = UnitOfWorkOutcome.ACTIVE
+
+    @property
+    def transaction_ref(self) -> str:
+        return self._transaction_ref
+
+    @property
+    def outcome(self) -> UnitOfWorkOutcome:
+        return self._outcome
+
+    def _resolve(self, outcome: UnitOfWorkOutcome) -> None:
+        if self._outcome != UnitOfWorkOutcome.ACTIVE:
+            raise RuntimeError("unit-of-work outcome has already been resolved")
+        if outcome == UnitOfWorkOutcome.ACTIVE:
+            raise ValueError("final unit-of-work outcome cannot remain ACTIVE")
+        self._outcome = outcome
 
     def repository(self, name: str) -> object:
         if not isinstance(name, str) or not name.strip():
@@ -76,15 +118,48 @@ class SQLiteRepositoryUnitOfWorkFactory:
         """Expose connection identity for composition checks, not to handlers."""
         return self._connection
 
+    def _commit(self) -> None:
+        """Isolated seam for commit-acknowledgement fault injection in tests."""
+        self._connection.commit()
+
+    def _rollback(self) -> None:
+        self._connection.rollback()
+
     @contextmanager
     def transaction(self):
         if self._connection.in_transaction:
             raise RuntimeError("unit of work cannot start inside a caller-owned transaction")
         self._connection.execute("BEGIN IMMEDIATE")
+        unit_of_work = SQLiteRepositoryUnitOfWork(
+            self._repositories, transaction_ref=f"sqlite-uow:{uuid4().hex}",
+        )
         try:
-            yield SQLiteRepositoryUnitOfWork(self._repositories)
-            self._connection.commit()
+            yield unit_of_work
         except BaseException:
             if self._connection.in_transaction:
-                self._connection.rollback()
+                try:
+                    self._rollback()
+                    unit_of_work._resolve(UnitOfWorkOutcome.ROLLED_BACK)
+                except BaseException:
+                    unit_of_work._resolve(UnitOfWorkOutcome.UNKNOWN)
+            else:
+                # The owner cannot prove whether a repository committed or the
+                # acknowledgement was lost outside the expected lifecycle.
+                unit_of_work._resolve(UnitOfWorkOutcome.UNKNOWN)
             raise
+        else:
+            try:
+                self._commit()
+                unit_of_work._resolve(UnitOfWorkOutcome.COMMITTED)
+            except BaseException:
+                if self._connection.in_transaction:
+                    try:
+                        self._rollback()
+                        unit_of_work._resolve(UnitOfWorkOutcome.ROLLED_BACK)
+                    except BaseException:
+                        unit_of_work._resolve(UnitOfWorkOutcome.UNKNOWN)
+                else:
+                    # COMMIT may have succeeded even though its acknowledgement
+                    # was lost. Exact-event reconciliation must resolve this.
+                    unit_of_work._resolve(UnitOfWorkOutcome.UNKNOWN)
+                raise

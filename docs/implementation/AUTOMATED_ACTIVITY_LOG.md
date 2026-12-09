@@ -19741,3 +19741,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48425870150:1:success -->
+
+## 2026-12-09T23:00:14.491Z — Push to refs/heads/docs/w0-ad009-workflow-source-evidence-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `efd55ec5b028` docs(w0): add AD-009 workflow source and CI evidence
+
+<!-- activity-event:push:efd55ec5b02806d865f8846430a9614dd2f37f45 -->

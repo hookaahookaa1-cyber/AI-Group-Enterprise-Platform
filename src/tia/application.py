@@ -20,8 +20,11 @@ from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResul
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
-from tia.requests.models import TradeRequest
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.models import TradeRequest, TradeRequestStatus
+from tia.requests.lifecycle import TradeRequestLifecycle
+from tia.requests.sqlite_repository import (
+    SQLiteTradeRequestRepository, TradeRequestConcurrencyConflict,
+)
 from tia.verification.service import CounterpartyVerificationService
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionService
@@ -121,6 +124,22 @@ class TIAApplication:
         request = self.trade_requests.get_for_business(request_id, business_id=business_id)
         self._audit(actor, "tia.request.read", "trade_request", request_id, business_id)
         return request
+
+    def transition_trade_request_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        target: TradeRequestStatus | str, expected_version: int, occurred_at: str,
+    ) -> TradeRequest:
+        actor = self._authorize_business(context, "tia.request.transition", business_id)
+        current = self.trade_requests.get_for_business(request_id, business_id=business_id)
+        if current.version != expected_version:
+            raise TradeRequestConcurrencyConflict(request_id)
+        updated = TradeRequestLifecycle.transition(
+            current, target=target, actor_id=actor, occurred_at=occurred_at,
+        )
+        with self.foundation.repository.transaction():
+            self.trade_requests.save(updated, expected_version=expected_version)
+            self._audit(actor, "tia.request.transition", "trade_request", request_id, business_id)
+        return updated
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
         business = self.foundation.repository.businesses.get(business_id)

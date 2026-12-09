@@ -12,9 +12,10 @@ from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.requests.models import (
     BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
+    TradeRequestStatus,
 )
 from tia.requests.sqlite_repository import (
-    TradeRequestAlreadyExists, TradeRequestNotFound,
+    TradeRequestAlreadyExists, TradeRequestConcurrencyConflict, TradeRequestNotFound,
 )
 from .dependencies import get_trusted_context, require_csrf
 
@@ -98,7 +99,7 @@ def register_tia_request_routes(app, tia_application) -> None:
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
         if isinstance(exc, TradeRequestNotFound):
             raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
-        if isinstance(exc, TradeRequestAlreadyExists):
+        if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict)):
             raise HTTPException(status_code=409, detail="tia_trade_request_conflict") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_trade_request") from exc
@@ -180,4 +181,27 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}", get_trade_request,
         methods=["GET"], tags=["tia-requests"],
+    )
+    async def transition_trade_request(
+        request_id: str,
+        payload: TIATradeRequestTransitionInput,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        try:
+            updated = tia_application.transition_trade_request_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                target=payload.target_status,
+                expected_version=payload.expected_version,
+                occurred_at=datetime.now(timezone.utc).isoformat(),
+            )
+            return _request_payload(updated)
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}", transition_trade_request,
+        methods=["PATCH"], tags=["tia-requests"],
     )

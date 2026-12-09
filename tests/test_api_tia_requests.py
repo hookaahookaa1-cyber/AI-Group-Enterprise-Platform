@@ -67,7 +67,7 @@ class _Foundation:
         if context.principal.employee_id != "EMP-TIA-OWNER" or not isinstance(scope, Scope):
             raise PermissionError("denied")
         if scope.business_id != "BUS-TIA" or permission not in {
-            "tia.request.create", "tia.request.read",
+            "tia.request.create", "tia.request.read", "tia.request.transition",
         }:
             raise PermissionError("denied")
 
@@ -152,8 +152,50 @@ class TIARequestApiTests(unittest.TestCase):
         )
         self.assertEqual(fetched.status_code, 200, fetched.text)
         self.assertEqual(fetched.json(), created)
+
+        transitioned = self.client.patch(
+            f"/api/v1/tia/requests/{created['request_id']}",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"expected_version": 1, "target_status": "ready_for_discovery"},
+        )
+        self.assertEqual(transitioned.status_code, 200, transitioned.text)
+        self.assertEqual(transitioned.json()["status"], "ready_for_discovery")
+        self.assertEqual(transitioned.json()["version"], 2)
+
+        stale = self.client.patch(
+            f"/api/v1/tia/requests/{created['request_id']}",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"expected_version": 1, "target_status": "in_discovery"},
+        )
+        self.assertEqual(stale.status_code, 409, stale.text)
         actions = {event.action for event in self.foundation.repository.audit_events}
-        self.assertTrue({"tia.request.create", "tia.request.list", "tia.request.read"}.issubset(actions))
+        self.assertTrue({
+            "tia.request.create", "tia.request.list", "tia.request.read",
+            "tia.request.transition",
+        }.issubset(actions))
+
+
+    def test_incomplete_request_cannot_enter_discovery(self):
+        response = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "business_id": "BUS-TIA"},
+                "title": "Incomplete request",
+                "product": {"product_name": "Fish Oil", "grade_or_intended_use": "Food"},
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        request_id = response.json()["request_id"]
+        transition = self.client.patch(
+            f"/api/v1/tia/requests/{request_id}",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"expected_version": 1, "target_status": "ready_for_discovery"},
+        )
+        self.assertEqual(transition.status_code, 422, transition.text)
 
     def test_mutations_require_csrf_and_reads_require_a_session(self):
         denied_post = self.client.post(

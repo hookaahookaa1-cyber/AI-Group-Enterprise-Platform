@@ -16367,3 +16367,11 @@
 - `f56774e33ff4` test(telegram): cover Owner text and voice message intake
 
 <!-- activity-event:push:f56774e33ff4d1c52a92890f01a9c81c55cf29f9 -->
+
+## 2026-12-09T19:42:23.444Z — Push to refs/heads/feat/telegram-owner-message-ingress: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa74d292b357` feat(telegram): export Owner message intake contracts
+
+<!-- activity-event:push:aa74d292b357af520cc3a28a0121ebbe2ee1dc48 -->

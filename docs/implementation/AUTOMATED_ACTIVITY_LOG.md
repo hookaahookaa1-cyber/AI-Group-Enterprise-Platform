@@ -9442,3 +9442,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5726068068:d64d5eecab3d9a00d779e89073b2568fdbe1f156 -->
+
+## 2026-12-09T03:34:11.455Z — Push to refs/heads/feat/tia-expose-counterparty-and-evidence-intake-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c179a724395` chore(tia-api): tidy commercial route and acceptance tests
+
+<!-- activity-event:push:1c179a724395bf57a8b3d025546d317c53e7b3b0 -->

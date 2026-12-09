@@ -3367,3 +3367,13 @@ This is a design/product approval only. It does not mark any phase or capability
 
 
 **D02 W1 checkpoint (2026-12-09):** D02-W1-FND074-002 merged by PR #1244 as `8e35b1b523b963166c5a011e0c1d7610d1615228`; final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015 (1,017 passed, 0 failures/errors/skips); Activity Ledger #48385576098 succeeded. Retry-after-supersession and the validation/transaction race are closed in the SQLite reference adapter. The next D02 task is typed append/commit acknowledgement contract review with Architecture, Security, D01 and D04 dispositions before generic runtime implementation. D05's separate next item remains the exhaustive AST/static producer census. W1 remains open; W2–W7 remain NOT ACCEPTED.
+
+
+## Owner Dashboard browser-E2E baseline — 2026-12-09
+
+- PR [#1239](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1239) merged to `main` as `4ce5ac019f0029317e69bee1164dae0bd6f56d37`.
+- Added Playwright, `web/playwright.config.ts`, three Chromium Dashboard browser tests with isolated API fixtures, `npm run test:e2e`, and `.github/workflows/owner-dashboard-playwright.yml`.
+- Exact PR head `57e7db1a5f02a9f674a10cc9c9dde5319f11e248`: Owner Dashboard Web Build #48380216166 succeeded; Playwright E2E #48380215919 succeeded (3 tests); Project Activity Ledger #48380216034 succeeded. Final Enterprise Batch was skipped by path selection, not failed.
+- Playwright is now the primary browser E2E tool for the Owner Dashboard. Keep Vitest for unit/component tests; do not replace it. The current browser tests run the actual React/Vite UI but intercept all model API endpoints with deterministic fixtures. The webServer uses Vite dev server; build is validated separately, not by testing the built production bundle.
+- This is not Telegram → Backend → Database → Dashboard integration coverage and does not prove live backend, database persistence, auth, event delivery, or production operation. A separate integration-test layer is required.
+- No backend, schema, Telegram, provider, production or deployment behavior changed. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.

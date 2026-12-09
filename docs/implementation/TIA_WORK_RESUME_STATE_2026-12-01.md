@@ -2089,3 +2089,14 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - FND-074 remains PARTIAL / OPEN for typed append/commit acknowledgement, independent exact-event read-back, OS process-kill/restart, independent durability and production conformance.
 - Next D02 action: prepare the generic append/commit acknowledgement contract for Architecture/Security and D01/D04 review; do not implement generic runtime behavior until those dispositions are accepted. D05's separate next item remains the exhaustive AST/static producer census.
 - W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED. No production or TIA activation.
+
+
+## Post-merge checkpoint — Owner Dashboard Playwright E2E baseline (2026-12-09)
+
+- Current main at merge: `4ce5ac019f0029317e69bee1164dae0bd6f56d37`, PR #1239 squash merge.
+- Playwright is now the primary browser E2E tool for the Owner Dashboard. `npm run test:e2e` runs the Chromium suite configured in `web/playwright.config.ts`; `.github/workflows/owner-dashboard-playwright.yml` builds the web package and runs the suite.
+- Three tests cover overview rendering, catalogue navigation/filtering, and refresh interaction. The React/Vite UI is real; the three API endpoints are intercepted with deterministic fixtures. The suite does not contact Telegram, a live backend, or a real database. The webServer starts Vite dev server; the build is separately validated and the suite does not test the built production bundle.
+- Exact PR head `57e7db1a5f02a9f674a10cc9c9dde5319f11e248`: Owner Dashboard Web Build #48380216166 succeeded; Playwright E2E #48380215919 succeeded (3 tests); Project Activity Ledger #48380216034 succeeded. Post-merge push checks #48388075895 (build) and #48388071920 (Playwright) were pending when this checkpoint was authored; verify final conclusions before treating post-merge CI as complete.
+- Vitest remains the unit/component test runner. Playwright is the primary browser E2E runner. Full Telegram → Backend → Database → Dashboard testing remains a separate future integration-test layer; fixture tests are not evidence of that journey.
+- The PR changes only web test tooling/configuration, tests and workflow. It does not change application backend, database schema, Telegram behavior, production integrations or activation.
+- Continue the existing W1 D02 path: prepare the generic append/commit acknowledgement contract for Architecture/Security and D01/D04 review before any generic runtime implementation. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

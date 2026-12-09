@@ -547,6 +547,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                 self.assertFalse(fault_connection.in_transaction)
             finally:
                 fault_repository.close()
+                fault_connection.close()
 
             restart_connection = sqlite3.connect(
                 database_path, isolation_level=None, check_same_thread=False,
@@ -597,8 +598,10 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                     f"audit:company-provisioning:{stored.provisioning_id}",
                 )
                 self.assertEqual(event.action, "company_factory.provision")
+                self.assertEqual(event.resource_type, "company_provisioning")
                 self.assertEqual(event.resource_id, stored.provisioning_id)
                 self.assertEqual(event.actor_id, "EMP-OWNER")
+                self.assertEqual(event.scope_key, "group:G-1")
                 self.assertEqual(event.outcome, "registered_planned")
                 self.assertEqual(event.correlation_id, "lost-commit-ack")
                 self.assertEqual(len(restart_repository.companies), 2)

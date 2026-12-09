@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.81 — W1 Foundation audit event identity and append acknowledgement contract review (2026-12-09)
+**Version:** 3.82 — W1 EC-10 witness and GAP-07 completeness current-main reconciliation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `3f5ca6ebdd72515e500e477e2d232c07e5ef6587` (2026-12-09; PR #1219 documented independent TIA reconciliation-hook and UNKNOWN-audit failures)
+**Current main HEAD before this documentation increment:** `c61f4a33bf87d1da6dbd0d8a2e74c41400114484` (2026-12-09; PR #1220 documented Foundation audit event identity and append acknowledgement)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3252,3 +3252,18 @@ Added `docs/implementation/W1_FOUNDATION_AUDIT_EVENT_IDENTITY_ACK_CONTRACT_REVIE
 
 Documentation/source review only; no application tests run and no runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. Foundation acknowledgement and exact-event read remain OPEN / NOT ACCEPTED; D01/D02 and D04 remain separate gates; GAP-07 and EC-10 remain separate. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production readiness NOT ESTABLISHED.
 
+
+
+### 17.102 W1 EC-10 / GAP-07 — Group Tool witness and cross-store completeness current-main reconciliation — 2026-12-09
+
+Added `docs/implementation/W1_EC10_GAP07_CURRENT_MAIN_RECONCILIATION_2026-12-09.md` against main `c61f4a33bf87d1da6dbd0d8a2e74c41400114484`.
+
+- Revalidated the Group Tool append-witness Protocol: point intent/head reads, prepare/finalize and unresolved `list_prepared`; it does not provide authenticated complete committed-history enumeration or cryptographic receipt verification as part of the runtime append contract.
+- Revalidated the separate `AuditWitnessHistoryReader`: manifest, trusted checkpoint and manifest-pinned pages can be read and cryptographically verified by the reference loader, but the reader is not integrated into the append coordinator and no concrete production reader/provider or independently controlled trust/custody service is established.
+- Revalidated `AuditAnchorStore` as a separate Protocol; its coordinator is not a complete-history replication or receipt-verification mechanism. The Foundation composition factory accepts caller-supplied witness store and audit connection; it selects/provisions no production implementation.
+- Revalidated Foundation audit listing: only correlation/resource filters, no exact event-ID lookup, bounded cursor, pinned snapshot, high-water mark, expected count or terminal completeness proof. SQLite ordering by occurred_at/rowid is not cross-page snapshot proof.
+- Reconciled GAP-07 with the approved read-only boundary: no CONFIRMED_GAP absent authenticated complete enumeration and trusted high-water evidence for each named source, event class, exact scope and declared retained range. Incomplete/unavailable/ambiguous evidence remains UNKNOWN / NOT_PROVABLE; immutable identity/content or scope conflict is CONFLICT / QUARANTINE; CONSISTENT requires the complete applicable evidence set.
+- Kept source outbox → Foundation delivery, Foundation → Group Tool witness bridging, witness-history completeness, chain anchoring and recovery-source proof as distinct evidence boundaries. No all-Foundation-events-must-be-witnessed assumption.
+- No implementation or test change. EC-10, GAP-06/GAP-07, D02, D01, D04, Architecture/Security and applicable assurance remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; production gates NOT PROVEN.
+
+Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes.

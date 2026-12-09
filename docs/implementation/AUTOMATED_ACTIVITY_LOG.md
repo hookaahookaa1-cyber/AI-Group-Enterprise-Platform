@@ -13298,3 +13298,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5738474441:949b8931d383a97e145ce99222d64cad9c2d1d35 -->
+
+## 2026-12-09T17:11:33.053Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559474567
+- First line: Opened a documentation consistency correction for FND-061. The note's older §11.5 still claimed no integrated policy-bound worker→Foundation→ToolBroker→Foundation sink test existed, but its later §8 and current-main test `test_policy_bound_
+
+<!-- activity-event:comment:7559474567 -->

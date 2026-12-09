@@ -64,7 +64,7 @@ class TIAOfferCreateInput(BaseModel):
     incoterm_version: str = Field(default="Incoterms 2020", min_length=1, max_length=40)
     delivery_port: str = Field(min_length=1, max_length=200)
     quality_specs: list[TIAQualitySpecInput] = Field(default_factory=list, max_length=100)
-    source_evidence_ids: list[str] = Field(default_factory=list, max_length=100)
+    source_evidence_ids: list[str] = Field(min_length=1, max_length=100)
     original_price_text: str = Field(default="", max_length=1000)
     valid_until: str | None = Field(default=None, max_length=80)
     payment_terms: str = Field(default="", max_length=1000)

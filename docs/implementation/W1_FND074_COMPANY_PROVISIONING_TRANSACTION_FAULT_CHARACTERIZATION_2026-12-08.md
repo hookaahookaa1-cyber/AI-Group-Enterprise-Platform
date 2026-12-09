@@ -122,7 +122,7 @@ This note records source/test evidence. D02-W1-FND074-002 changes the Company Fa
 
 ## 7. Stable intent identity correction — 2026-12-09
 
-The earlier wording that no stable pre-mutation intent identity existed is superseded by this source re-read. The service uses (blueprint_id, blueprint_version) as its stable business-intent key, backed by a UNIQUE constraint in group_company_provisionings and get_for_blueprint lookups before and inside the transaction. approval_request_id binds the exact Owner approval and a different request conflicts for the same blueprint version. The remaining D02 gap is not key absence; the superseded-blueprint retry edge is resolved by D02-W1-FND074-002. Generic typed append/commit acknowledgement and independent exact-event confirmation/read-back remain open. No schema or runtime change is required or authorized by this correction.
+The earlier wording that no stable pre-mutation intent identity existed is superseded by this source re-read. The service uses (blueprint_id, blueprint_version) as its stable business-intent key, backed by a UNIQUE constraint in group_company_provisionings and get_for_blueprint lookups before and inside the transaction. approval_request_id binds the exact Owner approval and a different request conflicts for the same blueprint version. The remaining D02 gap is not key absence; the superseded-blueprint retry edge is resolved by D02-W1-FND074-002. Generic typed append/commit acknowledgement and independent exact-event confirmation/read-back remain open. No schema change is required by this stable-key correction. The separate D02-W1-FND074-002 decision authorizes the bounded retry-ordering runtime change described in §10.
 
 
 ## 8. D05 row-level disposition — 2026-12-09
@@ -132,7 +132,7 @@ D05-W1-FND074-001 classifies the exact Company Factory provisioning event as WIT
 
 ## 9. Successful-COMMIT/lost-ack reference regression — 2026-12-09
 
-Added `test_successful_commit_with_lost_ack_retries_by_blueprint_version` to `tests/test_strategy_company_provisioning.py`:
+The original lost-ack regression is extended as `test_successful_commit_with_lost_ack_retries_after_blueprint_supersession` in `tests/test_strategy_company_provisioning.py`:
 
 - A test-only sqlite3.Connection subclass executes the real COMMIT, then raises an OperationalError to simulate loss of the commit acknowledgement after durable commit.
 - The test proves the connection is no longer in a transaction, closes the faulting repository/connection, opens a fresh file-backed connection and reconstructs Foundation, blueprint, provisioning repository and service.

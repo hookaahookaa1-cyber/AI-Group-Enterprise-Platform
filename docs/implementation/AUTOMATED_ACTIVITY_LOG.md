@@ -16920,3 +16920,11 @@
 - `8fd6f89d95dd` fix(telegram): restrict credentials to official Bot API host
 
 <!-- activity-event:push:8fd6f89d95ddae0e7f9ad82db7099c39c1d48118 -->
+
+## 2026-12-09T19:57:20.028Z — Push to refs/heads/feat/telegram-bot-api-outbound-transport: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eccd6ca14244` test(telegram): reject untrusted API hosts and malformed tokens
+
+<!-- activity-event:push:eccd6ca1424427bd376662e48b98a227b279b8a0 -->

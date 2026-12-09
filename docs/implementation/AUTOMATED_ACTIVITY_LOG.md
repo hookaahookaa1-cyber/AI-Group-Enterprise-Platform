@@ -9553,3 +9553,14 @@
 - `fae517769fdf` chore(tia-api): remove unused outreach route imports
 
 <!-- activity-event:push:fae517769fdfb60f256ac4ea3bdb554a4b808077 -->
+
+## 2026-12-09T03:38:42.388Z — PR #1177 synchronize: feat(tia): expose RFQ approval handoff and offer intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fae517769fdfb60f256ac4ea3bdb554a4b808077
+- Base: main
+- Merged: false
+- Merge commit: 40c6358f216810ca97c1d7e95f2cccbec21faa4b
+
+<!-- activity-event:pull_request:synchronize:5726117107:fae517769fdfb60f256ac4ea3bdb554a4b808077 -->

@@ -13194,3 +13194,11 @@
 - `ea572b71101b` docs(w1): record TIA scoped authorization values
 
 <!-- activity-event:push:ea572b71101b037e05cc59ad509553a94fbaad78 -->
+
+## 2026-12-09T17:09:29.392Z — Push to refs/heads/w1-d02-fnd028-tia-require-scope-permission-expansion-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9df3e4c6971b` docs(w1): log FND-028 TIA permission expansion
+
+<!-- activity-event:push:9df3e4c6971bf8ced24ac2e0dc6e0221f5491227 -->

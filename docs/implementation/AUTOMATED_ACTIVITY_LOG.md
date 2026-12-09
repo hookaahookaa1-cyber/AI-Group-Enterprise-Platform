@@ -10821,3 +10821,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48231597204:1:success -->
+
+## 2026-12-09T04:54:33.206Z — PR #1194 closed: docs(tia): map commercial domain ownership and source-to-code gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee4ec25a446d8d9f49d6ba5586b716013f96378c
+- Base: main
+- Merged: true
+- Merge commit: f94256128c94750ae6bdb8110bc51679ce93eb31
+
+<!-- activity-event:pull_request:closed:5726861873:ee4ec25a446d8d9f49d6ba5586b716013f96378c -->

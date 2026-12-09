@@ -159,8 +159,19 @@ class SQLiteFoundationAuditAppendAdapter:
                 expected.identity, ExactEventDisposition.UNKNOWN,
             )
         try:
-            return self._lookup_unchecked(expected)
+            # Serialize the absence check against concurrent writers. In WAL mode,
+            # a plain SELECT can observe an older snapshot while another connection
+            # is still committing; that must not be reported as complete absence.
+            self._connection.execute("BEGIN IMMEDIATE")
+            result = self._lookup_unchecked(expected)
+            self._connection.rollback()
+            return result
         except sqlite3.Error:
+            if self._connection.in_transaction:
+                try:
+                    self._connection.rollback()
+                except sqlite3.Error:
+                    pass
             return ExactEventLookupResult(
                 expected.identity, ExactEventDisposition.UNKNOWN,
             )

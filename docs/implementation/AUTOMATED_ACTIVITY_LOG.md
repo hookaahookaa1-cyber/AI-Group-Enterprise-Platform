@@ -10400,3 +10400,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-counterparty-evidence-read-api:8691cdc3d1403180681904061a526011ef55b485 -->
+
+## 2026-12-09T04:16:14.761Z — Push to refs/heads/feat/tia-counterparty-evidence-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3d58ec74b48f` feat(tia): expose scoped counterparty evidence history
+
+<!-- activity-event:push:3d58ec74b48fbe20d4f191946f257d17ad2c13fc -->

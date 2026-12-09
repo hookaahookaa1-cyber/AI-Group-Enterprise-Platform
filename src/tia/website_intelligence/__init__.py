@@ -1,6 +1,7 @@
 """TIA website intelligence ingestion public interface."""
 
 from .inspection import WebsiteInspectionError, WebsiteInspectionService
+from .html_parser import BasicHTMLWebsiteInspectionAdapter
 from .models import (
     ExtractedWebsiteFact, WebsiteInspectionContent, WebsiteInspectionResult,
     WebsitePageDocument,
@@ -13,6 +14,7 @@ __all__ = [
     "ExtractedWebsiteFact", "WebsiteInspectionContent", "WebsiteInspectionResult",
     "WebsitePageDocument", "WebsiteInspectionAdapter",
     "WebsiteInspectionService", "WebsiteInspectionError",
+    "BasicHTMLWebsiteInspectionAdapter",
     "UnsafeWebsiteURLError", "WebsiteFetchLimits",
     "validate_public_website_url", "validate_redirect_chain",
     "PinnedWebsiteHTTPFetcher", "WebsiteFetchError", "WebsiteFetchResponse", "resolve_public_host",

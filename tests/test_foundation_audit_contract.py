@@ -57,9 +57,15 @@ class FoundationAuditContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "actor_ref"):
             envelope(actor_ref=" ")
 
-    def test_schema_version_is_explicit(self):
+    def test_schema_version_is_explicit_and_rejects_boolean(self):
         with self.assertRaisesRegex(ValueError, "schema_version"):
             envelope(schema_version=2)
+        with self.assertRaisesRegex(ValueError, "schema_version"):
+            envelope(schema_version=True)
+
+    def test_provenance_references_must_be_a_tuple(self):
+        with self.assertRaisesRegex(ValueError, "must be a tuple"):
+            envelope(provenance_refs=["decision:DEC-1"])
 
     def test_duplicate_provenance_references_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicates"):
@@ -67,14 +73,40 @@ class FoundationAuditContractTests(unittest.TestCase):
 
     def test_staged_receipt_requires_transaction_owner_reference(self):
         with self.assertRaisesRegex(ValueError, "owning transaction"):
-            FoundationAuditAppendReceipt(
-                envelope().identity, AppendDisposition.STAGED,
+            FoundationAuditAppendReceipt.for_envelope(
+                envelope(), AppendDisposition.STAGED,
             )
+
+    def test_append_receipt_binds_exact_immutable_content(self):
+        event = envelope()
+        receipt = FoundationAuditAppendReceipt.for_envelope(
+            event, AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(receipt.identity, event.identity)
+        self.assertEqual(receipt.immutable_content, event.canonical_immutable_content())
+
+    def test_staged_receipt_can_only_be_resolved_by_transaction_owner(self):
+        event = envelope()
+        staged = FoundationAuditAppendReceipt.for_envelope(
+            event, AppendDisposition.STAGED, transaction_ref="uow:42",
+        )
+        committed = staged.resolve(AppendDisposition.COMMITTED)
+        self.assertEqual(committed.identity, staged.identity)
+        self.assertEqual(committed.immutable_content, staged.immutable_content)
+        self.assertIsNone(committed.transaction_ref)
+        self.assertEqual(committed.disposition, AppendDisposition.COMMITTED)
+        with self.assertRaisesRegex(ValueError, "only a STAGED"):
+            committed.resolve(AppendDisposition.REJECTED)
+        with self.assertRaisesRegex(ValueError, "cannot be resolved to STAGED"):
+            staged.resolve(AppendDisposition.STAGED)
 
     def test_resolved_receipt_cannot_claim_staged_transaction(self):
         with self.assertRaisesRegex(ValueError, "must not retain"):
             FoundationAuditAppendReceipt(
-                envelope().identity, AppendDisposition.COMMITTED, "tx-1",
+                envelope().identity,
+                AppendDisposition.COMMITTED,
+                envelope().canonical_immutable_content(),
+                "tx-1",
             )
 
     def test_exact_found_result_requires_envelope(self):

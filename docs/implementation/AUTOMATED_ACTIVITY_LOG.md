@@ -13037,3 +13037,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5738259986:22db921fc6436ec4754bde61df58b5a917095f9a -->
+
+## 2026-12-09T16:59:18.385Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559120087
+- First line: Opened a small documentation correction because the D02 unresolved-row queue's opening bullets accidentally included FND-033 among the 14 UNKNOWN rows, while its own arithmetic and later section correctly excluded it. The corrected 14 are F
+
+<!-- activity-event:comment:7559120087 -->

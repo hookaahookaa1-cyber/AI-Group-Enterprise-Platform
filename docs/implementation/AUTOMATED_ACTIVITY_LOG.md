@@ -16564,3 +16564,14 @@
 - `003d17d6f9bc` test(telegram): cover opt-in webhook route behavior
 
 <!-- activity-event:push:003d17d6f9bc8c36f7e8266ce53367cc813a707f -->
+
+## 2026-12-09T19:46:40.944Z — PR #1248 synchronize: feat(telegram): add secure Owner text and voice message ingress
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 003d17d6f9bc8c36f7e8266ce53367cc813a707f
+- Base: main
+- Merged: false
+- Merge commit: 72222fe1c5b71b39de75bd913b68d9372ee03f4e
+
+<!-- activity-event:pull_request:synchronize:5740939651:003d17d6f9bc8c36f7e8266ce53367cc813a707f -->

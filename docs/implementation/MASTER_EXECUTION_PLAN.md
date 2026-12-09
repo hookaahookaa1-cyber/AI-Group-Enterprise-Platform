@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.96 — FND-074 successful-COMMIT/lost-ack reference regression (2026-12-09)
+**Version:** 3.97 — FND-055 SAVEPOINT cleanup-failure quarantine (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `06883bb724e4f88396918618c6dc28a238c0e9a9` (2026-12-09; PR #1234 closed FND-074 D05 row classification)
+**Current main HEAD before this PR increment:** `435fa9022d3050fbef5cce352242942a4438b78f` (2026-12-09; PR #1236 merged FND-055 cleanup-failure characterization)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3418,3 +3418,12 @@ Added `test_successful_commit_with_lost_ack_retries_by_blueprint_version` to `te
 - This closes the successful-COMMIT/lost-ack retry characterization for the local SQLite reference adapter.
 - It does not add a typed append/commit receipt, exact-event lookup API, process-kill/restart proof, independent audit durability or production database conformance.
 - No runtime or schema change. D05 FND-074 remains WITNESS_REQUIRED; D02 FND-074 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.116 W1 D02 / FND-055 — SAVEPOINT cleanup-failure quarantine (2026-12-09)
+
+D02 decision **D02-W1-FND055-002** approves a bounded SQLite reference-adapter policy for nested SAVEPOINT cleanup failures. Failure of `ROLLBACK TO SAVEPOINT`, `RELEASE SAVEPOINT` or required read-model refresh quarantines the repository. If the repository owns the outer transaction, outer exit rolls back the entire unit—even when the nested error was caught—and raises an explicit aborted-transaction error. If the connection transaction is caller-owned, the repository does not commit or roll it back; it quarantines itself and requires the caller to roll back and discard the connection/repository.
+
+Implementation branch: `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209`. Application change commit `f73bd10c59db345a9331f09a9b3dcf85441bcd94`; regression-test commit `fbd0143d98912222c1702767fc0e76bf5835e6e5`. Changed paths: `src/group_foundation/sqlite_repository.py`, `tests/test_strategy_company_provisioning.py`, and this decision/continuity documentation. Tests separately inject ROLLBACK TO and RELEASE failures, verify a caught nested error cannot commit the repository-owned outer unit, and verify caller-owned outer transaction ownership is preserved while the repository is quarantined. Exact-head CI is **PENDING** at this documentation checkpoint; no local test run is claimed.
+
+This is reference-adapter hardening only. No schema/API/permission/provider/credential/key/production change. FND-055 remains PARTIAL / OPEN for typed append acknowledgement, stable event identity/correlation, actor/principal trust, D04 rationale minimization, independent durability, exact-event read-back and AD-040. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

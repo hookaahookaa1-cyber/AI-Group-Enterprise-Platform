@@ -13850,3 +13850,11 @@
 - `79b0aa5d54ed` docs(d05): supersede FND-061 role-only actor proposal
 
 <!-- activity-event:push:79b0aa5d54edab4ab9553c53aa90d07159e1244a -->
+
+## 2026-12-09T18:21:28.503Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b5dae9ce328b` docs(w1): refine FND-061 D02 closure requirements
+
+<!-- activity-event:push:b5dae9ce328ba2523883b115a3b24414c3c535da -->

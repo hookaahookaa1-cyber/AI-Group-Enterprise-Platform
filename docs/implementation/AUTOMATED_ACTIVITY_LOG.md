@@ -8319,3 +8319,14 @@
 - `a3cff59bef03` docs(d04): correct EC-08 correlation default semantics
 
 <!-- activity-event:push:a3cff59bef03a12142f9e44c480482bb81293e4f -->
+
+## 2026-12-09T00:49:17.564Z — PR #1162 opened: docs(d04): correct EC-08 correlation default semantics
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a3cff59bef03a12142f9e44c480482bb81293e4f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5724262049:a3cff59bef03a12142f9e44c480482bb81293e4f -->

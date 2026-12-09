@@ -13810,3 +13810,11 @@
 - `873304e461ee` docs(plan): record FND-061 actor effect disposition
 
 <!-- activity-event:push:873304e461eea11bbdd4b8cc900ab8e0ae43465e -->
+
+## 2026-12-09T18:20:46.053Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d47e87cd8a5` docs(tia): correct discovery candidate adapter inventory
+
+<!-- activity-event:push:9d47e87cd8a5c982f0a00e08cd449c2bd6877a4e -->

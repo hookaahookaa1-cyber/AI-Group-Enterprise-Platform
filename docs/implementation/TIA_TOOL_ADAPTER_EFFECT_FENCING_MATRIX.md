@@ -71,3 +71,7 @@ The previous statement that no concrete TIA internal-write adapter existed is su
 - This is a development/reference adapter. It is not automatically composed into `build_tia_agent_runtime`; no production ToolRegistry, scheduler or deployment is established.
 
 The current TIA provider and website-inspection adapters are READ_ONLY. No concrete TIA EXTERNAL_SIDE_EFFECT adapter was found. ToolRegistry/adapters are injected into the reference runtime builder; the bounded source search did not establish a production registry/composition.
+
+### 4.1 Role-only / ungoverned task effect boundary (current-main)
+
+`AgentExecutionService.execute` permits a task with no immutable execution_policy to use role-only authorization. In `ToolBroker.invoke`, the task effect-class ceiling and destination-fenced adapter requirement are conditional on `policy_bound`; the generic broker therefore does not itself enforce those two gates for an ungoverned task. The current concrete TIA INTERNAL_WRITE adapter, `SQLiteDiscoveryCandidateToolAdapter`, independently rejects its plain `invoke` path and requires the policy-bound worker/attempt/fence contract in `invoke_fenced`. No other concrete TIA internal-write adapter or production ToolRegistry was found. Any future injected effectful adapter must independently fail closed for ungoverned tasks or be protected by an approved broker-level policy gate before production composition; this matrix does not authorize a runtime change.

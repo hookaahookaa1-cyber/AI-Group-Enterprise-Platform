@@ -125,6 +125,28 @@ class TIAApplication:
         self._audit(actor, "tia.request.read", "trade_request", request_id, business_id)
         return request
 
+    def list_discovery_candidates_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, limit: int = 200,
+    ):
+        if self.discovery is None:
+            raise RuntimeError("Discovery repository is not configured")
+        actor = self._authorize_business(context, "tia.request.read", business_id)
+        request = self.trade_requests.get_for_business(
+            request_id, business_id=business_id,
+        )
+        records = self.discovery.repository.list_for_request(
+            request_id, business_id=business_id, limit=limit,
+        )
+        # The repository filters by Business; retain the complete request scope
+        # (including Company) as the authorization boundary for returned records.
+        scoped_records = tuple(item for item in records if item.scope == request.scope)
+        self._audit(
+            actor, "tia.discovery.candidates.list",
+            "discovery_candidate_collection", request_id, business_id,
+        )
+        return scoped_records
+
     def transition_trade_request_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
         target: TradeRequestStatus | str, expected_version: int, occurred_at: str,
@@ -144,7 +166,9 @@ class TIAApplication:
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
         business = self.foundation.repository.businesses.get(business_id)
         if business is None:
-            raise TIAAuthorizationError("Business scope is not available")
+            self.foundation.check_business_access_as(
+                context, permission=permission, business_id=business_id,
+            )
         return self._authorize(
             context, permission,
             Scope(business.group_id, business.company_id, business.business_id),

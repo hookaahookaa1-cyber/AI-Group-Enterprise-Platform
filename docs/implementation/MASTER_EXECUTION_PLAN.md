@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.88 — W1 FND-061 workload credential issuer/provider boundary reconciliation (2026-12-09)
+**Version:** 3.89 — W1 FND-074 nested SAVEPOINT current-main reconciliation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `5c3379f80d57febb65b193af64d9fe4a1ca0147e` (2026-12-09; PR #1226 merged FND-061 integrated actor-to-event evidence matrix correction)
+**Current main HEAD before this documentation increment:** `1639aec2200a6b5f2f34d80355df28ead032d117` (2026-12-09; PR #1227 merged FND-061 credential provider / issuer boundary reconciliation)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3327,3 +3327,17 @@ Added `docs/implementation/W1_FND061_WORKLOAD_CREDENTIAL_ISSUER_PROVIDER_COMPOSI
 - FND-061 remains PARTIAL / OPEN. This finding is distinct from task-scope provenance, role-only actor policy, audit append acknowledgement/read-back, independent durability and AD-040.
 
 Documentation/source review only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production changes. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
+
+
+### 17.109 W1 D02 — FND-074 Company Factory nested transaction current-main correction — 2026-12-09
+
+Re-read current-main `src/group_foundation/sqlite_repository.py`, `src/group_operating_systems/strategy/company_provisioning.py`, `tests/test_strategy_company_provisioning.py` and the approved D02-W1-FND055-001 decision.
+
+- Corrected the stale FND-074 transaction characterization: PR #1171 implements a unique SAVEPOINT for every nested `SQLiteRegistryRepository.transaction()` scope. A nested failure rolls back only its savepoint and reloads the in-memory read model; outer transaction ownership is preserved.
+- Current FND-074 test `test_nested_provisioning_audit_failure_rolls_back_only_nested_savepoint` injects append-then-error inside an outer repository transaction, catches the nested exception, and proves unrelated outer work remains while nested Company, Business, provisioning row and event are removed.
+- Recounted `tests/test_strategy_company_provisioning.py`: **12** current test methods. The success path asserts the exact EC-07 event tuple and same-approval retry creates no duplicate event; separate tests cover append rejection, append-then-error, nested savepoint rollback and fresh file-backed composition with mismatched-approval rejection.
+- The earlier statement that nested FND-074 caller safety was untested is now false for the SQLite reference adapter and is corrected. This does not establish production database semantics or successful COMMIT with a lost response.
+- Remaining FND-074 gaps: typed append acknowledgement, successful COMMIT/lost-ack resolution, independent exact-event read-back, pre-mutation intent identity when no provisioning row committed, actual process restart, independent recovery-source durability, production adapter conformance and production composition.
+- Reaffirmed separate EC-03 approval, EC-06 registry creation and EC-07 provisioning event boundaries; no legal formation, grants, workforce/system provisioning, deployment or launch is inferred.
+
+The nested SAVEPOINT implementation is already merged in PR #1171 (commit `b6efc8e7de7a0db11802ef748c50f19ffe1b61de`); its exact-head Final Enterprise Batch run `48219556091` and Project Activity Ledger run `48219665091` succeeded. This documentation reconciliation adds no application test execution. FND-074 remains PARTIAL / OPEN; FND-055 remains PARTIAL / OPEN for append acknowledgement, stable event identity, actor/principal mapping and D04 treatment. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

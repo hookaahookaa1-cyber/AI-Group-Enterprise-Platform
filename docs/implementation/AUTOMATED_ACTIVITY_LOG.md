@@ -19040,3 +19040,11 @@
 - Merge commit: bdaebc9c076195e332874d25671d08f4a8109bb6
 
 <!-- activity-event:pull_request:edited:5742733208:94a05382a9765b553cda545ce3eedfbadf65bdec -->
+
+## 2026-12-09T22:26:55.793Z — Push to refs/heads/feat/foundation-group-audit-contract-core-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a350c9d374c` fix(foundation): distinguish durable duplicates from staged inserts
+
+<!-- activity-event:push:0a350c9d374c83e452e294fc90a9033e485753cf -->

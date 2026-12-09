@@ -14760,3 +14760,14 @@
 - First line: FND-055 cleanup-failure evidence reconciliation prepared on branch `w1-fnd055-savepoint-cleanup-failure-evidence-20261209` (EMP v3.97):
 
 <!-- activity-event:comment:7562240074 -->
+
+## 2026-12-09T18:53:23.228Z — PR #1237 opened: docs(w1): record FND-055 savepoint cleanup hazard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6de5ea2e0d48c5cc334758556220ab214952492a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5740148472:6de5ea2e0d48c5cc334758556220ab214952492a -->

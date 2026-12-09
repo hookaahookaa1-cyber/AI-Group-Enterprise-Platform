@@ -149,6 +149,8 @@ class SQLiteRepositoryUnitOfWorkFactory:
             raise
         else:
             try:
+                if not self._connection.in_transaction:
+                    raise RuntimeError("repository ended the transaction before its owner committed")
                 self._commit()
                 unit_of_work._resolve(UnitOfWorkOutcome.COMMITTED)
             except BaseException:

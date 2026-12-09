@@ -10055,3 +10055,14 @@
 - `978ae5728144` fix(tia): scope discovery candidate reads to request
 
 <!-- activity-event:push:978ae5728144bb3f070f01123c57496c035a56d6 -->
+
+## 2026-12-09T04:00:12.941Z — PR #1182 synchronize: feat(tia): expose scoped discovery candidate results
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 978ae5728144bb3f070f01123c57496c035a56d6
+- Base: main
+- Merged: false
+- Merge commit: 1280e38e216ed19c95b2909136f393ecfd961011
+
+<!-- activity-event:pull_request:synchronize:5726309961:978ae5728144bb3f070f01123c57496c035a56d6 -->

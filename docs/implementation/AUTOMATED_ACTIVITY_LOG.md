@@ -8609,3 +8609,14 @@
 - `1fccfd52f0d3` fix(tia): define lifecycle transition request schema
 
 <!-- activity-event:push:1fccfd52f0d3899f41d13e5c1e8d0246eb64a08c -->
+
+## 2026-12-09T01:23:10.846Z — PR #1165 synchronize: feat(tia): expose versioned trade request lifecycle transitions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1fccfd52f0d3899f41d13e5c1e8d0246eb64a08c
+- Base: main
+- Merged: false
+- Merge commit: 21ec82e93b9b63b7a9e968bddf52de7aaf27ce81
+
+<!-- activity-event:pull_request:synchronize:5724643443:1fccfd52f0d3899f41d13e5c1e8d0246eb64a08c -->

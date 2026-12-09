@@ -745,7 +745,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             repository.close()
             connection.close()
 
-    def test_successful_commit_with_lost_ack_retries_by_blueprint_version(self):
+    def test_successful_commit_with_lost_ack_retries_after_blueprint_supersession(self):
         blueprint = self.blueprint(blueprint_id="CBP-COMMIT-ACK-LOST")
         request = self.approved_request(
             request_id="APR-CF-COMMIT-ACK-LOST", blueprint_id=blueprint.blueprint_id,

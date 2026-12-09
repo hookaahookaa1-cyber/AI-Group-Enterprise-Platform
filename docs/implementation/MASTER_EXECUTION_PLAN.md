@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.91 — D05 FND-055 exact GovernanceService helper caller disposition (2026-12-09)
+**Version:** 3.92 — D05 FND-061 ToolBroker actor/effect disposition (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `b9e32cd26cdf3118e976a3f6a9470bfe8c01aa79` (2026-12-09; PR #1229 recorded FND-055 SAVEPOINT cleanup-failure residual)
+**Current main HEAD before this documentation increment:** `25174b2c3a708ae877ad5477239e41f5c9530d23` (2026-12-09; PR #1230 closed FND-055 D05 row classification)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3369,3 +3369,17 @@ Added `docs/implementation/W1_D05_FND055_GOVERNANCE_HELPER_CALLER_DISPOSITION_20
 - D02 actor/principal trust, exact source authorization, stable event identity, correlation, typed append acknowledgement/lost-COMMIT-ack, D04 rationale minimization, savepoint cleanup-failure handling, independent durability and AD-040 remain open. FND-055 D05 classification is closed; FND-055 D02 technical closure remains open.
 
 No live witness mapping, runtime, schema, permission, provider, retention/export, deployment or production operation is authorized. W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.112 W1 D05 / FND-061 — TIA ToolBroker actor/effect row disposition — 2026-12-09
+
+Added `docs/implementation/W1_D05_FND061_TOOLBROKER_ACTOR_EFFECT_DISPOSITION_2026-12-09.md`; reconciled the D05 row schedule, D02 unresolved queue, role-only proposal, test delta and adapter effect matrix.
+
+- D05-W1-FND061-001 adopts bounded Option A for role-only attribution: `role_id` is a workload-role label, not an employee or principal, and is not accepted for EC-08 attributable-actor closure pending a typed non-human workload-actor representation and end-to-end provenance. This does not disable role-only runtime execution.
+- Policy-bound READ_ONLY `tia.tool.invoke` is FOUNDATION_ONLY. Policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT are WITNESS_REQUIRED for future implementation; external side effects still require exact human approval and destination idempotency/fencing.
+- The current policy-bound integration test persists worker ID and attempt ID through the concrete Foundation sink and separately asserts the adapter receives the role ID. Role-only persisted-event integration remains absent.
+- Corrected stale adapter inventory: `SQLiteDiscoveryCandidateToolAdapter` is a concrete reference INTERNAL_WRITE adapter, requires policy-bound worker/attempt/fencing, exact shared SQLite connection and destination-side atomic checks; it rejects ungoverned calls. It is not automatically wired into a production runtime. Current provider/website adapters are READ_ONLY; no concrete TIA EXTERNAL_SIDE_EFFECT adapter or production ToolRegistry/runtime composition is established.
+- FND-061 moves from UNKNOWN to MIXED in the 77-row schedule; UNKNOWN decreases 13→12 and MIXED increases 8→9. Role-only actor branch remains UNKNOWN within the MIXED row.
+- D02 still must persist a typed actor kind and effect class, preserve worker/role/principal/employee as distinct identities, establish scope provenance, typed append acknowledgement/lost-ack/read-back, stable event identity, independent durability and production composition; D04 minimization and AD-040 remain open.
+
+D05 classification only. No runtime role-only disablement, live witness mapping, schema, permission, provider, credential, deployment or production change authorized. W1/#521 remains OPEN / BLOCKING W2.

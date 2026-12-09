@@ -3042,3 +3042,15 @@ A further source-level review of `governance.py`, `sqlite_repository.py` and the
 - Closure requires an explicit D02 rule for nested-call transaction ownership/failure propagation, fault-injected tests for service-owned and caller-owned cases, and distinct COMMITTED/REJECTED/UNKNOWN plus same-event resolution semantics. Local SQLite rollback is not independent witness durability.
 
 This is documentation/source characterization only. No runtime or test code changed or ran. D02 remains DRAFT / NOT ACCEPTED; FND-055 remains PARTIAL / OPEN; D04 free-text rationale treatment remains unresolved; W1/#521 remains OPEN / BLOCKING W2. No D05 class boundary or production behavior changed.
+
+### 17.85 W1 A9 / D02 — provider reconciliation hook decision options packet — 2026-12-09
+
+Added `docs/implementation/W1_A9_D02_RECONCILIATION_HOOK_DECISION_OPTIONS_PACKET_2026-12-09.md` against main `15ad744169f035604704eaad313bf2a2559ff781`.
+
+- Consolidates the #1202 raw-exception handoff characterization, the provider adapter registration/reachability census, the source-specific descriptor proposal and the separately chained reconciliation/audit exception paths.
+- Frames three alternatives: structural hook plus closed descriptor; explicit provider-usage reconciliation port plus descriptor; or removal of synchronous ToolBroker hook in favor of a separately approved workflow.
+- Recommends Option B for review only, conditioned on proving the production composition root and constraining reachable implementations. Adds explicit decision rows for hook ownership, descriptor field limits, unsupported exceptions, failure propagation, D04 lifecycle, D05 source policy and Owner acceptance.
+- Calls out that ProviderUsageReceipt identifier strings currently lack maximum-length bounds and that a descriptor does not resolve caller-visible raw re-raise or separately chained hook/audit exceptions.
+- No option selected; no runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production change. No application tests run.
+
+D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain NOT ACCEPTED; AD-040 remains NOT ASSIGNED / NOT STARTED.

@@ -5352,3 +5352,16 @@ The bounded source/test/CI crosswalk is recorded in [W0 AD-006 Source, Test and 
 - The mapped code is local/reference infrastructure. Cloud Run remains a recorded initial target, not an activated deployment. No production host/provider, broker, database, object storage, KMS, billing, cloud resource, network segregation, remote backup, restore drill or operations ownership is established.
 
 **Disposition:** AD-006 remains PARTIALLY IMPLEMENTED — local/reference infrastructure and deployment design only. Production hosting/provider activation, deployment/segregation evidence, external durability, independent recovery and service operations remain OPEN. No runtime, schema, provider, credential, permission, cloud resource, billing, deployment or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 6.142 AD-007 Unified Integration & Communication Architecture — bounded event and Telegram adapter evidence — 2026-12-10
+
+The bounded source/test/CI crosswalk is recorded in [W0 AD-007 Source, Test and CI Evidence](W0_AD007_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md).
+
+- Shared event integration mapping covers versioned event contracts, provider-neutral outbox port, contract-aware publisher, SQLite reference outbox and transactional consumer inbox.
+- Telegram/mobile mapping covers transport-neutral mobile command contracts, update normalization, secure Owner command ingress, versioned scoped Owner-message event staging and an opt-in FastAPI webhook route.
+- Exact PR #1265 head `49bae5404c24399a2427207c2cbd9b2cbdfc2d05`, Final Enterprise Batch run #3035 passed 1,017 tests with zero failures/errors/skips. It includes platform events, inbox and outbox crash-recovery evidence; `tests/test_platform_event_ports.py` was not included.
+- Dedicated Telegram gateway and Owner-message/webhook workflows exist, but their modules were not invoked by this documentation-only PR's exact-head run. No exact-head pass is claimed for them.
+- Telegram remains a transport adapter, not a system of record. No live bot token, webhook, provider delivery receipt, external communication, production integration or operational delivery is established.
+
+**Disposition:** AD-007 remains PARTIALLY IMPLEMENTED — shared event/outbox/inbox and Telegram adapter reference components exist. Provider receipts, complete event bridge, all producer/consumer conformance, external integration and operational delivery remain OPEN across W1/W2/W6. No credential, provider, webhook, permission, external communication, runtime, schema or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

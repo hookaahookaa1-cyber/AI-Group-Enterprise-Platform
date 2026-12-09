@@ -9575,3 +9575,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48222372087:1:cancelled -->
+
+## 2026-12-09T03:39:09.907Z — Push to refs/heads/feat/tia-expose-rfq-and-offer-workflow-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a289e953d2b` fix(tia-api): require source evidence for offer intake
+
+<!-- activity-event:push:8a289e953d2bbf3dbdb009c923a3fca9f3d7f97b -->

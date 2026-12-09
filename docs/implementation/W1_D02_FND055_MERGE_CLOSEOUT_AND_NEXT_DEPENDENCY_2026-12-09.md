@@ -28,3 +28,8 @@ This closes only nested SAVEPOINT cleanup-failure behavior in the SQLite develop
 The D02 unresolved producer-row queue orders **FND-074 D02 commit-unknown closure** next. Begin with a fresh current-main review of the Company Factory append/commit boundary and existing fault tests. Preserve the existing stable intent key `(blueprint_id, blueprint_version)`. Address typed append/commit acknowledgement, independent exact-event read-back and actual process-restart characterization in the SQLite reference adapter. Retry after a newer blueprint version supersedes the previously provisioned version remains uncharacterized.
 
 Keep the D05 next item separate: exhaustive AST/static producer census and remaining exact source/action dispositions. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
+
+
+## 5. Documentation path coordination
+
+The canonical Master Execution Plan path is concurrently held by open Draft PR #1067, which includes substantial W1 D02/D05 reconciliation updates to that same file. To preserve the one-active-writer rule, this closeout did not modify the Master Execution Plan. Reconcile its version/baseline and add the §17.119 merge record after PR #1067 is merged or closed. Until then, this file plus the Phase Tracker, unresolved-row queue, TIA resume state and README carry the post-merge checkpoint.

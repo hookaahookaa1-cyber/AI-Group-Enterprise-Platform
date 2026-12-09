@@ -16950,3 +16950,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48391950375:1:skipped -->
+
+## 2026-12-09T19:57:51.158Z — PR #1251 edited: feat(telegram): prepare isolated Bot API outbound transport adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eccd6ca1424427bd376662e48b98a227b279b8a0
+- Base: main
+- Merged: false
+- Merge commit: a15e15db10d1814e3d4de6cd3302ecd12b3871d2
+
+<!-- activity-event:pull_request:edited:5741107574:eccd6ca1424427bd376662e48b98a227b279b8a0 -->

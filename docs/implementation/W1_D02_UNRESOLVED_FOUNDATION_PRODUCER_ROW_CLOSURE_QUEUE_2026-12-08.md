@@ -7,7 +7,7 @@
 
 ## 1. Purpose and boundary
 
-This queue tracks the **11 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 and D05-W1-FND061-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **11 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001, D05-W1-FND061-001 and D05-W1-FND074-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
 The 11 UNKNOWN rows group into two unresolved source families:
 
@@ -161,9 +161,11 @@ This expands exact TIA source permission values only. It does not prove the full
 
 **Disposition:** D05 ROW-LEVEL POLICY DISPOSITION MIXED; POLICY-BOUND SQLITE REFERENCE TASK-CLAIM / ACTOR-CONTINUITY SLICE TESTED; ROLE-ONLY ACTOR NOT ACCEPTED FOR EC-08 ATTRIBUTABLE-ACTOR CLOSURE. FND-061 REMAINS PARTIAL / OPEN for typed actor/effect contract, trusted scope provenance, provider/issuer configuration, independent audit durability/acknowledgement and production composition.
 
-### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (1 row)
+### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (D05 WITNESS_REQUIRED; D02 technical follow-through remains)
 
 **Observed source:** `src/group_operating_systems/strategy/company_provisioning.py`. The service verifies exact Owner approval bound to blueprint version/scope/evidence, then writes registry changes, provisioning record and `company_factory.provision` audit event inside `foundation.repository.transaction()`. The constructor explicitly requires the blueprint and provisioning repositories to share the exact Foundation SQLite connection. The event outcome is `registered_planned`; the record prohibits legal-entity creation, permission grants, workforce/system provisioning and launch.
+
+**D05-W1-FND074-001 (2026-12-09):** this exact Owner-approved Company Factory provisioning event is WITNESS_REQUIRED for future implementation. It records Company/Business registry creation plus a provisioning record under one transaction. It does not represent legal formation, workforce assignment, permission grant, deployment or operational launch. This closes D05 row classification only; D02 transaction acknowledgement/read-back and production evidence remain open.
 
 **Current-main evidence now present in `tests/test_strategy_company_provisioning.py`:**
 

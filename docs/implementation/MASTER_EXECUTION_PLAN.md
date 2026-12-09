@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.89 — W1 FND-074 nested SAVEPOINT current-main reconciliation (2026-12-09)
+**Version:** 3.90 — W1 FND-055 nested SAVEPOINT cleanup-failure boundary (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `1639aec2200a6b5f2f34d80355df28ead032d117` (2026-12-09; PR #1227 merged FND-061 credential provider / issuer boundary reconciliation)
+**Current main HEAD before this documentation increment:** `8bf318a09b1c75a30253dd47b63f85d2b2de4d94` (2026-12-09; PR #1228 corrected FND-074 nested SAVEPOINT evidence)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3341,3 +3341,18 @@ Re-read current-main `src/group_foundation/sqlite_repository.py`, `src/group_ope
 - Reaffirmed separate EC-03 approval, EC-06 registry creation and EC-07 provisioning event boundaries; no legal formation, grants, workforce/system provisioning, deployment or launch is inferred.
 
 The nested SAVEPOINT implementation is already merged in PR #1171 (commit `b6efc8e7de7a0db11802ef748c50f19ffe1b61de`); its exact-head Final Enterprise Batch run `48219556091` and Project Activity Ledger run `48219665091` succeeded. This documentation reconciliation adds no application test execution. FND-074 remains PARTIAL / OPEN; FND-055 remains PARTIAL / OPEN for append acknowledgement, stable event identity, actor/principal mapping and D04 treatment. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
+
+
+### 17.110 W1 D02 — FND-055 nested SAVEPOINT cleanup-failure residual — 2026-12-09
+
+Added `docs/implementation/W1_D02_FND055_SAVEPOINT_CLEANUP_FAILURE_RECONCILIATION_2026-12-09.md` against main `8bf318a09b1c75a30253dd47b63f85d2b2de4d94`.
+
+- Revalidated the approved D02-W1-FND055-001 nested SAVEPOINT behavior implemented by PR #1171 and the current `SQLiteRegistryRepository.transaction()` source.
+- Normal nested operation failure attempts `ROLLBACK TO SAVEPOINT`, `RELEASE SAVEPOINT` and then reloads the in-memory read model. The reload is reached only if both cleanup statements succeed.
+- If either savepoint cleanup statement itself raises, the method has no explicit rollback-only/poisoned-connection state, no guaranteed outer rollback, and no cleanup-failure recovery path. The cleanup exception escapes before read-model reload. A caller that catches it can still hold an active connection transaction; the source does not establish that this outer transaction is safe to continue or commit.
+- The earlier D02 nested-transaction proposal explicitly included a “Nested savepoint rollback fails” matrix case requiring the outer transaction not be reported as cleanly usable, with connection quarantine/rollback-only behavior. The approved D02-W1-FND055-001 decision and PR #1171 regressions establish ordinary nested failure isolation but do not evidence this cleanup-failure case.
+- Bounded search found no rollback-to/release fault-injection regression, rollback-only marker or transaction-poisoning state in the inspected repository.
+- Disposition: normal nested SQLite failure isolation is implemented and tested; savepoint cleanup failure remains UNKNOWN / NOT_PROVEN. This is not evidence that a cleanup failure has occurred in production.
+- Recommended closure: define the cleanup-failure contract, inject failures separately at ROLLBACK TO and RELEASE, prove the outer transaction cannot be reported/used as clean and cannot commit partial nested state, prove read-model refresh/quarantine behavior, and preserve both operation and cleanup failure evidence without leaking arbitrary exception payloads. No runtime change is made by this review.
+
+Documentation/source review only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production changes. FND-055 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

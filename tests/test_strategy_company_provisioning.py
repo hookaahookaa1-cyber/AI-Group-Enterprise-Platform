@@ -96,6 +96,33 @@ class RollbackToFailureConnection(sqlite3.Connection):
         return super().execute(sql, parameters)
 
 
+class ReleaseFailureConnection(sqlite3.Connection):
+    """Inject a failure at the provisioning SAVEPOINT release after audit append."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fail_release_after_provisioning_event = False
+        self._fail_next_release = False
+
+    def execute(self, sql, parameters=()):
+        statement = sql.strip().upper()
+        if self._fail_next_release and statement.startswith("RELEASE SAVEPOINT"):
+            self._fail_next_release = False
+            raise sqlite3.OperationalError(
+                "injected RELEASE SAVEPOINT failure"
+            )
+        cursor = super().execute(sql, parameters)
+        if (
+            self.fail_release_after_provisioning_event
+            and statement.startswith("INSERT INTO AUDIT_EVENTS")
+            and len(parameters) > 2
+            and parameters[2] == "company_factory.provision"
+        ):
+            self.fail_release_after_provisioning_event = False
+            self._fail_next_release = True
+        return cursor
+
+
 class CompanyProvisioningAcceptanceTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:", check_same_thread=False)
@@ -535,6 +562,143 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             resource_type="company_provisioning",
         ), ())
 
+
+    def test_nested_savepoint_release_failure_leaves_read_model_stale_until_outer_commit(self):
+        blueprint = self.blueprint(blueprint_id="CBP-NESTED-RELEASE-FAIL")
+        request = self.approved_request(
+            request_id="APR-CF-NESTED-RELEASE-FAIL",
+            blueprint_id=blueprint.blueprint_id,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = f"{directory}/company-factory-savepoint-release.sqlite3"
+            fault_connection = sqlite3.connect(
+                database_path, isolation_level=None, check_same_thread=False,
+                factory=ReleaseFailureConnection,
+            )
+            self.db.backup(fault_connection)
+            fault_repository = SQLiteRegistryRepository(connection=fault_connection)
+            fault_foundation = FoundationApplication(
+                fault_repository, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example",
+                expected_audience="company-factory-tests",
+            )
+            fault_owner_context = fault_foundation.authenticate("owner-credential")
+            fault_blueprints = SQLiteCompanyBlueprintRepository(fault_connection)
+            fault_provisioning = SQLiteCompanyProvisioningRepository(fault_connection)
+            fault_service = CompanyProvisioningApplicationService(
+                foundation_application=fault_foundation,
+                blueprint_repository=fault_blueprints,
+                repository=fault_provisioning,
+                clock=lambda: "2026-11-30T12:00:00Z",
+            )
+
+            original_append = fault_repository.append_audit
+
+            def append_then_raise_for_provisioning(event):
+                original_append(event)
+                if event.action == "company_factory.provision":
+                    raise RuntimeError("original nested provisioning audit failure")
+
+            try:
+                with fault_repository.transaction():
+                    fault_repository.add_employee(
+                        Employee("EMP-OUTER-RELEASE-KEPT", "Outer transaction record"),
+                    )
+                    fault_repository.append_audit = append_then_raise_for_provisioning
+                    fault_connection.fail_release_after_provisioning_event = True
+                    try:
+                        with self.assertRaisesRegex(
+                            sqlite3.OperationalError,
+                            "injected RELEASE SAVEPOINT failure",
+                        ) as caught:
+                            fault_service.provision(
+                                fault_owner_context, blueprint.blueprint_id,
+                                approval_request_id=request.request_id,
+                                correlation_id="nested-savepoint-release-failure",
+                            )
+                        self.assertNotIn(
+                            "original nested provisioning audit failure",
+                            str(caught.exception),
+                        )
+                        self.assertTrue(fault_connection.in_transaction)
+                        self.assertFalse(
+                            fault_connection.fail_release_after_provisioning_event,
+                        )
+                        self.assertFalse(fault_connection._fail_next_release)
+
+                        # ROLLBACK TO succeeded, but RELEASE failed before execution.
+                        # SQLite rows are rolled back while the repository's in-memory
+                        # read model has not yet been reloaded.
+                        self.assertEqual(len(fault_repository.companies), 2)
+                        self.assertEqual(len(fault_repository.businesses), 1)
+                        self.assertEqual(
+                            len(fault_repository.list_audit_events(
+                                resource_type="company_provisioning",
+                            )),
+                            1,
+                        )
+                        self.assertEqual(
+                            fault_connection.execute(
+                                "SELECT COUNT(*) FROM companies",
+                            ).fetchone()[0],
+                            1,
+                        )
+                        self.assertEqual(
+                            fault_connection.execute(
+                                "SELECT COUNT(*) FROM businesses",
+                            ).fetchone()[0],
+                            0,
+                        )
+                        self.assertIsNone(
+                            fault_provisioning.get_for_blueprint(
+                                blueprint.blueprint_id, blueprint.version,
+                            ),
+                        )
+                    finally:
+                        fault_repository.append_audit = original_append
+
+                # The outer COMMIT succeeds and its final reload repairs the cache.
+                self.assertFalse(fault_connection.in_transaction)
+                self.assertEqual(len(fault_repository.companies), 1)
+                self.assertEqual(len(fault_repository.businesses), 0)
+                self.assertEqual(
+                    len(fault_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    )),
+                    0,
+                )
+                self.assertIn("EMP-OUTER-RELEASE-KEPT", fault_repository.employees)
+            finally:
+                fault_repository.close()
+                fault_connection.close()
+
+            restart_connection = sqlite3.connect(
+                database_path, isolation_level=None, check_same_thread=False,
+            )
+            try:
+                restart_repository = SQLiteRegistryRepository(
+                    connection=restart_connection,
+                )
+                restart_provisioning = SQLiteCompanyProvisioningRepository(
+                    restart_connection,
+                )
+                self.assertIn("EMP-OUTER-RELEASE-KEPT", restart_repository.employees)
+                self.assertEqual(len(restart_repository.companies), 1)
+                self.assertEqual(len(restart_repository.businesses), 0)
+                self.assertIsNone(
+                    restart_provisioning.get_for_blueprint(
+                        blueprint.blueprint_id, blueprint.version,
+                    ),
+                )
+                self.assertEqual(
+                    restart_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    ),
+                    [],
+                )
+            finally:
+                restart_connection.close()
 
     def test_nested_savepoint_cleanup_failure_can_be_caught_and_committed(self):
         blueprint = self.blueprint(blueprint_id="CBP-NESTED-CLEANUP-FAIL")

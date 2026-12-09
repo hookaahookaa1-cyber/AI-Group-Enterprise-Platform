@@ -19814,3 +19814,11 @@
 - `f99591f007eb` docs(w0): add AD-010 business rules source evidence
 
 <!-- activity-event:push:f99591f007eb9fca275fd80301ea1bf4ec620d77 -->
+
+## 2026-12-09T23:01:24.483Z — Push to refs/heads/docs/w0-ad010-decision-logic-evidence-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ea278736c25` docs(w0): link AD-010 decision logic evidence
+
+<!-- activity-event:push:9ea278736c25380228e48977b652efb85196ac43 -->

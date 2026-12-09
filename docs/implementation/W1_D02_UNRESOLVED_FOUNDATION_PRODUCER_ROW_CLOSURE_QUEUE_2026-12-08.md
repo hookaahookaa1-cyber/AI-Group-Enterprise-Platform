@@ -2,24 +2,24 @@
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
 **Baseline main:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; post-PR #1231)  
-**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
+**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001 / D05-W1-FND074-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
 
-This queue tracks the **12 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 and D05-W1-FND061-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **11 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 and D05-W1-FND061-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 12 UNKNOWN rows group into three unresolved source families:
+The 11 UNKNOWN rows group into two unresolved source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
 - FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-**Separate from the 12 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
+**Separate from the 11 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
 
-FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5.
+FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5. FND-074 is now WITNESS_REQUIRED under D05-W1-FND074-001; its D02 transaction/acknowledgement gaps remain tracked in §2.6.
 
-The UNKNOWN count is 9 + 2 + 1 = 12. Permission-ID bounds are a cross-cutting D04/D02 field-contract gap affecting FND-003–011 and FND-028/029; it does not change the D05 row count. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+The UNKNOWN count is 9 + 2 = 11. FND-074 remains a D02 technical follow-through item but is no longer a D05 UNKNOWN row. Permission-ID bounds are a cross-cutting D04/D02 field-contract gap affecting FND-003–011 and FND-028/029; it does not change the D05 row count. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -187,7 +187,7 @@ This expands exact TIA source permission values only. It does not prove the full
 6. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment, spending or launch inference.
 7. Keep independent witness durability and production adapter conformance under the shared D02/W1 gate.
 
-**Disposition:** PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry and nested caller-owned savepoint evidence. Successful-COMMIT/lost-ack recovery, typed acknowledgement, exact-event read-back, process restart and independent assurance remain open.
+**Disposition:** D05 ROW CLASSIFICATION WITNESS_REQUIRED; D02 PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry and nested caller-owned savepoint evidence. Successful-COMMIT/lost-ack recovery, typed acknowledgement, exact-event read-back, process restart, independent assurance and production conformance remain open.
 
 ## 3. Cross-row execution order
 

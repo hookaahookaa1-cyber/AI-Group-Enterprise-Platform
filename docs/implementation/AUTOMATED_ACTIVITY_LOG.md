@@ -9833,3 +9833,11 @@
 - Merge commit: d4300838c1856c99fef6b5b0ff6a9d387c3ce78d
 
 <!-- activity-event:pull_request:closed:5726200865:442b49719fa26a3743faa016056ef06c1e3320fe -->
+
+## 2026-12-09T03:48:13.506Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d4300838c185` feat(tia): expose evidence-backed risk review and reporting API (#1179)
+
+<!-- activity-event:push:d4300838c1856c99fef6b5b0ff6a9d387c3ce78d -->

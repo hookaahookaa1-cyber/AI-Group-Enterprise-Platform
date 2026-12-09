@@ -9534,3 +9534,14 @@
 - `558f8e45db77` test(tia-api): model approval requests by stable request ID
 
 <!-- activity-event:push:558f8e45db77a7c76f448391337895cabdb81c8d -->
+
+## 2026-12-09T03:38:17.331Z — PR #1177 opened: feat(tia): expose RFQ approval handoff and offer intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 558f8e45db77a7c76f448391337895cabdb81c8d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726117107:558f8e45db77a7c76f448391337895cabdb81c8d -->

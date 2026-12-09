@@ -15857,3 +15857,11 @@
 - `cf78ec7ea4c4` test(w1): name FND-074 supersession retry regression explicitly
 
 <!-- activity-event:push:cf78ec7ea4c4afb08f1ba8ab1d859ee8b948806b -->
+
+## 2026-12-09T19:21:56.685Z — Push to refs/heads/fix/w1-fnd074-superseded-retry-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a27f36d1516c` docs(d02): remove stale FND-074 supersession gap wording
+
+<!-- activity-event:push:a27f36d1516cd581a134696004392843b4936ac2 -->

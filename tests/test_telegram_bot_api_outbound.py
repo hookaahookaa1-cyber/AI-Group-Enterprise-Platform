@@ -38,6 +38,21 @@ class FakeTransport:
         return self.response
 
 
+class FakeOpener:
+    def __init__(self, response=None, error=None):
+        self.response = response
+        self.error = error
+        self.request = None
+        self.timeout = None
+
+    def open(self, request, *, timeout):
+        self.request = request
+        self.timeout = timeout
+        if self.error:
+            raise self.error
+        return self.response
+
+
 class TelegramBotApiClientTests(unittest.TestCase):
     def test_send_message_translates_request_and_parses_response(self):
         transport = FakeTransport()
@@ -150,10 +165,11 @@ class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
         response.__enter__.return_value = response
         response.read.return_value = json.dumps(payload).encode("utf-8")
 
+        opener = FakeOpener(response=response)
         with patch(
-            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
-            return_value=response,
-        ) as urlopen:
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.build_opener",
+            return_value=opener,
+        ) as build_opener:
             result = UrllibTelegramJsonHttpTransport().post_json(
                 "https://api.telegram.org/botFAKE/sendMessage",
                 {"chat_id": "987654", "text": "Hello"},
@@ -161,14 +177,15 @@ class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
             )
 
         self.assertEqual(result, payload)
-        request = urlopen.call_args.args[0]
+        request = opener.request
         self.assertEqual(request.method, "POST")
         self.assertEqual(request.get_header("Content-type"), "application/json")
         self.assertEqual(json.loads(request.data.decode("utf-8")), {
             "chat_id": "987654",
             "text": "Hello",
         })
-        self.assertEqual(urlopen.call_args.kwargs["timeout"], 3.5)
+        self.assertEqual(opener.timeout, 3.5)
+        self.assertEqual(type(build_opener.call_args.args[0]).__name__, "_NoRedirectHandler")
 
     def test_rejects_oversized_success_response_before_json_decode(self):
         response = unittest.mock.MagicMock()
@@ -177,9 +194,10 @@ class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
             UrllibTelegramJsonHttpTransport.MAX_RESPONSE_BYTES + 1
         )
 
+        opener = FakeOpener(response=response)
         with patch(
-            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
-            return_value=response,
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.build_opener",
+            return_value=opener,
         ):
             with self.assertRaises(TelegramBotApiProtocolError):
                 UrllibTelegramJsonHttpTransport().post_json(
@@ -206,9 +224,10 @@ class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
             {},
             io.BytesIO(json.dumps(payload).encode("utf-8")),
         )
+        opener = FakeOpener(error=error)
         with patch(
-            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
-            side_effect=error,
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.build_opener",
+            return_value=opener,
         ):
             result = UrllibTelegramJsonHttpTransport().post_json(
                 "https://api.telegram.org/botFAKE/sendMessage",
@@ -218,10 +237,36 @@ class UrllibTelegramJsonHttpTransportTests(unittest.TestCase):
         self.assertEqual(result["error_code"], 429)
         self.assertEqual(result["parameters"]["retry_after"], 6)
 
-    def test_transport_failure_is_sanitized(self):
+
+    def test_redirect_is_rejected_without_following_external_location(self):
+        error = urllib.error.HTTPError(
+            "https://api.telegram.org/botSECRET/sendMessage",
+            302,
+            "Found",
+            {"Location": "https://attacker.example/collect"},
+            io.BytesIO(b'{"ok":true}'),
+        )
+        opener = FakeOpener(error=error)
         with patch(
-            "group_operating_systems.mobile.telegram_bot_api.urllib.request.urlopen",
-            side_effect=urllib.error.URLError("failed https://api.telegram.org/botSECRET"),
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.build_opener",
+            return_value=opener,
+        ) as build_opener:
+            with self.assertRaises(TelegramBotApiProtocolError) as caught:
+                UrllibTelegramJsonHttpTransport().post_json(
+                    "https://api.telegram.org/botSECRET/sendMessage",
+                    {"chat_id": "1", "text": "Hello"},
+                    timeout_seconds=2,
+                )
+        self.assertIn("redirects are not supported", str(caught.exception))
+        self.assertEqual(type(build_opener.call_args.args[0]).__name__, "_NoRedirectHandler")
+
+    def test_transport_failure_is_sanitized(self):
+        opener = FakeOpener(
+            error=urllib.error.URLError("failed https://api.telegram.org/botSECRET")
+        )
+        with patch(
+            "group_operating_systems.mobile.telegram_bot_api.urllib.request.build_opener",
+            return_value=opener,
         ):
             with self.assertRaises(TelegramBotApiTransportError) as caught:
                 UrllibTelegramJsonHttpTransport().post_json(

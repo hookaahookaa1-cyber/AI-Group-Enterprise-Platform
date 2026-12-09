@@ -114,3 +114,8 @@ The direct 77-row constructor register remains a separate bounded schedule. Thes
 Documentation/source review only. No runtime, test, schema, API, permission, provider, credential, key, retention, export, deployment or production behavior changed. No application tests were run.
 
 No new D05 class, action inclusion, witness bridge, common event envelope, API, sink, provider or production authorization is created. A9, D05, GAP-06, GAP-07, A10 and W1 remain open; W1/#521 remains blocking W2. W0 remains active/not closed; W2–W7 remain unaccepted; TIA production integration remains gated until the accepted W7 and applicable Owner approvals.
+
+
+## 7. Current-main revalidation — 2026-12-10
+
+The original bounded helper inventory is refreshed by `W1_FOUNDATION_HELPER_FANIN_CURRENT_MAIN_REVALIDATION_2026-12-10.md` against main `102098cbea49d5de221d1b7fc96add448fb41506`. Governance remains four callers and Registry remains ten callers. TIAApplication has **25** current `self._audit` callsites (not 17 as listed in §4 of this older register); the current exact action/resource/caller/line map and source/test boundaries are recorded in the addendum. No D05 class, witness eligibility or D02 closure is added. The helper fan-in remains bounded and non-exhaustive.

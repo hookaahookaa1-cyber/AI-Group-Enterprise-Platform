@@ -1,8 +1,8 @@
 # W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
-**Baseline main:** `25174b2c3a708ae877ad5477239e41f5c9530d23` (2026-12-09; post-PR #1230)  
-**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, NOT A TECHNICAL CONTRACT, NO RUNTIME AUTHORIZATION  
+**Baseline main:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; post-PR #1231)  
+**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
@@ -19,7 +19,7 @@ The 12 UNKNOWN rows group into three unresolved source families:
 
 FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5.
 
-The UNKNOWN count is 9 + 2 + 1 = 12. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+The UNKNOWN count is 9 + 2 + 1 = 12. Permission-ID bounds are a cross-cutting D04/D02 field-contract gap affecting FND-003–011 and FND-028/029; it does not change the D05 row count. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 

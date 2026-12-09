@@ -18191,3 +18191,14 @@
 - `10ca225d2404` test(tia): clarify already-unknown recovery invariant
 
 <!-- activity-event:push:10ca225d2404331e8a6b6189b6b536e5950b00e6 -->
+
+## 2026-12-09T21:00:47.787Z — PR #1262 synchronize: fix(tia): prove exact invocation UNKNOWN transition before recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10ca225d2404331e8a6b6189b6b536e5950b00e6
+- Base: main
+- Merged: false
+- Merge commit: 36e856738a888dd1937ee7508f03b1d7a3231a0a
+
+<!-- activity-event:pull_request:synchronize:5742153268:10ca225d2404331e8a6b6189b6b536e5950b00e6 -->

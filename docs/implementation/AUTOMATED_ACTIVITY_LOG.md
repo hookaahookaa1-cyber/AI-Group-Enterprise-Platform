@@ -10609,3 +10609,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48229846366:1:success -->
+
+## 2026-12-09T04:38:36.513Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0373fb3c25a0` fix(tia): validate discovery candidate source metadata (#1191)
+
+<!-- activity-event:push:0373fb3c25a0795c281e7b0b47916023c5dac836 -->

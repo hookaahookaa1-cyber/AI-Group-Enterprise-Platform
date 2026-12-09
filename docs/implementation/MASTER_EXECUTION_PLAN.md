@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.77 — W1 A1–A6 TIA current-main revalidation (2026-12-09)
+**Version:** 3.78 — W1 A8–A9 failure-domain and redaction current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3203,4 +3203,15 @@ Added `docs/implementation/W1_A1_A6_TIA_DENIAL_IDENTITY_IDEMPOTENCY_PROVIDER_CUR
 - **A6:** keeps pre-start denial, known-not-entered, provider-not-started, post-entry UNKNOWN and completed-business/audit-failure outcomes distinct; deterministic cross-failure precedence and production/restart proof remain open.
 
 Documentation/source revalidation only. Tests inspected, not run by this increment. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A1–A6 remain OPEN / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.98 W1 A8–A9 — Failure-domain and redaction current-main revalidation — 2026-12-09
+
+Added `docs/implementation/W1_A8_A9_FAILURE_DOMAIN_AND_REDACTION_CURRENT_MAIN_REVALIDATION_2026-12-09.md` against main `d606518e8d79f450ba2edf2d50b5dbc108651e85`.
+
+- **A8:** refreshes the Secret/Foundation/Group Tool witness/anchor/recovery/incident/inbox/identity/backup/monitoring inventory. Incorporates PR #1213's current Group Tool append/history-reader/anchor boundary and PR #1212's EC-11 recovery distinction. No production topology, independent administrator, identity/key custody, backup/restore or external alert failure domain is proven.
+- Corrects the stale Secret denial statement: current `SecretAccessService._record_denial` preserves AccessDeniedError using fixed best-effort local diagnostics. This is not a durable exception or external alert channel; allowed Secret operations still have post-operation audit ambiguity.
+- **A9:** confirms local repr/event-shape and selected logger/exception protections. The ToolBroker post-provider structural hook still receives the raw exception object; Option A descriptor is a selected design direction, not implemented runtime behavior. Exception chains, free-form metadata, dynamic adapters, hosted CI logs and external telemetry remain outside proven redaction coverage.
+- Confirms current workflow source files have no artifact upload/download steps and `pyproject.toml` declares the OpenTelemetry API without an SDK/exporter declaration; explicitly limits these to repository-file observations, not proof of hosted retention or deployed telemetry absence.
+
+Documentation/source/workflow revalidation only. No application tests run by this increment. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A8/A9 remain OPEN / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

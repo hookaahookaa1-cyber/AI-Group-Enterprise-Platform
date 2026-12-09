@@ -15245,3 +15245,11 @@
 - `d04ad13541be` docs(d02): link supplemental FND-055 cleanup decision
 
 <!-- activity-event:push:d04ad13541beac7925bfacaa5b638fec5b95173f -->
+
+## 2026-12-09T19:02:21.531Z — Push to refs/heads/fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d3db55fed13` docs(d02): mark FND-055 proposal superseded by decision
+
+<!-- activity-event:push:8d3db55fed13c08685405294374283da2394c8ab -->

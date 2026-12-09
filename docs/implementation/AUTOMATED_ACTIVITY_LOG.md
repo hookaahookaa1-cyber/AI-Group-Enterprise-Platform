@@ -10579,3 +10579,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-candidate-seed-source-validation:b011061c0eae30f114e5ee4e4887a14c0a9b1024 -->
+
+## 2026-12-09T04:37:13.879Z — Push to refs/heads/fix/tia-candidate-seed-source-validation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4fb702eff408` fix(tia): validate discovery candidate source metadata
+
+<!-- activity-event:push:4fb702eff4088f11652e54f0083827e57c99c351 -->

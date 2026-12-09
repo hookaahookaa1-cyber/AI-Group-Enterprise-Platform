@@ -121,3 +121,9 @@ The current-main review found: legal due-obligations and invoice lists use fixed
 8. Formal W0 exit review and required Owner acceptance.
 
 **Phase status:** W0 remains ACTIVE / NOT CLOSED. W1 / Issue #521 remains OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED. TIA production integration remains after accepted W7. This addendum is a status reconciliation only; it closes no workstream and authorizes no runtime, permission, provider, external action, deployment or production change.
+
+### D02 technical review of D05/D06 read-completeness contract — 9 December 2026
+
+D02 recorded an internal technical review on PR #1258 with disposition **ACCEPT-WITH-CONDITIONS for adapter/implementation planning only** (review comment #7565132143). The review accepts the domain semantics but requires the future adapter—not the caller—to establish snapshot/completeness; continuation binding to exact source, scope, normalized predicate, sort/version, snapshot and unique ordering key; explicit per-source consistency capabilities; aggregate reads under one snapshot; separation of read-operation completion from audit-history completeness; and preservation of existing fail-closed 500-row paths until tested replacement. It requires source capability, concurrent-write, page-boundary, empty/terminal, stale/invalid cursor, restart, aggregate, exact-scope and W1 audit-fault evidence.
+
+This is an internal D02 review only. It is not Architecture/Security acceptance, W1 durable-audit acceptance, AD-040 assurance or implementation authorization. The D05/D06 read-path workstream therefore remains OPEN pending the required reviews, implementation and exact-head tests.

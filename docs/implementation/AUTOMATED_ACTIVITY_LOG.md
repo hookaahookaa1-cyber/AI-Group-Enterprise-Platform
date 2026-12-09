@@ -13770,3 +13770,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:w1-d05-fnd061-role-only-effect-disposition-20261209:25174b2c3a708ae877ad5477239e41f5c9530d23 -->
+
+## 2026-12-09T18:20:26.832Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c92814b4c78` docs(d05): classify FND-061 ToolBroker actor and effect paths
+
+<!-- activity-event:push:0c92814b4c78f60805f9afcae16d5399f9a5b553 -->

@@ -9987,3 +9987,14 @@
 - `08d100229100` feat(tia): expose scoped discovery candidate results
 
 <!-- activity-event:push:08d10022910064d2496dd1a3290bf312dbab7e5b -->
+
+## 2026-12-09T03:57:01.437Z — PR #1182 opened: feat(tia): expose scoped discovery candidate results
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 08d10022910064d2496dd1a3290bf312dbab7e5b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726309961:08d10022910064d2496dd1a3290bf312dbab7e5b -->

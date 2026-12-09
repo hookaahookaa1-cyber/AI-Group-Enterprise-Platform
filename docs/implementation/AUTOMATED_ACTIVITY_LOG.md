@@ -19749,3 +19749,11 @@
 - `efd55ec5b028` docs(w0): add AD-009 workflow source and CI evidence
 
 <!-- activity-event:push:efd55ec5b02806d865f8846430a9614dd2f37f45 -->
+
+## 2026-12-09T23:00:16.185Z — Push to refs/heads/docs/w0-ad009-workflow-source-evidence-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1ab26e2bc533` docs(w0): link AD-009 workflow evidence
+
+<!-- activity-event:push:1ab26e2bc53321931641dffe24e0ac87fd43072a -->

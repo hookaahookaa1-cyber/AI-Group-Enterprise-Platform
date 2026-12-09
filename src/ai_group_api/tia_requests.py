@@ -210,3 +210,41 @@ def register_tia_request_routes(app, tia_application) -> None:
         "/api/v1/tia/requests/{request_id}", transition_trade_request,
         methods=["PATCH"], tags=["tia-requests"],
     )
+
+    async def list_discovery_candidates(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=200, ge=1, le=500),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            records = tia_application.list_discovery_candidates_as(
+                context, request_id=request_id,
+                business_id=business_id, limit=limit,
+            )
+            return {
+                "items": [
+                    {
+                        "candidate_id": item.candidate_id,
+                        "request_id": item.request_id,
+                        "legal_name": item.legal_name,
+                        "country": item.country,
+                        "roles": [role.value for role in item.roles],
+                        "source_url": item.source_url,
+                        "source_name": item.source_name,
+                        "discovered_at": item.discovered_at,
+                        "website_url": item.website_url,
+                        "status": item.status.value,
+                    }
+                    for item in records
+                ],
+                "count": len(records),
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/discovery-candidates",
+        list_discovery_candidates, methods=["GET"], tags=["tia-discovery"],
+    )

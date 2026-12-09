@@ -21,7 +21,10 @@ from tia.offers.intake import OfferIntakeService
 from tia.offers.sqlite_repository import SQLiteOfferRepository
 from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.discovery.models import DiscoveryCandidate
+from tia.discovery.ingestion import DiscoveryIngestionService
 from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
+from tia.companies.models import CounterpartyRole
 from tia.reporting.service import TIAReportService
 from tia.reporting.sqlite_repository import SQLiteTIAReportRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
@@ -158,7 +161,7 @@ class TIARequestApiTests(unittest.TestCase):
             commercial_analysis=self.commercial_analysis,
             risk_reviews=self.risk_review_service,
             reporting=self.reporting_service,
-            discovery=None,
+            discovery=DiscoveryIngestionService(self.discovery_repository),
             verification=None,
             website_inspection=None,
         )
@@ -187,6 +190,61 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/tia/offers/{offer_id}/risk-reviews", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
+
+    def test_list_discovery_candidates_is_business_scoped_and_source_linked(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Fish oil supplier discovery",
+                "product": {
+                    "product_name": "Crude Fish Oil",
+                    "grade_or_intended_use": "Food-grade raw material",
+                },
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        trade_request = self.repository.get_for_business(
+            request_id, business_id="BUS-TIA",
+        )
+        candidate = DiscoveryCandidate(
+            candidate_id="DCR-API-001",
+            request_id=request_id,
+            scope=trade_request.scope,
+            legal_name="Andes Marine Oils SAC",
+            normalized_name="andes marine oils sac",
+            country="Peru",
+            roles=(CounterpartyRole.MANUFACTURER, CounterpartyRole.EXPORTER),
+            source_url="https://supplier.example/about",
+            source_name="Supplier public website",
+            discovered_at="2026-12-09T12:00:00Z",
+            website_url="https://supplier.example",
+        )
+        self.discovery_repository.add(candidate)
+
+        listed = self.client.get(
+            f"/api/v1/tia/requests/{request_id}/discovery-candidates",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(listed.json()["count"], 1)
+        item = listed.json()["items"][0]
+        self.assertEqual(item["candidate_id"], "DCR-API-001")
+        self.assertEqual(item["legal_name"], "Andes Marine Oils SAC")
+        self.assertEqual(item["roles"], ["manufacturer", "exporter"])
+        self.assertEqual(item["source_url"], "https://supplier.example/about")
+        self.assertEqual(item["status"], "discovered")
+
+        denied = self.client.get(
+            f"/api/v1/tia/requests/{request_id}/discovery-candidates",
+            params={"business_id": "BUS-OTHER"},
+        )
+        self.assertEqual(denied.status_code, 403, denied.text)
 
     def test_create_list_and_get_trade_request(self):
         response = self.client.post(

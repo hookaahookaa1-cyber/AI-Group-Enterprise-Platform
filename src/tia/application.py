@@ -125,6 +125,24 @@ class TIAApplication:
         self._audit(actor, "tia.request.read", "trade_request", request_id, business_id)
         return request
 
+    def list_discovery_candidates_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, limit: int = 200,
+    ):
+        actor = self._authorize_business(context, "tia.request.read", business_id)
+        self.trade_requests.get_for_business(request_id, business_id=business_id)
+        repository = getattr(self.discovery, "repository", None)
+        if repository is None:
+            raise RuntimeError("TIA discovery repository is not configured")
+        records = repository.list_for_request(
+            request_id, business_id=business_id, limit=limit,
+        )
+        self._audit(
+            actor, "tia.discovery.candidates.list",
+            "discovery_candidate_collection", request_id, business_id,
+        )
+        return records
+
     def transition_trade_request_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
         target: TradeRequestStatus | str, expected_version: int, occurred_at: str,

@@ -18,6 +18,7 @@ class _Principal:
 
 class _Context:
     principal = _Principal()
+    session_id = "s" * 32
 
 
 class _Business:

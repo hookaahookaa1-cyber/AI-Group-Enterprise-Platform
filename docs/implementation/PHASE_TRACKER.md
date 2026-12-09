@@ -1,4 +1,4 @@
-**W1 D02 FND-055 remediation proposal — HISTORICAL / SUPERSEDED (2026-12-09):** The proposal in §17.117 was superseded by approved D02-W1-FND055-002 and merged PR #1242. Option A is now implemented/tested in the SQLite reference adapter. See EMP §§17.118–17.119.
+**W1 D02 FND-055 remediation proposal — HISTORICAL / SUPERSEDED (2026-12-09):** The proposal in §17.117 was superseded by approved D02-W1-FND055-002 and merged PR #1242. Option A is now implemented/tested in the SQLite reference adapter. See EMP §17.118 and `W1_D02_FND055_MERGE_CLOSEOUT_AND_NEXT_DEPENDENCY_2026-12-09.md`.
 
 **W1 D02 FND-055 SAVEPOINT cleanup-failure characterization — HISTORICAL / REMEDIATED (2026-12-09):** PR #1236 established the hazard. D02-W1-FND055-002 and merged PR #1242 now quarantine the repository on cleanup failure, roll back repository-owned outer transactions and preserve caller-owned transaction boundaries. ROLLBACK TO, RELEASE and outer ROLLBACK fault tests pass in Final Enterprise Batch #48382060249. FND-055 remains PARTIAL / OPEN for other D02/D04/AD-040 requirements. See EMP §§17.116–17.119.
 

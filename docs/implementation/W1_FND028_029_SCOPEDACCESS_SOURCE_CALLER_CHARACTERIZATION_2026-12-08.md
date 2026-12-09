@@ -1,7 +1,7 @@
 # FND-028–029 — ScopedAccessMixin.require_scope Source and Caller Characterization
 
-**Date:** 2026-12-08  
-**Baseline:** current `main` after PR #1139  
+**Date:** 2026-12-09  
+**Baseline:** current `main` at `db011450ceafec41378cc6c7fd3e71a4874aa05f` (post-PR #1231); original caller census retained  
 **Status:** BOUNDED SOURCE / CALLER RECONCILIATION — D05 ROWS UNKNOWN; D02 CONTRACT OPEN  
 **Related:** D05-W1-EC02-001; FND-028–029 in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`; `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`; `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`.
 

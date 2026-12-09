@@ -8,6 +8,9 @@ never contacts Telegram and requires no bot token.
 """
 from __future__ import annotations
 
+import json
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from typing import Mapping, Protocol
 
@@ -49,6 +52,62 @@ class TelegramJsonHttpTransport(Protocol):
     ) -> Mapping[str, object]:
         """POST JSON and return the decoded JSON object; do not log URL or body."""
         ...
+
+
+class UrllibTelegramJsonHttpTransport:
+    """Standard-library HTTPS JSON transport for the Telegram Bot API.
+
+    Instantiation is inert. A network request occurs only when post_json is
+    explicitly called. HTTP error responses are decoded as JSON too, allowing
+    the API client to preserve Telegram's error_code and retry_after fields.
+    """
+
+    USER_AGENT = "AI-Group-Platform-Telegram-Adapter/1.0"
+
+    def post_json(
+        self,
+        url: str,
+        body: Mapping[str, object],
+        *,
+        timeout_seconds: float,
+    ) -> Mapping[str, object]:
+        request = urllib.request.Request(
+            url,
+            data=json.dumps(dict(body), separators=(",", ":")).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": self.USER_AGENT,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+                raw_body = response.read()
+        except urllib.error.HTTPError as error:
+            try:
+                raw_body = error.read()
+            except Exception:
+                raise TelegramBotApiTransportError(
+                    "Telegram Bot API returned an unreadable HTTP error response"
+                ) from None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            # Do not expose urllib exceptions: they may include the token URL.
+            raise TelegramBotApiTransportError(
+                "Telegram Bot API HTTPS request failed"
+            ) from None
+
+        try:
+            decoded = json.loads(raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise TelegramBotApiProtocolError(
+                "Telegram Bot API returned a non-JSON response"
+            ) from None
+        if not isinstance(decoded, Mapping):
+            raise TelegramBotApiProtocolError(
+                "Telegram Bot API returned a non-object JSON response"
+            )
+        return decoded
 
 
 @dataclass(frozen=True, slots=True)

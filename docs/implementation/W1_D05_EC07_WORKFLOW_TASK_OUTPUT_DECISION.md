@@ -81,3 +81,8 @@ Any statement in this decision's original dated text that later event classes we
 ## 9. FND-074 row-level disposition — 2026-12-09
 
 D05-W1-FND074-001 classifies the exact Company Factory event `company_factory.provision` as WITNESS_REQUIRED for future implementation. The source event records an Owner-approved structural provisioning operation that creates Company/Business registry records plus a CompanyProvisioningRecord under the same transaction, with authenticated Owner employee actor, approval scope, resource type company_provisioning and outcome registered_planned. It is not legal formation, workforce assignment, permission grant, deployment or operational launch. D02 acknowledgement/lost-COMMIT-ack/read-back, D04 reason minimization, production conformance and AD-040 remain open. No live witness mapping or runtime change is authorized.
+
+
+## 10. FND-074 successful-COMMIT/lost-ack reference evidence — 2026-12-09
+
+The reference SQLite test `test_successful_commit_with_lost_ack_retries_by_blueprint_version` now proves the commit can succeed while its acknowledgement is lost, and that a fresh file-backed connection retry resolves the same provisioning record and one exact event through the unique blueprint/version key. This does not establish typed append acknowledgement, independent exact-event read-back, process restart, independent durability, production adapter conformance or AD-040.

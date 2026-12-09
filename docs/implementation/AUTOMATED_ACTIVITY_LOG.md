@@ -10430,3 +10430,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48227197128:1:success -->
+
+## 2026-12-09T04:17:11.122Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45dd69cb117b` feat(tia): expose scoped counterparty evidence history (#1187)
+
+<!-- activity-event:push:45dd69cb117b221abfdd4c5acea440f5153db134 -->

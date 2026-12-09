@@ -13576,3 +13576,13 @@
 - `30ab858573cf` docs(w1): record FND-055 savepoint cleanup gap
 
 <!-- activity-event:push:30ab858573cf019097eafb0a52dbd5f0df3278ff -->
+
+## 2026-12-09T18:09:06.193Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7561058822
+- First line: FND-055 residual identified after re-reading current-main `SQLiteRegistryRepository.transaction()` against the original D02 proposal matrix:
+
+<!-- activity-event:comment:7561058822 -->

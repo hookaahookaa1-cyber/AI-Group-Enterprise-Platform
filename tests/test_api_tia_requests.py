@@ -578,7 +578,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(report["evidence_ids"], [evidence_id])
         self.assertIn("Confirm buyer's TOTOX requirement.", report["open_items"])
         self.assertIn("Confirm Chinese import eligibility and HS code.", report["open_items"])
-        self.assertIn("Obtain a live factory audit and current production records.", report["open_items"])
+        self.assertIn(f"{offer['offer_id']}: Obtain a live factory audit and current production records.", report["open_items"])
         self.assertIn("not a legal or regulatory certification", report["markdown"])
 
         actions = {event.action for event in self.foundation.repository.audit_events}

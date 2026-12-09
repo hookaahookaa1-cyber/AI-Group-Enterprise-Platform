@@ -11065,3 +11065,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-capability-led-intake-commercial-structure:acb925a2de5f0270c9c67f533ec4487d2f32d0a5 -->
+
+## 2026-12-09T05:08:53.496Z — PR #1199 opened: docs(tia): propose capability-led intake and commercial structure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6df4be863919ba7b7a45018fe2612ebd651e4bca
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5727061931:6df4be863919ba7b7a45018fe2612ebd651e4bca -->

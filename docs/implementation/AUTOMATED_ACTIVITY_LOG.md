@@ -14649,3 +14649,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48378325742:1:success -->
+
+## 2026-12-09T18:49:43.068Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `435fa9022d30` test(w1): characterize nested savepoint cleanup failure (#1236)
+
+<!-- activity-event:push:435fa9022d3050fbef5cce352242942a4438b78f -->

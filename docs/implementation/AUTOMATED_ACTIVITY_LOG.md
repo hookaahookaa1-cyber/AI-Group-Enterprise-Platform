@@ -9979,3 +9979,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-discovery-candidate-read-api:e3243a5bea83f1eed0ce5f3b2d857e8dcd1999f2 -->
+
+## 2026-12-09T03:56:51.712Z — Push to refs/heads/feat/tia-discovery-candidate-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08d100229100` feat(tia): expose scoped discovery candidate results
+
+<!-- activity-event:push:08d10022910064d2496dd1a3290bf312dbab7e5b -->

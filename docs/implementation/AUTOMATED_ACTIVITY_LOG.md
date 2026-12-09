@@ -10077,3 +10077,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48225095527:1:failure -->
+
+## 2026-12-09T04:02:01.381Z — Push to refs/heads/feat/tia-discovery-candidate-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd583f514b07` fix(tia): deny unknown business in discovery reads
+
+<!-- activity-event:push:cd583f514b07014ba611bae63829769b29be4200 -->

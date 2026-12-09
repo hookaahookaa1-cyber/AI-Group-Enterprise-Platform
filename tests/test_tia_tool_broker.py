@@ -744,7 +744,11 @@ class ToolBrokerTests(unittest.TestCase):
         sentinel = TimeoutError("provider outcome uncertain")
 
         class ReconciliationHookAdapter:
+            def __init__(self):
+                self.calls = []
+
             async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
+                self.calls.append(idempotency_key)
                 raise sentinel
 
             async def record_reconciliation_case(self, **kwargs):
@@ -774,7 +778,7 @@ class ToolBrokerTests(unittest.TestCase):
             "SELECT status FROM tia_tool_invocations WHERE task_id=?",
             (context.task.task_id,),
         ).fetchone()[0])
-        self.assertEqual(1, len(adapter_calls := [1]))
+        self.assertEqual(["already-unknown-no-repeat"], adapter.calls)
 
     def test_unknown_transition_failure_prevents_reconciliation_hook_and_terminal_audit(self):
         context = self._context(
@@ -810,7 +814,7 @@ class ToolBrokerTests(unittest.TestCase):
             invocation_ledger=ledger, audit_sink=audit,
         )
 
-        with self.assertRaisesRegex(sqlite3.IntegrityError, "unknown transition rejected"):
+        with self.assertRaisesRegex(ToolReconciliationRequired, "UNKNOWN transition acknowledgement failed|UNKNOWN transition is unproven"):
             asyncio.run(broker.invoke(
                 context, spec.tool_id, {}, idempotency_key="unknown-transition-rejected",
             ))
@@ -1048,8 +1052,7 @@ class ToolBrokerTests(unittest.TestCase):
              "GROUP-1", "COMPANY-1", "BUSINESS-1", "digest-1"),
         )
         connection.lose_next_commit_ack = True
-        with self.assertRaisesRegex(sqlite3.OperationalError, "lost commit acknowledgement"):
-            ledger.mark_unknown(**args)
+        self.assertIs(ledger.mark_unknown(**args), UnknownTransitionResult.ALREADY_UNKNOWN)
 
         self.assertIs(ledger.mark_unknown(**args), UnknownTransitionResult.ALREADY_UNKNOWN)
         self.assertEqual(

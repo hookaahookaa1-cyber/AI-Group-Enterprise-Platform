@@ -9526,3 +9526,11 @@
 - `2d9b964fc8d7` feat(tia): expose RFQ approval handoff and offer intake API
 
 <!-- activity-event:push:2d9b964fc8d774ff4ca37ba55e3fc255d1f10766 -->
+
+## 2026-12-09T03:38:03.748Z — Push to refs/heads/feat/tia-expose-rfq-and-offer-workflow-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `558f8e45db77` test(tia-api): model approval requests by stable request ID
+
+<!-- activity-event:push:558f8e45db77a7c76f448391337895cabdb81c8d -->

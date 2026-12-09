@@ -9366,3 +9366,14 @@
 - `59bfeeb42d3c` test(foundation): import employee fixture for savepoint cases
 
 <!-- activity-event:push:59bfeeb42d3c15db277e47ff3c54bd10f4517ea2 -->
+
+## 2026-12-09T03:28:42.417Z — PR #1175 synchronize: test(foundation): cover savepoint rollback across governance callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59bfeeb42d3c15db277e47ff3c54bd10f4517ea2
+- Base: main
+- Merged: false
+- Merge commit: 070cce326201edd6acb9889e97d54e66ec313646
+
+<!-- activity-event:pull_request:synchronize:5726005737:59bfeeb42d3c15db277e47ff3c54bd10f4517ea2 -->

@@ -16464,3 +16464,14 @@
 - `4467fcd164eb` test(telegram): cover voice retry and opaque references
 
 <!-- activity-event:push:4467fcd164ebc9db4fee4ba5d537a9632ddbc52f -->
+
+## 2026-12-09T19:44:19.434Z — PR #1248 synchronize: feat(telegram): add secure Owner text and voice message ingress
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4467fcd164ebc9db4fee4ba5d537a9632ddbc52f
+- Base: main
+- Merged: false
+- Merge commit: 49a44b9d2500b700fc1771717f5a82f5c5839ca6
+
+<!-- activity-event:pull_request:synchronize:5740939651:4467fcd164ebc9db4fee4ba5d537a9632ddbc52f -->

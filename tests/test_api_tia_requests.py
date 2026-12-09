@@ -2,15 +2,19 @@
 from contextlib import contextmanager
 import sqlite3
 import unittest
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
 from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
-from group_foundation.models import Scope
+from group_foundation.models import ApprovalRequestStatus, Scope
 from tia.application import TIAApplication
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
+from tia.offers.intake import OfferIntakeService
+from tia.offers.sqlite_repository import SQLiteOfferRepository
+from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 
 
@@ -39,6 +43,7 @@ class _FoundationRepository:
         self.connection = connection
         self.businesses = _Businesses()
         self.audit_events = []
+        self.approval_requests = []
 
     @contextmanager
     def transaction(self):
@@ -65,12 +70,34 @@ class _Foundation:
     def verify_csrf_token(self, session_id, token):
         return session_id == "s" * 32 and token == "c" * 43
 
+    def create_approval_request_as(self, context, *, request_id, action, business_id):
+        item = SimpleNamespace(
+            request_id=request_id,
+            action=action,
+            scope_key=f"business:{business_id}",
+            requester_id=context.principal.employee_id,
+            preparer_id=context.principal.employee_id,
+            status=ApprovalRequestStatus.DRAFT,
+        )
+        self.repository.approval_requests.append(item)
+        return item
+
+    def submit_approval_request_as(self, context, request_id):
+        item = next(
+            item for item in self.repository.approval_requests
+            if item.request_id == request_id
+        )
+        item.status = ApprovalRequestStatus.SUBMITTED
+        return item
+
     def check_scope_access_as(self, context, *, permission, scope):
         if context.principal.employee_id != "EMP-TIA-OWNER" or not isinstance(scope, Scope):
             raise PermissionError("denied")
         if scope.business_id != "BUS-TIA" or permission not in {
             "tia.request.create", "tia.request.read", "tia.request.transition",
             "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
+            "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
+            "tia.offer.receive", "tia.offer.read",
         }:
             raise PermissionError("denied")
 
@@ -82,11 +109,22 @@ class TIARequestApiTests(unittest.TestCase):
         self.repository = SQLiteTradeRequestRepository(self.connection)
         self.counterparties = SQLiteCounterpartyRepository(self.connection)
         self.evidence = SQLiteTIAEvidenceRepository(self.connection)
+        self.rfqs = SQLiteRFQRepository(self.connection)
+        self.offers = SQLiteOfferRepository(self.connection)
+        self.offer_intake = OfferIntakeService(
+            requests=self.repository,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            offers=self.offers,
+        )
         self.tia = TIAApplication(
             self.foundation,
             trade_requests=self.repository,
             counterparties=self.counterparties,
             evidence=self.evidence,
+            rfqs=self.rfqs,
+            offer_intake=self.offer_intake,
+            offers=self.offers,
             discovery=None,
             verification=None,
             website_inspection=None,
@@ -109,6 +147,8 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/tia/requests", paths)
         self.assertNotIn("/api/v1/tia/counterparties", paths)
         self.assertNotIn("/api/v1/tia/evidence", paths)
+        self.assertNotIn("/api/v1/tia/rfqs", paths)
+        self.assertNotIn("/api/v1/tia/offers", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
 
@@ -264,6 +304,170 @@ class TIARequestApiTests(unittest.TestCase):
             "SELECT COUNT(*) FROM tia_source_evidence"
         ).fetchone()[0]
         self.assertEqual(count, 0)
+
+
+    def test_rfq_approval_handoff_and_evidence_linked_offer_intake(self):
+        request_response = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Food-grade Crude Fish Oil",
+                "product": {
+                    "product_name": "Crude Fish Oil",
+                    "grade_or_intended_use": "Food-grade raw material",
+                    "epa_dha_min_pct": "25",
+                    "ffa_max_pct": "10",
+                    "volatile_moisture_max_pct": "0.2",
+                    "insoluble_impurities_max_pct": "0.2",
+                },
+                "target_countries": ["Peru", "Morocco", "Mauritania"],
+                "annual_quantity_tonnes": "30000",
+                "trial_lot_min_tonnes": "500",
+                "trial_lot_max_tonnes": "1000",
+                "destination_ports": ["Shenzhen", "Shanghai"],
+                "open_questions": ["Confirm buyer's TOTOX requirement."],
+            },
+        )
+        self.assertEqual(request_response.status_code, 201, request_response.text)
+        request_id = request_response.json()["request_id"]
+
+        party_response = self.client.post(
+            "/api/v1/tia/counterparties",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "legal_name": "Andes Marine Oils SAC",
+                "country": "Peru",
+                "roles": ["manufacturer", "exporter"],
+                "source_refs": ["https://supplier.example/about"],
+                "website_url": "https://supplier.example",
+            },
+        )
+        self.assertEqual(party_response.status_code, 201, party_response.text)
+        counterparty_id = party_response.json()["counterparty_id"]
+
+        evidence_response = self.client.post(
+            "/api/v1/tia/evidence",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "subject_type": "counterparty",
+                "subject_id": counterparty_id,
+                "claim_key": "manufacturer_identity",
+                "source_url": "https://supplier.example/about",
+                "source_name": "Supplier About page",
+                "collected_at": "2026-12-09T10:00:00Z",
+                "observation": "The website describes the supplier's processing operation.",
+                "polarity": "supports",
+            },
+        )
+        self.assertEqual(evidence_response.status_code, 201, evidence_response.text)
+        evidence_id = evidence_response.json()["evidence_id"]
+
+        rfq_response = self.client.post(
+            "/api/v1/tia/rfqs",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "request_id": request_id,
+                "counterparty_id": counterparty_id,
+                "subject": "RFQ — Food-grade Crude Fish Oil",
+                "body": "Please quote your available food-grade crude fish oil supply.",
+                "requested_quantity_tonnes": "500",
+                "requested_delivery_terms": "FOB",
+                "destination_port": "Callao",
+                "requested_documents": ["Certificate of Analysis", "Certificate of Origin"],
+                "open_questions": ["Confirm TOTOX limit and test method."],
+            },
+        )
+        self.assertEqual(rfq_response.status_code, 201, rfq_response.text)
+        rfq = rfq_response.json()
+        self.assertEqual(rfq["created_by"], "EMP-TIA-OWNER")
+        self.assertEqual(rfq["status"], "draft")
+        self.assertEqual(rfq["requested_quantity_tonnes"], "500")
+
+        fetched_rfq = self.client.get(
+            f"/api/v1/tia/rfqs/{rfq['rfq_id']}",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(fetched_rfq.status_code, 200, fetched_rfq.text)
+        self.assertEqual(fetched_rfq.json(), rfq)
+
+        submitted = self.client.post(
+            f"/api/v1/tia/rfqs/{rfq['rfq_id']}/submit-for-approval",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+        )
+        self.assertEqual(submitted.status_code, 200, submitted.text)
+        self.assertEqual(submitted.json()["status"], "ready_for_approval")
+        self.assertTrue(submitted.json()["approval_request_id"])
+        self.assertEqual(
+            self.foundation.repository.approval_requests[0].status,
+            ApprovalRequestStatus.SUBMITTED,
+        )
+
+        offer_response = self.client.post(
+            "/api/v1/tia/offers",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "request_id": request_id,
+                "counterparty_id": counterparty_id,
+                "source_reference": "supplier-email:message-001",
+                "quoted_at": "2026-12-09T10:30:00Z",
+                "price_per_tonne": "1250.00",
+                "currency": "USD",
+                "quantity_min_tonnes": "500",
+                "quantity_max_tonnes": "1000",
+                "incoterm_code": "FOB",
+                "delivery_port": "Callao",
+                "quality_specs": [
+                    {"key": "EPA+DHA", "value": "25", "unit": "%"},
+                    {"key": "FFA", "value": "8", "unit": "%"},
+                ],
+                "source_evidence_ids": [evidence_id],
+                "original_price_text": "USD 1,250 per metric tonne FOB Callao",
+                "payment_terms": "30% deposit, balance against shipping documents",
+                "lead_time_days": 21,
+                "open_questions": ["Confirm independent laboratory report."],
+            },
+        )
+        self.assertEqual(offer_response.status_code, 201, offer_response.text)
+        offer = offer_response.json()
+        self.assertEqual(offer["created_by"], "EMP-TIA-OWNER")
+        self.assertEqual(offer["status"], "received")
+        self.assertEqual(offer["source_evidence_ids"], [evidence_id])
+        self.assertEqual(offer["price_per_tonne"], "1250.00")
+
+        listed = self.client.get(
+            "/api/v1/tia/offers",
+            params={"request_id": request_id, "business_id": "BUS-TIA"},
+        )
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(listed.json()["count"], 1)
+        self.assertEqual(listed.json()["items"][0]["offer_id"], offer["offer_id"])
+
+        actions = {event.action for event in self.foundation.repository.audit_events}
+        self.assertTrue({
+            "tia.rfq.create", "tia.rfq.submit_for_approval",
+            "tia.offer.receive", "tia.offer.read",
+        }.issubset(actions))
 
     def test_incomplete_request_cannot_enter_discovery(self):
         response = self.client.post(

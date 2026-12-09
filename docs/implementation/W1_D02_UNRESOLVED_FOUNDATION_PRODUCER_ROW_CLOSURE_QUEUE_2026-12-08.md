@@ -2,7 +2,7 @@
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
 **Baseline main:** `a1fb1612ade4e32afd3d52d792612c498d93ce45` (2026-12-09; post-PR #1242 FND-055 cleanup quarantine)  
-**Status:** BOUNDED SOURCE / TEST RECONCILIATION — D05-W1-FND055-001 / D05-W1-FND061-001 / D05-W1-FND074-001 RECORDED; D02-W1-FND055-002 IMPLEMENTED IN SQLITE REFERENCE; FND-074 D02 COMMIT-UNKNOWN IS NEXT; OTHER D02/D04 GAPS OPEN; NO PRODUCTION AUTHORIZATION  
+**Status:** BOUNDED SOURCE / TEST RECONCILIATION — D05-W1-FND055-001 / D05-W1-FND061-001 / D05-W1-FND074-001 RECORDED; D02-W1-FND055-002 IMPLEMENTED; D02-W1-FND074-002 APPROVED / IMPLEMENTATION IN PROGRESS; GENERIC APPEND ACK / READ-BACK CONTRACT NEXT; OTHER D02/D04 GAPS OPEN; NO PRODUCTION AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
@@ -172,24 +172,24 @@ This expands exact TIA source permission values only. It does not prove the full
 - `test_audit_append_rejection_rolls_back_company_business_and_provisioning` injects an append rejection after Company/Business/provisioning writes and asserts no registry, provisioning or provisioning-audit mutation survives.
 - `test_audit_append_then_error_rolls_back_all_provisioning_writes` inserts the audit row then raises before transaction commit; it asserts the same rollback result. This characterizes a pre-COMMIT lost append acknowledgement, not a successful COMMIT with a lost response.
 - `test_committed_retry_survives_fresh_file_backed_composition` backs up a committed fixture, constructs fresh Foundation/service/repository objects on a fresh file-backed connection, and proves same-approval retry returns the same provisioning and event IDs while a different valid approval is rejected without state mutation. This is a fresh composition over a committed database snapshot, not an OS process-kill/restart experiment.
-- `test_successful_commit_with_lost_ack_retries_by_blueprint_version` executes the real COMMIT and then raises an OperationalError, closes the faulting connection, opens a fresh file-backed connection/composition, retries the same blueprint/version and approval, and proves the same provisioning record and one exact original event remain with no duplicate Company/Business rows. This is reference SQLite lost-commit-ack recovery only.
+- `test_successful_commit_with_lost_ack_retries_by_blueprint_version` executes the real COMMIT and then raises an OperationalError, closes the faulting connection, opens a fresh file-backed connection/composition, creates a newer Blueprint version for the same brief/scope, then retries the original blueprint/version and approval. It proves the same prior provisioning record and one exact original event remain with no duplicate Company/Business rows; a different approval conflicts. This is reference SQLite lost-commit-ack recovery only.
 - `test_atomic_rollback_removes_company_if_business_creation_fails` proves rollback for an earlier registry failure.
 - The new nested-savepoint regression injects append-then-error inside a caller-owned outer transaction. It proves the failed provisioning's Company, Business, provisioning record and audit events are rolled back to the nested savepoint while unrelated outer work can still commit.
 
 **D02-W1-FND074-001 bounded technical evidence increment (not a phase-acceptance decision):** the above evidence demonstrates owned-transaction append rejection/append-then-error rollback, exact committed event content, fresh-composition committed retry and caller-owned nested failure isolation in the SQLite reference adapter. It does not choose a production persistence provider or define generic commit acknowledgement semantics.
 
-**What remains unresolved:** typed COMMITTED / REJECTED / UNKNOWN append/commit result; independent exact-event read-back/history completeness; actual OS process-kill/restart; independent audit witness durability; production database conformance; and retry semantics after a newer blueprint version supersedes the provisioned version. Successful-COMMIT/lost-ack retry is now tested in the SQLite reference adapter only. The stable intent key (blueprint_id, blueprint_version) is already backed by a UNIQUE constraint and checked before/inside the transaction; it is not an open gap. Existing file-backed snapshot evidence must not be promoted to process-restart proof.
+**What remains unresolved:** typed COMMITTED / REJECTED / UNKNOWN append/commit result; independent exact-event read-back/history completeness; actual OS process-kill/restart; independent audit witness durability; production database conformance; and retry semantics after a newer blueprint version supersedes the provisioned version. Successful-COMMIT/lost-ack retry is now tested in the SQLite reference adapter only. The stable intent key (blueprint_id, blueprint_version) is already backed by a UNIQUE constraint and checked before/inside the transaction; it is not an open gap. D02-W1-FND074-002 now resolves the supersession retry edge. Existing file-backed snapshot evidence must not be promoted to process-restart proof.
 
 **Closure evidence required:**
 1. Treat (blueprint_id, blueprint_version) as the existing stable business-intent key; it is backed by UNIQUE and checked before/inside the shared transaction. No new idempotency field/schema is proposed.
 2. The reference fault-injection test now simulates successful COMMIT with lost acknowledgement and proves fresh-connection retry resolves the same provisioning record and one exact event through the stable key; CI must remain green for this regression.
 3. Separately characterize actual process-kill/restart and exact-event read-back/history completeness; do not conflate these with append-then-error rollback before COMMIT or file-backed snapshot composition.
 4. Define typed append/commit outcome and preserve the existing exact event tuple assertions.
-5. Characterize retry after a newer blueprint version supersedes the previously provisioned version.
+5. **COVERED by D02-W1-FND074-002:** characterize retry after a newer Blueprint version supersedes the previously provisioned version; same approval returns the prior record, mismatched approval conflicts, and no duplicate event/registry rows are created.
 6. Preserve `registered_planned` as a registry/planning state only; no workforce assignment, legal formation, permission grant, deployment, spending or launch inference.
 7. Keep independent witness durability and production adapter conformance under the shared D02/W1 gate.
 
-**Disposition:** D05 ROW CLASSIFICATION WITNESS_REQUIRED; D02 PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry, nested caller-owned savepoint evidence and a successful-COMMIT/lost-ack retry regression. Typed acknowledgement, independent exact-event read-back, actual OS process restart, independent assurance and production conformance remain open.
+**Disposition:** D05 ROW CLASSIFICATION WITNESS_REQUIRED; D02 PARTIAL / OPEN. The local SQLite reference path now has append-failure rollback, exact event, stable blueprint/version idempotency, committed fresh-composition retry, nested caller-owned savepoint evidence, successful-COMMIT/lost-ack retry and D02-W1-FND074-002 supersession retry. Typed acknowledgement, independent exact-event read-back, actual OS process restart, independent assurance and production conformance remain open.
 
 ## 3. Cross-row execution order
 
@@ -221,3 +221,6 @@ Following D05-W1-EC01-002, D05-W1-FND055-001, D05-W1-FND061-001 and D05-W1-FND07
 
 
 **FND-074 D02 supersession retry increment (2026-12-09):** D02-W1-FND074-002 is approved on branch `fix/w1-fnd074-superseded-retry-20261209`. The Company Factory service now resolves an existing same-approval provisioning record before latest-version/DRAFT gates and revalidates the Blueprint snapshot/latest version inside the transaction for new provisioning. The successful-COMMIT/lost-ack regression creates a newer version before retry and asserts the original record/event remains unique. PR/CI validation pending. This does not close generic append/commit acknowledgement, independent exact-event read-back, OS process restart, independent durability or production conformance.
+
+
+**D02-W1-FND074-002 implementation checkpoint (2026-12-09):** the service now resolves a prior same-approval committed intent before latest-version/DRAFT gates, rechecks the exact Blueprint snapshot/latest/DRAFT inside the transaction for new provisioning, and rejects a different approval. The successful-COMMIT/lost-ack regression creates a newer version before retry. Branch `fix/w1-fnd074-superseded-retry-20261209`; PR/CI pending. Generic append/commit acknowledgement and independent exact-event read-back remain gated by the A10 contract and cross-domain reviews.

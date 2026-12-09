@@ -108,6 +108,7 @@ class _Foundation:
             "tia.request.create", "tia.request.read", "tia.request.transition",
             "tia.discovery.run",
             "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
+            "tia.website.inspect",
             "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
             "tia.risk.review", "tia.report.generate",

@@ -16583,3 +16583,14 @@
 - `88ea6e467974` test(telegram): verify webhook route stays out of public schema
 
 <!-- activity-event:push:88ea6e46797499d68da2a3784785e4730d0c7cfb -->
+
+## 2026-12-09T19:46:49.419Z — PR #1248 synchronize: feat(telegram): add secure Owner text and voice message ingress
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eff60da12e18e8f72eff9dd057c2a24b6433c1dc
+- Base: main
+- Merged: false
+- Merge commit: 6a58f3539ed0bd6f60bb55944a82ebe32762268a
+
+<!-- activity-event:pull_request:synchronize:5740939651:eff60da12e18e8f72eff9dd057c2a24b6433c1dc -->

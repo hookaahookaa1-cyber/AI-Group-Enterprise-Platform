@@ -18253,3 +18253,14 @@
 - `102098cbea49` fix(tia): prove exact invocation UNKNOWN transition before recovery (#1262)
 
 <!-- activity-event:push:102098cbea49d5de221d1b7fc96add448fb41506 -->
+
+## 2026-12-09T21:21:51.566Z — PR #1262 closed: fix(tia): prove exact invocation UNKNOWN transition before recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10ca225d2404331e8a6b6189b6b536e5950b00e6
+- Base: main
+- Merged: true
+- Merge commit: 102098cbea49d5de221d1b7fc96add448fb41506
+
+<!-- activity-event:pull_request:closed:5742153268:10ca225d2404331e8a6b6189b6b536e5950b00e6 -->

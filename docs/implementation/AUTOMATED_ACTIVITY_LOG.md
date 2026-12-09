@@ -20088,3 +20088,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5743952959:d29516b9fed47063bd99fbd62c2f251e78b64e4a -->
+
+## 2026-12-09T23:06:45.036Z — PR #1273 edited: docs(w0): add AD-014 configuration and release evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 926bcf1d425323e32059c20640fbe2578052f374
+- Base: main
+- Merged: false
+- Merge commit: 244c6562bd15547281af1b36bb9f94622694d339
+
+<!-- activity-event:pull_request:edited:5743942691:926bcf1d425323e32059c20640fbe2578052f374 -->

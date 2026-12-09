@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.72 — W1 A10 Foundation append and denial-preservation current-main revalidation (2026-12-09)
+**Version:** 3.73 — W1 D02 EC-09 provider/model usage current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3142,4 +3142,16 @@ Added `docs/implementation/W1_A10_FOUNDATION_APPEND_CURRENT_MAIN_REVALIDATION_20
 - Preserves UNKNOWN/no-blind-replay and requires an accepted Foundation identity, transaction, acknowledgement and same-event resolution contract before generic lost-ack conformance.
 
 Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A10, A9, D01/D02/D04, GAP-07 and Architecture/Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.93 W1 D02 EC-09 — Provider / Model Usage current-main revalidation — 2026-12-09
+
+Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_CURRENT_MAIN_REVALIDATION_2026-12-09.md` against main `fed10c868452e957ad21527a45641aee0f59fdbb`.
+
+- Revalidates the three distinct EC-09 source/outbox families: provider-attempt reconciliation, provider usage accounting and LOCAL/FREE model usage. Preserves exact D05-W1-EC09-001 action allowlist and EC-03/08/10/12 boundaries.
+- Confirms provider usage `reserve` and `settle` accept an optional audit envelope; source outbox coverage is therefore conditional on caller behavior. `release_before_invocation` requires an envelope. Search evidence found focused tests supplying envelopes but did not establish universal production caller coverage.
+- Confirms `TIAReconciliationService` still depends on injected `ReconciliationAuditSink(Protocol)` for inspect/decision/failure/partial/final outcomes; bounded current-main search did not establish a concrete production adapter/composition.
+- Confirms reconciliation/provider usage relay append-or-confirm behavior and model usage's separate actor-resolving relay. Foundation filtered history lacks a declared pinned snapshot/completeness proof; model resolver trust/worker configuration and actual production composition remain unresolved.
+- Records that source SQLite outboxes and Foundation relay copies are distinct evidence; local transaction atomicity does not establish independent Foundation durability, production scheduler, or separate failure domains.
+
+Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production changes. EC-09 D02 remains REVIEW REQUIRED / NOT ACCEPTED; D01/D04 and Architecture/Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

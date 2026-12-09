@@ -10617,3 +10617,14 @@
 - `0373fb3c25a0` fix(tia): validate discovery candidate source metadata (#1191)
 
 <!-- activity-event:push:0373fb3c25a0795c281e7b0b47916023c5dac836 -->
+
+## 2026-12-09T04:38:36.944Z — PR #1191 closed: fix(tia): validate discovery candidate source metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4fb702eff4088f11652e54f0083827e57c99c351
+- Base: main
+- Merged: true
+- Merge commit: 0373fb3c25a0795c281e7b0b47916023c5dac836
+
+<!-- activity-event:pull_request:closed:5726730998:4fb702eff4088f11652e54f0083827e57c99c351 -->

@@ -19620,3 +19620,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48423573260:1:success -->
+
+## 2026-12-09T22:46:42.621Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7568402121
+- First line: W0 evidence update (10 Dec 2026): AD-007 bounded integration/communication evidence has been added to PR #1265 and linked from source register §6.142. It maps versioned event contracts, provider-neutral outbox port, contract-aware publisher
+
+<!-- activity-event:comment:7568402121 -->

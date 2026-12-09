@@ -2,9 +2,15 @@
 
 **Date:** 2026-12-09  
 **Evidence baseline:** `main` at `15ad744169f035604704eaad313bf2a2559ff781`  
-**Status:** DECISION OPTIONS ONLY — D02 / D04 / D01 / ARCHITECTURE-SECURITY / OWNER REVIEW REQUIRED; NOT ACCEPTED
+**Status:** OWNER DIRECTION RECORDED — OPTION A SELECTED AS THE LEAST-COMPLEX PRODUCTION-USEFUL PATH; D02 / D04 / D01 / ARCHITECTURE-SECURITY CONTRACT REVIEW STILL REQUIRED
 
-## 1. Decision requested
+## 1. Decision and governing principle
+
+**Owner direction (2026-12-09):** choose the path that most helps TIA reach useful production capability, with the least operational and implementation complexity. Do not add architecture merely for theoretical completeness. This is a governing prioritization rule for TIA decisions.
+
+**Selected direction: Option A, narrowly bounded.** Retain the existing provider-usage reconciliation hook path and replace the raw exception-object handoff with a closed, source-specific failure descriptor. Do not introduce a new explicit port or composition layer unless implementation evidence shows the simpler path cannot safely meet the required boundary.
+
+This selects a design direction, not blanket production readiness or permission to change production configuration. D02 / D04 / D01 and Architecture/Security must still review the exact descriptor fields, failure propagation, hostile-adapter reachability and tests before runtime implementation. Existing reserved production approvals remain unchanged.
 
 Resolve the narrow post-provider-entry exception boundary in TIA ToolBroker:
 
@@ -79,18 +85,21 @@ ToolBroker records `outcome_unknown` and stops at the generic broker boundary. P
 
 **Costs / risks:** may leave the existing provider-usage reconciliation case unrecorded at the point of failure; requires a separately approved durable input, operator workflow, ownership and recovery semantics. No queue, notification path or new durable store is assumed or authorized by this option.
 
-## 5. Recommended review direction (not a decision)
+## 5. Selected direction and bounded implementation conditions
 
-Prefer **Option B** for further design review, subject to these prerequisites:
+**Option A is selected by Owner direction** because it is the smallest production-useful change to the existing working path: preserve current provider-usage reconciliation and remove raw exception-object transfer. Option B is not the default; consider it only if source/test evidence proves Option A cannot constrain the reachable hook sufficiently. Option C is not selected because it would defer existing reconciliation without an already approved durable workflow.
 
-1. D02 identifies the owner of the port, its exact call contract, versioning and failure semantics.
-2. A semantic composition census proves which production components can bind the port; arbitrary ToolBroker adapters cannot register it implicitly.
-3. The descriptor uses a closed failure kind and exact typed receipt; D02/D04 decide explicit maximum lengths and field minimization for all copied identifiers.
-4. Unsupported exception types do not get converted into a generic provider failure descriptor. The invocation remains UNKNOWN/non-replayable and the handling path is explicit.
-5. The contract separately specifies hook failure, outcome-unknown audit append failure, both failing, and caller-visible exception behavior without leaking/chaining raw exception data across the approved boundary.
-6. No option is implemented until D02, D04, D01, D05 as applicable, Architecture/Security and Owner review have recorded their decisions.
+The selected Option A must satisfy these conditions before runtime implementation:
 
-Option B is a design preference for review, not an approval, assignment or permission to alter runtime composition.
+1. Keep the existing provider-specific hook and adapter factory path; do not introduce a new port, service, queue or composition layer as part of this bounded change.
+2. Construct a closed descriptor only for the exact recognized `ProviderOperationFailed` and `ProviderAccountingFailed` forms. The descriptor contains only a closed `failure_kind`, exact bounded `reservation_id`, and optional exact typed `ProviderUsageReceipt` after field-by-field validation.
+3. Unsupported exception types do not invoke the reconciliation hook with a generic descriptor. Preserve `outcome_unknown`, non-replayability and a safe caller-visible handling path.
+4. Bound every copied identifier/field, including receipt identifiers; current `ProviderUsageReceipt` identifier strings have no maximum-length bounds and must not be treated as safe until explicit limits are approved.
+5. The hook, terminal audit append, both-fail, append-then-error/lost-acknowledgement and caller-visible exception paths must be specified and fault-tested. Do not leak raw exception message, args, context, cause or traceback through the approved boundary.
+6. Preserve source-specific, Business-bound provider usage semantics. No universal exception envelope, new sink, new durable store, alert channel, or external workflow is introduced.
+7. D02 / D04 / D01 and Architecture/Security complete the bounded contract review and acceptance tests before code change. Owner direction selects Option A as the preferred path but does not waive those technical controls or any separate production approval.
+
+Option B remains a contingency only if concrete evidence shows Option A cannot meet these conditions. Option C is not selected.
 
 ## 6. Decision register — intentionally unresolved
 
@@ -104,7 +113,10 @@ Option B is a design preference for review, not an approval, assignment or permi
 | Source/action and witness disposition | D05 | Exact policy treatment; no witness eligibility inferred | OPEN |
 | Data lifecycle and minimization | D04 | Record purpose, ownership, retention/export and field allowlist | OPEN |
 | Security challenge | Architecture/Security | Hostile hook, common-mode, sinks, failure isolation | OPEN |
-| Reserved authority and phase gate | Owner | Accept/reject chosen contract and any reserved production decisions | NOT REQUESTED / NOT ACCEPTED |
+| Design direction | Owner | Least-complex production-useful path; Option A bounded descriptor | ACCEPTED 2026-12-09 |
+| Exact descriptor contract and failure semantics | D02 / D04 / D01 | Field allowlist/limits, unsupported types, failure propagation and lifecycle | OPEN — REQUIRED BEFORE IMPLEMENTATION |
+| Reachability and hostile adapter conformance | Architecture/Security | Prove hook reachability is bounded without unnecessary new composition | OPEN — REQUIRED BEFORE IMPLEMENTATION |
+| Reserved production authority and phase gate | Owner / applicable governance | Any production wiring, provider activation, credentials, external transmission or deployment | NOT GRANTED BY THIS DIRECTION |
 
 ## 7. Minimum acceptance evidence before implementation
 
@@ -118,7 +130,7 @@ Option B is a design preference for review, not an approval, assignment or permi
 
 ## 8. Non-authorization and status
 
-This packet selects no option and closes no finding. It changes no runtime, test, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production behavior. It does not authorize external provider calls, spending, RFQ dispatch or outreach.
+This packet records Owner's selection of Option A as the preferred bounded design direction; it does not close A9 or authorize runtime/production changes. It changes no runtime, test, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production behavior. It does not authorize external provider calls, spending, RFQ dispatch or outreach.
 
 D02 remains DRAFT / NOT ACCEPTED. A9 remains OPEN / NOT PROVEN. EC-09 and EC-12 remain PARTIAL / OPEN. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; AD-040 remains NOT ASSIGNED / NOT STARTED.
 

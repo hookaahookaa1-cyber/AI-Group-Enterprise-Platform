@@ -3054,3 +3054,13 @@ Added `docs/implementation/W1_A9_D02_RECONCILIATION_HOOK_DECISION_OPTIONS_PACKET
 - No option selected; no runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production change. No application tests run.
 
 D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain NOT ACCEPTED; AD-040 remains NOT ASSIGNED / NOT STARTED.
+
+### 17.86 Owner governing principle and W1 A9 Option A direction — 2026-12-09
+
+Owner established the governing decision rule: choose the path that most helps TIA reach useful production capability with the least implementation and operational complexity; do not add architecture merely because it is more elaborate.
+
+Applied to the W1 A9 / D02 provider-reconciliation boundary, Owner selected **Option A, narrowly bounded**: retain the existing provider-specific reconciliation hook and replace raw exception-object handoff with a closed source-specific descriptor. Do not introduce a new explicit port, queue, service or composition layer unless evidence demonstrates that the simpler path cannot meet the required safety boundary.
+
+This is a design-direction decision only. Before runtime implementation, D02 / D04 / D01 and Architecture/Security must review the descriptor allowlist and field bounds (including currently unbounded receipt identifiers), unsupported exception handling, hook/audit failure propagation, caller-visible behavior, hostile-adapter reachability and fault tests. Preserve `outcome_unknown`, no blind replay, Business-bound provider usage and separation of business vs audit outcomes. Option B is contingency-only on demonstrated need; Option C is not selected.
+
+No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production change is authorized by this direction. No new sink, queue or external workflow. A9 remains OPEN / NOT PROVEN; D02 remains DRAFT / NOT ACCEPTED pending technical contract review; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.

@@ -9502,3 +9502,11 @@
 - `ccf085eb5604` feat(tia): expose counterparty and evidence intake API (#1176)
 
 <!-- activity-event:push:ccf085eb560432a8fd8d362763b184900873ed13 -->
+
+## 2026-12-09T03:35:41.430Z — Git ref create: branch feat(tia-expose-rfq-and-offer-workflow-api-20261209
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat(tia-expose-rfq-and-offer-workflow-api-20261209:ccf085eb560432a8fd8d362763b184900873ed13 -->

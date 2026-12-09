@@ -216,6 +216,13 @@ class TelegramOwnerMessageGateway:
             text=update.text.strip() if update.text is not None else None,
         )
         self.authorizer.authorize_message(principal, intent)
+        # Avoid repeating secure media staging on ordinary webhook retries.
+        existing = self.db.execute(
+            "SELECT 1 FROM telegram_owner_message_inbox WHERE update_id=?",
+            (update.update_id,),
+        ).fetchone()
+        if existing is not None:
+            raise TelegramDuplicateOwnerMessage("This Telegram update was already received")
 
         internal_content_ref = None
         if message_kind == "voice_note":

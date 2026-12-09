@@ -7,6 +7,7 @@ on:
     paths:
       - "src/group_foundation/audit_contract.py"
       - "src/group_foundation/audit_adapters.py"
+      - "src/group_foundation/sqlite_repository.py"
       - "src/ai_group_platform/unit_of_work.py"
       - "tests/test_foundation_audit_contract.py"
       - "tests/test_foundation_audit_adapters.py"

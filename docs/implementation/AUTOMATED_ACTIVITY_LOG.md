@@ -9711,3 +9711,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48222954887:1:success -->
+
+## 2026-12-09T03:43:49.546Z — PR #1178 closed: feat(tia): expose explicit landed-cost analysis API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 02b074d8a5325a0077f007f5b88a220adfeb3466
+- Base: main
+- Merged: true
+- Merge commit: d385d4f61bfc5bf5e736d54928d08829cd3ebd2f
+
+<!-- activity-event:pull_request:closed:5726158900:02b074d8a5325a0077f007f5b88a220adfeb3466 -->

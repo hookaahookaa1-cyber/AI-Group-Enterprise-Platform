@@ -15,6 +15,7 @@ class VerificationOutcome(str, Enum):
     CONFLICTING = "conflicting"
     OUTDATED = "outdated"
     REJECTED = "rejected"
+    UNVERIFIED = "unverified"
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +42,11 @@ class VerificationCheck:
             raise ValueError("An exact Group and Business scope is required")
         if not isinstance(self.outcome, VerificationOutcome):
             raise ValueError("outcome must be a VerificationOutcome")
-        if not self.evidence_ids or any(not isinstance(item, str) or not item.strip() for item in self.evidence_ids):
-            raise ValueError("At least one evidence reference is required")
+        if any(not isinstance(item, str) or not item.strip() for item in self.evidence_ids):
+            raise ValueError("Evidence references must be non-empty strings")
+        if self.outcome == VerificationOutcome.UNVERIFIED and self.evidence_ids:
+            raise ValueError("Unverified outcome must not cite evidence")
+        if self.outcome != VerificationOutcome.UNVERIFIED and not self.evidence_ids:
+            raise ValueError("Evidence is required unless the outcome is unverified")
         if len(set(self.evidence_ids)) != len(self.evidence_ids):
             raise ValueError("Evidence references must be unique")

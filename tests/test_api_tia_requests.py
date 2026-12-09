@@ -548,6 +548,18 @@ class TIARequestApiTests(unittest.TestCase):
             "evidence_ids": ["EVD-NOT-FOUND"], "rationale": "No matching source.",
         })
         self.assertEqual(invalid.status_code, 422, invalid.text)
+        unverified = self.client.post(path, params={"business_id": "BUS-TIA"}, headers=self.headers, json={
+            "criterion_key": "production_capacity", "outcome": "unverified",
+            "rationale": "No current production records or independent capacity evidence have been received.",
+        })
+        self.assertEqual(unverified.status_code, 201, unverified.text)
+        self.assertEqual(unverified.json()["outcome"], "unverified")
+        self.assertEqual(unverified.json()["evidence_ids"], [])
+        unsupported = self.client.post(path, params={"business_id": "BUS-TIA"}, headers=self.headers, json={
+            "criterion_key": "production_capacity", "outcome": "confirmed",
+            "rationale": "No evidence was supplied.",
+        })
+        self.assertEqual(unsupported.status_code, 422, unsupported.text)
 
     def test_counterparty_and_source_evidence_intake(self):
         created = self.client.post(

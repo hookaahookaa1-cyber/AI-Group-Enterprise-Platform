@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from uuid import uuid4
 
+from group_foundation.models import Scope
+
 from tia.evidence.models import EvidencePolarity
 from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRepository
 
@@ -30,10 +32,18 @@ class CounterpartyVerificationService:
         self, *, business_id: str, group_id: str, counterparty_id: str,
         criterion_key: str, outcome: VerificationOutcome,
         evidence_ids: tuple[str, ...], rationale: str,
-        reviewed_by: str, reviewed_at: str,
+        reviewed_by: str, reviewed_at: str, scope: Scope | None = None,
     ) -> VerificationCheck:
-        if not evidence_ids:
-            raise VerificationError("At least one evidence reference is required")
+        if outcome == VerificationOutcome.UNVERIFIED:
+            if evidence_ids:
+                raise VerificationError("Unverified outcome must not cite evidence")
+            if not isinstance(scope, Scope) or scope.group_id != group_id or scope.business_id != business_id:
+                raise VerificationError("Unverified outcome requires the exact counterparty scope")
+            check_scope = scope
+        else:
+            if not evidence_ids:
+                raise VerificationError("At least one evidence reference is required")
+            check_scope = None
         evidence = []
         for evidence_id in evidence_ids:
             try:
@@ -49,6 +59,13 @@ class CounterpartyVerificationService:
             if item.claim_key != criterion_key:
                 raise VerificationError("Evidence claim key must match the verification criterion")
             evidence.append(item)
+        if evidence:
+            evidence_scope = evidence[0].scope
+            if any(item.scope != evidence_scope for item in evidence):
+                raise VerificationError("All verification evidence must share the exact scope")
+            if scope is not None and scope != evidence_scope:
+                raise VerificationError("Evidence scope must match the counterparty scope")
+            check_scope = evidence_scope
         polarities = {item.polarity for item in evidence}
         if outcome == VerificationOutcome.CONFIRMED and EvidencePolarity.SUPPORTS not in polarities:
             raise VerificationError("Confirmed outcome requires at least one supporting source")
@@ -60,7 +77,7 @@ class CounterpartyVerificationService:
             raise VerificationError("Conflicting outcome requires both supporting and contradicting sources")
         check = VerificationCheck(
             check_id=f"VFY-{uuid4().hex}",
-            scope=next(iter(evidence)).scope,
+            scope=check_scope,
             counterparty_id=counterparty_id,
             criterion_key=criterion_key,
             outcome=outcome,

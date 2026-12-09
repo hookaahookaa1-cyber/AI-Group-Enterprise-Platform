@@ -344,6 +344,7 @@ class TIAApplication:
                 rationale=rationale,
                 reviewed_by=actor,
                 reviewed_at=reviewed_at,
+                scope=item.scope,
             )
             self._audit(actor, "tia.verification.record", "verification_check", check.check_id, business_id)
         return check

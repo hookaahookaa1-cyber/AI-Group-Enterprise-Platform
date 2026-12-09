@@ -96,7 +96,25 @@ class VerificationTests(unittest.TestCase):
         with self.assertRaises(VerificationError):
             self.record(VerificationOutcome.CONFIRMED, ("EV-SUPPORT",), business_id="BUS-OTHER")
 
-    def test_empty_evidence_list_is_rejected(self):
+    def test_unverified_check_can_be_recorded_without_evidence(self):
+        result = self.record(
+            VerificationOutcome.UNVERIFIED, (),
+            scope=Scope("GRP-001", business_id="BUS-TIA"),
+        )
+        self.assertEqual(result.outcome, VerificationOutcome.UNVERIFIED)
+        self.assertEqual(result.evidence_ids, ())
+        self.assertEqual(
+            self.checks.list_for_counterparty("CP-001", business_id="BUS-TIA"),
+            (result,),
+        )
+
+    def test_unverified_check_rejects_evidence_and_requires_exact_scope(self):
+        with self.assertRaises(VerificationError):
+            self.record(VerificationOutcome.UNVERIFIED, ("EV-SUPPORT",), scope=Scope("GRP-001", business_id="BUS-TIA"))
+        with self.assertRaises(VerificationError):
+            self.record(VerificationOutcome.UNVERIFIED, (), scope=Scope("GRP-OTHER", business_id="BUS-TIA"))
+
+    def test_evidence_backed_outcomes_still_require_evidence(self):
         with self.assertRaises(VerificationError):
             self.record(VerificationOutcome.INCONCLUSIVE, ())
 

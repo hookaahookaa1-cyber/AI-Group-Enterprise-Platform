@@ -104,6 +104,7 @@ class _Foundation:
             raise PermissionError("denied")
         if scope.business_id != "BUS-TIA" or permission not in {
             "tia.request.create", "tia.request.read", "tia.request.transition",
+            "tia.discovery.run",
             "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
             "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
@@ -245,6 +246,76 @@ class TIARequestApiTests(unittest.TestCase):
             params={"business_id": "BUS-OTHER"},
         )
         self.assertEqual(denied.status_code, 403, denied.text)
+
+    def test_manual_discovery_candidate_ingestion_uses_scoped_ingestion_service(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Fish oil supplier discovery",
+                "product": {
+                    "product_name": "Crude Fish Oil",
+                    "grade_or_intended_use": "Food-grade raw material",
+                },
+                "target_countries": ["Peru", "Morocco", "Mauritania"],
+                "annual_quantity_tonnes": "30000",
+                "trial_lot_min_tonnes": "500",
+                "trial_lot_max_tonnes": "1000",
+                "destination_ports": ["Shenzhen", "Shanghai"],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        ready = self.client.patch(
+            f"/api/v1/tia/requests/{request_id}",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"expected_version": 1, "target_status": "ready_for_discovery"},
+        )
+        self.assertEqual(ready.status_code, 200, ready.text)
+        started = self.client.patch(
+            f"/api/v1/tia/requests/{request_id}",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"expected_version": 2, "target_status": "in_discovery"},
+        )
+        self.assertEqual(started.status_code, 200, started.text)
+
+        seed = {
+            "legal_name": "Andes Marine Oils SAC",
+            "country": "Peru",
+            "roles": ["manufacturer", "exporter"],
+            "source_url": "https://supplier.example/about",
+            "source_name": "Supplier public website",
+            "discovered_at": "2026-12-09T12:00:00Z",
+            "website_url": "https://supplier.example",
+        }
+        ingested = self.client.post(
+            f"/api/v1/tia/requests/{request_id}/discovery-candidates",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"candidates": [seed, seed]},
+        )
+        self.assertEqual(ingested.status_code, 200, ingested.text)
+        self.assertEqual(ingested.json()["accepted_count"], 1)
+        self.assertEqual(ingested.json()["duplicate_count"], 1)
+
+        listed = self.client.get(
+            f"/api/v1/tia/requests/{request_id}/discovery-candidates",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(listed.json()["count"], 1)
+        candidate = listed.json()["items"][0]
+        self.assertEqual(candidate["legal_name"], seed["legal_name"])
+        self.assertEqual(candidate["source_url"], seed["source_url"])
+        self.assertEqual(candidate["status"], "discovered")
+        actions = {event.action for event in self.foundation.repository.audit_events}
+        self.assertIn("tia.discovery.run", actions)
 
     def test_create_list_and_get_trade_request(self):
         response = self.client.post(

@@ -14,6 +14,8 @@ from tia.requests.models import (
     BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
     TradeRequestStatus,
 )
+from tia.discovery.models import CandidateSeed
+from tia.companies.models import CounterpartyRole
 from tia.requests.sqlite_repository import (
     TradeRequestAlreadyExists, TradeRequestConcurrencyConflict, TradeRequestNotFound,
 )
@@ -55,6 +57,20 @@ class TIATradeRequestCreateInput(BaseModel):
 class TIATradeRequestTransitionInput(BaseModel):
     expected_version: int = Field(ge=1)
     target_status: TradeRequestStatus
+
+
+class TIADiscoveryCandidateSeedInput(BaseModel):
+    legal_name: str = Field(min_length=1, max_length=500)
+    country: str = Field(min_length=1, max_length=120)
+    roles: list[CounterpartyRole] = Field(min_length=1, max_length=8)
+    source_url: str = Field(min_length=8, max_length=2048)
+    source_name: str = Field(min_length=1, max_length=300)
+    discovered_at: str = Field(min_length=1, max_length=80)
+    website_url: str | None = Field(default=None, max_length=2048)
+
+
+class TIADiscoveryCandidateIngestInput(BaseModel):
+    candidates: list[TIADiscoveryCandidateSeedInput] = Field(min_length=1, max_length=500)
 
 
 def _request_payload(record: TradeRequest) -> dict[str, object]:
@@ -247,4 +263,48 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/discovery-candidates",
         list_discovery_candidates, methods=["GET"], tags=["tia-discovery"],
+    )
+
+    async def ingest_discovery_candidates(
+        request_id: str,
+        payload: TIADiscoveryCandidateIngestInput,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        try:
+            seeds = tuple(
+                CandidateSeed(
+                    legal_name=item.legal_name,
+                    country=item.country,
+                    roles=tuple(item.roles),
+                    source_url=item.source_url,
+                    source_name=item.source_name,
+                    discovered_at=item.discovered_at,
+                    website_url=item.website_url,
+                )
+                for item in payload.candidates
+            )
+
+            class _SubmittedSeeds:
+                def discover(self, _trade_request):
+                    return iter(seeds)
+
+            result = tia_application.run_discovery_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                adapter=_SubmittedSeeds(),
+            )
+            return {
+                "request_id": result.request_id,
+                "accepted_count": result.accepted_count,
+                "duplicate_count": result.duplicate_count,
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/discovery-candidates",
+        ingest_discovery_candidates, methods=["POST"], status_code=200,
+        tags=["tia-discovery"],
     )

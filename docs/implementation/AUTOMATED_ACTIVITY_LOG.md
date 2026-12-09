@@ -19228,3 +19228,11 @@
 - `3cd772805e85` test(foundation): verify registry and audit share outer unit of work
 
 <!-- activity-event:push:3cd772805e857d184369e480e825cb059d5ecd48 -->
+
+## 2026-12-09T22:30:21.157Z — Push to refs/heads/feat/foundation-group-audit-contract-core-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f1cc386cb4c` ci(foundation): cover registry transaction participant changes
+
+<!-- activity-event:push:8f1cc386cb4cd434d6f1790175fb8371db7f8a77 -->

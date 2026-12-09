@@ -115,7 +115,7 @@ The unresolved count is 9 + 2 + 1 + 1 + 1 = 14. FND-033 is no longer part of the
 - `test_atomic_rollback_removes_company_if_business_creation_fails` proves rollback for an earlier registry failure.
 - The new nested-savepoint regression injects append-then-error inside a caller-owned outer transaction. It proves the failed provisioning's Company, Business, provisioning record and audit events are rolled back to the nested savepoint while unrelated outer work can still commit.
 
-**D02-W1-FND074-001 bounded technical result:** the above evidence demonstrates owned-transaction append rejection/append-then-error rollback, exact committed event content, fresh-composition committed retry and caller-owned nested failure isolation in the SQLite reference adapter. It does not choose a production persistence provider or define generic commit acknowledgement semantics.
+**D02-W1-FND074-001 bounded technical evidence increment (not a phase-acceptance decision):** the above evidence demonstrates owned-transaction append rejection/append-then-error rollback, exact committed event content, fresh-composition committed retry and caller-owned nested failure isolation in the SQLite reference adapter. It does not choose a production persistence provider or define generic commit acknowledgement semantics.
 
 **What remains unresolved:** actual OS process-kill/restart after uncertain commit; successful COMMIT with lost acknowledgement; durable recovery when no provisioning row was committed; a stable pre-mutation request identity for retries where no durable intent exists; typed COMMITTED / REJECTED / UNKNOWN result and exact read-back/history completeness; independent audit witness durability; and production database conformance. Existing file-backed snapshot evidence must not be promoted to process-restart proof.
 
@@ -130,7 +130,7 @@ The unresolved count is 9 + 2 + 1 + 1 + 1 = 14. FND-033 is no longer part of the
 
 ## 3. Cross-row execution order
 
-1. **FND-074 targeted fault evidence:** it has the clearest bounded same-connection mutation+audit transaction and a test harness. Add only the missing append-rejection/lost-ack/restart characterization after D02 agrees the required identity semantics; do not add a runtime change as part of this source audit.
+1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, and fresh-composition committed retry are now covered. Remaining work is successful-COMMIT/lost-response and restart/read-back semantics after D02 selects the pre-mutation identity contract.
 2. **FND-033 D05 reconciliation:** obtain exact policy disposition for the fixed request-boundary action, preserving its identity-domain scope.
 3. **FND-055 helper row expansion:** publish four caller-level D02 rows for EC-03 and EC-04, then add transaction/ack tests.
 4. **FND-003–011 and FND-028–029 permission fan-in:** complete permission-ID/caller and production composition evidence. The runtime catalogue must not be guessed.

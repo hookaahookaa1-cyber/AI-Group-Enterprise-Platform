@@ -9960,3 +9960,14 @@
 - `e3243a5bea83` feat(tia): make built-in website inspection the default (#1181)
 
 <!-- activity-event:push:e3243a5bea83f1eed0ce5f3b2d857e8dcd1999f2 -->
+
+## 2026-12-09T03:54:59.411Z — PR #1181 closed: feat(tia): make built-in website inspection the default
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 061100dccb01a661dda8b258999ba8a21f6e0402
+- Base: main
+- Merged: true
+- Merge commit: e3243a5bea83f1eed0ce5f3b2d857e8dcd1999f2
+
+<!-- activity-event:pull_request:closed:5726271724:061100dccb01a661dda8b258999ba8a21f6e0402 -->

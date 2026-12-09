@@ -9407,3 +9407,11 @@
 - `44a17cfee599` test(foundation): cover savepoint rollback across governance callers (#1175)
 
 <!-- activity-event:push:44a17cfee599b302bd88f3c505827a3c711b80d0 -->
+
+## 2026-12-09T03:32:35.290Z — Git ref create: branch feat/tia-expose-counterparty-and-evidence-intake-api-20261209
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/tia-expose-counterparty-and-evidence-intake-api-20261209:44a17cfee599b302bd88f3c505827a3c711b80d0 -->

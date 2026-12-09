@@ -10126,3 +10126,11 @@
 - `4837641246b2` feat(tia): expose scoped discovery candidate results (#1182)
 
 <!-- activity-event:push:4837641246b23c2d47821ab5337385978aa8d6e6 -->
+
+## 2026-12-09T04:05:11.980Z — Git ref create: branch feat/tia-manual-discovery-candidate-ingestion
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/tia-manual-discovery-candidate-ingestion:4837641246b23c2d47821ab5337385978aa8d6e6 -->

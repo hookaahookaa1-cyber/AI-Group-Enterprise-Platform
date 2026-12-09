@@ -10788,3 +10788,14 @@
 - `ee4ec25a446d` docs(tia): clarify D07 opportunity ownership boundary
 
 <!-- activity-event:push:ee4ec25a446d8d9f49d6ba5586b716013f96378c -->
+
+## 2026-12-09T04:51:27.054Z — PR #1194 synchronize: docs(tia): map commercial domain ownership and source-to-code gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee4ec25a446d8d9f49d6ba5586b716013f96378c
+- Base: main
+- Merged: false
+- Merge commit: b6b286989793300f817aa792c5fdeb34425a95cf
+
+<!-- activity-event:pull_request:synchronize:5726861873:ee4ec25a446d8d9f49d6ba5586b716013f96378c -->

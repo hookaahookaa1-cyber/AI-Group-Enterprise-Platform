@@ -8282,3 +8282,14 @@
 - `38467d9b299c` docs(d02): map EC-08 decisions to cross-review evidence
 
 <!-- activity-event:push:38467d9b299c094baa636d21414a6422c8d988ad -->
+
+## 2026-12-09T00:47:23.903Z — PR #1161 closed: docs(d02): map EC-08 decisions to cross-review evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90112937448c7bf11e628849854b5e461a608ad8
+- Base: main
+- Merged: true
+- Merge commit: 38467d9b299c094baa636d21414a6422c8d988ad
+
+<!-- activity-event:pull_request:closed:5723900697:90112937448c7bf11e628849854b5e461a608ad8 -->

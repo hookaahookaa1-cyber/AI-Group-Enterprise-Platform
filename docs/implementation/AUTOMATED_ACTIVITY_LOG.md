@@ -13253,3 +13253,13 @@
 - Merge commit: de4a4aa05949fb4be9e5cfd08b8ab6a091144a70
 
 <!-- activity-event:pull_request:closed:5738442325:9df3e4c6971bf8ced24ac2e0dc6e0221f5491227 -->
+
+## 2026-12-09T17:10:33.138Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559445364
+- First line: PR #1225 merged and verified at main head de4a4aa05949fb4be9e5cfd08b8ab6a091144a70. FND-028–029 characterization now records 23 TIA `_authorize` / `_authorize_business` callsites and 17 exact permission IDs. Seven direct calls pass typed sc
+
+<!-- activity-event:comment:7559445364 -->

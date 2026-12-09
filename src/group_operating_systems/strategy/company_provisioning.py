@@ -305,6 +305,15 @@ class CompanyProvisioningApplicationService:
             blueprint = self.blueprint_repository.get(blueprint_id)
         except CompanyBlueprintNotFound:
             raise
+        # Resolve an already committed intent before checking whether its
+        # Blueprint is still the latest version. A retry is a read-only replay,
+        # not a new provisioning action.
+        prior = self.repository.get_for_blueprint(blueprint.blueprint_id, blueprint.version)
+        if prior is not None:
+            if prior.approval_request_id != approval_request_id:
+                raise CompanyProvisioningConflict("This blueprint version was already provisioned under another approval request")
+            return prior
+
         latest = self.blueprint_repository.latest_for_brief(
             blueprint.brief_id, scope=blueprint.scope,
         )
@@ -319,11 +328,6 @@ class CompanyProvisioningApplicationService:
             and not blueprint.proposed_company_name.strip()
         ):
             raise CompanyProvisioningError("A proposed platform Company name is required")
-        prior = self.repository.get_for_blueprint(blueprint.blueprint_id, blueprint.version)
-        if prior is not None:
-            if prior.approval_request_id != approval_request_id:
-                raise CompanyProvisioningConflict("This blueprint version was already provisioned under another approval request")
-            return prior
 
         scope_key = self._approval_scope(blueprint)
         evidence_ref = f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}"
@@ -333,12 +337,34 @@ class CompanyProvisioningApplicationService:
             raise AccessDeniedError("An active exact-scope Owner approval bound to this blueprint version is required")
 
         with self.foundation.repository.transaction():
-            # Recheck after entering the same transaction used for registry and provisioning writes.
+            # Resolve a concurrent/retried commit before current-version gates.
             prior = self.repository.get_for_blueprint(blueprint.blueprint_id, blueprint.version)
             if prior is not None:
                 if prior.approval_request_id != approval_request_id:
                     raise CompanyProvisioningConflict("Blueprint version already provisioned under another approval")
                 return prior
+
+            # Revalidate the exact Blueprint snapshot and latest-version gate
+            # inside the transaction before creating any new registry records.
+            current_blueprint = self.blueprint_repository.get(blueprint_id)
+            if current_blueprint != blueprint:
+                raise CompanyProvisioningConflict(
+                    "Company Blueprint changed after initial validation; retry with the current version"
+                )
+            latest = self.blueprint_repository.latest_for_brief(
+                current_blueprint.brief_id, scope=current_blueprint.scope,
+            )
+            if (
+                latest.blueprint_id != current_blueprint.blueprint_id
+                or latest.version != current_blueprint.version
+            ):
+                raise CompanyProvisioningError(
+                    "Only the latest Company Blueprint version may be provisioned"
+                )
+            if current_blueprint.status != CompanyBlueprintStatus.DRAFT:
+                raise CompanyProvisioningError(
+                    "Only a DRAFT Company Blueprint is eligible for explicit provisioning approval"
+                )
             if not self.approval_verifier.verify(
                 approval_request_id, scope_key=scope_key, evidence_ref=evidence_ref,
             ):

@@ -1,6 +1,7 @@
 """Acceptance tests for exact-approval, atomic Company Factory provisioning."""
 import sqlite3
 import tempfile
+from contextlib import contextmanager
 import time
 import unittest
 from dataclasses import replace
@@ -29,7 +30,7 @@ from group_operating_systems.strategy.company_blueprint import (
 )
 from group_operating_systems.strategy.company_provisioning import (
     CompanyProvisioningApplicationService, CompanyProvisioningConflict,
-    CompanyProvisioningStatus,
+    CompanyProvisioningError, CompanyProvisioningStatus,
     SQLiteCompanyProvisioningRepository,
 )
 
@@ -403,6 +404,60 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             )
         self.assertEqual(len(self.repository.companies), 1)
 
+    def test_new_blueprint_version_between_validation_and_transaction_blocks_old_version(self):
+        blueprint = self.blueprint(blueprint_id="CBP-SUPERSEDED-DURING-VALIDATION")
+        request = self.approved_request(
+            request_id="APR-SUPERSEDED-DURING-VALIDATION",
+            blueprint_id=blueprint.blueprint_id,
+        )
+        newer = replace(
+            blueprint,
+            blueprint_id="CBP-SUPERSEDED-DURING-VALIDATION-V2",
+            version=2,
+            created_at="2026-11-30T10:45:00Z",
+        )
+        original_transaction = self.repository.transaction
+        injected = False
+
+        @contextmanager
+        def supersede_before_transaction():
+            nonlocal injected
+            if not injected:
+                injected = True
+                with original_transaction():
+                    self.blueprint_repository.create(newer)
+            with original_transaction():
+                yield
+
+        self.repository.transaction = supersede_before_transaction
+        try:
+            with self.assertRaises(CompanyProvisioningError):
+                self.service.provision(
+                    self.owner_context, blueprint.blueprint_id,
+                    approval_request_id=request.request_id,
+                    correlation_id="superseded-during-validation",
+                )
+        finally:
+            self.repository.transaction = original_transaction
+
+        self.assertEqual(
+            self.blueprint_repository.latest_for_brief(
+                blueprint.brief_id, scope=blueprint.scope,
+            ).version,
+            2,
+        )
+        self.assertEqual(set(self.repository.companies), {"C-1"})
+        self.assertEqual(self.repository.businesses, {})
+        self.assertIsNone(
+            self.provisioning_repository.get_for_blueprint(
+                blueprint.blueprint_id, blueprint.version,
+            )
+        )
+        self.assertEqual(
+            self.repository.list_audit_events(resource_type="company_provisioning"),
+            (),
+        )
+
     def test_non_owner_cannot_execute_approved_company_provisioning(self):
         blueprint = self.blueprint(blueprint_id="CBP-NON-OWNER")
         request = self.approved_request(
@@ -745,10 +800,13 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             repository.close()
             connection.close()
 
-    def test_successful_commit_with_lost_ack_retries_by_blueprint_version(self):
+    def test_successful_commit_with_lost_ack_retries_after_blueprint_supersession(self):
         blueprint = self.blueprint(blueprint_id="CBP-COMMIT-ACK-LOST")
         request = self.approved_request(
             request_id="APR-CF-COMMIT-ACK-LOST", blueprint_id=blueprint.blueprint_id,
+        )
+        alternate_request = self.approved_request(
+            request_id="APR-CF-COMMIT-ACK-LOST-ALT", blueprint_id=blueprint.blueprint_id,
         )
 
         with tempfile.TemporaryDirectory() as directory:
@@ -822,6 +880,22 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                     clock=lambda: "2026-11-30T12:00:00Z",
                 )
 
+                # A newer version becomes latest after the original COMMIT
+                # succeeded but its acknowledgement was lost.
+                superseding_blueprint = replace(
+                    blueprint,
+                    blueprint_id="CBP-COMMIT-ACK-LOST-V2",
+                    version=2,
+                    created_at="2026-11-30T12:30:00Z",
+                )
+                restart_blueprints.create(superseding_blueprint)
+                self.assertEqual(
+                    restart_blueprints.latest_for_brief(
+                        blueprint.brief_id, scope=blueprint.scope,
+                    ).version,
+                    2,
+                )
+
                 retried = restart_service.provision(
                     restart_owner_context, blueprint.blueprint_id,
                     approval_request_id=request.request_id,
@@ -851,6 +925,18 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                 self.assertEqual(event.correlation_id, "lost-commit-ack")
                 self.assertEqual(len(restart_repository.companies), 2)
                 self.assertEqual(len(restart_repository.businesses), 1)
+                with self.assertRaises(CompanyProvisioningConflict):
+                    restart_service.provision(
+                        restart_owner_context, blueprint.blueprint_id,
+                        approval_request_id=alternate_request.request_id,
+                        correlation_id="retry-after-supersession-mismatched-approval",
+                    )
+                self.assertEqual(
+                    len(restart_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    )),
+                    1,
+                )
             finally:
                 restart_connection.close()
 

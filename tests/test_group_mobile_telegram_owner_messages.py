@@ -135,6 +135,25 @@ class TelegramOwnerMessageGatewayTests(unittest.TestCase):
         self.assertNotIn("command_name", envelope.payload)
         self.assertNotIn("task_ref", envelope.payload)
 
+    def test_voice_retry_does_not_repeat_secure_media_staging(self):
+        self.gateway.receive(self.voice_update(), webhook_secret=SECRET)
+        with self.assertRaises(TelegramDuplicateOwnerMessage):
+            self.gateway.receive(self.voice_update(), webhook_secret=SECRET)
+        self.assertEqual(len(self.voice_intake.calls), 1)
+
+    def test_voice_intake_cannot_return_a_raw_url_or_telegram_file_id(self):
+        class UnsafeVoiceIntake:
+            def stage(self, update, *, principal):
+                return "https://example.invalid/private-audio"
+
+        self.gateway.voice_intake = UnsafeVoiceIntake()
+        with self.assertRaisesRegex(RuntimeError, "opaque internal content reference"):
+            self.gateway.receive(self.voice_update(), webhook_secret=SECRET)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM platform_event_outbox").fetchone()[0],
+            0,
+        )
+
     def test_webhook_secret_is_required(self):
         with self.assertRaises(TelegramWebhookDenied):
             self.gateway.receive(self.text_update(), webhook_secret="wrong")

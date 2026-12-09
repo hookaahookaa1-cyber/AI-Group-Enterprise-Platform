@@ -13327,3 +13327,14 @@
 - `5c3379f80d57` docs(w1): correct FND-061 integrated actor evidence matrix (#1226)
 
 <!-- activity-event:push:5c3379f80d57febb65b193af64d9fe4a1ca0147e -->
+
+## 2026-12-09T17:51:47.826Z — PR #1226 closed: docs(w1): correct FND-061 integrated actor evidence matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 949b8931d383a97e145ce99222d64cad9c2d1d35
+- Base: main
+- Merged: true
+- Merge commit: 5c3379f80d57febb65b193af64d9fe4a1ca0147e
+
+<!-- activity-event:pull_request:closed:5738474441:949b8931d383a97e145ce99222d64cad9c2d1d35 -->

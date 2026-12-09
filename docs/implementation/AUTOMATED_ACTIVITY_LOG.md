@@ -10199,3 +10199,11 @@
 - `9951955a4ad9` feat(tia): review and promote discovery candidates
 
 <!-- activity-event:push:9951955a4ad93e3f53b6191edecced894b2203bc -->
+
+## 2026-12-09T04:09:04.079Z — Push to refs/heads/feat/tia-discovery-candidate-review-promotion: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d1a177ae8dd` fix(tia): enforce request scope on candidate decisions
+
+<!-- activity-event:push:1d1a177ae8ddcc47ddd2d073389d517b47d5a50b -->

@@ -9260,3 +9260,14 @@
 - `7cfb118efe5e` docs(w1): clarify FND-074 technical evidence status
 
 <!-- activity-event:push:7cfb118efe5eb856ddb23d7ecd1c57642d235d38 -->
+
+## 2026-12-09T03:25:59.117Z — PR #1174 synchronize: test(company-factory): isolate nested provisioning audit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7cfb118efe5eb856ddb23d7ecd1c57642d235d38
+- Base: main
+- Merged: false
+- Merge commit: 23aa34fa5bcc3e0680037ca465ac5e79802914e7
+
+<!-- activity-event:pull_request:synchronize:5725984585:7cfb118efe5eb856ddb23d7ecd1c57642d235d38 -->

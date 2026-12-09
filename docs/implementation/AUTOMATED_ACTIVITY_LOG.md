@@ -14265,3 +14265,11 @@
 - `5616f148a4a4` docs(governance): record FND-074 D05 disposition
 
 <!-- activity-event:push:5616f148a4a47ac20d4fe1a86aeb375db7ea2a76 -->
+
+## 2026-12-09T18:36:10.806Z — Push to refs/heads/w1-d05-fnd074-company-factory-provision-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a0ac132c84ca` docs(d05): classify FND-074 provisioning event
+
+<!-- activity-event:push:a0ac132c84ca04b9d24b3d6fceef17c05ee3c6f3 -->

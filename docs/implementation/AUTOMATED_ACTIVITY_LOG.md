@@ -18102,3 +18102,11 @@
 - `6945954b26df` fix(tia): prevent duplicate unknown reconciliation effects
 
 <!-- activity-event:push:6945954b26dfbeb571f28bee17ce0f63dafab2b7 -->
+
+## 2026-12-09T20:58:15.167Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7462bcbbebec` test(tia): cover unknown transition proof and lost acknowledgement
+
+<!-- activity-event:push:7462bcbbebeca9a9a5b9ee88c93228246013e3c4 -->

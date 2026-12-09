@@ -17245,3 +17245,11 @@
 - `7383e310f080` fix(telegram): prevent outbound API redirects
 
 <!-- activity-event:push:7383e310f080523e7da9658034163e6965fde346 -->
+
+## 2026-12-09T20:25:02.592Z — Push to refs/heads/fix/telegram-outbound-no-redirects: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94acc70039aa` test(telegram): cover redirect rejection
+
+<!-- activity-event:push:94acc70039aac44cd4afdcdb34a77e53b6992f64 -->

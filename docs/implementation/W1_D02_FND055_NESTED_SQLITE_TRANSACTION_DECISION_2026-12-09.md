@@ -32,7 +32,7 @@ This decision applies only to `SQLiteRegistryRepository`, the local/reference ad
 
 ## 4. Explicit non-decisions
 
-This decision does not define typed COMMITTED / REJECTED / UNKNOWN acknowledgements, lost-COMMIT-ack recovery, stable audit event identity, same-event retry/read-back, actor/principal mapping, D04 reason-field treatment, independent witness durability, production database conformance, schema migration, provider selection, permissions, retention, deployment or production operation. Those remain separately gated under W1 / Issue #521.
+This decision does not define rollback-to/release cleanup failure handling, outer rollback-only or connection-quarantine semantics, read-model invalidation after cleanup failure, caller-visible original-vs-cleanup error precedence, typed COMMITTED / REJECTED / UNKNOWN acknowledgements, lost-COMMIT-ack recovery, stable audit event identity, same-event retry/read-back, actor/principal mapping, D04 reason-field treatment, independent witness durability, production database conformance, schema migration, provider selection, permissions, retention, deployment or production operation. Those remain separately gated under W1 / Issue #521.
 
 FND-055 therefore remains PARTIAL / OPEN after the nested SQLite failure-isolation increment. D05 EC-03/EC-04 policy boundaries are unchanged; AD-040 independent assurance remains NOT ASSIGNED / NOT STARTED.
 

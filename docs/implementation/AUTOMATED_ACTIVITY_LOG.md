@@ -9388,3 +9388,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48221159902:1:success -->
+
+## 2026-12-09T03:29:30.684Z — PR #1175 closed: test(foundation): cover savepoint rollback across governance callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59bfeeb42d3c15db277e47ff3c54bd10f4517ea2
+- Base: main
+- Merged: true
+- Merge commit: 44a17cfee599b302bd88f3c505827a3c711b80d0
+
+<!-- activity-event:pull_request:closed:5726005737:59bfeeb42d3c15db277e47ff3c54bd10f4517ea2 -->

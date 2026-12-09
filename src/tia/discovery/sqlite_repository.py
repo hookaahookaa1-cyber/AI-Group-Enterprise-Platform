@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyRole
@@ -155,6 +156,48 @@ class SQLiteDiscoveryRepository:
             if existing is not None:
                 return False
             raise DiscoveryRepositoryError("Candidate identifier already exists") from exc
+
+    def get_for_request(
+        self, candidate_id: str, *, request_id: str, business_id: str,
+    ) -> DiscoveryCandidate:
+        row = self._connection.execute(
+            """
+            SELECT record_json FROM tia_discovery_candidates
+             WHERE candidate_id = ? AND request_id = ? AND business_id = ?
+            """,
+            (candidate_id, request_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise DiscoveryCandidateNotFound(candidate_id)
+        return self._load(row[0])
+
+    def set_status(
+        self, candidate: DiscoveryCandidate, *,
+        expected_status: DiscoveryCandidateStatus,
+        target_status: DiscoveryCandidateStatus,
+    ) -> DiscoveryCandidate:
+        if not isinstance(candidate, DiscoveryCandidate):
+            raise TypeError("candidate must be a DiscoveryCandidate")
+        if not isinstance(expected_status, DiscoveryCandidateStatus) or not isinstance(target_status, DiscoveryCandidateStatus):
+            raise TypeError("candidate statuses must be DiscoveryCandidateStatus values")
+        if candidate.status != expected_status:
+            raise DiscoveryRepositoryError("Candidate status does not match the expected status")
+        updated = replace(candidate, status=target_status)
+        cursor = self._connection.execute(
+            """
+            UPDATE tia_discovery_candidates SET record_json = ?
+             WHERE candidate_id = ? AND request_id = ? AND business_id = ?
+               AND json_extract(record_json, '$.status') = ?
+            """,
+            (
+                self._dump(updated), candidate.candidate_id,
+                candidate.request_id, candidate.scope.business_id,
+                expected_status.value,
+            ),
+        )
+        if cursor.rowcount != 1:
+            raise DiscoveryRepositoryError("Candidate status changed concurrently")
+        return updated
 
     def list_for_request(self, request_id: str, *, business_id: str, limit: int = 200) -> tuple[DiscoveryCandidate, ...]:
         if not isinstance(request_id, str) or not request_id.strip():

@@ -17,6 +17,7 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from tia.companies.models import CounterpartyProfile
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
+from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
@@ -221,6 +222,70 @@ class TIAApplication:
             result = self.discovery.run(request, adapter)
             self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
         return result
+
+    def decide_discovery_candidate_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, candidate_id: str, business_id: str,
+        decision: str,
+    ):
+        if decision not in {"accept", "reject"}:
+            raise ValueError("decision must be accept or reject")
+        if self.discovery is None:
+            raise RuntimeError("Discovery repository is not configured")
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        candidate = self.discovery.repository.get_for_request(
+            candidate_id, request_id=request_id, business_id=business_id,
+        )
+        counterparty_id = "CP-" + candidate_id.removeprefix("DCR-")
+        if candidate.status == DiscoveryCandidateStatus.ACCEPTED:
+            if decision == "reject":
+                raise ValueError("An accepted discovery candidate cannot be rejected")
+            return candidate, self.counterparties.get(
+                counterparty_id, business_id=business_id,
+            )
+        if candidate.status == DiscoveryCandidateStatus.REJECTED:
+            if decision == "accept":
+                raise ValueError("A rejected discovery candidate cannot be accepted")
+            return candidate, None
+        if candidate.status != DiscoveryCandidateStatus.DISCOVERED:
+            raise ValueError("Only discovered candidates can be decided")
+        with self.foundation.repository.transaction():
+            if decision == "reject":
+                updated = self.discovery.repository.set_status(
+                    candidate,
+                    expected_status=DiscoveryCandidateStatus.DISCOVERED,
+                    target_status=DiscoveryCandidateStatus.REJECTED,
+                )
+                self._audit(
+                    actor, "tia.discovery.run", "discovery_candidate",
+                    candidate_id, business_id,
+                )
+                return updated, None
+            self._authorize(context, "tia.counterparty.create", candidate.scope)
+            counterparty = CounterpartyProfile(
+                counterparty_id=counterparty_id,
+                scope=candidate.scope,
+                legal_name=candidate.legal_name,
+                country=candidate.country,
+                roles=candidate.roles,
+                source_refs=(candidate.source_url,),
+                website_url=candidate.website_url,
+            )
+            self.counterparties.create(counterparty)
+            updated = self.discovery.repository.set_status(
+                candidate,
+                expected_status=DiscoveryCandidateStatus.DISCOVERED,
+                target_status=DiscoveryCandidateStatus.ACCEPTED,
+            )
+            self._audit(
+                actor, "tia.counterparty.create", "counterparty",
+                counterparty_id, business_id,
+            )
+            self._audit(
+                actor, "tia.discovery.run", "discovery_candidate",
+                candidate_id, business_id,
+            )
+        return updated, counterparty
 
     def inspect_counterparty_website_as(
         self, context: TrustedRequestContext, *,

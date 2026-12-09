@@ -8274,3 +8274,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48194803863:1:success -->
+
+## 2026-12-09T00:47:19.155Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38467d9b299c` docs(d02): map EC-08 decisions to cross-review evidence
+
+<!-- activity-event:push:38467d9b299c094baa636d21414a6422c8d988ad -->

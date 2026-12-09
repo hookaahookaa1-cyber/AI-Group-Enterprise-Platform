@@ -7,18 +7,19 @@
 
 ## 1. Purpose and boundary
 
-This queue retains the 14 rows still marked `UNKNOWN / NOT_PROVABLE` in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` and the separate FND-033 technical follow-through after its D05 row-level disposition. It does not change their D05 disposition, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **14 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It does not change D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 14 still-unknown rows group into five unresolved source families; FND-033 remains a separate, D05-classified technical follow-through row:
+The 14 UNKNOWN rows group into five unresolved source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
-- FND-033: one request-boundary denial action not yet reconciled to the exact D05 EC-01 action boundary.
 - FND-055: one shared GovernanceService helper constructor whose four callers span EC-03 and EC-04.
 - FND-061: one TIA ToolBroker Foundation audit sink with source-specific role actor and structured scope.
 - FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-The unresolved count is 9 + 2 + 1 + 1 + 1 = 14. FND-033 is no longer part of the UNKNOWN count: D05-W1-EC01-002 classifies its exact action as EC-01 / WITNESS_REQUIRED, while its D02 technical closure remains open. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+**Separate from the 14 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
+
+The UNKNOWN count is 9 + 2 + 1 + 1 + 1 = 14. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -150,3 +151,8 @@ This ordering prioritizes source paths with the clearest inspectable transaction
 - Source files: `access_control.py`, `scoped_access.py`, `request_boundary.py`, `governance.py`, `tia/agents/audit_sink.py`, `company_provisioning.py`; tests `test_request_boundary.py` and `test_strategy_company_provisioning.py`.
 
 **Validation:** documentation/source reconciliation only. No application source or tests changed or executed. No D05 disposition, runtime behavior, schema/API, permission, provider, credential, key, retention, export, deployment or production setting changed. D02 remains DRAFT / NOT ACCEPTED; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## 3. Current-main count reconciliation — 2026-12-09
+
+Following D05-W1-EC01-002 and the 77-row recount recorded in `W1_D05_FND033_ROW_DISPOSITION_AND_77_ROW_COUNT_RECONCILIATION_2026-12-09.md`, the 14-row UNKNOWN queue is explicitly separated from FND-033's D02 technical follow-through. The five families above account for all 14 current UNKNOWN rows; FND-033 is not included in that arithmetic. No row status or technical requirement is changed by this editorial correction.

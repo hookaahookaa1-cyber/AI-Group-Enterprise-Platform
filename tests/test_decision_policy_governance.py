@@ -6,6 +6,7 @@ from pathlib import Path
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from group_foundation.governance import DecisionStatus, PolicyStatus
+from group_foundation.models import Employee
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 

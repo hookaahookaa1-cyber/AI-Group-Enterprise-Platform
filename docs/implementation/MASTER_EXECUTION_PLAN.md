@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.76 — W1 A7 Foundation audit-history current-main revalidation (2026-12-09)
+**Version:** 3.77 — W1 A1–A6 TIA current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3190,4 +3190,17 @@ Revalidated `docs/implementation/W1_A7_FOUNDATION_AUDIT_HISTORY_COMPLETENESS_CUR
 - No export/download API or permission is inferred; no new permission, API, pagination, schema, retention or runtime behavior is authorized.
 
 Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A7, GAP-07, D01/D02/D04 and Architecture/Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.97 W1 A1–A6 — TIA denial, identity, idempotency and provider current-main revalidation — 2026-12-09
+
+Added `docs/implementation/W1_A1_A6_TIA_DENIAL_IDENTITY_IDEMPOTENCY_PROVIDER_CURRENT_MAIN_REVALIDATION_2026-12-09.md` against main `850760610ddd2af77092b60c38bac11d0639ab22`.
+
+- **A1:** revalidates ToolBroker pre-start checks and the trusted `ToolAdapterNotStarted` gateway boundary. Current integrated probes characterize first/second Foundation denial, Secret policy/local alias denial, terminal audit acknowledgement loss, secret-audit failure and wrapper context suppression. Local pre-start rejections do not themselves create a TIA ToolAuditSink event in the reviewed method; exact authoritative source mapping and durable enumeration remain open.
+- **A2:** confirms worker-bound Foundation authentication, exact `employee_id == worker_id`, structured Scope checks and temporary session revocation. Role-only ToolBroker/Secret attribution remains role metadata; no universal actor/scope mapping or production composition proof.
+- **A3:** confirms PR #1088's bounded fix: failed/unknown `started` append retains the invocation claim and same-key retry is blocked. Typed append acknowledgement, stable event ID/read-back, safe retained-claim resolution, terminal audit lost-ack and production ledger durability remain open.
+- **A4:** corrects the stale draft against current main: SecretAccessService now preserves AccessDeniedError when denial audit append or diagnostic logging fails, with fixed best-effort diagnostics. This is not a durable exception/alert channel. Allowed Secret operations still mutate/read before their outcome audit append; tests characterize post-operation append failure.
+- **A5:** confirms Business/provider/service reservation before governed async provider entry, retained UNKNOWN after post-entry exception/cancellation, typed receipt identity checks and local non-replay. No provider-specific definitive no-effect/status/read-back, remote idempotency, cryptographic receipt verification or production durability. Website fetch remains a separate pre-parser usage boundary.
+- **A6:** keeps pre-start denial, known-not-entered, provider-not-started, post-entry UNKNOWN and completed-business/audit-failure outcomes distinct; deterministic cross-failure precedence and production/restart proof remain open.
+
+Documentation/source revalidation only. Tests inspected, not run by this increment. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A1–A6 remain OPEN / NOT ACCEPTED; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

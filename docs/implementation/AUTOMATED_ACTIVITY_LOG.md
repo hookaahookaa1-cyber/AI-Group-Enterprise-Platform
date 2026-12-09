@@ -11087,3 +11087,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48233767601:1:success -->
+
+## 2026-12-09T05:11:05.848Z — PR #1199 closed: docs(tia): propose capability-led intake and commercial structure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6df4be863919ba7b7a45018fe2612ebd651e4bca
+- Base: main
+- Merged: true
+- Merge commit: 559e0013cca706a5ad4017b7c83f4fa8d0439941
+
+<!-- activity-event:pull_request:closed:5727061931:6df4be863919ba7b7a45018fe2612ebd651e4bca -->

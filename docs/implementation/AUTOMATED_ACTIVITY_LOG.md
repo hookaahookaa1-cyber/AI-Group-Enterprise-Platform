@@ -13924,3 +13924,14 @@
 - First line: D05-W1-FND061-001 prepared on branch `w1-d05-fnd061-role-only-effect-disposition-20261209` (EMP v3.92):
 
 <!-- activity-event:comment:7561423108 -->
+
+## 2026-12-09T18:22:45.919Z — PR #1231 opened: docs(d05): classify FND-061 ToolBroker actor and effect paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 724817f05a13e5c759a7d89d495e28d2ca29d250
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739646531:724817f05a13e5c759a7d89d495e28d2ca29d250 -->

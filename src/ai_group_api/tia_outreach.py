@@ -13,10 +13,8 @@ from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.companies.sqlite_repository import CounterpartyNotFound
 from tia.evidence.sqlite_repository import EvidenceNotFound
-from tia.offers.intake import OfferValidationError
 from tia.offers.models import Offer, OfferQualitySpec
 from tia.offers.sqlite_repository import OfferAlreadyExists, OfferNotFound
-from tia.outreach.lifecycle import RFQValidationError
 from tia.outreach.models import RFQDraft
 from tia.outreach.sqlite_repository import RFQAlreadyExists, RFQNotFound
 from tia.requests.sqlite_repository import TradeRequestNotFound

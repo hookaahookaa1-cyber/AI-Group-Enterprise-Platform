@@ -15162,3 +15162,11 @@
 - `d31a50bfc860` test(w1): verify quarantine blocks reads and rollback recovery failure
 
 <!-- activity-event:push:d31a50bfc860ece083fbae8351cbed1b71d8c36b -->
+
+## 2026-12-09T19:01:11.024Z — Push to refs/heads/fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `20961cb43667` docs(code): clarify SQLite connection ownership for quarantine state
+
+<!-- activity-event:push:20961cb436676684717fd0d8f03372cd24e7a7b0 -->

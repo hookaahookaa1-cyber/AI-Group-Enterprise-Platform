@@ -9914,3 +9914,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-default-website-inspection:5d0ec8005250f2bc2038453a5f757da782850225 -->
+
+## 2026-12-09T03:52:58.536Z — Push to refs/heads/feat/tia-default-website-inspection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2081ebee2fe4` feat(tia): use built-in parser by default for website inspections
+
+<!-- activity-event:push:2081ebee2fe43cfe42cd77c098fcfa524dc89f8f -->

@@ -106,10 +106,10 @@ Important limits:
 **Finding**
 - Current TIA discovery is demand/request-led. The current candidate identity and persistence model cannot represent a capability/market signal that has no TradeRequest.
 - D07 is the existing Group opportunity lifecycle and should remain the shared opportunity pipeline. However, its present record has required buyer/problem-shaped fields, so a capability-only signal cannot be inserted honestly by fabricating a buyer or customer need.
-- The approved TIA ownership register says TIA request/opportunity records are the SoR for TIA's commercial pipeline, while Appendix B says capability-led signals should enter the existing D07 opportunity register. The exact boundary between a TIA commercial case and a D07 Group opportunity is not fully explicit in the inspected sources. This is a real SoR/aggregate-boundary ambiguity, not permission to create two competing opportunity masters.
+- The approved TIA ownership register assigns TIA request/opportunity records as the SoR for TIA's commercial pipeline. Appendix B separately and explicitly identifies D07 as the canonical Group opportunity register/lifecycle and directs capability-led opportunity intake to D07. These statements define different scopes, not two competing Group opportunity masters: D07 owns the canonical Group opportunity identity and lifecycle; TIA owns its commercial request/deal workflow records and must link them to the D07 opportunity where the Group-level opportunity process applies. The precise linkage cardinality and whether a TIA commercial case is a linked subrecord, scoped reference or projection remain to be specified. Do not create a second canonical Group opportunity identity.
 
 **Required clarification before runtime design**
-- Define one canonical Group opportunity identity in D07; define whether a TIA commercial case is a linked domain-specific subrecord/projection or whether the TIA ownership register's “opportunity” refers only to TIA-owned request/deal workflow state.
+- Preserve D07 as the canonical Group opportunity identity/lifecycle (per Appendix B); define the TIA request/deal-to-D07 reference contract, cardinality, lifecycle synchronization and projection boundaries without duplicating the Group opportunity master.
 - Define explicit origin mode (demand/capability/hybrid), optional buyer/need references, hypotheses vs verified facts, and promotion criteria into D07 without weakening existing stage evidence/approval rules.
 - Capability-led intake must start from a sourced capability/resource/market-gap signal and may record buyer/partner hypotheses as hypotheses. It must not create a fake TradeRequest or buyer.
 - A later conversion to demand-led must occur only when actual buyer need evidence is obtained.
@@ -169,7 +169,7 @@ No test execution is claimed in this review. It is a code/test inventory only; C
 
 ## 7. Open decisions and evidence gaps
 
-1. **Opportunity SoR boundary:** reconcile TIA ownership register wording with D07 as the Group opportunity register. Do not implement a second opportunity identity.
+1. **TIA-to-D07 linkage contract:** preserve D07 as canonical Group opportunity identity/lifecycle; specify how TIA-owned commercial requests/deal records reference it, including cardinality, lifecycle synchronization and projections. Do not implement a second Group opportunity identity.
 2. **Product taxonomy governance:** taxonomy source/owner, version authority, alias approval and UOM reference authority are not specified by this review.
 3. **Capability vocabulary:** capability/service categories and conditional attribute schemas require a bounded domain contract; do not treat the role enum as the taxonomy.
 4. **Freshness:** field/source/decision-specific recheck rules are required. No universal TTL or numerical threshold is proposed.

@@ -10351,3 +10351,14 @@
 - `02aa777d139a` feat(tia): expose evidence-bound counterparty verification
 
 <!-- activity-event:push:02aa777d139a1ef67371218961c6dcd2316dd926 -->
+
+## 2026-12-09T04:14:40.002Z — PR #1186 opened: feat(tia): expose evidence-bound counterparty verification
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 02aa777d139a1ef67371218961c6dcd2316dd926
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726498833:02aa777d139a1ef67371218961c6dcd2316dd926 -->

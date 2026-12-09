@@ -13400,3 +13400,14 @@
 - First line: FND-061 credential-provider / issuer boundary review, current-main baseline `5c3379f80d57febb65b193af64d9fe4a1ca0147e`:
 
 <!-- activity-event:comment:7560916324 -->
+
+## 2026-12-09T18:03:48.176Z — PR #1227 opened: docs(w1): reconcile FND-061 workload credential provider boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 39f2ac00c6f9d336f4a94cb78e03c1e832b3b86d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739342034:39f2ac00c6f9d336f4a94cb78e03c1e832b3b86d -->

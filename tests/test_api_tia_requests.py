@@ -504,8 +504,8 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(analysis["ranked_offer_ids"], [offer["offer_id"]])
         result = analysis["results"][0]
         self.assertEqual(result["status"], "complete")
-        self.assertEqual(result["total_landed_cost_per_tonne"], "1370")
-        self.assertEqual(result["gross_margin_per_tonne"], "130")
+        self.assertEqual(Decimal(result["total_landed_cost_per_tonne"]), Decimal("1370"))
+        self.assertEqual(Decimal(result["gross_margin_per_tonne"]), Decimal("130"))
         self.assertGreater(Decimal(result["gross_margin_percent"]), Decimal("8.6"))
 
         actions = {event.action for event in self.foundation.repository.audit_events}

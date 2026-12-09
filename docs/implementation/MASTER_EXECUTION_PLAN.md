@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.67 — W1 A9 Option A bounded contract review packet (2026-12-09)
+**Version:** 3.68 — W1 A9 Option A storage-bound census correction (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3072,8 +3072,21 @@ Added `docs/implementation/W1_A9_OPTION_A_BOUNDED_CONTRACT_REVIEW_2026-12-09.md`
 
 - Converts the Owner-selected Option A direction into a narrow reviewable descriptor contract while retaining the existing provider-specific hook and adapter factory path; no new port, queue, service, store or composition layer.
 - Confirms current source behavior: the ToolBroker marks `outcome_unknown` before hook invocation; the concrete Discovery and Website Inspection adapters inherit the provider usage hook; exact typed failures are `ProviderOperationFailed` and `ProviderAccountingFailed`; raw exception objects currently cross the structural hook.
-- Identifies missing maximum lengths not only on ProviderUsageReceipt identifiers but also on provider registry identity/version and ProviderUsageBinding service/policy IDs. Provides candidate byte ceilings for D04 review only; none are accepted or authorized until D04 confirms downstream compatibility.
+- Initial packet's length-bound paragraph was subsequently source-checked and corrected: ProviderUsagePolicy already enforces 128-character bounds for policy/business/provider/service IDs; reserve enforces 128-character reservation IDs and 256-character idempotency keys. The derived reservation ID is 87 ASCII characters and the derived attempt key is at most 203 characters under the provider policy bound. ProviderRegistration/ProviderContract contract_version, ProviderUsageReceipt provider_request_id/provider_receipt_ref, and SQLite TEXT columns remain unbounded by corresponding application/schema constraints.
 - Separates unsupported exception handling, hook failure, terminal audit failure, both-fail ordering, append-then-error ambiguity and caller-visible exception behavior. Explicitly records that descriptor replacement does not sanitize other A9 sinks or the original exception re-raised to callers.
 - Defines minimum fault/adversarial acceptance tests and review ownership for D02, D04, D01 and Architecture/Security.
 
 Documentation-only increment. No runtime, test, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production behavior changed; no application tests run. Candidate limits remain proposals. D02 remains DRAFT / NOT ACCEPTED; D04/D01 and Architecture/Security reviews remain OPEN; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.88 W1 A9 / D02 — Option A storage and identifier-bound census correction — 2026-12-09
+
+Updated `docs/implementation/W1_A9_OPTION_A_BOUNDED_CONTRACT_REVIEW_2026-12-09.md` using source inspection against main `1674748e9337090f799aeb7086c81fb3e142a1d8`.
+
+- Corrects the initial draft's overbroad statement about missing bounds. `ProviderUsagePolicy` already enforces <=128-character policy/business/provider/service IDs; `SQLiteProviderUsageGuard.reserve` enforces <=128-character reservation IDs and <=256-character idempotency keys.
+- Records that the current generated reservation ID is 87 ASCII characters and generated attempt key is <=203 characters when the provider ID is at its effective 128-character bound.
+- Isolates genuinely unbounded fields: `ProviderContract.contract_version`, receipt `provider_request_id` and `provider_receipt_ref`; the relevant SQLite `TEXT` columns have no corresponding length CHECK constraints. Registry/receipt constructors do not independently cap provider ID/service ID, though the governed usage-policy path supplies an effective bound.
+- Withdraws the prior blanket UTF-8-byte candidate table because it did not distinguish existing character-count limits and could impose unproven stricter behavior. Keeps only candidate character ceilings for D04 review on unbounded request/receipt references and contract version.
+- Requires D04 to check producers, consumers, tool-reference derivation, audit outboxes, exports, approval bindings and historical-row compatibility before adopting new limits.
+
+Documentation-only correction; no runtime/schema/test or production behavior changed, and no application tests ran. D02/D04/D01 and Architecture/Security acceptance remain OPEN; A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.

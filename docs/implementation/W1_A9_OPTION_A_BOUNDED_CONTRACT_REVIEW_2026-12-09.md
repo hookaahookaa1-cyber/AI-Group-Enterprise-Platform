@@ -1,7 +1,7 @@
 # W1 A9 / D02 — Option A bounded contract review
 
 **Date:** 2026-12-09  
-**Evidence baseline:** `main` at `741fd19edd0c9768f56a9694c03dc6e72eacf72d`  
+**Evidence baseline:** `main` at `1674748e9337090f799aeb7086c81fb3e142a1d8` (source-bound follow-up census)  
 **Status:** TECHNICAL REVIEW PACKET — OWNER DIRECTION RECORDED; D02 / D04 / D01 / ARCHITECTURE-SECURITY ACCEPTANCE REQUIRED; NO RUNTIME AUTHORIZATION
 
 ## 1. Purpose and scope
@@ -19,8 +19,10 @@ The following are source observations from the baseline above:
 3. The current hook filters `ProviderOperationFailed` and `ProviderAccountingFailed`, derives the expected reservation from authenticated Business scope plus invocation identity, checks the exact reservation, and uses a typed receipt for the `RECONCILIATION_REQUIRED` overrun case.
 4. `ProviderOperationFailed` contains `reservation_id`. `ProviderAccountingFailed` contains `reservation_id` and optional `ProviderUsageReceipt`.
 5. `ProviderUsageReceipt` is frozen/slotted and validates non-empty identifiers, three-letter uppercase currency, non-negative integer units and finite non-negative cost. It does not cap the lengths of `provider_id`, `service_id`, `attempt_id`, `provider_request_id`, or `provider_receipt_ref`.
-6. `ProviderRegistration` and `ProviderContract` currently require non-empty identity/version strings but do not impose maximum lengths on provider ID, service ID or contract version. `ProviderUsageBinding` likewise checks that policy/service IDs are non-empty, not bounded.
-7. Registry storage accepts `adapter: Any`; the provider factory validates provider identity, contract version and provider operation capability, but does not validate a reconciliation-hook signature or hook implementation type. The generic ToolBroker adapter path remains structurally extensible. The source census is bounded evidence, not proof of every deployed composition or dynamic registration path.
+6. The effective provider-usage path has existing **character-count** bounds in `ProviderUsagePolicy`: `policy_id`, `business_id`, `provider_id` and `service_id` must each be non-empty and at most 128 characters. `ProviderUsageBinding` itself checks only non-empty policy/service IDs, but the usage guard resolves the policy and enforces provider/service equality. `ProviderRegistration.provider_id` and `ProviderContract.contract_version` have no corresponding maximum in their own constructors; `contract_version` is copied into reconciliation/overrun records and therefore remains a distinct unbounded field.
+7. `SQLiteProviderUsageGuard.reserve` already caps `reservation_id` at 128 characters and `idempotency_key` at 256 characters. The current derived reservation ID (`tia-usage-reservation:` plus a SHA-256 hex digest) is 87 ASCII characters; the derived attempt/idempotency key (`tia-usage:` plus provider ID, separator and digest) is at most 203 characters when the provider ID is at its effective 128-character policy limit. These are application-level checks; SQLite columns are `TEXT` without corresponding `CHECK(length(...))` constraints.
+8. `ProviderUsageReceipt` itself does not bound `provider_request_id` or `provider_receipt_ref`. Both are persisted in `provider_usage_audit_outbox`; the overrun case stores both in `tia_provider_usage_overruns`, whose columns are also unconstrained `TEXT`. `provider_id` and `service_id` are indirectly limited by the matching usage policy in the governed path, not by the receipt constructor. `attempt_id` is checked against the generated bounded usage key by the executor/adapter path.
+9. Registry storage accepts `adapter: Any`; the provider factory validates provider identity, contract version and provider operation capability, but does not validate a reconciliation-hook signature or hook implementation type. The generic ToolBroker adapter path remains structurally extensible. The source census is bounded evidence, not proof of every deployed composition or dynamic registration path.
 
 ## 3. Proposed descriptor and call shape
 
@@ -63,20 +65,23 @@ The existing provider-specific hook and factory path remain in place. The descri
 
 ## 4. Field minimization and length bounds — D04 decision required
 
-No current source-level maximum was found for the following copied receipt identifiers. The limits below are **candidate ceilings for D04 review only**, not accepted requirements and not permission to implement:
+The follow-up source census distinguishes existing application-level limits from genuinely unbounded receipt fields. The limits below are source observations or candidate ceilings for D04 review; no new limit is accepted by this packet.
 
-| Field | Current validation | Candidate maximum | Reason / review note |
-|---|---|---:|---|
-| `reservation_id` | Non-empty typed failure value; deterministic current format is prefix plus SHA-256 digest | 128 UTF-8 bytes | Covers current generated format with margin; exact format should remain source-derived |
-| `provider_id` | Non-empty registry key | 128 UTF-8 bytes | Registry currently has no upper bound |
-| `service_id` | Non-empty usage binding | 128 UTF-8 bytes | Binding currently has no upper bound |
-| `attempt_id` | Non-empty receipt string; expected to match generated usage key | 256 UTF-8 bytes | Must match exact generated usage identity |
-| `provider_request_id` | Non-empty receipt string | 256 UTF-8 bytes | Provider-originated identifier; no current bound |
-| `provider_receipt_ref` | Non-empty receipt string | 512 UTF-8 bytes | Provider-originated reference; no current bound |
+| Field | Current source-enforced bound | Proposed treatment |
+|---|---|---|
+| `reservation_id` | `SQLiteProviderUsageGuard.reserve`: non-empty, <=128 characters; current derived value is 87 ASCII characters | Reuse existing 128-character rule; do not introduce a stricter UTF-8-byte rule without compatibility evidence |
+| `policy_id` | `ProviderUsagePolicy`: non-empty, <=128 characters | Reuse existing policy bound |
+| `provider_id` | <=128 characters in `ProviderUsagePolicy`; registry/receipt constructors alone do not bound it | Preserve effective governed-path bound; decide whether registry constructor should mirror it |
+| `service_id` | <=128 characters in `ProviderUsagePolicy`; `ProviderUsageBinding` itself only checks non-empty | Preserve effective governed-path bound; decide whether binding constructor should mirror it |
+| `attempt_id` | Receipt constructor has no bound; executor/adapter requires exact generated usage key. The derived key is <=203 characters under the 128-character provider policy bound; reserve caps idempotency keys at 256 characters | Enforce exact derived-key equality; avoid an independent conflicting limit |
+| `provider_request_id` | No maximum in receipt, outbox, or overrun-case validation/schema; stored as SQLite `TEXT` | Candidate ceiling 256 characters for D04 review only |
+| `provider_receipt_ref` | No maximum in receipt, outbox, or overrun-case validation/schema; stored as SQLite `TEXT` | Candidate ceiling 512 characters for D04 review only |
+| `contract_version` | Non-empty in `ProviderContract`, no maximum; persisted in reconciliation/overrun case records | Candidate ceiling 128 characters for D04 review only; check tool-reference and approval-binding compatibility |
 
-D04 must confirm or replace every candidate ceiling after checking the full write/read path, existing persistence constraints, provider contracts, operational diagnostics and retention/export implications. Define whether the limit is measured in UTF-8 bytes or characters; this packet recommends UTF-8 bytes for a deterministic storage bound. Do not silently truncate identifiers: reject an over-limit receipt before case persistence and preserve the reservation as unresolved/non-replayable.
+The existing limits are expressed in **characters**, not UTF-8 bytes. The prior draft's blanket candidate-byte table is withdrawn: it did not adequately distinguish existing application bounds from unbounded fields and could impose stricter behavior on non-ASCII identifiers without evidence. D04 must choose one consistent measurement rule for any new ceilings and inspect all producers, consumers, persisted records, tool-reference derivation, audit outboxes, exports and approval bindings before accepting them.
 
-Other receipt fields remain typed and bounded by their existing numeric/type rules; if D04 finds a need for numeric precision/scale or unit ceilings, record those explicitly before implementation. Do not add a new limit by inference.
+Do not silently truncate. If a future accepted limit rejects a value, reject before creating the reconciliation/overrun record, keep the invocation `outcome_unknown`, preserve the reservation as unresolved/non-replayable, and ensure the failure itself does not leak raw provider data. D04 must also decide whether historical rows need read compatibility or a migration; SQLite `TEXT` declarations alone do not provide a maximum-length constraint.
+
 
 ## 5. Unsupported exceptions and adapter reachability
 
@@ -126,6 +131,6 @@ Important boundary: when hook and audit both succeed, the current caller still r
 
 ## 9. Non-authorization and status
 
-This is a documentation-only contract review packet. It changes no runtime, tests, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production behavior. No application tests were run by this documentation increment.
+This is a documentation-only contract review packet, corrected by a source-bound storage/length census. It changes no runtime, tests, schema, API, permission, provider, credential, key, telemetry, retention, export, deployment or production behavior. No application tests were run by this documentation increment.
 
 A9 remains OPEN / NOT PROVEN. D02 remains DRAFT / NOT ACCEPTED pending technical contract review. D04 and D01 decisions remain open. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.

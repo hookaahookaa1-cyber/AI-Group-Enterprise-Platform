@@ -365,3 +365,16 @@ The test asserts:
 The correction is limited to the policy-bound reference execution. It does not close role-only actor policy, scope provenance at task creation, external credential issuer/provider configuration, independently durable audit storage, typed append acknowledgement, append rejection/lost-ack recovery, exact-event read-back, production composition/deployment or AD-040 assurance. FND-061 remains PARTIAL / OPEN.
 
 Documentation/source reconciliation only. No application tests run in this documentation change; no source/test/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes.
+
+
+## 12. Current-main ToolEffect and adapter inventory reconciliation — 2026-12-09
+
+The current TIA adapter inventory is not limited to READ_ONLY tools:
+
+- `src/tia/provider_tool_adapters.py` builds provider discovery and website-inspection ToolSpecs with `ToolEffect.READ_ONLY`.
+- `src/tia/discovery/tool_adapter.py::discovery_candidate_tool_spec` declares `tia.discovery.candidate.create` as `ToolEffect.INTERNAL_WRITE`.
+- `SQLiteDiscoveryCandidateToolAdapter` is a concrete development/reference adapter. Its plain `invoke` rejects non-policy-bound execution. `invoke_fenced` requires worker, attempt, fencing generation and exact Business Scope; the constructor requires the task store, invocation ledger, TradeRequest repository and candidate repository to share the exact SQLite connection. Under `BEGIN IMMEDIATE` it validates current attempt, task state, worker, attempt, fencing generation, role, scope, correlation/request, immutable effect class and started invocation claim/payload digest before writing the candidate.
+- No concrete TIA `EXTERNAL_SIDE_EFFECT` adapter was found. `ToolBroker` requires exact human approval for any such ToolSpec; this does not approve external dispatch.
+- `ToolRegistry`, adapters, Foundation sink and workload credential provider are injected into `build_tia_agent_runtime`; the builder does not select a production registry, start a worker or configure the issuer/provider. No production runtime composition was found in the bounded source search.
+
+D05-W1-FND061-001 now classifies policy-bound READ_ONLY as FOUNDATION_ONLY, policy-bound INTERNAL_WRITE / EXTERNAL_SIDE_EFFECT as WITNESS_REQUIRED, and role-only `role_id` actor form as UNKNOWN / NOT_PROVABLE for EC-08 attributable-actor closure. This does not disable role-only runtime execution. D02 must persist typed actor kind/effect class and preserve worker/role/principal/employee as distinct identities before any witness implementation. FND-061 remains PARTIAL / OPEN for scope provenance, provider/issuer configuration, audit durability/acknowledgement, exact-event read-back and production composition.

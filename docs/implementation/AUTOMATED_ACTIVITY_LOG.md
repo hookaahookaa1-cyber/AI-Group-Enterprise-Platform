@@ -17859,3 +17859,14 @@
 - `75af425c6305` Merge main into Telegram gateway outbox test branch
 
 <!-- activity-event:push:75af425c6305167a4dd50fceecabeb1d37d8032f -->
+
+## 2026-12-09T20:41:55.168Z — PR #1241 synchronize: Test Telegram command delivery through the event outbox
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 75af425c6305167a4dd50fceecabeb1d37d8032f
+- Base: main
+- Merged: false
+- Merge commit: e3ca4b8bd9efe9e06b20973fab571ca332613190
+
+<!-- activity-event:pull_request:synchronize:5740293006:75af425c6305167a4dd50fceecabeb1d37d8032f -->

@@ -9583,3 +9583,14 @@
 - `8a289e953d2b` fix(tia-api): require source evidence for offer intake
 
 <!-- activity-event:push:8a289e953d2bbf3dbdb009c923a3fca9f3d7f97b -->
+
+## 2026-12-09T03:39:14.442Z — PR #1177 synchronize: feat(tia): expose RFQ approval handoff and offer intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a289e953d2bbf3dbdb009c923a3fca9f3d7f97b
+- Base: main
+- Merged: false
+- Merge commit: 761f75216668e90b75975a945366214105c56e50
+
+<!-- activity-event:pull_request:synchronize:5726117107:8a289e953d2bbf3dbdb009c923a3fca9f3d7f97b -->

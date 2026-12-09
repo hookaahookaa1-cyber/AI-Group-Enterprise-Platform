@@ -11,7 +11,7 @@ from tia.evidence.models import EvidencePolarity
 from .models import ExtractedWebsiteFact, WebsiteInspectionContent, WebsitePageDocument
 
 
-_SPACE = re.compile(r"\\s+")
+_SPACE = re.compile(r"\s+")
 
 
 def _clean(value: str) -> str:

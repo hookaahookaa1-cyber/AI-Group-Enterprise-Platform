@@ -246,7 +246,7 @@ class SQLiteTIAToolInvocationLedger:
                        WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?""",
                     (task_id, tool_ref, idempotency_key),
                 ).fetchone()
-            except Exception as readback_error:
+            except Exception:
                 raise ToolReconciliationRequired(
                     "UNKNOWN transition acknowledgement failed and exact read-back is unavailable"
                 ) from transition_error

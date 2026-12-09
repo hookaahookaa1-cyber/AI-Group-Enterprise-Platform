@@ -14512,3 +14512,14 @@
 - First line: Added a test-only FND-074 reference regression on branch `test-w1-fnd074-commit-ack-lost-retry-20261209`: `test_successful_commit_with_lost_ack_retries_by_blueprint_version` uses a test-only sqlite3.Connection subclass that executes the rea
 
 <!-- activity-event:comment:7561981309 -->
+
+## 2026-12-09T18:43:35.922Z — PR #1235 opened: test(w1): cover FND-074 lost COMMIT acknowledgement retry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9d31663eb8df709dfeac98577e64b9a44b6d689d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739982539:9d31663eb8df709dfeac98577e64b9a44b6d689d -->

@@ -10408,3 +10408,14 @@
 - `3d58ec74b48f` feat(tia): expose scoped counterparty evidence history
 
 <!-- activity-event:push:3d58ec74b48fbe20d4f191946f257d17ad2c13fc -->
+
+## 2026-12-09T04:16:25.855Z — PR #1187 opened: feat(tia): expose scoped counterparty evidence history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3d58ec74b48fbe20d4f191946f257d17ad2c13fc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726516317:3d58ec74b48fbe20d4f191946f257d17ad2c13fc -->

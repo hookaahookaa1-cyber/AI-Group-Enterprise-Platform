@@ -10799,3 +10799,14 @@
 - Merge commit: b6b286989793300f817aa792c5fdeb34425a95cf
 
 <!-- activity-event:pull_request:synchronize:5726861873:ee4ec25a446d8d9f49d6ba5586b716013f96378c -->
+
+## 2026-12-09T04:51:29.989Z — PR #1194 edited: docs(tia): map commercial domain ownership and source-to-code gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee4ec25a446d8d9f49d6ba5586b716013f96378c
+- Base: main
+- Merged: false
+- Merge commit: bcfed2549048b0c3cc0edb62ecd174e706729421
+
+<!-- activity-event:pull_request:edited:5726861873:ee4ec25a446d8d9f49d6ba5586b716013f96378c -->

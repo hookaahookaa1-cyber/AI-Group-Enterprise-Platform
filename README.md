@@ -750,3 +750,8 @@ PR #1079 merged at `84383c3ad96274d79a4e4e3319da31b19ac9ffba`; exact-head Audit 
 ## Appendix B implementation impact assessment — 2026-12-08
 
 PR #1082 merged as `e6b7ea4ff53bb5ac5bd3e3aa2a0dc3e2c1b13caa`. The current-main assessment and requirement-to-code crosswalk are in [docs/implementation/APPENDIX_B_IMPLEMENTATION_IMPACT_CROSSWALK_2026-12-08.md](docs/implementation/APPENDIX_B_IMPLEMENTATION_IMPACT_CROSSWALK_2026-12-08.md). It confirms the existing D07 opportunity pipeline and approved DEC-GROUP-004 authority, while recording the missing Group Intelligence cross-company runtime as a W1 dependency and TIA capability-led/commercial-domain gaps under Issue #1053 after W7. No runtime, schema, permission, provider, production or commercial authority changed. PR #1080 remains open/unmerged and Appendix B remains proposed for Owner confirmation.
+
+
+## Latest W1 continuation — FND-055 SAVEPOINT cleanup quarantine (2026-12-09)
+
+D02 decision `D02-W1-FND055-002` approves fail-closed handling of nested SQLite SAVEPOINT cleanup failures in the reference adapter. The implementation branch `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209` quarantines the repository, rolls back a repository-owned outer transaction even when the nested error was caught, and preserves caller ownership for externally managed transactions (which must be rolled back and discarded). Separate ROLLBACK TO / RELEASE fault tests and caller-owned quarantine coverage are included. PR/CI acceptance remains pending; W1/#521 remains OPEN / BLOCKING W2 and no production readiness is implied. See [D02 decision](docs/implementation/W1_D02_FND055_SAVEPOINT_CLEANUP_QUARANTINE_DECISION_2026-12-09.md) and Master Execution Plan §17.116.

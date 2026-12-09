@@ -25,6 +25,8 @@ from tia.discovery.models import DiscoveryCandidate
 from tia.discovery.ingestion import DiscoveryIngestionService
 from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
 from tia.companies.models import CounterpartyRole
+from tia.website_intelligence.inspection import WebsiteInspectionService
+from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
 from tia.reporting.service import TIAReportService
 from tia.reporting.sqlite_repository import SQLiteTIAReportRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
@@ -151,6 +153,14 @@ class TIARequestApiTests(unittest.TestCase):
             evidence=self.evidence,
             offers=self.offers,
         )
+        self.website_fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("93.184.216.34",),
+        )
+        self.website_fetcher._request_once = lambda url, ip, *, deadline: (
+            200,
+            {"content-type": "text/html"},
+            b"<html><head><title>Andes Marine Oils</title><meta name='description' content='Marine oil processing and export'></head><body><h1>Fish oil products</h1><a href='mailto:export@andes.example'>Contact export</a></body></html>",
+        )
         self.tia = TIAApplication(
             self.foundation,
             trade_requests=self.repository,
@@ -164,7 +174,7 @@ class TIARequestApiTests(unittest.TestCase):
             reporting=self.reporting_service,
             discovery=DiscoveryIngestionService(self.discovery_repository),
             verification=None,
-            website_inspection=None,
+            website_inspection=WebsiteInspectionService(self.evidence, fetcher=self.website_fetcher),
         )
         self.app = create_app(
             foundation_application=self.foundation,
@@ -383,6 +393,18 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(counterparty.source_refs, (candidate.source_url,))
         self.assertEqual(counterparty.website_url, candidate.website_url)
         self.assertEqual(counterparty.roles, candidate.roles)
+        inspected = self.client.post(
+            f"/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+        )
+        self.assertEqual(inspected.status_code, 201, inspected.text)
+        self.assertGreaterEqual(inspected.json()["count"], 2)
+        observations = inspected.json()["evidence"]
+        self.assertTrue(all(item["subject_id"] == counterparty_id for item in observations))
+        self.assertTrue(all(item["source_url"] == "https://supplier.example/" for item in observations))
+        self.assertTrue(any(item["claim_key"] == "website_description" for item in observations))
+        self.assertTrue(any(item["claim_key"] == "website_heading" for item in observations))
         repeated = self.client.post(
             path, params={"business_id": "BUS-TIA"},
             headers=self.headers, json={"decision": "accept"},

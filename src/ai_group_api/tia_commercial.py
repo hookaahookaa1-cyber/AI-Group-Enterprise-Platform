@@ -13,6 +13,9 @@ from tia.companies.models import CounterpartyProfile, CounterpartyRole
 from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
 from tia.evidence.models import EvidenceItem, EvidencePolarity
 from tia.evidence.sqlite_repository import EvidenceAlreadyExists
+from tia.website_intelligence.inspection import WebsiteInspectionError
+from tia.website_intelligence.pinned_http import WebsiteFetchError
+from tia.website_intelligence.url_policy import UnsafeWebsiteURLError
 from tia.requests.sqlite_repository import TradeRequestNotFound
 from .dependencies import get_trusted_context, require_csrf
 
@@ -99,6 +102,8 @@ def register_tia_commercial_routes(app, tia_application) -> None:
             raise HTTPException(status_code=404, detail="tia_commercial_subject_not_found") from exc
         if isinstance(exc, (CounterpartyAlreadyExists, EvidenceAlreadyExists)):
             raise HTTPException(status_code=409, detail="tia_commercial_record_conflict") from exc
+        if isinstance(exc, (WebsiteInspectionError, WebsiteFetchError, UnsafeWebsiteURLError)):
+            raise HTTPException(status_code=422, detail="tia_website_inspection_failed") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_commercial_record") from exc
         raise exc
@@ -133,6 +138,27 @@ def register_tia_commercial_routes(app, tia_application) -> None:
                 context, counterparty_id=counterparty_id, business_id=business_id,
             )
             return _counterparty_payload(item)
+        except Exception as exc:
+            translate_error(exc)
+
+    async def inspect_counterparty_website(
+        counterparty_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        try:
+            records = tia_application.inspect_counterparty_website_as(
+                context,
+                counterparty_id=counterparty_id,
+                business_id=business_id,
+                adapter=None,
+            )
+            return {
+                "counterparty_id": counterparty_id,
+                "evidence": [_evidence_payload(item) for item in records],
+                "count": len(records),
+            }
         except Exception as exc:
             translate_error(exc)
 
@@ -171,4 +197,9 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/evidence", add_evidence,
         methods=["POST"], status_code=201, tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
+        inspect_counterparty_website, methods=["POST"], status_code=201,
+        tags=["tia-commercial"],
     )

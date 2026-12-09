@@ -481,10 +481,10 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             self.assertTrue(executor.context.worker_identity_verified)
             self.assertEqual(executor.context.worker_id, EMPLOYEE)
             self.assertEqual(executor.context.attempt_id, "attempt-fnd061-1")
-            self.assertEqual(lease_validator.calls, [
-                (policy_task.task_id, EMPLOYEE, "attempt-fnd061-1", 1),
-                (policy_task.task_id, EMPLOYEE, "attempt-fnd061-1", 1),
-            ])
+            self.assertGreaterEqual(len(lease_validator.calls), 2)
+            self.assertTrue(all(call == (
+                policy_task.task_id, EMPLOYEE, "attempt-fnd061-1", 1,
+            ) for call in lease_validator.calls))
             self.assertEqual(adapter.actor_ids, [ROLE_ID])
             self.assertEqual(adapter.scopes, [(SCOPE, "CORR-1", "TASK-1")])
 

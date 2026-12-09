@@ -10758,3 +10758,14 @@
 - `20de0530f0f2` docs(tia): add commercial domain source-to-code review
 
 <!-- activity-event:push:20de0530f0f24dc50627a772d5a9b1ed1038d6db -->
+
+## 2026-12-09T04:49:53.160Z — PR #1194 opened: docs(tia): map commercial domain ownership and source-to-code gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 20de0530f0f24dc50627a772d5a9b1ed1038d6db
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726861873:20de0530f0f24dc50627a772d5a9b1ed1038d6db -->

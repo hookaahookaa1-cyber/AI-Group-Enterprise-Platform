@@ -9450,3 +9450,14 @@
 - `1c179a724395` chore(tia-api): tidy commercial route and acceptance tests
 
 <!-- activity-event:push:1c179a724395bf57a8b3d025546d317c53e7b3b0 -->
+
+## 2026-12-09T03:34:14.602Z — PR #1176 synchronize: feat(tia): expose counterparty and evidence intake API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1c179a724395bf57a8b3d025546d317c53e7b3b0
+- Base: main
+- Merged: false
+- Merge commit: 31386b48d407db30631cc7f3d780ca2e0703e72d
+
+<!-- activity-event:pull_request:synchronize:5726068068:1c179a724395bf57a8b3d025546d317c53e7b3b0 -->

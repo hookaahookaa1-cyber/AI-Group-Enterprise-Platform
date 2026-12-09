@@ -54,3 +54,8 @@ A never-provisioned superseded version remains ineligible. A different approval 
 This decision applies only to the Company Factory SQLite development/reference adapter. It closes the specific retry-after-supersession edge in FND-074; it does not close FND-074 or FND-055.
 
 It does not define the generic Foundation append/commit acknowledgement contract, independent exact-event read-back, actual OS process-kill/restart, independent witness durability, production adapter conformance, provider/credential/key selection, or any Owner-reserved commercial/legal/security decision. Those remain separately gated by the A10 append-contract decision requirements and applicable Architecture, Security, D01, D04 and D05 dispositions. No production activation is authorized.
+
+
+## 6. Implementation outcome — 2026-12-09
+
+Implemented by PR #1244, merged as `8e35b1b523b963166c5a011e0c1d7610d1615228`. Final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015 (1,017 passed, 0 failures, 0 errors, 0 skipped); Project Activity Ledger #48385576098 succeeded. The lost-COMMIT-ack-after-supersession test and the pre-validation/transaction supersession race test both pass. This confirms only the bounded SQLite reference-adapter behavior defined in this decision.

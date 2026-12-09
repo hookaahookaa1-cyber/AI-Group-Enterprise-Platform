@@ -212,7 +212,7 @@ This ordering prioritizes source paths with the clearest inspectable transaction
 - `W1_A9_PROVIDER_ADAPTER_COMPOSITION_CENSUS_2026-12-08.md` — ToolBroker provider adapter/hook reachability and unresolved runtime composition.
 - Source files: `access_control.py`, `scoped_access.py`, `request_boundary.py`, `governance.py`, `tia/agents/audit_sink.py`, `company_provisioning.py`; tests `test_request_boundary.py` and `test_strategy_company_provisioning.py`.
 
-**Validation:** documentation/source reconciliation only. No application source or tests changed or executed. No D05 disposition, runtime behavior, schema/API, permission, provider, credential, key, retention, export, deployment or production setting changed. D02-W1-FND055-002 is approved and implemented; other D02 technical items remain OPEN / PARTIAL. A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
+**Validation:** the original row-count/source reconciliation is documentation-only. The current PR branch adds the bounded D02-W1-FND074-002 Company Factory retry-ordering change and its lost-COMMIT-ack-after-supersession regression; no schema/API/permission/provider/credential/key/retention/export/deployment/production setting changes. PR/CI pending; no local test run claimed. D02-W1-FND055-002 is merged; other D02 technical items remain OPEN / PARTIAL. A9 remains OPEN / NOT PROVEN; W1/#521 remains OPEN / BLOCKING W2.
 
 
 ## 4. Current-main count reconciliation — 2026-12-09

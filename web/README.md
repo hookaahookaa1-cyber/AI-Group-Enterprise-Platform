@@ -11,3 +11,17 @@ This is a read-only React/TypeScript interface for the model catalogue and archi
 The UI calls same-origin `/api/v1/ai/model-candidates` and `/api/v1/ai/model-evaluations` endpoints using the browser's existing session cookies. It does not collect credentials or store tokens. The API must be mounted with the verified-Owner services and Foundation authentication. A 401/403/404 response is shown as an explicit unavailable state.
 
 This view is informational only: it does not approve candidates, change routes, activate providers, or authorize spend. No production hosting or deployment is configured by this package.
+
+## Browser end-to-end tests
+
+Playwright is the primary browser E2E tool for the Owner Dashboard.
+
+- Run the browser suite with `npm run test:e2e`.
+- Playwright configuration: `playwright.config.ts`.
+- Dashboard browser specs and deterministic API fixtures: `e2e/owner-dashboard.spec.ts`.
+- The suite currently covers the real React/Vite Dashboard UI in Chromium: overview rendering, catalogue navigation/filtering, and refresh interaction.
+- The tests intercept the model-candidates, model-evaluations, and model-recommendations API requests with local fixtures. They do not contact Telegram, a live backend, or a real database.
+- CI workflow: `.github/workflows/owner-dashboard-playwright.yml`; it runs the TypeScript/Vite build and Playwright E2E suite.
+- The current Playwright webServer starts Vite's development server. Build validation is a separate CI step; the suite does not yet smoke-test the built production bundle.
+
+Keep the existing Vitest `npm test` suite for unit/component-level tests. Use Playwright for browser behavior and UI regressions. Add separate, explicitly scoped integration tests before claiming Telegram → Backend → Database → Dashboard coverage. Never use fixture-based UI success as evidence of live service, persistence, authentication, notification delivery, or production acceptance.

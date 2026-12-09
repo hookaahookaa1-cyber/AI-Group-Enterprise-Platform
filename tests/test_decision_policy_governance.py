@@ -6,6 +6,7 @@ from pathlib import Path
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from group_foundation.governance import DecisionStatus, PolicyStatus
+from group_foundation.models import Employee
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
@@ -384,6 +385,105 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
             for event in self.repository.audit_events
         ))
 
+
+
+    def test_nested_savepoint_isolates_all_four_governance_audit_callers(self):
+        scenarios = (
+            ("decision.create", "DEC-NESTED-CREATE", "create_decision"),
+            ("decision.transition", "DEC-NESTED-TRANSITION", "transition_decision"),
+            ("policy.create", "POL-NESTED-CREATE", "create_policy"),
+            ("policy.transition", "POL-NESTED-TRANSITION", "transition_policy"),
+        )
+
+        for action, resource_id, operation in scenarios:
+            with self.subTest(action=action):
+                if operation == "transition_decision":
+                    self.app.create_decision(
+                        decision_id=resource_id, decision_type="operating",
+                        scope_key="business:B-1", requester_id="A", preparer_id="B",
+                        content="Existing decision", rationale="Seed before nested failure",
+                    )
+                elif operation == "transition_policy":
+                    self.app.create_policy(
+                        policy_id=resource_id, title="Existing policy",
+                        scope_key="group:G-1", owner_id="EMP-OWNER",
+                        statement="Seed policy", rationale="Seed before nested failure",
+                    )
+
+                baseline_events = self.repository.audit_events
+                outer_employee = f"EMP-OUTER-{operation}"
+
+                def append_then_raise(event):
+                    original_append(event)
+                    if event.action == action and event.resource_id == resource_id:
+                        raise RuntimeError(f"{action} audit acknowledgement lost")
+
+                original_append = self.repository.append_audit
+                self.repository.append_audit = append_then_raise
+                try:
+                    with self.repository.transaction():
+                        self.repository.add_employee(Employee(
+                            outer_employee, "Outer transaction record",
+                        ))
+                        with self.assertRaisesRegex(
+                            RuntimeError, f"{action} audit acknowledgement lost",
+                        ):
+                            if operation == "create_decision":
+                                self.app.create_decision(
+                                    decision_id=resource_id, decision_type="operating",
+                                    scope_key="business:B-1", requester_id="A", preparer_id="B",
+                                    content="Nested decision", rationale="Nested create",
+                                )
+                            elif operation == "transition_decision":
+                                self.app.transition_decision(
+                                    resource_id, target="submitted", actor_id="B",
+                                )
+                            elif operation == "create_policy":
+                                self.app.create_policy(
+                                    policy_id=resource_id, title="Nested policy",
+                                    scope_key="group:G-1", owner_id="EMP-OWNER",
+                                    statement="Nested policy", rationale="Nested create",
+                                )
+                            else:
+                                self.app.transition_policy(
+                                    resource_id, target="active", actor_id="OWNER",
+                                )
+
+                        self.assertIn(outer_employee, self.repository.employees)
+                        self.assertEqual(self.repository.audit_events, baseline_events)
+                        if operation == "transition_decision":
+                            self.assertEqual(
+                                DecisionStatus.DRAFT,
+                                self.repository.decisions[resource_id].status,
+                            )
+                        elif operation == "transition_policy":
+                            self.assertEqual(
+                                PolicyStatus.DRAFT,
+                                self.repository.policies[resource_id].status,
+                            )
+                        else:
+                            self.assertNotIn(resource_id, (
+                                self.repository.decisions if operation == "create_decision"
+                                else self.repository.policies
+                            ))
+                finally:
+                    self.repository.append_audit = original_append
+
+                self.assertIn(outer_employee, self.repository.employees)
+                self.assertEqual(self.repository.audit_events, baseline_events)
+                if operation == "transition_decision":
+                    self.assertEqual(
+                        DecisionStatus.DRAFT, self.repository.decisions[resource_id].status,
+                    )
+                elif operation == "transition_policy":
+                    self.assertEqual(
+                        PolicyStatus.DRAFT, self.repository.policies[resource_id].status,
+                    )
+                else:
+                    self.assertNotIn(resource_id, (
+                        self.repository.decisions if operation == "create_decision"
+                        else self.repository.policies
+                    ))
 
 
 if __name__ == "__main__":

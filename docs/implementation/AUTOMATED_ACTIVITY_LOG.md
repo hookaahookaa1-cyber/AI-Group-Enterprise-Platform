@@ -8212,3 +8212,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d02-ec08-cross-review-traceability:3bc31d4fb498a4d0c992d5b565b99506732e3515 -->
+
+## 2026-12-09T00:18:11.837Z — Push to refs/heads/docs/d02-ec08-cross-review-traceability: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90112937448c` docs(d02): map EC-08 decisions to cross-review evidence
+
+<!-- activity-event:push:90112937448c7bf11e628849854b5e461a608ad8 -->

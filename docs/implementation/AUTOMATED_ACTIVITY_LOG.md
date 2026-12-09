@@ -8311,3 +8311,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d04-ec08-correlation-default-current-main:38467d9b299c094baa636d21414a6422c8d988ad -->
+
+## 2026-12-09T00:49:11.831Z — Push to refs/heads/docs/d04-ec08-correlation-default-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3cff59bef03` docs(d04): correct EC-08 correlation default semantics
+
+<!-- activity-event:push:a3cff59bef03a12142f9e44c480482bb81293e4f -->

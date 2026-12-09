@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.97 — FND-055 nested SAVEPOINT cleanup-failure characterization (2026-12-09)
+**Version:** 3.98 — D02 FND-055 cleanup-failure remediation proposal (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `435fa9022d3050fbef5cce352242942a4438b78f` (2026-12-09; PR #1236 characterized FND-055 rollback-to cleanup failure)
+**Current main HEAD before this documentation increment:** `faec679bda9e156b08beb269b0759c32014fc680` (2026-12-09; PR #1237 reconciled FND-055 cleanup hazard)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3427,3 +3427,13 @@ PR #1236 adds `test_nested_savepoint_cleanup_failure_can_be_caught_and_committed
 - This is a demonstrated cleanup-failure hazard, not an accepted behavior.
 - RELEASE SAVEPOINT failure is not tested. D02 must decide outer rollback-only propagation, connection quarantine/read-model invalidation and caller-visible error precedence before any runtime remediation.
 - Test-only characterization; no runtime/schema change. FND-055 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.117 W1 D02 / FND-055 — cleanup-failure remediation proposal — 2026-12-09
+
+Added `docs/implementation/W1_D02_FND055_SAVEPOINT_CLEANUP_FAILURE_REMEDIATION_PROPOSAL_2026-12-09.md` for D02/Owner review.
+
+- The recommendation is a per-connection rollback-only/quarantine state when ROLLBACK TO or RELEASE SAVEPOINT fails: reject further repository operations, prevent outer COMMIT, require outer rollback, and invalidate the in-memory read model until rollback is confirmed.
+- The proposal keeps caller-visible error precedence and closed failure-descriptor shape as explicit D02 decisions; it does not silently choose raw exception chaining or durable exception text.
+- The existing PR #1236 test proves the current hazard. RELEASE failure and outer rollback failure still require tests.
+- No runtime or schema change is authorized. FND-055 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.

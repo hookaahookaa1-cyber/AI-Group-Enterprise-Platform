@@ -85,3 +85,8 @@ PR #1236 adds `test_nested_savepoint_cleanup_failure_can_be_caught_and_committed
 This demonstrates the exact hazard: **nested cleanup failure can defeat savepoint isolation if the outer caller catches the cleanup exception and commits.** The test uses a synthetic fault injection, not a real disk/device failure. It does not test RELEASE SAVEPOINT failure. The result must not be treated as acceptable transaction behavior.
 
 **D02 decision required before remediation:** decide whether cleanup failure marks the outer transaction rollback-only, quarantines the connection and invalidates the in-memory read model; define caller-visible precedence for original-operation vs cleanup failure; and add separate RELEASE-failure coverage. No runtime fix is authorized by this characterization.
+
+
+## 8. D02 remediation proposal — 2026-12-09
+
+A separate proposal, `W1_D02_FND055_SAVEPOINT_CLEANUP_FAILURE_REMEDIATION_PROPOSAL_2026-12-09.md`, recommends per-connection rollback-only/quarantine after any ROLLBACK TO or RELEASE SAVEPOINT cleanup failure. It would prevent outer COMMIT, block further repository operations, invalidate the in-memory read model until rollback is confirmed, and define closed failure descriptors. Caller-visible error precedence and descriptor shape remain explicit D02/Owner decisions. This proposal is not approved and authorizes no runtime change.

@@ -18,6 +18,7 @@ from group_operating_systems.mobile.telegram_owner_messages import (
     TelegramOwnerMessageGateway,
     TelegramOwnerMessageIntent,
     TelegramOwnerMessageUpdate,
+    TelegramWebhookDenied,
     telegram_owner_message_event_contract,
 )
 
@@ -136,7 +137,7 @@ class TelegramOwnerMessageGatewayTests(unittest.TestCase):
         self.assertNotIn("task_ref", envelope.payload)
 
     def test_webhook_secret_is_required(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(TelegramWebhookDenied):
             self.gateway.receive(self.text_update(), webhook_secret="wrong")
         self.assertEqual(
             self.db.execute("SELECT COUNT(*) FROM platform_event_outbox").fetchone()[0],

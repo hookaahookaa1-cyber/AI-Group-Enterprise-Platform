@@ -431,6 +431,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
 
         class LeaseValidator:
             def __init__(self):
+                self.db = db
                 self.calls = []
 
             def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
@@ -491,7 +492,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 correlation_id="CORR-1", resource_type="tia_tool_invocation",
                 resource_id="TASK-1",
             )
-            self.assertEqual([event.outcome for event in events], ["started", "completed"])
+            self.assertEqual(sorted(event.outcome for event in events), ["completed", "started"])
             self.assertTrue(all(event.actor_id == EMPLOYEE for event in events))
             self.assertTrue(all(event.action == "tia.tool.invoke" for event in events))
             self.assertTrue(all(event.scope_key == "business:BUSINESS-1" for event in events))

@@ -1,5 +1,6 @@
 """Acceptance tests for exact-approval, atomic Company Factory provisioning."""
 import sqlite3
+import tempfile
 import time
 import unittest
 from dataclasses import replace
@@ -436,6 +437,78 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.repository.list_audit_events(
             resource_type="company_provisioning",
         ), ())
+
+
+    def test_committed_retry_survives_fresh_file_backed_composition(self):
+        blueprint = self.blueprint(blueprint_id="CBP-FRESH-COMPOSITION")
+        request = self.approved_request(
+            request_id="APR-CF-FRESH-COMPOSITION", blueprint_id=blueprint.blueprint_id,
+        )
+        original_result = self.service.provision(
+            self.owner_context, blueprint.blueprint_id,
+            approval_request_id=request.request_id,
+            correlation_id="before-restart",
+        )
+        original_events = self.repository.list_audit_events(
+            resource_type="company_provisioning",
+        )
+        self.assertEqual(len(original_events), 1)
+        original_event = original_events[0]
+
+        with tempfile.TemporaryDirectory() as directory:
+            restart_connection = sqlite3.connect(
+                f"{directory}/company-factory-restart.sqlite3",
+                isolation_level=None, check_same_thread=False,
+            )
+            try:
+                self.db.backup(restart_connection)
+                restart_repository = SQLiteRegistryRepository(
+                    connection=restart_connection,
+                )
+                restart_foundation = FoundationApplication(
+                    restart_repository, credential_verifier=self.verifier,
+                    expected_issuer="https://issuer.example",
+                    expected_audience="company-factory-tests",
+                )
+                restarted_owner_context = restart_foundation.authenticate(
+                    "owner-credential",
+                )
+                restart_blueprints = SQLiteCompanyBlueprintRepository(
+                    restart_connection,
+                )
+                restart_provisioning = SQLiteCompanyProvisioningRepository(
+                    restart_connection,
+                )
+                restarted_service = CompanyProvisioningApplicationService(
+                    foundation_application=restart_foundation,
+                    blueprint_repository=restart_blueprints,
+                    repository=restart_provisioning,
+                    clock=lambda: "2026-11-30T12:00:00Z",
+                )
+
+                retried_result = restarted_service.provision(
+                    restarted_owner_context, blueprint.blueprint_id,
+                    approval_request_id=request.request_id,
+                    correlation_id="after-restart",
+                )
+
+                self.assertEqual(retried_result, original_result)
+                self.assertEqual(
+                    restart_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    ),
+                    original_events,
+                )
+                self.assertEqual(
+                    restart_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    )[0].event_id,
+                    original_event.event_id,
+                )
+                self.assertEqual(len(restart_repository.companies), 2)
+                self.assertEqual(len(restart_repository.businesses), 1)
+            finally:
+                restart_connection.close()
 
 
 if __name__ == "__main__":

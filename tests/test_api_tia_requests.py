@@ -43,7 +43,7 @@ class _FoundationRepository:
         self.connection = connection
         self.businesses = _Businesses()
         self.audit_events = []
-        self.approval_requests = []
+        self.approval_requests = {}
 
     @contextmanager
     def transaction(self):
@@ -79,14 +79,11 @@ class _Foundation:
             preparer_id=context.principal.employee_id,
             status=ApprovalRequestStatus.DRAFT,
         )
-        self.repository.approval_requests.append(item)
+        self.repository.approval_requests[request_id] = item
         return item
 
     def submit_approval_request_as(self, context, request_id):
-        item = next(
-            item for item in self.repository.approval_requests
-            if item.request_id == request_id
-        )
+        item = self.repository.approval_requests[request_id]
         item.status = ApprovalRequestStatus.SUBMITTED
         return item
 
@@ -415,7 +412,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(submitted.json()["status"], "ready_for_approval")
         self.assertTrue(submitted.json()["approval_request_id"])
         self.assertEqual(
-            self.foundation.repository.approval_requests[0].status,
+            self.foundation.repository.approval_requests[submitted.json()["approval_request_id"]].status,
             ApprovalRequestStatus.SUBMITTED,
         )
 

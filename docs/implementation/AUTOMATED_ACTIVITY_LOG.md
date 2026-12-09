@@ -8351,3 +8351,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48199408818:1:success -->
+
+## 2026-12-09T00:50:57.771Z — PR #1162 closed: docs(d04): correct EC-08 correlation default semantics
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a3cff59bef03a12142f9e44c480482bb81293e4f
+- Base: main
+- Merged: true
+- Merge commit: 024aca9c3ff8f074611180c196b1392320c69826
+
+<!-- activity-event:pull_request:closed:5724262049:a3cff59bef03a12142f9e44c480482bb81293e4f -->

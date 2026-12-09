@@ -15,6 +15,7 @@ from tia.requests.models import (
     TradeRequestStatus,
 )
 from tia.discovery.models import CandidateSeed
+from tia.discovery.sqlite_repository import DiscoveryCandidateNotFound
 from tia.companies.models import CounterpartyRole
 from tia.requests.sqlite_repository import (
     TradeRequestAlreadyExists, TradeRequestConcurrencyConflict, TradeRequestNotFound,
@@ -73,6 +74,10 @@ class TIADiscoveryCandidateIngestInput(BaseModel):
     candidates: list[TIADiscoveryCandidateSeedInput] = Field(min_length=1, max_length=500)
 
 
+class TIADiscoveryCandidateDecisionInput(BaseModel):
+    decision: str = Field(pattern="^(accept|reject)$")
+
+
 def _request_payload(record: TradeRequest) -> dict[str, object]:
     product = record.product
     return {
@@ -118,6 +123,8 @@ def register_tia_request_routes(app, tia_application) -> None:
     def translate_error(exc: Exception) -> None:
         if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, DiscoveryCandidateNotFound):
+            raise HTTPException(status_code=404, detail="tia_discovery_candidate_not_found") from exc
         if isinstance(exc, TradeRequestNotFound):
             raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
         if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict)):
@@ -306,5 +313,35 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/discovery-candidates",
         ingest_discovery_candidates, methods=["POST"], status_code=200,
+        tags=["tia-discovery"],
+    )
+
+    async def decide_discovery_candidate(
+        request_id: str,
+        candidate_id: str,
+        payload: TIADiscoveryCandidateDecisionInput,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        try:
+            candidate, counterparty = tia_application.decide_discovery_candidate_as(
+                context,
+                request_id=request_id,
+                candidate_id=candidate_id,
+                business_id=business_id,
+                decision=payload.decision,
+            )
+            return {
+                "candidate_id": candidate.candidate_id,
+                "request_id": candidate.request_id,
+                "status": candidate.status.value,
+                "counterparty_id": counterparty.counterparty_id if counterparty else None,
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/discovery-candidates/{candidate_id}/decision",
+        decide_discovery_candidate, methods=["POST"], status_code=200,
         tags=["tia-discovery"],
     )

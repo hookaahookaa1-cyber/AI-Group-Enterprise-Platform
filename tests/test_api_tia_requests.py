@@ -317,6 +317,103 @@ class TIARequestApiTests(unittest.TestCase):
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertIn("tia.discovery.run", actions)
 
+    def test_discovery_candidate_acceptance_promotes_counterparty_idempotently(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Fish oil supplier discovery",
+                "product": {
+                    "product_name": "Crude Fish Oil",
+                    "grade_or_intended_use": "Food-grade raw material",
+                },
+                "target_countries": ["Peru"],
+                "annual_quantity_tonnes": "30000",
+                "trial_lot_min_tonnes": "500",
+                "trial_lot_max_tonnes": "1000",
+                "destination_ports": ["Shenzhen"],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        for expected, target in [
+            (1, "ready_for_discovery"), (2, "in_discovery"),
+        ]:
+            response = self.client.patch(
+                f"/api/v1/tia/requests/{request_id}",
+                params={"business_id": "BUS-TIA"},
+                headers=self.headers,
+                json={"expected_version": expected, "target_status": target},
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+        trade_request = self.repository.get_for_business(
+            request_id, business_id="BUS-TIA",
+        )
+        candidate = DiscoveryCandidate(
+            candidate_id="DCR-PROMOTE-001",
+            request_id=request_id,
+            scope=trade_request.scope,
+            legal_name="Andes Marine Oils SAC",
+            normalized_name="andes marine oils sac",
+            country="Peru",
+            roles=(CounterpartyRole.MANUFACTURER, CounterpartyRole.EXPORTER),
+            source_url="https://supplier.example/about",
+            source_name="Supplier public website",
+            discovered_at="2026-12-09T12:00:00Z",
+            website_url="https://supplier.example",
+        )
+        self.discovery_repository.add(candidate)
+        path = f"/api/v1/tia/requests/{request_id}/discovery-candidates/{candidate.candidate_id}/decision"
+        accepted = self.client.post(
+            path, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json={"decision": "accept"},
+        )
+        self.assertEqual(accepted.status_code, 200, accepted.text)
+        self.assertEqual(accepted.json()["status"], "accepted")
+        counterparty_id = accepted.json()["counterparty_id"]
+        self.assertEqual(counterparty_id, "CP-PROMOTE-001")
+        counterparty = self.counterparties.get(
+            counterparty_id, business_id="BUS-TIA",
+        )
+        self.assertEqual(counterparty.legal_name, candidate.legal_name)
+        self.assertEqual(counterparty.source_refs, (candidate.source_url,))
+        self.assertEqual(counterparty.website_url, candidate.website_url)
+        self.assertEqual(counterparty.roles, candidate.roles)
+        repeated = self.client.post(
+            path, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json={"decision": "accept"},
+        )
+        self.assertEqual(repeated.status_code, 200, repeated.text)
+        self.assertEqual(repeated.json(), accepted.json())
+        self.assertEqual(len(self.counterparties.list_for_business("BUS-TIA")), 1)
+
+        rejected_candidate = DiscoveryCandidate(
+            candidate_id="DCR-REJECT-001",
+            request_id=request_id,
+            scope=trade_request.scope,
+            legal_name="Unqualified Marine Trading",
+            normalized_name="unqualified marine trading",
+            country="Peru",
+            roles=(CounterpartyRole.EXPORTER,),
+            source_url="https://unqualified.example/profile",
+            source_name="Public company profile",
+            discovered_at="2026-12-09T12:05:00Z",
+        )
+        self.discovery_repository.add(rejected_candidate)
+        rejected = self.client.post(
+            f"/api/v1/tia/requests/{request_id}/discovery-candidates/{rejected_candidate.candidate_id}/decision",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers, json={"decision": "reject"},
+        )
+        self.assertEqual(rejected.status_code, 200, rejected.text)
+        self.assertEqual(rejected.json()["status"], "rejected")
+        self.assertIsNone(rejected.json()["counterparty_id"])
+        self.assertEqual(len(self.counterparties.list_for_business("BUS-TIA")), 1)
+
     def test_create_list_and_get_trade_request(self):
         response = self.client.post(
             "/api/v1/tia/requests",

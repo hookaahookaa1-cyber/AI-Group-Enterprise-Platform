@@ -17672,3 +17672,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:synchronize:5741637995:0601d1d9c162219b9af0dc38b5d895ed85c6a62b -->
+
+## 2026-12-09T20:37:06.611Z — Push to refs/heads/fix/telegram-outbound-no-redirects: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6e50a6d1485c` Rebase Telegram hardening PR #1255 onto main
+
+<!-- activity-event:push:6e50a6d1485c42c79eec2a0f50137c8b43f2cd92 -->

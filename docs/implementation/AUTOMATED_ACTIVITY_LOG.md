@@ -17253,3 +17253,14 @@
 - `94acc70039aa` test(telegram): cover redirect rejection
 
 <!-- activity-event:push:94acc70039aac44cd4afdcdb34a77e53b6992f64 -->
+
+## 2026-12-09T20:25:18.585Z — PR #1255 opened: fix(telegram): block outbound Bot API redirects
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94acc70039aac44cd4afdcdb34a77e53b6992f64
+- Base: feat/telegram-bot-api-outbound-transport
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5741606216:94acc70039aac44cd4afdcdb34a77e53b6992f64 -->

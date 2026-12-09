@@ -8,7 +8,6 @@ from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
 from tia.website_intelligence import (
     ExtractedWebsiteFact,
-    BasicHTMLWebsiteInspectionAdapter,
     WebsiteInspectionContent,
     WebsiteInspectionError,
     WebsiteInspectionResult,

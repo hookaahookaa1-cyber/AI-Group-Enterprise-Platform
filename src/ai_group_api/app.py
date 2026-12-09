@@ -196,10 +196,12 @@ def create_app(
         from .tia_commercial import register_tia_commercial_routes
         from .tia_outreach import register_tia_outreach_routes
         from .tia_analysis import register_tia_analysis_routes
+        from .tia_reporting import register_tia_reporting_routes
         register_tia_request_routes(app, tia_application)
         register_tia_commercial_routes(app, tia_application)
         register_tia_outreach_routes(app, tia_application)
         register_tia_analysis_routes(app, tia_application)
+        register_tia_reporting_routes(app, tia_application)
     return app
 
 

@@ -13,12 +13,18 @@ from group_foundation.models import ApprovalRequestStatus, Scope
 from tia.application import TIAApplication
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
+from tia.analysis.risk import RiskReviewService
+from tia.analysis.risk_repository import SQLiteRiskReviewRepository
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.offers.intake import OfferIntakeService
 from tia.offers.sqlite_repository import SQLiteOfferRepository
 from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
+from tia.reporting.service import TIAReportService
+from tia.reporting.sqlite_repository import SQLiteTIAReportRepository
+from tia.verification.sqlite_repository import SQLiteVerificationRepository
 
 
 class _Principal:
@@ -98,6 +104,7 @@ class _Foundation:
             "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
             "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
+            "tia.risk.review", "tia.report.generate",
         }:
             raise PermissionError("denied")
 
@@ -115,6 +122,25 @@ class TIARequestApiTests(unittest.TestCase):
         self.commercial_analysis = CommercialAnalysisService(
             offers=self.offers, analyses=self.analyses,
         )
+        self.discovery_repository = SQLiteDiscoveryRepository(self.connection)
+        self.verifications = SQLiteVerificationRepository(self.connection)
+        self.risk_reviews = SQLiteRiskReviewRepository(self.connection)
+        self.reports = SQLiteTIAReportRepository(self.connection)
+        self.risk_review_service = RiskReviewService(
+            offers=self.offers, evidence=self.evidence, reviews=self.risk_reviews,
+        )
+        self.reporting_service = TIAReportService(
+            requests=self.repository,
+            discovery=self.discovery_repository,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            verifications=self.verifications,
+            offers=self.offers,
+            analyses=self.analyses,
+            risk_reviews=self.risk_reviews,
+            rfqs=self.rfqs,
+            reports=self.reports,
+        )
         self.offer_intake = OfferIntakeService(
             requests=self.repository,
             counterparties=self.counterparties,
@@ -130,6 +156,8 @@ class TIARequestApiTests(unittest.TestCase):
             offer_intake=self.offer_intake,
             offers=self.offers,
             commercial_analysis=self.commercial_analysis,
+            risk_reviews=self.risk_review_service,
+            reporting=self.reporting_service,
             discovery=None,
             verification=None,
             website_inspection=None,
@@ -155,6 +183,8 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/tia/rfqs", paths)
         self.assertNotIn("/api/v1/tia/offers", paths)
         self.assertNotIn("/api/v1/tia/analyses", paths)
+        self.assertNotIn("/api/v1/tia/reports", paths)
+        self.assertNotIn("/api/v1/tia/offers/{offer_id}/risk-reviews", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
 
@@ -508,10 +538,54 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(Decimal(result["gross_margin_per_tonne"]), Decimal("130"))
         self.assertGreater(Decimal(result["gross_margin_percent"]), Decimal("8.6"))
 
+        risk_response = self.client.post(
+            f"/api/v1/tia/offers/{offer['offer_id']}/risk-reviews",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={
+                "disposition": "hold_for_clarification",
+                "rationale": "The supplier's identity claim is documented but still needs independent verification.",
+                "flags": [{
+                    "risk_key": "manufacturer_identity",
+                    "severity": "medium",
+                    "rationale": "Website description alone does not establish production capacity.",
+                    "evidence_ids": [evidence_id],
+                    "mitigation": "Obtain a live factory audit and current production records.",
+                }],
+            },
+        )
+        self.assertEqual(risk_response.status_code, 201, risk_response.text)
+        risk_review = risk_response.json()
+        self.assertEqual(risk_review["reviewer_id"], "EMP-TIA-OWNER")
+        self.assertEqual(risk_review["disposition"], "hold_for_clarification")
+        self.assertEqual(risk_review["flags"][0]["evidence_ids"], [evidence_id])
+
+        report_response = self.client.post(
+            "/api/v1/tia/reports",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={
+                "request_id": request_id,
+                "additional_open_items": ["Confirm Chinese import eligibility and HS code."],
+            },
+        )
+        self.assertEqual(report_response.status_code, 201, report_response.text)
+        report = report_response.json()
+        self.assertEqual(report["generated_by"], "EMP-TIA-OWNER")
+        self.assertEqual(report["offer_ids"], [offer["offer_id"]])
+        self.assertEqual(report["analysis_ids"], [analysis["analysis_id"]])
+        self.assertEqual(report["risk_review_ids"], [risk_review["review_id"]])
+        self.assertEqual(report["evidence_ids"], [evidence_id])
+        self.assertIn("Confirm buyer's TOTOX requirement.", report["open_items"])
+        self.assertIn("Confirm Chinese import eligibility and HS code.", report["open_items"])
+        self.assertIn(f"{offer['offer_id']}: Obtain a live factory audit and current production records.", report["open_items"])
+        self.assertIn("not a legal or regulatory certification", report["markdown"])
+
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertTrue({
             "tia.rfq.create", "tia.rfq.submit_for_approval",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
+            "tia.risk.review", "tia.report.generate",
         }.issubset(actions))
 
     def test_incomplete_request_cannot_enter_discovery(self):

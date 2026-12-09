@@ -16375,3 +16375,11 @@
 - `aa74d292b357` feat(telegram): export Owner message intake contracts
 
 <!-- activity-event:push:aa74d292b357af520cc3a28a0121ebbe2ee1dc48 -->
+
+## 2026-12-09T19:42:42.839Z — Push to refs/heads/feat/telegram-owner-message-ingress: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `059981ebdbdc` fix(telegram): avoid restaging duplicate voice updates
+
+<!-- activity-event:push:059981ebdbdcbddb3e864f70dab57b62e5b04042 -->

@@ -329,6 +329,18 @@ class TIAApplication:
             self._audit(actor, "tia.verification.record", "verification_check", check.check_id, business_id)
         return check
 
+    def list_verification_checks_as(
+        self, context: TrustedRequestContext, *,
+        counterparty_id: str, business_id: str, limit: int = 200,
+    ) -> tuple[VerificationCheck, ...]:
+        actor = self._authorize_business(context, "tia.counterparty.read", business_id)
+        self.counterparties.get(counterparty_id, business_id=business_id)
+        records = self.verification.verification_repository.list_for_counterparty(
+            counterparty_id, business_id=business_id, limit=limit,
+        )
+        self._audit(actor, "tia.verification.list", "verification_check_collection", counterparty_id, business_id)
+        return records
+
     def create_rfq_as(
         self, context: TrustedRequestContext, rfq: RFQDraft,
     ) -> RFQDraft:

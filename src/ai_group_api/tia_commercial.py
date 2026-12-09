@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from uuid import uuid4
+from datetime import datetime, timezone
 
 from fastapi import Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -13,6 +14,7 @@ from tia.companies.models import CounterpartyProfile, CounterpartyRole
 from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
 from tia.evidence.models import EvidenceItem, EvidencePolarity
 from tia.evidence.sqlite_repository import EvidenceAlreadyExists
+from tia.verification.models import VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionError
 from tia.website_intelligence.pinned_http import WebsiteFetchError
 from tia.website_intelligence.url_policy import UnsafeWebsiteURLError
@@ -36,6 +38,13 @@ class TIACounterpartyCreateInput(BaseModel):
     roles: list[CounterpartyRole] = Field(min_length=1, max_length=20)
     source_refs: list[str] = Field(min_length=1, max_length=100)
     website_url: str | None = Field(default=None, max_length=2048)
+
+
+class TIAVerificationCreateInput(BaseModel):
+    criterion_key: str = Field(min_length=1, max_length=200)
+    outcome: VerificationOutcome
+    evidence_ids: list[str] = Field(min_length=1, max_length=100)
+    rationale: str = Field(min_length=1, max_length=5000)
 
 
 class TIAEvidenceCreateInput(BaseModel):
@@ -67,6 +76,20 @@ def _counterparty_payload(item: CounterpartyProfile) -> dict[str, object]:
         "source_refs": list(item.source_refs),
         "website_url": item.website_url,
         "status": item.status.value,
+    }
+
+
+def _verification_payload(item) -> dict[str, object]:
+    return {
+        "check_id": item.check_id,
+        "scope": {"group_id": item.scope.group_id, "company_id": item.scope.company_id, "business_id": item.scope.business_id},
+        "counterparty_id": item.counterparty_id,
+        "criterion_key": item.criterion_key,
+        "outcome": item.outcome.value,
+        "evidence_ids": list(item.evidence_ids),
+        "rationale": item.rationale,
+        "reviewed_by": item.reviewed_by,
+        "reviewed_at": item.reviewed_at,
     }
 
 
@@ -162,6 +185,39 @@ def register_tia_commercial_routes(app, tia_application) -> None:
         except Exception as exc:
             translate_error(exc)
 
+    async def record_verification(
+        counterparty_id: str,
+        payload: TIAVerificationCreateInput,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        try:
+            item = tia_application.record_verification_as(
+                context, counterparty_id=counterparty_id, business_id=business_id,
+                criterion_key=payload.criterion_key, outcome=payload.outcome,
+                evidence_ids=tuple(payload.evidence_ids), rationale=payload.rationale,
+                reviewed_at=datetime.now(timezone.utc).isoformat(),
+            )
+            return _verification_payload(item)
+        except Exception as exc:
+            translate_error(exc)
+
+    async def list_verifications(
+        counterparty_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=200, ge=1, le=500),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            items = tia_application.list_verification_checks_as(
+                context, counterparty_id=counterparty_id, business_id=business_id, limit=limit,
+            )
+            return {"items": [_verification_payload(item) for item in items], "count": len(items)}
+        except Exception as exc:
+            translate_error(exc)
+
     async def add_evidence(
         payload: TIAEvidenceCreateInput,
         request: Request,
@@ -197,6 +253,14 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/evidence", add_evidence,
         methods=["POST"], status_code=201, tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/counterparties/{counterparty_id}/verifications",
+        record_verification, methods=["POST"], status_code=201, tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/counterparties/{counterparty_id}/verifications",
+        list_verifications, methods=["GET"], tags=["tia-commercial"],
     )
     app.add_api_route(
         "/api/v1/tia/counterparties/{counterparty_id}/website-inspection",

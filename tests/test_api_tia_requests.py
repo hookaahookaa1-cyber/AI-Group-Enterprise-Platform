@@ -30,6 +30,7 @@ from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
 from tia.reporting.service import TIAReportService
 from tia.reporting.sqlite_repository import SQLiteTIAReportRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
+from tia.verification.service import CounterpartyVerificationService
 
 
 class _Principal:
@@ -108,7 +109,7 @@ class _Foundation:
             "tia.request.create", "tia.request.read", "tia.request.transition",
             "tia.discovery.run",
             "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
-            "tia.website.inspect",
+            "tia.website.inspect", "tia.verification.record",
             "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
             "tia.risk.review", "tia.report.generate",
@@ -174,7 +175,7 @@ class TIARequestApiTests(unittest.TestCase):
             risk_reviews=self.risk_review_service,
             reporting=self.reporting_service,
             discovery=DiscoveryIngestionService(self.discovery_repository),
-            verification=None,
+            verification=CounterpartyVerificationService(self.evidence, self.verifications),
             website_inspection=WebsiteInspectionService(self.evidence, fetcher=self.website_fetcher),
         )
         self.app = create_app(
@@ -508,6 +509,45 @@ class TIARequestApiTests(unittest.TestCase):
             "tia.request.transition",
         }.issubset(actions))
 
+
+    def test_counterparty_verification_is_evidence_bound_and_retrievable(self):
+        party = self.client.post("/api/v1/tia/counterparties", headers=self.headers, json={
+            "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+            "legal_name": "Andes Marine Oils SAC", "country": "Peru",
+            "roles": ["manufacturer", "exporter"], "source_refs": ["https://supplier.example/about"],
+        })
+        self.assertEqual(party.status_code, 201, party.text)
+        counterparty_id = party.json()["counterparty_id"]
+        evidence = self.client.post("/api/v1/tia/evidence", headers=self.headers, json={
+            "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+            "subject_type": "counterparty", "subject_id": counterparty_id,
+            "claim_key": "manufacturer_identity", "source_url": "https://supplier.example/about",
+            "source_name": "Supplier website", "collected_at": "2026-12-09T10:00:00Z",
+            "observation": "Website states that the company operates a fish oil processing plant.",
+            "polarity": "supports",
+        })
+        self.assertEqual(evidence.status_code, 201, evidence.text)
+        evidence_id = evidence.json()["evidence_id"]
+        path = f"/api/v1/tia/counterparties/{counterparty_id}/verifications"
+        recorded = self.client.post(path, params={"business_id": "BUS-TIA"}, headers=self.headers, json={
+            "criterion_key": "manufacturer_identity", "outcome": "confirmed",
+            "evidence_ids": [evidence_id],
+            "rationale": "A supporting website statement was reviewed; independent factory evidence remains outstanding.",
+        })
+        self.assertEqual(recorded.status_code, 201, recorded.text)
+        check = recorded.json()
+        self.assertEqual(check["outcome"], "confirmed")
+        self.assertEqual(check["evidence_ids"], [evidence_id])
+        self.assertEqual(check["reviewed_by"], "EMP-TIA-OWNER")
+        listed = self.client.get(path, params={"business_id": "BUS-TIA"})
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(listed.json()["count"], 1)
+        self.assertEqual(listed.json()["items"][0], check)
+        invalid = self.client.post(path, params={"business_id": "BUS-TIA"}, headers=self.headers, json={
+            "criterion_key": "manufacturer_identity", "outcome": "confirmed",
+            "evidence_ids": ["EVD-NOT-FOUND"], "rationale": "No matching source.",
+        })
+        self.assertEqual(invalid.status_code, 422, invalid.text)
 
     def test_counterparty_and_source_evidence_intake(self):
         created = self.client.post(

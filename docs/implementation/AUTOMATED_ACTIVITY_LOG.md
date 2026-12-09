@@ -14329,3 +14329,11 @@
 - `6900cab2cbff` docs(w1): reconcile FND-074 D05 queue status
 
 <!-- activity-event:push:6900cab2cbffc1e3bd4771c531c8a2162c8ef3b4 -->
+
+## 2026-12-09T18:37:12.872Z — Push to refs/heads/w1-d05-fnd074-company-factory-provision-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `156f29bbd309` docs(w1): remove FND-074 from unknown row family list
+
+<!-- activity-event:push:156f29bbd309d5c4d70f58a4cf1dece05ac46e7b -->

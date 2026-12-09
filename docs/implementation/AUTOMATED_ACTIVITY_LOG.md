@@ -17089,3 +17089,11 @@
 - Merge commit: a15e15db10d1814e3d4de6cd3302ecd12b3871d2
 
 <!-- activity-event:pull_request:synchronize:5741107574:276bb03c5aa54bc46cc424dbe1b06ac4f0cc8eb3 -->
+
+## 2026-12-09T20:00:59.511Z — Push to refs/heads/feat/telegram-bot-api-outbound-transport: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09d25116b851` test(telegram): cover oversized outbound API response
+
+<!-- activity-event:push:09d25116b851767600b9991c377b1c715c4f9ed6 -->

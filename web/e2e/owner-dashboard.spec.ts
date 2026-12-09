@@ -1,0 +1,122 @@
+import { expect, test } from "@playwright/test";
+
+const candidates = {
+  items: [
+    {
+      candidate_id: "candidate-1",
+      provider_id: "local-provider",
+      model_id: "research-model",
+      tier: "free",
+      status: "verified",
+      context_window_tokens: 32000,
+      input_price_per_million: "0",
+      output_price_per_million: "0",
+      capabilities: [],
+      rate_limit_notes: null,
+      privacy_notes: null,
+      region_notes: null,
+      strengths: [],
+      limitations: [],
+      sources: [],
+      last_verified_at: "2026-12-01T10:00:00Z",
+      version: 1,
+      recorded_at: "2026-12-01T10:00:00Z",
+    },
+    {
+      candidate_id: "candidate-2",
+      provider_id: "another-provider",
+      model_id: "general-model",
+      tier: "free",
+      status: "research",
+      context_window_tokens: null,
+      input_price_per_million: null,
+      output_price_per_million: null,
+      capabilities: [],
+      rate_limit_notes: null,
+      privacy_notes: null,
+      region_notes: null,
+      strengths: [],
+      limitations: [],
+      sources: [],
+      last_verified_at: null,
+      version: 1,
+      recorded_at: "2026-12-01T10:00:00Z",
+    },
+  ],
+};
+
+const evaluations = {
+  items: [
+    {
+      evaluation_id: "evaluation-1",
+      provider_id: "local-provider",
+      model_id: "research-model",
+      dataset_version: "fixture-v1",
+      started_at: "2026-12-01T10:00:00Z",
+      completed_at: "2026-12-01T10:01:00Z",
+      pass_rate: "0.9",
+      mean_factual_accuracy: "0.9",
+      mean_evidence_discipline: "0.95",
+      mean_language_quality: "0.85",
+      p95_latency_ms: 1200,
+      total_estimated_cost: "0",
+      results: [],
+    },
+  ],
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/ai/model-candidates", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(candidates) }),
+  );
+  await page.route("**/api/v1/ai/model-evaluations", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(evaluations) }),
+  );
+  await page.route("**/api/v1/ai/model-recommendations**", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        dataset_version: "fixture-v1",
+        generated_for: "playwright",
+        recommendation: null,
+        comparisons: [],
+        confidence: "low",
+        limitations: ["Playwright fixture data only."],
+      }),
+    }),
+  );
+});
+
+test("loads the real dashboard shell and displays API-backed overview data", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Model overview" })).toBeVisible();
+  await expect(page.getByText("Registered candidates")).toBeVisible();
+  await expect(page.getByText("2", { exact: true })).toBeVisible();
+  await expect(page.getByText("Evaluation runs")).toBeVisible();
+  await expect(page.getByText("90.0%", { exact: true })).toBeVisible();
+  await expect(page.getByText("Playwright fixture data only.")).toBeVisible();
+});
+
+test("navigates to the candidate catalogue and filters visible records", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Model catalogue" }).click();
+
+  await expect(page.getByRole("heading", { name: "Model catalogue" })).toBeVisible();
+  await expect(page.getByText("research-model")).toBeVisible();
+  await expect(page.getByText("general-model")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Filter candidates" }).fill("another-provider");
+
+  await expect(page.getByText("general-model")).toBeVisible();
+  await expect(page.getByText("research-model")).toHaveCount(0);
+});
+
+test("refreshes data without leaving the dashboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Refresh data/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Model overview" })).toBeVisible();
+  await expect(page.getByText("Evaluation runs")).toBeVisible();
+});

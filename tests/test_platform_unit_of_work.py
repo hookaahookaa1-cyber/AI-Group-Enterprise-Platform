@@ -109,6 +109,17 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
             self.db.execute("SELECT COUNT(*) FROM children").fetchone()[0], 0,
         )
 
+    def test_repository_early_commit_is_not_misreported_as_owner_commit(self):
+        with self.assertRaisesRegex(RuntimeError, "ended the transaction"):
+            with self.factory.transaction() as uow:
+                uow.repository("records").add("early-commit")
+                uow.repository("records").connection.commit()
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.UNKNOWN)
+        self.assertEqual(
+            self.db.execute("SELECT value FROM records").fetchone()[0],
+            "early-commit",
+        )
+
     def test_lost_commit_acknowledgement_is_reported_unknown(self):
         class LostCommitAckFactory(SQLiteRepositoryUnitOfWorkFactory):
             def _commit(self):

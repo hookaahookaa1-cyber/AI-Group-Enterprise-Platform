@@ -9168,3 +9168,14 @@
 - `aee8ea744738` docs(w1): record real FND-061 task claim evidence
 
 <!-- activity-event:push:aee8ea7447383064e04439d043ef526add972975 -->
+
+## 2026-12-09T03:23:23.798Z — PR #1173 opened: test(tia): bind FND-061 actor evidence to real task lease
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aee8ea7447383064e04439d043ef526add972975
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5725960812:aee8ea7447383064e04439d043ef526add972975 -->

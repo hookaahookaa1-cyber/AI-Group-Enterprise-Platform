@@ -17280,3 +17280,11 @@
 - `adeee940c9dd` fix(telegram): bound webhook body reads
 
 <!-- activity-event:push:adeee940c9dd43f80c6c4ee8f2c7d07ea91ae9b6 -->
+
+## 2026-12-09T20:27:08.781Z — Push to refs/heads/fix/telegram-webhook-bounded-body-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10ccf0551be6` test(telegram): verify bounded webhook streaming
+
+<!-- activity-event:push:10ccf0551be660e092496066a6da65289ec86cb9 -->

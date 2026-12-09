@@ -185,6 +185,24 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         self.assertTrue(result.company_created)
         self.assertTrue(result.business_created)
         self.assertEqual(result.status, CompanyProvisioningStatus.REGISTERED_PLANNED)
+        provisioning_events = self.repository.list_audit_events(
+            resource_type="company_provisioning",
+        )
+        self.assertEqual(len(provisioning_events), 1)
+        event = provisioning_events[0]
+        self.assertEqual(event.event_id, f"audit:company-provisioning:{result.provisioning_id}")
+        self.assertEqual(event.actor_id, "EMP-OWNER")
+        self.assertEqual(event.action, "company_factory.provision")
+        self.assertEqual(event.resource_type, "company_provisioning")
+        self.assertEqual(event.resource_id, result.provisioning_id)
+        self.assertEqual(event.scope_key, "group:G-1")
+        self.assertEqual(event.outcome, "registered_planned")
+        self.assertEqual(
+            event.reason,
+            f"Blueprint {blueprint.blueprint_id}@{blueprint.version} provisioned under Owner approval {request.request_id}",
+        )
+        self.assertEqual(event.occurred_at, "2026-11-30T12:00:00Z")
+        self.assertEqual(event.correlation_id, "provision-1")
         company = self.repository.companies[result.company_id]
         business = self.repository.businesses[result.business_id]
         self.assertEqual(company.operating_status, "planned")
@@ -203,6 +221,10 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         ), result)
         self.assertEqual(len(self.repository.companies), 2)
         self.assertEqual(len(self.repository.businesses), 1)
+        self.assertEqual(
+            self.repository.list_audit_events(resource_type="company_provisioning"),
+            (event,),
+        )
 
     def test_existing_company_blueprint_creates_business_without_new_company(self):
         blueprint = self.blueprint(

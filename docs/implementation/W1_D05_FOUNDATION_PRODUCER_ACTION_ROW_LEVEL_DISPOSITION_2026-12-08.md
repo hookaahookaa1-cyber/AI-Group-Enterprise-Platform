@@ -13,7 +13,7 @@ D05 approves the following **row-level policy dispositions** for the 77 direct F
 
 This is a D05 policy disposition, not a production witness implementation approval. It does not close D05 EC-01..EC-12, A1–A10, GAP-06/GAP-07 or W1/#521. It does not prove the 77 rows are an exhaustive producer inventory. Helper callers, indirect constructors, future source files and unenumerated dynamic values remain outside this bounded census.
 
-**Supplemental decision:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation, subject to D02/D04/Architecture-Security/AD-040 conditions. This changes only the exact row-level policy disposition; it does not authorize a live witness mapping.
+**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. These change only bounded row-level policy disposition; neither authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
 
 ## 2. Disposition counts
 
@@ -22,8 +22,8 @@ This is a D05 policy disposition, not a production witness implementation approv
 | WITNESS_REQUIRED | 36 | Future policy requirement for the named source/action; implementation remains blocked |
 | FOUNDATION_ONLY | 12 | Keep the authoritative Foundation event; no additional witness gate |
 | EXCLUDED_WITH_REASON | 8 | Excluded only from this organizational-scope witness schedule; retain native evidence/access controls |
-| UNKNOWN / NOT_PROVABLE | 14 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
-| MIXED | 7 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
+| UNKNOWN / NOT_PROVABLE | 13 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
+| MIXED | 8 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
 
 Mixed rows are not a fifth permission class. They require exact finite-value validation at runtime before any future mapping can be considered.
 
@@ -85,7 +85,7 @@ Mixed rows are not a fifth permission class. They require exact finite-value val
 | FND-052 | src/group_foundation/application.py:946 | EC-05 | "audit_history.read" | "audit_history" | "governance:audit" | "allowed" if is_owner else "denied" | EXCLUDED_WITH_REASON | Owner-only read observation; no export/download permission or witness requirement inferred. |
 | FND-053 | src/group_foundation/application.py:1001 | EC-01 | "identity_session.revoke_lifecycle" | "identity_session" | f"employee:{identity.employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
 | FND-054 | src/group_foundation/application.py:1020 | EC-06 (principal_identity→EC-01; assignment deferred) | f"registry.owner_write.{resource_type}" | resource_type | scope_key | "created" | MIXED — WITNESS_REQUIRED for Group/Company/Business/LegalEntity/Department/Employee/Role/ReportingRelationship; UNKNOWN for assignment and EC-01 principal_identity | Only eight structural resources are approved in EC-06. Exact dynamic value set and opaque scope binding remain gates. |
-| FND-055 | src/group_foundation/governance.py:240 | EC-03/EC-04 unresolved | action | resource_type | scope_key | outcome | UNKNOWN / NOT_PROVABLE | Shared helper spans decision/policy callers and accepts dynamic action/resource/scope; exact caller mapping required. |
+| FND-055 | src/group_foundation/governance.py:240 | EC-03 / EC-04 | {decision.create, decision.transition, policy.create, policy.transition} | {decision, policy} | scope_key validated on create; persisted record scope on transition | created / target.value | MIXED — FOUNDATION_ONLY for decision.create and policy.create; decision.transition WITNESS_REQUIRED for submitted/under_review/approved/rejected/deferred/superseded and FOUNDATION_ONLY for withdrawn; policy.transition WITNESS_REQUIRED for active/inactive/retired | Exact four callers and finite outcome sets are source-verified under D05-W1-FND055-001; D02 actor/principal, authorization, append/ack, stable identity, correlation and D04 rationale conditions remain open. |
 | FND-056 | src/group_foundation/evidence.py:230 | EC-05 | "evidence.register" | "evidence" | scope_key | "stored_unverified" | EXCLUDED_WITH_REASON | Evidence resource lifecycle uses a resource-reference scope; excluded from this organizational-scope witness schedule, not from native evidence controls. |
 | FND-057 | src/group_foundation/evidence.py:323 | EC-05 | "evidence.integrity_check" | "evidence" | scope_key | updated.status.value | EXCLUDED_WITH_REASON | Evidence resource lifecycle uses a resource-reference scope; excluded from this organizational-scope witness schedule, not from native evidence controls. |
 | FND-058 | src/group_foundation/sod_policy_registry.py:141 | EC-04 | "foundation.sod_policy.create_draft" | "foundation_sod_policy" | f"group:{policy.group_id}" | "draft" | FOUNDATION_ONLY | Draft creation is preparatory; preserve Foundation source record. |

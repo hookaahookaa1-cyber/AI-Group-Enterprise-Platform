@@ -19,12 +19,14 @@ from group_foundation.trusted_identity import (
 )
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.execution import AgentExecutionDenied, AgentExecutionService
+from tia.agents.execution import AgentExecutionDenied
 from tia.agents.contracts import AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer, FoundationModelUsageActorResolver
 from tia.agents.audit_sink import FoundationRegistryToolAuditSink
 from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
+from tia.agents.task_store import SQLiteAgentTaskStore
+from tia.agents.worker import TIAAgentTaskWorker
 from tia.agents.tool_broker import ToolBroker, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec
 
 
@@ -396,7 +398,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             db.close()
 
 
-    def test_policy_bound_execution_persists_authenticated_worker_as_foundation_tool_actor(self):
+    def test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor(self):
         app, task, role, base_authorizer = build_fixture(rotating=True)
         provider = WorkerCredentialProvider(base_authorizer.credential_provider)
         authorizer = FoundationAgentCapabilityAuthorizer(app, credential_provider=provider)
@@ -408,6 +410,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         policy_task = replace(task, execution_policy=policy)
 
         db = sqlite3.connect(":memory:")
+        store = SQLiteAgentTaskStore(db)
         ledger = SQLiteTIAToolInvocationLedger(db)
         tool_id = "tia.test.policy-bound-audit"
         output_contract = role.output_contracts[0]
@@ -429,20 +432,6 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                     payload={"accepted": True},
                 )
 
-        class LeaseValidator:
-            def __init__(self):
-                self.db = db
-                self.calls = []
-
-            def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
-                self.calls.append((task_id, worker_id, attempt_id, fencing_generation))
-                return (
-                    task_id == policy_task.task_id
-                    and worker_id == EMPLOYEE
-                    and attempt_id == "attempt-fnd061-1"
-                    and fencing_generation == 1
-                )
-
         adapter = Adapter()
         sink = FoundationRegistryToolAuditSink(app.repository)
         broker = ToolBroker(
@@ -450,7 +439,6 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             capability_authorizer=authorizer, audit_sink=sink,
             invocation_ledger=ledger,
         )
-        lease_validator = LeaseValidator()
 
         class Executor:
             async def run(self, context):
@@ -470,21 +458,19 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 )
 
         executor = Executor()
+        now = datetime.now(timezone.utc)
+        store.enqueue(policy_task, now=now)
+        worker = TIAAgentTaskWorker(store, authorizer=authorizer, executor=executor)
         try:
-            result = asyncio.run(AgentExecutionService().execute(
-                policy_task, authorizer=authorizer, executor=executor,
-                fencing_generation=1, lease_validator=lease_validator,
-                worker_id=EMPLOYEE, attempt_id="attempt-fnd061-1",
-            ))
+            run = asyncio.run(worker.run_once(worker_id=EMPLOYEE, now=now))
 
-            self.assertEqual(result.status, AgentTaskStatus.SUCCEEDED)
+            self.assertEqual((run.claimed, run.succeeded), (1, 1))
             self.assertTrue(executor.context.worker_identity_verified)
             self.assertEqual(executor.context.worker_id, EMPLOYEE)
-            self.assertEqual(executor.context.attempt_id, "attempt-fnd061-1")
-            self.assertGreaterEqual(len(lease_validator.calls), 2)
-            self.assertTrue(all(call == (
-                policy_task.task_id, EMPLOYEE, "attempt-fnd061-1", 1,
-            ) for call in lease_validator.calls))
+            self.assertTrue(executor.context.attempt_id)
+            stored = store.get(policy_task.task_id)
+            self.assertEqual(stored.selected_worker_id, EMPLOYEE)
+            self.assertEqual(stored.last_attempt_id, executor.context.attempt_id)
             self.assertEqual(adapter.actor_ids, [ROLE_ID])
             self.assertEqual(adapter.scopes, [(SCOPE, "CORR-1", "TASK-1")])
 
@@ -496,7 +482,10 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             self.assertTrue(all(event.actor_id == EMPLOYEE for event in events))
             self.assertTrue(all(event.action == "tia.tool.invoke" for event in events))
             self.assertTrue(all(event.scope_key == "business:BUSINESS-1" for event in events))
-            self.assertTrue(all("attempt_id=attempt-fnd061-1" in event.reason for event in events))
+            self.assertTrue(all(
+                f"attempt_id={executor.context.attempt_id}" in event.reason
+                for event in events
+            ))
             self.assertTrue(all("raw-secret-or-payload" not in event.reason for event in events))
             sessions = app.sessions.list_for_employee(EMPLOYEE)
             self.assertTrue(sessions)

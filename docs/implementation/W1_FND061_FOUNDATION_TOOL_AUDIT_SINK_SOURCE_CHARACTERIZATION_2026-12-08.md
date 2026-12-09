@@ -339,13 +339,13 @@ After those decisions, the acceptance test should use one in-memory Foundation i
 
 ## 8. Bounded policy-bound actor-to-event regression — 2026-12-09
 
-A focused regression was added to `tests/test_tia_foundation_authorizer.py`. It invokes `AgentExecutionService.execute` with an immutable READ_ONLY execution policy, a worker-specific credential provider, the concrete `FoundationAgentCapabilityAuthorizer`, a live attempt-validator fixture, `ToolBroker`, and `FoundationRegistryToolAuditSink(app.repository)`.
+A focused regression was extended in `tests/test_tia_foundation_authorizer.py`. It enqueues an immutable READ_ONLY policy-bound task in `SQLiteAgentTaskStore`, claims it through `TIAAgentTaskWorker.run_once(worker_id=...)`, and executes through the concrete `FoundationAgentCapabilityAuthorizer`, `ToolBroker`, and `FoundationRegistryToolAuditSink(app.repository)`. The task store and invocation ledger share the exact same SQLite connection, so the broker's fenced invocation claim consults the task store's real worker/attempt lease validator.
 
 The single in-process execution asserts:
 
 - Foundation authentication resolves the virtual-agent principal to `EMP-ORCHESTRATOR`, and the authorizer requires that employee ID to equal the claimed `worker_id`.
-- The exact task role, Group/Company/Business Scope, task ID, correlation ID, worker ID and attempt ID reach the execution context and broker.
+- The real task-store claim selects the worker and creates the attempt ID; the exact task role, Group/Company/Business Scope, task ID, correlation ID, worker ID and attempt ID reach the execution context and broker.
 - The adapter receives the role ID as its adapter actor, while the Foundation `tia.tool.invoke` start and completed events record the authenticated worker/employee ID. The distinction is intentional and preserved.
 - Both persisted events retain the exact Business scope, correlation and attempt reference; the temporary Foundation sessions are revoked.
 
-**Evidence boundary:** this is an in-process reference-path integration test with an in-memory Foundation repository and a test lease validator sharing the invocation-ledger SQLite connection. It does not exercise a real `SQLiteAgentTaskStore.claim()` lease, external issuer/provider, independently durable audit repository, typed append acknowledgement, lost-ack recovery, production composition, or deployment. It does not test or approve the role-only actor path. FND-061 remains PARTIAL / OPEN.
+**Evidence boundary:** this is an in-process reference integration test with an in-memory Foundation repository and a real SQLite reference task store / invocation ledger sharing one connection. It does not establish external issuer/provider configuration, independently durable audit storage, typed append acknowledgement, append lost-ack recovery, production composition, or deployment. It does not prove that the selected scope was independently authorized at task creation, and it does not test or approve the role-only actor path. FND-061 remains PARTIAL / OPEN.

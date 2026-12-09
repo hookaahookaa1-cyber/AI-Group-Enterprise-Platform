@@ -199,6 +199,11 @@ class TIAReportService:
                     f"{result.offer_id}: missing cost component {key}"
                     for key in result.missing_components
                 )
+        for item in verifications:
+            if item.outcome.value == "unverified":
+                open_items.append(
+                    f"{item.counterparty_id}: criterion {item.criterion_key} is unverified; collect and review source evidence."
+                )
         for item in risk_reviews:
             for flag in item.flags:
                 if flag.mitigation:

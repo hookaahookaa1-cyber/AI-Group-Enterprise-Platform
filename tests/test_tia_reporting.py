@@ -211,6 +211,33 @@ class TIAReportServiceTests(unittest.TestCase):
         self.assertIn("HOLD_FOR_CLARIFICATION", report.markdown.upper())
         self.assertIn("not a legal or regulatory certification", report.markdown)
 
+    def test_unverified_criteria_are_explicit_open_items_without_evidence(self):
+        check = self.verification_service.record(
+            business_id="BUS-TIA",
+            group_id="GRP-001",
+            counterparty_id=self.counterparty.counterparty_id,
+            criterion_key="production_capacity",
+            outcome=VerificationOutcome.UNVERIFIED,
+            evidence_ids=(),
+            rationale="No current production records have been received.",
+            reviewed_by="EMP-001",
+            reviewed_at="2026-11-27T14:16:00Z",
+            scope=self.scope,
+        )
+        report = self.service.generate(
+            request_id=self.request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-11-27T14:40:00Z",
+        )
+        self.assertEqual(check.evidence_ids, ())
+        self.assertIn("production_capacity: unverified", report.markdown)
+        self.assertIn(
+            "CP-REPORT-001: criterion production_capacity is unverified; collect and review source evidence.",
+            report.open_items,
+        )
+        self.assertIn("production_capacity: unverified", report.sections[3].body)
+
     def test_report_round_trip_and_business_scope(self):
         report = self.service.generate(
             request_id=self.request.request_id,

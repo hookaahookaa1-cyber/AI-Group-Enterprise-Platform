@@ -13120,3 +13120,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5738410460:b77f0e3b89d188f589e26e860a4ce5762ac49716 -->
+
+## 2026-12-09T17:07:48.937Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559367564
+- First line: Opened PR for FND-003–011 caller refinement. Current-main TIAApplication has 16 `_authorize_business` callsites with 11 exact permission values. Crucial branch boundary: it calls Foundation check_business_access_as / AccessController.requir
+
+<!-- activity-event:comment:7559367564 -->

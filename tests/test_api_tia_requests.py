@@ -1,6 +1,7 @@
 """HTTP acceptance tests for authenticated TIA trade-request routes."""
 from contextlib import contextmanager
 import sqlite3
+from decimal import Decimal
 import unittest
 from types import SimpleNamespace
 
@@ -10,6 +11,8 @@ from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import ApprovalRequestStatus, Scope
 from tia.application import TIAApplication
+from tia.analysis.repository import SQLiteCommercialAnalysisRepository
+from tia.analysis.service import CommercialAnalysisService
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.offers.intake import OfferIntakeService
@@ -94,7 +97,7 @@ class _Foundation:
             "tia.request.create", "tia.request.read", "tia.request.transition",
             "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
             "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
-            "tia.offer.receive", "tia.offer.read",
+            "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
         }:
             raise PermissionError("denied")
 
@@ -108,6 +111,10 @@ class TIARequestApiTests(unittest.TestCase):
         self.evidence = SQLiteTIAEvidenceRepository(self.connection)
         self.rfqs = SQLiteRFQRepository(self.connection)
         self.offers = SQLiteOfferRepository(self.connection)
+        self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
+        self.commercial_analysis = CommercialAnalysisService(
+            offers=self.offers, analyses=self.analyses,
+        )
         self.offer_intake = OfferIntakeService(
             requests=self.repository,
             counterparties=self.counterparties,
@@ -122,6 +129,7 @@ class TIARequestApiTests(unittest.TestCase):
             rfqs=self.rfqs,
             offer_intake=self.offer_intake,
             offers=self.offers,
+            commercial_analysis=self.commercial_analysis,
             discovery=None,
             verification=None,
             website_inspection=None,
@@ -146,6 +154,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/tia/evidence", paths)
         self.assertNotIn("/api/v1/tia/rfqs", paths)
         self.assertNotIn("/api/v1/tia/offers", paths)
+        self.assertNotIn("/api/v1/tia/analyses", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
 
@@ -460,10 +469,49 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(listed.json()["count"], 1)
         self.assertEqual(listed.json()["items"][0]["offer_id"], offer["offer_id"])
 
+        analysis_response = self.client.post(
+            "/api/v1/tia/analyses",
+            params={"request_id": request_id, "business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={
+                "scenarios": [{
+                    "offer_id": offer["offer_id"],
+                    "base_currency": "USD",
+                    "offer_fx_rate_to_base": "1",
+                    "required_component_keys": ["freight", "insurance"],
+                    "cost_components": [
+                        {
+                            "key": "freight", "amount_per_tonne": "100",
+                            "currency": "USD", "fx_rate_to_base": "1",
+                        },
+                        {
+                            "key": "insurance", "amount_per_tonne": "20",
+                            "currency": "USD", "fx_rate_to_base": "1",
+                        },
+                    ],
+                    "selling_price_per_tonne": "1500",
+                    "selling_price_currency": "USD",
+                    "selling_price_fx_rate_to_base": "1",
+                    "assumptions": ["Freight quote is valid for the trial lot."],
+                    "excluded_costs": ["Import duties not yet confirmed."],
+                }],
+            },
+        )
+        self.assertEqual(analysis_response.status_code, 201, analysis_response.text)
+        analysis = analysis_response.json()
+        self.assertEqual(analysis["request_id"], request_id)
+        self.assertTrue(analysis["ranking_complete"])
+        self.assertEqual(analysis["ranked_offer_ids"], [offer["offer_id"]])
+        result = analysis["results"][0]
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["total_landed_cost_per_tonne"], "1370")
+        self.assertEqual(result["gross_margin_per_tonne"], "130")
+        self.assertGreater(Decimal(result["gross_margin_percent"]), Decimal("8.6"))
+
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertTrue({
             "tia.rfq.create", "tia.rfq.submit_for_approval",
-            "tia.offer.receive", "tia.offer.read",
+            "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
         }.issubset(actions))
 
     def test_incomplete_request_cannot_enter_discovery(self):

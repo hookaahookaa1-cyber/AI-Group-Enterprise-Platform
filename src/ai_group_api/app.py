@@ -195,9 +195,11 @@ def create_app(
         from .tia_requests import register_tia_request_routes
         from .tia_commercial import register_tia_commercial_routes
         from .tia_outreach import register_tia_outreach_routes
+        from .tia_analysis import register_tia_analysis_routes
         register_tia_request_routes(app, tia_application)
         register_tia_commercial_routes(app, tia_application)
         register_tia_outreach_routes(app, tia_application)
+        register_tia_analysis_routes(app, tia_application)
     return app
 
 

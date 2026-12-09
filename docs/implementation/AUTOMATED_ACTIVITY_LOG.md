@@ -9792,3 +9792,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48223401560:1:failure -->
+
+## 2026-12-09T03:47:17.134Z — Push to refs/heads/feat/tia-risk-review-and-report-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `442b49719fa2` test(tia-api): assert report mitigation with offer reference
+
+<!-- activity-event:push:442b49719fa26a3743faa016056ef06c1e3320fe -->

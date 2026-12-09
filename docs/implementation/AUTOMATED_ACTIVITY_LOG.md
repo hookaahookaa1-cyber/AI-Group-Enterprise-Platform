@@ -9057,3 +9057,11 @@
 - `73b8ae953418` test(tia): prove policy-bound worker audit actor continuity
 
 <!-- activity-event:push:73b8ae95341874bdb5d47231b89a1fb9dd1e9b1d -->
+
+## 2026-12-09T03:20:06.095Z — Push to refs/heads/test/w1-fnd061-policy-bound-actor-chain-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7bce025b316f` test(tia): bind lease validator to invocation ledger fixture
+
+<!-- activity-event:push:7bce025b316fcc315c1351f032af41d5b531eef8 -->

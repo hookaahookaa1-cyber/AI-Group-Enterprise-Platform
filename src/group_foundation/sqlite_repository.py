@@ -45,7 +45,7 @@ class SQLiteRepositoryQuarantinedError(RuntimeError):
 
 
 class SQLiteRegistryRepository(InMemoryRegistryRepository):
-    """Durable SQLite adapter with the same read model as the in-memory adapter."""
+    """Durable SQLite adapter; one instance is bound to one Foundation connection."""
 
     def __getattribute__(self, name):
         if not name.startswith("_") and name not in {"transaction", "close"}:

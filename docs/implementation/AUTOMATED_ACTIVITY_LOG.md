@@ -10438,3 +10438,14 @@
 - `45dd69cb117b` feat(tia): expose scoped counterparty evidence history (#1187)
 
 <!-- activity-event:push:45dd69cb117b221abfdd4c5acea440f5153db134 -->
+
+## 2026-12-09T04:17:09.991Z — PR #1187 closed: feat(tia): expose scoped counterparty evidence history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3d58ec74b48fbe20d4f191946f257d17ad2c13fc
+- Base: main
+- Merged: true
+- Merge commit: 45dd69cb117b221abfdd4c5acea440f5153db134
+
+<!-- activity-event:pull_request:closed:5726516317:3d58ec74b48fbe20d4f191946f257d17ad2c13fc -->

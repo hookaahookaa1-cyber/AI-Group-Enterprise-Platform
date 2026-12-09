@@ -9241,3 +9241,14 @@
 - `91a2a801c4cb` docs(w1): reconcile FND-074 audit and retry evidence
 
 <!-- activity-event:push:91a2a801c4cb056b806f722c76b6b2907e9dae4c -->
+
+## 2026-12-09T03:25:39.842Z — PR #1174 opened: test(company-factory): isolate nested provisioning audit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 91a2a801c4cb056b806f722c76b6b2907e9dae4c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5725984585:91a2a801c4cb056b806f722c76b6b2907e9dae4c -->

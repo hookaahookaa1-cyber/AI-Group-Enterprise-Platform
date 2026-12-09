@@ -8989,3 +8989,14 @@
 - `284909064cf4` test(foundation): cover caller-owned nested savepoint failure
 
 <!-- activity-event:push:284909064cf42df2b80cf16e379e600a0b4f07c4 -->
+
+## 2026-12-09T03:16:01.623Z — PR #1171 synchronize: fix(foundation): isolate nested SQLite transaction failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 284909064cf42df2b80cf16e379e600a0b4f07c4
+- Base: main
+- Merged: false
+- Merge commit: 744e64057b2ec1f5b02632ab23c12199f6eef7e6
+
+<!-- activity-event:pull_request:synchronize:5725875718:284909064cf42df2b80cf16e379e600a0b4f07c4 -->

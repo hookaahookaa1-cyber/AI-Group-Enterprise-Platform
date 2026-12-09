@@ -9930,3 +9930,14 @@
 - `061100dccb01` test(tia): keep website inspection test imports minimal
 
 <!-- activity-event:push:061100dccb01a661dda8b258999ba8a21f6e0402 -->
+
+## 2026-12-09T03:53:21.723Z — PR #1181 opened: feat(tia): make built-in website inspection the default
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 061100dccb01a661dda8b258999ba8a21f6e0402
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726271724:061100dccb01a661dda8b258999ba8a21f6e0402 -->

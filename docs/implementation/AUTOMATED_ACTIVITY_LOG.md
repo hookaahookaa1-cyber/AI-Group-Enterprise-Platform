@@ -16912,3 +16912,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48391851167:1:skipped -->
+
+## 2026-12-09T19:57:17.357Z — Push to refs/heads/feat/telegram-bot-api-outbound-transport: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fd6f89d95dd` fix(telegram): restrict credentials to official Bot API host
+
+<!-- activity-event:push:8fd6f89d95ddae0e7f9ad82db7099c39c1d48118 -->

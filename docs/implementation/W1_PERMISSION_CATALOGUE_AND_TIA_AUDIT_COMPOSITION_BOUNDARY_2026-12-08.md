@@ -1,7 +1,7 @@
 # W1 — Permission Catalogue and TIA Tool-Audit Composition Boundary
 
 **Date:** 2026-12-08  
-**Evidence baseline:** `main` commit `d66560317ac6dada9403ba7ed4d7dd8fb2ce8f7c`  
+**Evidence baseline:** `main` commit `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; post-PR #1231)  
 **Disposition:** Source characterization only — W1 remains OPEN / BLOCKING W2. No runtime, permission, deployment, provider, credential, or production setting changed.
 
 ## 1. Purpose and scope
@@ -104,3 +104,16 @@ The bounded repository code search found this concrete sink construction in the 
 This note changes documentation only. It does not activate permissions, create grants, change assignments, select a production repository, configure credentials, enable tools/providers, start workers, or authorize deployment.
 
 W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. W2–W7 remain unaccepted. No phase acceptance is claimed.
+
+
+## 7. Permission-ID and audit-action bounds — current-main follow-up (2026-12-09)
+
+The inspected source/schema does not establish a finite permission-ID grammar or maximum length:
+
+- PermissionDefinition carries permission_id as str without field validation.
+- PermissionGovernanceMixin.create_permission_definition checks only non-empty stripped permission_id and description.
+- permission_catalog DDL uses permission_id TEXT PRIMARY KEY with no length/grammar CHECK.
+- AccessController.require and ScopedAccessMixin.require_scope accept dynamic permission strings and use them as AuditEvent.action. FND-003 occurs before permission-catalog lookup, so even an unregistered permission string can be copied into the denial event action.
+- AuditEvent fields are plain str values without model-level bounds. FND-005–011 event IDs interpolate actor_id, permission, business_id and sometimes audit count.
+
+D04 must decide a bounded permission-ID grammar and maximum UTF-8 byte length; D02 must enforce validation before event creation and avoid embedding raw caller-controlled values in event IDs. Do not truncate values or silently choose a limit. The test fixture catalogue and TIA source constants are not production catalogue evidence.

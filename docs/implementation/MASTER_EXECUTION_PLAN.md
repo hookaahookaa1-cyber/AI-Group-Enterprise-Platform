@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.83 — W1 D05 FND-033 row disposition and 77-row count reconciliation (2026-12-09)
+**Version:** 3.84 — W1 D02 unresolved-row queue FND-033 separation correction (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `02bdb3fb17e9f5af24965bced0d5ae62fd9a5e75` (2026-12-09; PR #1221 reconciled EC-10 witness and GAP-07 completeness)
+**Current main HEAD before this documentation increment:** `a2c09c29bc1443359a7289527be43b3a79771474` (2026-12-09; PR #1222 reconciled FND-033 and the D05 77-row disposition counts)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3280,3 +3280,10 @@ Added `docs/implementation/W1_D05_FND033_ROW_DISPOSITION_AND_77_ROW_COUNT_RECONC
 - Reaffirmed that WITNESS_REQUIRED is a future policy obligation, not a live witness mapping; no all-events witness assumption or wildcard dynamic action inclusion.
 
 Documentation/source reconciliation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. D02/D01/D04/Architecture-Security and AD-040 remain separate gates; GAP-06/GAP-07 and EC-10 remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+
+### 17.104 W1 D02 — unresolved Foundation producer queue / FND-033 separation correction — 2026-12-09
+
+Corrected the opening classification in `docs/implementation/W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`: the 14 UNKNOWN rows are FND-003–011, FND-028–029, FND-055, FND-061 and FND-074. FND-033 is a separate D02 technical follow-through item after D05-W1-EC01-002 classified it EC-01 / WITNESS_REQUIRED; it is not part of the 14-row UNKNOWN arithmetic.
+
+No row status or technical requirement changed. Documentation-only; no application tests run or runtime/production changes. D02/D01/D04/Architecture-Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.

@@ -32,6 +32,7 @@ Current-main source establishes:
 5. `tests/test_tia_foundation_authorizer.py::test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor` proves the in-process reference path persists worker ID and attempt ID in the Foundation events while the adapter receives the distinct role ID.
 6. The concrete `SQLiteDiscoveryCandidateToolAdapter` is a reference INTERNAL_WRITE adapter that rejects non-policy-bound calls and enforces task/worker/attempt/scope/effect/claim checks under a shared SQLite transaction. It is not automatically wired into production runtime composition.
 7. The current TIA provider and website inspection adapters are READ_ONLY; no concrete TIA EXTERNAL_SIDE_EFFECT adapter or production ToolRegistry/runtime composition was found in the bounded source search.
+8. Important D02/Architecture-Security boundary: `AgentExecutionService` permits role-only tasks without an execution_policy, and ToolBroker applies its effect-class ceiling and destination-fencing admission gate only when an execution_policy is present. The current Discovery Candidate INTERNAL_WRITE adapter independently rejects non-policy-bound calls. The generic broker alone does not prove that every future injected effectful adapter rejects ungoverned tasks; this must be enforced and tested before any production effectful adapter is composed.
 
 ## 3. Role-only disposition
 
@@ -45,7 +46,8 @@ The role-only path remains a supported source/runtime branch; this decision does
 4. D02 must prove task-scope provenance at task creation and the immutable execution-policy approval boundary.
 5. D04 must approve a closed metadata allowlist and bounded identifier/reason representation. Do not retain raw payloads, secrets or arbitrary free text.
 6. Provider/website adapters are READ_ONLY. The Discovery Candidate INTERNAL_WRITE adapter is a local SQLite reference implementation only. No concrete TIA external-side-effect adapter is present; any future adapter requires exact human approval, destination idempotency/fencing and independent conformance.
-7. Production credential issuer/provider, audit repository durability, runtime composition, deployment, alerting/operations and AD-040 independent assurance remain open.
+7. The generic ToolBroker does not enforce effect-class or destination-fencing gates for role-only tasks without an execution_policy; any future injected effectful adapter must independently fail closed or an approved broker-level guard must be added before production composition.
+8. Production credential issuer/provider, audit repository durability, runtime composition, deployment, alerting/operations and AD-040 independent assurance remain open.
 
 ## 5. Non-authorization
 

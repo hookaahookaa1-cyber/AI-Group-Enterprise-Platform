@@ -14257,3 +14257,11 @@
 - `f89368bdad35` docs(w1): remove FND-074 from D05 unknown queue
 
 <!-- activity-event:push:f89368bdad35e5b2078e5f5ce27edd50bbc8f12b -->
+
+## 2026-12-09T18:36:08.166Z — Push to refs/heads/w1-d05-fnd074-company-factory-provision-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5616f148a4a4` docs(governance): record FND-074 D05 disposition
+
+<!-- activity-event:push:5616f148a4a47ac20d4fe1a86aeb375db7ea2a76 -->

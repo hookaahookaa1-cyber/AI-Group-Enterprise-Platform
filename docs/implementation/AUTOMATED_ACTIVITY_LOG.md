@@ -10587,3 +10587,14 @@
 - `4fb702eff408` fix(tia): validate discovery candidate source metadata
 
 <!-- activity-event:push:4fb702eff4088f11652e54f0083827e57c99c351 -->
+
+## 2026-12-09T04:37:19.480Z — PR #1191 opened: fix(tia): validate discovery candidate source metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4fb702eff4088f11652e54f0083827e57c99c351
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726730998:4fb702eff4088f11652e54f0083827e57c99c351 -->

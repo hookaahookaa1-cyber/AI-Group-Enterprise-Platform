@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.82 — W1 EC-10 witness and GAP-07 completeness current-main reconciliation (2026-12-09)
+**Version:** 3.83 — W1 D05 FND-033 row disposition and 77-row count reconciliation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `c61f4a33bf87d1da6dbd0d8a2e74c41400114484` (2026-12-09; PR #1220 documented Foundation audit event identity and append acknowledgement)
+**Current main HEAD before this documentation increment:** `02bdb3fb17e9f5af24965bced0d5ae62fd9a5e75` (2026-12-09; PR #1221 reconciled EC-10 witness and GAP-07 completeness)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3267,3 +3267,16 @@ Added `docs/implementation/W1_EC10_GAP07_CURRENT_MAIN_RECONCILIATION_2026-12-09.
 - No implementation or test change. EC-10, GAP-06/GAP-07, D02, D01, D04, Architecture/Security and applicable assurance remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; production gates NOT PROVEN.
 
 Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes.
+
+
+### 17.103 W1 D05 — FND-033 row disposition and 77-row count reconciliation — 2026-12-09
+
+Added `docs/implementation/W1_D05_FND033_ROW_DISPOSITION_AND_77_ROW_COUNT_RECONCILIATION_2026-12-09.md` against main `02bdb3fb17e9f5af24965bced0d5ae62fd9a5e75`.
+
+- Recounted the 77 actual direct-constructor rows in D05-W1-ROW-001: **36 WITNESS_REQUIRED, 12 FOUNDATION_ONLY, 8 EXCLUDED_WITH_REASON, 14 UNKNOWN / NOT_PROVABLE and 7 MIXED**.
+- Corrected the stale §17 count in the companion coverage reconciliation (35/15): D05-W1-EC01-002 already moves exact row FND-033 `request.authentication_boundary.denied` to EC-01 / WITNESS_REQUIRED. The D02 unresolved-row queue already records that FND-033 is excluded from the 14 UNKNOWN policy rows.
+- Preserved the exact two request-boundary denial branches and their exclusions. The opaque `identity` scope is not organizational scope and must not be widened.
+- Separated closure: FND-033 D05 policy classification CLOSED; D02 identity/append/ack/fault behavior OPEN; repository-wide producer/action census remains non-exhaustive.
+- Reaffirmed that WITNESS_REQUIRED is a future policy obligation, not a live witness mapping; no all-events witness assumption or wildcard dynamic action inclusion.
+
+Documentation/source reconciliation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. D02/D01/D04/Architecture-Security and AD-040 remain separate gates; GAP-06/GAP-07 and EC-10 remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.

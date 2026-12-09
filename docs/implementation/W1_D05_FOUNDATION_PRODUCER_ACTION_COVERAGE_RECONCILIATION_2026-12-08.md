@@ -182,3 +182,10 @@ The bounded 77-row direct AuditEvent constructor census now has a separate deleg
 This closes only the D05 policy-disposition gap for those 77 direct constructor rows. It does not convert the bounded source census into an exhaustive producer inventory, bind indirect/helper callers, prove production composition reachability, complete D02 actor/scope/transaction/append/ack mapping, or authorize any witness bridge. Every WITNESS_REQUIRED value remains blocked on the D05/D04/D02/Architecture-Security implementation gates. Unknown and unlisted dynamic values remain UNKNOWN.
 
 Accordingly, “exact coverage schedule not complete” remains true for the repository-wide source and technical mapping, but no longer means that the bounded 77 direct rows lack a D05 policy disposition.
+
+
+## 18. D05-W1-EC01-002 FND-033 row-count correction — 2026-12-09
+
+The §17 disposition counts above are superseded by the current row-level schedule and supplemental decision. D05-W1-EC01-002 classifies FND-033 as EC-01 / `WITNESS_REQUIRED`, so it is no longer one of the UNKNOWN rows. Recounting all 77 rows in the row-level schedule gives **36 WITNESS_REQUIRED, 12 FOUNDATION_ONLY, 8 EXCLUDED_WITH_REASON, 14 UNKNOWN / NOT_PROVABLE and 7 MIXED**. The total remains 77. This is a count/status reconciliation only; it does not change any row beyond the already-recorded FND-033 supplemental disposition.
+
+FND-033 is CLOSED for D05 row-level policy classification only. Its D02 technical closure remains OPEN (stable identity, same-event resolution, append rejection/lost acknowledgement, caller-denial preservation and transaction/adapter semantics). Repository-wide producer/action coverage remains non-exhaustive. No witness bridge or runtime implementation is authorized. See `W1_D05_FND033_ROW_DISPOSITION_AND_77_ROW_COUNT_RECONCILIATION_2026-12-09.md`.

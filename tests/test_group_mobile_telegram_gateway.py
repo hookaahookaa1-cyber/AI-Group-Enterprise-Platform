@@ -106,6 +106,29 @@ class TelegramOwnerGatewayTests(unittest.TestCase):
         self.assertNotIn("chat-1", delivery.envelope.encode())
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM telegram_owner_inbox").fetchone()[0], 1)
 
+    def test_authorized_command_reaches_worker_delivery_and_is_acknowledged(self):
+        event_id = self.gateway.receive(self.update(), webhook_secret=SECRET)
+
+        deliveries = self.outbox.claim(limit=1)
+        self.assertEqual(len(deliveries), 1)
+        delivery = deliveries[0]
+        self.assertEqual(delivery.envelope.event_id, event_id)
+        self.assertEqual(
+            delivery.envelope.event_type,
+            "mobile.telegram.owner_command.accepted",
+        )
+        self.assertEqual(delivery.envelope.payload["command_name"], "status")
+        self.assertEqual(delivery.envelope.payload["source"], "telegram")
+        self.assertTrue(delivery.claim_token)
+
+        acknowledged = self.outbox.acknowledge(
+            event_id,
+            delivery.claim_token,
+        )
+        self.assertTrue(acknowledged)
+        self.assertEqual(self.outbox.get(event_id).status.value, "ACKNOWLEDGED")
+        self.assertEqual(self.outbox.claim(limit=1), [])
+
     def test_duplicate_telegram_update_is_rejected_and_not_republished(self):
         event_id = self.gateway.receive(self.update(), webhook_secret=SECRET)
         with self.assertRaises(TelegramDuplicateUpdate):

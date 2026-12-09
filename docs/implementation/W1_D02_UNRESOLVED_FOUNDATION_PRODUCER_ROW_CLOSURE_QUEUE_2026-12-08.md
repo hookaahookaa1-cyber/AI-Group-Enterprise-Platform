@@ -24,6 +24,30 @@ The UNKNOWN count is 9 + 2 + 1 + 1 + 1 = 14. Rows FND-054, FND-060, FND-062–06
 ## 2. Exact row-family closure requirements
 
 ### 2.1 FND-003–011 — AccessController.require (9 rows)
+### 2.1.1 Bounded in-repository dynamic-permission caller expansion — 2026-12-09
+
+Current-main source review of `src/tia/application.py` found 16 call expressions to `TIAApplication._authorize_business` using 11 exact permission values:
+
+| Permission passed to `_authorize_business` | Call-site lines |
+|---|---:|
+| `tia.request.read` | 116, 124, 140 |
+| `tia.request.transition` | 160 |
+| `tia.counterparty.read` | 195, 204, 356 |
+| `tia.discovery.run` | 238, 254 |
+| `tia.website.inspect` | 319 |
+| `tia.verification.record` | 334 |
+| `tia.rfq.read` | 389 |
+| `tia.rfq.submit` | 400 |
+| `tia.offer.read` | 459 |
+| `tia.risk.review` | 493 |
+| `tia.report.generate` | 514 |
+
+These are not 16 direct calls to `AccessController.require`. In `_authorize_business`, the Foundation `check_business_access_as` / `AccessController.require` path is taken only when the requested Business is absent from `foundation.repository.businesses`; it produces the FND-003 target-not-found branch. When the Business exists, TIA delegates to `check_scope_access_as` / `require_scope`, a distinct producer family. Do not map these TIA permissions to FND-004–011 on the basis of this callsite list.
+
+The TIA set is an in-repository source expansion, not proof of all external API/runtime callers, deployed route reachability, active permission-catalogue membership or production composition. It does not close FND-003–011. Exact caller-supplied values to the public FoundationApplication dynamic permission methods remain externally unbounded unless the authoritative ingress/composition inventory proves otherwise.
+
+The separate `AuthorizedPlatformCommandService` six-call family remains unbound to Foundation in non-test source; its four constants are not evidence of active catalogue rows or deployed Foundation events. See the companion characterization note for the exact TIA callsite expansion and branch distinction.
+
 
 **Observed source:** `src/group_foundation/access_control.py`, direct `AuditEvent` construction at the nine bounded schedule locations. The action is the `permission` argument for denied and allowed authorization outcomes; the code separately checks the target Business, active permission-catalogue definition, registered employee, active assignment, role-permission mapping, identity status, grant and Owner-reserved approval.
 

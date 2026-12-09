@@ -14936,3 +14936,11 @@
 - `8fab65977762` test(web): configure Playwright against the real Vite dashboard
 
 <!-- activity-event:push:8fab65977762900e4cbb91f7f9655faeccfd7426 -->
+
+## 2026-12-09T18:56:36.908Z — Push to refs/heads/chore/add-playwright-dashboard-e2e: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8cccbd6560d7` test(web): cover owner dashboard navigation and filtering with isolated API fixtures
+
+<!-- activity-event:push:8cccbd6560d790be0089e1eb45db1cb83b4f0523 -->

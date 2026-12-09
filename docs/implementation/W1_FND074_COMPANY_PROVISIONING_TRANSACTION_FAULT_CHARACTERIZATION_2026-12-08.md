@@ -25,15 +25,17 @@ This proves an object-identity requirement at this constructor boundary. It does
 
 ### 2.2 Pre-transaction validation and retry lookup
 
-`provision()` first derives the employee via `foundation._require_owner_context(context)` and reads the exact Blueprint. It now looks up the prior record for `(blueprint_id, blueprint_version)` before checking latest-version/DRAFT eligibility. A matching prior `approval_request_id` returns that committed record unchanged; a different approval ID conflicts. Only when no prior exists does the service require the Blueprint to be latest, DRAFT and complete, then verify the exact-scope Owner approval before new writes.s the provisioning ledger by `(blueprint_id, blueprint_version)`.
+`provision()` first derives the employee via `foundation._require_owner_context(context)` and reads the exact Blueprint. It then looks up the prior provisioning record by `(blueprint_id, blueprint_version)` before checking latest-version or DRAFT eligibility.
 
-- If a prior row exists with the same approval request ID, it returns the prior record before re-verifying the approval or appending another event.
-- If a prior row exists with a different approval request ID, it raises `CompanyProvisioningConflict`.
-- If no prior row exists, it derives the exact approval scope/evidence reference and verifies the exact Owner approval before opening the transaction.
+- If a prior record exists with the same `approval_request_id`, the service returns that committed record unchanged. This is a read-only replay; it does not create another Company, Business, provisioning record or audit event and does not re-run approval verification as a new action.
+- If a prior record exists with a different `approval_request_id`, the service raises `CompanyProvisioningConflict`.
+- Only when no prior record exists does the service require the Blueprint to be the latest version, remain DRAFT, contain the required proposed names and pass exact-scope Owner approval verification.
+
+This ordering allows a retry after a successful COMMIT/lost acknowledgement to resolve the original intent even if a newer Blueprint version has since become latest. It does not allow a never-provisioned superseded Blueprint version to create new registry state.
 
 ### 2.3 Transaction-owned sequence
 
-Inside `foundation.repository.transaction()`, the service rechecks the prior provisioning row and the Owner approval, then:
+Inside `foundation.repository.transaction()`, the service rechecks the prior provisioning row first. If no prior exists, it re-reads and compares the exact Blueprint snapshot, rechecks latest-version/DRAFT eligibility and the Owner approval, then:
 
 1. Creates the Company and Business registry rows for a proposed platform Company, or creates the Business under the existing Company.
 2. Creates the `CompanyProvisioningRecord` with a new `PRV-{uuid}` provisioning ID and status `registered_planned`.
@@ -115,12 +117,12 @@ The fresh-composition test backs up a committed fixture to a file-backed SQLite 
 
 The nested SQLite transaction hazard previously identified for FND-074 is closed for the inspected reference adapter by PR #1171 and its specific regression test. The SQLite reference path includes a fault-injected successful-COMMIT/lost-ack test and fresh-connection retry through the stable blueprint/version key. D02-W1-FND074-002 now resolves the supersession edge: an already committed same-approval intent is returned before latest-version/DRAFT gates; a mismatched approval conflicts; a never-provisioned superseded version remains ineligible. Remaining gaps include typed append acknowledgement, independent exact-event read-back, actual OS process restart, independent recovery-source durability, production adapter conformance and production composition. The stable intent identity (blueprint_id, blueprint_version) is already enforced by a UNIQUE constraint and checked before/inside the transaction; it is not an open gap. These are separate from the now-tested nested SAVEPOINT behavior.
 
-This note records source/test evidence. The accompanying change adds one test-only SQLite fault-injection regression; no runtime source or schema changed. No local tests were run. No API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+This note records source/test evidence. D02-W1-FND074-002 changes the Company Factory reference service's retry/eligibility ordering and adds a successful-COMMIT/lost-ack-after-supersession regression; no schema or generic API changes are made. PR/CI validation is pending; no local test run is claimed. No API, permission, provider, credential, key, retention, export, deployment, production setting or external integration was changed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
 
 
 ## 7. Stable intent identity correction — 2026-12-09
 
-The earlier wording that no stable pre-mutation intent identity existed is superseded by this source re-read. The service uses (blueprint_id, blueprint_version) as its stable business-intent key, backed by a UNIQUE constraint in group_company_provisionings and get_for_blueprint lookups before and inside the transaction. approval_request_id binds the exact Owner approval and a different request conflicts for the same blueprint version. The remaining D02 gap is not key absence; it is fault-injected successful-COMMIT/lost-ack resolution and independent exact-event confirmation/read-back, plus the superseded-blueprint retry edge. No schema or runtime change is required or authorized by this correction.
+The earlier wording that no stable pre-mutation intent identity existed is superseded by this source re-read. The service uses (blueprint_id, blueprint_version) as its stable business-intent key, backed by a UNIQUE constraint in group_company_provisionings and get_for_blueprint lookups before and inside the transaction. approval_request_id binds the exact Owner approval and a different request conflicts for the same blueprint version. The remaining D02 gap is not key absence; the superseded-blueprint retry edge is now resolved by D02-W1-FND074-002. Generic typed append/commit acknowledgement and independent exact-event confirmation/read-back remain open. No schema or runtime change is required or authorized by this correction.
 
 
 ## 8. D05 row-level disposition — 2026-12-09

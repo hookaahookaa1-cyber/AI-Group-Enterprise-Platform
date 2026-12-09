@@ -64,6 +64,34 @@ The separate `AuthorizedPlatformCommandService` six-call family remains unbound 
 **Disposition:** OPEN / UNKNOWN until exact caller, permission ID, catalogue state, actor/scope and composition evidence are joined.
 
 ### 2.2 FND-028–029 — ScopedAccessMixin.require_scope (2 rows)
+### 2.2.1 Bounded TIA caller and exact permission expansion — 2026-12-09
+
+Current-main `src/tia/application.py` contains 23 helper call expressions to `_authorize` / `_authorize_business`, using 17 exact permission values:
+
+| Permission ID | Call-site lines |
+|---|---:|
+| `tia.request.create` | 106 |
+| `tia.request.read` | 116, 124, 140 |
+| `tia.request.transition` | 160 |
+| `tia.counterparty.create` | 186, 288 |
+| `tia.counterparty.read` | 195, 204, 356 |
+| `tia.evidence.add` | 222 |
+| `tia.discovery.run` | 238, 254 |
+| `tia.website.inspect` | 319 |
+| `tia.verification.record` | 334 |
+| `tia.rfq.create` | 369 |
+| `tia.rfq.read` | 389 |
+| `tia.rfq.submit` | 400 |
+| `tia.offer.receive` | 446 |
+| `tia.offer.read` | 459 |
+| `tia.analysis.run` | 477 |
+| `tia.risk.review` | 493 |
+| `tia.report.generate` | 514 |
+
+The seven direct `_authorize` callsites use typed scopes from the request/item/candidate/RFQ/offer or analysis operation. The sixteen `_authorize_business` callsites first resolve a Business; if found, they construct the exact `Scope(business.group_id, business.company_id, business.business_id)` and delegate to `_authorize`. If absent, they use the distinct `check_business_access_as` / FND-003 path instead. Therefore the 23 TIA callsites are source-level candidates for FND-028/FND-029 only on the Foundation-bound `require_scope` branch; they must not be double-counted as `AccessController.require` calls.
+
+This expands exact TIA source permission values only. It does not prove the full set of injected `require_scope` callers, production composition, active permission-catalogue contents, or runtime reachability. The 38 injected authorizer Protocol calls in the broader 43-call schedule remain unbound unless their concrete implementation is proven. FND-028–029 remain UNKNOWN / NOT_PROVABLE.
+
 
 **Observed source:** `src/group_foundation/scoped_access.py`; event action is the supplied `permission`, while resource type, resource ID and `scope_key` are derived from a typed Foundation `Scope`.
 

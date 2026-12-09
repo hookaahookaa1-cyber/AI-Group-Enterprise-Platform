@@ -17948,3 +17948,13 @@
 - First line: D02 implementation-feasibility review of this delegated TIA policy baseline:
 
 <!-- activity-event:comment:7565290967 -->
+
+## 2026-12-09T20:45:46.779Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7565291779
+- First line: W0 freshness/offer-validity increment: PR #1261 records a delegated internal policy baseline for decision-specific source freshness and supplier offer validity. It distinguishes source publication/observation/collection/assessment, quote ti
+
+<!-- activity-event:comment:7565291779 -->

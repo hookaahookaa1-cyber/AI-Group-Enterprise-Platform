@@ -9800,3 +9800,14 @@
 - `442b49719fa2` test(tia-api): assert report mitigation with offer reference
 
 <!-- activity-event:push:442b49719fa26a3743faa016056ef06c1e3320fe -->
+
+## 2026-12-09T03:47:21.072Z — PR #1179 synchronize: feat(tia): expose evidence-backed risk review and reporting API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 442b49719fa26a3743faa016056ef06c1e3320fe
+- Base: main
+- Merged: false
+- Merge commit: 3bf1134678b429a634bc984bdfbb1f33b426d48c
+
+<!-- activity-event:pull_request:synchronize:5726200865:442b49719fa26a3743faa016056ef06c1e3320fe -->

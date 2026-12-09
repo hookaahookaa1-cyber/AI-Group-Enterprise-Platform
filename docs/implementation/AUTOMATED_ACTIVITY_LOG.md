@@ -17743,3 +17743,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48399878830:1:success -->
+
+## 2026-12-09T20:40:01.953Z — PR #1255 closed: fix(telegram): block outbound Bot API redirects
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6e50a6d1485c42c79eec2a0f50137c8b43f2cd92
+- Base: main
+- Merged: true
+- Merge commit: 9cc1d270c88570dd659c47815a60268759072f55
+
+<!-- activity-event:pull_request:closed:5741606216:6e50a6d1485c42c79eec2a0f50137c8b43f2cd92 -->

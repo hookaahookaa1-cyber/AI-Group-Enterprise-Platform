@@ -173,8 +173,9 @@ class TelegramWebhookRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 413)
 
     def test_webhook_route_is_not_exposed_in_openapi(self):
-        schema = self.client.get("/api/openapi.json")
-        self.assertEqual(schema.status_code, 404)
+        schema = self.client.get("/openapi.json")
+        self.assertEqual(schema.status_code, 200)
+        self.assertNotIn(TELEGRAM_OWNER_MESSAGE_WEBHOOK_PATH, schema.json()["paths"])
 
 
 if __name__ == "__main__":

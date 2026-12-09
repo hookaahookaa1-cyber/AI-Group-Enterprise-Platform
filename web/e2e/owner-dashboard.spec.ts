@@ -95,7 +95,7 @@ test("loads the real dashboard shell and displays API-backed overview data", asy
   await expect(page.getByText("Registered candidates")).toBeVisible();
   await expect(page.getByText("2", { exact: true })).toBeVisible();
   await expect(page.getByText("Evaluation runs")).toBeVisible();
-  await expect(page.getByText("90.0%", { exact: true })).toBeVisible();
+  await expect(page.locator(".metrics").getByText("90.0%", { exact: true })).toBeVisible();
   await expect(page.getByText("Playwright fixture data only.")).toBeVisible();
 });
 

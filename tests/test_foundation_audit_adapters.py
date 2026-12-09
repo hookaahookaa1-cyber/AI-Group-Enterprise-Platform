@@ -1,6 +1,9 @@
 """Conformance tests for Group Foundation in-memory and SQLite audit adapters."""
 import sqlite3
+import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from group_foundation.audit_adapters import (
@@ -64,6 +67,17 @@ class InMemoryFoundationAuditAdapterTests(unittest.TestCase):
         self.assertEqual(
             self.adapter.read_exact(self.event).disposition,
             ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
+    def test_same_event_id_in_different_source_namespaces_is_independent(self):
+        first = self.adapter.append(self.event)
+        second_event = replace(self.event, source_system="group.foundation")
+        second = self.adapter.append(second_event)
+        self.assertEqual(first.disposition, AppendDisposition.COMMITTED)
+        self.assertEqual(second.disposition, AppendDisposition.COMMITTED)
+        self.assertEqual(
+            self.adapter.read_exact(second_event).disposition,
+            ExactEventDisposition.FOUND_MATCH,
         )
 
     def test_in_memory_adapter_rejects_caller_owned_transaction(self):
@@ -188,6 +202,62 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             self.adapter.resolve_staged(
                 staged, transaction_outcome=AppendDisposition.STAGED,
             )
+
+    def test_owner_commit_claim_without_exact_event_remains_unknown(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:commit-mismatch")
+        self.connection.rollback()
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+
+    def test_event_survives_connection_reopen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = f"{directory}/foundation-audit.sqlite"
+            first_connection = sqlite3.connect(path, isolation_level=None)
+            first_adapter = SQLiteFoundationAuditAppendAdapter(first_connection)
+            receipt = first_adapter.append(self.event)
+            self.assertEqual(receipt.disposition, AppendDisposition.COMMITTED)
+            first_connection.close()
+
+            reopened = sqlite3.connect(path, isolation_level=None)
+            try:
+                second_adapter = SQLiteFoundationAuditAppendAdapter(reopened)
+                lookup = second_adapter.read_exact(self.event)
+                self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_MATCH)
+            finally:
+                reopened.close()
+
+    def test_concurrent_same_identity_appends_resolve_to_one_event(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = f"{directory}/foundation-audit-concurrent.sqlite"
+            bootstrap = sqlite3.connect(path, isolation_level=None)
+            SQLiteFoundationAuditAppendAdapter(bootstrap)
+            bootstrap.close()
+            barrier = threading.Barrier(2)
+
+            def append_once():
+                connection = sqlite3.connect(path, isolation_level=None, timeout=5)
+                try:
+                    adapter = SQLiteFoundationAuditAppendAdapter(connection)
+                    barrier.wait(timeout=5)
+                    return adapter.append(self.event).disposition
+                finally:
+                    connection.close()
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                results = list(executor.map(lambda _: append_once(), range(2)))
+
+            self.assertEqual(results, [AppendDisposition.COMMITTED, AppendDisposition.COMMITTED])
+            verify = sqlite3.connect(path, isolation_level=None)
+            try:
+                count = verify.execute(
+                    "SELECT COUNT(*) FROM foundation_audit_contract_events"
+                ).fetchone()[0]
+                self.assertEqual(count, 1)
+            finally:
+                verify.close()
 
 
 if __name__ == "__main__":

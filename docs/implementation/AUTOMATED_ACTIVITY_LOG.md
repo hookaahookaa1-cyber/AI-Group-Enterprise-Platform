@@ -15154,3 +15154,11 @@
 - `4540837a4308` fix(w1): enforce SQLite savepoint quarantine contract
 
 <!-- activity-event:push:4540837a43089ea0869995d890da8a1b6ac03c0c -->
+
+## 2026-12-09T19:00:35.658Z — Push to refs/heads/fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d31a50bfc860` test(w1): verify quarantine blocks reads and rollback recovery failure
+
+<!-- activity-event:push:d31a50bfc860ece083fbae8351cbed1b71d8c36b -->

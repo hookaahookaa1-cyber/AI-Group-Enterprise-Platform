@@ -45,6 +45,7 @@ A never-provisioned superseded version remains ineligible. A different approval 
 - Before retry, create a newer Blueprint version for the same brief/scope.
 - Retry the original `(blueprint_id, blueprint_version)` with the same approval ID and prove the original record is returned without new writes/events.
 - Retry that prior intent with a different approval ID and prove `CompanyProvisioningConflict`.
+- Inject a newer Blueprint version between pre-transaction validation and transaction entry; prove the in-transaction recheck rejects the old version before any registry/provisioning/audit write.
 - Preserve the existing test that a never-provisioned superseded Blueprint version is rejected.
 - Preserve same-version fresh-composition and normal approval/atomicity regressions.
 

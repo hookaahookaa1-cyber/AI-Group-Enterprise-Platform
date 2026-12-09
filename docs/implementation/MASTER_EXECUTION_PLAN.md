@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.73 — W1 D02 EC-09 provider/model usage current-main revalidation (2026-12-09)
+**Version:** 3.74 — W1 D02 EC-11 recovery proof current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3154,4 +3154,16 @@ Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_CURRENT_MAIN_REVALID
 - Records that source SQLite outboxes and Foundation relay copies are distinct evidence; local transaction atomicity does not establish independent Foundation durability, production scheduler, or separate failure domains.
 
 Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production changes. EC-09 D02 remains REVIEW REQUIRED / NOT ACCEPTED; D01/D04 and Architecture/Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.94 W1 D02 EC-11 — Recovery Proof current-main revalidation — 2026-12-09
+
+Added `docs/implementation/W1_D02_EC11_RECOVERY_PROOF_CURRENT_MAIN_REVALIDATION_2026-12-09.md` against main `58de4a914ad00350592b5c152507fb92192e34d7`.
+
+- Revalidates the bounded Group Tool recovery proof models: payload-free `PreparedGroupToolAuditEvent` RecoveryRecord, signed manifest/package, write receipt, monotonic checkpoint, write-outcome resolver, read-only package loader and append-blocked restore assessment.
+- Confirms `AuditRecoverySource` remains a Protocol and current bounded source search found no concrete independently administered production implementation; deterministic fake tests do not prove durability or independent custody.
+- Corrects the stale mapping to note that `audit_witness_history.py` now provides a signed manifest/page/checkpoint reference reader. This does not close EC-10: `AuditAppendWitnessStore` still lacks authenticated complete committed-history enumeration and cryptographic receipt verification in its runtime port; no production witness/anchor adapter is established.
+- Keeps Foundation `AuditEvent` and Secret `SecretAccessAuditEvent` recovery coverage UNKNOWN / NOT_PROVABLE. No cross-stream bridge.
+- Reasserts that even VERIFIED_MATCH and write-outcome resolution retain `append_blocked=True`; no restore/replay/append-unblock authority follows from proof verification.
+
+Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. EC-11 D02, EC-10 witness/anchor and Architecture/Security remain open; D01/D04 and AD-040 remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

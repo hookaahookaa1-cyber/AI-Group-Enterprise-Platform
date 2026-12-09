@@ -16383,3 +16383,11 @@
 - `059981ebdbdc` fix(telegram): avoid restaging duplicate voice updates
 
 <!-- activity-event:push:059981ebdbdcbddb3e864f70dab57b62e5b04042 -->
+
+## 2026-12-09T19:42:46.236Z — Push to refs/heads/feat/telegram-owner-message-ingress: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7eb57b6733bf` test(telegram): assert exact webhook rejection
+
+<!-- activity-event:push:7eb57b6733bf52529e5c9f01e420355356afeb7a -->

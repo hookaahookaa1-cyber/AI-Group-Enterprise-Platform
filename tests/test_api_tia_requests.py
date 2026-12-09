@@ -9,6 +9,8 @@ from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import Scope
 from tia.application import TIAApplication
+from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
+from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 
 
@@ -68,6 +70,7 @@ class _Foundation:
             raise PermissionError("denied")
         if scope.business_id != "BUS-TIA" or permission not in {
             "tia.request.create", "tia.request.read", "tia.request.transition",
+            "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
         }:
             raise PermissionError("denied")
 
@@ -77,11 +80,13 @@ class TIARequestApiTests(unittest.TestCase):
         self.connection = sqlite3.connect(":memory:", check_same_thread=False)
         self.foundation = _Foundation(self.connection)
         self.repository = SQLiteTradeRequestRepository(self.connection)
+        self.counterparties = SQLiteCounterpartyRepository(self.connection)
+        self.evidence = SQLiteTIAEvidenceRepository(self.connection)
         self.tia = TIAApplication(
             self.foundation,
             trade_requests=self.repository,
-            counterparties=None,
-            evidence=None,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
             discovery=None,
             verification=None,
             website_inspection=None,
@@ -102,6 +107,8 @@ class TIARequestApiTests(unittest.TestCase):
     def test_routes_are_opt_in_and_require_the_same_foundation(self):
         paths = {route.path for route in create_app().routes}
         self.assertNotIn("/api/v1/tia/requests", paths)
+        self.assertNotIn("/api/v1/tia/counterparties", paths)
+        self.assertNotIn("/api/v1/tia/evidence", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
 
@@ -176,6 +183,88 @@ class TIARequestApiTests(unittest.TestCase):
             "tia.request.transition",
         }.issubset(actions))
 
+
+
+    def test_counterparty_and_source_evidence_intake(self):
+        created = self.client.post(
+            "/api/v1/tia/counterparties",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "legal_name": "Pacific Marine Oils Ltd.",
+                "country": "Peru",
+                "roles": ["manufacturer", "exporter"],
+                "source_refs": ["https://example.com/about", "https://example.com/products"],
+                "website_url": "https://example.com",
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        counterparty = created.json()
+        self.assertTrue(counterparty["counterparty_id"].startswith("CP-"))
+        self.assertEqual(counterparty["normalized_name"], "pacific marine oils ltd.")
+        self.assertEqual(counterparty["roles"], ["manufacturer", "exporter"])
+        self.assertEqual(counterparty["status"], "discovered")
+
+        fetched = self.client.get(
+            f"/api/v1/tia/counterparties/{counterparty['counterparty_id']}",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(fetched.status_code, 200, fetched.text)
+        self.assertEqual(fetched.json(), counterparty)
+
+        evidence = self.client.post(
+            "/api/v1/tia/evidence",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "subject_type": "counterparty",
+                "subject_id": counterparty["counterparty_id"],
+                "claim_key": "manufacturer_identity",
+                "source_url": "https://example.com/about",
+                "source_name": "Company About page",
+                "collected_at": "2026-12-09T10:00:00Z",
+                "observation": "The company website describes an oil processing facility.",
+                "polarity": "supports",
+            },
+        )
+        self.assertEqual(evidence.status_code, 201, evidence.text)
+        item = evidence.json()
+        self.assertTrue(item["evidence_id"].startswith("EVD-"))
+        self.assertEqual(item["subject_id"], counterparty["counterparty_id"])
+        self.assertEqual(item["claim_key"], "manufacturer_identity")
+        self.assertEqual(item["polarity"], "supports")
+
+        actions = {event.action for event in self.foundation.repository.audit_events}
+        self.assertTrue({
+            "tia.counterparty.create", "tia.counterparty.read", "tia.evidence.add",
+        }.issubset(actions))
+
+    def test_evidence_intake_rejects_wrong_business_scope_before_write(self):
+        response = self.client.post(
+            "/api/v1/tia/evidence",
+            headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "business_id": "BUS-OTHER"},
+                "subject_type": "trade_request",
+                "subject_id": "REQ-MISSING",
+                "claim_key": "buyer_requirement",
+                "source_url": "https://example.com/request",
+                "source_name": "Buyer request",
+                "collected_at": "2026-12-09T10:00:00Z",
+                "observation": "Requested food-grade material.",
+            },
+        )
+        self.assertEqual(response.status_code, 403, response.text)
+        count = self.connection.execute(
+            "SELECT COUNT(*) FROM tia_source_evidence"
+        ).fetchone()[0]
+        self.assertEqual(count, 0)
 
     def test_incomplete_request_cannot_enter_discovery(self):
         response = self.client.post(

@@ -239,6 +239,53 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
                 writer.close()
                 reader.close()
 
+
+    def test_existing_durable_exact_event_is_committed_even_if_outer_uow_rolls_back(self):
+        durable = self.adapter.append(self.event)
+        self.assertEqual(durable.disposition, AppendDisposition.COMMITTED)
+        self.connection.execute("BEGIN IMMEDIATE")
+        duplicate = self.adapter.append(
+            self.event, transaction_ref="uow:duplicate-existing",
+        )
+        self.assertEqual(duplicate.disposition, AppendDisposition.COMMITTED)
+        self.assertIsNone(duplicate.transaction_ref)
+        self.connection.rollback()
+
+    def test_duplicate_of_new_event_inside_same_uow_keeps_both_receipts_staged(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        first = self.adapter.append(self.event, transaction_ref="uow:two-receipts")
+        second = self.adapter.append(self.event, transaction_ref="uow:two-receipts")
+        self.assertEqual(first.disposition, AppendDisposition.STAGED)
+        self.assertEqual(second.disposition, AppendDisposition.STAGED)
+        self.connection.commit()
+        first_resolved = self.adapter.resolve_staged(
+            first, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        second_resolved = self.adapter.resolve_staged(
+            second, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(first_resolved.disposition, AppendDisposition.COMMITTED)
+        self.assertEqual(second_resolved.disposition, AppendDisposition.COMMITTED)
+
+    def test_staged_receipt_cannot_be_resolved_by_another_transaction_reference(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:actual")
+        self.connection.commit()
+        forged = replace(staged, transaction_ref="uow:other")
+        resolved = self.adapter.resolve_staged(
+            forged, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+
+    def test_rollback_claim_conflicting_with_visible_staged_event_remains_unknown(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:rollback-contradiction")
+        self.connection.commit()
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+
     def test_event_survives_connection_reopen(self):
         with tempfile.TemporaryDirectory() as directory:
             path = f"{directory}/foundation-audit.sqlite"

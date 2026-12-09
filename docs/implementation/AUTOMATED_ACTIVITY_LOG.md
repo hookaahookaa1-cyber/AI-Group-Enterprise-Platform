@@ -15348,3 +15348,14 @@
 - `fc03791a1c6d` test(w1): inject RELEASE failure only during rollback cleanup
 
 <!-- activity-event:push:fc03791a1c6ddecfc58f8679c699521bf1e6701c -->
+
+## 2026-12-09T19:04:02.215Z — PR #1242 synchronize: fix(w1): quarantine Foundation SQLite after SAVEPOINT cleanup failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc03791a1c6ddecfc58f8679c699521bf1e6701c
+- Base: main
+- Merged: false
+- Merge commit: ed5eb273b10a6dd93aa95f0d1ed8e334e9c36df4
+
+<!-- activity-event:pull_request:synchronize:5740307726:fc03791a1c6ddecfc58f8679c699521bf1e6701c -->

@@ -14,6 +14,7 @@ from tia.companies.models import CounterpartyProfile, CounterpartyRole
 from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
 from tia.evidence.models import EvidenceItem, EvidencePolarity
 from tia.evidence.sqlite_repository import EvidenceAlreadyExists
+from tia.requests.sqlite_repository import TradeRequestNotFound
 from .dependencies import get_trusted_context, require_csrf
 
 
@@ -95,8 +96,8 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     def translate_error(exc: Exception) -> None:
         if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
-        if isinstance(exc, CounterpartyNotFound):
-            raise HTTPException(status_code=404, detail="tia_counterparty_not_found") from exc
+        if isinstance(exc, (CounterpartyNotFound, TradeRequestNotFound)):
+            raise HTTPException(status_code=404, detail="tia_commercial_subject_not_found") from exc
         if isinstance(exc, (CounterpartyAlreadyExists, EvidenceAlreadyExists)):
             raise HTTPException(status_code=409, detail="tia_commercial_record_conflict") from exc
         if isinstance(exc, (ValueError, TypeError)):

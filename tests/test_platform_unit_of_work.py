@@ -38,6 +38,13 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
             self.assertEqual(uow.outcome, UnitOfWorkOutcome.ACTIVE)
         self.assertEqual(uow.outcome, UnitOfWorkOutcome.COMMITTED)
 
+    def test_transaction_reference_is_unique_per_outer_transaction(self):
+        with self.factory.transaction() as first:
+            first_ref = first.transaction_ref
+        with self.factory.transaction() as second:
+            second_ref = second.transaction_ref
+        self.assertNotEqual(first_ref, second_ref)
+
     def test_transaction_commits_repository_writes(self):
         with self.factory.transaction() as uow:
             uow.repository("records").add("committed")

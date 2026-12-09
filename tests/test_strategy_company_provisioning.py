@@ -440,6 +440,53 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         ), ())
 
 
+    def test_nested_provisioning_audit_failure_rolls_back_only_nested_savepoint(self):
+        blueprint = self.blueprint(blueprint_id="CBP-NESTED-AUDIT-FAIL")
+        request = self.approved_request(
+            request_id="APR-CF-NESTED-AUDIT-FAIL", blueprint_id=blueprint.blueprint_id,
+        )
+        original_append = self.repository.append_audit
+        baseline_events = self.repository.list_audit_events()
+
+        def append_then_raise_for_provisioning(event):
+            original_append(event)
+            if event.action == "company_factory.provision":
+                raise RuntimeError("nested provisioning audit acknowledgement lost")
+
+        self.repository.append_audit = append_then_raise_for_provisioning
+        try:
+            with self.repository.transaction():
+                self.repository.add_employee(Employee("EMP-OUTER-KEPT", "Outer transaction record"))
+                with self.assertRaisesRegex(RuntimeError, "nested provisioning audit acknowledgement"):
+                    self.service.provision(
+                        self.owner_context, blueprint.blueprint_id,
+                        approval_request_id=request.request_id,
+                        correlation_id="nested-audit-failure",
+                    )
+                self.assertIn("EMP-OUTER-KEPT", self.repository.employees)
+                self.assertEqual(set(self.repository.companies), {"C-1"})
+                self.assertEqual(self.repository.businesses, {})
+                self.assertIsNone(self.provisioning_repository.get_for_blueprint(
+                    blueprint.blueprint_id, blueprint.version,
+                ))
+                self.assertEqual(self.repository.list_audit_events(
+                    resource_type="company_provisioning",
+                ), ())
+                self.assertEqual(self.repository.list_audit_events(), baseline_events)
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertIn("EMP-OUTER-KEPT", self.repository.employees)
+        self.assertEqual(set(self.repository.companies), {"C-1"})
+        self.assertEqual(self.repository.businesses, {})
+        self.assertIsNone(self.provisioning_repository.get_for_blueprint(
+            blueprint.blueprint_id, blueprint.version,
+        ))
+        self.assertEqual(self.repository.list_audit_events(
+            resource_type="company_provisioning",
+        ), ())
+
+
     def test_committed_retry_survives_fresh_file_backed_composition(self):
         blueprint = self.blueprint(blueprint_id="CBP-FRESH-COMPOSITION")
         request = self.approved_request(

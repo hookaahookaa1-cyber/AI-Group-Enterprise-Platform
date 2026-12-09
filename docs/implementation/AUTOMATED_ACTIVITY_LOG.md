@@ -12130,3 +12130,14 @@
 - First line: ## EC-11 recovery-proof current-main revalidation — PR #1212 (2026-12-09)
 
 <!-- activity-event:comment:7555335608 -->
+
+## 2026-12-09T15:03:11.134Z — PR #1212 opened: docs(w1): revalidate EC11 recovery proof on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0aa045296cd42bb65b4eb89b0666dce757acc326
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5736005985:0aa045296cd42bb65b4eb89b0666dce757acc326 -->

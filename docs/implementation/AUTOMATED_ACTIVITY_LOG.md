@@ -10552,3 +10552,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48227837363:1:success -->
+
+## 2026-12-09T04:35:54.583Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b011061c0eae` feat(tia): surface unverified criteria in report open items (#1190)
+
+<!-- activity-event:push:b011061c0eae30f114e5ee4e4887a14c0a9b1024 -->

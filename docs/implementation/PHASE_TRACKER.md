@@ -3357,3 +3357,6 @@ This is a design/product approval only. It does not mark any phase or capability
 - Targeted searches found no in-repository `uvicorn`, `gunicorn`, Dockerfile or non-test API launcher. External runtime wiring remains UNKNOWN.
 - No authoritative in-repository production application lifecycle was established. Do not invent or wire a new composition root under D05/A10; obtain an explicit architecture/operations decision on the intended private runtime boundary and lifecycle owner first.
 - W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; no runtime or production changes.
+
+
+**W1 D02 FND-055 implementation checkpoint (2026-12-09):** Reference implementation and regression tests are on branch `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209`; exact-head CI pending. Cleanup failures now fail closed through repository quarantine and outer rollback where owned. Caller-owned outer transactions remain caller-controlled and must be rolled back/discarded after quarantine. No production readiness or W1 acceptance is implied.

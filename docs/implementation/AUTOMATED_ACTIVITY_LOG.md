@@ -17762,3 +17762,11 @@
 - `9cc1d270c885` Rebase Telegram hardening PR #1255 onto main (#1255)
 
 <!-- activity-event:push:9cc1d270c88570dd659c47815a60268759072f55 -->
+
+## 2026-12-09T20:40:12.996Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5235488f555` fix(telegram): enforce webhook body limit while streaming (#1256)
+
+<!-- activity-event:push:f5235488f5559bc449a3428e71293b58493ffdce -->

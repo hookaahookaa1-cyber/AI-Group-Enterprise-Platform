@@ -6,6 +6,7 @@ from ai_group_platform.unit_of_work import (
     RepositoryUnitOfWorkPort,
     SQLiteRepositoryUnitOfWorkFactory,
     UnitOfWorkFactoryPort,
+    UnitOfWorkOutcome,
 )
 
 
@@ -33,6 +34,9 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
         self.assertIsInstance(self.factory, UnitOfWorkFactoryPort)
         with self.factory.transaction() as uow:
             self.assertIsInstance(uow, RepositoryUnitOfWorkPort)
+            self.assertTrue(uow.transaction_ref.startswith("sqlite-uow:"))
+            self.assertEqual(uow.outcome, UnitOfWorkOutcome.ACTIVE)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.COMMITTED)
 
     def test_transaction_commits_repository_writes(self):
         with self.factory.transaction() as uow:
@@ -41,6 +45,7 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
                 self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 1,
             )
         self.assertFalse(self.db.in_transaction)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.COMMITTED)
         self.assertEqual(
             self.db.execute("SELECT value FROM records").fetchone()[0], "committed",
         )
@@ -51,6 +56,7 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
                 uow.repository("records").add("rolled-back")
                 raise RuntimeError("abort")
         self.assertFalse(self.db.in_transaction)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.ROLLED_BACK)
         self.assertEqual(
             self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
         )
@@ -65,6 +71,7 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
                 raise Cancelled()
 
         self.assertFalse(self.db.in_transaction)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.ROLLED_BACK)
         self.assertEqual(
             self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
         )
@@ -97,8 +104,29 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
                 uow.repository("children").add(404)
 
         self.assertFalse(self.db.in_transaction)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.ROLLED_BACK)
         self.assertEqual(
             self.db.execute("SELECT COUNT(*) FROM children").fetchone()[0], 0,
+        )
+
+    def test_lost_commit_acknowledgement_is_reported_unknown(self):
+        class LostCommitAckFactory(SQLiteRepositoryUnitOfWorkFactory):
+            def _commit(self):
+                super()._commit()
+                raise RuntimeError("simulated lost commit acknowledgement")
+
+        factory = LostCommitAckFactory(
+            self.db, repositories={"records": self.repository},
+        )
+        with self.assertRaisesRegex(RuntimeError, "lost commit acknowledgement"):
+            with factory.transaction() as uow:
+                uow.repository("records").add("committed-but-unknown")
+
+        self.assertFalse(self.db.in_transaction)
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.UNKNOWN)
+        self.assertEqual(
+            self.db.execute("SELECT value FROM records").fetchone()[0],
+            "committed-but-unknown",
         )
 
     def test_unit_of_work_exposes_only_registered_repositories(self):

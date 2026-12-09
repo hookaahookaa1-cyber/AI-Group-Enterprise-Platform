@@ -1,0 +1,183 @@
+"""Authenticated HTTP routes for TIA trade-request intake and retrieval."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from decimal import Decimal
+from uuid import uuid4
+
+from fastapi import Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+
+from group_foundation.errors import AccessDeniedError
+from group_foundation.models import Scope
+from tia.requests.models import (
+    BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
+)
+from tia.requests.sqlite_repository import (
+    TradeRequestAlreadyExists, TradeRequestNotFound,
+)
+from .dependencies import get_trusted_context, require_csrf
+
+
+class TIAScopeInput(BaseModel):
+    group_id: str = Field(min_length=1, max_length=128)
+    company_id: str | None = Field(default=None, max_length=128)
+    business_id: str = Field(min_length=1, max_length=128)
+
+    def to_scope(self) -> Scope:
+        return Scope(self.group_id, company_id=self.company_id, business_id=self.business_id)
+
+
+class TIAProductRequirementsInput(BaseModel):
+    product_name: str = Field(min_length=1, max_length=300)
+    grade_or_intended_use: str = Field(min_length=1, max_length=500)
+    epa_dha_min_pct: Decimal | None = Field(default=None, ge=0, le=100)
+    ffa_max_pct: Decimal | None = Field(default=None, ge=0, le=100)
+    volatile_moisture_max_pct: Decimal | None = Field(default=None, ge=0, le=100)
+    insoluble_impurities_max_pct: Decimal | None = Field(default=None, ge=0, le=100)
+    other_requirements: list[str] = Field(default_factory=list, max_length=100)
+
+
+class TIATradeRequestCreateInput(BaseModel):
+    scope: TIAScopeInput
+    title: str = Field(min_length=1, max_length=300)
+    buyer_mode: BuyerMode = BuyerMode.BUYER_FIRST
+    product: TIAProductRequirementsInput
+    target_countries: list[str] = Field(default_factory=list, max_length=100)
+    annual_quantity_tonnes: Decimal | None = Field(default=None, gt=0)
+    trial_lot_min_tonnes: Decimal | None = Field(default=None, gt=0)
+    trial_lot_max_tonnes: Decimal | None = Field(default=None, gt=0)
+    destination_ports: list[str] = Field(default_factory=list, max_length=100)
+    open_questions: list[str] = Field(default_factory=list, max_length=100)
+
+
+def _request_payload(record: TradeRequest) -> dict[str, object]:
+    product = record.product
+    return {
+        "request_id": record.request_id,
+        "scope": {
+            "group_id": record.scope.group_id,
+            "company_id": record.scope.company_id,
+            "business_id": record.scope.business_id,
+        },
+        "title": record.title,
+        "buyer_mode": record.buyer_mode.value,
+        "product": {
+            "product_name": product.product_name,
+            "grade_or_intended_use": product.grade_or_intended_use,
+            "epa_dha_min_pct": str(product.epa_dha_min_pct) if product.epa_dha_min_pct is not None else None,
+            "ffa_max_pct": str(product.ffa_max_pct) if product.ffa_max_pct is not None else None,
+            "volatile_moisture_max_pct": str(product.volatile_moisture_max_pct) if product.volatile_moisture_max_pct is not None else None,
+            "insoluble_impurities_max_pct": str(product.insoluble_impurities_max_pct) if product.insoluble_impurities_max_pct is not None else None,
+            "other_requirements": list(product.other_requirements),
+        },
+        "target_countries": list(record.target_countries),
+        "annual_quantity_tonnes": str(record.annual_quantity_tonnes) if record.annual_quantity_tonnes is not None else None,
+        "trial_lot_min_tonnes": str(record.trial_lot_min_tonnes) if record.trial_lot_min_tonnes is not None else None,
+        "trial_lot_max_tonnes": str(record.trial_lot_max_tonnes) if record.trial_lot_max_tonnes is not None else None,
+        "destination_ports": list(record.destination_ports),
+        "open_questions": list(record.open_questions),
+        "status": record.status.value,
+        "version": record.version,
+        "created_by": record.created_by,
+        "created_at": record.created_at,
+        "updated_at": record.updated_at,
+        "completeness": {
+            "missing_fields": list(record.completeness.missing_fields),
+            "open_questions": list(record.completeness.open_questions),
+        },
+    }
+
+
+def register_tia_request_routes(app, tia_application) -> None:
+    if tia_application is None:
+        raise ValueError("A Foundation-authorized TIA application is required")
+
+    def translate_error(exc: Exception) -> None:
+        if isinstance(exc, (AccessDeniedError, PermissionError)):
+            raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, TradeRequestNotFound):
+            raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
+        if isinstance(exc, TradeRequestAlreadyExists):
+            raise HTTPException(status_code=409, detail="tia_trade_request_conflict") from exc
+        if isinstance(exc, (ValueError, TypeError)):
+            raise HTTPException(status_code=422, detail="invalid_tia_trade_request") from exc
+        raise exc
+
+    async def create_trade_request(
+        payload: TIATradeRequestCreateInput,
+        request: Request,
+        context=Depends(require_csrf),
+    ):
+        try:
+            product = payload.product
+            now = datetime.now(timezone.utc).isoformat()
+            record = TradeRequest(
+                request_id="REQ-" + uuid4().hex[:16].upper(),
+                scope=payload.scope.to_scope(),
+                title=payload.title,
+                buyer_mode=payload.buyer_mode,
+                product=ProductRequirements(
+                    product_name=product.product_name,
+                    grade_or_intended_use=product.grade_or_intended_use,
+                    epa_dha_min_pct=product.epa_dha_min_pct,
+                    ffa_max_pct=product.ffa_max_pct,
+                    volatile_moisture_max_pct=product.volatile_moisture_max_pct,
+                    insoluble_impurities_max_pct=product.insoluble_impurities_max_pct,
+                    other_requirements=tuple(product.other_requirements),
+                ),
+                target_countries=tuple(payload.target_countries),
+                annual_quantity_tonnes=payload.annual_quantity_tonnes,
+                trial_lot_min_tonnes=payload.trial_lot_min_tonnes,
+                trial_lot_max_tonnes=payload.trial_lot_max_tonnes,
+                destination_ports=tuple(payload.destination_ports),
+                open_questions=tuple(payload.open_questions),
+                created_by="UNTRUSTED_HTTP_CALLER",
+                created_at=now,
+                completeness=RequestCompleteness(open_questions=tuple(payload.open_questions)),
+            )
+            created = tia_application.create_trade_request_as(context, record)
+            return _request_payload(created)
+        except Exception as exc:
+            translate_error(exc)
+
+    async def list_trade_requests(
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=100, ge=1, le=500),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            records = tia_application.list_trade_requests_as(
+                context, business_id=business_id, limit=limit,
+            )
+            return {"items": [_request_payload(item) for item in records], "count": len(records)}
+        except Exception as exc:
+            translate_error(exc)
+
+    async def get_trade_request(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            record = tia_application.get_trade_request_as(
+                context, request_id=request_id, business_id=business_id,
+            )
+            return _request_payload(record)
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests", create_trade_request,
+        methods=["POST"], status_code=201, tags=["tia-requests"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/requests", list_trade_requests,
+        methods=["GET"], tags=["tia-requests"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}", get_trade_request,
+        methods=["GET"], tags=["tia-requests"],
+    )

@@ -106,6 +106,14 @@ class TIAApplication:
             self._audit(actor, "tia.request.create", "trade_request", stored.request_id, stored.scope.business_id)
         return stored
 
+    def list_trade_requests_as(
+        self, context: TrustedRequestContext, *, business_id: str, limit: int = 100,
+    ) -> tuple[TradeRequest, ...]:
+        actor = self._authorize_business(context, "tia.request.read", business_id)
+        records = self.trade_requests.list_for_business(business_id, limit=limit)
+        self._audit(actor, "tia.request.list", "trade_request_collection", business_id, business_id)
+        return records
+
     def get_trade_request_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
     ) -> TradeRequest:

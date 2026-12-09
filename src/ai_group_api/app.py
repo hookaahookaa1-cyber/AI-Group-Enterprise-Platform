@@ -55,6 +55,7 @@ def create_app(
     catalog_approval_service=None,
     venture_task_binding_service=None,
     venture_draft_task_creation_service=None,
+    tia_application=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -70,6 +71,11 @@ def create_app(
         raise ValueError("Google OIDC service and API must share the same FoundationApplication")
     if foundation_application is None:
         foundation_application = oidc_foundation
+    if tia_application is not None:
+        if foundation_application is None:
+            raise ValueError("TIA routes require the authenticated Foundation application")
+        if getattr(tia_application, "foundation", None) is not foundation_application:
+            raise ValueError("TIA application and API must share the same FoundationApplication")
     app.state.foundation_application = foundation_application
     app.state.health_registry = registry
     app.add_middleware(CorrelationIdMiddleware)
@@ -185,6 +191,9 @@ def create_app(
         if foundation_application is None or venture_task_binding_service is None:
             raise ValueError("Venture Draft-task routes require Foundation and binding services")
         register_venture_draft_task_creation_routes(app, venture_draft_task_creation_service)
+    if tia_application is not None:
+        from .tia_requests import register_tia_request_routes
+        register_tia_request_routes(app, tia_application)
     return app
 
 

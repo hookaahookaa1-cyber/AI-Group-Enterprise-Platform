@@ -269,5 +269,122 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         self.assertFalse(any(e.resource_id == "DEC-ROLLBACK" for e in self.repository.audit_events))
 
 
+    def test_nested_savepoint_rolls_back_audit_failure_but_outer_transaction_can_commit(self):
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "decision.create" and event.resource_id == "DEC-NESTED-FAIL":
+                raise RuntimeError("audit append acknowledgement lost")
+
+        self.repository.append_audit = append_then_raise
+        try:
+            with self.repository.transaction():
+                self.app.create_decision(
+                    decision_id="DEC-OUTER-KEEP", decision_type="operating",
+                    scope_key="business:B-1", requester_id="A", preparer_id="B",
+                    content="Outer decision", rationale="Must remain in outer unit",
+                )
+                with self.assertRaisesRegex(RuntimeError, "acknowledgement lost"):
+                    self.app.create_decision(
+                        decision_id="DEC-NESTED-FAIL", decision_type="operating",
+                        scope_key="business:B-1", requester_id="A", preparer_id="B",
+                        content="Nested decision", rationale="Must roll back with failed audit",
+                    )
+                self.assertIn("DEC-OUTER-KEEP", self.repository.decisions)
+                self.assertNotIn("DEC-NESTED-FAIL", self.repository.decisions)
+                self.assertFalse(any(
+                    event.resource_id == "DEC-NESTED-FAIL"
+                    for event in self.repository.audit_events
+                ))
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertIn("DEC-OUTER-KEEP", self.repository.decisions)
+        self.assertNotIn("DEC-NESTED-FAIL", self.repository.decisions)
+        self.assertFalse(any(
+            event.resource_id == "DEC-NESTED-FAIL"
+            for event in self.repository.audit_events
+        ))
+
+    def test_nested_success_remains_subject_to_outer_rollback(self):
+        with self.assertRaisesRegex(RuntimeError, "outer rollback"):
+            with self.repository.transaction():
+                self.app.create_decision(
+                    decision_id="DEC-NESTED-SUCCESS", decision_type="operating",
+                    scope_key="business:B-1", requester_id="A", preparer_id="B",
+                    content="Nested success", rationale="Outer rollback still owns commit",
+                )
+                self.assertIn("DEC-NESTED-SUCCESS", self.repository.decisions)
+                raise RuntimeError("outer rollback")
+
+        self.assertNotIn("DEC-NESTED-SUCCESS", self.repository.decisions)
+        self.assertFalse(any(
+            event.resource_id == "DEC-NESTED-SUCCESS"
+            for event in self.repository.audit_events
+        ))
+
+    def test_nested_savepoint_supports_caller_owned_connection_transaction(self):
+        connection = self.repository.connection
+        connection.execute("BEGIN IMMEDIATE")
+        self.app.create_decision(
+            decision_id="DEC-CALLER-OWNED", decision_type="operating",
+            scope_key="business:B-1", requester_id="A", preparer_id="B",
+            content="Caller-owned transaction", rationale="Nested savepoint released",
+        )
+        self.assertTrue(connection.in_transaction)
+        connection.execute("COMMIT")
+        self.assertIn("DEC-CALLER-OWNED", self.repository.decisions)
+        self.assertTrue(any(
+            event.resource_id == "DEC-CALLER-OWNED"
+            for event in self.repository.audit_events
+        ))
+
+
+    def test_nested_failure_isolated_inside_caller_owned_connection_transaction(self):
+        connection = self.repository.connection
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "decision.create" and event.resource_id == "DEC-CALLER-NESTED-FAIL":
+                raise RuntimeError("caller-owned nested audit acknowledgement lost")
+
+        connection.execute("BEGIN IMMEDIATE")
+        self.repository.append_audit = append_then_raise
+        try:
+            self.app.create_decision(
+                decision_id="DEC-CALLER-OUTER-KEEP", decision_type="operating",
+                scope_key="business:B-1", requester_id="A", preparer_id="B",
+                content="Caller outer decision", rationale="Must remain committable",
+            )
+            with self.assertRaisesRegex(RuntimeError, "caller-owned nested audit"):
+                self.app.create_decision(
+                    decision_id="DEC-CALLER-NESTED-FAIL", decision_type="operating",
+                    scope_key="business:B-1", requester_id="A", preparer_id="B",
+                    content="Caller nested failure", rationale="Must roll back to savepoint",
+                )
+            self.assertTrue(connection.in_transaction)
+            self.assertIn("DEC-CALLER-OUTER-KEEP", self.repository.decisions)
+            self.assertNotIn("DEC-CALLER-NESTED-FAIL", self.repository.decisions)
+            self.assertFalse(any(
+                event.resource_id == "DEC-CALLER-NESTED-FAIL"
+                for event in self.repository.audit_events
+            ))
+            connection.execute("COMMIT")
+        finally:
+            self.repository.append_audit = original_append
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
+
+        self.assertIn("DEC-CALLER-OUTER-KEEP", self.repository.decisions)
+        self.assertNotIn("DEC-CALLER-NESTED-FAIL", self.repository.decisions)
+        self.assertFalse(any(
+            event.resource_id == "DEC-CALLER-NESTED-FAIL"
+            for event in self.repository.audit_events
+        ))
+
+
+
 if __name__ == "__main__":
     unittest.main()

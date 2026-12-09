@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 import json
+from uuid import uuid4
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -373,38 +374,33 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
-        """Group related writes atomically; nested calls join the outer transaction."""
+        """Use an owned transaction or an isolating savepoint for nested work."""
         owns_transaction = not self._connection.in_transaction
+        savepoint = None
         if owns_transaction:
             self._connection.execute("BEGIN IMMEDIATE")
+        else:
+            # A nested service operation must be independently atomic even when
+            # its caller catches an exception and later commits the outer unit.
+            savepoint = f"foundation_nested_{uuid4().hex}"
+            self._connection.execute(f"SAVEPOINT {savepoint}")
         try:
             yield
-            if owns_transaction:
+            if savepoint is not None:
+                self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            elif owns_transaction:
                 self._connection.execute("COMMIT")
         except BaseException:
-            if owns_transaction and self._connection.in_transaction:
+            if savepoint is not None:
+                if self._connection.in_transaction:
+                    self._connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+                # Reload from the connection's current transaction view. This
+                # retains earlier outer writes while removing rolled-back nested
+                # mutations from the in-memory read model.
+                self._load_records()
+            elif owns_transaction and self._connection.in_transaction:
                 self._connection.execute("ROLLBACK")
-                self.groups.clear()
-                self.companies.clear()
-                self.businesses.clear()
-                self.legal_entities.clear()
-                self.departments.clear()
-                self.employees.clear()
-                self.roles.clear()
-                self.assignments.clear()
-                self.identities.clear()
-                self.reporting_relationships.clear()
-                self.grants.clear()
-                self.scoped_grants.clear()
-                self.role_permissions.clear()
-                self.permission_catalog.clear()
-                self.authority_rules.clear()
-                self.approvals.clear()
-                self.approval_requests.clear()
-                self.provider_usage_overrun_approvals.clear()
-                self.audit_events.clear()
-                self.decisions.clear()
-                self.policies.clear()
                 self._load_records()
             raise
 

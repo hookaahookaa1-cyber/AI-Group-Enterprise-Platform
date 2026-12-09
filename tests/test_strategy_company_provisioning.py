@@ -354,5 +354,67 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         ))
 
 
+    def test_audit_append_rejection_rolls_back_company_business_and_provisioning(self):
+        blueprint = self.blueprint(blueprint_id="CBP-AUDIT-REJECT")
+        request = self.approved_request(
+            request_id="APR-CF-AUDIT-REJECT", blueprint_id=blueprint.blueprint_id,
+        )
+
+        def reject_audit(_event):
+            raise RuntimeError("synthetic Foundation audit append rejection")
+
+        original_append = self.repository.append_audit
+        self.repository.append_audit = reject_audit
+        try:
+            with self.assertRaisesRegex(RuntimeError, "audit append rejection"):
+                self.service.provision(
+                    self.owner_context, blueprint.blueprint_id,
+                    approval_request_id=request.request_id,
+                    correlation_id="audit-reject",
+                )
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertEqual(set(self.repository.companies), {"C-1"})
+        self.assertEqual(self.repository.businesses, {})
+        self.assertIsNone(self.provisioning_repository.get_for_blueprint(
+            blueprint.blueprint_id, blueprint.version,
+        ))
+        self.assertEqual(self.repository.list_audit_events(
+            resource_type="company_provisioning",
+        ), ())
+
+    def test_audit_append_then_error_rolls_back_all_provisioning_writes(self):
+        blueprint = self.blueprint(blueprint_id="CBP-AUDIT-ACK-LOST")
+        request = self.approved_request(
+            request_id="APR-CF-AUDIT-ACK-LOST", blueprint_id=blueprint.blueprint_id,
+        )
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            raise RuntimeError("synthetic audit acknowledgement lost after append")
+
+        self.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement lost"):
+                self.service.provision(
+                    self.owner_context, blueprint.blueprint_id,
+                    approval_request_id=request.request_id,
+                    correlation_id="audit-ack-lost",
+                )
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertEqual(set(self.repository.companies), {"C-1"})
+        self.assertEqual(self.repository.businesses, {})
+        self.assertIsNone(self.provisioning_repository.get_for_blueprint(
+            blueprint.blueprint_id, blueprint.version,
+        ))
+        self.assertEqual(self.repository.list_audit_events(
+            resource_type="company_provisioning",
+        ), ())
+
+
 if __name__ == "__main__":
     unittest.main()

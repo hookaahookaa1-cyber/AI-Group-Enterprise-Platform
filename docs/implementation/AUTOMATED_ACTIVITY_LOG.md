@@ -14172,3 +14172,13 @@
 - `b93b19627e5e` docs(w1): align FND-074 queue with stable intent key
 
 <!-- activity-event:push:b93b19627e5e6598a96553bb1aa9a5164d2622c4 -->
+
+## 2026-12-09T18:32:22.528Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7561683352
+- First line: FND-074 source correction after re-reading the actual provisioning repository and service (branch `w1-fnd074-stable-blueprint-intent-key-correction-20261209`, EMP v3.94):
+
+<!-- activity-event:comment:7561683352 -->

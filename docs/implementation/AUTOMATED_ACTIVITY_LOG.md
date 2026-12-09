@@ -12992,3 +12992,13 @@
 - Merge commit: a2c09c29bc1443359a7289527be43b3a79771474
 
 <!-- activity-event:pull_request:closed:5738221443:a3ca88c841f0e7a8de4df352c9793e3f2745ed19 -->
+
+## 2026-12-09T16:58:13.259Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559088134
+- First line: PR #1222 merged and independently verified. It corrects the stale D05 77-row counts: 36 WITNESS_REQUIRED, 12 FOUNDATION_ONLY, 8 EXCLUDED_WITH_REASON, 14 UNKNOWN / NOT_PROVABLE, 7 MIXED. D05-W1-EC01-002 closes FND-033's policy classification
+
+<!-- activity-event:comment:7559088134 -->

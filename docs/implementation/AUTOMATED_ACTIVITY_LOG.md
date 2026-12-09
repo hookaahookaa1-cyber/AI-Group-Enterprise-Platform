@@ -12952,3 +12952,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5738221443:a3ca88c841f0e7a8de4df352c9793e3f2745ed19 -->
+
+## 2026-12-09T16:57:07.724Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559056115
+- First line: Opened a bounded D05 documentation correction PR. Current D05-W1-ROW-001 contains 77 direct rows; a recount gives 36 WITNESS_REQUIRED, 12 FOUNDATION_ONLY, 8 EXCLUDED_WITH_REASON, 14 UNKNOWN / NOT_PROVABLE, 7 MIXED. The coverage reconciliati
+
+<!-- activity-event:comment:7559056115 -->

@@ -8590,3 +8590,14 @@
 - `cbb8bda10ad2` feat(tia): expose versioned request lifecycle transitions
 
 <!-- activity-event:push:cbb8bda10ad2568bd42f23b512eef5309f69f6f0 -->
+
+## 2026-12-09T01:22:44.278Z — PR #1165 opened: feat(tia): expose versioned trade request lifecycle transitions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cbb8bda10ad2568bd42f23b512eef5309f69f6f0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5724643443:cbb8bda10ad2568bd42f23b512eef5309f69f6f0 -->

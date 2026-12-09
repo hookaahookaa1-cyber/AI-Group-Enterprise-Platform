@@ -15865,3 +15865,11 @@
 - `a27f36d1516c` docs(d02): remove stale FND-074 supersession gap wording
 
 <!-- activity-event:push:a27f36d1516cd581a134696004392843b4936ac2 -->
+
+## 2026-12-09T19:22:00.011Z — Push to refs/heads/fix/w1-fnd074-superseded-retry-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3015ca4ccfc1` docs(w1): align FND-074 fault record with supersession test name
+
+<!-- activity-event:push:3015ca4ccfc1e5dd003887ead3f9dcfbcacec047 -->

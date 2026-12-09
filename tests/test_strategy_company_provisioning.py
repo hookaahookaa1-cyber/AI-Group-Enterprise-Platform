@@ -25,7 +25,8 @@ from group_operating_systems.strategy.company_blueprint import (
     SQLiteCompanyBlueprintRepository,
 )
 from group_operating_systems.strategy.company_provisioning import (
-    CompanyProvisioningApplicationService, CompanyProvisioningStatus,
+    CompanyProvisioningApplicationService, CompanyProvisioningConflict,
+    CompanyProvisioningStatus,
     SQLiteCompanyProvisioningRepository,
 )
 
@@ -454,6 +455,10 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         )
         self.assertEqual(len(original_events), 1)
         original_event = original_events[0]
+        alternate_approval = self.approved_request(
+            request_id="APR-CF-FRESH-COMPOSITION-ALTERNATE",
+            blueprint_id=blueprint.blueprint_id,
+        )
 
         with tempfile.TemporaryDirectory() as directory:
             restart_connection = sqlite3.connect(
@@ -504,6 +509,27 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                         resource_type="company_provisioning",
                     )[0].event_id,
                     original_event.event_id,
+                )
+                self.assertEqual(len(restart_repository.companies), 2)
+                self.assertEqual(len(restart_repository.businesses), 1)
+
+                with self.assertRaises(CompanyProvisioningConflict):
+                    restarted_service.provision(
+                        restarted_owner_context, blueprint.blueprint_id,
+                        approval_request_id=alternate_approval.request_id,
+                        correlation_id="after-restart-mismatched-approval",
+                    )
+                self.assertEqual(
+                    restart_provisioning.get_for_blueprint(
+                        blueprint.blueprint_id, blueprint.version,
+                    ),
+                    original_result,
+                )
+                self.assertEqual(
+                    restart_repository.list_audit_events(
+                        resource_type="company_provisioning",
+                    ),
+                    original_events,
                 )
                 self.assertEqual(len(restart_repository.companies), 2)
                 self.assertEqual(len(restart_repository.businesses), 1)

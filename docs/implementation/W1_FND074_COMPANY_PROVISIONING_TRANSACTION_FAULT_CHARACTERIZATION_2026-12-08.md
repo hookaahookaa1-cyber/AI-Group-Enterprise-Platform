@@ -84,7 +84,7 @@ Current `tests/test_strategy_company_provisioning.py` contains **eleven** test m
 
 A fresh-composition test now backs up a successfully provisioned fixture to a file-backed SQLite database, constructs a new FoundationApplication and new blueprint/provisioning repositories on a fresh connection, re-authenticates the Owner, and retries the same blueprint/version with the same approval. It asserts that the same provisioning record and exact existing event remain, with no duplicate Company, Business or provisioning event. This is evidence for a fresh application/repository composition over a file-backed snapshot; it is not a real operating-system process-kill test, lost-COMMIT-ack test, independent recovery-source test or proof of production restart behavior.
 
-The existing Business-creation rollback test remains a separate pre-audit failure case.
+The fresh-composition test also creates a second independently approved request for the same blueprint version and verifies that attempting the committed retry with this different approval raises `CompanyProvisioningConflict` while preserving the original provisioning record/event and registry counts. The existing Business-creation rollback test remains a separate pre-audit failure case.
 
 ## 5. Required D02 evidence
 
@@ -92,7 +92,7 @@ The existing Business-creation rollback test remains a separate pre-audit failur
 2. Separately test append-then-error and lost-COMMIT-ack; preserve UNKNOWN until exact same-event/read-back evidence resolves the outcome. Append-then-error-before-commit is now covered as rollback evidence; lost-COMMIT-ack remains open.
 3. Decide whether caller-owned/nested transaction use is supported. If yes, specify propagation/rollback-only semantics and test an outer caller that catches the nested service failure. Do not silently assume savepoint semantics.
 4. Decide what stable identity is available before mutation. Either approve a versioned caller intent/idempotency key and its storage/mapping, or explicitly bound the current guarantee to retries after a committed provisioning row exists. This note does not authorize a new field or schema.
-5. Test restart with a fresh service/repository for committed retry, duplicate request, mismatched approval and uncertain/missing provisioning row; assert exact same provisioning and event IDs for committed retry. **A fresh file-backed composition and committed same-approval retry are now covered; duplicate/mismatched/uncertain variants and an actual process restart remain open.**
+5. Test restart with a fresh service/repository for committed retry, duplicate request, mismatched approval and uncertain/missing provisioning row; assert exact same provisioning and event IDs for committed retry. **A fresh file-backed composition and committed same-approval retry are now covered; a different valid approval is now rejected on the fresh composition without changing the committed record/event or duplicating registry rows; uncertain/missing-row variants and an actual process restart remain open.**
 6. Assert the exact event tuple, including Owner employee actor, action, resource, blueprint-derived scope, registered-planned outcome, reason minimization, timestamp and correlation ID.
 7. Preserve separate EC-03 approval, EC-06 Company/Business registry events and EC-07 provisioning event. Do not infer legal formation, workforce provisioning, permission grants, system activation or launch.
 

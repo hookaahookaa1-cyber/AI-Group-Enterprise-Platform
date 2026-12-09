@@ -10025,3 +10025,14 @@
 - `67afe6956443` fix(tia): reject unavailable business scope safely
 
 <!-- activity-event:push:67afe695644328b27f0c5d7f105cde929044cc82 -->
+
+## 2026-12-09T03:58:47.477Z — PR #1182 synchronize: feat(tia): expose scoped discovery candidate results
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67afe695644328b27f0c5d7f105cde929044cc82
+- Base: main
+- Merged: false
+- Merge commit: 8a5f624b126ed43c979ea66b51098853c02cb575
+
+<!-- activity-event:pull_request:synchronize:5726309961:67afe695644328b27f0c5d7f105cde929044cc82 -->

@@ -13842,3 +13842,11 @@
 - `c6f17f4f0054` docs(w1): reconcile FND-061 ToolEffect adapter inventory
 
 <!-- activity-event:push:c6f17f4f00541ebc570cbba2ddcc892dfc2f7cce -->
+
+## 2026-12-09T18:20:56.084Z — Push to refs/heads/w1-d05-fnd061-role-only-effect-disposition-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79b0aa5d54ed` docs(d05): supersede FND-061 role-only actor proposal
+
+<!-- activity-event:push:79b0aa5d54edab4ab9553c53aa90d07159e1244a -->

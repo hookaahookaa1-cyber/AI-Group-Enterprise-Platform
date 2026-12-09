@@ -10723,3 +10723,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48230671464:1:success -->
+
+## 2026-12-09T04:46:32.890Z — PR #1193 closed: test(tia): verify discovery batch rollback on adapter failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 33d54b1e6076a5fbb000943f4e470af158ba2030
+- Base: main
+- Merged: true
+- Merge commit: b6f91b8dceae03701b81ae4fe4545d24b8d6e43c
+
+<!-- activity-event:pull_request:closed:5726797418:33d54b1e6076a5fbb000943f4e470af158ba2030 -->

@@ -16754,3 +16754,11 @@
 - `3688c7881097` fix(telegram): validate injected outbound transport safely
 
 <!-- activity-event:push:3688c7881097f3c2b6ebf35aa22e7f5b8271d892 -->
+
+## 2026-12-09T19:53:43.128Z — Push to refs/heads/feat/telegram-bot-api-outbound-transport: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ff501289429e` fix(ci): discover isolated Telegram transport tests
+
+<!-- activity-event:push:ff501289429e4a13964780fd1a57b4f8b93f7b82 -->

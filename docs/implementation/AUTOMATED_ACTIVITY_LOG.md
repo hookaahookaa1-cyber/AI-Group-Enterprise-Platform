@@ -10373,3 +10373,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48226973871:1:success -->
+
+## 2026-12-09T04:15:25.969Z — PR #1186 closed: feat(tia): expose evidence-bound counterparty verification
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 02aa777d139a1ef67371218961c6dcd2316dd926
+- Base: main
+- Merged: true
+- Merge commit: 8691cdc3d1403180681904061a526011ef55b485
+
+<!-- activity-event:pull_request:closed:5726498833:02aa777d139a1ef67371218961c6dcd2316dd926 -->

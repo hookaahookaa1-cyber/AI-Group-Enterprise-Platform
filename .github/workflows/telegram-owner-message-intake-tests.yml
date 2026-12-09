@@ -1,0 +1,37 @@
+name: Telegram Owner Message Intake Tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/group_operating_systems/mobile/telegram_owner_messages.py"
+      - "src/ai_group_api/telegram_webhook.py"
+      - "tests/test_group_mobile_telegram_owner_messages.py"
+      - "tests/test_telegram_webhook_route.py"
+      - ".github/workflows/telegram-owner-message-intake-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  telegram-owner-message-intake:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run Telegram Owner message intake tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_group_mobile_telegram_owner_messages tests.test_telegram_webhook_route
+
+# Adapter-level intake tests only. No Telegram Bot API, CEO consumer, database
+# deployment, credentials, provider activation or production delivery is exercised.

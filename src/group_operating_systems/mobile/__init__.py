@@ -43,3 +43,27 @@ from .voice_and_calls import (
 __all__ += [
     "SpeechSynthesisPort", "VoiceIdentityDirectoryPort", "VoiceIdentityProfile",
 ]
+
+from .telegram_owner_messages import (
+    OWNER_MESSAGE_EVENT_TYPE,
+    TelegramDuplicateOwnerMessage,
+    TelegramOwnerMessageAuthorizationPort,
+    TelegramOwnerMessageDenied,
+    TelegramOwnerMessageGateway,
+    TelegramOwnerMessageIntent,
+    TelegramOwnerMessageUpdate,
+    TelegramVoiceNoteIntakePort,
+    telegram_owner_message_event_contract,
+)
+
+__all__ += [
+    "OWNER_MESSAGE_EVENT_TYPE",
+    "TelegramDuplicateOwnerMessage",
+    "TelegramOwnerMessageAuthorizationPort",
+    "TelegramOwnerMessageDenied",
+    "TelegramOwnerMessageGateway",
+    "TelegramOwnerMessageIntent",
+    "TelegramOwnerMessageUpdate",
+    "TelegramVoiceNoteIntakePort",
+    "telegram_owner_message_event_contract",
+]

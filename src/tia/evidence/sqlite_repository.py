@@ -212,6 +212,25 @@ class SQLiteTIAEvidenceRepository:
             raise EvidenceNotFound(evidence_id)
         return self._evidence_load(row[0])
 
+    def list_for_subject(
+        self, subject_id: str, *, business_id: str,
+        subject_type: str = "counterparty", limit: int = 200,
+    ) -> tuple[EvidenceItem, ...]:
+        if not all(isinstance(value, str) and value.strip() for value in (subject_id, business_id, subject_type)):
+            raise ValueError("Subject, Business and subject type are required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be an integer between 1 and 500")
+        rows = self._connection.execute(
+            """
+            SELECT record_json FROM tia_source_evidence
+             WHERE business_id = ? AND subject_type = ? AND subject_id = ?
+             ORDER BY json_extract(record_json, '$.collected_at') DESC, evidence_id
+             LIMIT ?
+            """,
+            (business_id, subject_type, subject_id, limit),
+        ).fetchall()
+        return tuple(self._evidence_load(row[0]) for row in rows)
+
     def list_assessments(
         self, *, business_id: str, subject_type: str, subject_id: str,
         claim_key: str, limit: int = 100,

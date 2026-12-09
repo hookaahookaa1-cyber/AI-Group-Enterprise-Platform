@@ -197,6 +197,25 @@ class TIAApplication:
         self._audit(actor, "tia.counterparty.read", "counterparty", counterparty_id, business_id)
         return item
 
+    def list_counterparty_evidence_as(
+        self, context: TrustedRequestContext, *,
+        counterparty_id: str, business_id: str, limit: int = 200,
+    ) -> tuple[EvidenceItem, ...]:
+        actor = self._authorize_business(context, "tia.counterparty.read", business_id)
+        counterparty = self.counterparties.get(
+            counterparty_id, business_id=business_id,
+        )
+        records = self.evidence.list_for_subject(
+            counterparty_id, business_id=business_id,
+            subject_type="counterparty", limit=limit,
+        )
+        scoped = tuple(item for item in records if item.scope == counterparty.scope)
+        self._audit(
+            actor, "tia.evidence.list", "evidence_collection",
+            counterparty_id, business_id,
+        )
+        return scoped
+
     def add_evidence_as(
         self, context: TrustedRequestContext, item: EvidenceItem,
     ) -> EvidenceItem:

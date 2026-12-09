@@ -218,6 +218,25 @@ def register_tia_commercial_routes(app, tia_application) -> None:
         except Exception as exc:
             translate_error(exc)
 
+    async def list_counterparty_evidence(
+        counterparty_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=200, ge=1, le=500),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            items = tia_application.list_counterparty_evidence_as(
+                context, counterparty_id=counterparty_id,
+                business_id=business_id, limit=limit,
+            )
+            return {
+                "items": [_evidence_payload(item) for item in items],
+                "count": len(items),
+            }
+        except Exception as exc:
+            translate_error(exc)
+
     async def add_evidence(
         payload: TIAEvidenceCreateInput,
         request: Request,
@@ -249,6 +268,10 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/counterparties/{counterparty_id}", get_counterparty,
         methods=["GET"], tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/counterparties/{counterparty_id}/evidence",
+        list_counterparty_evidence, methods=["GET"], tags=["tia-commercial"],
     )
     app.add_api_route(
         "/api/v1/tia/evidence", add_evidence,

@@ -603,6 +603,13 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(item["subject_id"], counterparty["counterparty_id"])
         self.assertEqual(item["claim_key"], "manufacturer_identity")
         self.assertEqual(item["polarity"], "supports")
+        evidence_list = self.client.get(
+            f"/api/v1/tia/counterparties/{counterparty['counterparty_id']}/evidence",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(evidence_list.status_code, 200, evidence_list.text)
+        self.assertEqual(evidence_list.json()["count"], 1)
+        self.assertEqual(evidence_list.json()["items"][0], item)
 
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertTrue({

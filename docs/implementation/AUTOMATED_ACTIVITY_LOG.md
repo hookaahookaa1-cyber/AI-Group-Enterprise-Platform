@@ -15170,3 +15170,11 @@
 - `20961cb43667` docs(code): clarify SQLite connection ownership for quarantine state
 
 <!-- activity-event:push:20961cb436676684717fd0d8f03372cd24e7a7b0 -->
+
+## 2026-12-09T19:01:12.837Z — Push to refs/heads/fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8c1daf4da298` test(w1): reject repository writes while quarantined
+
+<!-- activity-event:push:8c1daf4da2983e12cdf6fabeeb065b55559e56a4 -->

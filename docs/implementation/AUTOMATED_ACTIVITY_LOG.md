@@ -8981,3 +8981,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5725875718:dab2a6fd8170b164308a76ae847027a5e65012c9 -->
+
+## 2026-12-09T03:15:59.864Z — Push to refs/heads/fix/w1-fnd055-sqlite-nested-savepoints-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `284909064cf4` test(foundation): cover caller-owned nested savepoint failure
+
+<!-- activity-event:push:284909064cf42df2b80cf16e379e600a0b4f07c4 -->

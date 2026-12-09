@@ -5318,3 +5318,14 @@ Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise
 The Company Factory capability specification and DEC-GROUP-005 distinguish Group Core, versioned Industry/Commodity Specialist Packs and Company-specific configuration. Existing code establishes substantial reference lifecycle and planning coverage, but does not establish complete specialist-pack catalogue resolution/compatibility or production activation. Company registry provisioning, legal-entity formation, workforce/agent assignment and permission grants, provider/system integration, external interfaces, controlled pilot, operational continuity and launch remain separate gated actions. W4/W7 and the applicable W1 controls remain prerequisites; no new AD, department, employee, system of record or production authority is introduced.
 
 **Disposition:** AD-066 has broad reference lifecycle coverage with a concrete enterprise-runner omission now corrected on this branch. This is W0 evidence/test-discovery work, not W4 acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
+## 6.139 AD-001–AD-003 source, test and exact-head CI reconciliation — 2026-12-09
+
+A bounded source/test/CI evidence slice is recorded in [W0 AD-001–AD-003 Source, Test and CI Evidence Reconciliation](W0_AD001_AD003_SOURCE_TEST_CI_EVIDENCE_2026-12-09.md).
+
+The addendum revalidates the current-main Foundation model, repository, SQLite reference adapter, scoped-access and organization-schema migration source blobs; enumerates six named regression modules; and records the exact PR #1264 head plus Final Enterprise Batch run #3030. That PR-head run executed the six modules in a 303-test grouped regression step and the one-shot 1,021-test enterprise batch succeeded.
+
+**Qualification:** the CI head was PR #1264, not main. The listed AD source/test files were unchanged by that PR and their current-main blob SHAs are recorded in the addendum. The result is test-execution evidence, not a per-AD acceptance decision or proof of production operation.
+
+**Disposition:** AD-001/AD-002 remain Implemented, Not Fully Verified at the Foundation entity/organizational-record reference layer; AD-003 remains Partially Implemented at the typed scope, relational hierarchy and scoped-authorization layer. Production database composition, cross-domain identity/lineage, complete read-history semantics, independent recovery and operational evidence remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime, schema, permission, provider, credential, deployment or production behavior changed.

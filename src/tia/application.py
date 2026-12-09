@@ -131,6 +131,11 @@ class TIAApplication:
     ):
         if self.discovery is None:
             raise RuntimeError("Discovery repository is not configured")
+        # Reject unknown Business scopes locally; older Foundation facades do
+        # not expose a business-level denial helper, and must not be called
+        # through a missing method on this read path.
+        if self.foundation.repository.businesses.get(business_id) is None:
+            raise TIAAuthorizationError("Business scope is not available")
         actor = self._authorize_business(context, "tia.request.read", business_id)
         request = self.trade_requests.get_for_business(
             request_id, business_id=business_id,

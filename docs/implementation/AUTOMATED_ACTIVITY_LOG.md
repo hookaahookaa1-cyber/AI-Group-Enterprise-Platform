@@ -10172,3 +10172,14 @@
 - `93a133deca05` feat(tia): ingest manually sourced discovery candidates (#1183)
 
 <!-- activity-event:push:93a133deca05488a45e5a83ecb84ed6fa9ceabd6 -->
+
+## 2026-12-09T04:06:38.470Z — PR #1183 closed: feat(tia): ingest manually sourced discovery candidates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 44e9422f767538c5fffa58d2b56e284ccf2907a6
+- Base: main
+- Merged: true
+- Merge commit: 93a133deca05488a45e5a83ecb84ed6fa9ceabd6
+
+<!-- activity-event:pull_request:closed:5726400854:44e9422f767538c5fffa58d2b56e284ccf2907a6 -->

@@ -9423,3 +9423,11 @@
 - `331365dec61a` feat(tia): expose counterparty and evidence intake API
 
 <!-- activity-event:push:331365dec61a7826c823c8c52df0bd9d88f9104c -->
+
+## 2026-12-09T03:33:39.488Z — Push to refs/heads/feat/tia-expose-counterparty-and-evidence-intake-api-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d64d5eecab3d` fix(tia-api): map missing evidence subject to not found
+
+<!-- activity-event:push:d64d5eecab3d9a00d779e89073b2568fdbe1f156 -->

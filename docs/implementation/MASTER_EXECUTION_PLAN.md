@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.84 — W1 D02 unresolved-row queue FND-033 separation correction (2026-12-09)
+**Version:** 3.85 — W1 D02 FND-003–011 TIA dynamic caller expansion (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `a2c09c29bc1443359a7289527be43b3a79771474` (2026-12-09; PR #1222 reconciled FND-033 and the D05 77-row disposition counts)
@@ -3287,3 +3287,12 @@ Documentation/source reconciliation only. No application tests run. No runtime/t
 Corrected the opening classification in `docs/implementation/W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`: the 14 UNKNOWN rows are FND-003–011, FND-028–029, FND-055, FND-061 and FND-074. FND-033 is a separate D02 technical follow-through item after D05-W1-EC01-002 classified it EC-01 / WITNESS_REQUIRED; it is not part of the 14-row UNKNOWN arithmetic.
 
 No row status or technical requirement changed. Documentation-only; no application tests run or runtime/production changes. D02/D01/D04/Architecture-Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+
+### 17.105 W1 D02 / D05 — FND-003–011 TIA dynamic permission caller expansion — 2026-12-09
+
+Re-read current-main `src/tia/application.py` and bounded FoundationApplication entry points. Added the exact 16 `_authorize_business` call expressions and eleven permission values to the FND-003–011 characterization and D02 closure queue. Crucial branch distinction: TIA reaches `AccessController.require` only for a missing Business (FND-003); when the Business exists, it calls `require_scope`, a distinct producer family. TIA values are not blanket FND-004–011 actions.
+
+Also recorded known internal caller boundaries for `list_businesses_as`, `list_companies_as`, `get_business_as`, raw `check_business_access`, `transition_incident_as`, and the still-unbound injected AuthorizedPlatformCommandService calls. External/public ingress, active catalogue contents and production composition remain unproven; FND-003–011 remain UNKNOWN / NOT_PROVABLE and D02 OPEN.
+
+Documentation/source review only. No application tests run; no runtime, schema, API, permission, provider, credentials, keys, telemetry, retention, deployment or production changes. W1/#521 remains OPEN / BLOCKING W2.

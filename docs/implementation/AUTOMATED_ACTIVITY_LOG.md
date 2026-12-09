@@ -16418,3 +16418,14 @@
 - `55496d2ca20a` fix(telegram): import webhook denial from gateway boundary
 
 <!-- activity-event:push:55496d2ca20a1e79884fee4252921ee2cf78e958 -->
+
+## 2026-12-09T19:43:44.142Z — PR #1248 synchronize: feat(telegram): add secure Owner text and voice message ingress
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 55496d2ca20a1e79884fee4252921ee2cf78e958
+- Base: main
+- Merged: false
+- Merge commit: 4693bb8ee920b9c53e6da6ccc6659062212daa4d
+
+<!-- activity-event:pull_request:synchronize:5740939651:55496d2ca20a1e79884fee4252921ee2cf78e958 -->

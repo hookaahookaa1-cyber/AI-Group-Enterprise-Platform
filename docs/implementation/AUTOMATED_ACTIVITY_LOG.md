@@ -17661,3 +17661,14 @@
 - `0601d1d9c162` Rebase Telegram hardening PR #1256 onto main
 
 <!-- activity-event:push:0601d1d9c162219b9af0dc38b5d895ed85c6a62b -->
+
+## 2026-12-09T20:37:01.670Z — PR #1256 synchronize: fix(telegram): enforce webhook body limit while streaming
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0601d1d9c162219b9af0dc38b5d895ed85c6a62b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:synchronize:5741637995:0601d1d9c162219b9af0dc38b5d895ed85c6a62b -->

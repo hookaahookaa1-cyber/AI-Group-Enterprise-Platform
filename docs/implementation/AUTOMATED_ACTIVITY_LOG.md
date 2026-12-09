@@ -17916,3 +17916,14 @@
 - `b56bc05c85bd` docs(tia): define freshness and offer validity decision baseline
 
 <!-- activity-event:push:b56bc05c85bdb9bce426ef39b72d9e7d875b10ff -->
+
+## 2026-12-09T20:45:23.317Z — PR #1261 opened: docs(tia): define source freshness and offer validity decision baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b56bc05c85bdb9bce426ef39b72d9e7d875b10ff
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5741932720:b56bc05c85bdb9bce426ef39b72d9e7d875b10ff -->

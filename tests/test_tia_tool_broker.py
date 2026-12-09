@@ -1010,6 +1010,14 @@ class ToolBrokerTests(unittest.TestCase):
 
     def test_mark_unknown_missing_exact_invocation_fails_closed(self):
         ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        ledger.connection.execute(
+            """INSERT INTO tia_tool_invocations
+               (task_id, tool_ref, idempotency_key, group_id, company_id, business_id,
+                payload_digest, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'outcome_unknown')""",
+            ("TASK-MISSING", "tool|Input|Output", "different-key",
+             "GROUP-1", "COMPANY-1", "BUSINESS-1", "digest-1"),
+        )
         with self.assertRaisesRegex(ToolReconciliationRequired, "record is missing"):
             ledger.mark_unknown(
                 task_id="TASK-MISSING", tool_ref="tool|Input|Output", idempotency_key="missing-key",

@@ -106,7 +106,20 @@ The generic contract must explicitly state whether the append operation owns com
 
 The Owner-reserved provider, credential/key custody, paid-service, production deployment, external commitment and launch decisions remain unchanged.
 
-## 5. Required conformance evidence after contract acceptance
+## 5. Cross-department dispositions now available
+
+The following bounded inputs are now recorded in separate decision artifacts. Their scope must not be widened by implication:
+
+| Owner | Recorded input | What it resolves | What remains open |
+|---|---|---|---|
+| D04 | `D04-W1-EC08-002`, PR #1252 (draft) | Accepts with conditions the EC-08 `tia.tool.invoke` records/provenance minimization objective: task ID once as resource_id; justified invocation references only; verified approval reference; no raw payload/secrets/free text. | Final byte limits/grammars, classification, retention/legal hold/deletion, historical access/export, exact reason/fingerprint preimage and technical representation. |
+| D05 | `D05-W1-FND061-001` on current main | Exact EC-08 actor/effect disposition: policy-bound READ_ONLY is FOUNDATION_ONLY; policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT are WITNESS_REQUIRED; role-only actor remains UNKNOWN / NOT_PROVABLE. | Exhaustive producer/caller census, typed actor/effect contract, exact scope, event identity/acknowledgement and live witness mapping. |
+| D01 | `D01-W1-A9-001`, PR #1253 (draft) | Accepts with conditions independent reconciliation-hook and terminal UNKNOWN-audit attempts after exact invocation-ledger UNKNOWN transition proof. | Exact ledger transition/read-back contract, hook descriptor, caller-visible error precedence, trusted incident creation, quarantine ownership and operational exercises. |
+| Architecture/Security | `ARCHSEC_W1_CROSS_CLASS_ENVELOPE_AND_OPERATIONS_RECONCILIATION.md`; `W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md` | Accepts bounded design direction for continued contract drafting and preserves source-stream separation, same-identity resolution and fail-closed scope rules. | Review remains REVIEWED-WITH-BLOCKERS; exact source mapping, fingerprint preimage, scope resolver, stream/epoch, complete enumeration, trusted incident channel and failure-domain evidence remain open. |
+
+**D02 interpretation:** These are bounded departmental inputs, not a combined acceptance of the generic Foundation contract. PR #1252 and PR #1253 are still draft/open and their canonical register/continuity synchronization is pending. The existing Architecture/Security review is not an acceptance of the revised D02 contract. D02 must integrate the inputs, then obtain a fresh bounded Architecture/Security review before any implementation proposal.
+
+## 7. Required conformance evidence after contract acceptance
 
 The later implementation proposal must cover, at minimum:
 

@@ -184,7 +184,6 @@ class TIARequestApiTests(unittest.TestCase):
         }.issubset(actions))
 
 
-
     def test_counterparty_and_source_evidence_intake(self):
         created = self.client.post(
             "/api/v1/tia/counterparties",

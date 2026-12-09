@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.79 — W1 D01 mark_unknown ledger transition contract review (2026-12-09)
+**Version:** 3.80 — W1 D01/D02 independent reconciliation-hook and UNKNOWN-audit failure review (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
+**Current main HEAD before this documentation increment:** `79d0d59258cafcb5e148739f1cd6834bb107a7fb` (2026-12-09; PR #1217 documented TIA `mark_unknown` transition proof)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3226,4 +3226,17 @@ Added `docs/implementation/W1_D01_MARK_UNKNOWN_LEDGER_TRANSITION_CONTRACT_REVIEW
 - Leaves hook/audit independent outcomes, terminal audit attempt policy, deterministic caller-visible precedence, durable notification channel and production composition as explicit D01/D02 decisions.
 
 Documentation/source review only. No application tests run or runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. D01/D02 remain OPEN / NOT ACCEPTED; D04 and Architecture/Security remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.100 W1 D01/D02 — TIA reconciliation-hook and UNKNOWN-audit independent failure review — 2026-12-09
+
+Added `docs/implementation/W1_D01_D02_INDEPENDENT_HOOK_AUDIT_FAILURE_REVIEW_2026-12-09.md` against main `79d0d59258cafcb5e148739f1cd6834bb107a7fb`.
+
+- Revalidated the exact current-main ordering: `mark_unknown` → optional structural reconciliation hook with the raw invocation exception → terminal UNKNOWN audit append.
+- Confirmed that a hook failure short-circuits before the terminal UNKNOWN audit append; a hook-success/audit-failure path is handled separately. Both-fail is therefore not an independently attempted pair under the current implementation.
+- Separated business invocation, reconciliation-case creation and terminal audit delivery into independent outcome dimensions.
+- Compared retaining current short-circuit ordering with attempting hook and audit independently after exact ledger transition proof. Option 2 is recommended for technical review only; no D01/D02 decision is accepted.
+- Added caller-visible precedence questions and a fault-injection matrix for hook/audit combinations, append-then-error, missing/conflicting ledger state, already-UNKNOWN read-back and restart.
+- Reasserted that a descriptor alone does not sanitize exception chaining or other sinks, and that no new sink/service/store is implied.
+
+Documentation/source review only. No application tests run and no runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. D01/D02 remain OPEN / NOT ACCEPTED; D04 and Architecture/Security remain separate gates; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

@@ -16391,3 +16391,11 @@
 - `7eb57b6733bf` test(telegram): assert exact webhook rejection
 
 <!-- activity-event:push:7eb57b6733bf52529e5c9f01e420355356afeb7a -->
+
+## 2026-12-09T19:42:52.869Z — Push to refs/heads/feat/telegram-owner-message-ingress: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ff6e7c6f4ce` ci(telegram): add Owner message intake test workflow
+
+<!-- activity-event:push:5ff6e7c6f4ce5feb31fe4a4663c5e57531d5064e -->

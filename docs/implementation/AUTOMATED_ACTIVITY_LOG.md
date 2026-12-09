@@ -14182,3 +14182,14 @@
 - First line: FND-074 source correction after re-reading the actual provisioning repository and service (branch `w1-fnd074-stable-blueprint-intent-key-correction-20261209`, EMP v3.94):
 
 <!-- activity-event:comment:7561683352 -->
+
+## 2026-12-09T18:32:31.427Z — PR #1233 opened: docs(w1): correct FND-074 stable provisioning identity
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b93b19627e5e6598a96553bb1aa9a5164d2622c4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739798777:b93b19627e5e6598a96553bb1aa9a5164d2622c4 -->

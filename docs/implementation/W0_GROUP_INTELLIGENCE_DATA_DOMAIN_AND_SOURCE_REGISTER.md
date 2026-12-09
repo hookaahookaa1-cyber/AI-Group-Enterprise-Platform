@@ -5340,3 +5340,15 @@ A bounded Foundation identity/workforce evidence slice is recorded in [W0 AD-004
 - Exact PR #1265 head `ef1f1cfd9b364a21eb559297b079c2be830bf736`, Final Enterprise Batch run #3031: 1,017 passed, 0 failures, 0 errors, 0 skipped. This is PR-head regression evidence, not a main-branch run or production proof.
 
 **Disposition:** AD-004 remains PARTIALLY IMPLEMENTED at the bounded identity/talent/HR reference layer. AD-005 has STRONG REFERENCE EVIDENCE while W1 identity, exact-scope authorization, key-lifecycle and operational gates remain open. No production identity/provider/key action or permission change is authorized. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 6.141 AD-006 Unified System Infrastructure & Deployment Architecture — bounded reference evidence — 2026-12-10
+
+The bounded source/test/CI crosswalk is recorded in [W0 AD-006 Source, Test and CI Evidence](W0_AD006_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md).
+
+- Current-main source mappings cover the provider-neutral local SQLite runtime composition, event outbox, worker, recurring scheduler, outbox/scheduler/worker health probes, in-process health metrics, business-scoped incident registry, SQLite backup/restore, consumer inbox and shared Unit of Work.
+- Mapped regression modules include runtime, events, worker, probes, scheduler probe, health, incidents, backup, inbox, schedule-store port, outbox crash recovery, Unit of Work and platform schema migrations.
+- Exact PR #1265 head `bf82ec39bd4ae6fffcc94090d9737b9f32a75935`, Final Enterprise Batch run #3033: 1,017 passed, 0 failures, 0 errors, 0 skipped. The evidence addendum explicitly excludes `tests/test_platform_event_ports.py` from the run's pass claim.
+- The mapped code is local/reference infrastructure. Cloud Run remains a recorded initial target, not an activated deployment. No production host/provider, broker, database, object storage, KMS, billing, cloud resource, network segregation, remote backup, restore drill or operations ownership is established.
+
+**Disposition:** AD-006 remains PARTIALLY IMPLEMENTED — local/reference infrastructure and deployment design only. Production hosting/provider activation, deployment/segregation evidence, external durability, independent recovery and service operations remain OPEN. No runtime, schema, provider, credential, permission, cloud resource, billing, deployment or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

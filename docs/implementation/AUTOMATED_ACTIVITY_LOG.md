@@ -19466,3 +19466,14 @@
 - `f63a585ab2c9` docs(w0): add AD-006 infrastructure evidence slice
 
 <!-- activity-event:push:f63a585ab2c9f311aabcc2ff9aa1be112a42b513 -->
+
+## 2026-12-09T22:42:44.342Z — PR #1265 synchronize: docs(w0): reconcile AD-001 to AD-005 source and CI evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f63a585ab2c9f311aabcc2ff9aa1be112a42b513
+- Base: main
+- Merged: false
+- Merge commit: e321ef0c1768a68f30b3c30e978634be2c0b5a92
+
+<!-- activity-event:pull_request:synchronize:5743522847:f63a585ab2c9f311aabcc2ff9aa1be112a42b513 -->

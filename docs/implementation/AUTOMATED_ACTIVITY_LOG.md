@@ -14798,3 +14798,11 @@
 - `33d631a01b9c` fix(w1): quarantine SQLite repository after savepoint cleanup failure
 
 <!-- activity-event:push:33d631a01b9c5e173e3ea3f4e4977863fdd0cf1f -->
+
+## 2026-12-09T18:54:29.986Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `faec679bda9e` docs(w1): record FND-055 savepoint cleanup hazard (#1237)
+
+<!-- activity-event:push:faec679bda9e156b08beb269b0759c32014fc680 -->

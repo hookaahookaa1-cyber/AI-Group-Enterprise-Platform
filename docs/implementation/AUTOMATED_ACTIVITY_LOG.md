@@ -8492,3 +8492,14 @@
 - `c26c71c50f8e` test(tia): bind request API fixture to session
 
 <!-- activity-event:push:c26c71c50f8eac8e5fe50b3c53628a1f8ea7a899 -->
+
+## 2026-12-09T01:19:32.771Z — PR #1164 synchronize: feat(tia): expose authenticated trade request API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c26c71c50f8eac8e5fe50b3c53628a1f8ea7a899
+- Base: main
+- Merged: false
+- Merge commit: 79cdb36bbbcefa8ce2a4408aed7cb1e5fef6956e
+
+<!-- activity-event:pull_request:synchronize:5724606972:c26c71c50f8eac8e5fe50b3c53628a1f8ea7a899 -->

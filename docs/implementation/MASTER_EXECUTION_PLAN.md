@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.70 — W1 A9 D04 provider identifier lifecycle census (2026-12-09)
+**Version:** 3.71 — W1 A9 D01 UNKNOWN business and audit outcome ordering review (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3117,4 +3117,17 @@ Added `docs/implementation/W1_A9_D04_PROVIDER_IDENTIFIER_LIFECYCLE_CENSUS_2026-1
 - Preserves no truncation, no silent identity rewrite, Business-scoped reads, exact Owner approval binding, `outcome_unknown`, unresolved reservation and no-blind-replay.
 
 Documentation/source-characterization only. No application code/tests/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production settings changed; no application tests run. D04 remains OPEN / NOT ACCEPTED pending decisions and evidence; D02/D01 and Architecture/Security remain open; A9 remains OPEN / NOT PROVEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.
+
+### 17.91 W1 A9 / D01 — UNKNOWN business and audit outcome ordering review — 2026-12-09
+
+Added `docs/implementation/W1_A9_D01_UNKNOWN_BUSINESS_AND_AUDIT_OUTCOME_REVIEW_2026-12-09.md` against main `312610a670fd3d4768f492e5d21273b1c81b4aed`.
+
+- Records the current ToolBroker sequence: durable-claim attempt, `started` audit, adapter entry, `mark_unknown`, optional structural reconciliation hook, then terminal `outcome_unknown` audit; successful completion commits the ledger before the terminal `completed` audit.
+- Identifies a concrete ledger-transition asymmetry: SQLite `mark_unknown` does not check affected-row count, unlike `complete` and `mark_not_executed`; ToolBroker may continue to hook/audit without proof that the expected UNKNOWN transition occurred.
+- Separates business effect, invocation-ledger state, reconciliation-case result, audit delivery and operator resolution. Hook failure currently prevents terminal UNKNOWN audit attempt; audit failure after hook success is a distinct path; append-then-error remains UNKNOWN because the Foundation sink has no typed acknowledgement/stable event-ID read-back.
+- Preserves existing start-audit claim retention, no-blind-replay, trusted pre-provider denial distinction, completed-result behavior and exact governed reconciliation/approval path.
+- Recommends review of hook/audit independent failure capture and deterministic caller-visible precedence, while leaving the current ordering and all runtime behavior unchanged pending D02/D01 acceptance.
+- Lists fault tests for zero-row/conflicting ledger transitions, commit-then-error, hook/audit both-fail, append-then-error, crash after provider effect, completion-before-audit failure and same-key replay blocking.
+
+Documentation/source-characterization only. No application source/tests/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production settings changed; no application tests run. D01 and D02 remain OPEN / NOT ACCEPTED; D04 and Architecture/Security remain open; A9 remains OPEN / NOT PROVEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; AD-040 NOT ASSIGNED / NOT STARTED.
 

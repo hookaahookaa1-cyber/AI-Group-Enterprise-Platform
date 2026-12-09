@@ -90,3 +90,8 @@ This demonstrates the exact hazard: **nested cleanup failure can defeat savepoin
 ## 8. D02 remediation proposal — 2026-12-09
 
 A separate proposal, `W1_D02_FND055_SAVEPOINT_CLEANUP_FAILURE_REMEDIATION_PROPOSAL_2026-12-09.md`, recommends per-connection rollback-only/quarantine after any ROLLBACK TO or RELEASE SAVEPOINT cleanup failure. It would prevent outer COMMIT, block further repository operations, invalidate the in-memory read model until rollback is confirmed, and define closed failure descriptors. Caller-visible error precedence and descriptor shape remain explicit D02/Owner decisions. This proposal is not approved and authorizes no runtime change.
+
+
+## 7. Remediation decision and implementation checkpoint — 2026-12-09
+
+D02-W1-FND055-002 approves rollback-only/quarantine for the SQLite reference adapter. The implementation branch `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2` adds bounded failure descriptors, blocks public repository reads/writes while quarantined, rolls back repository-owned outer transactions, preserves caller-owned transaction control, and keeps the repository quarantined when full rollback/reload fails. Separate ROLLBACK TO, RELEASE and full outer ROLLBACK fault tests are included. Exact-head CI remains pending; this is not yet merged or accepted implementation evidence. FND-055 remains PARTIAL / OPEN for the independent acknowledgement, identity, actor, D04 and durability gaps.

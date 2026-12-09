@@ -13711,3 +13711,14 @@
 - First line: D05 delegated row-level disposition for FND-055 is now source-backed and recorded on branch `w1-d05-fnd055-governance-helper-row-disposition-20261209` (EMP v3.91):
 
 <!-- activity-event:comment:7561204783 -->
+
+## 2026-12-09T18:14:43.072Z — PR #1230 opened: docs(d05): classify FND-055 governance helper callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f25e880b4d6dfa7684dc438a0a71b10977e18129
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5739517637:f25e880b4d6dfa7684dc438a0a71b10977e18129 -->

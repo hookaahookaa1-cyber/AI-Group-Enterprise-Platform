@@ -7,7 +7,7 @@
 
 ## 1. Purpose and boundary
 
-This queue tracks the **12 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 disposition; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **12 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 and D05-W1-FND061-001 dispositions; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
 The 12 UNKNOWN rows group into three unresolved source families:
 
@@ -153,11 +153,11 @@ This expands exact TIA source permission values only. It does not prove the full
 - New bounded integrated regression in `tests/test_tia_foundation_authorizer.py` drives a real `SQLiteAgentTaskStore.enqueue()` / `claim()` / `TIAAgentTaskWorker.run_once()` path through the real `FoundationAgentCapabilityAuthorizer`, ToolBroker and concrete `FoundationRegistryToolAuditSink`. The task store and invocation ledger share the exact SQLite connection. It asserts the authenticated employee equals the claimed worker, the lease-generated attempt ID reaches the persisted `started` and `completed` events, and the adapter still receives the distinct role ID. This closes the in-process reference task-claim/actor-continuity slice.
 - This sink is distinct from `TIAApplication._audit` and the Group Tool witnessed stream.
 
-**What remains unresolved:** role-only acceptability by action/effect class; independent proof of exact selected-scope provenance before task creation; external credential provider/issuer/audience/replay configuration; independently durable configured audit repository and typed append/read-back acknowledgement; append rejection/lost-ack handling after start and terminal adapter outcomes; and production composition/deployment wiring.
+**What remains unresolved:** typed workload-actor representation/provenance for any future role-only acceptance; persisted effect-class binding; independent proof of exact selected-scope provenance before task creation; external credential provider/issuer/audience/replay configuration; independently durable configured audit repository and typed append/read-back acknowledgement; append rejection/lost-ack handling after start and terminal adapter outcomes; and production composition/deployment wiring.
 
-**Closure evidence required:** the current-main four-surface evidence matrix in `W1_FND061_FOUNDATION_TOOL_AUDIT_SINK_SOURCE_CHARACTERIZATION_2026-12-08.md` §11; a post-D02/D05 integrated worker→Foundation→ToolBroker→Foundation sink acceptance test; exact configured sink/repository graph; transaction and acknowledgement semantics; fault tests for append rejection/lost ack after attempt and after adapter entry. Do not infer trusted actor provenance from a typed method signature or role/worker string alone.
+**Closure evidence required:** preserve the current-main policy-bound integrated regression proving worker/attempt identity through the concrete Foundation sink; add typed actor-kind/effect-class event binding and the approved minimized metadata contract; prove exact scope provenance at task creation; identify the configured sink/repository graph; define transaction and acknowledgement semantics; fault-test append rejection/lost ack after start and after adapter entry. Any future role-only acceptance requires a separate D05 decision and integrated persisted-event test. Do not infer trusted actor provenance from a typed method signature or role/worker string alone.
 
-**Disposition:** POLICY-BOUND SQLITE REFERENCE TASK-CLAIM / ACTOR-CONTINUITY SLICE TESTED; FND-061 REMAINS PARTIAL / OPEN for role-only policy, trusted scope provenance, independent audit durability/acknowledgement and production composition.
+**Disposition:** D05 ROW-LEVEL POLICY DISPOSITION MIXED; POLICY-BOUND SQLITE REFERENCE TASK-CLAIM / ACTOR-CONTINUITY SLICE TESTED; ROLE-ONLY ACTOR NOT ACCEPTED FOR EC-08 ATTRIBUTABLE-ACTOR CLOSURE. FND-061 REMAINS PARTIAL / OPEN for typed actor/effect contract, trusted scope provenance, provider/issuer configuration, independent audit durability/acknowledgement and production composition.
 
 ### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (1 row)
 

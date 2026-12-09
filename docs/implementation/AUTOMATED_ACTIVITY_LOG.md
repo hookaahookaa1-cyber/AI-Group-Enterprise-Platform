@@ -16762,3 +16762,14 @@
 - `ff501289429e` fix(ci): discover isolated Telegram transport tests
 
 <!-- activity-event:push:ff501289429e4a13964780fd1a57b4f8b93f7b82 -->
+
+## 2026-12-09T19:53:52.888Z — PR #1251 opened: feat(telegram): prepare isolated Bot API outbound transport adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ff501289429e4a13964780fd1a57b4f8b93f7b82
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5741107574:ff501289429e4a13964780fd1a57b4f8b93f7b82 -->

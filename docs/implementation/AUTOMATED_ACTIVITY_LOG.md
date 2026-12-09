@@ -16928,3 +16928,14 @@
 - `eccd6ca14244` test(telegram): reject untrusted API hosts and malformed tokens
 
 <!-- activity-event:push:eccd6ca1424427bd376662e48b98a227b279b8a0 -->
+
+## 2026-12-09T19:57:24.743Z — PR #1251 synchronize: feat(telegram): prepare isolated Bot API outbound transport adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eccd6ca1424427bd376662e48b98a227b279b8a0
+- Base: main
+- Merged: false
+- Merge commit: 493a1bdbe6ec0135dca1d04aef7d38b4b373ff35
+
+<!-- activity-event:pull_request:synchronize:5741107574:eccd6ca1424427bd376662e48b98a227b279b8a0 -->

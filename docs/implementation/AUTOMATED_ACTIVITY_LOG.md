@@ -13287,3 +13287,14 @@
 - `949b8931d383` docs(w1): record FND-061 evidence matrix correction
 
 <!-- activity-event:push:949b8931d383a97e145ce99222d64cad9c2d1d35 -->
+
+## 2026-12-09T17:11:31.224Z — PR #1226 opened: docs(w1): correct FND-061 integrated actor evidence matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 949b8931d383a97e145ce99222d64cad9c2d1d35
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5738474441:949b8931d383a97e145ce99222d64cad9c2d1d35 -->

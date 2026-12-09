@@ -10017,3 +10017,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-discovery-business-denial:08d10022910064d2496dd1a3290bf312dbab7e5b -->
+
+## 2026-12-09T03:58:36.725Z — Push to refs/heads/fix/tia-discovery-business-denial: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67afe6956443` fix(tia): reject unavailable business scope safely
+
+<!-- activity-event:push:67afe695644328b27f0c5d7f105cde929044cc82 -->

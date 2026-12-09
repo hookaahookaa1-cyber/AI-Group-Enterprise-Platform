@@ -74,6 +74,16 @@ def _telegram_message_update(payload: Mapping[str, Any]) -> TelegramOwnerMessage
     )
 
 
+async def _read_bounded_body(request: Request) -> bytes:
+    """Read a webhook body incrementally and stop at the configured byte limit."""
+    chunks = bytearray()
+    async for chunk in request.stream():
+        if len(chunks) + len(chunk) > MAX_WEBHOOK_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="Telegram webhook payload is too large")
+        chunks.extend(chunk)
+    return bytes(chunks)
+
+
 def register_telegram_owner_message_webhook(
     app: FastAPI,
     gateway: TelegramOwnerMessageGateway,
@@ -90,9 +100,7 @@ def register_telegram_owner_message_webhook(
         raise ValueError("path must be a bounded absolute route path")
 
     async def receive_telegram_owner_message(request: Request) -> dict[str, str]:
-        body = await request.body()
-        if len(body) > MAX_WEBHOOK_BODY_BYTES:
-            raise HTTPException(status_code=413, detail="Telegram webhook payload is too large")
+        body = await _read_bounded_body(request)
         try:
             payload = _mapping(json.loads(body), "webhook payload")
             update = _telegram_message_update(payload)

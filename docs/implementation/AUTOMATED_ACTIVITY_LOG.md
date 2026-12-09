@@ -18134,3 +18134,11 @@
 - `ecc058476aa9` test(tia): assert rejected unknown transition fails closed
 
 <!-- activity-event:push:ecc058476aa9b6cba873df7d5e233f1233fc3d28 -->
+
+## 2026-12-09T20:59:28.610Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48d9f15d6992` fix(tia): keep exact readback failure handling minimal
+
+<!-- activity-event:push:48d9f15d69920646dd7e867349f9d3b9fc9b3edd -->

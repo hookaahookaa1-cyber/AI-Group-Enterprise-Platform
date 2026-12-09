@@ -1,13 +1,13 @@
 # D05 Proposal — TIA ToolBroker role-only actor disposition
 
-**Document type:** D05 decision proposal; NOT APPROVED  
+**Document type:** D05 decision proposal — SUPERSEDED BY D05-W1-FND061-001 (2026-12-09)  
 **Date:** 2026-12-08  
 **Policy class:** W1-EC-08 — TIA Commercial Process & Tool Activity  
 **Exact Foundation action:** `tia.tool.invoke`  
 **Technical custodian:** D02 Technology & AI Systems  
 **Policy decision owner:** D05 Legal & Governance under applicable delegated authority  
 **Related decisions:** D05-W1-EC08-001; DEC-AUTH-002; D02 cross-class audit reconciliation; FND-061  
-**Status:** PROPOSAL FOR D05 REVIEW — NO POLICY CHANGE, NO RUNTIME AUTHORIZATION
+**Status:** SUPERSEDED — D05-W1-FND061-001 records the accepted bounded actor/effect disposition. No runtime authorization.
 
 ## 1. Decision requested
 
@@ -106,3 +106,8 @@ This proposal does not amend D05-W1-EC08-001; approve a new actor field/enum/sch
 FND-061 remains PARTIAL / OPEN. EC-08 actor-binding condition remains OPEN. W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED; W2–W7 remain NOT ACCEPTED.
 
 Documentation proposal only. No application source, tests, schema, API, permissions, credentials, providers, keys, runtime composition, deployment or production settings changed.
+
+
+## 9. Supersession
+
+This proposal's recommended Option A is adopted in bounded form by **D05-W1-FND061-001 (2026-12-09)**. The accepted disposition classifies policy-bound READ_ONLY as FOUNDATION_ONLY, policy-bound INTERNAL_WRITE / EXTERNAL_SIDE_EFFECT as WITNESS_REQUIRED, and role-only role_id attribution as UNKNOWN / NOT_PROVABLE and not accepted for EC-08 attributable-actor closure pending typed workload-actor provenance. The decision does not disable role-only runtime execution or authorize a live witness mapping. See `W1_D05_FND061_TOOLBROKER_ACTOR_EFFECT_DISPOSITION_2026-12-09.md`.

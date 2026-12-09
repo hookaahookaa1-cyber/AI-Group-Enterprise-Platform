@@ -335,3 +335,17 @@ Before any implementation change, D02/D05 and Architecture/Security must settle:
 After those decisions, the acceptance test should use one in-memory Foundation identity fixture and one policy-bound task lease, execute through the concrete `AgentExecutionService`/worker and ToolBroker with `FoundationRegistryToolAuditSink`, then assert the exact persisted event tuple (actor fields as approved, action, resource, scope, task/correlation, attempt and outcome). Negative cases must cover wrong worker, wrong role, wrong scope/assignment, revoked grant, role-only mode where prohibited, audit append rejection and ambiguous append outcome. This is a test design requirement only; it does not authorize implementing a new identity bridge or changing the current audit schema.
 
 **Disposition:** identity-source components are individually evidenced; integrated actor-to-event continuity remains PARTIAL / OPEN. No source, test, schema, API, permission, credential, provider, key, runtime composition, deployment or production setting changed in this section.
+
+
+## 8. Bounded policy-bound actor-to-event regression — 2026-12-09
+
+A focused regression was added to `tests/test_tia_foundation_authorizer.py`. It invokes `AgentExecutionService.execute` with an immutable READ_ONLY execution policy, a worker-specific credential provider, the concrete `FoundationAgentCapabilityAuthorizer`, a live attempt-validator fixture, `ToolBroker`, and `FoundationRegistryToolAuditSink(app.repository)`.
+
+The single in-process execution asserts:
+
+- Foundation authentication resolves the virtual-agent principal to `EMP-ORCHESTRATOR`, and the authorizer requires that employee ID to equal the claimed `worker_id`.
+- The exact task role, Group/Company/Business Scope, task ID, correlation ID, worker ID and attempt ID reach the execution context and broker.
+- The adapter receives the role ID as its adapter actor, while the Foundation `tia.tool.invoke` start and completed events record the authenticated worker/employee ID. The distinction is intentional and preserved.
+- Both persisted events retain the exact Business scope, correlation and attempt reference; the temporary Foundation sessions are revoked.
+
+**Evidence boundary:** this is an in-process reference-path integration test with an in-memory Foundation repository and a test lease validator sharing the invocation-ledger SQLite connection. It does not exercise a real `SQLiteAgentTaskStore.claim()` lease, external issuer/provider, independently durable audit repository, typed append acknowledgement, lost-ack recovery, production composition, or deployment. It does not test or approve the role-only actor path. FND-061 remains PARTIAL / OPEN.

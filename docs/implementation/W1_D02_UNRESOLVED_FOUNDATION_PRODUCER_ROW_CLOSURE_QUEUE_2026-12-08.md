@@ -93,14 +93,14 @@ The unresolved count is 9 + 2 + 1 + 1 + 1 = 14. FND-033 is no longer part of the
 - `FoundationRegistryToolAuditSink` validates non-empty metadata and typed Foundation `Scope`, but does not authenticate its `actor_id`.
 - In policy-bound ToolBroker execution, the broker records `context.worker_id` as actor after `FoundationAgentCapabilityAuthorizer.authorize_for_worker` authenticates a workload principal and requires `principal.employee_id == worker_id`; the worker/role allowlists and exact task Scope assignment are checked separately.
 - In role-only execution, the broker records `context.role.role_id`. This is a role label, not a Foundation `principal_id` or `employee_id`. It must not be described as the universal ToolBroker actor form.
-- Current tests separately prove Foundation authorizer behavior, ToolBroker actor-field selection, runtime dependency wiring, and Foundation sink persistence. No one test proves same-invocation identity continuity through the persisted Foundation event.
+- New bounded integrated regression in `tests/test_tia_foundation_authorizer.py` drives a policy-bound `AgentExecutionService` call through the real `FoundationAgentCapabilityAuthorizer`, ToolBroker and concrete `FoundationRegistryToolAuditSink`. It asserts the authenticated employee equals the claimed worker, the exact role/Scope/task/correlation/attempt reach the persisted `started` and `completed` events, and the adapter still receives the distinct role ID. This closes only the in-process reference-path continuity slice.
 - This sink is distinct from `TIAApplication._audit` and the Group Tool witnessed stream.
 
-**What remains unresolved:** authenticated principal/employee/worker/role continuity in one integrated execution; role-only acceptability by action/effect class; exact selected-scope provenance; actual credential provider/issuer/audience/replay configuration; durable configured repository and typed append/read-back acknowledgement; post-adapter side-effect versus terminal audit ordering; and production composition/deployment wiring.
+**What remains unresolved:** real task-store claim/attempt lease integration in the same test; role-only acceptability by action/effect class; exact selected-scope provenance before task creation; external credential provider/issuer/audience/replay configuration; durable configured repository and typed append/read-back acknowledgement; post-adapter side-effect versus terminal audit ordering; and production composition/deployment wiring.
 
 **Closure evidence required:** the current-main four-surface evidence matrix in `W1_FND061_FOUNDATION_TOOL_AUDIT_SINK_SOURCE_CHARACTERIZATION_2026-12-08.md` §11; a post-D02/D05 integrated worker→Foundation→ToolBroker→Foundation sink acceptance test; exact configured sink/repository graph; transaction and acknowledgement semantics; fault tests for append rejection/lost ack after attempt and after adapter entry. Do not infer trusted actor provenance from a typed method signature or role/worker string alone.
 
-**Disposition:** PARTIAL SOURCE/TEST EVIDENCE; OPEN / NOT PROVEN for same-invocation actor continuity, role-only policy, exact scope provenance, append acknowledgement and production composition.
+**Disposition:** POLICY-BOUND IN-PROCESS ACTOR CONTINUITY SLICE TESTED; FND-061 REMAINS PARTIAL / OPEN for real task-store claim integration, role-only policy, exact scope provenance, append acknowledgement and production composition.
 
 ### 2.6 FND-074 — CompanyProvisioningApplicationService.provision (1 row)
 

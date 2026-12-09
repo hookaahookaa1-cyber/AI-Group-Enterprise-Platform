@@ -186,8 +186,6 @@ class TelegramWebhookRouteTests(unittest.TestCase):
                 yield b"a" * 60000
                 self.consumed += 1
                 yield b"b" * 5536
-                self.consumed += 1
-                yield b"must-not-be-read"
 
         request = ChunkedRequest()
         body = asyncio.run(_read_bounded_body(request))

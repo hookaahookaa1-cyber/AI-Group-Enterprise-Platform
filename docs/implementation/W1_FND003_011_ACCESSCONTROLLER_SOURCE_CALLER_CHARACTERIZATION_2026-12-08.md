@@ -139,3 +139,16 @@ The source-level caller census also establishes:
 This reduces the in-repository TIA dynamic-value unknown but does not prove the full public/external caller set, authoritative production ingress, active permission catalogue snapshot, or production composition. FND-003–011 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN. No permission IDs are approved, excluded or inferred from tests.
 
 Documentation/source review only. No application tests run or source/runtime/schema/API/permission/credential/provider/telemetry/retention/deployment/production changes. No witness mapping or bridge authorized.
+
+
+## 9. Permission identifier input and audit-field boundary — 2026-12-09
+
+Current-main review of PermissionDefinition, PermissionGovernanceMixin, permission_catalog schema and AuditEvent adds a D04/D02 input-boundary finding:
+
+- AccessController.require accepts a dynamic permission string. Its Business-not-found branch emits FND-003 before looking up the permission in the active catalogue, and sets AuditEvent.action to that supplied permission. Therefore the FND-003 action can be an arbitrary caller-supplied value at this boundary; it is not constrained by active catalogue membership first.
+- The later FND-004 missing/inactive-permission branch also stores the supplied permission as action. For FND-005–011, the permission must have resolved to an ACTIVE PermissionDefinition, but the catalogue itself does not enforce a finite permission-ID grammar or maximum length.
+- PermissionDefinition has no field validation. PermissionGovernanceMixin.create_permission_definition checks that permission_id and description are non-empty after strip, but does not enforce a maximum or syntax. The exact permission_catalog DDL is permission_id TEXT PRIMARY KEY with no CHECK constraint. AuditEvent is a plain frozen dataclass with str fields and no field-level length/grammar validation in the inspected model.
+- FND-003/FND-004 use UUID-based event IDs, but the action field remains dynamic. FND-005–FND-008 event IDs embed actor_id, permission and business_id; FND-009–FND-011 embed actor_id, permission, business_id and audit count. These interpolated identity/permission values are not bounded by the inspected producer/model/schema contracts.
+- TIA's 11 exact permission IDs are source constants on the Business-missing FND-003 branch only. They do not bound the public Foundation APIs, external callers or the active permission catalogue; the TIA existing-Business path is the separate FND-028/029 require_scope family.
+
+**D04/D02 closure requirement:** approve a finite permission-ID grammar and maximum UTF-8 byte length, enforce it at catalogue creation and public authorization boundaries before event construction, and use opaque bounded event IDs rather than embedding raw actor/permission/business strings. Invalid inputs should produce a bounded fixed diagnostic code; do not truncate values or copy arbitrary caller text into action/event_id/reason. No limit is selected here. FND-003–011 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN pending complete caller/catalogue/production evidence.

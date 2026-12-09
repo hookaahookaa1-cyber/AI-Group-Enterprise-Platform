@@ -14,7 +14,7 @@ from group_foundation.secrets import SecretMaterial
 
 from .invocation_ledger import (
     ToolIdempotencyConflict, ToolInvocationLedger, ToolInvocationLeaseFenceRejected,
-    ToolReconciliationRequired,
+    ToolReconciliationRequired, UnknownTransitionResult,
 )
 
 from .execution import AgentExecutionContext
@@ -607,9 +607,17 @@ class ToolBroker:
             # Once an adapter was entered, even a read-only request may have
             # incurred provider usage or an ambiguous remote outcome. Never
             # release its claim for automatic replay.
-            self.invocation_ledger.mark_unknown(
+            unknown_transition = self.invocation_ledger.mark_unknown(
                 task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
             )
+            if unknown_transition is not UnknownTransitionResult.TRANSITIONED:
+                # An already-UNKNOWN row proves state, not whether a prior
+                # reconciliation hook or terminal audit completed. Do not repeat
+                # either potentially effectful operation automatically.
+                raise ToolBrokerError(
+                    "Invocation is already outcome_unknown; duplicate reconciliation and audit "
+                    "effects were not repeated; operator review is required"
+                ) from invocation_error
             # Provider adapters may register a trusted post-transition hook.
             # It runs only after the invocation ledger is durably outcome_unknown;
             # task payloads never supply provider, policy or reservation metadata.

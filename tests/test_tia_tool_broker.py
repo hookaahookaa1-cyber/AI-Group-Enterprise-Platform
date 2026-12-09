@@ -17,6 +17,7 @@ from tia.agents.execution import AgentExecutionContext
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict, ToolReconciliationRequired,
+    UnknownTransitionResult,
 )
 from tia.agents.tool_broker import (
     ToolAccessDenied,
@@ -725,6 +726,108 @@ class ToolBrokerTests(unittest.TestCase):
             asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-2"))
         self.assertEqual([event["outcome"] for event in audit.events], ["started", "outcome_unknown"])
 
+
+    def test_already_unknown_transition_does_not_repeat_reconciliation_or_terminal_audit(self):
+        # A confirmed UNKNOWN row does not prove whether downstream recovery effects ran.
+        from unittest.mock import patch
+
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        audit = FakeAudit()
+        hook_calls = []
+        sentinel = TimeoutError("provider outcome uncertain")
+
+        class ReconciliationHookAdapter:
+            def __init__(self):
+                self.calls = []
+
+            async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
+                self.calls.append(idempotency_key)
+                raise sentinel
+
+            async def record_reconciliation_case(self, **kwargs):
+                hook_calls.append(kwargs)
+
+        adapter = ReconciliationHookAdapter()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=audit,
+        )
+        original_mark_unknown = ledger.mark_unknown
+
+        def mark_unknown_then_report_prior_commit(**kwargs):
+            original_mark_unknown(**kwargs)
+            return UnknownTransitionResult.ALREADY_UNKNOWN
+
+        with patch.object(ledger, "mark_unknown", side_effect=mark_unknown_then_report_prior_commit):
+            with self.assertRaisesRegex(ToolBrokerError, "duplicate reconciliation and audit"):
+                asyncio.run(broker.invoke(
+                    context, spec.tool_id, {}, idempotency_key="already-unknown-no-repeat",
+                ))
+
+        self.assertEqual([], hook_calls)
+        self.assertEqual(["started"], [event["outcome"] for event in audit.events])
+        self.assertEqual("outcome_unknown", ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()[0])
+        self.assertEqual(["already-unknown-no-repeat"], adapter.calls)
+
+    def test_unknown_transition_failure_prevents_reconciliation_hook_and_terminal_audit(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        ledger.connection.execute(
+            """CREATE TRIGGER reject_unknown_transition
+               BEFORE UPDATE OF status ON tia_tool_invocations
+               WHEN NEW.status = 'outcome_unknown'
+               BEGIN SELECT RAISE(ABORT, 'unknown transition rejected'); END"""
+        )
+        audit = FakeAudit()
+        hook_calls = []
+
+        class ReconciliationHookAdapter(FakeToolAdapter):
+            async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
+                self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
+                raise TimeoutError("provider outcome uncertain")
+
+            async def record_reconciliation_case(self, **kwargs):
+                hook_calls.append(kwargs)
+
+        adapter = ReconciliationHookAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=audit,
+        )
+
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "unknown transition rejected"):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {}, idempotency_key="unknown-transition-rejected",
+            ))
+
+        self.assertEqual(1, len(adapter.calls))
+        self.assertEqual([], hook_calls)
+        self.assertEqual(["started"], [event["outcome"] for event in audit.events])
+        self.assertEqual("started", ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()[0])
+
     def test_final_audit_failure_after_tool_execution_requires_reconciliation(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
         spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
@@ -882,6 +985,92 @@ class ToolBrokerTests(unittest.TestCase):
             ledger.claim(**wrong_scope)
 
 
+
+
+    def test_mark_unknown_requires_exact_single_transition_and_confirms_same_unknown_row(self):
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        args = dict(task_id="TASK-UNKNOWN-1", tool_ref="tool|Input|Output", idempotency_key="idem-unknown-1")
+        ledger.connection.execute(
+            """INSERT INTO tia_tool_invocations
+               (task_id, tool_ref, idempotency_key, group_id, company_id, business_id,
+                payload_digest, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'started')""",
+            (args["task_id"], args["tool_ref"], args["idempotency_key"],
+             "GROUP-1", "COMPANY-1", "BUSINESS-1", "digest-1"),
+        )
+
+        self.assertIs(ledger.mark_unknown(**args), UnknownTransitionResult.TRANSITIONED)
+        self.assertIs(ledger.mark_unknown(**args), UnknownTransitionResult.ALREADY_UNKNOWN)
+        self.assertEqual(
+            "outcome_unknown",
+            ledger.connection.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id=? AND tool_ref=? AND idempotency_key=?",
+                (args["task_id"], args["tool_ref"], args["idempotency_key"]),
+            ).fetchone()[0],
+        )
+
+    def test_mark_unknown_missing_exact_invocation_fails_closed(self):
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        ledger.connection.execute(
+            """INSERT INTO tia_tool_invocations
+               (task_id, tool_ref, idempotency_key, group_id, company_id, business_id,
+                payload_digest, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'outcome_unknown')""",
+            ("TASK-MISSING", "tool|Input|Output", "different-key",
+             "GROUP-1", "COMPANY-1", "BUSINESS-1", "digest-1"),
+        )
+        with self.assertRaisesRegex(ToolReconciliationRequired, "record is missing"):
+            ledger.mark_unknown(
+                task_id="TASK-MISSING", tool_ref="tool|Input|Output", idempotency_key="missing-key",
+            )
+
+    def test_mark_unknown_conflicting_terminal_state_fails_closed(self):
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        args = dict(task_id="TASK-CONFLICT", tool_ref="tool|Input|Output", idempotency_key="conflict-key")
+        ledger.connection.execute(
+            """INSERT INTO tia_tool_invocations
+               (task_id, tool_ref, idempotency_key, group_id, company_id, business_id,
+                payload_digest, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'completed')""",
+            (args["task_id"], args["tool_ref"], args["idempotency_key"],
+             "GROUP-1", "COMPANY-1", "BUSINESS-1", "digest-1"),
+        )
+        with self.assertRaisesRegex(ToolReconciliationRequired, "conflicting state"):
+            ledger.mark_unknown(**args)
+
+    def test_mark_unknown_lost_commit_ack_reads_back_exact_unknown_record(self):
+        class CommitAckLostConnection(sqlite3.Connection):
+            lose_next_commit_ack = False
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                result = super().__exit__(exc_type, exc_value, traceback)
+                if exc_type is None and self.lose_next_commit_ack:
+                    self.lose_next_commit_ack = False
+                    raise sqlite3.OperationalError("simulated lost commit acknowledgement")
+                return result
+
+        connection = sqlite3.connect(":memory:", factory=CommitAckLostConnection)
+        ledger = SQLiteTIAToolInvocationLedger(connection)
+        args = dict(task_id="TASK-LOST-ACK", tool_ref="tool|Input|Output", idempotency_key="lost-ack-key")
+        connection.execute(
+            """INSERT INTO tia_tool_invocations
+               (task_id, tool_ref, idempotency_key, group_id, company_id, business_id,
+                payload_digest, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'started')""",
+            (args["task_id"], args["tool_ref"], args["idempotency_key"],
+             "GROUP-1", "COMPANY-1", "BUSINESS-1", "digest-1"),
+        )
+        connection.lose_next_commit_ack = True
+        self.assertIs(ledger.mark_unknown(**args), UnknownTransitionResult.ALREADY_UNKNOWN)
+
+        self.assertIs(ledger.mark_unknown(**args), UnknownTransitionResult.ALREADY_UNKNOWN)
+        self.assertEqual(
+            "outcome_unknown",
+            connection.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id=? AND tool_ref=? AND idempotency_key=?",
+                (args["task_id"], args["tool_ref"], args["idempotency_key"]),
+            ).fetchone()[0],
+        )
 
     def test_concurrent_duplicate_claims_have_exactly_one_winner(self):
         scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")

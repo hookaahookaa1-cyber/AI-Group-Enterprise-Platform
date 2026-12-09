@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from enum import StrEnum
 from typing import Protocol, TYPE_CHECKING
 
 from group_foundation.models import Scope
@@ -27,6 +28,13 @@ class ToolInvocationLeaseFenceRejected(RuntimeError):
     """The task lease was stale or could not be checked in the invocation transaction."""
 
 
+class UnknownTransitionResult(StrEnum):
+    """Proof returned by the exact invocation UNKNOWN-state transition."""
+
+    TRANSITIONED = "transitioned"
+    ALREADY_UNKNOWN = "already_unknown"
+
+
 class ToolInvocationLedger(Protocol):
     def claim(
         self, *, task_id: str, scope: Scope, tool_ref: str,
@@ -41,7 +49,9 @@ class ToolInvocationLedger(Protocol):
         ...
     def complete(self, *, task_id: str, tool_ref: str, idempotency_key: str,
                  result: ToolCallResult) -> None: ...
-    def mark_unknown(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
+    def mark_unknown(
+        self, *, task_id: str, tool_ref: str, idempotency_key: str,
+    ) -> UnknownTransitionResult: ...
     def mark_not_executed(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
     def release_unstarted(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
 
@@ -191,14 +201,58 @@ class SQLiteTIAToolInvocationLedger:
             if cursor.rowcount != 1:
                 raise ToolReconciliationRequired("Invocation result could not be committed")
 
-    def mark_unknown(self, *, task_id, tool_ref, idempotency_key):
-        with self.connection:
-            self.connection.execute(
-                """UPDATE tia_tool_invocations SET status = 'outcome_unknown'
-                   WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?
-                     AND status = 'started'""",
-                (task_id, tool_ref, idempotency_key),
-            )
+    def mark_unknown(self, *, task_id, tool_ref, idempotency_key) -> UnknownTransitionResult:
+        """Prove this exact invocation entered UNKNOWN, without repeating effects.
+
+        A zero-row update is accepted only when exact-key read-back proves the
+        same invocation is already outcome_unknown. If transaction acknowledgement
+        is lost, read back after the transaction context exits; an UNKNOWN row
+        proves state but does not authorize repeating downstream effects.
+        """
+        try:
+            with self.connection:
+                cursor = self.connection.execute(
+                    """UPDATE tia_tool_invocations SET status = 'outcome_unknown'
+                       WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?
+                         AND status = 'started'""",
+                    (task_id, tool_ref, idempotency_key),
+                )
+                if cursor.rowcount == 1:
+                    return UnknownTransitionResult.TRANSITIONED
+                if cursor.rowcount != 0:
+                    raise ToolReconciliationRequired(
+                        "Invocation UNKNOWN transition affected an unexpected number of rows"
+                    )
+                row = self.connection.execute(
+                    """SELECT status FROM tia_tool_invocations
+                       WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?""",
+                    (task_id, tool_ref, idempotency_key),
+                ).fetchone()
+                if row is None:
+                    raise ToolReconciliationRequired(
+                        "Exact invocation record is missing; UNKNOWN transition is unproven"
+                    )
+                if row[0] == "outcome_unknown":
+                    return UnknownTransitionResult.ALREADY_UNKNOWN
+                raise ToolReconciliationRequired(
+                    "Exact invocation record has a conflicting state; UNKNOWN transition is unproven"
+                )
+        except Exception as transition_error:
+            # A context-manager/commit error can be reported after the database
+            # committed. Resolve only through an exact primary-key read-back.
+            try:
+                row = self.connection.execute(
+                    """SELECT status FROM tia_tool_invocations
+                       WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?""",
+                    (task_id, tool_ref, idempotency_key),
+                ).fetchone()
+            except Exception:
+                raise ToolReconciliationRequired(
+                    "UNKNOWN transition acknowledgement failed and exact read-back is unavailable"
+                ) from transition_error
+            if row is not None and row[0] == "outcome_unknown":
+                return UnknownTransitionResult.ALREADY_UNKNOWN
+            raise
 
     def mark_not_executed(self, *, task_id, tool_ref, idempotency_key):
         with self.connection:

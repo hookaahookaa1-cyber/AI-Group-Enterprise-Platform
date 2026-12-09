@@ -12634,3 +12634,11 @@
 - First line: ## D01 mark_unknown transition contract merged — 2026-12-09
 
 <!-- activity-event:comment:7557982019 -->
+
+## 2026-12-09T16:24:40.234Z — Push to refs/heads/docs/tia-progressive-research-country-verification: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7c3e690d590a` docs(tia): clarify progressive research and country verification
+
+<!-- activity-event:push:7c3e690d590ac5b66846d50d7308a50841a58b5d -->

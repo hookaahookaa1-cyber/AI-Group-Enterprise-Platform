@@ -17680,3 +17680,14 @@
 - `6e50a6d1485c` Rebase Telegram hardening PR #1255 onto main
 
 <!-- activity-event:push:6e50a6d1485c42c79eec2a0f50137c8b43f2cd92 -->
+
+## 2026-12-09T20:37:09.310Z — PR #1255 synchronize: fix(telegram): block outbound Bot API redirects
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6e50a6d1485c42c79eec2a0f50137c8b43f2cd92
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:synchronize:5741606216:6e50a6d1485c42c79eec2a0f50137c8b43f2cd92 -->

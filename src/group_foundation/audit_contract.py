@@ -67,8 +67,10 @@ class FoundationAuditEnvelopeV1:
             not isinstance(self.policy_class_ref, str) or not self.policy_class_ref.strip()
         ):
             raise ValueError("policy_class_ref must be None or a non-empty string")
-        if self.schema_version != 1:
+        if type(self.schema_version) is not int or self.schema_version != 1:
             raise ValueError("FoundationAuditEnvelopeV1 requires schema_version=1")
+        if not isinstance(self.provenance_refs, tuple):
+            raise ValueError("provenance_refs must be a tuple of references")
         if any(not isinstance(ref, str) or not ref.strip() for ref in self.provenance_refs):
             raise ValueError("provenance_refs must contain only non-empty references")
         if len(set(self.provenance_refs)) != len(self.provenance_refs):
@@ -103,10 +105,11 @@ class FoundationAuditEnvelopeV1:
 
 @dataclass(frozen=True, slots=True)
 class FoundationAuditAppendReceipt:
-    """Receipt returned by an append operation or resolved by its transaction owner."""
+    """Receipt bound to one exact identity and its complete immutable content."""
 
     identity: tuple[str, str]
     disposition: AppendDisposition
+    immutable_content: str
     transaction_ref: str | None = None
 
     def __post_init__(self) -> None:
@@ -116,10 +119,42 @@ class FoundationAuditAppendReceipt:
             or any(not isinstance(part, str) or not part.strip() for part in self.identity)
         ):
             raise ValueError("identity must be a (source_system, source_event_id) pair")
-        if self.disposition == AppendDisposition.STAGED and self.transaction_ref is None:
-            raise ValueError("STAGED receipt must identify its owning transaction")
-        if self.disposition != AppendDisposition.STAGED and self.transaction_ref is not None:
+        if not isinstance(self.disposition, AppendDisposition):
+            raise ValueError("disposition must be an AppendDisposition")
+        if not isinstance(self.immutable_content, str) or not self.immutable_content:
+            raise ValueError("immutable_content must bind the complete canonical event content")
+        if self.disposition == AppendDisposition.STAGED:
+            if not isinstance(self.transaction_ref, str) or not self.transaction_ref.strip():
+                raise ValueError("STAGED receipt must identify its owning transaction")
+        elif self.transaction_ref is not None:
             raise ValueError("resolved receipts must not retain a staged transaction reference")
+
+    @classmethod
+    def for_envelope(
+        cls,
+        envelope: FoundationAuditEnvelopeV1,
+        disposition: AppendDisposition,
+        *,
+        transaction_ref: str | None = None,
+    ) -> "FoundationAuditAppendReceipt":
+        return cls(
+            identity=envelope.identity,
+            disposition=disposition,
+            immutable_content=envelope.canonical_immutable_content(),
+            transaction_ref=transaction_ref,
+        )
+
+    def resolve(self, disposition: AppendDisposition) -> "FoundationAuditAppendReceipt":
+        """Resolve a staged receipt after its owning transaction has finished."""
+        if self.disposition != AppendDisposition.STAGED:
+            raise ValueError("only a STAGED receipt can be resolved by its transaction owner")
+        if disposition == AppendDisposition.STAGED:
+            raise ValueError("a staged receipt cannot be resolved to STAGED")
+        return FoundationAuditAppendReceipt(
+            identity=self.identity,
+            disposition=disposition,
+            immutable_content=self.immutable_content,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,6 +172,8 @@ class ExactEventLookupResult:
             or any(not isinstance(part, str) or not part.strip() for part in self.identity)
         ):
             raise ValueError("identity must be a (source_system, source_event_id) pair")
+        if not isinstance(self.disposition, ExactEventDisposition):
+            raise ValueError("disposition must be an ExactEventDisposition")
         if self.disposition in {
             ExactEventDisposition.FOUND_MATCH,
             ExactEventDisposition.FOUND_CONFLICT,
@@ -152,8 +189,20 @@ class ExactEventLookupResult:
 
 
 class FoundationAuditAppendPort(Protocol):
-    """Adapter port; implementations must honor the caller's transaction owner."""
+    """Adapter port with explicit standalone-vs-caller-owned transaction semantics.
 
-    def append(self, envelope: FoundationAuditEnvelopeV1) -> FoundationAuditAppendReceipt: ...
+    With no transaction_ref, the adapter may own a standalone transaction and
+    return a resolved disposition. With transaction_ref, it must join that exact
+    caller-owned transaction and return STAGED; only that transaction owner may
+    resolve the receipt after commit/rollback. An adapter must never silently
+    commit a caller-owned transaction.
+    """
+
+    def append(
+        self,
+        envelope: FoundationAuditEnvelopeV1,
+        *,
+        transaction_ref: str | None = None,
+    ) -> FoundationAuditAppendReceipt: ...
 
     def read_exact(self, identity: tuple[str, str]) -> ExactEventLookupResult: ...

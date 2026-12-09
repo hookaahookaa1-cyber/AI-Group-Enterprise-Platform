@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 
 from group_foundation.errors import AccessDeniedError
 from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskSeverity
+from tia.evidence.sqlite_repository import EvidenceNotFound
+from tia.requests.sqlite_repository import TradeRequestNotFound
 from .dependencies import get_trusted_context, require_csrf
 
 
@@ -98,6 +100,8 @@ def register_tia_reporting_routes(app, tia_application) -> None:
     def translate_error(exc: Exception) -> None:
         if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, (TradeRequestNotFound, EvidenceNotFound)):
+            raise HTTPException(status_code=404, detail="tia_report_source_not_found") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_review_or_report") from exc
         raise exc

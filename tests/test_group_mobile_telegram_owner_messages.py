@@ -9,16 +9,15 @@ from group_foundation.models import Scope
 from group_operating_systems.mobile.telegram_gateway import (
     TelegramPrincipal,
     TelegramWebhookAuthenticator,
+    TelegramWebhookDenied,
 )
 from group_operating_systems.mobile.telegram_owner_messages import (
     OWNER_MESSAGE_EVENT_TYPE,
     TelegramDuplicateOwnerMessage,
-    TelegramOwnerMessageAuthorizationPort,
     TelegramOwnerMessageDenied,
     TelegramOwnerMessageGateway,
     TelegramOwnerMessageIntent,
     TelegramOwnerMessageUpdate,
-    TelegramWebhookDenied,
     telegram_owner_message_event_contract,
 )
 

@@ -13744,3 +13744,11 @@
 - Merge commit: 25174b2c3a708ae877ad5477239e41f5c9530d23
 
 <!-- activity-event:pull_request:closed:5739517637:f25e880b4d6dfa7684dc438a0a71b10977e18129 -->
+
+## 2026-12-09T18:17:06.992Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25174b2c3a70` docs(d05): classify FND-055 governance helper callers (#1230)
+
+<!-- activity-event:push:25174b2c3a708ae877ad5477239e41f5c9530d23 -->

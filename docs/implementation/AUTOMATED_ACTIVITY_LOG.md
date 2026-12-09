@@ -19557,3 +19557,14 @@
 - `9c7e0c28c2d0` docs(w0): add AD-007 integration evidence slice
 
 <!-- activity-event:push:9c7e0c28c2d05016b14fad211d2da7d4fe40a926 -->
+
+## 2026-12-09T22:45:20.087Z — PR #1265 synchronize: docs(w0): reconcile AD-001 to AD-006 source and CI evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9c7e0c28c2d05016b14fad211d2da7d4fe40a926
+- Base: main
+- Merged: false
+- Merge commit: 7ff641e3075689c55cbad32135c6f64ac25ee7bc
+
+<!-- activity-event:pull_request:synchronize:5743522847:9c7e0c28c2d05016b14fad211d2da7d4fe40a926 -->

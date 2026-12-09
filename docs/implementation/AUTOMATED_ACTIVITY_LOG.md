@@ -8242,3 +8242,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48194787225:1:skipped -->
+
+## 2026-12-09T00:18:24.841Z — PR #1161 ready_for_review: docs(d02): map EC-08 decisions to cross-review evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90112937448c7bf11e628849854b5e461a608ad8
+- Base: main
+- Merged: false
+- Merge commit: 23fd5d8b12b47cbf8bfc664dfde0a60b89ff5827
+
+<!-- activity-event:pull_request:ready_for_review:5723900697:90112937448c7bf11e628849854b5e461a608ad8 -->

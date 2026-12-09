@@ -15,6 +15,7 @@ from tia.requests.models import (
     TradeRequestStatus,
 )
 from tia.discovery.models import CandidateSeed
+from tia.discovery.sqlite_repository import DiscoveryCandidateNotFound
 from tia.companies.models import CounterpartyRole
 from tia.requests.sqlite_repository import (
     TradeRequestAlreadyExists, TradeRequestConcurrencyConflict, TradeRequestNotFound,
@@ -122,6 +123,8 @@ def register_tia_request_routes(app, tia_application) -> None:
     def translate_error(exc: Exception) -> None:
         if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, DiscoveryCandidateNotFound):
+            raise HTTPException(status_code=404, detail="tia_discovery_candidate_not_found") from exc
         if isinstance(exc, TradeRequestNotFound):
             raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
         if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict)):

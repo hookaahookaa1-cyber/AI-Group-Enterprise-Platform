@@ -236,6 +236,11 @@ class TIAApplication:
         candidate = self.discovery.repository.get_for_request(
             candidate_id, request_id=request_id, business_id=business_id,
         )
+        request = self.trade_requests.get_for_business(
+            request_id, business_id=business_id,
+        )
+        if candidate.scope != request.scope:
+            raise ValueError("Discovery candidate scope does not match its trade request")
         counterparty_id = "CP-" + candidate_id.removeprefix("DCR-")
         if candidate.status == DiscoveryCandidateStatus.ACCEPTED:
             if decision == "reject":

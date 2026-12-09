@@ -10384,3 +10384,11 @@
 - Merge commit: 8691cdc3d1403180681904061a526011ef55b485
 
 <!-- activity-event:pull_request:closed:5726498833:02aa777d139a1ef67371218961c6dcd2316dd926 -->
+
+## 2026-12-09T04:15:32.743Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8691cdc3d140` feat(tia): expose evidence-bound counterparty verification (#1186)
+
+<!-- activity-event:push:8691cdc3d1403180681904061a526011ef55b485 -->

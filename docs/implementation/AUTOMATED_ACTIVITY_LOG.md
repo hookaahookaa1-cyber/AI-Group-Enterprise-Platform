@@ -10951,3 +10951,14 @@
 - `e24e106d1648` docs(tia): propose product service reference capability
 
 <!-- activity-event:push:e24e106d1648217fab7262b573faa7a64fcc87de -->
+
+## 2026-12-09T05:05:34.169Z — PR #1197 opened: docs(tia): propose Product and Service reference capability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e24e106d1648217fab7262b573faa7a64fcc87de
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5727027908:e24e106d1648217fab7262b573faa7a64fcc87de -->

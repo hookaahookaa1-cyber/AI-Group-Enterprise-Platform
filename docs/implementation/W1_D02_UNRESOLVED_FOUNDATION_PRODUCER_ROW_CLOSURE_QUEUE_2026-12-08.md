@@ -1,8 +1,8 @@
 # W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
-**Baseline main:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; post-PR #1231)  
-**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001 / D05-W1-FND074-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
+**Baseline main:** `435fa9022d3050fbef5cce352242942a4438b78f` (2026-12-09; post-PR #1236)  
+**Status:** BOUNDED SOURCE / TEST RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001 / D05-W1-FND074-001, IDENTIFIES D04 PERMISSION-ID BOUNDS AND FND-055 SAVEPOINT CLEANUP HAZARD, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
@@ -137,9 +137,9 @@ This expands exact TIA source permission values only. It does not prove the full
 
 **Implementation / tests in the associated PR:** a fault-injected append-then-error regression proves that the nested decision and inserted audit event are both rolled back while an earlier outer decision can still commit; a nested-success/outer-rollback test proves outer ownership is retained; caller-owned connection tests prove success and failure both preserve the caller's transaction ownership.
 
-**What remains unresolved:** typed COMMITTED / REJECTED / UNKNOWN acknowledgement; lost-COMMIT-ack and restart/read-back resolution; stable event identity and retry semantics; actor/principal binding; D04 free-text rationale minimization; alternate API/reachable-caller completeness. Savepoint rollback is local SQLite reference behavior, not independent witness durability or production database conformance.
+**What remains unresolved:** ROLLBACK TO cleanup-failure handling and RELEASE SAVEPOINT failure; outer rollback-only/quarantine semantics; read-model invalidation; caller-visible original-vs-cleanup error precedence; typed COMMITTED / REJECTED / UNKNOWN acknowledgement; lost-COMMIT-ack and restart/read-back resolution; stable event identity and retry semantics; actor/principal binding; D04 free-text rationale minimization; alternate API/reachable-caller completeness. The PR #1236 test proves the ROLLBACK TO failure hazard in the local SQLite reference path; savepoint rollback remains no evidence of independent witness durability or production database conformance.
 
-**Disposition:** NESTED SQLITE REFERENCE-ADAPTER FAILURE ISOLATION IMPLEMENTED IN THE ASSOCIATED PR; FND-055 REMAINS PARTIAL / OPEN FOR ACKNOWLEDGEMENT, RETRY IDENTITY, ACTOR MAPPING, D04 MINIMIZATION AND INDEPENDENT ASSURANCE. D05 EC-03/EC-04 boundaries unchanged.
+**Disposition:** NORMAL NESTED SQLITE REFERENCE-ADAPTER FAILURE ISOLATION IMPLEMENTED; ROLLBACK-TO CLEANUP-FAILURE HAZARD CHARACTERIZED BY PR #1236; D02 REMEDIATION DECISION OPEN. FND-055 remains PARTIAL / OPEN for cleanup failure policy, acknowledgement, retry identity, actor mapping, D04 minimization and independent assurance. D05 EC-03/EC-04 boundaries unchanged.
 
 ### 2.5 FND-061 — FoundationRegistryToolAuditSink (D05 disposition MIXED; D02 technical follow-through remains)
 
@@ -195,7 +195,7 @@ This expands exact TIA source permission values only. It does not prove the full
 
 1. **FND-074 D02 commit-unknown closure:** D05 row classification is WITNESS_REQUIRED under D05-W1-FND074-001. Owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Stable intent identity is already blueprint_id/version, enforced by UNIQUE and checked before/inside the transaction. The successful-COMMIT/lost-ack reference test now executes COMMIT then raises, closes the faulting connection and proves fresh-connection retry returns the same provisioning record and one exact event. Remaining work is typed append acknowledgement, independent exact-event read-back, actual OS process-kill/restart, independent durability and production conformance; retry after blueprint supersession is uncharacterized.
 2. **FND-033:** D05 fixed request-boundary action classification is closed by D05-W1-EC01-002; D02 identity/append/acknowledgement technical follow-through remains open.
-3. **FND-055:** D05 four-caller EC-03/EC-04 row classification is closed by D05-W1-FND055-001. D02 normal nested SAVEPOINT behavior is implemented/tested; cleanup failure of ROLLBACK TO / RELEASE, actor/principal mapping, stable event identity, typed append acknowledgement and lost-COMMIT-ack remain open.
+3. **FND-055:** D05 four-caller EC-03/EC-04 row classification is closed by D05-W1-FND055-001. D02 normal nested SAVEPOINT behavior is implemented/tested. PR #1236 proves that ROLLBACK TO cleanup failure can mask the original append error and allow nested writes to persist when the outer caller catches and commits. D02 must decide rollback-only/quarantine, read-model invalidation and caller-visible error precedence; RELEASE failure remains untested. Actor/principal mapping, stable event identity, typed append acknowledgement and independent assurance remain open.
 4. **FND-003–011 and FND-028–029:** complete caller/permission/catalogue/production-composition evidence. D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length; D02 must validate before event creation and avoid raw actor/permission/business interpolation in event IDs. The active runtime catalogue must not be guessed.
 5. **FND-061:** D05 actor/effect row classification is MIXED under D05-W1-FND061-001. D02 must bind typed actor kind/effect class, preserve worker/role/principal/employee distinction, prove task-scope provenance, issuer/provider configuration, audit acknowledgement/read-back/durability and production composition. Role-only actor remains UNKNOWN within the mixed row.
 

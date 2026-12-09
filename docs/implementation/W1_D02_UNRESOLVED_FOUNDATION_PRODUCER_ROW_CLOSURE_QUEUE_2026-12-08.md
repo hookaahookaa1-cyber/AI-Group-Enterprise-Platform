@@ -1,8 +1,8 @@
 # W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
-**Baseline main:** `25174b2c3a708ae877ad5477239e41f5c9530d23` (2026-12-09; post-PR #1230)  
-**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, NOT A TECHNICAL CONTRACT, NO RUNTIME AUTHORIZATION  
+**Baseline main:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; post-PR #1231)  
+**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001 / D05-W1-FND061-001, IDENTIFIES D04 PERMISSION-ID BOUNDS GAP, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
@@ -19,7 +19,7 @@ The 12 UNKNOWN rows group into three unresolved source families:
 
 FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; its D02 technical gaps remain tracked in §2.4. FND-061 is also no longer an overall UNKNOWN row: D05-W1-FND061-001 gives a MIXED actor/effect disposition, while role-only actor provenance remains UNKNOWN within that mixed row; its D02 technical gaps remain tracked in §2.5.
 
-The UNKNOWN count is 9 + 2 + 1 = 12. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+The UNKNOWN count is 9 + 2 + 1 = 12. Permission-ID bounds are a cross-cutting D04/D02 field-contract gap affecting FND-003–011 and FND-028/029; it does not change the D05 row count. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -50,6 +50,8 @@ The separate `AuthorizedPlatformCommandService` six-call family remains unbound 
 
 
 **Observed source:** `src/group_foundation/access_control.py`, direct `AuditEvent` construction at the nine bounded schedule locations. The action is the `permission` argument for denied and allowed authorization outcomes; the code separately checks the target Business, active permission-catalogue definition, registered employee, active assignment, role-permission mapping, identity status, grant and Owner-reserved approval.
+
+**D04/D02 input-boundary finding:** FND-003 checks Business existence before catalogue lookup and copies the supplied permission string into AuditEvent.action. PermissionDefinition has no field validation; create_permission_definition checks only non-empty stripped values; permission_catalog.permission_id is TEXT PRIMARY KEY without a length/grammar CHECK. AuditEvent string fields have no model-level bounds, and FND-005–011 event IDs interpolate actor_id, permission and business_id (sometimes audit count). D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length; D02 must validate before event creation and use opaque bounded event IDs. No limit is selected and no truncation is permitted.
 
 **What is established:** the action is not a fixed action literal. It is the exact permission string supplied to `AccessController.require`; the Foundation implementation looks it up in the active `repository.permission_catalog`. The source schedule identifies the nine outcome branches. This does not prove the finite set of callers/permission IDs or production runtime catalogue contents.
 
@@ -187,11 +189,11 @@ This expands exact TIA source permission values only. It does not prove the full
 
 ## 3. Cross-row execution order
 
-1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, and fresh-composition committed retry are now covered. Remaining work is successful-COMMIT/lost-response and restart/read-back semantics after D02 selects the pre-mutation identity contract.
-2. **FND-033 D05 reconciliation:** obtain exact policy disposition for the fixed request-boundary action, preserving its identity-domain scope.
-3. **FND-055 helper row expansion:** publish four caller-level D02 rows for EC-03 and EC-04, then add transaction/ack tests.
-4. **FND-003–011 and FND-028–029 permission fan-in:** complete permission-ID/caller and production composition evidence. The runtime catalogue must not be guessed.
-5. **FND-061 ToolBroker sink:** resolve actor/scope and configured sink/composition before asserting Foundation producer coverage.
+1. **FND-074 commit-unknown closure:** owned/nested append rejection and append-then-error rollback, exact event fields, nested SAVEPOINT isolation and fresh file-backed committed retry are covered. Remaining work is successful-COMMIT/lost-response, typed append acknowledgement, independent exact-event read-back, pre-mutation intent identity and restart/recovery semantics.
+2. **FND-033:** D05 fixed request-boundary action classification is closed by D05-W1-EC01-002; D02 identity/append/acknowledgement technical follow-through remains open.
+3. **FND-055:** D05 four-caller EC-03/EC-04 row classification is closed by D05-W1-FND055-001. D02 normal nested SAVEPOINT behavior is implemented/tested; cleanup failure of ROLLBACK TO / RELEASE, actor/principal mapping, stable event identity, typed append acknowledgement and lost-COMMIT-ack remain open.
+4. **FND-003–011 and FND-028–029:** complete caller/permission/catalogue/production-composition evidence. D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length; D02 must validate before event creation and avoid raw actor/permission/business interpolation in event IDs. The active runtime catalogue must not be guessed.
+5. **FND-061:** D05 actor/effect row classification is MIXED under D05-W1-FND061-001. D02 must bind typed actor kind/effect class, preserve worker/role/principal/employee distinction, prove task-scope provenance, issuer/provider configuration, audit acknowledgement/read-back/durability and production composition. Role-only actor remains UNKNOWN within the mixed row.
 
 This ordering prioritizes source paths with the clearest inspectable transaction boundary and avoids inventing production wiring or policy values.
 

@@ -1,7 +1,7 @@
 # FND-028–029 — ScopedAccessMixin.require_scope Source and Caller Characterization
 
-**Date:** 2026-12-08  
-**Baseline:** current `main` after PR #1139  
+**Date:** 2026-12-09  
+**Baseline:** current `main` at `db011450ceafec41378cc6c7fd3e71a4874aa05f` (post-PR #1231); original caller census retained  
 **Status:** BOUNDED SOURCE / CALLER RECONCILIATION — D05 ROWS UNKNOWN; D02 CONTRACT OPEN  
 **Related:** D05-W1-EC02-001; FND-028–029 in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`; `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`; `W1_EC02_AUTHORIZER_COMPOSITION_BINDING_AUDIT_DRAFT_2026-12-08.md`; `W1_D02_UNRESOLVED_FOUNDATION_PRODUCER_ROW_CLOSURE_QUEUE_2026-12-08.md`.
 
@@ -145,3 +145,14 @@ Seven direct `_authorize` calls pass typed scopes from the relevant request/item
 Thus these are 23 TIA source-level authorization callsites that converge on the shared scoped producer for the relevant branch; they are not 23 AuditEvent constructors or proof of deployed production reachability. They do not establish the remaining 38 injected Protocol call bindings, complete repository-wide callers, active catalogue contents or runtime composition. FND-028–029 remain UNKNOWN / NOT_PROVABLE and D02 OPEN.
 
 Documentation/source review only. No application tests run or runtime/source/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes. No witness mapping or bridge authorized.
+
+
+## 8. Permission identifier input and audit-field boundary — 2026-12-09
+
+Current-main review of PermissionDefinition, PermissionGovernanceMixin, permission_catalog schema and AuditEvent adds a D04/D02 input-boundary finding:
+
+- ScopedAccessMixin.require_scope receives permission as a dynamic string and uses it as AuditEvent.action for both FND-028 denial and FND-029 allow events. The FND-028 missing/inactive-permission path can emit the caller-supplied permission before any active catalogue entry is established.
+- PermissionDefinition has no field validation; create_permission_definition only requires a non-empty stripped value. The permission_catalog DDL is permission_id TEXT PRIMARY KEY without a length or grammar CHECK. AuditEvent.action is a plain str field with no field-level length/grammar validation in the inspected model.
+- TIA's 17 exact permission IDs across 23 source-level _authorize/_authorize_business helper callsites are a bounded in-repository value set, not proof of the complete external caller set, active production catalogue or production composition. The 38 injected authorizer Protocol calls remain unbound. The TIA helper calls converge on Foundation require_scope only when Business exists; missing Business takes the separate FND-003 path.
+
+**D04/D02 closure requirement:** approve a finite permission-ID grammar and maximum UTF-8 byte length; enforce it at catalogue creation and public scoped-authorization boundaries before event construction; retain opaque bounded event IDs; and use fixed diagnostics for invalid input. Do not truncate permission IDs or copy arbitrary caller text into action/event_id/reason. No limit is selected here. FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN pending full caller/catalogue/production evidence.

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.92 — D05 FND-061 ToolBroker actor/effect disposition (2026-12-09)
+**Version:** 3.93 — W1 EC-02 permission identifier audit-input boundary (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `25174b2c3a708ae877ad5477239e41f5c9530d23` (2026-12-09; PR #1230 closed FND-055 D05 row classification)
+**Current main HEAD before this documentation increment:** `db011450ceafec41378cc6c7fd3e71a4874aa05f` (2026-12-09; PR #1231 closed FND-061 D05 actor/effect row classification)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3384,3 +3384,16 @@ Added `docs/implementation/W1_D05_FND061_TOOLBROKER_ACTOR_EFFECT_DISPOSITION_202
 - Additional role-only effect gate: AgentExecutionService permits tasks without an execution_policy, and ToolBroker's effect-class ceiling / destination-fencing admission check runs only for policy-bound tasks. The current Discovery Candidate INTERNAL_WRITE adapter independently rejects ungoverned calls; any future injected effectful adapter must independently fail closed or an approved broker-level gate must be implemented before production composition.
 
 D05 classification only. No runtime role-only disablement, live witness mapping, schema, permission, provider, credential, deployment or production change authorized. W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.113 W1 D02 / D04 — permission identifier and audit-field input bounds — 2026-12-09
+
+Current-main source review of AccessController, ScopedAccessMixin, PermissionDefinition, PermissionGovernanceMixin, permission_catalog DDL and AuditEvent identifies a cross-cutting input-boundary gap:
+
+- FND-003 occurs before permission-catalog lookup and copies the dynamic permission argument into AuditEvent.action. FND-028 can also persist an unregistered permission string on denial.
+- PermissionDefinition has no field validation; create_permission_definition checks only non-empty stripped values; permission_catalog.permission_id is TEXT PRIMARY KEY without a length/grammar CHECK; AuditEvent string fields have no model-level bounds.
+- FND-005–011 event IDs interpolate actor_id, permission and business_id (and sometimes audit count), so unbounded identity/permission strings can inflate stable event IDs.
+- The 11 TIA permission values for FND-003 and 17 TIA permission IDs for FND-028/029 are source constants only; they do not establish the full external caller set, active production catalogue or production composition.
+- D04 must approve a finite permission-ID grammar and maximum UTF-8 byte length. D02 must validate before event construction and use opaque bounded event IDs; no truncation or arbitrary raw caller text in action/event_id/reason. No limit is selected here.
+
+FND-003–011 and FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN. No runtime/schema/API/permission change made. W1/#521 OPEN / BLOCKING W2.

@@ -80,3 +80,20 @@ These are future test requirements, not evidence that the tests exist or that a 
 This is test-source characterization only. It does not accept D02, D04 or D05, close FND-061, prove production runtime composition, or authorize runtime/test-code/API/schema/migration/permission/provider/credential/key/retention/export/deployment/replay/external-outreach changes.
 
 **Status: DRAFT / NOT ACCEPTED.** W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; AD-040 remains NOT ASSIGNED / NOT STARTED.
+
+
+## 8. Current-main integrated policy-bound persisted-event regression — 2026-12-09
+
+The previous §5 item 1 is closed for the **policy-bound in-process reference path** by `tests/test_tia_foundation_authorizer.py::test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor`.
+
+The test uses a real `SQLiteAgentTaskStore`, `SQLiteTIAToolInvocationLedger`, `FoundationAgentCapabilityAuthorizer`, `ToolBroker` and `FoundationRegistryToolAuditSink`. It asserts:
+
+- the worker claim and attempt are policy-bound, the Foundation-authenticated employee equals the claimed worker, and the task completes;
+- the concrete Foundation repository contains exactly `started` and `completed` events for the exact task, correlation, Business scope and `tia.tool.invoke` action;
+- both persisted events use the employee/worker ID as `actor_id` and include the exact attempt ID in the minimized reason;
+- the adapter receives the distinct TIA role ID, not the worker ID;
+- temporary Foundation sessions are revoked.
+
+This closes only the in-process reference policy-bound worker/actor-continuity slice. It does not establish a concrete credential issuer/provider, production sink durability, typed append acknowledgement, exact-event read-back, role-only persisted-event semantics, effect-class persistence, task-scope provenance or production runtime composition. The test provider is a stub fixture; it is not an external credential issuer.
+
+Role-only coverage remains limited to separate authorization/ToolBroker actor-selection tests. No integrated role-only execution through the concrete Foundation sink and persisted-event inspection was found in the bounded test census. The role-only actor remains a role label and is not accepted for attributable EC-08 closure under D05-W1-FND061-001.

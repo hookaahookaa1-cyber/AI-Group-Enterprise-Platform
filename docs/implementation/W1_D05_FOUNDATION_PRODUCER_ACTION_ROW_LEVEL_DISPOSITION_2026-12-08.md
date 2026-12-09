@@ -13,7 +13,7 @@ D05 approves the following **row-level policy dispositions** for the 77 direct F
 
 This is a D05 policy disposition, not a production witness implementation approval. It does not close D05 EC-01..EC-12, A1–A10, GAP-06/GAP-07 or W1/#521. It does not prove the 77 rows are an exhaustive producer inventory. Helper callers, indirect constructors, future source files and unenumerated dynamic values remain outside this bounded census.
 
-**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. These change only bounded row-level policy disposition; neither authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
+**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. D05-W1-FND061-001 (2026-12-09) classifies the exact EC-08 ToolBroker actor/effect branches. These change only bounded row-level policy disposition; none authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
 
 ## 2. Disposition counts
 
@@ -22,8 +22,8 @@ This is a D05 policy disposition, not a production witness implementation approv
 | WITNESS_REQUIRED | 36 | Future policy requirement for the named source/action; implementation remains blocked |
 | FOUNDATION_ONLY | 12 | Keep the authoritative Foundation event; no additional witness gate |
 | EXCLUDED_WITH_REASON | 8 | Excluded only from this organizational-scope witness schedule; retain native evidence/access controls |
-| UNKNOWN / NOT_PROVABLE | 13 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
-| MIXED | 8 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
+| UNKNOWN / NOT_PROVABLE | 12 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
+| MIXED | 9 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
 
 Mixed rows are not a fifth permission class. They require exact finite-value validation at runtime before any future mapping can be considered.
 
@@ -91,7 +91,7 @@ Mixed rows are not a fifth permission class. They require exact finite-value val
 | FND-058 | src/group_foundation/sod_policy_registry.py:141 | EC-04 | "foundation.sod_policy.create_draft" | "foundation_sod_policy" | f"group:{policy.group_id}" | "draft" | FOUNDATION_ONLY | Draft creation is preparatory; preserve Foundation source record. |
 | FND-059 | src/group_foundation/sod_policy_registry.py:210 | EC-04 | "foundation.sod_policy.approve" | "foundation_sod_policy" | f"group:{current.policy.group_id}" | "approved" | WITNESS_REQUIRED | Approved SoD policy changes control enforcement; exact group scope and Owner attribution gate implementation. |
 | FND-060 | src/group_foundation/registry_service.py:18 | EC-06 (principal_identity→EC-01; assignment deferred) | f"registry.create.{resource_type}" | resource_type | scope_key | "created" | MIXED — FOUNDATION_ONLY for eight approved resources; UNKNOWN for assignment and EC-01 principal_identity | System-level creation remains Foundation-only in this schedule; no wildcard resource type. |
-| FND-061 | src/tia/agents/audit_sink.py:71 | EC-08 | "tia.tool.invoke" | "tia_tool_invocation" | scope_key | outcome | UNKNOWN / NOT_PROVABLE | Worker/role actor binding and exact selected scope remain source-specific; no general witness mapping approved. |
+| FND-061 | src/tia/agents/audit_sink.py:71 | EC-08 | "tia.tool.invoke" | "tia_tool_invocation" | scope_key | outcome | MIXED — FOUNDATION_ONLY for policy-bound READ_ONLY; WITNESS_REQUIRED for policy-bound INTERNAL_WRITE / EXTERNAL_SIDE_EFFECT; UNKNOWN / NOT_PROVABLE for role-only actor form across all effect classes | D05-W1-FND061-001; policy-bound worker actor is employee-bound in the integrated reference test, while role-only role_id is not accepted for attributable-actor closure; D02 must bind actor kind/effect class and preserve role/worker distinction. |
 | FND-062 | src/tia/application.py:89 | EC-08 | action | resource_type | f"business:{business_id}" | "completed" | MIXED — FOUNDATION_ONLY for exact internal workflow actions; UNKNOWN for tia.rfq.dispatch and unlisted values | Research/intake/evidence/analysis remain low-friction; dispatch action does not prove external send/delivery. |
 | FND-063 | src/tia/agents/reconciliation_outbox.py:53 | EC-09 | f"tia.provider_reconciliation.{entry['action'].lower()}" | ReconciliationOutboxRelay.RESOURCE_TYPE | scope_key | entry["outcome"] | MIXED — WITNESS_REQUIRED for settle_confirmed_result/owner_approved_usage_overrun; FOUNDATION_ONLY for release_confirmed_not_executed; UNKNOWN otherwise | Finite reconciliation lifecycle; policy eligibility only, no paid provider use or spend authorization. |
 | FND-064 | src/tia/agents/reconciliation_outbox.py:142 | EC-09 | action | "tia_provider_usage" | f"business:{entry['business_id']}" | entry["outcome"] | MIXED — WITNESS_REQUIRED for settled; FOUNDATION_ONLY for reservation_recorded/released_before_invocation; UNKNOWN otherwise | Finite provider usage lifecycle; no paid provider or spending authorization. |

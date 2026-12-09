@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.86 — W1 D02 FND-028–029 TIA exact permission caller expansion (2026-12-09)
+**Version:** 3.87 — W1 FND-061 integrated actor-to-event matrix correction (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `a2c09c29bc1443359a7289527be43b3a79771474` (2026-12-09; PR #1222 reconciled FND-033 and the D05 77-row disposition counts)
@@ -3305,3 +3305,10 @@ Re-read current-main TIA application authorization callsites. The 23 `_authorize
 Recorded this bounded expansion in the FND-028–029 characterization and D02 queue. It does not close the 38 injected Protocol binding gap, exhaustive callers, active catalogue contents or production composition. FND-028–029 remain UNKNOWN / NOT_PROVABLE; D02 OPEN.
 
 Documentation/source review only. No application tests run or source/runtime/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes. W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.107 W1 D02 — FND-061 integrated actor-to-event evidence matrix correction — 2026-12-09
+
+Revalidated the current-main test `test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor` and corrected the stale §11.5 gap sentence in `W1_FND061_FOUNDATION_TOOL_AUDIT_SINK_SOURCE_CHARACTERIZATION_2026-12-08.md`. The 2026-12-09 §8 regression now joins the SQLite reference task claim/lease and invocation ledger, Foundation worker authorization, ToolBroker and concrete Foundation sink in one in-process policy-bound execution. It asserts worker/employee equality, attempt continuity, exact task/scope/correlation and persisted `started`/`completed` event fields, while preserving the adapter's distinct role ID.
+
+Remaining FND-061 blockers are unchanged: role-only actor policy, task-scope provenance at creation, external credential issuer/provider, independent audit durability, typed append acknowledgement and lost-ack recovery, exact-event read-back, production composition/deployment and AD-040. Documentation/source correction only; no application tests run in this documentation PR and no runtime/production changes. W1/#521 OPEN / BLOCKING W2.

@@ -53,7 +53,8 @@ class VoiceIntake:
 
 class TelegramWebhookRouteTests(unittest.TestCase):
     def setUp(self):
-        self.db = sqlite3.connect(":memory:")
+        # TestClient serves requests on its own thread; the in-memory test DB is shared deliberately.
+        self.db = sqlite3.connect(":memory:", check_same_thread=False)
         self.outbox = SQLiteEventOutbox(self.db)
         self.principal = TelegramPrincipal(
             actor_ref="principal:owner",

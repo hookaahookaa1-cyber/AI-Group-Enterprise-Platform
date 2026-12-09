@@ -17078,3 +17078,14 @@
 - `276bb03c5aa5` fix(telegram): bound outbound API response reads
 
 <!-- activity-event:push:276bb03c5aa54bc46cc424dbe1b06ac4f0cc8eb3 -->
+
+## 2026-12-09T20:00:54.416Z — PR #1251 synchronize: feat(telegram): prepare isolated Bot API outbound transport adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 276bb03c5aa54bc46cc424dbe1b06ac4f0cc8eb3
+- Base: main
+- Merged: false
+- Merge commit: a15e15db10d1814e3d4de6cd3302ecd12b3871d2
+
+<!-- activity-event:pull_request:synchronize:5741107574:276bb03c5aa54bc46cc424dbe1b06ac4f0cc8eb3 -->

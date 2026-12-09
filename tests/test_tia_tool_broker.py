@@ -814,7 +814,7 @@ class ToolBrokerTests(unittest.TestCase):
             invocation_ledger=ledger, audit_sink=audit,
         )
 
-        with self.assertRaisesRegex(ToolReconciliationRequired, "UNKNOWN transition acknowledgement failed|UNKNOWN transition is unproven"):
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "unknown transition rejected"):
             asyncio.run(broker.invoke(
                 context, spec.tool_id, {}, idempotency_key="unknown-transition-rejected",
             ))

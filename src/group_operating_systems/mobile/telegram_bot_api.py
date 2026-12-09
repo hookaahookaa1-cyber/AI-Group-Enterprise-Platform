@@ -65,6 +65,7 @@ class UrllibTelegramJsonHttpTransport:
     """
 
     USER_AGENT = "AI-Group-Platform-Telegram-Adapter/1.0"
+    MAX_RESPONSE_BYTES = 65536
 
     def post_json(
         self,
@@ -85,10 +86,10 @@ class UrllibTelegramJsonHttpTransport:
         )
         try:
             with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
-                raw_body = response.read()
+                raw_body = response.read(self.MAX_RESPONSE_BYTES + 1)
         except urllib.error.HTTPError as error:
             try:
-                raw_body = error.read()
+                raw_body = error.read(self.MAX_RESPONSE_BYTES + 1)
             except Exception:
                 raise TelegramBotApiTransportError(
                     "Telegram Bot API returned an unreadable HTTP error response"
@@ -98,6 +99,11 @@ class UrllibTelegramJsonHttpTransport:
             raise TelegramBotApiTransportError(
                 "Telegram Bot API HTTPS request failed"
             ) from None
+
+        if len(raw_body) > self.MAX_RESPONSE_BYTES:
+            raise TelegramBotApiProtocolError(
+                "Telegram Bot API response exceeded the supported size limit"
+            )
 
         try:
             decoded = json.loads(raw_body.decode("utf-8"))

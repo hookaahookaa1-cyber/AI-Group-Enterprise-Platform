@@ -14657,3 +14657,14 @@
 - `435fa9022d30` test(w1): characterize nested savepoint cleanup failure (#1236)
 
 <!-- activity-event:push:435fa9022d3050fbef5cce352242942a4438b78f -->
+
+## 2026-12-09T18:49:44.273Z — PR #1236 closed: test(w1): characterize FND-055 savepoint cleanup failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6dd091343663c2f3ac98ff62695563dccd06ef18
+- Base: main
+- Merged: true
+- Merge commit: 435fa9022d3050fbef5cce352242942a4438b78f
+
+<!-- activity-event:pull_request:closed:5740069483:6dd091343663c2f3ac98ff62695563dccd06ef18 -->

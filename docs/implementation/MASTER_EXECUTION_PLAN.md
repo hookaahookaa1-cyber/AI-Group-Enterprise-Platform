@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.75 — W1 D02 EC-10 Group Tool witness current-main revalidation (2026-12-09)
+**Version:** 3.76 — W1 A7 Foundation audit-history current-main revalidation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `d7d6a87723a9b5277762773c2285131de66b3dea` (2026-12-08; PR #1119 characterized FND-074 provisioning identity and append boundaries)
@@ -3178,4 +3178,16 @@ Added `docs/implementation/W1_D02_EC10_GROUP_TOOL_WITNESS_CURRENT_MAIN_REVALIDAT
 - Preserves EC-10/EC-11 and Foundation/TIA/provider evidence separation, fail-closed UNKNOWN/no-blind-replay, and no restore/replay/append-unblock authorization.
 
 Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. EC-10 D02 and Architecture/Security remain open; D01/D04 and AD-040 remain separate gates; EC-11 recovery remains Group Tool-only and append-blocked; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
+
+### 17.96 W1 A7 — Foundation Audit-History current-main revalidation — 2026-12-09
+
+Revalidated `docs/implementation/W1_A7_FOUNDATION_AUDIT_HISTORY_COMPLETENESS_CURRENT_MAIN_RECONCILIATION_2026-12-08.md` against main `7f78c3578f0bd054fbc7f84fe25f6b8418167dc3`.
+
+- Confirms Owner-only `audit_history_as_owner` remains the trusted facade; lower-level `audit_history` is a filter helper. Bounded repository search found no external API route invoking the helper directly, but does not prove absence of dynamic/out-of-repository callers.
+- Confirms `RegistryRepository.list_audit_events` still has only correlation/resource filters and no bounded cursor, immutable snapshot, high-water, expected count or terminal completeness proof. SQLite uses `ORDER BY occurred_at, rowid`, not a stable cross-page snapshot.
+- Adds a material A10 denial-preservation exception: `audit_history_as_owner` calls `_append_audit_in_transaction`, not the new `_append_denial_audit` helper. Current test `test_audit_history_append_failure_replaces_non_owner_denial` confirms an audit append exception replaces the intended non-Owner `AccessDeniedError`.
+- Reasserts that `audit_history.read` records an access decision before the filtered query; it is not proof of successful delivery, complete history, exact organizational scope, declared purpose or export.
+- No export/download API or permission is inferred; no new permission, API, pagination, schema, retention or runtime behavior is authorized.
+
+Documentation/source revalidation only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/replay/restore/deployment/production changes. A7, GAP-07, D01/D02/D04 and Architecture/Security remain open; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED; production gates NOT PROVEN.
 

@@ -52,14 +52,27 @@ class CommitAckLostConnection(sqlite3.Connection):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.lose_next_commit_ack = False
+        self.lose_provisioning_commit_ack = False
+        self._lose_next_commit_ack_after_provisioning_event = False
 
     def execute(self, sql, parameters=()):
+        statement = sql.strip().lower()
         cursor = super().execute(sql, parameters)
-        if self.lose_next_commit_ack and sql.strip().upper() == "COMMIT":
-            self.lose_next_commit_ack = False
+        if (
+            self.lose_provisioning_commit_ack
+            and statement.startswith("insert into audit_events")
+            and len(parameters) > 2
+            and parameters[2] == "company_factory.provision"
+        ):
+            self._lose_next_commit_ack_after_provisioning_event = True
+        if (
+            self._lose_next_commit_ack_after_provisioning_event
+            and statement.upper() == "COMMIT"
+        ):
+            self._lose_next_commit_ack_after_provisioning_event = False
+            self.lose_provisioning_commit_ack = False
             raise sqlite3.OperationalError(
-                "simulated COMMIT acknowledgement lost after durable commit"
+                "simulated provisioning COMMIT acknowledgement lost after durable commit"
             )
         return cursor
 
@@ -533,11 +546,11 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                 clock=lambda: "2026-11-30T12:00:00Z",
             )
 
-            fault_connection.lose_next_commit_ack = True
+            fault_connection.lose_provisioning_commit_ack = True
             try:
                 with self.assertRaisesRegex(
                     sqlite3.OperationalError,
-                    "simulated COMMIT acknowledgement lost after durable commit",
+                    "simulated provisioning COMMIT acknowledgement lost after durable commit",
                 ):
                     fault_service.provision(
                         fault_owner_context, blueprint.blueprint_id,
@@ -545,6 +558,10 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                         correlation_id="lost-commit-ack",
                     )
                 self.assertFalse(fault_connection.in_transaction)
+                self.assertFalse(fault_connection.lose_provisioning_commit_ack)
+                self.assertFalse(
+                    fault_connection._lose_next_commit_ack_after_provisioning_event,
+                )
             finally:
                 fault_repository.close()
                 fault_connection.close()

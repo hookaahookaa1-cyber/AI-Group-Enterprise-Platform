@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.98 — D02 FND-055 cleanup-failure remediation proposal (2026-12-09)
+**Version:** 3.99 — D02 FND-055 cleanup-failure quarantine implementation (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `faec679bda9e156b08beb269b0759c32014fc680` (2026-12-09; PR #1237 reconciled FND-055 cleanup hazard)
+**Current main HEAD before this PR increment:** `668996ca30bef7efa02b98bcd633ff3a654cc9f1` (2026-12-09; PR #1238 recorded the D02 remediation proposal)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3437,3 +3437,12 @@ Added `docs/implementation/W1_D02_FND055_SAVEPOINT_CLEANUP_FAILURE_REMEDIATION_P
 - The proposal keeps caller-visible error precedence and closed failure-descriptor shape as explicit D02 decisions; it does not silently choose raw exception chaining or durable exception text.
 - The existing PR #1236 test proves the current hazard. RELEASE failure and outer rollback failure still require tests.
 - No runtime or schema change is authorized. FND-055 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.118 W1 D02 / FND-055 — approved SAVEPOINT cleanup quarantine and reference implementation (2026-12-09)
+
+D02 decision **D02-W1-FND055-002** adopts Option A from the remediation proposal: quarantine the Foundation SQLite repository/connection binding on `ROLLBACK TO SAVEPOINT`, `RELEASE SAVEPOINT` or read-model refresh failure. While quarantined, public repository reads/writes and further transaction use are rejected. For a repository-owned outer transaction, the repository attempts full rollback even when the nested error was caught; it reloads the read model and restores availability only after confirmed rollback. For a caller-owned outer transaction, the repository does not commit/rollback; the caller must roll back and discard the repository/connection. Full rollback/reload failure leaves the repository quarantined and closes the connection only when the repository owns it.
+
+Implementation PR [#1242](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1242), branch `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209-r2`. Source commit `4540837a43089ea0869995d890da8a1b6ac03c0c`; final application/test head `fc03791a1c6ddecfc58f8679c699521bf1e6701c`. Tests separately inject ROLLBACK TO, RELEASE and full outer ROLLBACK failures; verify caught nested errors cannot commit the repository-owned outer unit; verify caller-owned transaction ownership; and verify public reads/writes are blocked while quarantined. Final Enterprise Batch run [48381388101](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48381388101) passed **1,016 tests, 0 failures, 0 errors, 0 skipped**; the focused Foundation persistence step passed **302 tests**. Project Activity Ledger run [48381388068](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48381388068) succeeded. Documentation-only head `80b29b543516a4e4769b4de9a7b8b013223b8f97` also passed Final Enterprise Batch run [#48381715947](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48381715947) (1,016 passed, 0 failures/errors/skips); Activity Ledger #48381715931 succeeded. Further closeout edits in this PR are documentation-only and will be validated by required PR checks before merge. No local test run is claimed.
+
+This is SQLite reference-adapter hardening only. No schema/API/permission/provider/credential/key/production change. FND-055 remains PARTIAL / OPEN for typed append acknowledgement, stable event identity/correlation, actor/principal trust, D04 rationale minimization, independent durability, exact-event read-back and AD-040. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.

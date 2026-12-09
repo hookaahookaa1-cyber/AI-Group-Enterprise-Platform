@@ -44,3 +44,8 @@ The approved D02-W1-FND055-001 decision covers normal nested SAVEPOINT creation,
 PR #1236 adds `test_nested_savepoint_cleanup_failure_can_be_caught_and_committed`. It proves that an injected ROLLBACK TO failure masks the original nested audit-append exception; the outer caller can catch the cleanup error and commit, persisting the nested Company/Business/provisioning/audit writes. This is a demonstrated failure mode, not an extension or amendment of D02-W1-FND055-001.
 
 A separate D02 decision is required for rollback-only propagation, connection quarantine/read-model invalidation, caller-visible error precedence and RELEASE SAVEPOINT failure handling. No runtime remediation is authorized by this addendum.
+
+
+## 5. Supplemental decision — 2026-12-09
+
+D02-W1-FND055-002 separately defines the failure policy when SAVEPOINT cleanup itself fails. It adopts rollback-only/quarantine for the SQLite reference adapter, blocks public repository reads/writes while quarantined, rolls back repository-owned outer transactions, preserves caller ownership of externally managed transactions, and defines bounded cleanup-failure metadata. See [D02-W1-FND055-002](W1_D02_FND055_SAVEPOINT_CLEANUP_QUARANTINE_DECISION_2026-12-09.md). The original decision's normal nested SAVEPOINT semantics remain unchanged.

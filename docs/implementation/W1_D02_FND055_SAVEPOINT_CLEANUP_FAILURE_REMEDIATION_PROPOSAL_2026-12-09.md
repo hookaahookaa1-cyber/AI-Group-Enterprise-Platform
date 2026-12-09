@@ -54,3 +54,8 @@ If a nested SAVEPOINT cannot be rolled back or released, the connection's transa
 ## 6. Non-authorization
 
 This is a proposal only. It does not approve or implement runtime behavior, schema/API changes, connection wrappers, new exception types, audit events, production settings or deployment. D02/Owner must approve the failure-state semantics, caller-visible precedence and test matrix before implementation. FND-055 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## 7. Decision outcome — 2026-12-09
+
+This proposal was superseded by approved D02 decision **D02-W1-FND055-002**, which adopts Option A with a bounded caller-visible failure descriptor, repository-owned outer rollback, public repository quarantine, caller-owned transaction preservation and explicit full-rollback-failure handling. See [the approved decision](W1_D02_FND055_SAVEPOINT_CLEANUP_QUARANTINE_DECISION_2026-12-09.md) and Master Execution Plan §17.118. This historical proposal is retained for its alternatives and rationale; its NOT APPROVED status applies only as of its creation.

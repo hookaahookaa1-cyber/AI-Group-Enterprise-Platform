@@ -23,14 +23,48 @@ from .repository import (
 )
 
 
+class SQLiteTransactionCleanupError(RuntimeError):
+    """A nested SAVEPOINT cleanup failed; exposes only bounded failure metadata."""
+
+    def __init__(
+        self, *, stage: str, operation_error_type: str | None,
+        cleanup_error_type: str,
+    ) -> None:
+        self.stage = stage
+        self.operation_error_type = operation_error_type
+        self.cleanup_error_type = cleanup_error_type
+        super().__init__(f"Nested SAVEPOINT {stage} failed; transaction quarantined.")
+
+
+class SQLiteTransactionAbortedError(RuntimeError):
+    """An outer repository transaction was rolled back after nested cleanup failure."""
+
+
+class SQLiteRepositoryQuarantinedError(RuntimeError):
+    """The repository connection is quarantined after uncertain transaction cleanup."""
+
+
 class SQLiteRegistryRepository(InMemoryRegistryRepository):
-    """Durable SQLite adapter with the same read model as the in-memory adapter."""
+    """Durable SQLite adapter; one instance is bound to one Foundation connection."""
+
+    def __getattribute__(self, name):
+        if not name.startswith("_") and name not in {"transaction", "close"}:
+            try:
+                quarantined = object.__getattribute__(self, "_transaction_poisoned")
+            except AttributeError:
+                quarantined = False
+            if quarantined:
+                raise SQLiteRepositoryQuarantinedError(
+                    "Foundation SQLite repository is quarantined; discard this repository/connection"
+                )
+        return super().__getattribute__(name)
 
     def __init__(
         self, database_path: str | Path | None = None, *,
         connection: sqlite3.Connection | None = None,
     ) -> None:
         super().__init__()
+        self._transaction_poisoned = False
         if connection is not None and database_path is not None:
             raise ValueError("provide either database_path or an existing connection, not both")
         self._owns_connection = connection is None
@@ -374,35 +408,90 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
-        """Use an owned transaction or an isolating savepoint for nested work."""
+        """Use an owned transaction or an isolating savepoint for nested work.
+
+        Any uncertain nested SAVEPOINT cleanup quarantines the repository. A
+        repository-owned outer transaction is rolled back before returning. If
+        the outer transaction belongs to a caller, the caller must roll it back
+        and discard this repository/connection.
+        """
+        if self._transaction_poisoned:
+            raise SQLiteRepositoryQuarantinedError(
+                "Foundation SQLite repository is quarantined after uncertain SAVEPOINT cleanup"
+            )
+
         owns_transaction = not self._connection.in_transaction
         savepoint = None
         if owns_transaction:
             self._connection.execute("BEGIN IMMEDIATE")
         else:
-            # A nested service operation must be independently atomic even when
-            # its caller catches an exception and later commits the outer unit.
             savepoint = f"foundation_nested_{uuid4().hex}"
             self._connection.execute(f"SAVEPOINT {savepoint}")
         try:
             yield
             if savepoint is not None:
-                self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-            elif owns_transaction:
-                self._connection.execute("COMMIT")
-        except BaseException:
-            if savepoint is not None:
-                if self._connection.in_transaction:
-                    self._connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                try:
                     self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-                # Reload from the connection's current transaction view. This
-                # retains earlier outer writes while removing rolled-back nested
-                # mutations from the in-memory read model.
-                self._load_records()
-            elif owns_transaction and self._connection.in_transaction:
-                self._connection.execute("ROLLBACK")
-                self._load_records()
+                except BaseException as cleanup_error:
+                    self._transaction_poisoned = True
+                    raise SQLiteTransactionCleanupError(
+                        stage="release",
+                        operation_error_type=None,
+                        cleanup_error_type=type(cleanup_error).__name__[:64],
+                    ) from None
+            elif owns_transaction and not self._transaction_poisoned:
+                self._connection.execute("COMMIT")
+        except BaseException as operation_error:
+            if savepoint is not None:
+                if self._transaction_poisoned:
+                    raise
+                stage = "rollback_to"
+                try:
+                    if self._connection.in_transaction:
+                        self._connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                        stage = "release"
+                        self._connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+                    stage = "read_model_refresh"
+                    self._load_records()
+                except BaseException as cleanup_error:
+                    self._transaction_poisoned = True
+                    raise SQLiteTransactionCleanupError(
+                        stage=stage,
+                        operation_error_type=type(operation_error).__name__[:64],
+                        cleanup_error_type=type(cleanup_error).__name__[:64],
+                    ) from None
+            elif owns_transaction:
+                if self._transaction_poisoned:
+                    self._rollback_poisoned_outer_transaction()
+                elif self._connection.in_transaction:
+                    self._connection.execute("ROLLBACK")
+                    self._load_records()
             raise
+        else:
+            if owns_transaction and self._transaction_poisoned:
+                self._rollback_poisoned_outer_transaction()
+                raise SQLiteTransactionAbortedError(
+                    "Outer Foundation transaction was rolled back because nested SAVEPOINT cleanup failed"
+                )
+
+    def _rollback_poisoned_outer_transaction(self) -> None:
+        """Confirm full rollback before restoring read-model availability."""
+        try:
+            if self._connection.in_transaction:
+                self._connection.execute("ROLLBACK")
+            self._transaction_poisoned = False
+            self._load_records()
+        except BaseException:
+            self._transaction_poisoned = True
+            if self._owns_connection:
+                try:
+                    self._connection.close()
+                except BaseException:
+                    pass
+            raise SQLiteRepositoryQuarantinedError(
+                "Foundation SQLite rollback recovery failed; discard the connection"
+            ) from None
+        self._transaction_poisoned = False
 
     @staticmethod
     def _raise_integrity(error: sqlite3.IntegrityError, record_id: str) -> None:

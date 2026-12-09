@@ -13,16 +13,16 @@ D05 approves the following **row-level policy dispositions** for the 77 direct F
 
 This is a D05 policy disposition, not a production witness implementation approval. It does not close D05 EC-01..EC-12, A1–A10, GAP-06/GAP-07 or W1/#521. It does not prove the 77 rows are an exhaustive producer inventory. Helper callers, indirect constructors, future source files and unenumerated dynamic values remain outside this bounded census.
 
-**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. D05-W1-FND061-001 (2026-12-09) classifies the exact EC-08 ToolBroker actor/effect branches. These change only bounded row-level policy disposition; none authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
+**Supplemental decisions:** D05-W1-EC01-002 (2026-12-09) classifies FND-033 as EC-01 / WITNESS_REQUIRED for future implementation. D05-W1-FND055-001 (2026-12-09) expands the GovernanceService helper into four exact caller/action sub-dispositions under EC-03 and EC-04. D05-W1-FND061-001 (2026-12-09) classifies the exact EC-08 ToolBroker actor/effect branches. D05-W1-FND074-001 (2026-12-09) classifies the exact EC-07 Company Factory provisioning event as WITNESS_REQUIRED. These change only bounded row-level policy disposition; none authorizes a live witness mapping. D02/D04/Architecture-Security/AD-040 conditions remain.
 
 ## 2. Disposition counts
 
 | Disposition | Direct rows | Meaning |
 |---|---:|---|
-| WITNESS_REQUIRED | 36 | Future policy requirement for the named source/action; implementation remains blocked |
+| WITNESS_REQUIRED | 37 | Future policy requirement for the named source/action; implementation remains blocked |
 | FOUNDATION_ONLY | 12 | Keep the authoritative Foundation event; no additional witness gate |
 | EXCLUDED_WITH_REASON | 8 | Excluded only from this organizational-scope witness schedule; retain native evidence/access controls |
-| UNKNOWN / NOT_PROVABLE | 12 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
+| UNKNOWN / NOT_PROVABLE | 11 | No witness mapping or completeness claim until exact action/caller/actor/scope is proven |
 | MIXED | 9 | One source expression spans multiple exact values; only listed values receive the sub-disposition; unlisted values remain UNKNOWN |
 
 Mixed rows are not a fifth permission class. They require exact finite-value validation at runtime before any future mapping can be considered.

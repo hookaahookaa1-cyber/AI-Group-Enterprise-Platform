@@ -13348,3 +13348,13 @@
 - First line: W1 checkpoint update — PR #1226 has been merged (squash merge `5c3379f80d57febb65b193af64d9fe4a1ca0147e`). Exact PR head was `949b8931d383a97e145ce99222d64cad9c2d1d35`; GitHub now reports PR closed/merged. Both required workflows succeeded:
 
 <!-- activity-event:comment:7560604846 -->
+
+## 2026-12-09T17:53:02.563Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7560630701
+- First line: FND-061 current-main follow-up (after #1226 merge): reviewed `src/tia/agents/contracts.py`, `src/tia/agents/task_store.py`, `src/tia/agents/recovery.py`, `src/tia/agents/execution.py`, and `src/tia/agents/worker.py` against the existing §11
+
+<!-- activity-event:comment:7560630701 -->

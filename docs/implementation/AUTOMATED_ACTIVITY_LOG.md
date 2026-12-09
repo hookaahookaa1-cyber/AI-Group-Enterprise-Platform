@@ -10677,3 +10677,11 @@
 - Merge commit: 960a192bcb9046bba021f65c22923dedd468e92a
 
 <!-- activity-event:pull_request:closed:5726751301:718ff6f6e691b7313e211eabcd923d208b79065f -->
+
+## 2026-12-09T04:40:09.902Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `960a192bcb90` test(tia): reject invalid manual discovery seed metadata (#1192)
+
+<!-- activity-event:push:960a192bcb9046bba021f65c22923dedd468e92a -->

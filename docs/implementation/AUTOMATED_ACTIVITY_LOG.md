@@ -10134,3 +10134,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-manual-discovery-candidate-ingestion:4837641246b23c2d47821ab5337385978aa8d6e6 -->
+
+## 2026-12-09T04:05:41.258Z — Push to refs/heads/feat/tia-manual-discovery-candidate-ingestion: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44e9422f7675` feat(tia): ingest manually sourced discovery candidates
+
+<!-- activity-event:push:44e9422f767538c5fffa58d2b56e284ccf2907a6 -->

@@ -119,7 +119,7 @@ The following bounded inputs are now recorded in separate decision artifacts. Th
 
 **D02 interpretation:** These are bounded departmental inputs, not a combined acceptance of the generic Foundation contract. PR #1252 and PR #1253 are still draft/open and their canonical register/continuity synchronization is pending. The existing Architecture/Security review is not an acceptance of the revised D02 contract. D02 must integrate the inputs, then obtain a fresh bounded Architecture/Security review before any implementation proposal.
 
-## 7. Required conformance evidence after contract acceptance
+## 6. Required conformance evidence after contract acceptance
 
 The later implementation proposal must cover, at minimum:
 
@@ -134,7 +134,7 @@ The later implementation proposal must cover, at minimum:
 
 SQLite remains a reference/test adapter only. Passing its tests will not prove independent durability, production adapter conformance, production recovery or AD-040.
 
-## 6. Proposed D02 disposition record
+## 7. Proposed D02 disposition record
 
 D02 should record, for each of D02-1 through D02-5:
 
@@ -147,7 +147,7 @@ D02 should record, for each of D02-1 through D02-5:
 
 No default-by-silence is permitted. Until the required cross-domain inputs and reviews are complete, the overall append/acknowledgement contract remains **DRAFT / NOT ACCEPTED**.
 
-## 7. Status and non-authorization
+## 8. Status and non-authorization
 
 This is a D02 decision-preparation artifact only. It does not change any source code, tests, runtime, schema, API, permissions, credentials, provider, key custody, retention, export, audit witness, deployment or production behavior.
 

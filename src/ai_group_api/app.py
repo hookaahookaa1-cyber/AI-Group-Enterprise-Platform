@@ -193,7 +193,9 @@ def create_app(
         register_venture_draft_task_creation_routes(app, venture_draft_task_creation_service)
     if tia_application is not None:
         from .tia_requests import register_tia_request_routes
+        from .tia_commercial import register_tia_commercial_routes
         register_tia_request_routes(app, tia_application)
+        register_tia_commercial_routes(app, tia_application)
     return app
 
 

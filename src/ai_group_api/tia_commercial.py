@@ -1,0 +1,174 @@
+"""Authenticated HTTP routes for TIA counterparty and evidence intake."""
+
+from __future__ import annotations
+
+from uuid import uuid4
+
+from fastapi import Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+
+from group_foundation.errors import AccessDeniedError
+from group_foundation.models import Scope
+from tia.companies.models import CounterpartyProfile, CounterpartyRole
+from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
+from tia.evidence.models import EvidenceItem, EvidencePolarity
+from tia.evidence.sqlite_repository import EvidenceAlreadyExists
+from tia.requests.sqlite_repository import TradeRequestNotFound
+from .dependencies import get_trusted_context, require_csrf
+
+
+class TIAScopeInput(BaseModel):
+    group_id: str = Field(min_length=1, max_length=128)
+    company_id: str | None = Field(default=None, max_length=128)
+    business_id: str = Field(min_length=1, max_length=128)
+
+    def to_scope(self) -> Scope:
+        return Scope(self.group_id, company_id=self.company_id, business_id=self.business_id)
+
+
+class TIACounterpartyCreateInput(BaseModel):
+    scope: TIAScopeInput
+    legal_name: str = Field(min_length=1, max_length=500)
+    country: str = Field(min_length=1, max_length=128)
+    roles: list[CounterpartyRole] = Field(min_length=1, max_length=20)
+    source_refs: list[str] = Field(min_length=1, max_length=100)
+    website_url: str | None = Field(default=None, max_length=2048)
+
+
+class TIAEvidenceCreateInput(BaseModel):
+    scope: TIAScopeInput
+    subject_type: str = Field(pattern="^(counterparty|trade_request)$")
+    subject_id: str = Field(min_length=1, max_length=128)
+    claim_key: str = Field(min_length=1, max_length=200)
+    source_url: str = Field(min_length=1, max_length=2048)
+    source_name: str = Field(min_length=1, max_length=300)
+    collected_at: str = Field(min_length=1, max_length=80)
+    observation: str = Field(min_length=1, max_length=10000)
+    polarity: EvidencePolarity = EvidencePolarity.NEUTRAL
+    source_published_at: str | None = Field(default=None, max_length=80)
+    source_context: str = Field(default="", max_length=5000)
+
+
+def _counterparty_payload(item: CounterpartyProfile) -> dict[str, object]:
+    return {
+        "counterparty_id": item.counterparty_id,
+        "scope": {
+            "group_id": item.scope.group_id,
+            "company_id": item.scope.company_id,
+            "business_id": item.scope.business_id,
+        },
+        "legal_name": item.legal_name,
+        "normalized_name": item.normalized_name,
+        "country": item.country,
+        "roles": [role.value for role in item.roles],
+        "source_refs": list(item.source_refs),
+        "website_url": item.website_url,
+        "status": item.status.value,
+    }
+
+
+def _evidence_payload(item: EvidenceItem) -> dict[str, object]:
+    return {
+        "evidence_id": item.evidence_id,
+        "scope": {
+            "group_id": item.scope.group_id,
+            "company_id": item.scope.company_id,
+            "business_id": item.scope.business_id,
+        },
+        "subject_type": item.subject_type,
+        "subject_id": item.subject_id,
+        "claim_key": item.claim_key,
+        "source_url": item.source_url,
+        "source_name": item.source_name,
+        "collected_at": item.collected_at,
+        "observation": item.observation,
+        "polarity": item.polarity.value,
+        "source_published_at": item.source_published_at,
+        "source_context": item.source_context,
+    }
+
+
+def register_tia_commercial_routes(app, tia_application) -> None:
+    if tia_application is None:
+        raise ValueError("A Foundation-authorized TIA application is required")
+
+    def translate_error(exc: Exception) -> None:
+        if isinstance(exc, (AccessDeniedError, PermissionError)):
+            raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, (CounterpartyNotFound, TradeRequestNotFound)):
+            raise HTTPException(status_code=404, detail="tia_commercial_subject_not_found") from exc
+        if isinstance(exc, (CounterpartyAlreadyExists, EvidenceAlreadyExists)):
+            raise HTTPException(status_code=409, detail="tia_commercial_record_conflict") from exc
+        if isinstance(exc, (ValueError, TypeError)):
+            raise HTTPException(status_code=422, detail="invalid_tia_commercial_record") from exc
+        raise exc
+
+    async def create_counterparty(
+        payload: TIACounterpartyCreateInput,
+        request: Request,
+        context=Depends(require_csrf),
+    ):
+        try:
+            item = CounterpartyProfile(
+                counterparty_id="CP-" + uuid4().hex[:16].upper(),
+                scope=payload.scope.to_scope(),
+                legal_name=payload.legal_name,
+                country=payload.country,
+                roles=tuple(payload.roles),
+                source_refs=tuple(payload.source_refs),
+                website_url=payload.website_url,
+            )
+            return _counterparty_payload(tia_application.create_counterparty_as(context, item))
+        except Exception as exc:
+            translate_error(exc)
+
+    async def get_counterparty(
+        counterparty_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            item = tia_application.get_counterparty_as(
+                context, counterparty_id=counterparty_id, business_id=business_id,
+            )
+            return _counterparty_payload(item)
+        except Exception as exc:
+            translate_error(exc)
+
+    async def add_evidence(
+        payload: TIAEvidenceCreateInput,
+        request: Request,
+        context=Depends(require_csrf),
+    ):
+        try:
+            item = EvidenceItem(
+                evidence_id="EVD-" + uuid4().hex[:16].upper(),
+                scope=payload.scope.to_scope(),
+                subject_type=payload.subject_type,
+                subject_id=payload.subject_id,
+                claim_key=payload.claim_key,
+                source_url=payload.source_url,
+                source_name=payload.source_name,
+                collected_at=payload.collected_at,
+                observation=payload.observation,
+                polarity=payload.polarity,
+                source_published_at=payload.source_published_at,
+                source_context=payload.source_context,
+            )
+            return _evidence_payload(tia_application.add_evidence_as(context, item))
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/counterparties", create_counterparty,
+        methods=["POST"], status_code=201, tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/counterparties/{counterparty_id}", get_counterparty,
+        methods=["GET"], tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/evidence", add_evidence,
+        methods=["POST"], status_code=201, tags=["tia-commercial"],
+    )

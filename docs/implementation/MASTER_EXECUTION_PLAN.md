@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.85 — W1 D02 FND-003–011 TIA dynamic caller expansion (2026-12-09)
+**Version:** 3.86 — W1 D02 FND-028–029 TIA exact permission caller expansion (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** `a2c09c29bc1443359a7289527be43b3a79771474` (2026-12-09; PR #1222 reconciled FND-033 and the D05 77-row disposition counts)
@@ -3296,3 +3296,12 @@ Re-read current-main `src/tia/application.py` and bounded FoundationApplication 
 Also recorded known internal caller boundaries for `list_businesses_as`, `list_companies_as`, `get_business_as`, raw `check_business_access`, `transition_incident_as`, and the still-unbound injected AuthorizedPlatformCommandService calls. External/public ingress, active catalogue contents and production composition remain unproven; FND-003–011 remain UNKNOWN / NOT_PROVABLE and D02 OPEN.
 
 Documentation/source review only. No application tests run; no runtime, schema, API, permission, provider, credentials, keys, telemetry, retention, deployment or production changes. W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.106 W1 D02 / D05 — FND-028–029 TIA exact permission caller expansion — 2026-12-09
+
+Re-read current-main TIA application authorization callsites. The 23 `_authorize` / `_authorize_business` calls contain 17 exact permission IDs and typed scope sources. On a found Business, the 16 business-based calls construct the exact Business Scope and delegate to Foundation `check_scope_access_as` / `require_scope`; on a missing Business they instead reach the separate FND-003 `check_business_access_as` path. The seven direct `_authorize` calls use typed scopes from their operation records.
+
+Recorded this bounded expansion in the FND-028–029 characterization and D02 queue. It does not close the 38 injected Protocol binding gap, exhaustive callers, active catalogue contents or production composition. FND-028–029 remain UNKNOWN / NOT_PROVABLE; D02 OPEN.
+
+Documentation/source review only. No application tests run or source/runtime/schema/API/permission/provider/credential/key/telemetry/retention/deployment/production changes. W1/#521 remains OPEN / BLOCKING W2.

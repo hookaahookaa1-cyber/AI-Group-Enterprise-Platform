@@ -1,25 +1,26 @@
 # W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
-**Baseline main:** `7b15101929df3b0a4d65cd2b8441aad5f1fabcf7` (after PR #1115)  
-**Status:** BOUNDED SOURCE RECONCILIATION — NOT A TECHNICAL CONTRACT, NOT A D05 POLICY CHANGE, NO RUNTIME AUTHORIZATION  
+**Baseline main:** `b9e32cd26cdf3118e976a3f6a9470bfe8c01aa79` (2026-12-09; post-PR #1229)  
+**Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001, NOT A TECHNICAL CONTRACT, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
 
-This queue tracks the **14 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It does not change D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **13 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 disposition; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
-The 14 UNKNOWN rows group into five unresolved source families:
+The 13 UNKNOWN rows group into four unresolved source families:
 
 - FND-003–011: nine direct `AccessController.require` event expressions whose action is the caller-supplied `permission` value.
 - FND-028–029: two `ScopedAccessMixin.require_scope` event expressions whose action is also the caller-supplied `permission` value.
-- FND-055: one shared GovernanceService helper constructor whose four callers span EC-03 and EC-04.
 - FND-061: one TIA ToolBroker Foundation audit sink with source-specific role actor and structured scope.
 - FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-**Separate from the 14 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
+**Separate from the 13 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
 
-The UNKNOWN count is 9 + 2 + 1 + 1 + 1 = 14. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
+FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; the separate D02 technical gaps remain tracked in §2.4.
+
+The UNKNOWN count is 9 + 2 + 1 + 1 = 13. Rows FND-054, FND-060, FND-062–065 and FND-069 are MIXED, not part of this count; only exact D05-listed values receive their stated sub-disposition, and unlisted values remain UNKNOWN.
 
 ## 2. Exact row-family closure requirements
 
@@ -115,9 +116,11 @@ This expands exact TIA source permission values only. It does not prove the full
 
 **Disposition:** D05 policy classification CLOSED; D02 source/identity/append semantics OPEN. No runtime witness mapping, schema, resolver, provider, key, retention, export or production operation is authorized.
 
-### 2.4 FND-055 — GovernanceService._audit (1 row)
+### 2.4 FND-055 — GovernanceService._audit (D05 disposition closed; D02 technical follow-through remains)
 
 **Observed source:** `src/group_foundation/governance.py::_audit`; one helper constructor has four bounded callers: `decision.create`, `decision.transition`, `policy.create`, `policy.transition`.
+
+**D05-W1-FND055-001 (2026-12-09):** D05 classifies `decision.create` and `policy.create` as FOUNDATION_ONLY draft creation; `decision.transition` as MIXED (WITNESS_REQUIRED for `submitted`, `under_review`, `approved`, `rejected`, `deferred`, `superseded`; FOUNDATION_ONLY for `withdrawn`); and `policy.transition` as WITNESS_REQUIRED for `active`, `inactive`, `retired`. This closes only the exact D05 action/outcome classification for this helper row. It does not establish trusted actor provenance, authorization at the source boundary, production witness mapping or D02 technical closure.
 
 **Exact caller/source revalidation remains unchanged:**
 

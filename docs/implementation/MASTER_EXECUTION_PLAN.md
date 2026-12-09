@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.90 — W1 FND-055 nested SAVEPOINT cleanup-failure boundary (2026-12-09)
+**Version:** 3.91 — D05 FND-055 exact GovernanceService helper caller disposition (2026-12-09)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** `8bf318a09b1c75a30253dd47b63f85d2b2de4d94` (2026-12-09; PR #1228 corrected FND-074 nested SAVEPOINT evidence)
+**Current main HEAD before this documentation increment:** `b9e32cd26cdf3118e976a3f6a9470bfe8c01aa79` (2026-12-09; PR #1229 recorded FND-055 SAVEPOINT cleanup-failure residual)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3356,3 +3356,16 @@ Added `docs/implementation/W1_D02_FND055_SAVEPOINT_CLEANUP_FAILURE_RECONCILIATIO
 - Recommended closure: define the cleanup-failure contract, inject failures separately at ROLLBACK TO and RELEASE, prove the outer transaction cannot be reported/used as clean and cannot commit partial nested state, prove read-model refresh/quarantine behavior, and preserve both operation and cleanup failure evidence without leaking arbitrary exception payloads. No runtime change is made by this review.
 
 Documentation/source review only. No application tests run. No runtime/test/schema/API/permission/provider/credential/key/telemetry/retention/export/deployment/production changes. FND-055 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
+
+
+### 17.111 W1 D05 / FND-055 — exact GovernanceService helper caller disposition — 2026-12-09
+
+Added `docs/implementation/W1_D05_FND055_GOVERNANCE_HELPER_CALLER_DISPOSITION_2026-12-09.md` and updated the D05 row-level disposition / D02 unresolved queue.
+
+- Current-main `governance.py` and its status enums prove four exact callers of one `_audit` constructor: `decision.create`, `decision.transition`, `policy.create`, `policy.transition`; action/resource types and outcome sets are finite.
+- D05-W1-FND055-001 maps `decision.create` and `policy.create` draft creation to FOUNDATION_ONLY; `decision.transition` to MIXED (WITNESS_REQUIRED for submitted, under_review, approved, rejected, deferred, superseded; FOUNDATION_ONLY for withdrawn); and `policy.transition` to WITNESS_REQUIRED for active, inactive and retired.
+- FND-055 moves from UNKNOWN / NOT_PROVABLE to MIXED in the 77-row disposition schedule. UNKNOWN count reduces from 14 to 13; MIXED count increases from 7 to 8. This is a bounded D05 policy classification only, not a witness implementation.
+- Scope on create is validated against Group/Company/Business registries; transition uses persisted record scope. Actor values remain caller-supplied strings at the lower-level service boundary; event ID is random, correlation ID is not explicitly passed, and transition rationale is copied into reason.
+- D02 actor/principal trust, exact source authorization, stable event identity, correlation, typed append acknowledgement/lost-COMMIT-ack, D04 rationale minimization, savepoint cleanup-failure handling, independent durability and AD-040 remain open. FND-055 D05 classification is closed; FND-055 D02 technical closure remains open.
+
+No live witness mapping, runtime, schema, permission, provider, retention/export, deployment or production operation is authorized. W1/#521 remains OPEN / BLOCKING W2.

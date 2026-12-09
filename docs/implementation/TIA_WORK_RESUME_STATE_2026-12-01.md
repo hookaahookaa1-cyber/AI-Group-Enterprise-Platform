@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Latest verified main after PR #1050: `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb` (2026-12-07). PR #1050 documentation-only freshness/offer-validity map merged after exact-head enterprise-batch-tests and both Append Event checks succeeded.
+- Latest verified live main: `435fa9022d3050fbef5cce352242942a4438b78f` (2026-12-09), PR #1236 merge. This is the current repository baseline for this continuation; refresh main again before the next write.
 - Latest verified application-code merge: PR #801 at `0e728569359279a1685e715b32d3441da48a9d3a` (TIA Counterparty SQLite reference-schema adoption using the existing shared migration runner). Current `main` review base for this checkpoint: `1e5b7864354595699b4b5f5a3b29339a616b7750` (later main commits are documentation/activity-ledger updates).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
@@ -2051,3 +2051,13 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - No authoritative in-repository production application lifecycle composing Foundation, Group Tool Broker, Operations and API was established. External deployment wiring remains UNKNOWN.
 - Next: keep injected authorizer calls unbound; identify the intended private runtime boundary and lifecycle owner through architecture/operations decision. Do not create a new composition root, API launcher or service graph as an incidental W1 fix.
 - W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; no production activation.
+
+
+## Current continuation checkpoint — W1 D02 FND-055 SAVEPOINT cleanup quarantine (2026-12-09)
+
+- Live main baseline at session start: `435fa9022d3050fbef5cce352242942a4438b78f`; PR #1236 merged the test-only characterization proving that a caught nested cleanup failure could otherwise leave partial nested state committed.
+- D02 decision `D02-W1-FND055-002` now approves fail-closed quarantine for the SQLite reference adapter. Repository-owned outer transactions roll back entirely on exit after nested cleanup failure. Caller-owned outer transactions remain caller-controlled; the repository quarantines itself and the caller must roll back and discard the repository/connection.
+- Implementation branch: `fix/w1-fnd055-savepoint-cleanup-quarantine-20261209`. Source commit `f73bd10c59db345a9331f09a9b3dcf85441bcd94`; test commit `fbd0143d98912222c1702767fc0e76bf5835e6e5`. Focused regressions cover ROLLBACK TO failure, RELEASE failure, caught-error outer rollback and caller-owned transaction quarantine.
+- Exact-head CI is pending; no local test run is claimed. Do not merge until the final PR head has required passing workflows.
+- W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED. FND-055 remains PARTIAL / OPEN for typed append acknowledgement, stable event identity/correlation, actor/principal trust, D04 reason minimization, independent durability, exact-event read-back and AD-040. No production adapter, provider, credential, deployment or launch is authorized.
+- Next after this increment: continue the first dependency-safe W1 item from the live Master Execution Plan and Activity Ledger; refresh current main, open PRs/checks and blocker issues before writing.

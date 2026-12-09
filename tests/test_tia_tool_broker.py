@@ -728,6 +728,7 @@ class ToolBrokerTests(unittest.TestCase):
 
 
     def test_already_unknown_transition_does_not_repeat_reconciliation_or_terminal_audit(self):
+        # A confirmed UNKNOWN row does not prove whether downstream recovery effects ran.
         from unittest.mock import patch
 
         context = self._context(

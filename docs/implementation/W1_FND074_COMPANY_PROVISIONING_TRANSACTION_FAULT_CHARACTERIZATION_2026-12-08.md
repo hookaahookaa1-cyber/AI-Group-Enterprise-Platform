@@ -138,7 +138,7 @@ The original lost-ack regression is extended as `test_successful_commit_with_los
 - The test proves the connection is no longer in a transaction, closes the faulting repository/connection, opens a fresh file-backed connection and reconstructs Foundation, blueprint, provisioning repository and service.
 - Retrying the same blueprint_id/version and approval_request_id returns the same provisioning record; the fresh repository contains exactly one company_factory.provision event with the original event ID, actor, Group scope, outcome and original correlation ID, and no duplicate Company/Business rows.
 
-This closes successful-COMMIT/lost-ack retry characterization for the SQLite reference adapter only. It does not add a typed commit/append receipt, exact-event lookup API, process-kill/restart proof, independent audit durability or production database conformance. No runtime code or schema changed.
+This original lost-ack test established successful-COMMIT/lost-ack retry characterization for the SQLite reference adapter. It did not add a typed commit/append receipt, exact-event lookup API, process-kill/restart proof, independent audit durability or production database conformance. The later D02-W1-FND074-002 extension in §10 adds the bounded retry-ordering runtime change; no schema or generic API is added.
 
 
 ## 10. Retry after Blueprint supersession — D02-W1-FND074-002 (2026-12-09)

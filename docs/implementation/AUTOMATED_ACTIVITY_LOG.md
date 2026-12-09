@@ -10142,3 +10142,14 @@
 - `44e9422f7675` feat(tia): ingest manually sourced discovery candidates
 
 <!-- activity-event:push:44e9422f767538c5fffa58d2b56e284ccf2907a6 -->
+
+## 2026-12-09T04:05:46.299Z — PR #1183 opened: feat(tia): ingest manually sourced discovery candidates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 44e9422f767538c5fffa58d2b56e284ccf2907a6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726400854:44e9422f767538c5fffa58d2b56e284ccf2907a6 -->

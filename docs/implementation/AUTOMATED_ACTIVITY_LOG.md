@@ -17097,3 +17097,14 @@
 - `09d25116b851` test(telegram): cover oversized outbound API response
 
 <!-- activity-event:push:09d25116b851767600b9991c377b1c715c4f9ed6 -->
+
+## 2026-12-09T20:01:05.491Z — PR #1251 synchronize: feat(telegram): prepare isolated Bot API outbound transport adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 09d25116b851767600b9991c377b1c715c4f9ed6
+- Base: main
+- Merged: false
+- Merge commit: 07a96968ab55ee9277c7329ab06ddf5d794e08a1
+
+<!-- activity-event:pull_request:synchronize:5741107574:09d25116b851767600b9991c377b1c715c4f9ed6 -->

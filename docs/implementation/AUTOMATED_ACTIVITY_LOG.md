@@ -13213,3 +13213,13 @@
 - Merge commit: a5b1ea56ae0b6cd614a30ff26c39b2cac06fe92c
 
 <!-- activity-event:pull_request:opened:5738442325:9df3e4c6971bf8ced24ac2e0dc6e0221f5491227 -->
+
+## 2026-12-09T17:09:42.184Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7559421104
+- First line: Opened PR for FND-028–029 caller expansion. Current-main TIAApplication has 23 `_authorize` / `_authorize_business` calls with 17 exact permission IDs. Seven direct `_authorize` calls pass typed scopes from operation records; 16 `_authorize
+
+<!-- activity-event:comment:7559421104 -->

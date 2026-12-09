@@ -10734,3 +10734,11 @@
 - Merge commit: b6f91b8dceae03701b81ae4fe4545d24b8d6e43c
 
 <!-- activity-event:pull_request:closed:5726797418:33d54b1e6076a5fbb000943f4e470af158ba2030 -->
+
+## 2026-12-09T04:46:33.101Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6f91b8dceae` test(tia): verify discovery batch rollback on adapter failure (#1193)
+
+<!-- activity-event:push:b6f91b8dceae03701b81ae4fe4545d24b8d6e43c -->

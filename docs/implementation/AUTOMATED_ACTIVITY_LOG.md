@@ -19630,3 +19630,11 @@
 - First line: W0 evidence update (10 Dec 2026): AD-007 bounded integration/communication evidence has been added to PR #1265 and linked from source register §6.142. It maps versioned event contracts, provider-neutral outbox port, contract-aware publisher
 
 <!-- activity-event:comment:7568402121 -->
+
+## 2026-12-09T22:53:49.993Z — Git ref create: branch docs/w0-ad008-source-test-evidence-20261210
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w0-ad008-source-test-evidence-20261210:102098cbea49d5de221d1b7fc96add448fb41506 -->

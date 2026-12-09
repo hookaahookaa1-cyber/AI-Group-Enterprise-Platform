@@ -1,13 +1,13 @@
 # W1 D02 — Unresolved Foundation Producer Row Closure Queue — 2026-12-08
 
 **Document ID:** D02-W1-UNRESOLVED-ROWS-001  
-**Baseline main:** `7b15101929df3b0a4d65cd2b8441aad5f1fabcf7` (after PR #1115)  
+**Baseline main:** `b9e32cd26cdf3118e976a3f6a9470bfe8c01aa79` (2026-12-09; post-PR #1229)  
 **Status:** BOUNDED SOURCE RECONCILIATION — RECORDS D05-W1-FND055-001, NOT A TECHNICAL CONTRACT, NO RUNTIME AUTHORIZATION  
 **Parent:** Issue #521; Master Execution Plan §17.80
 
 ## 1. Purpose and boundary
 
-This queue tracks the **13 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It does not change D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
+This queue tracks the **13 rows currently marked `UNKNOWN / NOT_PROVABLE`** in `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`, plus a separate D02 technical follow-through item for FND-033 after its D05 row-level disposition. It records the bounded D05-W1-FND055-001 disposition; it does not change other D05 policy, claim exhaustive producer coverage, or authorize a witness bridge.
 
 The 13 UNKNOWN rows group into four unresolved source families:
 
@@ -16,7 +16,7 @@ The 13 UNKNOWN rows group into four unresolved source families:
 - FND-061: one TIA ToolBroker Foundation audit sink with source-specific role actor and structured scope.
 - FND-074: one Company Factory provisioning event whose source transaction is bounded but whose append-failure/acknowledgement evidence is incomplete.
 
-**Separate from the 14 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
+**Separate from the 13 UNKNOWN rows:** FND-033 is a D02 technical follow-through item, not a current UNKNOWN D05 policy row. D05-W1-EC01-002 classifies its exact action `request.authentication_boundary.denied` as EC-01 / `WITNESS_REQUIRED`; its D02 identity/append/acknowledgement work remains open.
 
 FND-055 is no longer part of the UNKNOWN queue. D05-W1-FND055-001 maps its four exact callers across EC-03/EC-04 with a MIXED row-level disposition; the separate D02 technical gaps remain tracked in §2.4.
 

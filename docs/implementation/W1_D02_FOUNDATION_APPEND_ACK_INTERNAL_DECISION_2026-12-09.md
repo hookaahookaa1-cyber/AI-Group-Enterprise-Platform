@@ -5,13 +5,13 @@
 **Baseline:** `main` at `0903c8dc629a19a3c96404e2db99056622322e5f`  
 **Related:** Issue #521; PRs #1249, #1250, #1252, #1253; W1 D02 append/acknowledgement request  
 **Disposition:** **D02 DESIGN DECISION — ACCEPTED FOR FRESH ARCHITECTURE/SECURITY REVIEW ONLY**  
-**Implementation status:** NOT AUTHORIZED; generic contract remains NOT ACCEPTED pending the independent gates below.
+**Implementation status:** NOT AUTHORIZED; generic contract remains NOT ACCEPTED pending the cross-domain conditions below and Owner-led internal verification.
 
 ## 1. Decision scope
 
 This decision resolves D02's internal design position on the five questions in PR #1250. It is limited to the provider-neutral Foundation audit append/read contract and its producer/transaction boundary.
 
-It does not approve a runtime API, schema, migration, identity algorithm, production adapter, database, witness bridge, key custody, permission, retention/export policy, deployment or production behavior. It does not close FND-055, FND-061, FND-074, GAP-06/GAP-07, W1/#521 or AD-040.
+It does not approve a runtime API, schema, migration, identity algorithm, production adapter, database, witness bridge, key custody, permission, retention/export policy, deployment or production behavior. It does not close FND-055, FND-061, FND-074, GAP-06/GAP-07 or W1/#521. Under Owner-approved DEC-GROUP-003, AD-040 external reviewer appointment is not an internal delivery gate; no independent assurance or certification claim is made.
 
 ## 2. Current source facts used
 
@@ -87,8 +87,8 @@ Repository-owned standalone append is a convenience wrapper over this contract. 
 | D04 | Final versioned immutable-field allowlist; minimization/provenance; permitted identity inputs; field grammar/byte bounds; reason/digest treatment; retention and authorized read/export rules. PR #1252 is a bounded input only and remains Draft/open. |
 | D05 | Exact producer/action/effect and source/stream mapping; actor/principal/worker/role/employee distinctions; exact scope provenance; witness eligibility. D05-W1-FND061-001 is bounded to EC-08 and does not complete the census. |
 | D01 | Exact invocation-ledger transition/read-back proof; UNKNOWN incident ownership, escalation, same-identity reconciliation, quarantine and operator recovery. PR #1253 is a bounded input only and remains Draft/open. |
-| Architecture/Security | Fresh formal review of this reconciled D02 decision, including identity collision, immutable equality/versioning, source/stream isolation, transaction ownership, commit ambiguity, exact-read consistency, replay, scope and common-mode failure assumptions. Existing REVIEWED-WITH-BLOCKERS is not acceptance. |
-| AD-040 | Independent assurance after design and implementation evidence are available. It remains a separate gate and cannot be self-reviewed by D02 or this decision author. |
+| Architecture/Security | Fresh Owner-led internal Architecture/Security review of this reconciled D02 decision, including identity collision, immutable equality/versioning, source/stream isolation, transaction ownership, commit ambiguity, exact-read consistency, replay, scope and common-mode failure assumptions. Existing REVIEWED-WITH-BLOCKERS remains valid for its earlier broader scope and is not acceptance of this exact decision. |
+| Owner-led internal verification | The assistant performs documented source review, adversarial analysis, test design/execution and integration checks; the Owner retains final acceptance and reserved authority. This is not independent certification. |
 
 PR #1250's D02 request, PR #1249's current-main source revalidation, PR #1252's D04 input and PR #1253's D01 input remain their respective artifacts. This decision does not edit or supersede their branches.
 

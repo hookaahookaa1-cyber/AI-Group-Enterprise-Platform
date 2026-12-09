@@ -18118,3 +18118,11 @@
 - `d4e8845e431e` fix(tia): resolve unknown transition through exact readback
 
 <!-- activity-event:push:d4e8845e431ebdae6b2b9accef73963419b89cb5 -->
+
+## 2026-12-09T20:58:46.547Z — Push to refs/heads/fix/tia-mark-unknown-transition-proof-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f87a240885d1` test(tia): verify lost acknowledgement and duplicate-effect suppression
+
+<!-- activity-event:push:f87a240885d1c5b0daa0043308d884b71824369b -->

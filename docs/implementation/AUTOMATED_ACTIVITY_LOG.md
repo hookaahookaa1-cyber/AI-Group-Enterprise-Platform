@@ -11049,3 +11049,11 @@
 - Merge commit: acb925a2de5f0270c9c67f533ec4487d2f32d0a5
 
 <!-- activity-event:pull_request:closed:5727045009:3041f1167c2e556f24288530214d2518b5d3cdfd -->
+
+## 2026-12-09T05:08:46.396Z — Push to refs/heads/docs/tia-capability-led-intake-commercial-structure: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6df4be863919` docs(tia): propose capability-led intake and commercial structure
+
+<!-- activity-event:push:6df4be863919ba7b7a45018fe2612ebd651e4bca -->

@@ -75,7 +75,7 @@ class FoundationAuditEnvelopeV1:
             raise ValueError("provenance_refs must contain only non-empty references")
         if len(set(self.provenance_refs)) != len(self.provenance_refs):
             raise ValueError("provenance_refs must not contain duplicates")
-        object.__setattr__(self, "provenance_refs", tuple(sorted(self.provenance_refs)))
+        # Preserve provenance order: its semantics are producer-owned and may be causal.
 
     @property
     def identity(self) -> tuple[str, str]:

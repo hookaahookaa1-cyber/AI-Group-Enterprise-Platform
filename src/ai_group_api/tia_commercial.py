@@ -43,7 +43,7 @@ class TIACounterpartyCreateInput(BaseModel):
 class TIAVerificationCreateInput(BaseModel):
     criterion_key: str = Field(min_length=1, max_length=200)
     outcome: VerificationOutcome
-    evidence_ids: list[str] = Field(min_length=1, max_length=100)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=100)
     rationale: str = Field(min_length=1, max_length=5000)
 
 

@@ -65,3 +65,15 @@ This review does not authorize retention duration, legal hold, deletion, export,
 ## 6. Conclusion
 
 D04 accepts records/provenance and minimization objectives for EC-01 through EC-04 with conditions only. Complete producer mapping, field-level minimization tests, records lifecycle and governed historical access remain open. This is not records-lifecycle approval or AD-040 assurance.
+
+
+## 7. EC-02 permission identifier and audit-field minimization follow-up — 2026-12-09
+
+A current-main source follow-up identifies a field-boundary gap relevant to the accepted EC-02 records principles:
+
+- PermissionDefinition.permission_id is an unconstrained string in the model; PermissionGovernanceMixin.create_permission_definition validates only non-empty stripped values.
+- The permission_catalog DDL defines permission_id as TEXT PRIMARY KEY without a maximum length or grammar CHECK.
+- AccessController.require and ScopedAccessMixin.require_scope use the supplied permission value as AuditEvent.action; FND-003 emits before catalogue membership lookup. AccessController FND-005–011 event IDs also interpolate actor_id, permission and business_id.
+- AuditEvent is a plain dataclass with string fields and no model-level length/grammar validation.
+
+D04's accepted objective to preserve target permission and minimize unnecessary content remains in force, but no permission-ID grammar or maximum UTF-8 byte length is currently approved. D04 must make that field-level decision with D02/Architecture/Security input before implementation. Do not truncate values or invent a limit; invalid caller text should not be copied unbounded into action/event_id/reason. This addendum changes no retention, sensitivity, deletion, export, permission or production policy.

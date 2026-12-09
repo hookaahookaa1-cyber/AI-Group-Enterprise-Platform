@@ -9770,3 +9770,14 @@
 - `31de221e9cd8` fix(tia-api): map missing report source records to not found
 
 <!-- activity-event:push:31de221e9cd834e67fcc3c4af0de02e6b46462a3 -->
+
+## 2026-12-09T03:46:27.923Z — PR #1179 opened: feat(tia): expose evidence-backed risk review and reporting API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 31de221e9cd834e67fcc3c4af0de02e6b46462a3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5726200865:31de221e9cd834e67fcc3c4af0de02e6b46462a3 -->

@@ -19396,3 +19396,11 @@
 - Merge commit: 23c6451f88a524d84ba394d5e33b35dda2a4381c
 
 <!-- activity-event:pull_request:synchronize:5743522847:f4b5623d933cd30f179548c13febd2972d1f26b3 -->
+
+## 2026-12-09T22:39:03.235Z — Push to refs/heads/docs/w0-ad001-ad003-evidence-reconciliation-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf82ec39bd4a` docs(w0): link AD-004 and AD-005 evidence
+
+<!-- activity-event:push:bf82ec39bd4ae6fffcc94090d9737b9f32a75935 -->

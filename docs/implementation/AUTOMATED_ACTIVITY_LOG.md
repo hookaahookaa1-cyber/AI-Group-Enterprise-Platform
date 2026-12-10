@@ -23376,3 +23376,14 @@
 - `029f4e1a4d22` docs(vision): reconcile Company Factory and Group Intelligence direction
 
 <!-- activity-event:push:029f4e1a4d225f60477914194ded1d571a62c64b -->
+
+## 2026-12-10T05:49:11.794Z — PR #1310 opened: docs: align AI Group Company Factory, shared intelligence and TIA roles
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 029f4e1a4d225f60477914194ded1d571a62c64b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5748442224:029f4e1a4d225f60477914194ded1d571a62c64b -->

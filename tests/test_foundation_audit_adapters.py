@@ -206,6 +206,33 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
                 staged, transaction_outcome=AppendDisposition.STAGED,
             )
 
+    def test_unknown_exact_readback_preserves_receipt_for_safe_retry(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:retry-readback")
+        self.connection.commit()
+        exact_read = self.adapter.read_exact
+        attempts = {"count": 0}
+
+        def transient_unknown(expected):
+            attempts["count"] += 1
+            if attempts["count"] == 1:
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.UNKNOWN,
+                )
+            return exact_read(expected)
+
+        self.adapter.read_exact = transient_unknown
+        first = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.UNKNOWN,
+        )
+        self.assertEqual(first.disposition, AppendDisposition.UNKNOWN)
+
+        second = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.UNKNOWN,
+        )
+        self.assertEqual(second.disposition, AppendDisposition.COMMITTED)
+        self.assertEqual(attempts["count"], 2)
+
     def test_owner_commit_claim_without_exact_event_remains_unknown(self):
         self.connection.execute("BEGIN IMMEDIATE")
         staged = self.adapter.append(self.event, transaction_ref="uow:commit-mismatch")

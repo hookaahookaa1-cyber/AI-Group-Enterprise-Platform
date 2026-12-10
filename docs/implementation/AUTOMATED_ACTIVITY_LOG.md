@@ -23967,3 +23967,11 @@
 - `f6bfe6b76534` feat(tia): persist trade archetype and operational selections
 
 <!-- activity-event:push:f6bfe6b765347b415e6767d8fbd979651d77aa71 -->
+
+## 2026-12-10T19:10:20.022Z — Push to refs/heads/feat/tia-progressive-request-configuration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa78c7aa81e2` feat(tia): expose progressive request configuration in API
+
+<!-- activity-event:push:fa78c7aa81e244769a55c522a2ac8f954fea606d -->

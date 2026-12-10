@@ -1,6 +1,6 @@
 # W1 D02 — EC-01 Authentication Failure Producer and Append Semantics Reconciliation (2026-12-10)
 
-**Evidence baseline:** `main` at `419982d480dda509ff1ec269378f0ffdd82978f0`  
+**Evidence baseline:** `main` at `03823104f1e65c31eed534ad36c9460c0e55d325`  
 **Related:** D05-W1-EC01-001; FND-032; FND-033; `W1_D02_FND033_CURRENT_MAIN_APPEND_FAILURE_REVALIDATION_2026-12-10.md`; Issue #521  
 **Status:** CURRENT-MAIN SOURCE / TEST RECONCILIATION — NO RUNTIME CHANGE; D02 OPEN  
 **Purpose:** distinguish the separate producers that emit `identity.authentication.failure`, preserve the exact request-boundary and application failure ordering, and identify the untested append-failure precedence without changing D05 classification.

@@ -3,10 +3,13 @@
 from .lifecycle import TradeRequestLifecycle, TradeRequestValidationError
 from .models import (
     BuyerMode,
+    OperationalModule,
     ProductRequirements,
     RequestCompleteness,
+    RequestStage,
     TradeRequest,
     TradeRequestStatus,
+    TradeType,
 )
 from .sqlite_repository import (
     SQLiteTradeRequestRepository,
@@ -17,10 +20,13 @@ from .sqlite_repository import (
 
 __all__ = [
     "BuyerMode",
+    "OperationalModule",
     "ProductRequirements",
     "RequestCompleteness",
+    "RequestStage",
     "TradeRequest",
     "TradeRequestStatus",
+    "TradeType",
     "TradeRequestLifecycle",
     "TradeRequestValidationError",
     "SQLiteTradeRequestRepository",

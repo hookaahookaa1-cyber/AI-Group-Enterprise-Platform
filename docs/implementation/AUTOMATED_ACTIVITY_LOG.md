@@ -20332,3 +20332,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w0-ad008-ad015-consolidated-evidence-20261210:d052be7f89f36effa84d2a7c73dff3695e578c94 -->
+
+## 2026-12-10T02:51:22.710Z — Push to refs/heads/docs/w0-ad008-ad015-consolidated-evidence-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ba531e1da3c3` docs(w0): consolidate AD-008 to AD-015 evidence
+
+<!-- activity-event:push:ba531e1da3c34b5a6186af28286093d21fbb60b5 -->

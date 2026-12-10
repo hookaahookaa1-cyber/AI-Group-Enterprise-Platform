@@ -286,3 +286,28 @@ A commercial readiness assessment must test the actual promise made to the custo
 The Blueprint records evidence, source contracts, assumptions, unknowns, accountable parties and version history. Changes in principal, seller, product ownership, logistics responsibility, delivery terms or commission basis trigger a scoped Blueprint/transaction review and may stale affected commercial approvals. A model recommendation is not a contract, authority to represent another party, permission to market, or approval to accept a binding obligation; those require their existing approvals.
 
 This is an AD-066 design clarification within W4, reusing existing architecture and Company Factory mechanisms. It creates no new department, architecture ID, execution phase, System of Record or automatic business activation. It does not change W0–W7 order or TIA's current gates.
+
+
+## 18. Complete digital business preparation and operation
+
+Company Factory's output is not limited to a registry record or a generic business plan. For an approved continuing business, the tailored Company Blueprint must define the digital and operational capabilities required to run that specific business, reusing Group services and adding only justified Company-specific modules.
+
+As relevant to the approved business model, the digital operating package covers:
+- Company brand, positioning, approved claims, domain and website structure.
+- Website, landing pages, product/service pages, portals, forms and customer/supplier journeys.
+- Official social profiles, mailboxes and company-owned communication channels.
+- Market research, permitted lead sourcing, lead capture, qualification, CRM records and follow-up.
+- Content and marketing workflows, approval, campaign planning, publication readiness and performance analytics.
+- Customer and supplier inquiry intake, sales support, quotation preparation, bookings/orders, service delivery and after-sales workflows.
+- Company-specific reporting, operational dashboards, task/agent monitoring, KPI measurement, exception alerts and continuous improvement.
+- Integration, identity, access, data, audit, privacy, security, backup and continuity requirements.
+
+The Blueprint must identify which central department owns each shared service, which Company function owns the resulting business process, what information is shared with Group Intelligence, which records remain Company source records, and the required authority/approval for each action. Shared Marketing or Technology services may operate many Company identities, but content, credentials, audiences, leads, mailboxes, account access and publication history must resolve to the exact Company scope.
+
+Preparation and operation are distinct stages. A proposed brand, website preview, CRM configuration or campaign plan is not a live public asset or customer-facing service. Purchases, paid provider/account activation, external publication, personal-data collection, live outreach, legal formation, hiring, production deployment and launch require their own approvals and readiness evidence.
+
+## 19. Company participation in Group Intelligence
+
+Each operating Company contributes reusable commercial knowledge and evidence that it is permitted to share, including relevant capabilities, product/service information, supplier/customer relationship signals, market findings, capacity, price/availability observations and actual operating outcomes. It remains the source-record owner and must preserve provenance, context, freshness, verification state and version history.
+
+Group Intelligence makes permitted knowledge discoverable to other authorized Group businesses without routine uploader-company permission requests. The dedicated Group Intelligence Authority mediates cross-company reads; ordinary Company agents do not gain general cross-company access. Restrictions must be narrow, documented and applied to the specific protected information. Group-level synthesis must not merge or rewrite Company source transactions, contracts, budgets or legal obligations.

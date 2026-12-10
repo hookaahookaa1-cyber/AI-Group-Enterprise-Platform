@@ -1,8 +1,8 @@
 # AI Group & TIA — Consolidated Vision Baseline
 
-**Version:** 1.0  
-**Date:** 27 November 2026  
-**Status:** Approved by Owner — Vision Baseline 1.0  
+**Version:** 1.1  
+**Date:** 10 December 2026  
+**Status:** Owner-approved Vision Baseline 1.1 — consolidated AI Group / Company Factory / Group Intelligence / TIA clarification  
 **Scope:** Enterprise vision, operating model, TIA business vision, boundaries and future-growth direction
 
 ---
@@ -20,7 +20,7 @@ AI Group is a digitally managed, AI-enabled multi-business enterprise platform d
 The Group is intended to function as more than a collection of chatbots or isolated agents. Its target operating environment includes:
 - Executive leadership, strategy and business development.
 - Nine distinct central departments providing shared services.
-- Business and company registries with separated scopes, records and permissions.
+- Company-specific workspaces, identities, operational records and permissions, combined with Group-wide reusable commercial intelligence shared by default under DEC-GROUP-004 and accessed through its dedicated authority.
 - Workforce, assignments, tasks, workflows, meetings, reporting and performance management.
 - Finance and administrative controls, governance, policies, approvals and audit.
 - Shared technology, data, integration, security, monitoring and operational continuity.
@@ -28,6 +28,14 @@ The Group is intended to function as more than a collection of chatbots or isola
 - The ability to add new operating businesses and, when separately approved, legal companies.
 
 The long-term direction is an organization able to manage a substantial portion of its internal work through governed AI-enabled systems, while the Owner retains ultimate authority and all reserved decisions.
+
+### 2.1 AI Group as parent enterprise, Company Factory and shared intelligence
+
+AI Group is the parent enterprise and common operating platform for a portfolio of specialized businesses. The CEO / Group Orchestrator is the primary executive intake and coordination point for Owner ideas and instructions, while the Owner may also route work directly to an existing department or Company workspace under the same governance.
+
+Through the existing Enterprise Company Factory (AD-066; DEC-VENTURE-003/004), AI Group evaluates whether an idea should remain an idea, become a bounded project, continue within an existing business, or justify a separately scoped operating Company. For an approved new business, the Group coordinates a tailored Blueprint and the staged preparation of its operating model, people/agents, systems, workflows, shared-service dependencies, company identity and digital presence. The target digital presence may include brand, website, landing pages, social channels, official contact channels, lead capture/CRM, marketing and customer workflows, analytics and operational monitoring. These are target capabilities, not proof of live provisioning or launch; legal formation, purchases, paid services, publication and production activation remain separately gated.
+
+Group Intelligence under DEC-GROUP-004 connects reusable commercial knowledge, evidence, capabilities and outcomes across the Group to discover synergies and opportunities that may not be visible to any one Company in isolation. This does not merge Company source records, contracts, budgets, legal obligations or transaction authority. Commercial knowledge is shared by default unless a specific restriction is justified and documented; cross-company raw-record access is mediated by the dedicated Group Intelligence Authority and its accepted authorization/audit controls.
 
 ## 3. Organizational and Legal Identity
 
@@ -49,11 +57,15 @@ The Group operates through:
 2. **AI Group CEO:** executive head responsible for managing execution within delegated authority.
 3. **Nine central departments:** Strategy & Business Development; Finance & Administration; Marketing & Communications; Operations & Organizational Management; Human Resources & Talent Management; Learning, Development & Knowledge Management; AI Research, Innovation & Technology Intelligence; Technology & AI Systems; Legal & Governance.
 4. **Operating businesses:** specialized business activities with their own objectives, workflows, records and performance measures.
-5. **Shared services:** common institutional services delivered centrally without collapsing business-level data or authority boundaries.
+5. **Shared services and Group Intelligence:** central departments and reusable platform capabilities support all relevant businesses; Group Intelligence connects permitted reusable commercial knowledge across companies while each business retains its source-record ownership, operational accountability, scoped permissions and transaction authority.
 
 The approved central workforce baseline is eight virtual employees serving the nine departments, with temporary combined assignments where specified. The number of departments must not be confused with the number of employees. No ninth central employee or separate central TIA Business Lead is part of the approved baseline.
 
 A role description, agent identity or avatar is not evidence that a functioning technical agent or delegated authority exists.
+
+### 4.1 Group opportunity ownership and routing
+
+D07 Strategy & Business Development coordinates the Group opportunity lifecycle and portfolio synthesis. Group Intelligence supplies cross-company knowledge and opportunity signals; D03 contributes research and evidence appraisal, D04 institutional learning, D02 the authenticated data/integration boundary, D01 operational feasibility, D06 economics, D05 legal/classification guidance, and relevant operating businesses validate their capabilities. A qualified opportunity is routed to the suitable existing Company, including TIA for trade-intelligence cases, or to Company Factory when a new business may be justified.
 
 ## 5. TIA Vision and Strategic Role
 
@@ -95,6 +107,10 @@ TIA's business scope is intentionally broad and extensible from the strategic-de
 AI Group centrally owns the enterprise portfolio and expansion governance: identifying and evaluating new business opportunities, setting strategic priorities, approving the addition of business lines or material scope changes, allocating shared resources, setting risk appetite and governance, and deciding whether a new opportunity belongs inside TIA or should become a distinct operating business. TIA owns execution of its approved commercial scope. Shared services and central oversight must not erase TIA's operational accountability or business-data boundaries.
 
 A proposed TIA expansion should be assessed for strategic fit, customer demand, evidence availability, legal/regulatory exposure, operational capability, economics, technology/capacity, cost and impact on existing commitments. Routine extension within an already approved capability and policy may proceed under delegated authority; material new business lines, regulated activities, new legal/contractual exposure, material spending or structural changes require the applicable Owner approval. The architecture should preserve this extensibility now, while implementation activates capabilities in controlled phases to avoid unnecessary Day-One complexity.
+
+### 5.5 TIA's relationship to Group Intelligence
+
+TIA is the first specialized operating business, not the Group opportunity engine or parent organization. It contributes properly shareable trade intelligence, counterparty/capability evidence and actual outcomes to Group Intelligence, and reuses relevant intelligence from other Companies through the dedicated Group Intelligence Authority after the required W1 access, audit and evidence controls are accepted. TIA remains accountable for its own commercial workflows and cannot infer authority to contact parties, issue RFQs, make offers, contract, spend or commit the Group from analytical access.
 
 ## 6. TIA Commercial Workflow
 
@@ -253,3 +269,8 @@ This approval does not approve spending, legal incorporation, a new business lau
 ---
 
 **End of document**
+
+
+## 15. Related strategic and architecture alignment
+
+Read this baseline with docs/vision/APPENDIX_B_GROUP_INTELLIGENCE_AND_OPPORTUNITY_CREATION.md, docs/strategy/ENTERPRISE_COMPANY_FACTORY_CAPABILITY.md, docs/product/GROUP_ENTERPRISE_WORKSPACE_PRODUCT_AND_ARCHITECTURE_VISION.md, docs/architecture/ARCHITECTURE_BASELINE.md, and DEC-GROUP-004 / DEC-VENTURE-003 / DEC-VENTURE-004. These documents define target direction; current implementation and acceptance status remain governed by the Master Execution Plan, W0 source register, W0–W7 gates and exact repository evidence.

@@ -176,3 +176,18 @@ Tests:
 Complete when strategy objectives, opportunity records and service workflows are defined; market evidence and scoring are reproducible; business cases include specialist review; portfolio metrics reconcile to actual outcomes; and Owner/CEO accept the decision controls.
 
 Open: which strategic objectives and target sectors are current; which markets are initial priorities; what scoring weights are approved; which business cases need formal investment review; and which sources/data licenses are available.
+
+
+## 12. Group-wide opportunity discovery and Company routing
+
+D07 is the functional coordinator and accountable portfolio owner for the Group opportunity lifecycle under DEC-GROUP-004 and AD-019. The Group Intelligence Authority supplies the governed cross-company analytical read capability; it is not a separate D07 database and does not replace the existing Group opportunity pipeline.
+
+D07 must coordinate both:
+- Demand-led opportunities originating from buyer needs, tenders, requests, recurring shortages or observed market demand.
+- Capability-led opportunities originating from supplier/provider capabilities, underused resources, regional strengths, service gaps or complementary Company capabilities.
+
+D07 coordinates the qualification and routing decision with D03 research/evidence appraisal, D04 institutional learning, D02 data/integration controls, D01 operational feasibility, D06 financial analysis, D05 legal/classification guidance and the relevant Company owner. A qualified opportunity is assigned to the existing Company whose approved scope and capabilities fit; trade-intelligence cases may be routed to TIA. If no existing Company is suitable, D07 refers the opportunity to the existing AD-066 Company Factory lifecycle for idea/project/operating-business assessment.
+
+Every opportunity must distinguish observed facts, source claims, inferences, hypotheses, forecasts and recommendations; retain provenance, freshness, confidence and contradictory evidence; and identify the accountable Company, next validation step and decision gate. D07 owns strategic qualification and portfolio routing, not the source records or the operating Company's execution obligations.
+
+Cross-company analysis uses the dedicated Group Intelligence Authority only after its W1 identity, authorization, audit and read-completeness controls are accepted. This does not authorize ordinary Company Agents to read other Companies' source records, nor does it authorize external outreach, RFQs, offers, contracts, spending or launch.

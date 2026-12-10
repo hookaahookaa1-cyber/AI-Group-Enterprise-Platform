@@ -167,5 +167,73 @@ class IdentityLifecycleTests(unittest.TestCase):
         ))
 
 
+    def _prepare_active_identity_with_grant(self):
+        self.transition("provisioned")
+        self.transition("active")
+        self.app.grant_business_access(
+            grant_id="GR-FAULT", subject_id="EMP-X", permission="business:read",
+            business_id="B-1", approved_by="OWNER",
+        )
+        return len(self.repository.list_audit_events())
+
+    def _reopen_repository(self):
+        database_path = self.repository.database_path
+        self.repository.close()
+        self.temp.cleanup()
+        self.temp = tempfile.TemporaryDirectory()
+        # Preserve the original database outside the temporary directory before reopening.
+        return database_path
+
+    def test_identity_lifecycle_revoke_append_then_error_rolls_back_status_grant_and_audit(self):
+        baseline_audit_count = self._prepare_active_identity_with_grant()
+        append_audit = self.repository.append_audit
+
+        def append_then_raise(event):
+            append_audit(event)
+            if event.action == "access.revoke.identity_lifecycle":
+                raise RuntimeError("simulated grant-revoke audit acknowledgement loss")
+
+        self.repository.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "acknowledgement loss"):
+            self.transition("suspended", reason="Security review")
+        self.repository.append_audit = append_audit
+
+        database_path = self.repository.database_path
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(database_path)
+        try:
+            self.assertEqual(IdentityStatus.ACTIVE, reopened.identities["ID-EMP-X"].status)
+            self.assertTrue(reopened.grants["GR-FAULT"].active)
+            self.assertEqual(baseline_audit_count, len(reopened.list_audit_events()))
+            self.assertFalse(reopened.connection.in_transaction)
+        finally:
+            reopened.close()
+
+    def test_identity_lifecycle_terminal_append_then_error_rolls_back_both_audit_events(self):
+        baseline_audit_count = self._prepare_active_identity_with_grant()
+        append_audit = self.repository.append_audit
+
+        def append_then_raise(event):
+            append_audit(event)
+            if event.action == "identity.lifecycle.transition":
+                raise RuntimeError("simulated lifecycle audit acknowledgement loss")
+
+        self.repository.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "acknowledgement loss"):
+            self.transition("revoked", reason="Permanent offboarding")
+        self.repository.append_audit = append_audit
+
+        database_path = self.repository.database_path
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(database_path)
+        try:
+            self.assertEqual(IdentityStatus.ACTIVE, reopened.identities["ID-EMP-X"].status)
+            self.assertTrue(reopened.grants["GR-FAULT"].active)
+            self.assertEqual(baseline_audit_count, len(reopened.list_audit_events()))
+            self.assertFalse(reopened.connection.in_transaction)
+        finally:
+            reopened.close()
+
+
 if __name__ == "__main__":
     unittest.main()

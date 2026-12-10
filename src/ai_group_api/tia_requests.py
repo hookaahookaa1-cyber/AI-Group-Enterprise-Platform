@@ -85,6 +85,8 @@ class TIADiscoveryCandidateIngestInput(BaseModel):
 
 class TIADiscoveryCandidateDecisionInput(BaseModel):
     decision: str = Field(pattern="^(accept|reject)$")
+
+
 class TIAOperationalInputPayload(BaseModel):
     key: str = Field(min_length=1, max_length=120)
     value: str = Field(min_length=1, max_length=4000)
@@ -93,7 +95,6 @@ class TIAOperationalInputPayload(BaseModel):
 
 class TIAOperationalAssessmentInput(BaseModel):
     inputs: list[TIAOperationalInputPayload] = Field(default_factory=list, max_length=200)
-
 
 
 def _request_payload(record: TradeRequest) -> dict[str, object]:

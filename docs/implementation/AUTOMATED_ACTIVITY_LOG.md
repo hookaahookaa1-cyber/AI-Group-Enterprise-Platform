@@ -21715,3 +21715,13 @@
 - `33e36e84f87b` docs(w1): consolidate group-wide Foundation append ack proposal
 
 <!-- activity-event:push:33e36e84f87bdb8899fcc36a0fb399ce9f9eae94 -->
+
+## 2026-12-10T03:48:26.496Z — PR #1263 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1263#issuecomment-7574311848
+- First line: Superseded by the current-main consolidated proposal in PR #1286, which preserves the group-wide contract direction, explicitly models STAGED as an intermediate receipt, and reconciles the merged contract core plus current W1 producer/A9/D0
+
+<!-- activity-event:comment:7574311848 -->

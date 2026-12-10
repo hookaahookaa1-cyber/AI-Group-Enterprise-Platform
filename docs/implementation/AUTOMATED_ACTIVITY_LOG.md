@@ -23419,3 +23419,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48482430280:1:success -->
+
+## 2026-12-10T05:50:17.142Z — PR #1310 closed: docs: align AI Group Company Factory, shared intelligence and TIA roles
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 029f4e1a4d225f60477914194ded1d571a62c64b
+- Base: main
+- Merged: true
+- Merge commit: 27aa15756c41b35324d3b2ef739835c3cffeba26
+
+<!-- activity-event:pull_request:closed:5748442224:029f4e1a4d225f60477914194ded1d571a62c64b -->

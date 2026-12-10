@@ -5365,3 +5365,36 @@ The bounded source/test/CI crosswalk is recorded in [W0 AD-007 Source, Test and 
 - Telegram remains a transport adapter, not a system of record. No live bot token, webhook, provider delivery receipt, external communication, production integration or operational delivery is established.
 
 **Disposition:** AD-007 remains PARTIALLY IMPLEMENTED — shared event/outbox/inbox and Telegram adapter reference components exist. Provider receipts, complete event bridge, all producer/consumer conformance, external integration and operational delivery remain OPEN across W1/W2/W6. No credential, provider, webhook, permission, external communication, runtime, schema or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 6.143 AD-008 Business Applications & Functional Systems source/test evidence — 2026-12-10
+
+See `docs/implementation/W0_AD008_SOURCE_TEST_EVIDENCE_2026-12-10.md` for the bounded current-main source/test crosswalk, reference-test limits, unproven P0/API/Owner-VP acceptance, and dependency-safe next actions. The source baseline is `102098cbea49d5de221d1b7fc96add448fb41506`. This is documentation/source inspection only; no AD-008, W0, W1, production or operational acceptance is claimed.
+
+## 6.144 AD-009 Unified Workflow & Business Process source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD009_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for the current-main source/test crosswalk and exact-head Final Enterprise Batch #3038 evidence (1,017 passed, 0 failures/errors/skips). The evidence confirms a governed task lifecycle, output/review/handoff/SLA reference workflows and bounded venture planning; it does not establish a universal enterprise process engine, production dispatch, full Owner/VP human/AI orchestration or operational acceptance. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-009/W0/W1 remain open.
+
+## 6.145 AD-010 Unified Business Rules & Decision Logic source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD010_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for current-main source/test mapping and exact-head Final Enterprise Batch #3038 evidence (1,017 passed, 0 failures/errors/skips). Evidence supports bounded venture classification/evaluation, permission/authority, approval and SoD policy components. A generic enterprise rule catalogue/execution engine and complete effective-dated rule governance are not evidenced. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-010/W0/W1 remain open.
+
+## 6.146 AD-011 Monitoring, Observability & Operational Control source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD011_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for the current-main source/test crosswalk and exact-head Final Enterprise Batch #3038 evidence (1,017 passed, 0 failures/errors/skips). Evidence supports in-process health/metrics, local outbox/scheduler/worker probes, Business-scoped incident workflows and a local internal inbox. Durable production telemetry, external notification receipts, paging/escalation, on-call ownership, external process supervision and operational drills remain unproven. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-011/W0/W1 remain open.
+
+## 6.147 AD-012 Quality Assurance, Testing & Validation source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD012_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for the canonical D01–D09 runner, architecture/concurrency/phase acceptance probes and exact-head Final Enterprise Batch evidence (1,017 passed, 0 failures/errors/skips on PR #1266 #3038; repeat runs #3039–#3041). This confirms substantial regression infrastructure, not complete AD-001..AD-073 requirements coverage, TIA acceptance or production-like validation. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-012 remains IMPLEMENTED, NOT FULLY VERIFIED; W0/W1 remain open.
+
+## 6.148 AD-013 Business Continuity, Disaster Recovery & Resilience source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD013_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for local SQLite backup/restore, Group Tool anchor/history/recovery source contracts, exact test boundaries and PR #1267 exact-head CI. The backup module's seven tests passed on that exact head; the D01–D09 suite passed 1,017 with no failures/errors/skips. These are reference results only. Independent durable recovery, admin privilege separation and Owner-approved retention/backup/restore with operational evidence remain NOT PROVEN. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-013/W0/W1 remain open.
+
+## 6.149 AD-014 Configuration, Change & Release Management source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD014_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for exact-version event/catalog contracts, checksummed SQLite migration tooling, focused test mapping and exact-head Final Enterprise Batch #3041 (1,017 passed, 0 failures/errors/skips). This is regression evidence only; complete configuration inventory/drift, signed build provenance, production promotion, cross-store migration rollout and rollback remain unproven. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-014/W0/W1 remain open.
+
+## 6.150 AD-015 Resource, Capacity & Cost Management source/test/CI evidence — 2026-12-10
+
+See `docs/implementation/W0_AD015_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for provider-usage reservation controls, bounded human/AI workforce fit/capacity evidence, test mapping and exact-head D01–D09 regression. The canonical runner covers workforce fit but does not list `tests.test_platform_usage`; no usage-test pass is claimed here. Group-wide resource ledger, cross-company capacity aggregation, actual cost attribution/forecast/reconciliation and physical-resource inventory remain unproven. Source baseline: `102098cbea49d5de221d1b7fc96add448fb41506`. AD-015/W0/W1 remain open.

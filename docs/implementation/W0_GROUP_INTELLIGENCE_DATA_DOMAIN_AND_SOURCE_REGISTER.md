@@ -5318,3 +5318,50 @@ Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise
 The Company Factory capability specification and DEC-GROUP-005 distinguish Group Core, versioned Industry/Commodity Specialist Packs and Company-specific configuration. Existing code establishes substantial reference lifecycle and planning coverage, but does not establish complete specialist-pack catalogue resolution/compatibility or production activation. Company registry provisioning, legal-entity formation, workforce/agent assignment and permission grants, provider/system integration, external interfaces, controlled pilot, operational continuity and launch remain separate gated actions. W4/W7 and the applicable W1 controls remain prerequisites; no new AD, department, employee, system of record or production authority is introduced.
 
 **Disposition:** AD-066 has broad reference lifecycle coverage with a concrete enterprise-runner omission now corrected on this branch. This is W0 evidence/test-discovery work, not W4 acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
+## 6.139 AD-001–AD-003 source, test and exact-head CI reconciliation — 2026-12-09
+
+A bounded source/test/CI evidence slice is recorded in [W0 AD-001–AD-003 Source, Test and CI Evidence Reconciliation](W0_AD001_AD003_SOURCE_TEST_CI_EVIDENCE_2026-12-09.md).
+
+The addendum revalidates the current-main Foundation model, repository, SQLite reference adapter, scoped-access and organization-schema migration source blobs; enumerates six named regression modules; and records the exact PR #1264 head plus Final Enterprise Batch run #3030. That PR-head run executed the six modules in a 303-test grouped regression step and the one-shot 1,021-test enterprise batch succeeded.
+
+**Qualification:** the CI head was PR #1264, not main. The listed AD source/test files were unchanged by that PR and their current-main blob SHAs are recorded in the addendum. The result is test-execution evidence, not a per-AD acceptance decision or proof of production operation.
+
+**Disposition:** AD-001/AD-002 remain Implemented, Not Fully Verified at the Foundation entity/organizational-record reference layer; AD-003 remains Partially Implemented at the typed scope, relational hierarchy and scoped-authorization layer. Production database composition, cross-domain identity/lineage, complete read-history semantics, independent recovery and operational evidence remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime, schema, permission, provider, credential, deployment or production behavior changed.
+
+
+## 6.140 AD-004 / AD-005 bounded identity, workforce and exact-head CI evidence — 2026-12-10
+
+A bounded Foundation identity/workforce evidence slice is recorded in [W0 AD-004 / AD-005 Source, Test and CI Evidence](W0_AD004_AD005_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md).
+
+- AD-004: registered virtual-workforce identity, human-talent registry and selected HR lifecycle reference tests. The exact PR #1265 head enterprise batch invoked `tests.test_human_talent_registry` and `tests.test_hr_lifecycle_workflows`. Shared human inbox, complete workforce orchestration, production assignment/deployment and live HR integration remain unproven.
+- AD-005: trusted-principal/external-binding reference tests and internal workload credential contract/key-lifecycle tests. The exact PR #1265 head batch invoked `tests.test_trusted_identity`; the named cases from `tests.test_cloud_run_workload_credential_contract` and `tests.test_workload_credential_key_lifecycle_contract` are visible in the run logs. The separate `tests.test_cloud_run_workload_identity` module was not in the executed-module list and is explicitly excluded from the pass claim.
+- Exact PR #1265 head `ef1f1cfd9b364a21eb559297b079c2be830bf736`, Final Enterprise Batch run #3031: 1,017 passed, 0 failures, 0 errors, 0 skipped. This is PR-head regression evidence, not a main-branch run or production proof.
+
+**Disposition:** AD-004 remains PARTIALLY IMPLEMENTED at the bounded identity/talent/HR reference layer. AD-005 has STRONG REFERENCE EVIDENCE while W1 identity, exact-scope authorization, key-lifecycle and operational gates remain open. No production identity/provider/key action or permission change is authorized. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 6.141 AD-006 Unified System Infrastructure & Deployment Architecture — bounded reference evidence — 2026-12-10
+
+The bounded source/test/CI crosswalk is recorded in [W0 AD-006 Source, Test and CI Evidence](W0_AD006_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md).
+
+- Current-main source mappings cover the provider-neutral local SQLite runtime composition, event outbox, worker, recurring scheduler, outbox/scheduler/worker health probes, in-process health metrics, business-scoped incident registry, SQLite backup/restore, consumer inbox and shared Unit of Work.
+- Mapped regression modules include runtime, events, worker, probes, scheduler probe, health, incidents, backup, inbox, schedule-store port, outbox crash recovery, Unit of Work and platform schema migrations.
+- Exact PR #1265 head `bf82ec39bd4ae6fffcc94090d9737b9f32a75935`, Final Enterprise Batch run #3033: 1,017 passed, 0 failures, 0 errors, 0 skipped. The evidence addendum explicitly excludes `tests/test_platform_event_ports.py` from the run's pass claim.
+- The mapped code is local/reference infrastructure. Cloud Run remains a recorded initial target, not an activated deployment. No production host/provider, broker, database, object storage, KMS, billing, cloud resource, network segregation, remote backup, restore drill or operations ownership is established.
+
+**Disposition:** AD-006 remains PARTIALLY IMPLEMENTED — local/reference infrastructure and deployment design only. Production hosting/provider activation, deployment/segregation evidence, external durability, independent recovery and service operations remain OPEN. No runtime, schema, provider, credential, permission, cloud resource, billing, deployment or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 6.142 AD-007 Unified Integration & Communication Architecture — bounded event and Telegram adapter evidence — 2026-12-10
+
+The bounded source/test/CI crosswalk is recorded in [W0 AD-007 Source, Test and CI Evidence](W0_AD007_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md).
+
+- Shared event integration mapping covers versioned event contracts, provider-neutral outbox port, contract-aware publisher, SQLite reference outbox and transactional consumer inbox.
+- Telegram/mobile mapping covers transport-neutral mobile command contracts, update normalization, secure Owner command ingress, versioned scoped Owner-message event staging and an opt-in FastAPI webhook route.
+- Exact PR #1265 head `49bae5404c24399a2427207c2cbd9b2cbdfc2d05`, Final Enterprise Batch run #3035 passed 1,017 tests with zero failures/errors/skips. It includes platform events, inbox and outbox crash-recovery evidence; `tests/test_platform_event_ports.py` was not included.
+- Dedicated Telegram gateway and Owner-message/webhook workflows exist, but their modules were not invoked by this documentation-only PR's exact-head run. No exact-head pass is claimed for them.
+- Telegram remains a transport adapter, not a system of record. No live bot token, webhook, provider delivery receipt, external communication, production integration or operational delivery is established.
+
+**Disposition:** AD-007 remains PARTIALLY IMPLEMENTED — shared event/outbox/inbox and Telegram adapter reference components exist. Provider receipts, complete event bridge, all producer/consumer conformance, external integration and operational delivery remain OPEN across W1/W2/W6. No credential, provider, webhook, permission, external communication, runtime, schema or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

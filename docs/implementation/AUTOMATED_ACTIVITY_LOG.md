@@ -23533,3 +23533,11 @@
 - `ebca85b09811` docs: record Owner approval of parallel AI Group and TIA direction
 
 <!-- activity-event:push:ebca85b0981125673293c0cdbfb3a7d86a7cc498 -->
+
+## 2026-12-10T13:04:16.042Z — Push to refs/heads/docs/tia-capability-gap-assessment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9d2dc09204c` docs: add TIA capability gap assessment baseline
+
+<!-- activity-event:push:f9d2dc09204caacbd4233d05cd49bdd07431fbc6 -->

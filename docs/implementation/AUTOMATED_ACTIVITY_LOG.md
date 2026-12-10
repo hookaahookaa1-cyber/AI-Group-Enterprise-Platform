@@ -22317,3 +22317,14 @@
 - `25f576475915` test: cover revoke append-then-error rollback
 
 <!-- activity-event:push:25f576475915d0a50a0bf28f5075a61cdcd8fd9f -->
+
+## 2026-12-10T04:13:58.461Z — PR #1293 opened: test: cover role-permission revoke append-then-error rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 25f576475915d0a50a0bf28f5075a61cdcd8fd9f
+- Base: main
+- Merged: false
+- Merge commit: b2c70ba4fbbb904b983675662fb581aa97159a77
+
+<!-- activity-event:pull_request:opened:5747388936:25f576475915d0a50a0bf28f5075a61cdcd8fd9f -->

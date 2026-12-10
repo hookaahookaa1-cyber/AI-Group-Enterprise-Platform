@@ -20,6 +20,27 @@ on:
       - "tests/test_tia_operational_assessment_orchestration.py"
       - "tests/test_tia_reporting.py"
       - "tests/test_tia_request_to_report_acceptance.py"
+  push:
+    branches:
+      - feat/tia-progressive-request-configuration
+      - feat/tia-operational-analysis-engine
+      - feat/tia-operational-orchestration-reporting
+      - feat/tia-end-to-end-operational-acceptance
+      - ci/tia-operational-acceptance-tests
+    paths:
+      - ".github/workflows/tia-operational-acceptance.yml"
+      - "src/tia/requests/**"
+      - "src/tia/analysis/**"
+      - "src/tia/reporting/**"
+      - "src/tia/application.py"
+      - "src/ai_group_api/tia_requests.py"
+      - "src/ai_group_api/tia_reporting.py"
+      - "tests/test_tia_trade_requests.py"
+      - "tests/test_api_tia_requests.py"
+      - "tests/test_tia_operational_analysis_engine.py"
+      - "tests/test_tia_operational_assessment_orchestration.py"
+      - "tests/test_tia_reporting.py"
+      - "tests/test_tia_request_to_report_acceptance.py"
   workflow_dispatch:
 
 permissions:

@@ -23999,3 +23999,11 @@
 - `b1cd7d51dea3` test(tia): cover progressive export intake through authenticated API
 
 <!-- activity-event:push:b1cd7d51dea37691aac112a975c7bdd811607f7e -->
+
+## 2026-12-10T19:10:52.380Z — Push to refs/heads/feat/tia-progressive-request-configuration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b49198349f0f` feat(tia): include trade archetype and geography in reports
+
+<!-- activity-event:push:b49198349f0f6958e079a11eb6e93e3e5a1eb838 -->

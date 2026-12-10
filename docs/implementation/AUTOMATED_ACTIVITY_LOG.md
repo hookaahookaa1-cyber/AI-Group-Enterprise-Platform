@@ -23889,3 +23889,11 @@
 - First line: ## Governance precedence check — existing Owner policy conflicts with the clarified model
 
 <!-- activity-event:comment:7587850381 -->
+
+## 2026-12-10T19:04:44.818Z — Git ref create: branch docs/tia-decision-integrated-execution-delegation
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-decision-integrated-execution-delegation:6ceb32459c6e08ddb50987676744acb1d42ac4b1 -->

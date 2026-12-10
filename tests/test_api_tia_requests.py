@@ -15,7 +15,6 @@ from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskReviewService
 from tia.analysis.risk_repository import SQLiteRiskReviewRepository
-from tia.analysis.operational import OperationalInput
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
@@ -248,6 +247,7 @@ class TIARequestApiTests(unittest.TestCase):
                 stored = self.repository.get_for_business(request_id, business_id="BUS-TIA")
                 self.assertEqual(stored.title, scenario["title"])
                 self.assertEqual(stored.status.value, "draft")
+
     def test_operational_assessment_api_is_authenticated_persisted_and_included_in_report(self):
         created = self.client.post(
             "/api/v1/tia/requests", headers=self.headers,
@@ -309,6 +309,7 @@ class TIARequestApiTests(unittest.TestCase):
         actions = {event.action for event in self.foundation.repository.audit_events}
         self.assertIn("tia.operational_analysis.run", actions)
         self.assertIn("tia.operational_analysis.reuse", actions)
+
     def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
         created = self.client.post(
             "/api/v1/tia/requests",

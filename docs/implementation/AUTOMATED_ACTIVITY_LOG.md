@@ -21242,3 +21242,11 @@
 - `bb92cd0dfcd6` docs(w1): record backend termination recovery probe
 
 <!-- activity-event:push:bb92cd0dfcd60db0ba1ea6407475557532e72963 -->
+
+## 2026-12-10T03:27:31.813Z — Push to refs/heads/test/w1-supabase-s1-s2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0fc15b5ee2ef` docs(w1): point backup restore evidence to final recovery run
+
+<!-- activity-event:push:0fc15b5ee2efba45c679e7c6299c3547ecb75bed -->

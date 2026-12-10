@@ -24288,3 +24288,11 @@
 - `92cc5ac6cd97` feat(tia): authorize operational assessment orchestration
 
 <!-- activity-event:push:92cc5ac6cd97ce6df2f3f4579db9986e9a41c754 -->
+
+## 2026-12-10T19:23:27.339Z — Push to refs/heads/feat/tia-operational-orchestration-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `073e269c3a99` feat(tia): expose authenticated operational assessment endpoint
+
+<!-- activity-event:push:073e269c3a992b87e3dcb3b4805696932265fe82 -->

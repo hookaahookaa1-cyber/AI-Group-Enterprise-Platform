@@ -223,5 +223,127 @@ class ScopedAccessControlTests(unittest.TestCase):
                 access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
 
 
+    def _sqlite_business_scope_repository(self, path, *, include_grant):
+        repository = SQLiteRegistryRepository(path)
+        repository.add_group(Group("GRP-001", "AI Group"))
+        repository.add_company(Company("CO-001", "GRP-001", "Operations", "active"))
+        repository.add_business(Business("BUS-001", "GRP-001", "CO-001", "TIA", "active"))
+        repository.add_employee(Employee(EMPLOYEE, "Test Employee"))
+        repository.add_permission_definition(PermissionDefinition(
+            PERMISSION, "Read Group tasks", False, PermissionStatus.ACTIVE, OWNER,
+        ))
+        if include_grant:
+            repository.add_scoped_grant(ScopedPermissionGrant(
+                "SGR-DB", EMPLOYEE, PERMISSION,
+                Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                OWNER, True,
+            ))
+        return repository
+
+    def test_sqlite_scoped_grant_audit_rejection_leaves_grant_durable_without_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            repository = self._sqlite_business_scope_repository(path, include_grant=False)
+            access = AccessController(repository, owner_id=OWNER)
+
+            def reject_audit(_event):
+                raise RuntimeError("simulated audit rejection")
+
+            repository.append_audit = reject_audit
+            with self.assertRaisesRegex(RuntimeError, "simulated audit rejection"):
+                access.grant_scoped_permission(
+                    grant_id="SGR-NEW", subject_id=EMPLOYEE, permission=PERMISSION,
+                    scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                    approved_by=OWNER,
+                )
+            self.assertFalse(repository.connection.in_transaction)
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            self.assertTrue(reopened.scoped_grants["SGR-NEW"].active)
+            self.assertEqual((), reopened.list_audit_events(
+                resource_type="business", resource_id="BUS-001",
+            ))
+            reopened.close()
+
+    def test_sqlite_scoped_grant_append_then_error_leaves_grant_and_audit_durable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            repository = self._sqlite_business_scope_repository(path, include_grant=False)
+            access = AccessController(repository, owner_id=OWNER)
+            append_audit = repository.append_audit
+
+            def append_then_error(event):
+                append_audit(event)
+                raise RuntimeError("simulated lost audit acknowledgement")
+
+            repository.append_audit = append_then_error
+            with self.assertRaisesRegex(RuntimeError, "lost audit acknowledgement"):
+                access.grant_scoped_permission(
+                    grant_id="SGR-NEW", subject_id=EMPLOYEE, permission=PERMISSION,
+                    scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                    approved_by=OWNER,
+                )
+            self.assertFalse(repository.connection.in_transaction)
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            self.assertTrue(reopened.scoped_grants["SGR-NEW"].active)
+            events = reopened.list_audit_events(
+                resource_type="business", resource_id="BUS-001",
+            )
+            self.assertEqual(1, len(events))
+            self.assertEqual("permission.grant", events[0].action)
+            reopened.close()
+
+    def test_sqlite_scoped_revoke_audit_rejection_leaves_revocation_durable_without_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            repository = self._sqlite_business_scope_repository(path, include_grant=True)
+            access = AccessController(repository, owner_id=OWNER)
+
+            def reject_audit(_event):
+                raise RuntimeError("simulated audit rejection")
+
+            repository.append_audit = reject_audit
+            with self.assertRaisesRegex(RuntimeError, "simulated audit rejection"):
+                access.revoke_scoped_permission("SGR-DB", revoked_by=OWNER)
+            self.assertFalse(repository.connection.in_transaction)
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            self.assertFalse(reopened.scoped_grants["SGR-DB"].active)
+            self.assertEqual((), reopened.list_audit_events(
+                resource_type="business", resource_id="BUS-001",
+            ))
+            reopened.close()
+
+    def test_sqlite_scoped_revoke_append_then_error_leaves_revocation_and_audit_durable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            repository = self._sqlite_business_scope_repository(path, include_grant=True)
+            access = AccessController(repository, owner_id=OWNER)
+            append_audit = repository.append_audit
+
+            def append_then_error(event):
+                append_audit(event)
+                raise RuntimeError("simulated lost audit acknowledgement")
+
+            repository.append_audit = append_then_error
+            with self.assertRaisesRegex(RuntimeError, "lost audit acknowledgement"):
+                access.revoke_scoped_permission("SGR-DB", revoked_by=OWNER)
+            self.assertFalse(repository.connection.in_transaction)
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            self.assertFalse(reopened.scoped_grants["SGR-DB"].active)
+            events = reopened.list_audit_events(
+                resource_type="business", resource_id="BUS-001",
+            )
+            self.assertEqual(1, len(events))
+            self.assertEqual("permission.revoke", events[0].action)
+            reopened.close()
+
+
 if __name__ == "__main__":
     unittest.main()

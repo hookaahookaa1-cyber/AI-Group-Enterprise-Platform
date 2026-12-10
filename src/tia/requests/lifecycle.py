@@ -6,6 +6,7 @@ from dataclasses import replace
 
 from .models import (
     RequestCompleteness,
+    RequestStage,
     TradeRequest,
     TradeRequestStatus,
 )
@@ -46,12 +47,32 @@ class TradeRequestLifecycle:
     }
 
     @staticmethod
-    def assess(request: TradeRequest) -> RequestCompleteness:
+    def assess(
+        request: TradeRequest,
+        *,
+        stage: RequestStage = RequestStage.INITIAL_DISCOVERY,
+    ) -> RequestCompleteness:
+        """Assess only the information required for the requested work stage.
+
+        Product name is guaranteed by ProductRequirements. Search geography,
+        annual volume and grade are progressive qualification inputs, not
+        universal blockers for initial market/supplier discovery.
+        """
+        if not isinstance(stage, RequestStage):
+            raise TypeError("stage must be a RequestStage")
         missing: list[str] = []
-        if not request.target_countries:
-            missing.append("target_countries")
-        if request.annual_quantity_tonnes is None:
-            missing.append("annual_quantity_tonnes")
+        if stage == RequestStage.PRODUCT_MATCHING and not request.product.grade_or_intended_use:
+            missing.append("product.grade_or_intended_use")
+        elif stage == RequestStage.COMMERCIAL_QUALIFICATION:
+            if request.annual_quantity_tonnes is None:
+                missing.append("annual_quantity_tonnes")
+            if not (
+                request.supplier_countries or request.target_countries
+                or request.buyer_country or request.destination_country
+            ):
+                missing.append("commercial_geography")
+        # Operational modules own their detailed input requirements. A generic
+        # request-level gate here would incorrectly block independent modules.
         return RequestCompleteness(
             missing_fields=tuple(missing),
             open_questions=request.open_questions,

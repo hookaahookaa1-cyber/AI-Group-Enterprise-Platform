@@ -1,0 +1,3 @@
+# Isolated configuration for the Supabase migration pipeline test.
+# This project_id is a local CLI label, not a credential or production project binding.
+project_id = "ai-group-pipeline-test"

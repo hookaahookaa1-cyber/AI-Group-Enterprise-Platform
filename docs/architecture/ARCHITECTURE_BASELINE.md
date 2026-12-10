@@ -2,7 +2,7 @@
 
 ## Architectural Scope
 
-AI Group is designed as one Holding-level institutional operating system with one Group Core serving multiple subsidiary Companies and diverse Businesses. Each Company retains its own legal identity where applicable, workspace, data, permissions, budgets and operating records; shared Group intelligence and services do not collapse those boundaries. TIA is the first business activity to be implemented over shared Group services.
+AI Group is designed as one Holding-level institutional operating system with one Group Core serving multiple subsidiary Companies and diverse Businesses. Each Company retains its own legal identity where applicable, workspace, source-of-record ownership, operational records, permissions, budgets, contracts and transaction authority. Reusable commercial knowledge is shared Group-wide by default under DEC-GROUP-004; the dedicated Group Intelligence Authority enables purpose-bound cross-company analytical reads without collapsing Company ownership, confidentiality restrictions or execution boundaries. TIA is the first business activity to be implemented over shared Group services.
 
 ## Approved Architecture Register
 
@@ -11,7 +11,7 @@ The approved architecture catalogue contains AD-001 through AD-073. This reposit
 ## Implementation Principles
 
 - Holding Foundation before business-specific systems.
-- Shared services with strict company/business data and permission boundaries.
+- Shared services with explicit Company/Business ownership and scoped permissions, plus the dedicated DEC-GROUP-004 Group Intelligence exception for reusable commercial knowledge and purpose-bound cross-company analytical reads.
 - Provider/model agnostic adapters.
 - API, messaging and event-driven integration as appropriate.
 - Unique event identifiers, correlation, idempotency, bounded retries and dead-letter handling.
@@ -59,3 +59,12 @@ The Group-level Owner Workspace is the comprehensive Holding management and oper
 The same governed Group Core intake accepts typed text, voice/audio and files/documents from web/mobile and Telegram. Original uploads/audio are preserved under AD-038; transcripts, OCR and extracted content remain linked derived artifacts with provenance. Telegram is a Group-wide companion adapter, not a TIA-only bot, and shares backend identity, authorization, intake, task, document, event and audit services with the Command Center. It is not a system of record; rich document viewing and complex management remain in web/mobile.
 
 Canonical specification: `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md`. Reuse AD-037/038/058 and existing platform services; no new AD ID, department, employee, duplicate store or phase. Owner approval establishes design requirements only, not implementation or production readiness.
+
+
+## AI Group Company Factory and TIA role alignment
+
+AI Group is the parent enterprise and common operating platform. The existing Enterprise Company Factory under AD-066 evaluates ideas and, after the applicable approvals, coordinates a tailored Company Blueprint and staged provisioning of operating structure, workforce/agents, systems, workflows and fit-for-purpose digital presence. It does not automatically form a legal entity, purchase domains/accounts, activate paid providers, publish externally or launch a business.
+
+TIA is the first specialized operating business, focused on trade facilitation and commercial intelligence. It consumes Group Intelligence and contributes permitted trade/counterparty/capability evidence and actual outcomes. It does not replace D07's Group opportunity portfolio role or the Group Intelligence Authority.
+
+The Group opportunity lifecycle connects signals and permitted knowledge to D07 qualification, relevant department/Company validation, routing to an existing business or TIA, and referral to Company Factory where a new operating business may be justified. See docs/vision/APPENDIX_B_GROUP_INTELLIGENCE_AND_OPPORTUNITY_CREATION.md for the consolidated target flow.

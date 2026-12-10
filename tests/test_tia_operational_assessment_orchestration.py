@@ -9,7 +9,7 @@ from tia.analysis.operational_service import OperationalAssessmentService
 from tia.requests import (
     BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
 )
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository, TradeRequestNotFound
 
 
 def make_request():
@@ -112,7 +112,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         self.assertIsNone(self.repository.latest_for_request(
             "REQ-OPS-HISTORY-001", business_id="BUS-OTHER",
         ))
-        with self.assertRaises(Exception):
+        with self.assertRaises(TradeRequestNotFound):
             self.service.assess(
                 request_id="REQ-OPS-HISTORY-001", business_id="BUS-OTHER",
                 inputs=input_set(), assessed_at="2026-12-10T12:00:00Z",

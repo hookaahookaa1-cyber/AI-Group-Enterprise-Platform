@@ -1,0 +1,247 @@
+# TIA–D03 Research & Intelligence Integration Contract — Proposal
+
+**Document ID:** TIA-ARCH-PROP-001  
+**Version:** 1.0  
+**Date:** 2026-12-10  
+**Status:** PROPOSAL FOR D03 / D02 / OWNER REVIEW — NOT AN APPROVED RUNTIME CONTRACT  
+**Parent work item:** Issue #1313  
+**Related program:** DEC-PROGRAM-001 — Parallel AI Group & TIA Delivery Charter  
+**Related assessment:** TIA-GAP-001 — TIA Capability Gap Assessment  
+**Purpose:** Define how TIA should consume the existing Group Research & Intelligence source/evidence capabilities to perform repeatable country- and product-specific commercial research without creating duplicate source or evidence masters.
+
+---
+
+## 1. Executive decision sought
+
+Approve the architectural direction that:
+
+1. **D03 Group Research & Intelligence remains the system of record** for governed research sources, source policy, research projects, captured source documents/evidence, findings, and research reports.
+2. **TIA remains the system of record for its commercial workflow**, including TradeRequests, counterparties, supplier qualification checks, RFQs, supplier offers, commercial analysis, and TIA deal workflow.
+3. TIA links its commercial requests and research executions to D03 research records through explicit, exact-scope references.
+4. Country/region/industry/product coverage metadata is added to the existing D03 source capability only if the responsible owners approve an additive extension.
+5. No parallel TIA SourceRegistry, ResearchSource master, or duplicate source-document store is introduced.
+
+This proposal is a design and review artifact. It does not authorize schema migration, permission changes, production composition, live provider activation, external data transfer, supplier outreach, or paid usage.
+
+## 2. Current-main components to reuse
+
+### 2.1 Group Research & Intelligence (D03)
+
+The current repository already contains:
+
+- `ResearchSource`: source identity, source type, trust tier, locator, permitted use, terms/license/access/robots policy references, retrieval mode, rate limit, creator, review, Owner approval, and version.
+- `ResearchProject`: research question, decision context, market, geography, period, methodology, source allowlist, activity-jurisdiction context, and approval lifecycle.
+- `ResearchEvidence`: project/source references, source URL, publisher/title, publication and retrieval times, document reference, content hash, source version, extraction method, and independent verification state.
+- `ResearchFinding`: evidence-backed claim, claim type, confidence, rationale, limitations, and review state.
+- `ResearchReport`: reviewed findings, methodology, assumptions, limitations, recommendation, and approval lifecycle.
+- `SQLiteResearchRepository` and `ResearchIntelligenceApplicationService`: scoped persistence and trusted-context, authorization, source-policy, reviewer, Owner-approval, evidence-integrity, and audit workflows.
+
+Relevant implementation:
+- `src/group_operating_systems/research/models.py`
+- `src/group_operating_systems/research/repository.py`
+- `src/group_operating_systems/research/service.py`
+- `tests/test_research_intelligence_workflows.py`
+
+### 2.2 TIA commercial modules
+
+TIA already provides:
+- `TradeRequest` and request lifecycle.
+- `CounterpartyProfile` and candidate discovery records.
+- `EvidenceItem` and criterion-level `VerificationCheck`.
+- Website inspection and bounded public HTTP retrieval.
+- RFQ draft/approval handoff, structured Offer records, landed-cost analysis, risk review, and reporting.
+- Agent task contracts, task store/worker, ToolBroker, provider registry, invocation ledgers, and Foundation authorization interfaces.
+
+Relevant implementation:
+- `src/tia/requests/`
+- `src/tia/discovery/`
+- `src/tia/companies/`
+- `src/tia/evidence/`
+- `src/tia/verification/`
+- `src/tia/website_intelligence/`
+- `src/tia/agents/`
+
+### 2.3 Existing boundaries that must remain
+
+- D07 remains the canonical Group Opportunity identity/lifecycle; TIA-to-D07 commercial linkage remains a separate unresolved contract.
+- D05 remains responsible for legal/regulatory interpretation and legal source/contract authority as applicable.
+- D06 remains responsible for financial input interpretation and authoritative finance records.
+- D02 remains responsible for technical architecture, persistence, authorization and integration contracts.
+- D03 remains responsible for source methodology, research-source quality and the Group Research source lifecycle.
+- TIA must not infer legal eligibility, certification, export authority, physical capacity, stock availability, contractual rights, brokerage, commission entitlement, or principal-trading authority.
+
+## 3. Proposed responsibility and system-of-record split
+
+| Information / operation | System of record / accountable capability | TIA's role |
+|---|---|---|
+| Research source identity, locator, source family, trust tier, terms, license, robots/access policy, rate limits, review and approval | D03 Group Research `ResearchSource` | Select and consume only approved, in-scope sources through an authorized interface |
+| Research question, methodology, geography, period, source allowlist, jurisdiction context, Owner approval | D03 `ResearchProject` | Link the project to the TIA request and supply commercial context without replacing D03 ownership |
+| Original captured document/source snapshot, content hash, source version, extraction method, retrieval timestamps | D03 `ResearchEvidence` plus approved document storage | Reference the D03 evidence object from TIA candidate/claim/verification records |
+| Research finding and reviewed research report | D03 `ResearchFinding` / `ResearchReport` | Consume reviewed findings as research input; create TIA-specific commercial assessments separately |
+| Buyer request and product requirements | TIA `TradeRequest` | Preserve buyer requirements, version and open questions |
+| Candidate and external counterparty identity | TIA `DiscoveryCandidate` / `CounterpartyProfile` | Link each candidate to originating D03 source/evidence references |
+| Counterparty claim assessment and supplier qualification | TIA `EvidenceItem` / `VerificationCheck` within the approved policy | Record commercial criterion outcomes and uncertainty, referencing the canonical D03 evidence object |
+| RFQ, supplier reply, quotation and commercial offer | TIA `RFQDraft` / `Offer` and approved communication/offer intake contracts | Preserve original supplier communication and offer provenance when those transports exist |
+| Group opportunity identity and lifecycle | D07 `OpportunityRecord` | Link TIA commercial request/deal records; do not create a parallel Group opportunity master |
+
+The split is intentionally asymmetric: D03 owns the source and research-evidence lifecycle; TIA owns the commercial meaning, counterparty association, supplier qualification, offer and deal workflow.
+
+## 4. Proposed integration records and references
+
+The exact implementation shape is open for D02/D03 review. The minimum semantics are:
+
+### 4.1 TIA research-plan link
+
+A TIA-owned link/plan record should associate:
+- TIA request ID.
+- D03 research project ID.
+- Exact Group/Company/Business scope.
+- Product/market context and target-country set copied from the approved TIA request version.
+- Research depth/coverage objective and required evidence categories.
+- Link state, version, creator, timestamps, and audit/correlation references.
+
+The link is not a second research project. The D03 ResearchProject remains the source of record for research question, methodology, approved source set, jurisdiction determination, and approval lifecycle.
+
+**Cardinality is OPEN:** confirm whether one TIA request may link to multiple D03 projects over time, whether a D03 project may serve multiple TIA requests, and what controls apply if so. No many-to-many relationship should be assumed without D03/D02 review.
+
+### 4.2 Research execution/run linkage
+
+TIA needs a resumable execution record for each bounded research attempt or stage, linked to the TIA request and D03 project. It should record, at minimum:
+- Run ID, request ID, project ID, exact scope, status and version.
+- Research stage (source discovery, directory/registry review, company website inspection, corroboration, or follow-up).
+- Approved source IDs and provider/adapter contract identity used.
+- Started/completed timestamps, correlation ID, task IDs, and idempotency identity.
+- Candidate/evidence/finding references created or consumed.
+- Coverage counts, partial-result state, inaccessible sources, unresolved gaps, and failure reasons.
+- Usage receipt references where a governed provider was invoked.
+
+A run record is operational execution history; it must not become another source, evidence, or research-project master.
+
+### 4.3 Evidence linkage
+
+- D03 ResearchEvidence should remain the canonical captured source/document object with content hash, source version, publisher, publication/retrieval time, extraction method and document reference.
+- TIA EvidenceItem should represent the TIA commercial claim/subject association (for example, a supplier claim about crude fish oil capability) and reference the D03 ResearchEvidence object.
+- TIA VerificationCheck should reference the TIA claim/evidence relationship and retain criterion, outcome, reviewer, rationale, and uncertainty.
+- CandidateSeed/DiscoveryCandidate should retain stable source and evidence references, not only a free-form URL/name.
+- The original source/document bytes must not be duplicated into a second TIA evidence store unless a separately approved retention/storage contract requires a controlled copy.
+
+This split must be validated by D02 and D03 to avoid duplicate evidence semantics.
+
+## 5. Country / industry / product coverage metadata
+
+### 5.1 Existing gap
+
+The current D03 ResearchSource model has source type and trust tier, locator, terms/access policy, retrieval mode, rate limit, review and approval fields. ResearchProject has market and geography. The inspected model does not expose structured coverage dimensions sufficient for TIA to reliably select sources for a country/product request.
+
+### 5.2 Proposed additive coverage vocabulary
+
+D03 and TIA should agree a controlled, versioned coverage contract. Candidate fields for review:
+
+- **Country coverage:** ISO 3166-1 alpha-2 country references, with explicit source-specific coverage evidence and no automatic alias inference.
+- **Region coverage:** controlled region references or explicitly labelled free-text coverage notes; region labels must not silently imply legal jurisdiction.
+- **Industry coverage:** controlled industry taxonomy references once the taxonomy owner/version is approved; otherwise explicitly non-canonical tags.
+- **Product coverage:** product keywords/tags and product-form limitations, distinguishing crude, refined, concentrated, and finished consumer products where applicable.
+- **Evidence types:** what the source can actually support (legal identity, export statistics, factory listing, certification issuer data, product catalogue, published contacts, etc.).
+- **HS/customs references:** optional source-provided or independently verified references with issuer/source, jurisdiction, version/date, status and confidence. Never infer a code from product text or treat an unverified code as a customs determination.
+- **Coverage limitations:** geographic/product exclusions, reporting periods, update frequency, known completeness gaps, and source-specific caveats.
+
+These are coverage descriptors, not verified claims about a company. A source may be authoritative for one fact type and unsuitable for another.
+
+### 5.3 Source selection rules
+
+A source is eligible for a TIA research plan only when:
+1. It is in the exact authorized scope or an explicit, purpose-bound cross-scope access contract has been accepted.
+2. Its D03 source status is APPROVED and the source-policy verification is current under the approved policy.
+3. Its permitted use, license, access and robots policy allow the planned retrieval.
+4. Its source type/trust tier and coverage metadata are compatible with the requested country/product/evidence need.
+5. Its rate limit, freshness expectations, and access constraints can be respected.
+6. The selected research project is approved/active under the D03 lifecycle, including the applicable activity-jurisdiction determination.
+
+If a coverage field is missing or ambiguous, the selection result must be UNKNOWN / NEEDS REVIEW, not an inferred match.
+
+## 6. REQ-0001 pilot mapping
+
+The first pilot coverage plan should map the approved TIA request to:
+- Product context: Crude Fish Oil, food-grade raw material, preserving the exact approved buyer specifications and unresolved questions.
+- Target-country coverage: Peru, Morocco, Mauritania.
+- Evidence families to plan for: official company/exporter/factory registries where available; export-promotion and trade/statistical sources; chambers and industry associations; company-owned product/factory/quality/export/contact pages; relevant certification/standards issuers; and destination/import regulatory sources when separately approved.
+- Supplier categories to distinguish: manufacturer/factory, exporter, trader, broker/agent, and distributor. A directory label alone is not proof of actual role.
+- Source outputs: source coverage map, candidate leads, page/document evidence, corroborated claims, verification gaps, and a record of sources that could not be accessed or did not cover the required product/country.
+
+No specific country source is pre-approved by this proposal. Each source must be added/reviewed/approved through D03's existing source lifecycle before it is treated as an approved research source.
+
+## 7. Research workflow
+
+1. **Request preparation:** TIA validates the current TradeRequest version and its exact scope; preserves Owner-confirmed buyer status and all stated product requirements.
+2. **Plan creation:** TIA creates a research-plan link and drafts the D03 ResearchProject context (market, geography, question, methodology, period, source allowlist).
+3. **Source selection:** TIA requests approved D03 source records matching country/product/evidence coverage. Unapproved or wrong-scope sources are excluded.
+4. **Governance gate:** D03 source-policy, independent review, Owner approval, and project activation/jurisdiction requirements remain authoritative. TIA cannot auto-approve them.
+5. **Layered execution:** TIA Discovery and Website Intelligence roles execute the approved plan using allowed adapters: official/industry source discovery, direct source inspection, company website extraction, and corroboration.
+6. **Evidence capture:** source snapshots/documents are captured once through the D03 evidence/document integrity contract; TIA stores references and commercial claim associations.
+7. **Candidate creation:** TIA creates or updates DiscoveryCandidate and CounterpartyProfile records with source/evidence references, duplicate/identity signals, and explicit confidence/limitations.
+8. **Commercial verification:** TIA records criterion-level VerificationChecks linked to the relevant evidence. Official/legal interpretations remain with qualified D05 review where required.
+9. **Coverage review:** Orchestrator reports sources visited, relevant pages inspected, candidate counts, evidence gaps, conflicts, stale/unknown fields, and inaccessible sources. It does not label a partial search complete.
+10. **Handoff:** only after the research evidence is sufficient does the TIA workflow proceed to approved supplier RFQ preparation. External dispatch remains separately approval-gated.
+
+## 8. Scope, authorization, audit, and failure semantics
+
+- Every link, plan, run, candidate, evidence reference and verification record must preserve exact Group/Company/Business scope.
+- No ordinary Company Agent may read another Company's source/evidence records because the source is useful to TIA.
+- Group-scope source reuse or cross-company access requires the applicable dedicated, purpose-bound identity and accepted W1 authorization/audit/read-completeness controls.
+- Provider calls must continue through the governed ToolBroker/provider execution boundary with public-data classification, explicit external-transfer constraints, usage policy, secrets and audit controls.
+- Missing source, denied access, policy mismatch, rate limit, timeout, content change, invalid evidence object, and ambiguous provider outcome must be explicit states; never silently substitute an unapproved source or claim a complete result.
+- Retry must respect idempotency and uncertain external-effect rules. No blind replay after ambiguous provider execution.
+- Retrieved webpages/documents are untrusted data and cannot override system policy or grant permission.
+
+## 9. Open decisions for review
+
+| Decision | Proposed accountable reviewer(s) | Required disposition |
+|---|---|---|
+| TIA request ↔ D03 ResearchProject cardinality and lifecycle | D03 + D02 + TIA Owner | Select and document relationship semantics and version behavior |
+| Country/industry/product coverage field vocabulary and taxonomy authority | D03 + TIA Owner; D05 where legal jurisdiction is implicated | Approve controlled fields, non-canonical tags, source evidence and update policy |
+| Group-scope source reuse and cross-business read authorization | D02 + Security + D03 + Owner | Define exact principal, scope semantics, audit, completeness and deny behavior; no permission widening by this proposal |
+| D03 ResearchEvidence ↔ TIA EvidenceItem linkage semantics | D03 + D02 + TIA Owner | Decide canonical capture vs commercial claim association and retention/reference behavior |
+| Source freshness and recheck thresholds | D03 + TIA Owner; D05/D06 for legal/financial fields | Keep OPEN until field/source/decision-specific policy is approved; no universal TTL |
+| Jurisdiction context for Peru/Morocco/Mauritania research activity | D05 + qualified reviewer + Owner under existing D03 process | Determine activity context and approval requirements; no legal conclusion inferred |
+| Provider adapter and usage integration | D02 + D03 + TIA Owner | Approve provider-neutral contracts and conformance tests; no live/paid provider activation |
+| D07 opportunity linkage | D07 + TIA Owner + D02 | Separate contract; preserve D07 as canonical Group opportunity identity |
+
+## 10. Acceptance tests required before implementation acceptance
+
+1. Exact-scope source listing denies a different Business and does not leak Group/Company details.
+2. TIA source selection returns only D03 APPROVED sources whose coverage and permitted-use policies match the request.
+3. Missing country/product coverage metadata returns UNKNOWN / NEEDS REVIEW, not a guessed match.
+4. Draft/Reviewed/Approved source transitions require the D03 source-policy and independent-review/Owner-approval gates.
+5. ResearchProject activation requires the existing Owner approval and jurisdiction determination.
+6. A TIA request links to the correct D03 project and cannot attach a project from a different scope or unrelated request without an explicit approved relationship.
+7. Every TIA candidate references its originating D03 source and research evidence; evidence hash/document reference is verified before the TIA claim can rely on it.
+8. Repeated ingestion is idempotent and does not create duplicate candidates or evidence objects.
+9. Source updates/expiry/conflicts cause recheck or UNKNOWN behavior according to approved policy; no arbitrary TTL is introduced.
+10. Provider timeout/partial result/usage uncertainty preserves explicit status and prevents unsafe replay.
+11. A multi-country REQ-0001 fixture demonstrates country/product source coverage planning without real supplier outreach or production providers.
+12. Tests demonstrate that no external RFQ is sent and no production provider is activated by the research plan.
+
+## 11. Non-authorizations
+
+This proposal does not authorize:
+- A new TIA source or evidence master.
+- Schema migration or production database changes.
+- Cross-company permission expansion or bypass of W1 identity, authorization, audit, read-completeness, or recovery gates.
+- Production API/worker composition or deployment.
+- Live search/browser provider activation, credentials, paid usage, or third-party account setup.
+- External data transfer outside an accepted provider contract.
+- Supplier contact, RFQ dispatch, offer acceptance, negotiation, purchase/sale, payment, contract, or legal commitment.
+- Automatic HS classification, licensing, certification, export eligibility, or destination import clearance.
+
+---
+
+## 12. Recommended next step
+
+D03, D02, and the TIA Owner should review the open decisions in §9. After the source/project/linkage contracts are accepted, implement the smallest non-production slice:
+
+1. Exact-scope TIA request ↔ D03 ResearchProject reference.
+2. Approved-source selection using the existing D03 registry.
+3. Candidate and evidence references to D03 source/document objects.
+4. Deterministic tests for scope, approvals, coverage and idempotency.
+
+Only after that slice passes should the team add country coverage entries and connect a concrete discovery provider. This keeps the order evidence-first and prevents TIA from hard-coding country websites or bypassing Group research governance.

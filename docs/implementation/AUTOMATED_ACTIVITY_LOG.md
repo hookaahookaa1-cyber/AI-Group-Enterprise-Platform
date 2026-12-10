@@ -23774,3 +23774,11 @@
 - `b1b07277132d` docs: record parallel AI Group and TIA Owner decision
 
 <!-- activity-event:push:b1b07277132decf1f1ea958e86fda2ba9c02e68a -->
+
+## 2026-12-10T13:13:07.821Z — Push to refs/heads/docs/reconcile-parallel-tia-program-decision-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f0904aa0151` docs: clarify Group-first production gate and parallel TIA development
+
+<!-- activity-event:push:7f0904aa015176c1497496c6c9c631836b90eaf2 -->

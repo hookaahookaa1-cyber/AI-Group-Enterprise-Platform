@@ -24492,3 +24492,11 @@
 - `eb23a7c6ed75` fix(tia): mount operational route only when service is configured
 
 <!-- activity-event:push:eb23a7c6ed75e1fa8d7f9441e24ae10c0b1aabca -->
+
+## 2026-12-10T19:30:26.151Z — Push to refs/heads/feat/tia-end-to-end-operational-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08c3e85ed414` test(tia): verify operational route requires configured service
+
+<!-- activity-event:push:08c3e85ed414f319096dab8867fc2416cef819b5 -->

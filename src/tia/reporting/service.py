@@ -72,6 +72,8 @@ class TIAReportService:
             if self.operational_assessments is not None else ()
         )
         rfqs = self.rfqs.list_for_request(request_id, business_id=business_id)
+        if any(item.scope != scope for item in operational_assessments):
+            raise ValueError("Operational assessments must belong to the exact request scope")
 
         candidate_keys = {
             (normalize_legal_name(item.legal_name), item.country)

@@ -187,6 +187,10 @@ class TIAReportService:
                 f"- Assessment {assessment.assessment_id} v{assessment.version}; assessed {assessment.assessed_at}; "
                 f"input fingerprint {assessment.input_fingerprint}"
             )
+            operational_lines.extend(
+                f"  - Input {item.key}; source reference: {item.source_reference or 'Not recorded'}; observed: {item.observed_at or 'Not recorded'}"
+                for item in assessment.inputs
+            )
             for result in assessment.results:
                 if result.status == OperationalAnalysisStatus.NOT_SELECTED:
                     continue

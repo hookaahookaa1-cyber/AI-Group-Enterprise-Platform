@@ -22583,3 +22583,14 @@
 - `730781d63e5a` test: cover catalog approval transition append-then-error rollback (#1297)
 
 <!-- activity-event:push:730781d63e5a89ddbbf2023c678f0e56e79ddb2c -->
+
+## 2026-12-10T04:21:05.626Z — PR #1297 closed: test: cover catalog approval transition append-then-error rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d0f59cbdfecbd64903944f4d3a000585f38a077b
+- Base: main
+- Merged: true
+- Merge commit: 730781d63e5a89ddbbf2023c678f0e56e79ddb2c
+
+<!-- activity-event:pull_request:closed:5747455265:d0f59cbdfecbd64903944f4d3a000585f38a077b -->

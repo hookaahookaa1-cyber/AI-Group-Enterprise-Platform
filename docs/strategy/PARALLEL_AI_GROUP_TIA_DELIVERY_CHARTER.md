@@ -72,24 +72,34 @@ Research must be systematic, multi-source, iterative, and evidence-led:
 
 Research depth must be selected according to product risk, transaction value, source reliability, and unresolved evidence gaps. A search result or AI-generated summary is a lead, not verification.
 
-### 4.3 Country & Industry Source Registry
+### 4.3 Country & Industry Source Coverage — reuse the Group Research Registry
 
-TIA must maintain a reusable registry of sources by country, product/sector, and source type. It must not rely on model memory or improvise a fresh search each time.
+TIA must use the existing **Group Research & Intelligence source registry owned by D03** as the governed source of record. TIA must not create a second source master or keep an ungoverned private list embedded in prompts or agent code.
 
-Each source record should include, where available:
+The existing Group Research capability already provides:
+- `ResearchSource` records with source type, trust tier, source locator, permitted use, terms/license/access/robots policy references, retrieval mode, rate limit, independent review, Owner approval, and version.
+- `ResearchProject` records with market, geography, methodology, source allowlist, activity-jurisdiction context, and approval lifecycle.
+- `ResearchEvidence` records with source/project linkage, source version, publication/retrieval times, document reference, content hash, extraction method, and independent verification state.
+- Governed finding/report workflows with review and approval.
+
+TIA's required increment is to connect commercial requests and research plans to these existing records and ensure that approved sources can be selected by country, region, industry, product, and (where established) HS-code relevance.
+
+The source-coverage view used by TIA should expose, where available:
 - Country and relevant region.
-- Industry, product, and HS-code relevance, including code status and confidence.
-- Source name, canonical URL, source type, operator/authority, and access method.
+- Industry, product, and HS-code relevance, including whether a code is confirmed, provisional, or unresolved.
+- Source name, canonical locator, source type, operator/authority, and permitted retrieval method.
 - Coverage: companies, factories, exporters, export statistics, licenses, certificates, trade flows, or contacts.
 - Geographic and product coverage limitations.
-- Reliability tier and what the source can actually prove.
+- Trust tier and what the source can actually prove.
 - Last reviewed, last successfully accessed, freshness expectations, and known access constraints.
 - Terms of use, robots/access restrictions, authentication needs, rate limits, and cost status.
 - Evidence fields extractable and known completeness limitations.
 
+If the existing D03 source/project contract lacks country/product coverage metadata or a TIA-to-ResearchProject link, propose an additive, owner-reviewed extension to the existing Group Research model and its acceptance tests. Do not introduce a parallel TIA SourceRegistry, ResearchSource master, or duplicate evidence store.
+
 Source classes should include official export and investment agencies, customs/trade/statistical portals, company and factory registries, chambers, industry associations, sector directories, certification/standards bodies, port/logistics sources, and company-owned sources. A directory listing must not be mistaken for official authorization or independent verification.
 
-The initial pilot source inventory must cover **Peru, Morocco, and Mauritania** for the product/sector in REQ-0001, then expand by evidence and measured value. Inclusion in the registry does not imply that a source has been validated or is accessible.
+The initial pilot source-coverage plan must cover **Peru, Morocco, and Mauritania** for the product/sector in REQ-0001. Source records must be reviewed under the existing D03 source-policy and approval lifecycle; inclusion does not imply that a source has been validated, approved, or is accessible.
 
 ### 4.4 Company discovery, identity resolution, and qualification
 
@@ -191,6 +201,7 @@ Drafting, research, extraction, and analysis may be automated within approved li
 
 ## 5. Shared data and platform contracts
 
+- The D03 Group Research & Intelligence registry, source-policy review, ResearchProject, ResearchEvidence, findings and reports are the shared governed research capabilities to reuse; TIA consumes them through approved contracts rather than duplicating source/evidence masters.
 - Group-level reusable source intelligence, research methods, and non-restricted commercial knowledge may be shared under approved Group governance.
 - Source records, customer/supplier relationships, contracts, transactions, budgets, legal obligations, and execution authority remain attributable to the originating business/entity.
 - Cross-company analytical access must use a dedicated, purpose-bound authority and enforce identity, authorization, audit, completeness, and data-governance controls.

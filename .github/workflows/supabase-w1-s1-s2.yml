@@ -1,4 +1,4 @@
-name: Supabase W1 S1-S2 conformance test
+name: Supabase W1 persistence, recovery and backup conformance
 
 on:
   push:
@@ -25,9 +25,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Validate migration set
         run: |
@@ -42,19 +42,19 @@ jobs:
             echo "::error::Missing repository Actions secret SUPABASE_W1_TEST_DB_URL."
             exit 1
           fi
-          supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+          supabase db push --remote="$SUPABASE_DB_URL" --dry-run
 
       - name: Apply migrations
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
         run: |
-          supabase db push --db-url "$SUPABASE_DB_URL" --yes
+          supabase db push --remote="$SUPABASE_DB_URL" --yes
 
       - name: Verify migration replay is a no-op
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
         run: |
-          supabase db push --db-url "$SUPABASE_DB_URL" --yes
+          supabase db push --remote="$SUPABASE_DB_URL" --yes
 
       - name: Prepare ephemeral schema for conformance probes
         env:

@@ -236,5 +236,44 @@ class RolePermissionRegistryTests(unittest.TestCase):
         )
 
 
+    def test_role_permission_revoke_rolls_back_append_then_error_before_commit(self):
+        self.app.grant_role_permission(
+            mapping_id="RPM-REVOKE-APPEND-THEN-ERROR", role_id="ROLE-1",
+            permission="business:read", scope=Scope("G-1", "C-1", "B-A"),
+            approved_by="OWNER",
+        )
+        append_audit = self.repository.append_audit
+
+        def append_then_raise(event):
+            append_audit(event)
+            if event.action == "role_permission.revoke":
+                raise RuntimeError("revoke append succeeded then raised before transaction commit")
+
+        self.repository.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "revoke append succeeded then raised"):
+            self.app.revoke_role_permission(
+                mapping_id="RPM-REVOKE-APPEND-THEN-ERROR", actor_id="OWNER",
+            )
+
+        self.assertTrue(
+            self.repository.role_permissions["RPM-REVOKE-APPEND-THEN-ERROR"].active
+        )
+        self.assertFalse(any(
+            event.action == "role_permission.revoke"
+            and event.resource_id == "RPM-REVOKE-APPEND-THEN-ERROR"
+            for event in self.repository.audit_events
+        ))
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "rbac.sqlite3")
+        self.assertTrue(
+            self.repository.role_permissions["RPM-REVOKE-APPEND-THEN-ERROR"].active
+        )
+        self.assertFalse(any(
+            event.action == "role_permission.revoke"
+            and event.resource_id == "RPM-REVOKE-APPEND-THEN-ERROR"
+            for event in self.repository.audit_events
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

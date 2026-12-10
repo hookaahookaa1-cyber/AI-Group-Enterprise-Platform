@@ -23571,3 +23571,14 @@
 - `aeeebb36f334` docs: clarify TIA and D07 opportunity ownership boundary
 
 <!-- activity-event:push:aeeebb36f334ed94d67ed9a48c315db7d850bf2d -->
+
+## 2026-12-10T13:05:47.874Z — PR #1312 synchronize: docs: record Owner approval and TIA capability gap assessment
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aeeebb36f334ed94d67ed9a48c315db7d850bf2d
+- Base: main
+- Merged: false
+- Merge commit: f8911b2fd957fa0c6e8dd595354b1754e97eae51
+
+<!-- activity-event:pull_request:synchronize:5754910665:aeeebb36f334ed94d67ed9a48c315db7d850bf2d -->

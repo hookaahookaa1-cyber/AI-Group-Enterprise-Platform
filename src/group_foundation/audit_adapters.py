@@ -322,19 +322,26 @@ class SQLiteFoundationAuditAppendAdapter:
         if expected.identity != receipt.identity:
             return receipt.resolve(AppendDisposition.UNKNOWN)
         lookup = self.read_exact(expected)
+        # Keep the staged receipt registered whenever reconciliation remains
+        # ambiguous. A later exact read-back may succeed after a transient
+        # lock, I/O, or consistency failure; consuming the receipt here would
+        # make that safe retry impossible.
+        if lookup.disposition == ExactEventDisposition.FOUND_MATCH:
+            if transaction_outcome == AppendDisposition.REJECTED:
+                return receipt.resolve(AppendDisposition.UNKNOWN)
+            resolved = receipt.resolve(AppendDisposition.COMMITTED)
+        elif lookup.disposition == ExactEventDisposition.FOUND_CONFLICT:
+            resolved = receipt.resolve(AppendDisposition.REJECTED)
+        elif lookup.disposition == ExactEventDisposition.NOT_FOUND_COMPLETE:
+            if transaction_outcome == AppendDisposition.COMMITTED:
+                return receipt.resolve(AppendDisposition.UNKNOWN)
+            resolved = receipt.resolve(AppendDisposition.REJECTED)
+        else:
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+
         staged_identities[receipt.identity] -= 1
         if staged_identities[receipt.identity] <= 0:
             del staged_identities[receipt.identity]
         if not staged_identities:
             self._staged_by_transaction.pop(transaction_ref, None)
-        if lookup.disposition == ExactEventDisposition.FOUND_MATCH:
-            if transaction_outcome == AppendDisposition.REJECTED:
-                return receipt.resolve(AppendDisposition.UNKNOWN)
-            return receipt.resolve(AppendDisposition.COMMITTED)
-        if lookup.disposition == ExactEventDisposition.FOUND_CONFLICT:
-            return receipt.resolve(AppendDisposition.REJECTED)
-        if lookup.disposition == ExactEventDisposition.NOT_FOUND_COMPLETE:
-            if transaction_outcome == AppendDisposition.COMMITTED:
-                return receipt.resolve(AppendDisposition.UNKNOWN)
-            return receipt.resolve(AppendDisposition.REJECTED)
-        return receipt.resolve(AppendDisposition.UNKNOWN)
+        return resolved

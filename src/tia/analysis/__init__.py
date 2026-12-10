@@ -47,4 +47,7 @@ from .operational import (
 __all__ += [
     "OperationalAnalysisAssessment", "OperationalAnalysisEngine",
     "OperationalAnalysisResult", "OperationalAnalysisStatus", "OperationalInput",
+    "OperationalAssessmentRecord", "OperationalAssessmentAlreadyExists",
+    "OperationalAssessmentNotFound", "SQLiteOperationalAssessmentRepository",
+    "OperationalAssessmentRun", "OperationalAssessmentService",
 ]

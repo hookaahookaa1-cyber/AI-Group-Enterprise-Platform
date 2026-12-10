@@ -23368,3 +23368,11 @@
 - `278cb91d1234` docs(architecture): clarify Group-level shared intelligence model
 
 <!-- activity-event:push:278cb91d1234addaf30f3cdc2cc896f950cab348 -->
+
+## 2026-12-10T05:48:55.404Z — Push to refs/heads/docs/ai-group-company-factory-intelligence-alignment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `029f4e1a4d22` docs(vision): reconcile Company Factory and Group Intelligence direction
+
+<!-- activity-event:push:029f4e1a4d225f60477914194ded1d571a62c64b -->

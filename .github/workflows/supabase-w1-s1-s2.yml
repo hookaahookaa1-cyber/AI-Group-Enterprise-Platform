@@ -77,6 +77,13 @@ jobs:
           python -m pip install -r tests/integration/supabase_w1/requirements.txt
           pytest -q tests/integration/supabase_w1
 
+      - name: Verify logical backup and restore
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
+          docker info >/dev/null
+          bash tests/integration/supabase_w1/backup_restore.sh
+
       - name: Clean up ephemeral test schema
         if: always()
         env:

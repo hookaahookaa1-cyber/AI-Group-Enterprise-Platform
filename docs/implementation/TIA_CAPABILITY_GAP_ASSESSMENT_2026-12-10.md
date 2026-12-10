@@ -16,8 +16,8 @@ TIA is **not an empty project**. The repository contains a substantial, modular 
 
 However, the repository does **not yet demonstrate a live, autonomous commercial research and deal-operation system**. The most important distinction is:
 
-- TIA has a number of domain services, persistence adapters, API route adapters, provider contracts, task-runtime components, and deterministic tests.
-- It does not demonstrate production-connected country/industry source inventories, concrete live search and browser providers, autonomous multi-source deep research, independent automated registry verification, outbound RFQ transport, inbound email/document ingestion, supplier-originated offer authentication, or a complete deal/negotiation/fulfillment state machine.
+- TIA has a number of domain services, persistence adapters, API route adapters, provider contracts, task-runtime components, and deterministic tests. In addition, AI Group already has a separate D03 Research & Intelligence capability with a governed source registry, research projects, evidence, findings, and reports.
+- It does not demonstrate TIA integration with D03's governed source registry and research projects, country/industry coverage metadata for the pilot, concrete live search and browser providers, autonomous multi-source deep research, independent automated registry verification, outbound RFQ transport, inbound email/document ingestion, supplier-originated offer authentication, or a complete deal/negotiation/fulfillment state machine.
 - A production TIA application/API composition root was not identified in the bounded current-main review. The default ASGI application is created without a TIA application, so the default app does not register TIA routes.
 - The tests demonstrate bounded reference flows using fake adapters and controlled fixtures. They do not establish real supplier discovery, real supplier contact, genuine received quotations, or production operation.
 
@@ -54,10 +54,10 @@ This is a source inspection, not a full independent security review, not a live-
 | Buyer request intake | **Implemented — reference level** | `TradeRequest` models, SQLite repository, lifecycle/completeness rules, authenticated create/list/read/transition API routes. | Completeness is currently narrow (notably target countries and annual quantity). Full product-specific validation, clarification workflow, and approved requirement-change control need further coverage. |
 | Counterparty registry | **Partial** | Business-scoped counterparty records, roles, website/source references, normalized legal name, and deterministic duplicate handling. | Normalization does not resolve aliases, parent/subsidiary relationships, multiple domains, or authoritative legal identity. A role such as manufacturer/exporter remains an assertion until supported by independent evidence. |
 | Discovery ingestion | **Partial** | Provider-neutral discovery contract, candidate records, duplicate suppression, source references, request-state guard, and a versioned provider registry/ToolBroker invocation path. | `DiscoveryIngestionService` ingests sourced candidates; it does not itself search. Bounded current-main code search found provider registrations only in tests, not a production registration/composition. No concrete production search adapter was identified. |
-| Country & Industry Source Registry | **Missing at runtime / design need identified** | Source and provider concepts exist in general; source governance and freshness are discussed in working documents. | No TIA country/sector source registry was identified for official export bodies, statistics, customs, chambers, factory directories, certification bodies, or country/product coverage. No validated Peru, Morocco, Mauritania source inventory is present in TIA runtime code. |
+| Country & Industry Source Coverage | **Group capability implemented — TIA integration/coverage partial** | D03 already has `ResearchSource`, `ResearchProject`, `ResearchEvidence`, `ResearchFinding`, and `ResearchReport` models, a scoped SQLite repository, a governed application service, source-policy checks, independent review, Owner approval, source trust tiers, retrieval/robots/license constraints, source version and content hash. | TIA does not yet link a TradeRequest/research plan to D03 ResearchProject records or select approved sources by country/region/industry/product/HS-code coverage. The current `ResearchSource` model does not itself expose all TIA commercial coverage dimensions. No validated Peru, Morocco, Mauritania source coverage set was identified. Do not build a duplicate TIA source master. |
 | Layered research planner | **Missing / partial foundations** | Separate discovery and website-intelligence modules; agent catalogue describes iterative research and source-quality responsibilities. | No end-to-end planner was identified that selects source families by country/product, sequences research layers, tracks coverage, retries gaps, and produces a completeness report. |
 | Website intelligence | **Partial** | Bounded public HTTP fetcher with pinned-IP/redirect validation and URL policy; deterministic HTML parser; structured observations persisted as evidence. | Current path is direct bounded HTTP + static HTML parsing. It is not a general browser automation system, JavaScript-rendered site inspector, or systematic multi-page/site-map crawler. |
-| Evidence provenance | **Implemented — reference level / partial operationally** | Evidence records preserve scope, subject, claim key, source URL/name, collection time, observation, polarity, and linked assessments. | Full source snapshots/content hashes, source revision tracking, complete extraction provenance, and operational retention/refresh behavior are not uniformly demonstrated across every source family. |
+| Evidence provenance | **Implemented in D03; partial in TIA integration** | TIA `EvidenceItem` preserves scope, subject, claim key, source URL/name, collection time, observation, polarity, and linked assessments. D03 `ResearchEvidence` additionally supports source/project linkage, source version, publication/retrieval times, document reference, content hash, extraction method, and independent verification. | TIA does not yet consistently link its commercial evidence to D03 ResearchEvidence/document objects or reuse D03 source-policy and evidence-capture verification. TIA's local evidence record alone lacks the richer document/hash/source-version fields. |
 | Source freshness & offer validity | **Design/working matrix only** | Timestamp fields and `valid_until` are represented; a working review matrix defines FRESH, STALE, UNKNOWN, CONFLICTING, EXPIRED OFFER, and RECHECK REQUIRED states. | No approved age thresholds or complete automatic enforcement rules. The working matrix explicitly leaves policy thresholds and enforcement OPEN. |
 | Supplier verification | **Partial** | Criterion-level verification records require evidence linked to the exact counterparty and claim; outcomes include confirmed, not confirmed, inconclusive, conflicting, outdated, rejected, and unverified. | Verification is a record/review service, not an autonomous official-registry, export-license, certification-issuer, factory, or sanctions verification engine. It does not itself establish legal eligibility. |
 | RFQ drafting and approval | **Partial** | RFQ draft records, lifecycle transitions, Foundation approval-request reference, authenticated create/read/submit-for-approval API. | No outbound email/WhatsApp/Telegram transport or delivery receipt path was identified. RFQ tests explicitly assert that no dispatch state is defined. |
@@ -74,7 +74,17 @@ This is a source inspection, not a full independent security review, not a live-
 
 ## 4. Evidence and important source findings
 
-### 4.1 Discovery is currently ingestion, not autonomous deep search
+### 4.1 Existing D03 Research & Intelligence capability should be reused
+
+- `src/group_operating_systems/research/models.py` defines governed `ResearchSource`, `ResearchProject`, `ResearchEvidence`, `ResearchFinding`, and `ResearchReport` records.
+- `ResearchSource` already captures source type, trust tier, locator, permitted use, terms/license/access/robots policy references, retrieval mode, rate limit, reviewer, Owner approval, and version.
+- `ResearchProject` captures market, geography, methodology, source allowlist, and activity-jurisdiction context. Activation requires the applicable Owner approval and determined jurisdiction context.
+- `ResearchEvidence` captures source/project references, source version, publication/retrieval times, document reference, content hash, extraction method, and independent verification.
+- `ResearchIntelligenceApplicationService` enforces trusted context, scoped permissions, source-policy verification, independent source review, Owner approval, evidence/document integrity checks, audit, and research findings/reports.
+- `tests/test_research_intelligence_workflows.py` exercises the controlled source → project → evidence → finding → report lifecycle with deterministic test doubles.
+- The missing capability is not a second source registry. It is TIA's commercial request/research-plan integration with D03, plus queryable country/region/sector/product coverage metadata and TIA's ability to orchestrate approved sources under the D03 lifecycle.
+
+### 4.2 Discovery is currently ingestion, not autonomous deep search
 
 - `src/tia/discovery/ports.py` defines a provider-neutral `DiscoveryAdapter` protocol.
 - `src/tia/discovery/ingestion.py` defines `DiscoveryIngestionService`; its own class documentation says it ingests sourced candidates and does not search the web by itself.
@@ -83,7 +93,7 @@ This is a source inspection, not a full independent security review, not a live-
 - Bounded code search for `ProviderRegistration(` returned test registrations and the provider-composition census; it did not identify a production provider registration.
 - The 2026-11-29 search/browser provider audit similarly found no concrete production search or browser provider at its inspected baseline. The current code has since gained additional registry/wrapper structure, but the production-adapter gap remains.
 
-### 4.2 Website inspection is real code, but it is not browser automation
+### 4.3 Website inspection is real code, but it is not browser automation
 
 - `PinnedWebsiteHTTPFetcher` performs bounded public HTTP retrieval with IP pinning, redirect revalidation, and URL safety controls.
 - `BasicHTMLWebsiteInspectionAdapter` extracts static HTML text, headings, metadata, and published mailto/tel links.
@@ -91,13 +101,13 @@ This is a source inspection, not a full independent security review, not a live-
 - The adapter receives fetched HTML, not a destination URL; the port documentation explicitly says external browser adapters are unsupported in this boundary.
 - This is a useful safe static-site inspection layer. It does not satisfy the broader requirement for browser-assisted inspection of complex sites or systematic traversal of relevant company pages.
 
-### 4.3 Verification is evidence-bound review, not an external verification network
+### 4.4 Verification is evidence-bound review, not an external verification network
 
 - `CounterpartyVerificationService` records a criterion-level outcome and enforces evidence linkage, same-scope rules, and supporting/contradicting evidence requirements.
 - It does not itself query official registries, certification issuers, export licensing systems, factory databases, or destination import systems.
 - A `VERIFIED` counterparty status must not be inferred merely from a manually entered `CONFIRMED` check without the applicable independent evidence and review policy.
 
-### 4.4 Outreach and offers stop before live supplier communications
+### 4.5 Outreach and offers stop before live supplier communications
 
 - `RFQDraftLifecycle` supports drafting and submission to a Foundation approval request; it does not define a send/dispatch state.
 - `tests/test_tia_rfq_drafting.py` includes `test_no_dispatch_state_is_defined`.
@@ -105,13 +115,13 @@ This is a source inspection, not a full independent security review, not a live-
 - No production transport, reply ingestion, attachment parser, or delivery reconciliation was identified.
 - Offer records are source-linked, but source linkage alone does not establish supplier-origin authenticity.
 
-### 4.5 Commercial deal identity must not duplicate D07
+### 4.6 Commercial deal identity must not duplicate D07
 
 - Current design reviews preserve D07 as the canonical Group opportunity identity/lifecycle and TIA as owner of specialist commercial request/deal workflow records.
 - The TIA-to-D07 linkage contract remains open, including link cardinality, lifecycle synchronization, and projections.
 - TIA should not create a parallel Group Opportunity register or assume TIA is the principal trader, contracting party, or owner of goods.
 
-### 4.6 The reference runtime is not the production application composition
+### 4.7 The reference runtime is not the production application composition
 
 - `src/tia/agents/runtime.py` provides `build_tia_agent_runtime`, a safe composition helper that requires Foundation authorization, durable invocation ledgers, and audit interfaces.
 - `src/tia/agents/worker.py` runs a bounded batch; the caller owns scheduling and process lifecycle.
@@ -158,22 +168,22 @@ W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2. The current pr
 
 The following order is recommended from the observed gaps. It deliberately reuses the existing TIA domain modules and seven logical roles.
 
-### P0 — Turn the source registry into a first-class TIA capability
+### P0 — Integrate TIA with the existing D03 Research & Intelligence registry
 
 Deliver:
-- Country, sector, product, source-family, and source-record domain model.
-- Source records with canonical URL, operator/authority, coverage, evidence types, reliability tier, access/terms constraints, freshness expectation, last-reviewed/accessed timestamps, and validation state.
-- Source coverage plan for Peru, Morocco, and Mauritania under REQ-0001.
-- Source lifecycle: proposed → reviewed → validated → active/paused/retired, with reviewer and evidence.
-- Search/research run records that link each query/visit/result to the source record and request.
-- Tests for duplicates, aliases, stale source metadata, inaccessible sources, scope, and unsupported claims.
+- A traceable link from a TIA TradeRequest and its research plan to a D03 ResearchProject, preserving exact Group/Company/Business scope and activity-jurisdiction context.
+- An approved-source selection/query contract that can filter the existing D03 ResearchSource records by source type, trust tier, geography, sector, product, and coverage metadata.
+- An additive proposal for missing country/region/industry/product/HS-code coverage metadata on the existing Group ResearchSource model, if required; no parallel TIA SourceRegistry.
+- A country/source coverage plan for Peru, Morocco, and Mauritania under REQ-0001, with every source following D03 terms/license/access/robots policy, independent review, and Owner approval lifecycle.
+- Research-run linkage that connects discovery queries, direct website inspections, results, TIA candidates, D03 ResearchEvidence/document objects, and later verification checks.
+- Tests for exact scope, source approval, geography/product coverage filtering, duplicate source references, stale/inaccessible sources, provenance, and rejected/unsupported sources.
 
 Acceptance:
-- A TIA request can produce a country/product source coverage plan from registry data without relying on model memory.
-- Every discovered candidate and evidence observation links back to a source record and research run.
-- Unreviewed or unvalidated sources are visibly distinguished and cannot be presented as trusted official sources.
+- A TIA request can produce a country/product research plan using only approved D03 sources and explicit coverage metadata, without relying on model memory.
+- Every discovered candidate and evidence observation links to its source, research project/run, and exact request scope.
+- Unreviewed/unapproved sources are not presented as trusted official sources; TIA does not create a duplicate source or evidence master.
 
-No live provider or paid service is required to build the domain model and deterministic registry tests. Actual country source entries must be researched, reviewed, and recorded with evidence; this assessment does not invent or pre-approve them.
+No live provider or paid service is required to design the integration and deterministic contract tests. Actual country source entries must be researched and reviewed through the D03 lifecycle; this assessment does not invent or pre-approve them.
 
 ### P1 — Implement the layered research planner and concrete discovery adapters
 
@@ -253,12 +263,13 @@ Acceptance:
 
 ## 8. Recommended first implementation slice
 
-Start with **P0 Country & Industry Source Registry** and its research-run/evidence linkage, while separately preparing the P1 provider contract and adapter conformance plan.
+Start with **P0 TIA–D03 Research & Intelligence integration** and its country/industry coverage metadata and research-run/evidence linkage, while separately preparing the P1 provider contract and adapter conformance plan.
 
 Reason:
 - The Owner's defining requirement is systematic deep research by country and industry, not another generic search call.
-- The repository currently has candidate/evidence records and provider boundaries, but no country/sector source catalogue that makes research repeatable.
-- Building the registry first prevents source discovery logic from becoming hard-coded into prompts or individual agents.
+- AI Group already has a governed D03 source registry and evidence workflow; duplicating it in TIA would create competing source masters and inconsistent review/approval controls.
+- TIA currently has its own commercial request/candidate/evidence records but no demonstrated link to D03 ResearchProject/ResearchEvidence or country/product source coverage selection.
+- Integrating first makes research repeatable and source-governed before live provider execution, without embedding websites in prompts or individual agents.
 - This can be developed and tested in a bounded local environment without activating a live provider, spending money, or contacting suppliers.
 
 Do not create additional agents for this slice. Extend the existing Discovery and Website Intelligence roles and let the Orchestrator coordinate their tasks.
@@ -277,6 +288,6 @@ REQ-0001 remains the first pilot request. Preserve the Owner-confirmed buyer sta
 
 ## 10. Immediate next decision
 
-The repository evidence supports proceeding with P0 as the first bounded implementation package. The next engineering change should be a focused design-and-test PR for the Country & Industry Source Registry and ResearchRun linkage, reusing the current TIA evidence and request boundaries. Actual source entries for Peru, Morocco, and Mauritania should be added only after each source has been reviewed for authority, relevance, coverage, freshness, access terms, and what it can prove.
+The repository evidence supports proceeding with P0 as the first bounded implementation package. The next engineering change should be a focused design-and-test PR for TIA's integration with the existing D03 Research & Intelligence source/project/evidence contracts, including country/industry coverage metadata and research-run linkage. Do not create a second TIA source registry or duplicate evidence store. Actual source entries for Peru, Morocco, and Mauritania should be added only after each source has been reviewed for authority, relevance, coverage, freshness, access terms, and what it can prove through the D03 lifecycle.
 
 This is a recommendation for the next bounded work item, not approval for production schema migration, live provider activation, external communications, or paid services.

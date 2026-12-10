@@ -23593,3 +23593,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48552477695:1:success -->
+
+## 2026-12-10T13:07:22.047Z — Push to refs/heads/docs/tia-capability-gap-assessment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61eb186b31e7` docs: align TIA source coverage with D03 research registry
+
+<!-- activity-event:push:61eb186b31e7501ed1af35f6e3e6bfbd69b4319b -->

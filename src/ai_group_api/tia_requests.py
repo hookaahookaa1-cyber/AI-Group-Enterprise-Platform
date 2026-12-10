@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
+from tia.analysis.operational import OperationalInput
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
     TradeRequest, TradeRequestStatus, TradeType,
@@ -83,6 +84,15 @@ class TIADiscoveryCandidateIngestInput(BaseModel):
 
 class TIADiscoveryCandidateDecisionInput(BaseModel):
     decision: str = Field(pattern="^(accept|reject)$")
+class TIAOperationalInputPayload(BaseModel):
+    key: str = Field(min_length=1, max_length=120)
+    value: str = Field(min_length=1, max_length=4000)
+    source_reference: str | None = Field(default=None, min_length=1, max_length=500)
+    observed_at: str | None = Field(default=None, min_length=1, max_length=80)
+
+class TIAOperationalAssessmentInput(BaseModel):
+    inputs: list[TIAOperationalInputPayload] = Field(default_factory=list, max_length=200)
+
 
 
 def _request_payload(record: TradeRequest) -> dict[str, object]:
@@ -255,6 +265,47 @@ def register_tia_request_routes(app, tia_application) -> None:
         methods=["PATCH"], tags=["tia-requests"],
     )
 
+
+    async def run_operational_assessment(
+        request_id: str,
+        payload: TIAOperationalAssessmentInput,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        try:
+            inputs = tuple(OperationalInput(
+                key=item.key, value=item.value,
+                source_reference=item.source_reference, observed_at=item.observed_at,
+            ) for item in payload.inputs)
+            result = tia_application.run_operational_assessment_as(
+                context, request_id=request_id, business_id=business_id,
+                inputs=inputs, assessed_at=datetime.now(timezone.utc).isoformat(),
+            )
+            return {
+                "assessment_id": result.record.assessment_id,
+                "request_id": result.record.request_id,
+                "version": result.record.version,
+                "assessed_at": result.record.assessed_at,
+                "input_fingerprint": result.record.input_fingerprint,
+                "reused": result.reused,
+                "changed_modules": [item.value for item in result.changed_modules],
+                "results": [{
+                    "module": item.module.value, "status": item.status.value,
+                    "required_inputs": list(item.required_inputs),
+                    "supplied_inputs": list(item.supplied_inputs),
+                    "missing_inputs": list(item.missing_inputs),
+                    "qualified_review_required": item.qualified_review_required,
+                    "limitations": list(item.limitations),
+                } for item in result.record.results],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/operational-assessments",
+        run_operational_assessment, methods=["POST"], status_code=200,
+        tags=["tia-operational-analysis"],
+    )
     async def list_discovery_candidates(
         request_id: str,
         request: Request,

@@ -22415,3 +22415,11 @@
 - Merge commit: 1735738a059ced14430eb832b6e70d1ed4657b4c
 
 <!-- activity-event:pull_request:closed:5747409130:8cdde727c5c748b420a48b6a800f57841ae2ca08 -->
+
+## 2026-12-10T04:17:07.824Z — Push to refs/heads/test/w1-ec05-evidence-append-then-error-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `329ab4b8af7a` test: cover evidence audit append-then-error rollback
+
+<!-- activity-event:push:329ab4b8af7a0756df026be49ca617554f64e721 -->

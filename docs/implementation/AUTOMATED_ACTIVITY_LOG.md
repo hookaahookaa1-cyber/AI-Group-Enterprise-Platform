@@ -23959,3 +23959,11 @@
 - `520a2eae2efc` feat(tia): export request archetype and module enums
 
 <!-- activity-event:push:520a2eae2efc32784fd801a503ff194fad509d25 -->
+
+## 2026-12-10T19:10:17.749Z — Push to refs/heads/feat/tia-progressive-request-configuration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f6bfe6b76534` feat(tia): persist trade archetype and operational selections
+
+<!-- activity-event:push:f6bfe6b765347b415e6767d8fbd979651d77aa71 -->

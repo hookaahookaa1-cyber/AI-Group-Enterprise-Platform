@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.analysis.operational import OperationalInput
+from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
     TradeRequest, TradeRequestStatus, TradeType,
@@ -151,8 +152,8 @@ def register_tia_request_routes(app, tia_application) -> None:
             raise HTTPException(status_code=404, detail="tia_discovery_candidate_not_found") from exc
         if isinstance(exc, TradeRequestNotFound):
             raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
-        if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict)):
-            raise HTTPException(status_code=409, detail="tia_trade_request_conflict") from exc
+        if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict, OperationalAssessmentAlreadyExists)):
+            raise HTTPException(status_code=409, detail="tia_resource_conflict") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_trade_request") from exc
         raise exc

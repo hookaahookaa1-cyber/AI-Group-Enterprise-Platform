@@ -155,6 +155,60 @@ def test_duplicate_event_identity_same_content_is_one_row():
     assert row[1] is not None
 
 
+def test_backend_termination_before_commit_rolls_back_audit_and_outbox():
+    """Kill the actual PostgreSQL backend before COMMIT and verify atomic rollback."""
+    event_id = f"backend-kill-{uuid.uuid4()}"
+    victim = connect()
+    try:
+        backend_pid = victim.execute("select pg_backend_pid()").fetchone()[0]
+        victim.execute(
+            """
+            insert into w1_test.audit_events
+                (source_system, source_event_id, immutable_content)
+            values ('w1-backend-kill', %s, '{"state":"uncommitted"}')
+            """,
+            (event_id,),
+        )
+        victim.execute(
+            """
+            insert into w1_test.outbox_events
+                (source_system, source_event_id, payload)
+            values ('w1-backend-kill', %s, '{"deliver":true}')
+            """,
+            (event_id,),
+        )
+
+        with connect() as killer:
+            terminated = killer.execute(
+                "select pg_terminate_backend(%s)", (backend_pid,)
+            ).fetchone()[0]
+        assert terminated is True
+
+        with pytest.raises(psycopg.OperationalError):
+            victim.commit()
+    finally:
+        victim.close()
+
+    # A new session must observe neither half of the interrupted transaction.
+    with connect() as fresh:
+        audit_count = fresh.execute(
+            """
+            select count(*) from w1_test.audit_events
+             where source_system='w1-backend-kill' and source_event_id=%s
+            """,
+            (event_id,),
+        ).fetchone()[0]
+        outbox_count = fresh.execute(
+            """
+            select count(*) from w1_test.outbox_events
+             where source_system='w1-backend-kill' and source_event_id=%s
+            """,
+            (event_id,),
+        ).fetchone()[0]
+    assert audit_count == 0
+    assert outbox_count == 0
+
+
 def test_commit_result_can_be_reconciled_after_simulated_lost_ack():
     """Deterministic post-commit acknowledgement-loss simulation, not a network fault."""
     event_id = f"ack-loss-{uuid.uuid4()}"

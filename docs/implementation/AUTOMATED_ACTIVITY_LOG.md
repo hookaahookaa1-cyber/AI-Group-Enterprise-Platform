@@ -22241,3 +22241,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5747364098:4871db3db4936bffb3f21bc00e79000451094a17 -->
+
+## 2026-12-10T04:12:13.708Z — Push to refs/heads/test/w1-role-permission-transaction-append-failure-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f0eca8a4df93` test: clarify append-then-error fault semantics
+
+<!-- activity-event:push:f0eca8a4df9341062f2faa1882a8220064712c85 -->

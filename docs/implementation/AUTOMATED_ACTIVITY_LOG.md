@@ -22110,3 +22110,13 @@
 - `eaaf9d934c3a` docs(w1): revalidate EC-12 TIA secret gateway current main
 
 <!-- activity-event:push:eaaf9d934c3ae675b8e4b9f0b3fbc4dfeeea5941 -->
+
+## 2026-12-10T04:03:00.130Z — PR #902 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/902#issuecomment-7574577138
+- First line: Superseded by current-main EC-12 source/test revalidation in PR #1290 and the existing full-path probes in `tests/test_tia_ec12_broker_gateway_integration_probes.py` / `tests/test_secret_provider.py`. The denial-preservation probe is alread
+
+<!-- activity-event:comment:7574577138 -->

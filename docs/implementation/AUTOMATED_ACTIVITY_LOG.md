@@ -23620,3 +23620,11 @@
 - `0ed206af74e2` docs: align TIA capability assessment with D03 research registry
 
 <!-- activity-event:push:0ed206af74e28f110578d1ed05bdf3722f4d35df -->
+
+## 2026-12-10T13:08:00.672Z — Push to refs/heads/docs/tia-capability-gap-assessment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9ce4581b4b4` docs: clarify TIA reuse of Group research source registry
+
+<!-- activity-event:push:c9ce4581b4b45ab4af18172d1e5bb1c360a07084 -->

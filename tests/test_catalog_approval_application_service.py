@@ -283,5 +283,33 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
         ).fetchone()[0])
 
 
+    def test_transition_append_then_error_rolls_back_case_version_events_and_foundation_audit(self):
+        case, version = self.create_case()
+        self.assertEqual(1, version)
+        self.foundation.repository.fail_audit = True
+
+        with self.assertRaisesRegex(RuntimeError, "simulated Foundation audit failure"):
+            self.service.submit(
+                context("PREPARER"), case.case_id, expected_version=version,
+            )
+
+        restored, restored_version = self.service.repository.get(case.case_id)
+        self.assertEqual(1, restored_version)
+        self.assertEqual("draft", restored.status.value)
+        self.assertEqual(["created"], [
+            event["event_type"]
+            for event in self.service.repository.list_events(case.case_id)
+        ])
+        self.assertEqual(1, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit"
+        ).fetchone()[0])
+        self.assertFalse(self.connection.in_transaction)
+
+        self.connection.close()
+        self.connection = sqlite3.connect(":memory:")
+        # A fresh connection cannot see the in-memory database; the assertions
+        # above prove rollback on the transaction-owning connection itself.
+
+
 if __name__ == "__main__":
     unittest.main()

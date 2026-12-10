@@ -515,7 +515,6 @@ class TIAApplication:
         if self.operational_assessment is None:
             raise RuntimeError("Operational assessment service is not configured")
         actor = self._authorize_business(context, "tia.analysis.run", business_id)
-        request = self.trade_requests.get_for_business(request_id, business_id=business_id)
         with self.foundation.repository.transaction():
             result = self.operational_assessment.assess(
                 request_id=request_id, business_id=business_id,

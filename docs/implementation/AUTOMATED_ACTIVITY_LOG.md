@@ -23628,3 +23628,14 @@
 - `c9ce4581b4b4` docs: clarify TIA reuse of Group research source registry
 
 <!-- activity-event:push:c9ce4581b4b45ab4af18172d1e5bb1c360a07084 -->
+
+## 2026-12-10T13:08:03.897Z — PR #1312 edited: docs: record Owner approval and TIA capability gap assessment
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c9ce4581b4b45ab4af18172d1e5bb1c360a07084
+- Base: main
+- Merged: false
+- Merge commit: dfcd02f362a51e1ece1b1805c281f2dd04e5c4f0
+
+<!-- activity-event:pull_request:edited:5754910665:c9ce4581b4b45ab4af18172d1e5bb1c360a07084 -->

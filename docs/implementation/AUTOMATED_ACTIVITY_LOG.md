@@ -23541,3 +23541,14 @@
 - `f9d2dc09204c` docs: add TIA capability gap assessment baseline
 
 <!-- activity-event:push:f9d2dc09204caacbd4233d05cd49bdd07431fbc6 -->
+
+## 2026-12-10T13:04:34.818Z — PR #1312 opened: docs: record Owner approval and TIA capability gap assessment
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9d2dc09204caacbd4233d05cd49bdd07431fbc6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5754910665:f9d2dc09204caacbd4233d05cd49bdd07431fbc6 -->

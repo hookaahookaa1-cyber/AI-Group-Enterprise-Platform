@@ -34,7 +34,7 @@ jobs:
           test -f supabase/config.toml
           test "$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l)" -ge 2
 
-      - name: Apply migrations
+      - name: Preview pending migrations
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
         run: |
@@ -42,6 +42,12 @@ jobs:
             echo "::error::Missing repository Actions secret SUPABASE_W1_TEST_DB_URL."
             exit 1
           fi
+          supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+
+      - name: Apply migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
           supabase db push --db-url "$SUPABASE_DB_URL" --yes
 
       - name: Verify migration replay is a no-op
@@ -57,7 +63,7 @@ jobs:
           cache: pip
           cache-dependency-path: tests/integration/supabase_w1/requirements.txt
 
-      - name: Run S2 transaction and concurrency probes
+      - name: Run S1/S2 conformance probes
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
         run: |

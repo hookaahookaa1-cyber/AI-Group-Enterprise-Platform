@@ -24256,3 +24256,11 @@
 - `959f333fb611` test(tia): cover operational assessment history and incremental reruns
 
 <!-- activity-event:push:959f333fb611eae474a7516976ebbaf442a7332f -->
+
+## 2026-12-10T19:22:49.609Z — Push to refs/heads/feat/tia-operational-orchestration-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a83477065fb` fix(tia): import operational orchestration exports
+
+<!-- activity-event:push:4a83477065fba4167b95e91d0ca80788e2a11c1b -->

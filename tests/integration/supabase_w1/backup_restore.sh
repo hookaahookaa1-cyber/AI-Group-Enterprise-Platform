@@ -70,6 +70,11 @@ supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
 supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
 supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
 
+# Recreate Supabase platform roles referenced by grants in the exported custom schema.
+# These are inert NOLOGIN roles in the isolated restore target, not live credentials.
+docker exec "$container_name" psql --set ON_ERROR_STOP=1 -U postgres -d "$restore_db" \
+  -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;'
+
 # Restore the complete logical dump atomically into a separate PostgreSQL 17 container.
 cat roles.sql schema.sql data.sql | docker exec -i "$container_name" \
   psql --single-transaction --set ON_ERROR_STOP=1 -U postgres -d "$restore_db"

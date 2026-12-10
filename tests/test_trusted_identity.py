@@ -933,6 +933,67 @@ class TrustedAuthenticationAtomicityTests(unittest.TestCase):
             finally:
                 reopened.close()
 
+
+    def test_success_audit_append_then_error_rolls_back_new_sqlite_session(self):
+        import tempfile
+        import time
+        from pathlib import Path
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "authentication-append-then-error.sqlite3"
+            repository = SQLiteRegistryRepository(database)
+            repository.add_employee(Employee("EMP-APPEND", "Append Employee"))
+            repository.add_identity(PrincipalIdentity(
+                "PRINCIPAL-APPEND", "EMP-APPEND", status=IdentityStatus.ACTIVE
+            ))
+            now = int(time.time())
+            verifier = StubVerifier(VerifiedIdentityClaims(
+                "https://issuer.example", "append-subject", "tia-api",
+                now - 30, now + 3600, now - 10,
+            ))
+            app = FoundationApplication(
+                repository, credential_verifier=verifier,
+                expected_issuer="https://issuer.example", expected_audience="tia-api",
+            )
+            app.identity_bindings.add(ExternalIdentityBinding(
+                "https://issuer.example", "append-subject",
+                "PRINCIPAL-APPEND", "EMP-APPEND",
+            ))
+
+            append_audit = repository.append_audit
+
+            def append_then_raise(event):
+                append_audit(event)
+                if event.action == "identity.authentication.success":
+                    raise RuntimeError("simulated success audit post-append failure")
+
+            repository.append_audit = append_then_raise
+            with self.assertRaisesRegex(
+                RuntimeError, "success audit post-append failure",
+            ):
+                app.authenticate("valid-test-credential")
+            self.assertEqual((), app.sessions.list_for_employee("EMP-APPEND"))
+            self.assertFalse(any(
+                event.action == "identity.authentication.success"
+                for event in repository.audit_events
+            ))
+
+            repository.close()
+            reopened = SQLiteRegistryRepository(database)
+            try:
+                reopened_app = FoundationApplication(reopened)
+                self.assertEqual((), reopened_app.sessions.list_for_employee("EMP-APPEND"))
+                self.assertFalse(any(
+                    event.action == "identity.authentication.success"
+                    for event in reopened.audit_events
+                ))
+            finally:
+                reopened.close()
+
+
 class EC05FacadeCharacterizationTests(unittest.TestCase):
     """Current-behavior characterization only; these tests do not approve policy."""
 

@@ -24320,3 +24320,11 @@
 - `4b3c6382bdf6` chore(tia): remove redundant request lookup
 
 <!-- activity-event:push:4b3c6382bdf6fa8cbe2248e272192da647a16c3a -->
+
+## 2026-12-10T19:24:05.757Z — Push to refs/heads/feat/tia-operational-orchestration-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4167d8dbd952` feat(tia): show operational input provenance in reports
+
+<!-- activity-event:push:4167d8dbd952d920f9fc5a4a7d862ee58593ac42 -->

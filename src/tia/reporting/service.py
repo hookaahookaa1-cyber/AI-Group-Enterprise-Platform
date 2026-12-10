@@ -201,7 +201,7 @@ class TIAReportService:
                 )
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
         operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
-        sections.append(ReportSection("8. Operational Analysis Readiness & History", operational_body))
+        sections.append(ReportSection("7A. Operational Analysis Readiness & History", operational_body))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "
             + "; ".join(
@@ -211,7 +211,7 @@ class TIAReportService:
             for item in risk_reviews
         ) or "No manual offer risk reviews are recorded."
         sections.append(ReportSection(
-            "9. Risk Review", risk_body,
+            "8. Risk Review", risk_body,
             tuple(sorted({
                 ref for item in risk_reviews for flag in item.flags
                 for ref in flag.evidence_ids
@@ -222,7 +222,7 @@ class TIAReportService:
             for item in evidence_items
         ) or "No source evidence is linked to the included records."
         sections.append(ReportSection(
-            "10. Source Evidence Register", evidence_body,
+            "9. Source Evidence Register", evidence_body,
             tuple(item.evidence_id for item in evidence_items),
         ))
 
@@ -255,7 +255,7 @@ class TIAReportService:
                     open_items.append(f"Operational module {result.module.value} is ready for qualified review; no legal/customs/tax clearance is implied.")
         unique_open_items = tuple(dict.fromkeys(value for value in open_items if value.strip()))
         sections.append(ReportSection(
-            "11. Open Items & Limitations",
+            "10. Open Items & Limitations",
             "\n".join([*(f"- {item}" for item in unique_open_items), *(f"- Limitation: {item}" for item in self.LIMITATIONS)])
             or "No open items recorded.",
         ))

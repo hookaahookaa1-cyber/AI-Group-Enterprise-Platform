@@ -305,10 +305,6 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
         ).fetchone()[0])
         self.assertFalse(self.connection.in_transaction)
 
-        self.connection.close()
-        self.connection = sqlite3.connect(":memory:")
-        # A fresh connection cannot see the in-memory database; the assertions
-        # above prove rollback on the transaction-owning connection itself.
 
 
 if __name__ == "__main__":

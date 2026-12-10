@@ -23991,3 +23991,11 @@
 - `c7c7c492a0a0` test(tia): place persistence acceptance in repository suite
 
 <!-- activity-event:push:c7c7c492a0a0cf9ca1436b1d2b1f10326b87ead7 -->
+
+## 2026-12-10T19:10:45.393Z — Push to refs/heads/feat/tia-progressive-request-configuration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1cd7d51dea3` test(tia): cover progressive export intake through authenticated API
+
+<!-- activity-event:push:b1cd7d51dea37691aac112a975c7bdd811607f7e -->

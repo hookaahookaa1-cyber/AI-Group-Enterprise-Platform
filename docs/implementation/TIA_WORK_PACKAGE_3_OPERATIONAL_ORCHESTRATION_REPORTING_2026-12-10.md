@@ -1,0 +1,44 @@
+# TIA Work Package 3 — Operational Orchestration & Unified Reporting
+
+**Status:** Implemented on a feature branch; awaiting PR review and CI execution.  
+**Dependency:** Work Package 2 / PR #1318, stacked on Work Package 1 / PR #1317.
+
+## Scope delivered
+
+- Adds immutable operational assessment records with a monotonically increasing version per request and Business.
+- Persists input snapshots, all seven module readiness results, module fingerprints, a combined fingerprint, assessment timestamp and exact Group/Business scope.
+- Adds a service that loads the request through the existing request repository, checks exact Business scope, assesses readiness and persists a new version only when a relevant module fingerprint changes.
+- Fingerprints are module-local. A change to a shipping input does not force a landed-cost or tax module to be recalculated when their own relevant inputs and selection state are unchanged.
+- Unchanged module results are carried forward from the preceding assessment version. The response identifies whether the assessment was reused and which modules changed.
+- Exposes orchestration through the authenticated TIA application facade and a CSRF-protected API route:
+  `POST /api/v1/tia/requests/{request_id}/operational-assessments?business_id=...`
+- Allows the unified report service to include operational assessment history, readiness statuses, missing inputs, qualified-review flags and limitations when the optional operational repository is configured.
+
+## Data and security boundaries
+
+- Uses the existing `tia_trade_requests` repository as the request authority; does not create a parallel request registry.
+- Assessment persistence is a reference SQLite adapter using caller-managed connections and exact Business filtering. Authorization remains in `TIAApplication` / Foundation.
+- No D03 source/evidence records are copied or recreated. `source_reference` values remain references supplied by the caller; they are not treated as validated evidence.
+- Legal/compliance, customs and tax statuses remain `REVIEW_REQUIRED` when their declared inputs are present. No clearance, tax base, tariff, HS classification, legal conclusion, route schedule, freight quote or insurance premium is inferred.
+- The service stores readiness assessments, not operational calculations. The existing explicit-input landed-cost calculator remains separate and unchanged.
+- This is not production wiring. The repository is a caller-managed reference adapter; no production database, identity, provider, or deployment activation is implied.
+
+## Idempotency and incremental behavior
+
+For each module, the fingerprint includes:
+- Whether that module is selected on the request.
+- Only the inputs declared by that module's readiness contract.
+- Each included input's value, source reference and observation timestamp.
+
+When all seven module fingerprints match the latest assessment, the service returns the previous record with `reused=true` and writes no duplicate history row. If one or more fingerprints change, a new version is persisted; only changed modules use fresh engine results, while unchanged module results are carried forward. Changes to unrelated, unused input keys do not trigger a rerun.
+
+## Validation coverage added
+
+The integrated acceptance test covers:
+- First assessment persistence and version 1.
+- Repeated identical inputs reuse the same assessment without a new history row.
+- A shipping-only input change creates version 2 and identifies shipping as the only changed module.
+- Unchanged landed-cost readiness is preserved.
+- History round-trip and Business-scope isolation.
+
+Tests have been added but are not claimed as passed until an execution result is available from CI or a verified local run.

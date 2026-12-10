@@ -20305,3 +20305,14 @@
 - `5953e71dd734` docs(w1): refresh Foundation producer helper fan-in evidence (#1267)
 
 <!-- activity-event:push:5953e71dd73454865d7b352cd73a7c6f9a54ea2b -->
+
+## 2026-12-10T02:35:37.670Z — PR #1265 closed: docs(w0): reconcile AD-001 to AD-007 source and CI evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ceb1127e57c8155c762e140222dc65c595eb9cca
+- Base: main
+- Merged: true
+- Merge commit: d052be7f89f36effa84d2a7c73dff3695e578c94
+
+<!-- activity-event:pull_request:closed:5743522847:ceb1127e57c8155c762e140222dc65c595eb9cca -->

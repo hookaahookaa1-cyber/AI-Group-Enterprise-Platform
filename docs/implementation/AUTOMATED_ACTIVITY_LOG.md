@@ -21834,3 +21834,13 @@
 - `f49f4c581ab0` docs(w1): review EC-02 denial audit operational channel gap
 
 <!-- activity-event:push:f49f4c581ab0d61217e2097b3681d432910e0679 -->
+
+## 2026-12-10T03:53:02.407Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7574392450
+- First line: Additional D01 operational gap review merged: #1287. It confirms that EC-02 denial append failure preserves DENIED/NOT_FOUND but currently has only best-effort logging; no trusted incident-create or trusted notification-create API exists. L
+
+<!-- activity-event:comment:7574392450 -->

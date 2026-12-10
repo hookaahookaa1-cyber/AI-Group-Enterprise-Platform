@@ -24535,3 +24535,14 @@
 - `d09637117ff8` ci(tia): run acceptance suite on stacked branch pushes
 
 <!-- activity-event:push:d09637117ff8ad2767c63ab0f4edcec77c7f84fc -->
+
+## 2026-12-10T19:31:55.932Z — PR #1321 opened: ci(tia): add operational acceptance workflow
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d09637117ff8ad2767c63ab0f4edcec77c7f84fc
+- Base: feat/tia-end-to-end-operational-acceptance
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5761589816:d09637117ff8ad2767c63ab0f4edcec77c7f84fc -->

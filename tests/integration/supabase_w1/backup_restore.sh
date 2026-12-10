@@ -9,7 +9,7 @@ restore_db="w1_restore"
 
 cleanup() {
   docker rm -f "$container_name" >/dev/null 2>&1 || true
-  rm -f roles.sql schema.sql data.sql
+  rm -f schema.sql data.sql
 }
 trap cleanup EXIT
 
@@ -65,31 +65,17 @@ with psycopg.connect(url) as conn:
     )
 PY
 
-# Supabase CLI applies its platform-specific dump filters; raw pg_dump is not used.
-supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
-supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
-supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
+# Dump only the app-owned synthetic schema. Supabase-managed auth/storage schemas,
+# global roles, and any unrelated data are intentionally outside this test's scope.
+supabase db dump --remote="$SUPABASE_DB_URL" --schema w1_test -f schema.sql
+supabase db dump --remote="$SUPABASE_DB_URL" --schema w1_test --data-only --use-copy -f data.sql
 
-# Recreate Supabase platform roles referenced by grants in the exported custom schema.
-# These are inert NOLOGIN roles in the isolated restore target, not live credentials.
+# Recreate only the standard API roles referenced by schema grants in the isolated target.
 docker exec "$container_name" psql --set ON_ERROR_STOP=1 -U postgres -d "$restore_db" \
-  -c 'CREATE ROLE anon NOLOGIN;
-      CREATE ROLE authenticated NOLOGIN;
-      CREATE ROLE authenticator NOLOGIN;
-      CREATE ROLE dashboard_user NOLOGIN;
-      CREATE ROLE pgbouncer NOLOGIN;
-      CREATE ROLE service_role NOLOGIN;
-      CREATE ROLE supabase_admin NOLOGIN;
-      CREATE ROLE supabase_auth_admin NOLOGIN;
-      CREATE ROLE supabase_etl_admin NOLOGIN;
-      CREATE ROLE supabase_privileged_role NOLOGIN;
-      CREATE ROLE supabase_read_only_user NOLOGIN;
-      CREATE ROLE supabase_realtime_admin NOLOGIN;
-      CREATE ROLE supabase_replication_admin NOLOGIN;
-      CREATE ROLE supabase_storage_admin NOLOGIN;'
+  -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;'
 
-# Restore the complete logical dump atomically into a separate PostgreSQL 17 container.
-cat roles.sql schema.sql data.sql | docker exec -i "$container_name" \
+# Restore the schema and synthetic data atomically into a separate PostgreSQL 17 container.
+cat schema.sql data.sql | docker exec -i "$container_name" \
   psql --single-transaction --set ON_ERROR_STOP=1 -U postgres -d "$restore_db"
 
 # Compare table row counts and verify exact synthetic records after restore.

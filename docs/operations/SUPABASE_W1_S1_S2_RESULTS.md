@@ -4,7 +4,7 @@
 **Branch:** `test/w1-supabase-s1-s2`  
 **Commit:** `3e97bc314bab5c80250c2b8c460e0c1e8ad9394d`  
 **Target:** disposable Supabase project `AI-Group-W1-Test` (`vbecvsoguniwydhselvt`)  
-**Result:** PASS for the defined S1/S2 test scope only.
+**Result:** PASS for the defined S1/S2 test scope only. Final clean rerun: [GitHub Actions run #7](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48462763084).
 
 ## Evidence
 
@@ -28,9 +28,13 @@ The post-commit acknowledgement-loss case is a controlled application-level simu
 
 Supabase's table inspection returned an advisory that RLS is disabled on the four `w1_test` tables. This is a synthetic, disposable test schema; no real application data was inserted. Do not expose this schema through the Data API or use it for production. RLS remediation has deliberately not been auto-applied because enabling RLS without a reviewed policy can block intended test access. Confirm schema exposure and decide the test-only access policy before any broader use.
 
-## Remaining cleanup
+## Cleanup verification
 
-The test schema and synthetic rows remain in the disposable project pending a dedicated cleanup migration and verification. The GitHub Actions secret and disposable Supabase project also remain. Remove them only after cleanup evidence is retained.
+- Added cleanup migration \`20261210031327_w1_s1_s2_test_cleanup.sql\` to drop only the disposable \`w1_test\` schema.
+- Final workflow recreates the isolated schema only for the probes, then drops it in an \`if: always()\` cleanup step.
+- Final run #7 completed successfully, including the cleanup step.
+- Live Supabase inspection after the run returned no tables in \`w1_test\`; migration history retains all three migration records.
+- The disposable Supabase project and GitHub Actions secret remain available for the next W1 test suites; no production project was touched.
 
 ## W1 status
 

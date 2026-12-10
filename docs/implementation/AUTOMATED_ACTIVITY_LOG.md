@@ -22488,3 +22488,14 @@
 - `4ffdf674831e` test: cover evidence audit append-then-error rollback (#1295)
 
 <!-- activity-event:push:4ffdf674831e4e3450c3198bde39051e971e6315 -->
+
+## 2026-12-10T04:18:24.688Z — PR #1295 closed: test: cover evidence audit append-then-error rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 329ab4b8af7a0756df026be49ca617554f64e721
+- Base: main
+- Merged: true
+- Merge commit: 4ffdf674831e4e3450c3198bde39051e971e6315
+
+<!-- activity-event:pull_request:closed:5747428804:329ab4b8af7a0756df026be49ca617554f64e721 -->

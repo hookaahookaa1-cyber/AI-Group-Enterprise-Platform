@@ -23304,3 +23304,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/ai-group-company-factory-intelligence-alignment-20261210:c3f3c1fc2273281714cda2207790b7abd995be9b -->
+
+## 2026-12-10T05:47:08.910Z — Push to refs/heads/docs/ai-group-company-factory-intelligence-alignment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `00b7a0120e9d` docs(vision): align Group Intelligence with Company Factory and TIA roles
+
+<!-- activity-event:push:00b7a0120e9dd147e28cb297d6b7be7fc5905e12 -->

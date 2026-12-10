@@ -520,8 +520,11 @@ class TIAApplication:
                 request_id=request_id, business_id=business_id,
                 inputs=inputs, assessed_at=assessed_at,
             )
-            if not result.reused:
-                self._audit(actor, "tia.operational_analysis.run", "operational_assessment", result.record.assessment_id, business_id)
+            self._audit(
+                actor,
+                "tia.operational_analysis.reuse" if result.reused else "tia.operational_analysis.run",
+                "operational_assessment", result.record.assessment_id, business_id,
+            )
         return result
     def generate_report_as(
         self, context: TrustedRequestContext, *,

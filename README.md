@@ -4,7 +4,7 @@ Enterprise AI Group Platform — Shared Foundation, Core Systems and TIA Impleme
 
 ## Project Scope
 
-This repository contains the implementation baseline for the AI Group digital enterprise platform. TIA is the first business activity implemented on the shared, multi-company and multi-business foundation.
+This repository contains the implementation baseline for the AI Group digital enterprise platform. TIA is the first specialized operating business on the shared, multi-company and multi-business foundation. Under Owner-approved DEC-PROGRAM-001, TIA product design and bounded non-production development may proceed in parallel with Group Foundation work; production integration remains gated by accepted Group controls and W7.
 
 ## Governing Sources
 
@@ -33,7 +33,7 @@ EC-02 permission rule: on proven Foundation-bound paths the event action is the 
 
 ## Non-Negotiable Controls
 
-- Holding Foundation first; TIA is built on shared foundations.
+- Accept the Holding Foundation before TIA production integration; bounded TIA product development may proceed in parallel under DEC-PROGRAM-001.
 - Multi-company / multi-business boundaries and tenant isolation from the beginning.
 - Provider/model agnostic integrations; configuration and secrets stay outside source code.
 - No paid services, subscriptions, billing activation, or financial commitments without Owner approval.

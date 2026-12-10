@@ -502,3 +502,40 @@ The Group Core must accept instructions and information through typed text, voic
 Telegram is a Group-wide companion interaction and notification interface, not a TIA-only alert bot. It supports text, voice/audio, supported files/images, clarifications, status requests and secure deep links. The full Document Center and rich management experience remain available in the web/mobile Command Center, including authorized document preview/open/download, metadata, versions, reviews and linked records.
 
 This requirement is specified canonically in `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md` and elaborates AD-037/038/058 and existing platform services. It is part of the full enterprise target; W0–W7 sequencing and acceptance gates remain unchanged. Owner approval does not assert that the UI, Telegram adapter, transcription, document preview or integrations are already implemented.
+
+
+## 20. Owner-confirmed AI Group / Company Factory / TIA / Group Intelligence reconciliation — 10 December 2026
+
+This current-main reconciliation consolidates the already approved decisions DEC-GROUP-004, DEC-VENTURE-003 and DEC-VENTURE-004 with the Owner's clarified operating model. It does not create a new department, architecture ID, legal entity, phase or production authority.
+
+### 20.1 Institutional and business roles
+
+- **AI Group** is the parent enterprise and shared operating platform for a portfolio of specialized operating businesses. The CEO / Group Orchestrator is the primary intake and coordination point for Owner ideas and instructions; direct routing to an existing department or Company remains available under the same governance.
+- **Enterprise Company Factory (AD-066)** evaluates whether an idea should remain an idea, become a bounded project, continue inside an existing business, or justify a separately scoped platform Company. For an approved continuing business it prepares a tailored Company Blueprint and coordinates staged provisioning of its operating model, capabilities, workforce/agents, systems, workflows, shared services, identity and digital presence.
+- **Company digital operations** are tailored to the business model and may include brand, website, landing pages, social and official communication channels, lead capture/CRM, permitted lead generation, marketing/content workflows, customer/supplier journeys, bookings/orders, analytics, task/agent monitoring and KPIs. These are target capabilities; purchases, paid accounts/providers, publication, live outreach, legal formation, production activation and launch remain separately gated.
+- **TIA** is the first specialized operating business, focused on trade facilitation and commercial intelligence. It handles trade discovery, buyer/supplier/service-provider research and verification, product/capability/offer analysis, commercial feasibility, controlled correspondence preparation and outcome tracking. It is not the parent Group or owner of the entire Group opportunity portfolio.
+
+### 20.2 Group Intelligence and shared commercial knowledge
+
+DEC-GROUP-004 establishes the Group-wide commercial knowledge-sharing default. Reusable discoveries, knowledge and source/evidence references are Group resources unless a specific restriction is justified and documented. Originating Companies retain ownership and accountability for source records, contracts, transactions, budgets and legal obligations; provenance and complete version history remain mandatory.
+
+The dedicated Group Intelligence Authority is the purpose-bound cross-company analytical principal. Ordinary Company Agents remain Company/Business-scoped. Runtime full-detail reads are not claimed until W1 identity, authorization, audit and read-completeness controls are implemented and accepted. This model is shared Group intelligence with governed analytical access—not isolated knowledge silos and not unrestricted pooling of all operational records.
+
+### 20.3 Opportunity lifecycle and routing
+
+Group Intelligence connects demand-led, capability-led and hybrid signals across Companies. D07 coordinates Group opportunity qualification and portfolio routing with D03 research, D04 knowledge, D02 technical access/security, D01 operational feasibility, D06 economics, D05 legal/classification guidance and relevant Company owners. Qualified opportunities route to the suitable existing business or TIA; when no current business is suitable, D07 may refer the opportunity to Company Factory for idea/project/operating-business evaluation.
+
+### 20.4 Documentation and delivery disposition
+
+The consolidated target is recorded in:
+- docs/vision/AI_GROUP_TIA_VISION_BASELINE.md (Vision Baseline 1.1).
+- docs/vision/APPENDIX_B_GROUP_INTELLIGENCE_AND_OPPORTUNITY_CREATION.md.
+- docs/product/GROUP_ENTERPRISE_WORKSPACE_PRODUCT_AND_ARCHITECTURE_VISION.md (§§16–17).
+- docs/strategy/ENTERPRISE_COMPANY_FACTORY_CAPABILITY.md (§§18–19).
+- docs/organization/departments/D07_STRATEGY_BUSINESS_DEVELOPMENT_DOS.md (§12).
+- docs/architecture/ARCHITECTURE_BASELINE.md.
+- docs/implementation/W0_GROUP_INTELLIGENCE_SHARING_ALIGNMENT_ADDENDUM_2026-12-10.md.
+
+The previous company digital identity and Company Factory proposals (#985 and #988) were closed without merge; their relevant target requirements are now consolidated into the canonical product and Company Factory documents. The earlier standalone Group Intelligence Appendix B proposal (#1080) is superseded by the integrated Appendix B and cross-document alignment increment.
+
+This is documentation alignment only. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the W0 source register, Master Execution Plan and Phase Tracker remain controlling for actual implementation and acceptance. No runtime, schema, permissions, credentials, provider, external communication, legal, financial, production or launch action is authorized by this reconciliation.

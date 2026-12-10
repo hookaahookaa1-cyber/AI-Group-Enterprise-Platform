@@ -56,6 +56,13 @@ jobs:
         run: |
           supabase db push --db-url "$SUPABASE_DB_URL" --yes
 
+      - name: Prepare ephemeral schema for conformance probes
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261210010000_w1_s1_s2_test_schema.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261210020000_w1_s1_s2_schema_evolution.sql
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -70,4 +77,11 @@ jobs:
           python -m pip install -r tests/integration/supabase_w1/requirements.txt
           pytest -q tests/integration/supabase_w1
 
-# Triggered verification run after the isolated test database secret was configured.
+      - name: Clean up ephemeral test schema
+        if: always()
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ]; then
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c 'drop schema if exists w1_test cascade;'
+          fi

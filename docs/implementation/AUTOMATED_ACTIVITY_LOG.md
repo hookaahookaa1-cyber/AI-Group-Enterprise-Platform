@@ -24007,3 +24007,14 @@
 - `b49198349f0f` feat(tia): include trade archetype and geography in reports
 
 <!-- activity-event:push:b49198349f0f6958e079a11eb6e93e3e5a1eb838 -->
+
+## 2026-12-10T19:11:10.370Z — PR #1317 opened: feat(tia): progressive request intake and trade archetypes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b49198349f0f6958e079a11eb6e93e3e5a1eb838
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5761262991:b49198349f0f6958e079a11eb6e93e3e5a1eb838 -->

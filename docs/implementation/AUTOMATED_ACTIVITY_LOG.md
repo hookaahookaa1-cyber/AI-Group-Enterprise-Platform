@@ -22130,3 +22130,11 @@
 - First line: EC-12 current-main revalidation merged as #1290. It corrects the stale source-map characterization: post-start gateway denials now terminate as `not_executed_before_provider`, while pre-start local ToolBroker rejections can still lack a TIA
 
 <!-- activity-event:comment:7574580033 -->
+
+## 2026-12-10T04:04:58.966Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6eb9c0f13af7` docs(w1): reconcile EC-01 authentication failure producers (#1289)
+
+<!-- activity-event:push:6eb9c0f13af7ed9f2b7c0105d73bb3245aa78939 -->

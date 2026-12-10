@@ -24554,3 +24554,11 @@
 - `ab8e9aad4728` fix(tia): deny unknown business scopes safely
 
 <!-- activity-event:push:ab8e9aad472861793c9def715207accf3c42b39f -->
+
+## 2026-12-10T19:35:33.452Z — Push to refs/heads/ci/tia-operational-acceptance-tests: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1dce8d4caf61` test(tia): align discovery test with progressive intake
+
+<!-- activity-event:push:1dce8d4caf61a05a964c34f2b82001fef756dfdf -->

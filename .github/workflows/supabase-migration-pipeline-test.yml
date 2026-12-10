@@ -1,0 +1,46 @@
+name: Supabase migration pipeline test
+
+on:
+  push:
+    branches:
+      - test/supabase-migration-pipeline
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-migration-pipeline-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-migration-pipeline-test
+  cancel-in-progress: false
+
+jobs:
+  deploy-test-migrations:
+    name: Deploy test migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate migration files
+        run: |
+          test -f supabase/config.toml
+          test -n "$(find supabase/migrations -maxdepth 1 -type f -name "*.sql" -print -quit)"
+
+      - name: Apply migrations to the dedicated test project
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing repository Actions secret SUPABASE_DB_URL."
+            exit 1
+          fi
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes

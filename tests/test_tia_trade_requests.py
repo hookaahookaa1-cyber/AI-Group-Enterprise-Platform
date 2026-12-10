@@ -7,13 +7,16 @@ from decimal import Decimal
 from group_foundation.models import Scope
 from tia.requests import (
     BuyerMode,
+    OperationalModule,
     ProductRequirements,
+    RequestStage,
     SQLiteTradeRequestRepository,
     TradeRequest,
     TradeRequestLifecycle,
     TradeRequestStatus,
     TradeRequestValidationError,
     TradeRequestConcurrencyConflict,
+    TradeType,
 )
 
 
@@ -59,13 +62,60 @@ class TradeRequestLifecycleTests(unittest.TestCase):
         self.assertEqual(request.product.insoluble_impurities_max_pct, Decimal("0.2"))
         self.assertTrue(any("TOTOX" in item for item in request.open_questions))
 
-    def test_request_may_not_enter_discovery_without_mandatory_fields(self):
+    def test_initial_discovery_does_not_require_market_or_volume_to_be_known(self):
         request = sample_request(target_countries=(), annual_quantity_tonnes=None)
-        with self.assertRaises(TradeRequestValidationError):
-            TradeRequestLifecycle.transition(
-                request, target=TradeRequestStatus.READY_FOR_DISCOVERY,
-                actor_id="EMP-002", occurred_at="2026-11-27T08:10:00Z",
-            )
+        ready = TradeRequestLifecycle.transition(
+            request, target=TradeRequestStatus.READY_FOR_DISCOVERY,
+            actor_id="EMP-002", occurred_at="2026-11-27T08:10:00Z",
+        )
+        active = TradeRequestLifecycle.transition(
+            ready, target=TradeRequestStatus.IN_DISCOVERY,
+            actor_id="EMP-002", occurred_at="2026-11-27T08:11:00Z",
+        )
+        self.assertEqual(active.status, TradeRequestStatus.IN_DISCOVERY)
+        self.assertTrue(active.completeness.is_searchable)
+
+    def test_later_stages_report_only_their_own_missing_information(self):
+        request = sample_request(
+            target_countries=(), annual_quantity_tonnes=None,
+            product=ProductRequirements("Polish Apples"),
+        )
+        discovery = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.INITIAL_DISCOVERY,
+        )
+        matching = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.PRODUCT_MATCHING,
+        )
+        qualification = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.COMMERCIAL_QUALIFICATION,
+        )
+        self.assertEqual(discovery.missing_fields, ())
+        self.assertEqual(matching.missing_fields, ("product.grade_or_intended_use",))
+        self.assertIn("annual_quantity_tonnes", qualification.missing_fields)
+
+    def test_trade_archetypes_geography_and_optional_modules_round_trip(self):
+        request = sample_request(
+            trade_type=TradeType.CROSS_TRADE,
+            supplier_countries=("Peru", "Morocco", "Mauritania"),
+            origin_countries=("Peru",),
+            buyer_country="China",
+            destination_country="China",
+            selected_operational_modules=(
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.TAX,
+            ),
+        )
+        self.repository.create(request)
+        loaded = self.repository.get(request.request_id)
+        self.assertEqual(loaded.trade_type, TradeType.CROSS_TRADE)
+        self.assertEqual(loaded.supplier_countries, ("Peru", "Morocco", "Mauritania"))
+        self.assertEqual(loaded.origin_countries, ("Peru",))
+        self.assertEqual(loaded.buyer_country, "China")
+        self.assertEqual(loaded.destination_country, "China")
+        self.assertEqual(
+            loaded.selected_operational_modules,
+            (OperationalModule.SHIPPING_FEASIBILITY, OperationalModule.TAX),
+        )
 
     def test_request_enters_discovery_when_minimum_fields_exist(self):
         request = sample_request()

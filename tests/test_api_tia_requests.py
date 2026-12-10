@@ -191,6 +191,45 @@ class TIARequestApiTests(unittest.TestCase):
         self.client.close()
         self.connection.close()
 
+    def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Egyptian coal market discovery",
+                "trade_type": "export",
+                "product": {"product_name": "Egyptian Coal"},
+                "selected_operational_modules": [
+                    "shipping_feasibility", "customs_trade", "tax"
+                ],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        payload = created.json()
+        self.assertEqual(payload["trade_type"], "export")
+        self.assertEqual(payload["selected_operational_modules"], [
+            "shipping_feasibility", "customs_trade", "tax"
+        ])
+        self.assertEqual(payload["target_countries"], [])
+        self.assertIsNone(payload["annual_quantity_tonnes"])
+        self.assertIsNone(payload["product"]["grade_or_intended_use"])
+
+        request_id = payload["request_id"]
+        for expected, target in [
+            (1, "ready_for_discovery"), (2, "in_discovery"),
+        ]:
+            response = self.client.patch(
+                f"/api/v1/tia/requests/{request_id}",
+                params={"business_id": "BUS-TIA"},
+                headers=self.headers,
+                json={"expected_version": expected, "target_status": target},
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+
     def test_routes_are_opt_in_and_require_the_same_foundation(self):
         paths = {route.path for route in create_app().routes}
         self.assertNotIn("/api/v1/tia/requests", paths)

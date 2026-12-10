@@ -23312,3 +23312,11 @@
 - `00b7a0120e9d` docs(vision): align Group Intelligence with Company Factory and TIA roles
 
 <!-- activity-event:push:00b7a0120e9dd147e28cb297d6b7be7fc5905e12 -->
+
+## 2026-12-10T05:47:12.349Z — Push to refs/heads/docs/ai-group-company-factory-intelligence-alignment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe2ee7e5292c` docs(w0): clarify Group Intelligence sharing alignment
+
+<!-- activity-event:push:fe2ee7e5292c103911a5c9738d722b8a8671c286 -->

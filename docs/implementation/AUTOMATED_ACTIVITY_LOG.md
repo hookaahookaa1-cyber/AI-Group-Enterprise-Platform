@@ -23563,3 +23563,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48552262687:1:success -->
+
+## 2026-12-10T13:05:41.318Z — Push to refs/heads/docs/tia-capability-gap-assessment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aeeebb36f334` docs: clarify TIA and D07 opportunity ownership boundary
+
+<!-- activity-event:push:aeeebb36f334ed94d67ed9a48c315db7d850bf2d -->

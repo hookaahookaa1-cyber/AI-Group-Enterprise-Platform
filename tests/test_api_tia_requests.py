@@ -383,8 +383,17 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/tia/analyses", paths)
         self.assertNotIn("/api/v1/tia/reports", paths)
         self.assertNotIn("/api/v1/tia/offers/{offer_id}/risk-reviews", paths)
+        self.assertNotIn("/api/v1/tia/requests/{request_id}/operational-assessments", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
+        configured = create_app(
+            foundation_application=self.foundation, tia_application=self.tia,
+        )
+        configured_paths = {route.path for route in configured.routes}
+        self.assertIn(
+            "/api/v1/tia/requests/{request_id}/operational-assessments",
+            configured_paths,
+        )
 
     def test_list_discovery_candidates_is_business_scoped_and_source_linked(self):
         created = self.client.post(

@@ -21250,3 +21250,11 @@
 - `0fc15b5ee2ef` docs(w1): point backup restore evidence to final recovery run
 
 <!-- activity-event:push:0fc15b5ee2efba45c679e7c6299c3547ecb75bed -->
+
+## 2026-12-10T03:28:22.854Z — Push to refs/heads/test/w1-supabase-s1-s2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f8ab323c66d` test(w1): verify immutable event equality and conflict semantics
+
+<!-- activity-event:push:2f8ab323c66d183321f917ff1067d4b1777cb9dd -->

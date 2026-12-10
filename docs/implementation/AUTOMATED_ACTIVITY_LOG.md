@@ -24444,3 +24444,11 @@
 - `666a60930b95` test(tia): cover authenticated operational API and report integration
 
 <!-- activity-event:push:666a60930b95d9e57d15317279547b99d748ed9e -->
+
+## 2026-12-10T19:28:41.865Z — Push to refs/heads/feat/tia-end-to-end-operational-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5095b874f518` test(tia): preserve progressive intake across pilot archetypes
+
+<!-- activity-event:push:5095b874f5181841eaea5b2ab51efaf77360e76b -->

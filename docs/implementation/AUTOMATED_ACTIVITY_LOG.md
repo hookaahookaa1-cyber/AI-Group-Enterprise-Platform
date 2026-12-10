@@ -22553,3 +22553,14 @@
 - `d0f59cbdfecb` test: keep catalog rollback fixture connection open
 
 <!-- activity-event:push:d0f59cbdfecbd64903944f4d3a000585f38a077b -->
+
+## 2026-12-10T04:19:28.726Z — PR #1297 opened: test: cover catalog approval transition append-then-error rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d0f59cbdfecbd64903944f4d3a000585f38a077b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5747455265:d0f59cbdfecbd64903944f4d3a000585f38a077b -->

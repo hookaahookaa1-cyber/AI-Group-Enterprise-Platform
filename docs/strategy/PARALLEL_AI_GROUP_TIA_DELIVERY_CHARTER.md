@@ -3,7 +3,7 @@
 **Document ID:** DEC-PROGRAM-001  
 **Version:** 1.0  
 **Date:** 2026-12-10  
-**Status:** Proposed for Owner confirmation  
+**Status:** OWNER-APPROVED DELIVERY DIRECTION — CAPABILITY GAP ASSESSMENT IN PROGRESS  
 **Scope:** Delivery sequencing and capability baseline only. This document does not authorize production activation, external communications, paid services, legal commitments, or changes to protected security/governance controls.
 
 ---
@@ -250,8 +250,10 @@ These actions require their respective explicit approvals and governance gates. 
 
 ## 10. Acceptance criteria for this charter
 
-This charter is ready to be treated as the governing parallel-delivery baseline when:
-- The Owner confirms the two-workstream model and its boundaries.
+Owner acceptance note — 2026-12-10: The Owner confirmed the two-workstream model and instructed execution. This accepts the program direction and boundaries; it does not constitute production approval or waive any platform gate.
+
+The remaining operationalization criteria are:
+- The Owner-approved direction is recorded in the project baseline.
 - The TIA capability baseline is mapped to existing project requirements and architecture records.
 - The repository-backed capability gap assessment is completed with evidence.
 - Every Group dependency has an owner, contract, status, and acceptance criterion.

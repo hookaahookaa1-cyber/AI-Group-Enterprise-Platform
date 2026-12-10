@@ -33,13 +33,13 @@
 
 This is a successful logical export/import test of the app-owned schema. It is **not** proof of Supabase-managed automated backups, point-in-time recovery (PITR), a full project clone, or a disaster-recovery restore into a separate hosted Supabase project.
 
-The Supabase CLI dump intentionally excludes platform-managed schemas such as Auth and Storage and extension-managed schemas. Those services need separate recovery/continuity treatment; this test did not validate their data or configuration.
+The Supabase CLI dump intentionally excludes platform-managed schemas such as Auth and Storage and extension-managed schemas. Those services need separate recovery/continuity treatment; this test did not validate their data or configuration. See the [Supabase CLI dump reference](https://supabase.com/docs/reference/cli/supabase-db-dump).
 
 The restore target was an ephemeral PostgreSQL container in the same CI job. It proves that the app-owned schema dump is restorable, but it does not yet prove durable off-site retention, encryption/key recovery, independent failure-domain storage, retention policy, or a scheduled restore drill.
 
 ## Free-tier evaluation
 
-Supabase Free does not provide the same automated backup/PITR coverage as paid plans. The current candidate therefore requires a separate, tested process for recurring logical exports and independent off-site storage if it is to meet the group's durability requirements. Do not treat this successful CI restore as a substitute for those controls.
+Supabase confirms that Free projects do not receive automatic daily backups or PITR; manual CLI exports are available, and the platform recommends maintaining off-site backups. The current candidate therefore requires a separate, tested process for recurring logical exports and independent off-site storage if it is to meet the group's durability requirements. Do not treat this successful CI restore as a substitute for those controls. See the [Free-plan backup FAQ](https://supabase.com/kb/faqs/platform/free-plan-backups) and [Database Backups guide](https://supabase.com/docs/guides/platform/backups).
 
 ## Security note
 

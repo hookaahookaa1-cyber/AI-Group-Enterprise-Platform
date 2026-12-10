@@ -22735,3 +22735,14 @@
 - `9df98dfe2120` test: characterize scoped permission audit failure durability (#1300)
 
 <!-- activity-event:push:9df98dfe2120b628bc1162bf41930acc3f85c7fe -->
+
+## 2026-12-10T04:28:22.041Z — PR #1300 closed: test: characterize scoped permission audit failure durability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e1c30f5e76d4c461b2d349fde3ca8ec35ed7e2df
+- Base: main
+- Merged: true
+- Merge commit: 9df98dfe2120b628bc1162bf41930acc3f85c7fe
+
+<!-- activity-event:pull_request:closed:5747521841:e1c30f5e76d4c461b2d349fde3ca8ec35ed7e2df -->

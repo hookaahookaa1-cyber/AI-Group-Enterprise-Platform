@@ -510,6 +510,24 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             raise RuntimeError("Foundation read-model refresh requires an active caller-owned transaction")
         self._load_records()
 
+    def refresh_after_unit_of_work_rollback(self) -> None:
+        """Restore cached records after a shared outer Unit-of-Work rollback.
+
+        The shared Unit-of-Work owns the connection rollback. This callback
+        only refreshes this repository's in-memory read model after that
+        rollback has completed; it never commits, rolls back, or starts a
+        transaction itself.
+        """
+        if self._transaction_poisoned:
+            raise SQLiteRepositoryQuarantinedError(
+                "Foundation repository is quarantined after transaction cleanup failure"
+            )
+        if self._connection.in_transaction:
+            raise RuntimeError(
+                "read-model refresh after shared rollback requires an idle connection"
+            )
+        self._load_records()
+
     def _load_records(self) -> None:
         for name in (
             "groups", "companies", "businesses", "legal_entities", "departments",

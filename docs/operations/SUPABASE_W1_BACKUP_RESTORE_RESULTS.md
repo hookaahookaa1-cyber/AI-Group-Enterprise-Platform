@@ -1,7 +1,7 @@
 # Supabase W1 — Logical Backup/Restore Test Results
 
 **Result:** PASS for the app-owned synthetic schema logical backup/restore probe only.  
-**Workflow run:** https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48463969172  
+**Workflow run:** https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48464268438  
 **Branch:** `test/w1-supabase-s1-s2`  
 **Target source:** disposable Supabase project `AI-Group-W1-Test` (`vbecvsoguniwydhselvt`)  
 **Restore target:** separate ephemeral PostgreSQL 17 container in GitHub Actions.

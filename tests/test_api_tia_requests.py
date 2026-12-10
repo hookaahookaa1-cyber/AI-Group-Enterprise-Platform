@@ -218,6 +218,30 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertIsNone(payload["annual_quantity_tonnes"])
         self.assertIsNone(payload["product"]["grade_or_intended_use"])
 
+        apples = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Polish apples supplier discovery",
+                "trade_type": "import",
+                "supplier_countries": ["Poland"],
+                "buyer_country": "Egypt",
+                "destination_country": "Egypt",
+                "product": {"product_name": "Apples"},
+            },
+        )
+        self.assertEqual(apples.status_code, 201, apples.text)
+        apples_payload = apples.json()
+        self.assertEqual(apples_payload["trade_type"], "import")
+        self.assertEqual(apples_payload["supplier_countries"], ["Poland"])
+        self.assertEqual(apples_payload["buyer_country"], "Egypt")
+        self.assertEqual(apples_payload["destination_country"], "Egypt")
+        self.assertIsNone(apples_payload["product"]["grade_or_intended_use"])
+
         request_id = payload["request_id"]
         for expected, target in [
             (1, "ready_for_discovery"), (2, "in_discovery"),

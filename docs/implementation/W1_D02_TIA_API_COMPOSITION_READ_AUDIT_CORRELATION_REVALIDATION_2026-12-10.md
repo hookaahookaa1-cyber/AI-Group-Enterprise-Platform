@@ -61,7 +61,7 @@ The following eight exact TIA application read/list actions are observed in curr
 | `tia.rfq.read` | `get_rfq_as` | RFQ get | `rfq_draft` / RFQ ID |
 | `tia.offer.read` | `list_offers_as` | offer list for request | `trade_request` / request ID |
 
-All eight are Foundation application audit events with the authenticated employee actor, `scope_key=business:{business_id}`, fixed `outcome=completed`, fresh random `tia-audit:{uuid4().hex}` event ID and no explicit source correlation argument. The exact action policy disposition is FOUNDATION_ONLY under D05-W1-EC08-001 and D05-W1-FND062-001.
+All eight are Foundation application audit events with the authenticated employee actor, `scope_key=business:{business_id}`, fixed `outcome=completed`, fresh random `tia-audit:{uuid4().hex}` event ID and no explicit source correlation argument. The exact action policy disposition is FOUNDATION_ONLY under the FND-062 row-level disposition, as supplemented by D05-W1-FND062-001.
 
 ### Failure behavior established by source ordering
 
@@ -115,7 +115,7 @@ No new tests were run as part of this documentation review.
 ## 8. Status and non-authorization
 
 - D05 classification for the five additional list/transition actions: recorded in D05-W1-FND062-001; FOUNDATION_ONLY.
-- D05 classification for the previously approved read actions: unchanged under D05-W1-EC08-001.
+- D05 classification for the exact TIAApplication helper action set: FOUNDATION_ONLY for the 22 enumerated actions under the updated FND-062 row-level disposition.
 - TIA API production composition: NOT IDENTIFIED by bounded source search; external wiring UNKNOWN.
 - Ambient correlation inheritance: source capability proven; TIA persisted-event integration NOT PROVEN.
 - Read-after-access append/ack/read-back behavior: OPEN.

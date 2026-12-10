@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.99 — D02 FND-055 cleanup-failure quarantine implementation (2026-12-09)
+**Version:** 4.00 — Owner-approved parallel AI Group / TIA product-development direction (2026-12-10)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this PR increment:** `668996ca30bef7efa02b98bcd633ff3a654cc9f1` (2026-12-09; PR #1238 recorded the D02 remediation proposal)
@@ -16,9 +16,13 @@
 
 ## 1. Executive direction
 
-Complete the AI Group digital enterprise engine first, including its shared Foundation, operating systems, nine departmental P0 capabilities, Enterprise Company Factory and cross-department acceptance. Then complete TIA's integration and operational acceptance on top of the accepted Group engine. Day-One launch remains a separate Owner decision.
+Complete and accept the AI Group digital enterprise engine before TIA production integration and operational acceptance. In parallel, TIA product requirements, architecture, bounded non-production implementation and testing may proceed alongside Group Foundation work where dependencies permit, under DEC-PROGRAM-001. TIA must consume accepted shared platform contracts and must not bypass W0/W1 or any required production gate. Day-One launch remains a separate Owner decision.
 
 The target is a reusable multi-company / multi-business operating platform. TIA is the first operating business using it, not the only business the architecture may support.
+
+### 1.0.2 Owner-approved parallel product-development direction (DEC-PROGRAM-001)
+
+The Owner approved two coordinated workstreams on 10 December 2026: (A) AI Group Enterprise Platform and (B) TIA Commercial Intelligence & Deal Operations. TIA's bounded design, development and testing may proceed in parallel with Group Foundation work where dependencies permit. This changes the sequencing of product development only; it does not move TIA production integration ahead of accepted Group controls/W7, change W0–W7, close W0/W1, authorize W2, or grant external-action/provider/spend authority. See `docs/strategy/PARALLEL_AI_GROUP_TIA_DELIVERY_CHARTER.md` and `docs/implementation/TIA_CAPABILITY_GAP_ASSESSMENT_2026-12-10.md`.
 
 ### 1.0.1 Owner-confirmed personal-first strategic direction
 
@@ -28,7 +32,7 @@ The governing product and deployment principle is **Personal First. Commercial-R
 - Preserve reasonable architectural flexibility through explicit Group/Company scopes, authorization, reusable capabilities, provider-neutral adapters and attributable costs/audit where supported by accepted contracts. Do not redesign Shared Core or add speculative multi-tenant complexity solely for a possible commercial edition.
 - A future customer entry point, if separately approved, requires trusted server-side identity and authorization plus verified isolation of customer data, files, workflows, credentials, budgets, permissions and audit records. A different URL or login page is not sufficient.
 - Do not build customer onboarding, SaaS control plane, subscriptions, billing, commercial metering, quotas, external support operations or customer launch now. These are not prerequisites or blockers for internal delivery.
-- This direction creates no new phase, does not reorder W0–W7 or TIA, and does not authorize runtime/API/schema/permission/provider/credential/billing/deployment/production changes. Existing gates and approvals remain controlling.
+- This direction creates no new phase and does not reorder W0–W7 or TIA production integration. Under DEC-PROGRAM-001, bounded TIA product development may proceed in parallel with Group Foundation work; production integration remains after accepted Group gates. This does not authorize runtime/API/schema/permission/provider/credential/billing/deployment/production changes. Existing gates and approvals remain controlling.
 - Decision Register: `DEC-GROUP-002`; canonical detailed decision: `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md`.
 
 The nine central departments remain general Group-wide departments. Specialist capabilities are classified separately as Shared Core, reusable opt-in capability packs, or company-specific modules/services. Do not enlarge the Core or create a new central department for a specialist requirement. Engineering CAD/CAE/PLM/CAM and simulation tools are examples of opt-in specialist packs; TIA freight/shipping/logistics begins as a TIA-owned capability and may later be exposed as a governed service or extracted into a reusable Logistics pack if other companies need it. The detailed mandatory lifecycle is defined in `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`.
@@ -582,6 +586,7 @@ No arbitrary calendar estimates are assigned. The next work is a contract/design
 
 | Date | Version | Change |
 |---|---|---|
+| 2026-12-10 | 4.00 | Recorded DEC-PROGRAM-001: AI Group foundation and TIA bounded product development may proceed in parallel; preserved Group-first W0–W7 and TIA production integration/operational acceptance gates. |
 | 2026-12-02 | 1.0 | Created reconciled Group-first master execution baseline from approved source documents, Owner decisions, live repository tree, issues, PRs and CI evidence. Recorded PR #670 test evidence and separated reference delivery from production/operational acceptance. |
 | 2026-12-02 | 1.1 | Clarified that the minimum Group Owner dashboard and governed Group Telegram/notification adapter are W3/W6/W7 capabilities; only TIA-specific commercial views and commands are deferred until after the Group gate. Reasserted Buyer First, Evidence First and Real Commercial Value in the TIA cycle. |
 | 2026-12-02 | 1.2 | Added the preliminary D01-D09 maturity snapshot and explicit status of DOS, task/prompt catalogues, proposed schemas, shared catalog and cross-department scenarios, preserving the audit's evidence limitations. |

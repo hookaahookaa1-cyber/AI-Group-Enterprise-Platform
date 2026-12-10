@@ -1,11 +1,14 @@
 import tempfile
 import unittest
 from pathlib import Path
+from dataclasses import replace
 
 from group_foundation.application import FoundationApplication
 from group_foundation.evidence import InMemoryEvidenceContentStore
 from group_foundation.models import AssignmentStatus, Scope
-from group_foundation.sod_policy_registry import SQLiteSeparationOfDutiesPolicyRepository
+from group_foundation.sod_policy_registry import (
+    SQLiteSeparationOfDutiesPolicyRepository, SoDPolicyNotFound,
+)
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.workforce_separation_of_duties import (
     FoundationSeparationOfDutiesEvaluator,
@@ -177,6 +180,127 @@ class FoundationSoDSQLiteIntegrationTests(unittest.TestCase):
         self.assertEqual(self.repository.assignments, before_assignments)
         self.assertEqual(self.repository.evidence_records, before_evidence)
         self.assertEqual(tuple(self.repository.audit_events), before_audit)
+
+
+    def test_sod_policy_draft_append_then_error_rolls_back_insert_and_audit_after_reopen(self):
+        policy = replace(self.policy, version="2.0")
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "foundation.sod_policy.create_draft":
+                raise RuntimeError("SoD draft append completed then acknowledgement failed")
+
+        self.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement failed"):
+                self.policy_repository.create_draft(
+                    policy, foundation_repository=self.repository,
+                    actor_id="EMP-PREPARER",
+                )
+        finally:
+            self.repository.append_audit = original_append
+
+        with self.assertRaises(SoDPolicyNotFound):
+            self.policy_repository.get("SOD-POLICY", "2.0")
+        self.assertFalse(any(
+            event.action == "foundation.sod_policy.create_draft"
+            and event.resource_id == "SOD-POLICY@2.0"
+            for event in self.repository.audit_events
+        ))
+        self.assertFalse(self.repository.connection.in_transaction)
+
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "foundation.sqlite3")
+        self.policy_repository = SQLiteSeparationOfDutiesPolicyRepository(
+            self.repository.connection,
+        )
+        with self.assertRaises(SoDPolicyNotFound):
+            self.policy_repository.get("SOD-POLICY", "2.0")
+        self.assertFalse(any(
+            event.action == "foundation.sod_policy.create_draft"
+            and event.resource_id == "SOD-POLICY@2.0"
+            for event in self.repository.audit_events
+        ))
+
+    def test_sod_policy_approval_append_then_error_rolls_back_status_and_audit_after_reopen(self):
+        policy = replace(
+            self.policy, version="2.0",
+            approval_request_id="APR-SOD-POLICY-V2",
+            approval_evidence_ref="evidence://EV-SOD-POLICY-V2",
+        )
+        self.app.create_scoped_approval_request(
+            request_id=policy.approval_request_id,
+            action=SOD_POLICY_APPROVAL_ACTION,
+            scope=Scope("G-SOD"),
+            requester_id="EMP-REQUESTER",
+            preparer_id="EMP-PREPARER",
+            evidence_refs=(policy.approval_evidence_ref,),
+        )
+        self.app.evidence.register(
+            evidence_id="EV-SOD-POLICY-V2",
+            resource_type="approval_request", resource_id=policy.approval_request_id,
+            filename="sod-policy-v2.json", declared_media_type="application/json",
+            content=policy.canonical_content(), uploaded_by="EMP-REQUESTER",
+        )
+        self.app.evidence.verify_integrity("EV-SOD-POLICY-V2")
+        self.app.submit_approval_request(
+            policy.approval_request_id, actor_id="EMP-REQUESTER",
+        )
+        self.app.review_approval_request(
+            policy.approval_request_id, reviewer_id="EMP-REVIEWER",
+            approved=True, reason="Independent review of SoD policy v2 completed",
+        )
+        self.app.decide_approval_request(
+            policy.approval_request_id, approver_id="OWNER",
+            approved=True, reason="Owner approves exact SoD policy v2",
+        )
+        self.policy_repository.create_draft(
+            policy, foundation_repository=self.repository,
+            actor_id="EMP-PREPARER",
+        )
+
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "foundation.sod_policy.approve":
+                raise RuntimeError("SoD approval append completed then acknowledgement failed")
+
+        self.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement failed"):
+                self.policy_repository.approve(
+                    "SOD-POLICY", "2.0",
+                    foundation_repository=self.repository, owner_id="OWNER",
+                    evidence_integrity_verifier=self.app.evidence_integrity_verifier,
+                )
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertEqual(
+            "draft", self.policy_repository.get("SOD-POLICY", "2.0").status.value,
+        )
+        self.assertFalse(any(
+            event.action == "foundation.sod_policy.approve"
+            and event.resource_id == "SOD-POLICY@2.0"
+            for event in self.repository.audit_events
+        ))
+        self.assertFalse(self.repository.connection.in_transaction)
+
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "foundation.sqlite3")
+        self.policy_repository = SQLiteSeparationOfDutiesPolicyRepository(
+            self.repository.connection,
+        )
+        self.assertEqual(
+            "draft", self.policy_repository.get("SOD-POLICY", "2.0").status.value,
+        )
+        self.assertFalse(any(
+            event.action == "foundation.sod_policy.approve"
+            and event.resource_id == "SOD-POLICY@2.0"
+            for event in self.repository.audit_events
+        ))
 
 
 if __name__ == "__main__":

@@ -23737,3 +23737,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5755021416:f1e88cb064eb5024ac90a3dbe7163c18892d17b4 -->
+
+## 2026-12-10T13:11:14.446Z — Issue #1313 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1313#issuecomment-7587123861
+- First line: First deliverable prepared as draft PR #1314: `docs/architecture/TIA_D03_RESEARCH_INTEGRATION_CONTRACT_PROPOSAL_2026-12-10.md`. It proposes reuse of D03 ResearchSource/ResearchProject/ResearchEvidence, exact-scope request/project linkage, c
+
+<!-- activity-event:comment:7587123861 -->

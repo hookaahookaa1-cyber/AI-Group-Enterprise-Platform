@@ -1222,14 +1222,14 @@ class TIARequestApiTests(unittest.TestCase):
             "tia.risk.review", "tia.report.generate",
         }.issubset(actions))
 
-    def test_incomplete_request_cannot_enter_discovery(self):
+    def test_initial_discovery_allows_progressive_request_without_commercial_qualification(self):
         response = self.client.post(
             "/api/v1/tia/requests",
             headers=self.headers,
             json={
                 "scope": {"group_id": "GRP-TIA", "business_id": "BUS-TIA"},
-                "title": "Incomplete request",
-                "product": {"product_name": "Fish Oil", "grade_or_intended_use": "Food"},
+                "title": "Initial fish oil discovery",
+                "product": {"product_name": "Fish Oil"},
             },
         )
         self.assertEqual(response.status_code, 201, response.text)
@@ -1240,7 +1240,8 @@ class TIARequestApiTests(unittest.TestCase):
             headers=self.headers,
             json={"expected_version": 1, "target_status": "ready_for_discovery"},
         )
-        self.assertEqual(transition.status_code, 422, transition.text)
+        self.assertEqual(transition.status_code, 200, transition.text)
+        self.assertEqual(transition.json()["status"], "ready_for_discovery")
 
     def test_mutations_require_csrf_and_reads_require_a_session(self):
         denied_post = self.client.post(

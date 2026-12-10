@@ -465,5 +465,45 @@ class ApprovalWorkflowTests(unittest.TestCase):
             reopened.close()
 
 
+    def test_approval_request_withdraw_append_then_error_rolls_back_withdrawal_and_audit(self):
+        self._request()
+        append_audit = self.repository.append_audit
+
+        def append_then_raise_withdraw(event):
+            append_audit(event)
+            if event.action == "approval_request.withdraw":
+                raise RuntimeError("approval request withdraw append succeeded then raised")
+
+        self.repository.append_audit = append_then_raise_withdraw
+        with self.assertRaisesRegex(
+            RuntimeError, "approval request withdraw append succeeded then raised",
+        ):
+            self.app.withdraw_approval_request(
+                "APR-REQ-1", actor_id="E-REQUESTER",
+                reason="Requester no longer needs this approval",
+            )
+
+        request = self.repository.approval_requests["APR-REQ-1"]
+        self.assertEqual("draft", request.status.value)
+        self.assertFalse(any(
+            event.action == "approval_request.withdraw"
+            and event.resource_id == "APR-REQ-1"
+            for event in self.repository.audit_events
+        ))
+
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            request = reopened.approval_requests["APR-REQ-1"]
+            self.assertEqual("draft", request.status.value)
+            self.assertFalse(any(
+                event.action == "approval_request.withdraw"
+                and event.resource_id == "APR-REQ-1"
+                for event in reopened.audit_events
+            ))
+        finally:
+            reopened.close()
+
+
 if __name__ == "__main__":
     unittest.main()

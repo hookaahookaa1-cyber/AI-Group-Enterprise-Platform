@@ -21137,3 +21137,13 @@
 - `0b83bea4a272` docs(w1): cite Supabase backup plan limits
 
 <!-- activity-event:push:0b83bea4a2726c8e025b89aaa9ebef165fc4981a -->
+
+## 2026-12-10T03:25:24.240Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7573896128
+- First line: ## W1 evidence update — isolated Supabase candidate
+
+<!-- activity-event:comment:7573896128 -->

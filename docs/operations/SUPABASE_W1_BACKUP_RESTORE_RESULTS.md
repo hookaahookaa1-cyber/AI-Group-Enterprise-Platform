@@ -1,7 +1,7 @@
 # Supabase W1 — Logical Backup/Restore Test Results
 
 **Result:** PASS for the app-owned synthetic schema logical backup/restore probe only.  
-**Workflow run:** https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48464268438  
+**Workflow run:** https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48464677805  
 **Branch:** `test/w1-supabase-s1-s2`  
 **Target source:** disposable Supabase project `AI-Group-W1-Test` (`vbecvsoguniwydhselvt`)  
 **Restore target:** separate ephemeral PostgreSQL 17 container in GitHub Actions.
@@ -23,7 +23,7 @@
 - Source and restored table counts matched exactly:
   - `idempotency_records`: 2
   - `cas_records`: 1
-  - `audit_events`: 3
+  - `audit_events`: 11
   - `outbox_events`: 1
 - Exact synthetic marker payloads were verified after restore.
 - The complete workflow ended successfully.

@@ -260,5 +260,94 @@ class ApprovalWorkflowTests(unittest.TestCase):
         self.assertEqual("E-REVIEWER", persisted.reviewer_id)
 
 
+    def test_final_decision_audit_rejection_rolls_back_nested_owner_approval(self):
+        self._request()
+        self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
+        self.app.review_approval_request(
+            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
+            reason="Independent review completed",
+        )
+
+        append_audit = self.repository.append_audit
+
+        def reject_final_decision(event):
+            if event.action == "approval_request.final_decision":
+                raise RuntimeError("final decision audit append rejected")
+            append_audit(event)
+
+        self.repository.append_audit = reject_final_decision
+        with self.assertRaisesRegex(RuntimeError, "final decision audit append rejected"):
+            self.app.decide_approval_request(
+                "APR-REQ-1", approver_id="OWNER", approved=True,
+                reason="Owner approved after independent review",
+            )
+
+        self.assertEqual(
+            "reviewed", self.repository.approval_requests["APR-REQ-1"].status.value,
+        )
+        self.assertNotIn("approval:APR-REQ-1", self.repository.approvals)
+        self.assertFalse(any(
+            event.action in {"approval.record", "approval_request.final_decision"}
+            for event in self.repository.audit_events
+            if event.resource_id in {"APR-REQ-1", "approval:APR-REQ-1"}
+        ))
+
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        self.assertEqual(
+            "reviewed", self.repository.approval_requests["APR-REQ-1"].status.value,
+        )
+        self.assertNotIn("approval:APR-REQ-1", self.repository.approvals)
+        self.assertFalse(any(
+            event.action in {"approval.record", "approval_request.final_decision"}
+            and event.resource_id in {"APR-REQ-1", "approval:APR-REQ-1"}
+            for event in self.repository.audit_events
+        ))
+
+    def test_final_decision_append_then_error_rolls_back_nested_approval_and_audit(self):
+        self._request()
+        self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
+        self.app.review_approval_request(
+            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
+            reason="Independent review completed",
+        )
+
+        append_audit = self.repository.append_audit
+
+        def append_then_raise_final_decision(event):
+            append_audit(event)
+            if event.action == "approval_request.final_decision":
+                raise RuntimeError("final decision append succeeded then raised")
+
+        self.repository.append_audit = append_then_raise_final_decision
+        with self.assertRaisesRegex(RuntimeError, "append succeeded then raised"):
+            self.app.decide_approval_request(
+                "APR-REQ-1", approver_id="OWNER", approved=True,
+                reason="Owner approved after independent review",
+            )
+
+        self.assertEqual(
+            "reviewed", self.repository.approval_requests["APR-REQ-1"].status.value,
+        )
+        self.assertNotIn("approval:APR-REQ-1", self.repository.approvals)
+        self.assertFalse(any(
+            event.action in {"approval.record", "approval_request.final_decision"}
+            and event.resource_id in {"APR-REQ-1", "approval:APR-REQ-1"}
+            for event in self.repository.audit_events
+        ))
+
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        self.assertEqual(
+            "reviewed", self.repository.approval_requests["APR-REQ-1"].status.value,
+        )
+        self.assertNotIn("approval:APR-REQ-1", self.repository.approvals)
+        self.assertFalse(any(
+            event.action in {"approval.record", "approval_request.final_decision"}
+            and event.resource_id in {"APR-REQ-1", "approval:APR-REQ-1"}
+            for event in self.repository.audit_events
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

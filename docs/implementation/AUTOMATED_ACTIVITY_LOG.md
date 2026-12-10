@@ -21725,3 +21725,13 @@
 - First line: Superseded by the current-main consolidated proposal in PR #1286, which preserves the group-wide contract direction, explicitly models STAGED as an intermediate receipt, and reconciles the merged contract core plus current W1 producer/A9/D0
 
 <!-- activity-event:comment:7574311848 -->
+
+## 2026-12-10T03:48:37.375Z — PR #1249 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1249#issuecomment-7574315470
+- First line: Superseded by the current-main group-wide D02 append/ack proposal in PR #1286 and the subsequent current-main producer/identity revalidations (#1279, #1283, #1285). The legacy append/readback facts and limits are carried forward; D02 remain
+
+<!-- activity-event:comment:7574315470 -->

@@ -24484,3 +24484,11 @@
 - `1f4acdd43f11` style(tia): tidy operational API acceptance tests
 
 <!-- activity-event:push:1f4acdd43f11b581fbbe851a6705c84abc52be4b -->
+
+## 2026-12-10T19:30:19.323Z — Push to refs/heads/feat/tia-end-to-end-operational-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eb23a7c6ed75` fix(tia): mount operational route only when service is configured
+
+<!-- activity-event:push:eb23a7c6ed75e1fa8d7f9441e24ae10c0b1aabca -->

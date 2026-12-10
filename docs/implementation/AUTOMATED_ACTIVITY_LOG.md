@@ -22120,3 +22120,13 @@
 - First line: Superseded by current-main EC-12 source/test revalidation in PR #1290 and the existing full-path probes in `tests/test_tia_ec12_broker_gateway_integration_probes.py` / `tests/test_secret_provider.py`. The denial-preservation probe is alread
 
 <!-- activity-event:comment:7574577138 -->
+
+## 2026-12-10T04:03:10.089Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7574580033
+- First line: EC-12 current-main revalidation merged as #1290. It corrects the stale source-map characterization: post-start gateway denials now terminate as `not_executed_before_provider`, while pre-start local ToolBroker rejections can still lack a TIA
+
+<!-- activity-event:comment:7574580033 -->

@@ -155,6 +155,11 @@ class TradeRequestRepositoryTests(unittest.TestCase):
             destination_country="China",
             selected_operational_modules=(
                 OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+                OperationalModule.LICENSING_COMPLIANCE,
+                OperationalModule.CUSTOMS_TRADE,
+                OperationalModule.FREIGHT_INSURANCE,
                 OperationalModule.TAX,
             ),
         )
@@ -167,7 +172,15 @@ class TradeRequestRepositoryTests(unittest.TestCase):
         self.assertEqual(loaded.destination_country, "China")
         self.assertEqual(
             loaded.selected_operational_modules,
-            (OperationalModule.SHIPPING_FEASIBILITY, OperationalModule.TAX),
+            (
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+                OperationalModule.LICENSING_COMPLIANCE,
+                OperationalModule.CUSTOMS_TRADE,
+                OperationalModule.FREIGHT_INSURANCE,
+                OperationalModule.TAX,
+            ),
         )
 
     def test_duplicate_request_id_is_rejected(self):

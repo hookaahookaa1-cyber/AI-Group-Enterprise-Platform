@@ -2,7 +2,7 @@
 
 ## Architectural Scope
 
-AI Group is designed as one Holding-level institutional operating system with one Group Core serving multiple subsidiary Companies and diverse Businesses. Each Company retains its own legal identity where applicable, workspace, source-of-record ownership, operational records, permissions, budgets, contracts and transaction authority. Reusable commercial knowledge is shared Group-wide by default under DEC-GROUP-004; the dedicated Group Intelligence Authority enables purpose-bound cross-company analytical reads without collapsing Company ownership, confidentiality restrictions or execution boundaries. TIA is the first business activity to be implemented over shared Group services.
+AI Group is designed as one Group-level institutional operating system with one Group Core serving multiple subsidiary Companies and diverse Businesses. Each Company retains its own legal identity where applicable, workspace, source-of-record ownership, operational records, permissions, budgets, contracts and transaction authority. Reusable commercial knowledge is shared Group-wide by default under DEC-GROUP-004; the dedicated Group Intelligence Authority enables purpose-bound cross-company analytical reads without collapsing Company ownership, confidentiality restrictions or execution boundaries. TIA is the first business activity to be implemented over shared Group services.
 
 ## Approved Architecture Register
 

@@ -23112,3 +23112,14 @@
 - `4e735dd60baa` test: cover approval withdrawal append-then-error rollback
 
 <!-- activity-event:push:4e735dd60baa10cdc901f4780a6264a4db863c24 -->
+
+## 2026-12-10T04:58:01.018Z — PR #1307 opened: test: cover approval withdrawal append-then-error rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4e735dd60baa10cdc901f4780a6264a4db863c24
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5747872004:4e735dd60baa10cdc901f4780a6264a4db863c24 -->

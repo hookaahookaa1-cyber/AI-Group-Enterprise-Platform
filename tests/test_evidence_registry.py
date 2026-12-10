@@ -552,5 +552,93 @@ class EvidenceRegistryTests(unittest.TestCase):
         )))
 
 
+    def test_register_append_then_error_rolls_back_metadata_audit_and_content(self):
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "evidence.register":
+                raise RuntimeError("registration append completed then acknowledgement failed")
+
+        self.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement failed"):
+                self.service.register(
+                    evidence_id="EV-REGISTER-APPEND-THEN-ERROR",
+                    resource_type="business", resource_id="B-1",
+                    filename="append-then-error.pdf",
+                    declared_media_type="application/pdf",
+                    content=b"append then error registration",
+                    uploaded_by="EMP-1",
+                )
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertNotIn("EV-REGISTER-APPEND-THEN-ERROR", self.repository.evidence_records)
+        self.assertFalse(any(
+            event.action == "evidence.register"
+            and event.resource_id == "EV-REGISTER-APPEND-THEN-ERROR"
+            for event in self.repository.audit_events
+        ))
+        self.assertEqual((), self.store.list_scoped("business:B-1", prefix="evidence/"))
+        self.assertFalse(self.repository.connection.in_transaction)
+
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        self.assertNotIn("EV-REGISTER-APPEND-THEN-ERROR", self.repository.evidence_records)
+        self.assertFalse(any(
+            event.action == "evidence.register"
+            and event.resource_id == "EV-REGISTER-APPEND-THEN-ERROR"
+            for event in self.repository.audit_events
+        ))
+        self.assertEqual((), self.store.list_scoped("business:B-1", prefix="evidence/"))
+
+    def test_integrity_append_then_error_rolls_back_status_and_audit(self):
+        record = self.service.register(
+            evidence_id="EV-INTEGRITY-APPEND-THEN-ERROR",
+            resource_type="business", resource_id="B-1",
+            filename="integrity-append-then-error.pdf",
+            declared_media_type="application/pdf",
+            content=b"integrity append then error",
+            uploaded_by="EMP-1",
+        )
+        original_append = self.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "evidence.integrity_check":
+                raise RuntimeError("integrity append completed then acknowledgement failed")
+
+        self.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement failed"):
+                self.service.verify_integrity(record.evidence_id, actor_id="EMP-1")
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertEqual(
+            EvidenceStatus.STORED_UNVERIFIED,
+            self.repository.evidence_records[record.evidence_id].status,
+        )
+        self.assertFalse(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            for event in self.repository.audit_events
+        ))
+        self.assertFalse(self.repository.connection.in_transaction)
+
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        self.assertEqual(
+            EvidenceStatus.STORED_UNVERIFIED,
+            self.repository.evidence_records[record.evidence_id].status,
+        )
+        self.assertFalse(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            for event in self.repository.audit_events
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

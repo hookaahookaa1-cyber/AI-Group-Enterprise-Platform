@@ -307,5 +307,54 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
 
 
 
+    def test_get_read_audit_append_then_error_rolls_back_audit_and_blocks_response(self):
+        case, version = self.create_case()
+        original_append = self.foundation.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "catalog.approval.case.read":
+                raise RuntimeError("case read audit append completed then acknowledgement failed")
+
+        self.foundation.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement failed"):
+                self.service.get(context("READER"), case.case_id)
+        finally:
+            self.foundation.repository.append_audit = original_append
+
+        self.assertEqual(1, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit"
+        ).fetchone()[0])
+        restored, restored_version = self.service.repository.get(case.case_id)
+        self.assertEqual(case, restored)
+        self.assertEqual(version, restored_version)
+        self.assertFalse(self.connection.in_transaction)
+
+    def test_events_read_audit_append_then_error_rolls_back_audit_and_blocks_response(self):
+        case, _ = self.create_case()
+        original_append = self.foundation.repository.append_audit
+
+        def append_then_raise(event):
+            original_append(event)
+            if event.action == "catalog.approval.events.read":
+                raise RuntimeError("events read audit append completed then acknowledgement failed")
+
+        self.foundation.repository.append_audit = append_then_raise
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement failed"):
+                self.service.events(context("READER"), case.case_id)
+        finally:
+            self.foundation.repository.append_audit = original_append
+
+        self.assertEqual(1, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit"
+        ).fetchone()[0])
+        self.assertEqual(["created"], [
+            event["event_type"] for event in self.service.repository.list_events(case.case_id)
+        ])
+        self.assertFalse(self.connection.in_transaction)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,6 +16,7 @@ from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.audit_contract import (
     AppendDisposition,
     ExactEventDisposition,
+    ExactEventLookupResult,
     FoundationAuditEnvelopeV1,
 )
 

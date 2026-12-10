@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.requests.models import (
-    BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
-    TradeRequestStatus,
+    BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
+    TradeRequest, TradeRequestStatus, TradeType,
 )
 from tia.discovery.models import CandidateSeed
 from tia.discovery.sqlite_repository import DiscoveryCandidateNotFound
@@ -34,7 +34,7 @@ class TIAScopeInput(BaseModel):
 
 class TIAProductRequirementsInput(BaseModel):
     product_name: str = Field(min_length=1, max_length=300)
-    grade_or_intended_use: str = Field(min_length=1, max_length=500)
+    grade_or_intended_use: str | None = Field(default=None, min_length=1, max_length=500)
     epa_dha_min_pct: Decimal | None = Field(default=None, ge=0, le=100)
     ffa_max_pct: Decimal | None = Field(default=None, ge=0, le=100)
     volatile_moisture_max_pct: Decimal | None = Field(default=None, ge=0, le=100)
@@ -52,6 +52,13 @@ class TIATradeRequestCreateInput(BaseModel):
     trial_lot_min_tonnes: Decimal | None = Field(default=None, gt=0)
     trial_lot_max_tonnes: Decimal | None = Field(default=None, gt=0)
     destination_ports: list[str] = Field(default_factory=list, max_length=100)
+    trade_type: TradeType = TradeType.UNSPECIFIED
+    supplier_countries: list[str] = Field(default_factory=list, max_length=100)
+    origin_countries: list[str] = Field(default_factory=list, max_length=100)
+    buyer_country: str | None = Field(default=None, min_length=1, max_length=120)
+    destination_country: str | None = Field(default=None, min_length=1, max_length=120)
+    transit_countries: list[str] = Field(default_factory=list, max_length=100)
+    selected_operational_modules: list[OperationalModule] = Field(default_factory=list, max_length=7)
     open_questions: list[str] = Field(default_factory=list, max_length=100)
 
 
@@ -103,6 +110,13 @@ def _request_payload(record: TradeRequest) -> dict[str, object]:
         "trial_lot_min_tonnes": str(record.trial_lot_min_tonnes) if record.trial_lot_min_tonnes is not None else None,
         "trial_lot_max_tonnes": str(record.trial_lot_max_tonnes) if record.trial_lot_max_tonnes is not None else None,
         "destination_ports": list(record.destination_ports),
+        "trade_type": record.trade_type.value,
+        "supplier_countries": list(record.supplier_countries),
+        "origin_countries": list(record.origin_countries),
+        "buyer_country": record.buyer_country,
+        "destination_country": record.destination_country,
+        "transit_countries": list(record.transit_countries),
+        "selected_operational_modules": [item.value for item in record.selected_operational_modules],
         "open_questions": list(record.open_questions),
         "status": record.status.value,
         "version": record.version,
@@ -160,6 +174,13 @@ def register_tia_request_routes(app, tia_application) -> None:
                 trial_lot_min_tonnes=payload.trial_lot_min_tonnes,
                 trial_lot_max_tonnes=payload.trial_lot_max_tonnes,
                 destination_ports=tuple(payload.destination_ports),
+                trade_type=payload.trade_type,
+                supplier_countries=tuple(payload.supplier_countries),
+                origin_countries=tuple(payload.origin_countries),
+                buyer_country=payload.buyer_country,
+                destination_country=payload.destination_country,
+                transit_countries=tuple(payload.transit_countries),
+                selected_operational_modules=tuple(payload.selected_operational_modules),
                 open_questions=tuple(payload.open_questions),
                 created_by="UNTRUSTED_HTTP_CALLER",
                 created_at=now,

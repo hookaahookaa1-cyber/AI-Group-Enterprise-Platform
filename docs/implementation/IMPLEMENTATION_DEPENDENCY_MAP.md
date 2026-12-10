@@ -11,7 +11,7 @@
 
 ## 1. Why this map exists
 
-The Master Execution Plan defines W0-W7 and the Group-first gate. The Enterprise Capability Roadmap defines dependency-ordered shared services and department dependencies. This document connects those directions to implementation ownership, current repository evidence and reusable delivery slices so that a department does not rebuild a capability already owned elsewhere.
+The Master Execution Plan defines W0-W7 and the Group-first **production integration/acceptance gate**. Under DEC-PROGRAM-001, bounded TIA product design, implementation and testing may proceed in parallel with Group Foundation work where dependencies permit; TIA production integration remains after accepted Group controls/W7. The Enterprise Capability Roadmap defines dependency-ordered shared services and department dependencies. This document connects those directions to implementation ownership, current repository evidence and reusable delivery slices so that a department does not rebuild a capability already owned elsewhere.
 
 The governing rule is **Build Once, Reuse Everywhere**:
 
@@ -608,7 +608,7 @@ This order permits bounded parallel work where listed shared contracts already e
 | Group registry, identity, access, workforce and governance | `src/group_foundation/`; Foundation registry, trusted identity/session, access, approvals, governance and evidence tests | Implemented reference capabilities; production persistence, issuer/key custody, external durability and operational acceptance remain open |
 | Shared runtime, event/outbox/inbox, scheduler, workers, health/incidents, usage and model registry | `src/ai_group_platform/`; dedicated tests under `tests/test_platform_*.py` and related platform suites | Substantial reference implementation; reconcile remaining store transaction/conformance coverage and prove production operations |
 | Shared operating systems | `src/group_operating_systems/`; D01-D09 systems, task/meeting/knowledge/finance/legal/HR/marketing/strategy/technology modules | Existing functional modules; department P0 integration and owner-accepted end-to-end slices remain the gate, not module presence |
-| TIA business domain | `src/tia/`; request/discovery/counterparty/website/evidence/verification/outreach/offers/analysis/reporting/agents | Reference implementation exists; Group W7 must precede deferred TIA production integration; live providers and external dispatch remain gated |
+| TIA business domain | `src/tia/`; request/discovery/counterparty/website/evidence/verification/outreach/offers/analysis/reporting/agents | Reference implementation exists; bounded product development may proceed in parallel under DEC-PROGRAM-001; Group W7 must precede TIA production integration/operational acceptance; live providers and external dispatch remain gated |
 | API and UI | `src/ai_group_api/`, `web/` | API/application surfaces exist; do not infer a completed executive/mobile dashboard from limited frontend footprint |
 | Company Factory | `src/group_operating_systems/strategy/` and related Company Blueprint/preflight/workforce tests | Reference lifecycle/planning capabilities exist; full gated provisioning, four independent readiness dimensions and operational acceptance remain required |
 | Cross-store persistence/audit | `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md`, migration suites, audit/witness/outbox tests | 24 Foundation registry tables have checksummed migration/baseline coverage; distinct stores and independent durability remain separate gaps |

@@ -24428,3 +24428,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-end-to-end-operational-acceptance:1996e76c8d1e5929189db4162d4857c53ac5f19a -->
+
+## 2026-12-10T19:28:07.327Z — Push to refs/heads/feat/tia-end-to-end-operational-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf42e78f19de` fix(tia): enforce exact scope for operational report history
+
+<!-- activity-event:push:bf42e78f19de02e752e5c322006c7709cba9d3ec -->

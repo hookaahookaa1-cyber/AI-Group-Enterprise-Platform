@@ -45,7 +45,7 @@ Use one frozen/slotted, TIA-provider-specific value object with only:
 
 ### Existing bounds versus unresolved receipt fields
 
-- The derived reservation ID is `tia-usage-reservation:` plus a SHA-256 hex digest (87 ASCII characters in the inspected implementation); the usage guard already enforces a 128-character reservation-ID ceiling.
+- The derived reservation ID is `tia-usage-reservation:` plus a SHA-256 hex digest (86 ASCII characters in the inspected implementation); the usage guard already enforces a 128-character reservation-ID ceiling.
 - Provider/service identifiers are effectively bounded by the matching `ProviderUsagePolicy` (128 characters). The derived usage key is bounded by that policy and is compared exactly as the receipt attempt ID.
 - `provider_request_id` and `provider_receipt_ref` have no maximum in `ProviderUsageReceipt`, outbox storage or overrun-case validation/schema.
 - `provider_contract_version` has no universal bound in the inspected contract/registry model and participates in tool/approval identity.

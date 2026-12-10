@@ -22770,3 +22770,14 @@
 - `e14af80ba9fc` test: remove unused lifecycle test helper
 
 <!-- activity-event:push:e14af80ba9fcd968b86558fe93ced20df729d016 -->
+
+## 2026-12-10T04:29:05.357Z — PR #1301 opened: test: verify identity lifecycle audit rollback after append-then-error
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e14af80ba9fcd968b86558fe93ced20df729d016
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5747556828:e14af80ba9fcd968b86558fe93ced20df729d016 -->

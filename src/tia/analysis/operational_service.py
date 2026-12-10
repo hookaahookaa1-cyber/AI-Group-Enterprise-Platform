@@ -10,7 +10,7 @@ from tia.requests.models import OperationalModule
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 
 from .operational import (
-    OperationalAnalysisEngine, OperationalAnalysisResult, OperationalInput,
+    OperationalAnalysisEngine, OperationalInput,
 )
 from .operational_records import OperationalAssessmentRecord
 from .operational_repository import SQLiteOperationalAssessmentRepository

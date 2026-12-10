@@ -24546,3 +24546,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5761589816:d09637117ff8ad2767c63ab0f4edcec77c7f84fc -->
+
+## 2026-12-10T19:35:28.896Z — Push to refs/heads/ci/tia-operational-acceptance-tests: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab8e9aad4728` fix(tia): deny unknown business scopes safely
+
+<!-- activity-event:push:ab8e9aad472861793c9def715207accf3c42b39f -->

@@ -1,6 +1,6 @@
 # Supabase W1 S1/S2 — Test Results
 
-**Final conformance run:** https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48463969172  
+**Final conformance run:** https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48464268438  
 **Branch:** `test/w1-supabase-s1-s2`  
 **Final tested commit:** `cf27f609204503c8e32b508c790012ad1908760e`  
 **Target:** disposable Supabase project `AI-Group-W1-Test` (`vbecvsoguniwydhselvt`)  
@@ -12,7 +12,7 @@
 - Migration preview succeeded and identified both expected migrations.
 - Both migrations applied successfully.
 - A second `supabase db push` reported: `Remote database is up to date.`
-- Pytest result: `7 passed in 8.83s` in the final run.
+- Pytest result: `8 passed in 15.16s` in the final run.
 - Supabase migration history confirms:
   - `20261210010000_w1_s1_s2_test_schema`
   - `20261210020000_w1_s1_s2_schema_evolution`
@@ -20,9 +20,9 @@
 
 ## Scope and limitations
 
-The seven passing tests cover the implemented concurrent idempotency, compare-and-swap, atomic rollback, duplicate event identity, and post-commit acknowledgement reconciliation probes.
+The seven passing tests cover the implemented concurrent idempotency, compare-and-swap, atomic rollback, duplicate event identity, post-commit acknowledgement reconciliation, and server-side PostgreSQL backend termination before commit (which verified that the uncommitted audit/outbox pair rolled back atomically).
 
-The post-commit acknowledgement-loss case is a controlled application-level simulation. It is not a network-level lost-COMMIT fault injection. These tests do not prove the production application repository adapter, failover behavior, connection-pool exhaustion, backup/restore, or the full Foundation audit/witness and authorization contracts. The separate logical backup/restore evidence is documented in [SUPABASE_W1_BACKUP_RESTORE_RESULTS.md](SUPABASE_W1_BACKUP_RESTORE_RESULTS.md).
+The post-commit acknowledgement-loss case is a controlled application-level simulation. It is not a network-level lost-COMMIT fault injection. The added backend-termination probe kills a real PostgreSQL backend before COMMIT; it does not simulate loss of the network acknowledgement after a successful COMMIT. These tests do not prove the production application repository adapter, failover behavior, connection-pool exhaustion, backup/restore, or the full Foundation audit/witness and authorization contracts. The separate logical backup/restore evidence is documented in [SUPABASE_W1_BACKUP_RESTORE_RESULTS.md](SUPABASE_W1_BACKUP_RESTORE_RESULTS.md).
 
 ## Security observation
 
@@ -32,7 +32,7 @@ Supabase's table inspection returned an advisory that RLS is disabled on the fou
 
 - Added cleanup migration \`20261210031327_w1_s1_s2_test_cleanup.sql\` to drop only the disposable \`w1_test\` schema.
 - Final workflow recreates the isolated schema only for the probes, then drops it in an \`if: always()\` cleanup step.
-- Final conformance run #13 completed successfully, including the cleanup step and the logical backup/restore probe.
+- Final conformance run #14 completed successfully, including the cleanup step and the logical backup/restore probe.
 - Live Supabase inspection after the run returned no tables in \`w1_test\`; migration history retains all three migration records.
 - The disposable Supabase project and GitHub Actions secret remain available for the next W1 test suites; no production project was touched.
 

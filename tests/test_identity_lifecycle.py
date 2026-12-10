@@ -176,14 +176,6 @@ class IdentityLifecycleTests(unittest.TestCase):
         )
         return len(self.repository.list_audit_events())
 
-    def _reopen_repository(self):
-        database_path = self.repository.database_path
-        self.repository.close()
-        self.temp.cleanup()
-        self.temp = tempfile.TemporaryDirectory()
-        # Preserve the original database outside the temporary directory before reopening.
-        return database_path
-
     def test_identity_lifecycle_revoke_append_then_error_rolls_back_status_grant_and_audit(self):
         baseline_audit_count = self._prepare_active_identity_with_grant()
         append_audit = self.repository.append_audit

@@ -200,6 +200,54 @@ class TIARequestApiTests(unittest.TestCase):
         self.client.close()
         self.connection.close()
 
+    def test_operational_readiness_does_not_block_the_three_pilot_intake_archetypes(self):
+        scenarios = (
+            {
+                "title": "Crude fish oil cross trade", "trade_type": "cross_trade",
+                "product": {"product_name": "Crude Fish Oil", "grade_or_intended_use": "Food-grade raw material"},
+                "supplier_countries": ["Peru", "Morocco", "Mauritania"],
+                "buyer_country": "China", "destination_country": "China",
+                "destination_ports": ["Shenzhen", "Shanghai"],
+                "selected_operational_modules": ["shipping_feasibility", "landed_cost", "customs_trade"],
+            },
+            {
+                "title": "Egyptian coal export discovery", "trade_type": "export",
+                "product": {"product_name": "Egyptian Coal"},
+                "selected_operational_modules": ["shipping_feasibility", "customs_trade"],
+            },
+            {
+                "title": "Polish apples import discovery", "trade_type": "import",
+                "product": {"product_name": "Apples"},
+                "supplier_countries": ["Poland"], "buyer_country": "Egypt",
+                "destination_country": "Egypt",
+                "selected_operational_modules": ["shipping_feasibility", "customs_trade", "licensing_compliance"],
+            },
+        )
+        for scenario in scenarios:
+            with self.subTest(title=scenario["title"]):
+                created = self.client.post(
+                    "/api/v1/tia/requests", headers=self.headers,
+                    json={
+                        "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                        **scenario,
+                    },
+                )
+                self.assertEqual(created.status_code, 201, created.text)
+                request_id = created.json()["request_id"]
+                assessed = self.client.post(
+                    f"/api/v1/tia/requests/{request_id}/operational-assessments",
+                    params={"business_id": "BUS-TIA"}, headers=self.headers,
+                    json={"inputs": []},
+                )
+                self.assertEqual(assessed.status_code, 200, assessed.text)
+                statuses = {item["module"]: item["status"] for item in assessed.json()["results"]}
+                self.assertTrue(all(
+                    statuses[module] == "incomplete"
+                    for module in scenario["selected_operational_modules"]
+                ))
+                stored = self.repository.get_for_business(request_id, business_id="BUS-TIA")
+                self.assertEqual(stored.title, scenario["title"])
+                self.assertEqual(stored.status.value, "draft")
     def test_operational_assessment_api_is_authenticated_persisted_and_included_in_report(self):
         created = self.client.post(
             "/api/v1/tia/requests", headers=self.headers,

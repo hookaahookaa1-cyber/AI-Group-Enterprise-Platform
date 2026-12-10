@@ -339,6 +339,61 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
         self.assertEqual("malformed-claims:1", events[0].correlation_id)
         self.assertNotIn("integration-test-credential", repr(events))
 
+    def test_missing_credential_audit_append_rejection_replaces_known_denial(self):
+        append_audit = self.repo.append_audit
+
+        def reject_append(event):
+            raise RuntimeError("simulated authentication audit append rejection")
+
+        self.repo.append_audit = reject_append
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "authentication audit append rejection",
+            ):
+                self.guard.authenticate(
+                    "  ", correlation_id="missing-credential-append-failure:1",
+                )
+        finally:
+            self.repo.append_audit = append_audit
+
+        self.assertFalse(any(
+            event.action == "identity.authentication.failure"
+            and event.correlation_id == "missing-credential-append-failure:1"
+            for event in self.repo.audit_events
+        ))
+
+    def test_verifier_failure_audit_append_rejection_replaces_authentication_error(self):
+        from group_foundation.trusted_identity import AuthenticationError
+
+        class RejectingVerifier:
+            def verify(self, credential):
+                raise AuthenticationError("credential rejected")
+
+        self.app.authentication.verifier = RejectingVerifier()
+        append_audit = self.repo.append_audit
+
+        def reject_append(event):
+            raise RuntimeError("simulated verifier-failure audit append rejection")
+
+        self.repo.append_audit = reject_append
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "verifier-failure audit append rejection",
+            ):
+                self.guard.authenticate(
+                    "integration-test-credential",
+                    correlation_id="verifier-failure-append-rejection:1",
+                )
+        finally:
+            self.repo.append_audit = append_audit
+
+        self.assertFalse(any(
+            event.action == "identity.authentication.failure"
+            and event.correlation_id == "verifier-failure-append-rejection:1"
+            for event in self.repo.audit_events
+        ))
+
+
     def test_revoked_session_cannot_reenter_protected_request_boundary(self):
         request = self.guard.authenticate("integration-test-credential")
         with self.guard.bind(request) as trusted_context:

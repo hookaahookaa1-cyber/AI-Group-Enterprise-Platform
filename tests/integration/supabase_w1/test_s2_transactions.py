@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
 
 
 DATABASE_URL = os.environ["SUPABASE_DB_URL"]
@@ -17,6 +18,35 @@ DATABASE_URL = os.environ["SUPABASE_DB_URL"]
 
 def connect():
     return psycopg.connect(DATABASE_URL, connect_timeout=15)
+
+
+def append_event_reference_probe(event_id, immutable_content):
+    """Small reference probe for insert-or-exact-compare semantics; not the app adapter."""
+    with connect() as conn:
+        inserted = conn.execute(
+            """
+            insert into w1_test.audit_events
+                (source_system, source_event_id, immutable_content)
+            values ('w1-contract-probe', %s, %s)
+            on conflict (source_system, source_event_id) do nothing
+            returning id
+            """,
+            (event_id, Jsonb(immutable_content)),
+        ).fetchone()
+        if inserted is not None:
+            return "inserted"
+
+        existing = conn.execute(
+            """
+            select immutable_content from w1_test.audit_events
+             where source_system='w1-contract-probe' and source_event_id=%s
+            """,
+            (event_id,),
+        ).fetchone()
+
+    if existing is None:
+        return "unknown"
+    return "found_match" if existing[0] == immutable_content else "found_conflict"
 
 
 def test_concurrent_idempotency_key_has_one_winner():
@@ -123,36 +153,74 @@ def test_multi_record_transaction_rolls_back_atomically():
 
 def test_duplicate_event_identity_same_content_is_one_row():
     event_id = f"duplicate-{uuid.uuid4()}"
-    content = '{"actor":"synthetic-actor","scope":"company:test","outcome":"ok"}'
+    content = {
+        "actor": "synthetic-actor",
+        "actor_kind": "human",
+        "scope": "company:test",
+        "action": "synthetic-action",
+        "resource": "record:test",
+        "outcome": "ok",
+        "source_time": "2026-12-10T00:00:00Z",
+        "correlation": "corr:test",
+    }
+
+    assert append_event_reference_probe(event_id, content) == "inserted"
+    assert append_event_reference_probe(event_id, content) == "found_match"
+
     with connect() as conn:
-        conn.execute(
-            """
-            insert into w1_test.audit_events
-                (source_system, source_event_id, immutable_content)
-            values ('w1-test', %s, %s::jsonb)
-            on conflict (source_system, source_event_id) do nothing
-            """,
-            (event_id, content),
-        )
-        conn.execute(
-            """
-            insert into w1_test.audit_events
-                (source_system, source_event_id, immutable_content)
-            values ('w1-test', %s, %s::jsonb)
-            on conflict (source_system, source_event_id) do nothing
-            """,
-            (event_id, content),
-        )
         row = conn.execute(
             """
             select count(*), min(immutable_content::text)
               from w1_test.audit_events
-             where source_system='w1-test' and source_event_id=%s
+             where source_system='w1-contract-probe' and source_event_id=%s
             """,
             (event_id,),
         ).fetchone()
     assert row[0] == 1
     assert row[1] is not None
+
+
+@pytest.mark.parametrize(
+    ("field", "changed_value"),
+    [
+        ("actor", "different-actor"),
+        ("actor_kind", "service"),
+        ("scope", "company:other"),
+        ("action", "different-action"),
+        ("resource", "record:other"),
+        ("outcome", "rejected"),
+        ("source_time", "2026-12-10T00:01:00Z"),
+        ("correlation", "corr:other"),
+    ],
+)
+def test_same_event_identity_changed_immutable_content_is_conflict(field, changed_value):
+    event_id = f"conflict-{uuid.uuid4()}"
+    original = {
+        "actor": "synthetic-actor",
+        "actor_kind": "human",
+        "scope": "company:test",
+        "action": "synthetic-action",
+        "resource": "record:test",
+        "outcome": "ok",
+        "source_time": "2026-12-10T00:00:00Z",
+        "correlation": "corr:test",
+    }
+    changed = {**original, field: changed_value}
+
+    assert append_event_reference_probe(event_id, original) == "inserted"
+    assert append_event_reference_probe(event_id, changed) == "found_conflict"
+
+    with connect() as conn:
+        row = conn.execute(
+            """
+            select immutable_content
+              from w1_test.audit_events
+             where source_system='w1-contract-probe' and source_event_id=%s
+            """,
+            (event_id,),
+        ).fetchone()
+    assert row is not None
+    assert row[0] == original
 
 
 def test_backend_termination_before_commit_rolls_back_audit_and_outbox():

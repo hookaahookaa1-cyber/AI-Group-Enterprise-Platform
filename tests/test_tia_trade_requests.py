@@ -14,7 +14,6 @@ from tia.requests import (
     TradeRequest,
     TradeRequestLifecycle,
     TradeRequestStatus,
-    TradeRequestValidationError,
     TradeRequestConcurrencyConflict,
     TradeType,
 )

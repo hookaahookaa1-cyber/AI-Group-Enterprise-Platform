@@ -422,5 +422,48 @@ class ApprovalWorkflowTests(unittest.TestCase):
             reopened.close()
 
 
+    def test_approval_request_review_append_then_error_rolls_back_review_and_audit(self):
+        self._request()
+        self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
+        append_audit = self.repository.append_audit
+
+        def append_then_raise_review(event):
+            append_audit(event)
+            if event.action == "approval_request.review":
+                raise RuntimeError("approval request review append succeeded then raised")
+
+        self.repository.append_audit = append_then_raise_review
+        with self.assertRaisesRegex(
+            RuntimeError, "approval request review append succeeded then raised",
+        ):
+            self.app.review_approval_request(
+                "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
+                reason="Independent review completed",
+            )
+
+        request = self.repository.approval_requests["APR-REQ-1"]
+        self.assertEqual("submitted", request.status.value)
+        self.assertIsNone(request.reviewer_id)
+        self.assertFalse(any(
+            event.action == "approval_request.review"
+            and event.resource_id == "APR-REQ-1"
+            for event in self.repository.audit_events
+        ))
+
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            request = reopened.approval_requests["APR-REQ-1"]
+            self.assertEqual("submitted", request.status.value)
+            self.assertIsNone(request.reviewer_id)
+            self.assertFalse(any(
+                event.action == "approval_request.review"
+                and event.resource_id == "APR-REQ-1"
+                for event in reopened.audit_events
+            ))
+        finally:
+            reopened.close()
+
+
 if __name__ == "__main__":
     unittest.main()

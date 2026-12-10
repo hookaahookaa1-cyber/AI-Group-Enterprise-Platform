@@ -108,7 +108,7 @@ A central department may serve several companies through the same reusable servi
 - Approval thresholds and authorized actors.
 - Deliverables, history and audit trail.
 
-Shared service logic must not imply unrestricted sharing of company data. Cross-company access and aggregation require explicit policy and authorization.
+Shared service logic must not imply unrestricted sharing of company data. Reusable commercial knowledge and source/evidence references are shared Group resources by default under DEC-GROUP-004, without uploader-company exclusivity or routine per-record approval. Cross-company analytical access to underlying company records is performed only through the dedicated, authenticated, purpose-bound Group Intelligence Authority and only after its W1 authorization, audit and evidence controls are implemented and accepted. Ordinary Company Agents remain within their own Company/Business scope. Specific source portions remain restricted where a documented confidentiality, privacy, legal privilege, government/security classification, contractual or other legal restriction applies; source ownership, transactions, budgets and obligations are not merged.
 
 ### 5.2 Example: Marketing as an executable department
 
@@ -286,7 +286,7 @@ The target Workspace must preserve:
 
 - **One Group experience, explicit company boundaries.**
 - Least-privilege access and role/mandate-based authorization.
-- Separation of company data, files, agent context, credentials and provider accounts.
+- Company-scoped operational/source records, files, agent context, credentials and provider accounts, with the dedicated DEC-GROUP-004 Group Intelligence exception for permitted shared commercial knowledge and purpose-bound analytical reads.
 - Traceable instructions, assignments, tool calls, approvals and outcomes.
 - Idempotent execution and safe handling of ambiguous external outcomes.
 - Human approval for Owner-reserved, high-impact, paid, legal or externally visible actions.
@@ -393,3 +393,38 @@ Where this vision appears to conflict with an approved source specification, do 
 ---
 
 **Implementation boundary:** This document defines the target product experience and requirements. It does not certify current implementation coverage, authorize a new phase, relax any blocker, alter TIA's existing sequence, or approve runtime, provider, security, financial, production or launch changes.
+
+
+## 16. Group Intelligence and cross-company opportunity discovery
+
+The Group Workspace must expose a governed Group Intelligence capability under DEC-GROUP-004. It is not a new department, a duplicate master database or unrestricted cross-company access. It connects reusable commercial knowledge, evidence, market signals, capabilities, capacity, relationships, costs and outcomes from the Group's existing systems of record.
+
+The default is that reusable commercial knowledge and source/evidence references are Group resources. The originating Company/Agent remains credited in provenance, and source ownership, transactions, contracts, budgets, legal obligations and execution authority remain with their accountable owners. Restrictions apply to the specific information or source portions justified by documented legal, contractual, privacy, privilege or security obligations. Where raw content is restricted, the system should expose the maximum permitted facts, provenance and redacted/derived evidence.
+
+The dedicated Group Intelligence Authority is the only intended cross-company analytical principal for full-detail source reads. Its identity, purpose, scope, authorization, audit, read completeness and evidence controls must be implemented and accepted through W1 before runtime access is claimed. Ordinary Company Agents remain Company/Business-scoped.
+
+The opportunity lifecycle combines:
+- **Demand-led discovery:** expressed/observed buyer need, tender, request, shortage or service requirement.
+- **Capability-led discovery:** discovered supplier/provider capability, resource, underused capacity, regional advantage or market gap.
+- **Hybrid construction:** combining multiple demands, capabilities or Company services into an evidence-backed offer.
+
+Group Intelligence identifies and explains candidate opportunities; D07 coordinates qualification and Group portfolio routing; relevant departments and Company owners validate evidence, economics, legal constraints and execution capacity. Qualified opportunities go to the appropriate existing Company or TIA. If no current business is a fit, the opportunity may enter Company Factory for idea/project/business evaluation. Analytical access does not authorize outreach, RFQs, offers, contracts, payments or launch.
+
+## 17. AI Group Company Factory and complete digital business preparation
+
+AI Group is the parent enterprise and business-building platform. Through the existing Company Factory under AD-066, it can take an Owner-submitted idea through evidence-led evaluation and, where approved, prepare the complete operating design of a new business rather than merely creating a Company record.
+
+The Company Factory determines whether the idea should remain an idea, become a bounded Group project, operate within an existing Company, or justify a separately scoped platform Company. It then composes a tailored Blueprint using the existing nine central departments, reusable Group services, specialist capability packs and Company-specific modules.
+
+The target business-preparation scope includes:
+- Business model, products/services, market, customers, pricing and commercial journey.
+- Operating processes, workflows, service levels, responsibilities, controls and KPIs.
+- Company identity, brand, website, landing pages, product/service pages and appropriate digital channels.
+- Lead sourcing under permitted rules, lead capture, qualification, CRM and follow-up.
+- Marketing/content planning, approval, publication preparation and analytics.
+- Customer, supplier and partner inquiry handling, sales support, bookings/orders and service workflows where relevant.
+- Company-specific systems, data ownership, access controls, integration needs, reporting, monitoring, incident handling and continuity.
+- Workforce/agent capability packages, assignments, review responsibilities and required human expertise.
+- Financial model, resource proposal, risk, legal/regulatory review, readiness evidence and staged activation plan.
+
+The Group supplies shared engines and departments; the Company retains its own identity, customer-facing channels, operational records, budgets, approvals and accountability. The Blueprint and prepared digital assets are not proof of legal incorporation, domain/account ownership, live integrations or launch. Domain/account purchases, provider activation, paid marketing, public publication, hiring, legal formation, external commitments, production cutover and launch retain their separate approval gates.

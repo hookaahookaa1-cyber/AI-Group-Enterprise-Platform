@@ -526,6 +526,7 @@ class TIAApplication:
                 "operational_assessment", result.record.assessment_id, business_id,
             )
         return result
+
     def generate_report_as(
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str, generated_at: str,

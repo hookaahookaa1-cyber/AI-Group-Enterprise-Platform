@@ -383,5 +383,44 @@ class ApprovalWorkflowTests(unittest.TestCase):
             reopened.close()
 
 
+    def test_approval_request_submit_append_then_error_rolls_back_status_and_audit(self):
+        self._request()
+        append_audit = self.repository.append_audit
+
+        def append_then_raise_submit(event):
+            append_audit(event)
+            if event.action == "approval_request.submit":
+                raise RuntimeError("approval request submit append succeeded then raised")
+
+        self.repository.append_audit = append_then_raise_submit
+        with self.assertRaisesRegex(
+            RuntimeError, "approval request submit append succeeded then raised",
+        ):
+            self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
+
+        self.assertEqual(
+            "draft", self.repository.approval_requests["APR-REQ-1"].status.value,
+        )
+        self.assertFalse(any(
+            event.action == "approval_request.submit"
+            and event.resource_id == "APR-REQ-1"
+            for event in self.repository.audit_events
+        ))
+
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            self.assertEqual(
+                "draft", reopened.approval_requests["APR-REQ-1"].status.value,
+            )
+            self.assertFalse(any(
+                event.action == "approval_request.submit"
+                and event.resource_id == "APR-REQ-1"
+                for event in reopened.audit_events
+            ))
+        finally:
+            reopened.close()
+
+
 if __name__ == "__main__":
     unittest.main()

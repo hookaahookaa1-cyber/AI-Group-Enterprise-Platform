@@ -24018,3 +24018,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5761262991:b49198349f0f6958e079a11eb6e93e3e5a1eb838 -->
+
+## 2026-12-10T19:11:28.333Z — Push to refs/heads/feat/tia-progressive-request-configuration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `91cb8acfaa89` test(tia): cover import intake alongside export discovery
+
+<!-- activity-event:push:91cb8acfaa899fc908662dc688c115167847f7bc -->

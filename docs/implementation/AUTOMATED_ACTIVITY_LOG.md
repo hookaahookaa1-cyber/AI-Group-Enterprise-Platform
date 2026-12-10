@@ -20151,3 +20151,11 @@
 - `a4f220486eee` fix(foundation): retain staged audit receipts during ambiguous reconciliation
 
 <!-- activity-event:push:a4f220486eee525b30f480487845a4dd20661a97 -->
+
+## 2026-12-10T00:51:51.842Z — Push to refs/heads/feat/foundation-group-audit-contract-core-20261209: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67ddf9945aec` test(foundation): cover retry after ambiguous audit readback
+
+<!-- activity-event:push:67ddf9945aecf725542a55202c73e2d80c789fed -->

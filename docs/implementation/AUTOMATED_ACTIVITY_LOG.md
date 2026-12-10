@@ -23661,3 +23661,12 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48552778324:1:cancelled -->
+
+## 2026-12-10T13:08:45.254Z — Issue #1313 opened: P0: integrate TIA deep research with the D03 governed source registry
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: open
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1313
+
+<!-- activity-event:issue:opened:6920925666:2026-12-10T13:08:37Z -->

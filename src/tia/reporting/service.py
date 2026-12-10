@@ -196,7 +196,7 @@ class TIAReportService:
                     f"qualified review required: {'yes' if result.qualified_review_required else 'no'}"
                 )
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
-        operational_body = "\\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
+        operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
         sections.append(ReportSection("8. Operational Analysis Readiness & History", operational_body))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "

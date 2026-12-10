@@ -20362,3 +20362,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48459825081:1:success -->
+
+## 2026-12-10T02:53:40.680Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7518f2bd6023` docs(w0): consolidate AD-008 to AD-015 evidence (#1275)
+
+<!-- activity-event:push:7518f2bd60239bc2dd073efe1edd9fa6bff201e4 -->

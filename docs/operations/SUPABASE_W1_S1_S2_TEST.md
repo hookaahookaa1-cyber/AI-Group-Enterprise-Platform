@@ -1,6 +1,6 @@
 # Supabase W1 S1/S2 — Isolated Conformance Test
 
-**Status:** Prepared; execution is blocked until the repository Actions secret is configured.  
+**Status:** Execution trigger commit; verify the repository Actions secret and workflow result before treating any test as passed.  
 **Branch:** `test/w1-supabase-s1-s2`  
 **Target project:** `AI-Group-W1-Test` (`vbecvsoguniwydhselvt`)  
 **Primary AI Group project:** explicitly out of scope.

@@ -152,8 +152,10 @@ def register_tia_request_routes(app, tia_application) -> None:
             raise HTTPException(status_code=404, detail="tia_discovery_candidate_not_found") from exc
         if isinstance(exc, TradeRequestNotFound):
             raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
-        if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict, OperationalAssessmentAlreadyExists)):
-            raise HTTPException(status_code=409, detail="tia_resource_conflict") from exc
+        if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict)):
+            raise HTTPException(status_code=409, detail="tia_trade_request_conflict") from exc
+        if isinstance(exc, OperationalAssessmentAlreadyExists):
+            raise HTTPException(status_code=409, detail="tia_operational_assessment_conflict") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_trade_request") from exc
         raise exc

@@ -24562,3 +24562,14 @@
 - `1dce8d4caf61` test(tia): align discovery test with progressive intake
 
 <!-- activity-event:push:1dce8d4caf61a05a964c34f2b82001fef756dfdf -->
+
+## 2026-12-10T19:35:33.495Z — PR #1321 synchronize: ci(tia): add operational acceptance workflow
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1dce8d4caf61a05a964c34f2b82001fef756dfdf
+- Base: feat/tia-end-to-end-operational-acceptance
+- Merged: false
+- Merge commit: 1ae3857624c6aacf395a19c02675a481e3731d9a
+
+<!-- activity-event:pull_request:synchronize:5761589816:1dce8d4caf61a05a964c34f2b82001fef756dfdf -->

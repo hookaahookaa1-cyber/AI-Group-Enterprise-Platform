@@ -23612,3 +23612,11 @@
 - Merge commit: e8840805df5102798e7c5ce0ab0062b8c149fbcb
 
 <!-- activity-event:pull_request:synchronize:5754910665:0ed206af74e28f110578d1ed05bdf3722f4d35df -->
+
+## 2026-12-10T13:07:28.636Z — Push to refs/heads/docs/tia-capability-gap-assessment-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ed206af74e2` docs: align TIA capability assessment with D03 research registry
+
+<!-- activity-event:push:0ed206af74e28f110578d1ed05bdf3722f4d35df -->

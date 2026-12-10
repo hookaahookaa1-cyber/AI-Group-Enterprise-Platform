@@ -23476,3 +23476,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48485661647:1:skipped -->
+
+## 2026-12-10T13:00:31.121Z — PR #1311 ready_for_review: docs: establish parallel AI Group and TIA delivery charter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 40687828c7a9c265cc0d8e32b82e2bedde533b56
+- Base: main
+- Merged: false
+- Merge commit: 2ec544c75887be143dd9f41621526b4c7451250a
+
+<!-- activity-event:pull_request:ready_for_review:5748739689:40687828c7a9c265cc0d8e32b82e2bedde533b56 -->

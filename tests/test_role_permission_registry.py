@@ -173,10 +173,10 @@ class RolePermissionRegistryTests(unittest.TestCase):
 
         def append_then_raise(event):
             append_audit(event)
-            raise RuntimeError("append acknowledgement lost before transaction commit")
+            raise RuntimeError("append succeeded then raised before transaction commit")
 
         self.repository.append_audit = append_then_raise
-        with self.assertRaisesRegex(RuntimeError, "acknowledgement lost"):
+        with self.assertRaisesRegex(RuntimeError, "append succeeded then raised"):
             self.app.grant_role_permission(
                 mapping_id="RPM-APPEND-THEN-ERROR", role_id="ROLE-1",
                 permission="business:read", scope=Scope("G-1", "C-1", "B-A"),

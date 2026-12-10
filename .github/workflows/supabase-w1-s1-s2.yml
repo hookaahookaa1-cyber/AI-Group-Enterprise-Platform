@@ -1,0 +1,65 @@
+name: Supabase W1 S1-S2 conformance test
+
+on:
+  push:
+    branches:
+      - test/w1-supabase-s1-s2
+    paths:
+      - "supabase/**"
+      - "tests/integration/supabase_w1/**"
+      - ".github/workflows/supabase-w1-s1-s2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-w1-s1-s2
+  cancel-in-progress: false
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate migration set
+        run: |
+          test -f supabase/config.toml
+          test "$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l)" -ge 2
+
+      - name: Apply migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing repository Actions secret SUPABASE_W1_TEST_DB_URL."
+            exit 1
+          fi
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
+
+      - name: Verify migration replay is a no-op
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/integration/supabase_w1/requirements.txt
+
+      - name: Run S2 transaction and concurrency probes
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+        run: |
+          python -m pip install -r tests/integration/supabase_w1/requirements.txt
+          pytest -q tests/integration/supabase_w1

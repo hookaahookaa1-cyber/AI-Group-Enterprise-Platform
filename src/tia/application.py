@@ -39,6 +39,8 @@ from tia.offers.sqlite_repository import SQLiteOfferRepository
 from tia.analysis.landed_cost import LandedCostScenario
 from tia.analysis.records import CommercialAnalysisRecord
 from tia.analysis.service import CommercialAnalysisService
+from tia.analysis.operational import OperationalInput
+from tia.analysis.operational_service import OperationalAssessmentRun, OperationalAssessmentService
 from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewService
 from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
@@ -68,6 +70,7 @@ class TIAApplication:
         commercial_analysis: CommercialAnalysisService | None = None,
         risk_reviews: RiskReviewService | None = None,
         reporting: TIAReportService | None = None,
+        operational_assessment: OperationalAssessmentService | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -82,6 +85,7 @@ class TIAApplication:
         self.commercial_analysis = commercial_analysis
         self.risk_reviews = risk_reviews
         self.reporting = reporting
+        self.operational_assessment = operational_assessment
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
         self.foundation.check_scope_access_as(
@@ -504,6 +508,22 @@ class TIAApplication:
             self._audit(actor, "tia.risk.review", "offer_risk_review", review.review_id, business_id)
         return review
 
+    def run_operational_assessment_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, inputs: tuple[OperationalInput, ...], assessed_at: str,
+    ) -> OperationalAssessmentRun:
+        if self.operational_assessment is None:
+            raise RuntimeError("Operational assessment service is not configured")
+        actor = self._authorize_business(context, "tia.analysis.run", business_id)
+        request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+        with self.foundation.repository.transaction():
+            result = self.operational_assessment.assess(
+                request_id=request_id, business_id=business_id,
+                inputs=inputs, assessed_at=assessed_at,
+            )
+            if not result.reused:
+                self._audit(actor, "tia.operational_analysis.run", "operational_assessment", result.record.assessment_id, business_id)
+        return result
     def generate_report_as(
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str, generated_at: str,

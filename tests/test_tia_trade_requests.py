@@ -93,30 +93,6 @@ class TradeRequestLifecycleTests(unittest.TestCase):
         self.assertEqual(matching.missing_fields, ("product.grade_or_intended_use",))
         self.assertIn("annual_quantity_tonnes", qualification.missing_fields)
 
-    def test_trade_archetypes_geography_and_optional_modules_round_trip(self):
-        request = sample_request(
-            trade_type=TradeType.CROSS_TRADE,
-            supplier_countries=("Peru", "Morocco", "Mauritania"),
-            origin_countries=("Peru",),
-            buyer_country="China",
-            destination_country="China",
-            selected_operational_modules=(
-                OperationalModule.SHIPPING_FEASIBILITY,
-                OperationalModule.TAX,
-            ),
-        )
-        self.repository.create(request)
-        loaded = self.repository.get(request.request_id)
-        self.assertEqual(loaded.trade_type, TradeType.CROSS_TRADE)
-        self.assertEqual(loaded.supplier_countries, ("Peru", "Morocco", "Mauritania"))
-        self.assertEqual(loaded.origin_countries, ("Peru",))
-        self.assertEqual(loaded.buyer_country, "China")
-        self.assertEqual(loaded.destination_country, "China")
-        self.assertEqual(
-            loaded.selected_operational_modules,
-            (OperationalModule.SHIPPING_FEASIBILITY, OperationalModule.TAX),
-        )
-
     def test_request_enters_discovery_when_minimum_fields_exist(self):
         request = sample_request()
         ready = TradeRequestLifecycle.transition(
@@ -170,6 +146,30 @@ class TradeRequestRepositoryTests(unittest.TestCase):
         )
         self.repository.save(ready, expected_version=1)
         self.assertEqual(self.repository.get(request.request_id), ready)
+
+    def test_trade_archetypes_geography_and_optional_modules_round_trip(self):
+        request = sample_request(
+            trade_type=TradeType.CROSS_TRADE,
+            supplier_countries=("Peru", "Morocco", "Mauritania"),
+            origin_countries=("Peru",),
+            buyer_country="China",
+            destination_country="China",
+            selected_operational_modules=(
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.TAX,
+            ),
+        )
+        self.repository.create(request)
+        loaded = self.repository.get(request.request_id)
+        self.assertEqual(loaded.trade_type, TradeType.CROSS_TRADE)
+        self.assertEqual(loaded.supplier_countries, ("Peru", "Morocco", "Mauritania"))
+        self.assertEqual(loaded.origin_countries, ("Peru",))
+        self.assertEqual(loaded.buyer_country, "China")
+        self.assertEqual(loaded.destination_country, "China")
+        self.assertEqual(
+            loaded.selected_operational_modules,
+            (OperationalModule.SHIPPING_FEASIBILITY, OperationalModule.TAX),
+        )
 
     def test_duplicate_request_id_is_rejected(self):
         request = sample_request()

@@ -774,4 +774,17 @@ PR #1385 merged as `70868e78542a676c5a8b5e076184f8d4f6251e2e`.
 - CRUD methods never commit or roll back. Schema apply requires an idle connection; an already-applied schema is read-only verified inside a caller-owned transaction. This is an adapter contract, not proof that Foundation and TIA are composed on one connection.
 - Disposable PostgreSQL 17 conformance run [48887555693](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48887555693): **376 passed**. Final Enterprise Batch Acceptance run [48887555576](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48887555576): **SUCCESS**. Project Activity Ledger run [48887555666](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48887555666): **SUCCESS**.
 
-**Boundary:** no OIDC/JWT verifier, credential issuance, permission policy, session lifecycle policy, Foundation audit participant, workforce/capability store, runtime composition or cutover was added. SQLite remains the active reference adapter. Production persistence and W1/W0/#521 gates remain separate.
+**Boundary at PR #1385:** no OIDC/JWT verifier, credential issuance, permission policy, session lifecycle policy, workforce/capability store, runtime composition or cutover was added. The separate Foundation audit participant is recorded in §18 / PR #1386. SQLite remains the active reference adapter. Production persistence and W1/W0/#521 gates remain separate.
+
+
+## 18. PostgreSQL Foundation audit transaction participant and atomic scope authorization writes — PR #1386
+
+PR #1386 merged as `d2bcf026793a284dd9d7dd795edb2169a90d8dd3`.
+
+- Added `PostgreSQLFoundationAuditStore` as a caller-managed audit transaction participant. It preserves the SQLite baseline's ten columns, nullable `event_id` and `correlation_id`, one unique event-ID index, no foreign keys and no triggers. It does not claim a typed append receipt, exact-event read-back, stable retry identity or complete-history proof.
+- Exposes the exact psycopg connection and a transaction context that owns an idle-connection transaction or joins an outer transaction through a savepoint. Conformance proves the audit append commits/rolls back with another repository participant on the same exact Unit-of-Work connection.
+- Authorization success/denial audit appends now use the repository transaction boundary. Scoped permission grant/revoke state changes and their audit append now execute inside one repository transaction. This closes the previously documented SQLite append-rejection / append-then-error split outcome for repository adapters whose transaction context provides rollback.
+- Updated EC-02 tests prove that audit rejection or append-then-error rolls back both the grant/revocation mutation and the corresponding audit row. No permission key, Owner authority, scope matching rule or identity policy changed.
+- PostgreSQL 17 conformance: **397 passed** (run [48888337696](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337696)). Final Enterprise Batch Acceptance succeeded (run [48888337648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337648)); Project Activity Ledger succeeded (run [48888337672](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337672)).
+
+**Remaining boundary:** D02 append acknowledgement/read-back remains unaccepted and unimplemented. No PostgreSQL Foundation authorization-read snapshot, workforce/capability stores, full RegistryRepository, FoundationApplication runtime composition, cross-store audit relay, Agent/Runtime cutover, W1 acceptance or production readiness is implied.

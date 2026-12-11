@@ -6,6 +6,7 @@ import tempfile
 from dataclasses import replace
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 from group_foundation.application import FoundationApplication
 from group_foundation.models import (
@@ -22,7 +23,9 @@ from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionDenied
 from tia.agents.contracts import AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
-from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer, FoundationModelUsageActorResolver
+from tia.agents.foundation_authorizer import (
+    FoundationAgentCapabilityAuthorizer, FoundationModelUsageActorResolver,
+)
 from tia.agents.audit_sink import FoundationRegistryToolAuditSink
 from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.task_store import SQLiteAgentTaskStore
@@ -151,6 +154,49 @@ def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=
 
 
 class FoundationAgentAuthorizerTests(unittest.TestCase):
+    def test_agent_authorizer_accepts_provider_neutral_workload_authorization_port(self):
+        _, task, role, base_authorizer = build_fixture()
+        context = SimpleNamespace(
+            principal=SimpleNamespace(employee_id=EMPLOYEE),
+            session_id="temporary-session",
+        )
+
+        class AuthorizationPort:
+            def __init__(self):
+                self.calls = []
+
+            def authenticate_virtual_agent(self, credential, *, role_id, scope):
+                self.calls.append(("authenticate", credential, role_id, scope))
+                return context
+
+            def check_scope_access_as(self, trusted_context, *, permission, scope):
+                self.calls.append(("authorize", trusted_context, permission, scope))
+
+            def revoke_current_session_as(self, trusted_context, *, reason):
+                self.calls.append(("revoke", trusted_context, reason))
+
+        port = AuthorizationPort()
+        authorizer = FoundationAgentCapabilityAuthorizer(
+            port, credential_provider=base_authorizer.credential_provider,
+        )
+        granted = asyncio.run(authorizer.authorize(task, role))
+        self.assertEqual(granted, frozenset({CAPABILITY}))
+        self.assertEqual(
+            [item[0] for item in port.calls],
+            ["authenticate", "authorize", "revoke"],
+        )
+        self.assertEqual(port.calls[0][2:], (ROLE_ID, SCOPE))
+        self.assertEqual(port.calls[1][2:], (CAPABILITY, SCOPE))
+        self.assertEqual(port.calls[2][2], "workload_authorization_complete")
+
+    def test_agent_authorizer_rejects_incomplete_foundation_workload_port(self):
+        _, _, _, base_authorizer = build_fixture()
+        with self.assertRaisesRegex(TypeError, "authorization port is incomplete"):
+            FoundationAgentCapabilityAuthorizer(
+                SimpleNamespace(authenticate_virtual_agent=lambda *args, **kwargs: None),
+                credential_provider=base_authorizer.credential_provider,
+            )
+
     def test_model_usage_actor_resolver_returns_authenticated_employee_and_closes_session(self):
         app, task, role, authorizer = build_fixture()
         resolver = FoundationModelUsageActorResolver(

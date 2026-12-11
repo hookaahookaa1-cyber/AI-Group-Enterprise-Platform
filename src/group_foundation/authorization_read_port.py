@@ -33,7 +33,12 @@ class ScopeAuthorizationSnapshot:
 
 
 class FoundationAuthorizationReadPort(Protocol):
-    """Read-only facts for one exact Group/Company/Business authorization check."""
+    """Read-only facts for one exact Group/Company/Business authorization check.
+
+    Implementations must return one coherent authorization snapshot, not
+    independently refreshed facts that could describe different grant states.
+    Returned collections must have deterministic ordering.
+    """
 
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,

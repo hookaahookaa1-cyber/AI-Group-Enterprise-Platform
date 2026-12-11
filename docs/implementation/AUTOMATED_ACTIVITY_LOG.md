@@ -2489,3 +2489,13 @@
 - Merge commit: 6af75c9e98d76ca06c0dd7921894b197d12961b3
 
 <!-- activity-event:pull_request:closed:5777254996:d2dd27b6bb421dd2b576e0efa95b8254624bbd7a -->
+
+## 2026-12-11T14:54:39.389Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7624344048
+- First line: Follow-up census correction merged in PR #1363 (`6af75c9e98d76ca06c0dd7921894b197d12961b3`). The canonical §12 matrix now also includes `SQLiteAgentCapabilityRepository` and `SQLiteDiscoveryCandidateToolAdapter`, including their exact share
+
+<!-- activity-event:comment:7624344048 -->

@@ -1157,3 +1157,11 @@
 - `06562a09981a` feat(tia): add PostgreSQL RFQ draft repository
 
 <!-- activity-event:push:06562a09981a2eca34a6196b51343b3d23adb0bc -->
+
+## 2026-12-11T13:37:48.102Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf9face8e2e4` db(tia): add PostgreSQL RFQ draft migration
+
+<!-- activity-event:push:bf9face8e2e4f5a98a0c2c2486a771ae92cba24b -->

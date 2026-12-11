@@ -5752,3 +5752,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/foundation-postgres-scoped-authorization-read-ci:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->
+
+## 2026-12-11T22:33:40.297Z — PR #1390 opened: feat(foundation): add PostgreSQL scoped authorization read adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5784239860:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->

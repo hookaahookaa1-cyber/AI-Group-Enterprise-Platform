@@ -213,7 +213,7 @@ class RuntimeCompositionTests(unittest.TestCase):
             self.assertTrue(store.require_governed_candidate_resolution)
             self.assertFalse(store.allow_initial_alternate_claims)
             self.assertIs(store.workforce_candidate_resolver.profile_repository, profiles)
-            self.assertIs(store.workforce_candidate_resolver.foundation_repository, foundation_repository)
+            self.assertIs(store.workforce_candidate_resolver.foundation_workforce_port.connection, db)
 
             opted_in_store = SQLiteAgentTaskStore(db)
             build_tia_agent_runtime(

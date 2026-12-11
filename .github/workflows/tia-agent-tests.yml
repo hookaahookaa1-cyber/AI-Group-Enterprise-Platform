@@ -8,6 +8,7 @@ on:
       - "src/tia/agents/**"
       - "tests/test_tia_agent_*.py"
       - "tests/test_tia_foundation_authorizer.py"
+      - "tests/test_tia_foundation_workforce_port.py"
       - "tests/test_tia_runtime_composition.py"
       - "tests/test_tia_model_*.py"
       - "tests/test_provider_execution.py"
@@ -51,5 +52,6 @@ jobs:
             tests.test_tia_agent_task_worker \
             tests.test_tia_agent_workforce_candidates \
             tests.test_tia_foundation_authorizer \
+            tests.test_tia_foundation_workforce_port \
             tests.test_tia_agent_workload_replay \
             tests.test_tia_runtime_composition

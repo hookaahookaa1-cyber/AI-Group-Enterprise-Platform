@@ -51,6 +51,11 @@ class FoundationWorkforcePort(Protocol):
         """Require exactly one active assignment at the exact Group/Company/Business scope."""
         ...
 
+    def refresh_read_model(self) -> None:
+        """Refresh cached Foundation facts inside the caller-owned transaction."""
+        ...
+
+
 
 class RepositoryFoundationWorkforceAdapter:
     """Read-only adapter over a Foundation RegistryRepository implementation.
@@ -77,6 +82,18 @@ class RepositoryFoundationWorkforceAdapter:
     @property
     def connection(self):
         return getattr(self._repository, "connection", None)
+
+    def refresh_read_model(self) -> None:
+        """Refresh the reference repository only when its caller owns a transaction."""
+        connection = self.connection
+        if connection is None or not getattr(connection, "in_transaction", False):
+            return
+        refresh = getattr(self._repository, "refresh_read_model", None)
+        if not callable(refresh):
+            raise RuntimeError(
+                "Transactional Foundation workforce adapter requires a read-model refresh"
+            )
+        refresh()
 
     def get_worker_directory_record(
         self, employee_id: str,

@@ -227,6 +227,19 @@ class AuthorizedResearchReadTests(unittest.TestCase):
                 cursor=tampered, correlation_id="corr-sign-2",
             )
 
+
+    def test_pagination_without_cursor_signer_never_claims_complete(self):
+        self.service.read_cursor_signer = None
+        for source_id in ("SRC-1", "SRC-2"):
+            self.add_approved_source(source_id)
+        page = self.service.list_approved_sources(
+            actor(), scope=self.scope, purpose="unsigned cursor test", page_size=1,
+            correlation_id="corr-unsigned",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(len(page.items), 1)
+        self.assertIsNone(page.next_cursor)
+
     def test_active_project_and_project_evidence_reads_are_scoped(self):
         self.add_approved_source("SRC-1")
         self.add_active_project()

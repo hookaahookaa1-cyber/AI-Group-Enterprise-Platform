@@ -2189,3 +2189,11 @@
 - `8ca8d179e35b` refactor(tia): inject verification repository port in reporting
 
 <!-- activity-event:push:8ca8d179e35bf336ce1a1abbffa2a52e895b8d80 -->
+
+## 2026-12-11T14:05:43.633Z — Push to refs/heads/feat/tia-postgres-verification: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f79f8d70dd94` feat(tia): export PostgreSQL verification adapter
+
+<!-- activity-event:push:f79f8d70dd9459f724f6221242e36aa0e1609f54 -->

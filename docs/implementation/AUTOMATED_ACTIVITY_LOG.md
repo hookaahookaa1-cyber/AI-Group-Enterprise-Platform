@@ -2995,3 +2995,11 @@
 - `04b6ed4ead82` fix(tia): bind approval adapter and verifier to exact repository
 
 <!-- activity-event:push:04b6ed4ead82f834caf48871a3a6677dac8de1d3 -->
+
+## 2026-12-11T15:40:18.926Z — Push to refs/heads/feat/tia-foundation-overrun-approval-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `63cc998dca04` test(tia): reject mismatched Foundation approval repository
+
+<!-- activity-event:push:63cc998dca04ec1cae5a5c131568034df525e4b4 -->

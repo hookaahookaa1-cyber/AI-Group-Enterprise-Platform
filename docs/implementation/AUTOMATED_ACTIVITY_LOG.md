@@ -4319,3 +4319,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48827882690:1:success -->
+
+## 2026-12-11T16:43:13.639Z — PR #1378 closed: feat(tia): add PostgreSQL model usage guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4b9e660836d67afaae10b328c04daa076dac5b11
+- Base: main
+- Merged: true
+- Merge commit: 20abe400a119e4dbb8d302b16e8591f771639985
+
+<!-- activity-event:pull_request:closed:5779021733:4b9e660836d67afaae10b328c04daa076dac5b11 -->

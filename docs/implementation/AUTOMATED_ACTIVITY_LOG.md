@@ -601,3 +601,11 @@
 - `886ce5184caf` refactor(tia): share evidence repository contract and codec
 
 <!-- activity-event:push:886ce5184caf16cb401db159529ddfd629b2abee -->
+
+## 2026-12-11T13:28:57.693Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd978a892754` feat(tia): add PostgreSQL evidence-association repository
+
+<!-- activity-event:push:cd978a89275468fdf6bf101b586415d3dc0c27d3 -->

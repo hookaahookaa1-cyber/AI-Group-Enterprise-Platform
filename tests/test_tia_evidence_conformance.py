@@ -91,10 +91,20 @@ class EvidenceConformanceMixin:
         self.repository.add_evidence(item)
         with self.assertRaises(EvidenceAlreadyExists):
             self.repository.add_evidence(item)
+        self.assertTrue(self.transaction_is_active())
+        self.assertEqual(self.repository.get_evidence("EV-001", business_id="BUS-TIA"), item)
         record = assessment()
         self.repository.add_assessment(record)
         with self.assertRaises(EvidenceAlreadyExists):
             self.repository.add_assessment(record)
+        self.assertTrue(self.transaction_is_active())
+        self.assertEqual(
+            self.repository.list_assessments(
+                business_id="BUS-TIA", subject_type="counterparty",
+                subject_id="CP-001", claim_key="exports_fish_oil",
+            ),
+            (record,),
+        )
 
     def test_assessment_classification_does_not_change_when_new_source_is_added(self):
         self.repository.add_evidence(evidence())

@@ -2714,3 +2714,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-foundation-workforce-port-composition:9a97aa334bb7bd04032e69cdd02f2bc3811966c2 -->
+
+## 2026-12-11T15:31:03.908Z — Push to refs/heads/feat/tia-foundation-workforce-port-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3bb27a9d82a9` refactor(tia): expose transactional workforce refresh through port
+
+<!-- activity-event:push:3bb27a9d82a9dfbb29fe3f03ef316cdf49c291b8 -->

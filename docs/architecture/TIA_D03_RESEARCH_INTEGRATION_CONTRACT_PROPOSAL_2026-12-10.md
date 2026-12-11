@@ -329,9 +329,9 @@ No D03 repository access, D03 schema/runtime changes, permission expansion, prov
 
 | Area | TIA disposition | Rationale / implementation consequence | Reversibility and external dependency |
 |---|---|---|---|
-| D03 ownership and read boundary | D03 remains canonical owner of ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport. TIA consumes them only through a D03-owned, authorized Application Service boundary. No repository access, direct DB access, duplicate source/evidence master, or TIA-side approval of D03 records. | Preserves one source/evidence lifecycle and D03's authorization, provenance, integrity, review, Owner-approval and audit controls. Until the required read surface exists and is accepted, TIA integration remains contract/proposal-only. | TIA-side architectural constraint; changing it would require a formal architecture/governance decision. D03/D02 must approve and implement any D03 read API/runtime changes. |
+| D03 ownership and read boundary | D03 remains canonical owner of ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport. TIA consumes them only through a D03-owned, authorized Application Service boundary. No repository access, direct DB access, duplicate source/evidence master, or TIA-side approval of D03 records. | Preserves one source/evidence lifecycle and D03's authorization, provenance, integrity, review, Owner-approval and audit controls. D03's authorized read surface and the TIA consumer adapter are now implemented in PR #1324; source coverage remains UNKNOWN where D03 has no governed coverage metadata. | TIA-side architectural constraint; changing it would require a formal architecture/governance decision. D03/D02 must approve and implement any D03 read API/runtime changes. |
 | Request/project cardinality and scope | First vertical slice: exactly one immutable TIA request version linked to exactly one immutable D03 project version, in the same exact authorized scope. No cross-Company/Business reuse and no Group-scope access in the first slice. Superseding either version creates a new link/version; no silent rebinding. | Minimizes ambiguity, leakage and lifecycle coupling. Wider cardinality can be considered later only with explicit relationship, purpose, authorization, audit and lifecycle semantics. | Reversible by a later reviewed contract version. Broader access/cardinality requires D03/D02 and applicable Owner/security approval; W1 controls remain prerequisites. |
-| Evidence identity and status | D03 owns captured evidence identity and integrity. TIA stores only stable D03 references plus its own commercial claim association and verification result. Preserve CAPTURED, VERIFIED, reviewed-finding and Owner-approved-report distinctions; CAPTURED may support a clearly labelled lead only, never a substantiated claim. A URL or directory listing is not proof. | Prevents evidence duplication and status inflation. References must include the stable record identity and immutable version/integrity metadata defined by D03. | TIA-side data contract position. Exact reference fields/status eligibility require D03/D02 agreement; no D03 schema/runtime change is authorized here. |
+| Evidence identity and status | D03 owns captured evidence identity and integrity. TIA stores only stable D03 references plus its own commercial claim association and verification result. Preserve CAPTURED, VERIFIED, reviewed-finding and Owner-approved-report distinctions; CAPTURED may support a clearly labelled lead only, never a substantiated claim. A URL or directory listing is not proof. | Prevents evidence duplication and status inflation. The merged D03 read surface and TIA adapter preserve stable evidence identity, version, content hash, document reference and CAPTURED/VERIFIED/REJECTED status without copying D03 evidence masters. | TIA-side data contract position. Exact reference fields/status eligibility require D03/D02 agreement; no D03 schema/runtime change is authorized here. |
 | Coverage vocabulary and source matching | D03 owns the governed coverage vocabulary, taxonomy versions, assertion provenance, review and update lifecycle. TIA may query only approved metadata. Missing, stale, ambiguous or unsupported coverage returns UNKNOWN / NEEDS REVIEW, never inferred eligibility. HS references remain source-attributed and are not customs determinations. | Prevents TIA from silently inventing or owning a second taxonomy and avoids false source matches. | TIA-side selection behavior is fixed for safe handling. Vocabulary and metadata extension require D03 ownership decision and D02 review; legal/customs interpretation remains with qualified accountable roles. |
 | Research geography vs legal activity jurisdiction | Treat target countries, supplier countries, buyer countries and destination markets solely as research/commercial geography unless a separately governed determination establishes legal activity nexus. Preserve the existing Egypt-default jurisdiction context unchanged. Do not copy supplier/target geography into activity-jurisdiction fields or infer tax/legal liability from it. D03's existing jurisdiction determination and Owner-approval gates remain in force. | A cross-trade involving China and suppliers in Peru/Morocco/Mauritania does not, by those facts alone, establish legal activity in those countries or displace the Egypt-default context. Research can proceed geographically while legal-jurisdiction-dependent activation remains gated. | The Owner has confirmed continuation of the existing policy; this is not a policy amendment. Any future change to the Egypt-default policy or its precedence is reserved for a new explicit Owner/governance decision. D03/D05/qualified reviewers retain their respective operational/professional responsibilities. |
 
@@ -339,34 +339,62 @@ No D03 repository access, D03 schema/runtime changes, permission expansion, prov
 
 TIA will treat a D03 read as usable for completeness-sensitive decisions only when the D03 boundary explicitly establishes the exact scope/query, authorization outcome, stable pagination cursor, snapshot or high-water semantics, deterministic ordering, and terminal-page/completeness proof. Otherwise the TIA result remains PARTIAL or UNKNOWN. The TIA adapter must distinguish DENIED, NOT_FOUND, INCOMPLETE, UNKNOWN/UNAVAILABLE and COMPLETE; it must not collapse them into an empty list or retry blindly.
 
-This is a TIA consumer requirement, not a claim that the current D03 service already provides these semantics. The current-main review in §13.1 remains controlling until D03/D02 deliver and approve the read contract.
+The D03 read surface now provides exact-scope outcomes, deterministic record-ID ordering, query fingerprints, snapshot hashes and signed continuation cursors when a cursor signer is configured. Cursor changes invalidate the snapshot; without a signer, a multi-page result remains INCOMPLETE. The 500-record bound is fail-closed. TIA maps these results through the D03 Application Service adapter.
 
 ### 14.3 Implementation sequencing and gates
 
-1. Keep PR #1314 as a proposal for review; do not mark it approved or merge it as an accepted cross-domain contract merely because TIA has recorded its own position.
-2. Do not implement D03 service, repository, schema, authorization or audit changes from the TIA side.
-3. TIA may prepare a provider-neutral adapter/interface and isolated contract tests only after confirming that the work does not depend on an unaccepted D03 API and does not bypass W1.
-4. No Group-scope read, cross-Company/Business reuse, live provider activation, paid usage, third-party data transfer, external outreach, Telegram dispatch or production deployment is authorized by this decision record.
-5. W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2. This record does not satisfy or waive either gate.
+1. The Owner-approved TIA direction and the temporary D02/D03 programming-surrogate decisions are now being implemented; the absence of separate D02/D03 agents is not a reason to wait for a response.
+2. D03 owns its Application Service and research records. TIA consumes only the D03 service boundary and never reads D03 repositories or databases directly.
+3. The bounded implementation is limited to approved-source reads, active-project reads, project-evidence reads, exact-scope immutable request/project references, explicit status/completeness semantics, and TIA-side mapping/orchestration.
+4. No D03 schema change, new permission, Group-scope read, cross-Company/Business reuse, coverage taxonomy invention, or modification of source/evidence approval lifecycle is included.
+5. Security/W1 append-ack, audit coverage, trusted-identity and recovery gates remain mandatory. The implementation does not bypass W1 or authorize W2.
+6. No live provider activation, paid usage, third-party data transfer, external outreach, Telegram dispatch or production deployment is authorized.
+7. W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2.
 
-### 14.4 Acceptance evidence required from accountable owners
+### 14.4 Acceptance evidence and accountable boundaries
 
-Before integration implementation acceptance, obtain recorded dispositions for:
-- D03: canonical record/status semantics, approved-source read operations, evidence-reference contract, coverage vocabulary ownership, and project lifecycle.
-- D02: API/interface shape, exact-scope authorization propagation, pagination/completeness, idempotency, version binding and failure semantics.
-- Security / W1 owners: trusted identity, permission references, audit coverage, cross-scope isolation and recovery/append-ack compatibility.
-- D05 / qualified reviewers: legal and regulatory interpretation where a specific activity or claim requires it; no blanket jurisdiction opinion is implied.
-- Owner: only any future reserved policy, scope, budget, production or external-commitment decision. The Egypt-default continuation decision is confirmed above and is not open for re-asking in this contract cycle.
+**Resolved within the delegated programming-surrogate role:**
+- D03 application contract: approved source, active project and project-evidence read operations; exact scope; existing `research.read`; trusted context; required purpose/correlation; audited outcome; D03-owned status/version semantics.
+- D02/TIA interface contract: provider-neutral port, adapter mapping, explicit COMPLETE/INCOMPLETE/DENIED/NOT_FOUND/UNKNOWN outcomes, deterministic ordering, snapshot-bound pagination, signed cursors, fail-closed incomplete behavior, immutable version binding and exact-scope isolation.
+- TIA integration: application-facade read operations derive scope from the authorized TIA request; evidence reads require the exact immutable request-version/project-version link.
 
-**Disposition:** TIA technical position recorded. Cross-domain contract acceptance and runtime implementation remain OPEN / NOT AUTHORIZED pending the applicable accountable reviews and gates.
+**Still gated and not represented as accepted:**
+- Security/W1: append-ack compatibility, event classification/coverage, trusted identity controls beyond the existing permission boundary, recovery and any cross-scope expansion.
+- D05/qualified reviewers: legal or regulatory interpretation where a specific activity or claim requires professional judgment.
+- Owner: future reserved policy, scope, budget, production or external-commitment decisions. Egypt-default continuation is already confirmed and is not reopened here.
 
+The Owner's direct instruction on 2026-12-11 established that the delegated Technical & Programming Lead temporarily represents the D02/D03 programming decision function. Accordingly, D02/D03 technical implementation decisions in this bounded slice are made and recorded by that surrogate; no fictitious departmental response or review is claimed.
+
+**Disposition:** TIA, D02-interface and D03-application read decisions resolved for the bounded non-production slice. Security/W1 and specialist review boundaries remain in force.
 
 ### 14.5 Owner approval of the TIA integration direction (2026-12-11)
 
-The Owner explicitly approved the TIA integration contracts/direction represented by this proposal and the TIA-side dispositions in §14, within the scope of the Owner's authority over TIA. This approval confirms TIA's adoption of the stated system-of-record split, exact-scope first-slice relationship, evidence/status handling, coverage-metadata ownership position, completeness requirements, and continuation of the Egypt-default jurisdiction context without policy change.
+The Owner explicitly approved the TIA integration contracts/direction represented by this document and the TIA-side dispositions in §14. This confirms the system-of-record split, exact-scope first-slice relationship, evidence/status handling, D03 ownership of coverage metadata, completeness requirements, and continuation of the Egypt-default jurisdiction context without policy change.
 
-**Approval boundary:** This is Owner approval of TIA's direction and constraints. It is not a substitute for D03 acceptance of its source/evidence lifecycle and read boundary; D02 acceptance of the technical interface, persistence, authorization and pagination contract; Security/W1 acceptance of identity, audit and cross-scope controls; or D05/qualified professional review where legal or regulatory interpretation is required. Those dispositions remain outstanding and must be recorded by their accountable owners before the corresponding cross-domain implementation is accepted.
+The Owner subsequently instructed execution and clarified that the delegated Technical & Programming Lead temporarily represents the D02/D03 programming decision function because no separate agents exist inside those programming departments. This later instruction authorizes the bounded D03 Application Service read implementation and TIA adapter described in §14.6. It supersedes the earlier "no D03 runtime change" limitation only for those explicitly bounded application-service read operations; it does not authorize a schema migration, new permission, policy change, production change or gate bypass.
 
-This approval does not authorize D03 runtime/schema changes, permission expansion, Group-scope access, live/paid provider activation, external data transfer, external outreach, Telegram dispatch, production deployment, or bypass of W0/W1 gates.
+**Approval boundary:** Security/W1 acceptance of audit append-ack, event coverage, trusted identity and cross-scope controls remains separate. D05/qualified professional review remains necessary where legal or regulatory interpretation is implicated. No such approval is inferred.
 
-**Disposition:** OWNER-APPROVED FOR TIA DIRECTION; CROSS-DOMAIN CONTRACT ACCEPTANCE PENDING.
+**Disposition:** OWNER-APPROVED FOR THE TIA/D02-INTERFACE/D03-READ IMPLEMENTATION DIRECTION, WITH SECURITY/W1 AND SPECIALIST BOUNDARIES PRESERVED.
+
+
+### 14.6 Execution record — bounded implementation (2026-12-11)
+
+**Merged PR #1323 — TIA consumer contract and immutable link store**
+- Added TIA read outcome/page contracts and a provider-neutral D03 Application Service port.
+- Added TIA-owned exact-scope immutable TIA request-version ↔ D03 project-version reference persistence with idempotent retry and uniqueness constraints.
+- Added focused tests for completeness, denial, approval status, immutable binding, version supersession and scope isolation.
+- Enterprise Batch Acceptance passed; merged to main.
+
+**Merged PR #1324 — D03 Application Service read surface and TIA adapter**
+- D03 now exposes approved-source reads, active-project reads, approved-source enumeration and project-evidence enumeration through `ResearchIntelligenceApplicationService`.
+- Every read requires a verified trusted context, existing `research.read` permission, exact Group/Company/Business scope, non-empty purpose and correlation ID; reads are audited through the D03 research event sink.
+- D03 returns explicit outcomes and stable snapshot/query metadata. Continuation cursors are signed through an injected signer; absent signer or snapshot drift cannot be reported complete. The 500-record cap is fail-closed.
+- TIA's `D03ResearchApplicationServiceAdapter` maps D03 records into TIA reference DTOs without copying D03 source/evidence masters.
+- TIAApplication derives scope from the authorized TIA request. Project-evidence reads require a current exact immutable request-version/project-version link and verify the active D03 project version before reading evidence.
+- D03 ResearchSource currently has no governed country/product coverage fields. The adapter therefore maps coverage as empty/unknown; it does not invent coverage matches.
+- Focused D03/TIA integration tests, TIA Operational Acceptance and the full Enterprise Batch Acceptance passed on the merged PR head.
+
+**Remaining integration boundary:** The local link repository is implemented, but no user-facing link-creation action is enabled in this slice because its TIA-side write/audit append-ack semantics remain subject to W1. Evidence reads are available only after an exact immutable link exists. No W1 bypass or W2 start is implied.
+
+**Current gate status:** W0 ACTIVE / NOT CLOSED. W1 #521 OPEN / BLOCKING W2. No production deployment, provider activation, external transfer, outreach or Telegram dispatch.

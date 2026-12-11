@@ -5725,3 +5725,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48889920067:1:success -->
+
+## 2026-12-11T22:33:30.907Z — Push to refs/heads/feat/foundation-postgres-scoped-authorization-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ee6bb7f2c12` test(foundation): isolate authorization schema drift fixture
+
+<!-- activity-event:push:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->

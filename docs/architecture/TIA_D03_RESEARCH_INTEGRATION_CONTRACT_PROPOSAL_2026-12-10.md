@@ -315,3 +315,47 @@ Once D03/D02 and the required governance reviewers accept the contract, the smal
 5. tests for denied scope, wrong status, incomplete pagination, stale/unknown coverage, idempotent link creation, and cross-scope isolation.
 
 No D03 repository access, D03 schema/runtime changes, permission expansion, provider activation, external transfer, outreach, or production deployment is authorized by this proposed slice. The PR remains Draft/Open until the accountable reviewers record their dispositions.
+
+
+---
+
+## 14. TIA-side decision record — delegated technical dispositions (2026-12-11)
+
+**Decision authority:** TIA Technical & Programming Lead, acting within the Owner-approved integrated execution/programming delegation.  
+**Boundary:** These are TIA-side technical positions and implementation constraints. They are not represented as approvals by D03, D02, Security, D05, D06, or any other department. The proposal remains subject to the accountable reviewers' formal dispositions.  
+**Owner-confirmed policy input:** On 2026-12-11, the Owner explicitly confirmed continuation of the existing Egypt-default jurisdiction context without policy change, while separating research geography from legal activity jurisdiction.
+
+### 14.1 Consolidated dispositions
+
+| Area | TIA disposition | Rationale / implementation consequence | Reversibility and external dependency |
+|---|---|---|---|
+| D03 ownership and read boundary | D03 remains canonical owner of ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport. TIA consumes them only through a D03-owned, authorized Application Service boundary. No repository access, direct DB access, duplicate source/evidence master, or TIA-side approval of D03 records. | Preserves one source/evidence lifecycle and D03's authorization, provenance, integrity, review, Owner-approval and audit controls. Until the required read surface exists and is accepted, TIA integration remains contract/proposal-only. | TIA-side architectural constraint; changing it would require a formal architecture/governance decision. D03/D02 must approve and implement any D03 read API/runtime changes. |
+| Request/project cardinality and scope | First vertical slice: exactly one immutable TIA request version linked to exactly one immutable D03 project version, in the same exact authorized scope. No cross-Company/Business reuse and no Group-scope access in the first slice. Superseding either version creates a new link/version; no silent rebinding. | Minimizes ambiguity, leakage and lifecycle coupling. Wider cardinality can be considered later only with explicit relationship, purpose, authorization, audit and lifecycle semantics. | Reversible by a later reviewed contract version. Broader access/cardinality requires D03/D02 and applicable Owner/security approval; W1 controls remain prerequisites. |
+| Evidence identity and status | D03 owns captured evidence identity and integrity. TIA stores only stable D03 references plus its own commercial claim association and verification result. Preserve CAPTURED, VERIFIED, reviewed-finding and Owner-approved-report distinctions; CAPTURED may support a clearly labelled lead only, never a substantiated claim. A URL or directory listing is not proof. | Prevents evidence duplication and status inflation. References must include the stable record identity and immutable version/integrity metadata defined by D03. | TIA-side data contract position. Exact reference fields/status eligibility require D03/D02 agreement; no D03 schema/runtime change is authorized here. |
+| Coverage vocabulary and source matching | D03 owns the governed coverage vocabulary, taxonomy versions, assertion provenance, review and update lifecycle. TIA may query only approved metadata. Missing, stale, ambiguous or unsupported coverage returns UNKNOWN / NEEDS REVIEW, never inferred eligibility. HS references remain source-attributed and are not customs determinations. | Prevents TIA from silently inventing or owning a second taxonomy and avoids false source matches. | TIA-side selection behavior is fixed for safe handling. Vocabulary and metadata extension require D03 ownership decision and D02 review; legal/customs interpretation remains with qualified accountable roles. |
+| Research geography vs legal activity jurisdiction | Treat target countries, supplier countries, buyer countries and destination markets solely as research/commercial geography unless a separately governed determination establishes legal activity nexus. Preserve the existing Egypt-default jurisdiction context unchanged. Do not copy supplier/target geography into activity-jurisdiction fields or infer tax/legal liability from it. D03's existing jurisdiction determination and Owner-approval gates remain in force. | A cross-trade involving China and suppliers in Peru/Morocco/Mauritania does not, by those facts alone, establish legal activity in those countries or displace the Egypt-default context. Research can proceed geographically while legal-jurisdiction-dependent activation remains gated. | The Owner has confirmed continuation of the existing policy; this is not a policy amendment. Any future change to the Egypt-default policy or its precedence is reserved for a new explicit Owner/governance decision. D03/D05/qualified reviewers retain their respective operational/professional responsibilities. |
+
+### 14.2 Read completeness and failure semantics
+
+TIA will treat a D03 read as usable for completeness-sensitive decisions only when the D03 boundary explicitly establishes the exact scope/query, authorization outcome, stable pagination cursor, snapshot or high-water semantics, deterministic ordering, and terminal-page/completeness proof. Otherwise the TIA result remains PARTIAL or UNKNOWN. The TIA adapter must distinguish DENIED, NOT_FOUND, INCOMPLETE, UNKNOWN/UNAVAILABLE and COMPLETE; it must not collapse them into an empty list or retry blindly.
+
+This is a TIA consumer requirement, not a claim that the current D03 service already provides these semantics. The current-main review in §13.1 remains controlling until D03/D02 deliver and approve the read contract.
+
+### 14.3 Implementation sequencing and gates
+
+1. Keep PR #1314 as a proposal for review; do not mark it approved or merge it as an accepted cross-domain contract merely because TIA has recorded its own position.
+2. Do not implement D03 service, repository, schema, authorization or audit changes from the TIA side.
+3. TIA may prepare a provider-neutral adapter/interface and isolated contract tests only after confirming that the work does not depend on an unaccepted D03 API and does not bypass W1.
+4. No Group-scope read, cross-Company/Business reuse, live provider activation, paid usage, third-party data transfer, external outreach, Telegram dispatch or production deployment is authorized by this decision record.
+5. W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2. This record does not satisfy or waive either gate.
+
+### 14.4 Acceptance evidence required from accountable owners
+
+Before integration implementation acceptance, obtain recorded dispositions for:
+- D03: canonical record/status semantics, approved-source read operations, evidence-reference contract, coverage vocabulary ownership, and project lifecycle.
+- D02: API/interface shape, exact-scope authorization propagation, pagination/completeness, idempotency, version binding and failure semantics.
+- Security / W1 owners: trusted identity, permission references, audit coverage, cross-scope isolation and recovery/append-ack compatibility.
+- D05 / qualified reviewers: legal and regulatory interpretation where a specific activity or claim requires it; no blanket jurisdiction opinion is implied.
+- Owner: only any future reserved policy, scope, budget, production or external-commitment decision. The Egypt-default continuation decision is confirmed above and is not open for re-asking in this contract cycle.
+
+**Disposition:** TIA technical position recorded. Cross-domain contract acceptance and runtime implementation remain OPEN / NOT AUTHORIZED pending the applicable accountable reviews and gates.

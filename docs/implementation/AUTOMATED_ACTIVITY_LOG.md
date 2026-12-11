@@ -1963,3 +1963,11 @@
 - `15f47c832699` fix(tia): use standalone D03 link model in codec
 
 <!-- activity-event:push:15f47c832699f2878d3aecd228cc3ddc4052ed21 -->
+
+## 2026-12-11T14:00:54.840Z — Push to refs/heads/feat/tia-postgres-d03-links: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d3bd9b1aa39` refactor(tia): make SQLite D03 links caller-transaction-owned
+
+<!-- activity-event:push:5d3bd9b1aa393a72cf7c84f7a10e30276fe3ffc3 -->

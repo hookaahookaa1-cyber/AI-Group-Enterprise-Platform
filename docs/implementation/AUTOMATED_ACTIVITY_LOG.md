@@ -6296,3 +6296,11 @@
 - `f9f0ae10b923` ci(foundation): include PostgreSQL workforce exports in conformance
 
 <!-- activity-event:push:f9f0ae10b923e6b7fef2c07a19984abe981dc7c8 -->
+
+## 2026-12-11T22:50:30.691Z — Push to refs/heads/feat/foundation-postgres-workforce-write-repository: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3a4abad749be` fix(foundation): lock company business permission and grant reads
+
+<!-- activity-event:push:3a4abad749be91291d2fd8b567349744d83010d2 -->

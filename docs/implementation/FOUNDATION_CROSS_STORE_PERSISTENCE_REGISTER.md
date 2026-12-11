@@ -800,3 +800,16 @@ PR #1388 merged as `debaf5464e96ee5ae197c8336e431d4460188863`.
 - Exact-head PostgreSQL conformance workflow [48889044768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044768): **399 passed**. Final Enterprise Batch Acceptance [48889044790](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044790): **SUCCESS**. Project Activity Ledger [48889044796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044796): **SUCCESS**.
 
 **Next:** implement the PostgreSQL read adapter against canonical Foundation Group/Company/Business/workforce/permission/approval tables, then migrate the required workforce and capability stores. Preserve one coherent authorization snapshot and exact same-connection Unit-of-Work. No permission catalogue or Owner authority changes.
+
+
+## 20. PostgreSQL Foundation scoped-authorization read adapter — PR #1390
+
+PR #1390 merged as `eb4953606f499a4ea4fa8f4e39986ea08ef897d8`.
+
+- Added `PostgreSQLFoundationScopedAuthorizationStore` implementing the read-only `FoundationAuthorizationReadPort` over canonical Foundation table names: Groups, Companies, Businesses, Departments, Employees, Job Roles, Assignments, Principal Identities, Permission Catalogue, Role Permission Grants, Individual Grants, Scoped Grants, Business Approvals and Scoped Approvals.
+- The checksummed schema baseline verifies exact column order/names/types/nullability, exact key/FK definitions and index counts, and absence of unexpected triggers. Composite foreign keys enforce Group/Company/Business hierarchy for assignments, mappings and scoped grants.
+- Each authorization snapshot is returned by one SQL statement (one MVCC statement snapshot), with deterministic JSON aggregation. If the connection is idle, the adapter owns only the read transaction; inside a caller transaction it does not commit/rollback. The same exact psycopg connection also owns the Foundation audit participant.
+- The existing `ScopedAccessMixin` policy remains the decision-maker; the adapter only returns facts. PostgreSQL integration tests exercise AccessController success/denial, Owner-reserved approval, inactive identity, exact scope, hierarchy constraints, caller rollback and audit append rollback.
+- Exact-head PostgreSQL 17 conformance [48890088151](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088151): **407 passed**. Final Enterprise Batch Acceptance [48890088059](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088059): **SUCCESS**. Project Activity Ledger [48890088119](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088119): **SUCCESS**.
+
+**Boundary:** this is a read adapter plus canonical schema baseline, not a full PostgreSQL Foundation RegistryRepository/write path. No SQLite-to-PostgreSQL data migration, FoundationApplication composition, workforce/capability write stores, TIA runtime cutover, W1 acceptance or production readiness is claimed. SQLite remains active reference.

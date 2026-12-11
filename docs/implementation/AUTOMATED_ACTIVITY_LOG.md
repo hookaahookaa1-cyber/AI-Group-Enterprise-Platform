@@ -3828,3 +3828,11 @@
 - `61104f789774` ci(tia): run PostgreSQL agent task store conformance
 
 <!-- activity-event:push:61104f7897749f9648b2f32525f3c375c70891b9 -->
+
+## 2026-12-11T16:23:31.336Z — Push to refs/heads/feat/tia-postgres-agent-task-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7b5b9fbd77bc` fix(tia): correct PostgreSQL task claim locking clause
+
+<!-- activity-event:push:7b5b9fbd77bcc294a5d0fe510d5f21973249f63b -->

@@ -4549,3 +4549,14 @@
 - `f3a17461f193` fix(ci): correct provider usage test continuation
 
 <!-- activity-event:push:f3a17461f193fb1e3fec3bb55726f835ba421c78 -->
+
+## 2026-12-11T16:53:03.048Z — PR #1380 opened: feat(platform): add PostgreSQL provider usage guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f3a17461f193fb1e3fec3bb55726f835ba421c78
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5779227654:f3a17461f193fb1e3fec3bb55726f835ba421c78 -->

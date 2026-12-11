@@ -367,3 +367,11 @@
 - `75367fc6eb44` db(tia): add PostgreSQL Discovery migration
 
 <!-- activity-event:push:75367fc6eb44a35373da4ec92d022c430ebbbce9 -->
+
+## 2026-12-11T13:25:19.651Z — Push to refs/heads/feat/tia-postgres-discovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7f202e473a1` feat(tia): export provider-neutral Discovery adapters
+
+<!-- activity-event:push:d7f202e473a1302eea86791916d5ea54e4b1576d -->

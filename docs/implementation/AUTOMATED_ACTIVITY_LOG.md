@@ -26111,3 +26111,14 @@
 - Merge commit: fa4ef455f75e1414a685d9832ab201a53f0975f5
 
 <!-- activity-event:pull_request:opened:5774595199:24de6cae3a3009fc48e432ba96cce2efc6ebc356 -->
+
+## 2026-12-11T12:08:39.987Z — PR #1326 closed: docs: record company-driven delivery priority
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 24de6cae3a3009fc48e432ba96cce2efc6ebc356
+- Base: main
+- Merged: true
+- Merge commit: b3071e75ecd607711fbca7cedb32856bfe8d5649
+
+<!-- activity-event:pull_request:closed:5774595199:24de6cae3a3009fc48e432ba96cce2efc6ebc356 -->

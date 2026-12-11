@@ -641,3 +641,11 @@
 - `2593224ba1de` chore(tia): clean evidence adapter imports
 
 <!-- activity-event:push:2593224ba1de509852866c6aab706f1de70804d2 -->
+
+## 2026-12-11T13:29:54.972Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `397eb22678cd` test(tia): add SQLite and PostgreSQL evidence conformance
+
+<!-- activity-event:push:397eb22678cd2783e4343bbaaf4affaabbf4a285 -->

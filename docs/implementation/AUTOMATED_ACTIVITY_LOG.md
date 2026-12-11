@@ -1573,3 +1573,11 @@
 - `5e147476bcc4` feat(tia): add PostgreSQL TIA report repository
 
 <!-- activity-event:push:5e147476bcc417aa71071368e2380cfbe43fab5f -->
+
+## 2026-12-11T13:53:44.465Z — Push to refs/heads/feat/tia-postgres-reports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a0e2f35f6e65` db(tia): add PostgreSQL TIA report migration
+
+<!-- activity-event:push:a0e2f35f6e6505b8b672ebb4e1e4b82083df476e -->

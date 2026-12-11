@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from typing import Mapping, Protocol
 
-from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, RecordNotFoundError
 from group_foundation.trusted_identity import AuthenticationError
 from .catalog import AgentRoleSpec
@@ -25,17 +24,44 @@ class AgentWorkloadCredentialProvider(Protocol):
         ...
 
 
+class FoundationWorkloadAuthorizationPort(Protocol):
+    """Foundation-owned workload authentication, scoped authorization and session lifecycle.
+
+    These calls preserve Foundation's existing credential replay, identity, permission
+    and session-revocation semantics. This port is not a transaction coordinator;
+    each operation retains the transaction ownership of its Foundation implementation.
+    """
+
+    def authenticate_virtual_agent(self, credential: str, *, role_id: str, scope): ...
+
+    def check_scope_access_as(self, context, *, permission: str, scope) -> None: ...
+
+    def revoke_current_session_as(self, context, *, reason: str) -> None: ...
+
+
+def _require_foundation_workload_authorization_port(value) -> FoundationWorkloadAuthorizationPort:
+    required = (
+        "authenticate_virtual_agent",
+        "check_scope_access_as",
+        "revoke_current_session_as",
+    )
+    if value is None or any(not callable(getattr(value, name, None)) for name in required):
+        raise TypeError("Foundation workload authorization port is incomplete")
+    return value
+
+
 class FoundationAgentCapabilityAuthorizer:
     """Authenticate the assigned virtual agent and ask Foundation per capability."""
 
     def __init__(
-        self, foundation: FoundationApplication, *,
+        self, foundation: FoundationWorkloadAuthorizationPort, *,
         credential_provider: AgentWorkloadCredentialProvider,
         capability_permissions: Mapping[str, str] | None = None,
     ) -> None:
         if foundation is None or credential_provider is None:
             raise ValueError("Foundation and workload credential provider are required")
         self.foundation = foundation
+        self.foundation_authorization = _require_foundation_workload_authorization_port(foundation)
         self.credential_provider = credential_provider
         self.capability_permissions = dict(capability_permissions or {})
 
@@ -100,7 +126,7 @@ class FoundationAgentCapabilityAuthorizer:
                     if worker_id is not None:
                         raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
                     raise AgentExecutionDenied("Workload credential provider returned no credential")
-                context = self.foundation.authenticate_virtual_agent(
+                context = self.foundation_authorization.authenticate_virtual_agent(
                     credential, role_id=role.role_id, scope=task.scope,
                 )
                 if worker_id is not None and context.principal.employee_id != worker_id:
@@ -119,7 +145,7 @@ class FoundationAgentCapabilityAuthorizer:
                     permission = self.capability_permissions.get(capability, capability)
                     if not isinstance(permission, str) or not permission.strip():
                         raise AgentExecutionDenied("Capability has no valid Foundation permission mapping")
-                    self.foundation.check_scope_access_as(
+                    self.foundation_authorization.check_scope_access_as(
                         context, permission=permission, scope=task.scope,
                     )
             except AgentExecutionDenied:
@@ -129,7 +155,7 @@ class FoundationAgentCapabilityAuthorizer:
         finally:
             if context is not None and context.session_id is not None:
                 try:
-                    self.foundation.revoke_current_session_as(
+                    self.foundation_authorization.revoke_current_session_as(
                         context, reason="workload_authorization_complete",
                     )
                 except Exception as exc:
@@ -146,12 +172,13 @@ class FoundationModelUsageActorResolver:
     """
 
     def __init__(
-        self, foundation: FoundationApplication, *,
+        self, foundation: FoundationWorkloadAuthorizationPort, *,
         credential_provider: AgentWorkloadCredentialProvider,
     ) -> None:
         if foundation is None or credential_provider is None:
             raise ValueError("Foundation and workload credential provider are required")
         self.foundation = foundation
+        self.foundation_authorization = _require_foundation_workload_authorization_port(foundation)
         self.credential_provider = credential_provider
 
     def resolve_actor_id(self, *, actor_role_id: str, scope) -> str:
@@ -166,7 +193,7 @@ class FoundationModelUsageActorResolver:
             credential = self.credential_provider.get_credential(actor_role_id)
             if not isinstance(credential, str) or not credential.strip():
                 raise AgentExecutionDenied("Workload credential provider returned no credential")
-            context = self.foundation.authenticate_virtual_agent(
+            context = self.foundation_authorization.authenticate_virtual_agent(
                 credential, role_id=actor_role_id, scope=scope,
             )
             actor_id = context.principal.employee_id
@@ -182,7 +209,7 @@ class FoundationModelUsageActorResolver:
         finally:
             if context is not None and context.session_id is not None:
                 try:
-                    self.foundation.revoke_current_session_as(
+                    self.foundation_authorization.revoke_current_session_as(
                         context, reason="model_usage_audit_actor_resolution_complete",
                     )
                 except Exception as exc:
@@ -208,7 +235,7 @@ class FoundationModelUsageActorResolver:
             credential = get_worker_credential(worker_id, actor_role_id)
             if not isinstance(credential, str) or not credential.strip():
                 raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
-            context = self.foundation.authenticate_virtual_agent(
+            context = self.foundation_authorization.authenticate_virtual_agent(
                 credential, role_id=actor_role_id, scope=scope,
             )
             actor_id = context.principal.employee_id
@@ -224,7 +251,7 @@ class FoundationModelUsageActorResolver:
         finally:
             if context is not None and context.session_id is not None:
                 try:
-                    self.foundation.revoke_current_session_as(
+                    self.foundation_authorization.revoke_current_session_as(
                         context, reason="worker_bound_model_usage_actor_resolution_complete",
                     )
                 except Exception as exc:
@@ -261,10 +288,10 @@ class FoundationProviderUsageOverrunAuthorizer:
             credential = self.credential_provider.get_credential(actor_role_id)
             if not isinstance(credential, str) or not credential.strip():
                 raise AgentExecutionDenied("Workload credential provider returned no credential")
-            context = self.foundation.authenticate_virtual_agent(
+            context = self.foundation_authorization.authenticate_virtual_agent(
                 credential, role_id=actor_role_id, scope=scope,
             )
-            self.foundation.check_scope_access_as(
+            self.foundation_authorization.check_scope_access_as(
                 context, permission=self.CAPABILITY, scope=scope,
             )
         except AgentExecutionDenied:
@@ -276,7 +303,7 @@ class FoundationProviderUsageOverrunAuthorizer:
         finally:
             if context is not None and context.session_id is not None:
                 try:
-                    self.foundation.revoke_current_session_as(
+                    self.foundation_authorization.revoke_current_session_as(
                         context, reason="provider_usage_overrun_authorization_complete",
                     )
                 except Exception as exc:

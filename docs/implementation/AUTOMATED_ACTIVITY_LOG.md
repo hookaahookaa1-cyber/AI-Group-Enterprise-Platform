@@ -25784,3 +25784,14 @@
 - `a80ff09e263c` docs(d03): document signed cursor verification boundary
 
 <!-- activity-event:push:a80ff09e263c0f6483f9aeaa51b776fa1ec382ec -->
+
+## 2026-12-11T11:17:47.730Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a80ff09e263c0f6483f9aeaa51b776fa1ec382ec
+- Base: main
+- Merged: false
+- Merge commit: 29dbd3f492ef64fc648b434f47af4fad85b2c7cf
+
+<!-- activity-event:pull_request:synchronize:5773760167:a80ff09e263c0f6483f9aeaa51b776fa1ec382ec -->

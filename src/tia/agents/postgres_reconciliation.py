@@ -222,9 +222,10 @@ class PostgreSQLTIAUsageOverrunStore:
                     (case.policy_id, case.scope.business_id),
                 )
                 policy = cur.fetchone()
-                if policy is None or tuple(policy) != (
-                    case.policy_id, case.scope.business_id, case.provider_id, case.service_id,
-                    True, policy[5], policy[6], case.currency,
+                if policy is None or (
+                    policy[0] != case.policy_id or policy[1] != case.scope.business_id
+                    or policy[2] != case.provider_id or policy[3] != case.service_id
+                    or policy[4] is not True or policy[7] != case.currency
                 ):
                     raise UsageOverrunConflict("provider usage policy is missing, inactive or changed")
                 cur.execute(
@@ -545,6 +546,8 @@ class PostgreSQLTIAReconciliationStore:
         return int(pending or 0), int(delivered or 0), oldest
 
     def acknowledge_audit_outbox(self, event_id: str, *, delivered_at: datetime | None = None) -> None:
+        if self.connection.info.transaction_status != 0:
+            raise RuntimeError("TIA reconciliation audit outbox acknowledgement cannot run inside an active transaction")
         instant = delivered_at or datetime.now(timezone.utc)
         if instant.tzinfo is None or instant.utcoffset() is None:
             raise ValueError("delivered_at must be timezone-aware")

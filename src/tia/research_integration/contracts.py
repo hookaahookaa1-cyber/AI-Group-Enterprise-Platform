@@ -72,8 +72,6 @@ class ResearchSourceMetadata:
 
 
 @dataclass(frozen=True, slots=True)
-
-@dataclass(frozen=True, slots=True)
 class ResearchProjectReference:
     project_id: str
     project_version: int
@@ -123,6 +121,7 @@ class ResearchEvidenceReference:
             raise ValueError("exact Foundation scope is required")
 
 
+@dataclass(frozen=True, slots=True)
 class ResearchReadPage:
     """One page with explicit completeness and stable-snapshot semantics.
 

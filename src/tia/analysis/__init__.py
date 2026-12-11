@@ -54,9 +54,10 @@ from .operational import (
 )
 
 from .operational_records import OperationalAssessmentRecord
-from .operational_repository import (
-    OperationalAssessmentAlreadyExists, OperationalAssessmentNotFound,
-    SQLiteOperationalAssessmentRepository,
+from .operational_repository import SQLiteOperationalAssessmentRepository, OperationalAssessmentNotFound
+from .operational_repository_port import OperationalAssessmentRepository, OperationalAssessmentRepositoryError, OperationalAssessmentAlreadyExists
+from .operational_postgres_repository import (
+    OPERATIONAL_ASSESSMENT_POSTGRES_MIGRATIONS, PostgreSQLOperationalAssessmentRepository,
 )
 from .operational_service import OperationalAssessmentRun, OperationalAssessmentService
 
@@ -64,6 +65,8 @@ __all__ += [
     "OperationalAnalysisAssessment", "OperationalAnalysisEngine",
     "OperationalAnalysisResult", "OperationalAnalysisStatus", "OperationalInput",
     "OperationalAssessmentRecord", "OperationalAssessmentAlreadyExists",
-    "OperationalAssessmentNotFound", "SQLiteOperationalAssessmentRepository",
+    "OperationalAssessmentNotFound", "OperationalAssessmentRepository",
+    "OperationalAssessmentRepositoryError", "SQLiteOperationalAssessmentRepository",
+    "PostgreSQLOperationalAssessmentRepository", "OPERATIONAL_ASSESSMENT_POSTGRES_MIGRATIONS",
     "OperationalAssessmentRun", "OperationalAssessmentService",
 ]

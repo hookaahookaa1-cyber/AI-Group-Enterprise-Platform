@@ -251,10 +251,10 @@ def _authorization_schema_migrations():
     verification_queries = []
     for table, columns, constraints in _authorization_table_specs():
         column_checks = " AND ".join(
-            "COUNT(*) FILTER (WHERE column_name="
-            + "'" + name + "' AND data_type='" + data_type
+            "COUNT(*) FILTER (WHERE ordinal_position=" + str(index)
+            + " AND column_name='" + name + "' AND data_type='" + data_type
             + "' AND is_nullable='" + nullable + "')=1"
-            for name, data_type, nullable in columns
+            for index, (name, data_type, nullable) in enumerate(columns, start=1)
         )
         verification_queries.append(
             "SELECT COUNT(*)=" + str(len(columns)) + " AND " + column_checks

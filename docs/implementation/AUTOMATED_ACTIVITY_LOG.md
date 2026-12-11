@@ -27193,3 +27193,11 @@
 - `717c3137673a` test(platform): add PostgreSQL Unit-of-Work conformance
 
 <!-- activity-event:push:717c3137673a481257593ca324591a66789243a8 -->
+
+## 2026-12-11T13:15:22.741Z — Push to refs/heads/feat/postgres-unit-of-work: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e44709bbd94f` feat(platform): export PostgreSQL Unit-of-Work adapter
+
+<!-- activity-event:push:e44709bbd94fe2a837c6937958a14a94e01fb096 -->

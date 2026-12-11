@@ -577,3 +577,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-postgres-evidence:df0a47b72d4b8766cf818e12680012ebc15853d2 -->
+
+## 2026-12-11T13:28:20.887Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6b0949e9b5d4` feat(tia): define evidence association repository port
+
+<!-- activity-event:push:6b0949e9b5d4e584f13365d358d123b4eff1f8ff -->

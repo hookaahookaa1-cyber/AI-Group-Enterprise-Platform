@@ -229,16 +229,27 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
                 )
 
     def test_existing_schema_drift_fails_closed(self):
-        self.connection.execute(
-            "CREATE TABLE groups(group_id TEXT PRIMARY KEY,name TEXT NOT NULL,unexpected TEXT)"
-        )
-        self.connection.commit()
-        with self.assertRaises(SchemaMigrationVerificationError):
-            PostgreSQLFoundationScopedAuthorizationStore(self.connection)
-        self.assertIsNone(
-            self.connection.execute("SELECT to_regclass('ai_group_schema_migrations')").fetchone()[0]
-        )
-        self.connection.commit()
+        connection = psycopg.connect(DSN)
+        schema = "foundation_authz_drift_" + uuid4().hex
+        try:
+            connection.execute(f'CREATE SCHEMA "{schema}"')
+            connection.execute(f'SET search_path TO "{schema}"')
+            connection.execute(
+                "CREATE TABLE groups(group_id TEXT PRIMARY KEY,name TEXT NOT NULL,unexpected TEXT)"
+            )
+            connection.commit()
+            with self.assertRaises(SchemaMigrationVerificationError):
+                PostgreSQLFoundationScopedAuthorizationStore(connection)
+            self.assertIsNone(
+                connection.execute("SELECT to_regclass('ai_group_schema_migrations')").fetchone()[0]
+            )
+            connection.commit()
+        finally:
+            connection.rollback()
+            connection.execute("SET search_path TO public")
+            connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+            connection.commit()
+            connection.close()
 
 
 if __name__ == "__main__":

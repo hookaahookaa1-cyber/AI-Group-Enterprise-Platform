@@ -3494,3 +3494,14 @@
 - `f31acdb9ee96` refactor(tia): type task worker against task store port
 
 <!-- activity-event:push:f31acdb9ee9685650c37b60a82c4b803c3fa5a3e -->
+
+## 2026-12-11T15:53:33.903Z — PR #1372 synchronize: refactor(tia): define provider-neutral agent task store port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f31acdb9ee9685650c37b60a82c4b803c3fa5a3e
+- Base: main
+- Merged: false
+- Merge commit: d7377154e8a01df669db8c695512fee6ca2594bd
+
+<!-- activity-event:pull_request:synchronize:5778242829:f31acdb9ee9685650c37b60a82c4b803c3fa5a3e -->

@@ -25031,3 +25031,13 @@
 - Merge commit: c78746565f2863608dee7cfaf24d65024ec28646
 
 <!-- activity-event:pull_request:synchronize:5755021416:f13783865912119d47a73b0a407d9b12af8346a9 -->
+
+## 2026-12-11T10:55:20.167Z — PR #1314 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1314#issuecomment-7618160159
+- First line: TIA-side delegated technical dispositions have now been recorded in §14 of the proposal (commit `f13783865912119d47a73b0a407d9b12af8346a9`). The Owner explicitly confirmed continuation of the existing Egypt-default jurisdiction context with
+
+<!-- activity-event:comment:7618160159 -->

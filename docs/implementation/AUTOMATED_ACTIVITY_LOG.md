@@ -551,3 +551,12 @@
 - First line: DB2-D completed via #1342 (merged `df0a47b72d4b8766cf818e12680012ebc15853d2`), issue #1340 closed. Discovery now has a driver-independent port, shared codec, PostgreSQL adapter/migration and SQLite/PostgreSQL conformance; DiscoveryIngestion
 
 <!-- activity-event:comment:7621968055 -->
+
+## 2026-12-11T13:27:49.744Z — Issue #1343 opened: TIA DB2-E: PostgreSQL TIA evidence-association repository and conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: open
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1343
+
+<!-- activity-event:issue:opened:6945592513:2026-12-11T13:27:43Z -->

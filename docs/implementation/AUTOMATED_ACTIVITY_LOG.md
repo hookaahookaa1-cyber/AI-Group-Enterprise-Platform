@@ -5679,3 +5679,11 @@
 - `aa000c3f773e` fix(foundation): verify authorization column order
 
 <!-- activity-event:push:aa000c3f773ecbae62dfc3e894fc3fd70e5f6c57 -->
+
+## 2026-12-11T22:32:07.611Z — Push to refs/heads/feat/foundation-postgres-scoped-authorization-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a98e5f6be2b` test(foundation): add PostgreSQL scoped authorization conformance
+
+<!-- activity-event:push:0a98e5f6be2b0991830eeb6232453f3818fa71f7 -->

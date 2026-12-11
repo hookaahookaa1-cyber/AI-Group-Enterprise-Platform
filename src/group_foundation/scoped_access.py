@@ -157,46 +157,84 @@ class ScopedAccessMixin:
     def require_scope(self, actor_id: str, permission: str, scope: Scope) -> None:
         if not isinstance(scope, Scope):
             raise TypeError("scope must be a Foundation Scope")
-        if not self._scope_exists(scope):
+
+        snapshot = self.repository.get_scope_authorization_snapshot(
+            actor_id, permission, scope, owner_id=self.owner_id,
+        )
+        if not snapshot.scope_exists:
             self._audit_scope_denial(actor_id, permission, scope, "Requested Group/Company/Business scope does not exist or is inconsistent")
             raise RecordNotFoundError("Requested scope was not found")
 
-        definition = self.repository.permission_catalog.get(permission)
+        definition = snapshot.permission_definition
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             self._audit_scope_denial(actor_id, permission, scope, "Permission is missing from or inactive in the permission catalogue")
             raise AccessDeniedError("Permission is missing from the active permission catalogue")
-        if actor_id not in self.repository.employees:
+        if not snapshot.employee_exists:
             self._audit_scope_denial(actor_id, permission, scope, "Actor is not a registered employee")
             raise AccessDeniedError("Access denied: actor is not a registered employee")
-        if not self._active_assignment_covers_scope(actor_id, scope):
+
+        active_statuses = {
+            AssignmentStatus.ASSIGNED,
+            AssignmentStatus.ACCEPTED,
+            AssignmentStatus.IN_PROGRESS,
+            AssignmentStatus.PENDING_REVIEW,
+            AssignmentStatus.PENDING_APPROVAL,
+        }
+        role_by_id = {role.role_id: role for role in snapshot.roles}
+        active_assignments = tuple(
+            assignment for assignment in snapshot.assignments
+            if AssignmentStatus(assignment.status) in active_statuses
+            and assignment.role_id in role_by_id
+            and (
+                role_by_id[assignment.role_id].department_id is None
+                or role_by_id[assignment.role_id].department_id in snapshot.department_ids
+            )
+            and self._scope_covers(assignment.scope, scope)
+        )
+        if not active_assignments:
             self._audit_scope_denial(actor_id, permission, scope, "No active role assignment covers the requested scope")
             raise AccessDeniedError("Access denied: no active assignment for this scope")
-        if not self._role_permission_covers_scope(actor_id, permission, scope):
+
+        assigned_roles = {assignment.role_id for assignment in active_assignments}
+        if not any(
+            mapping.active
+            and mapping.role_id in assigned_roles
+            and mapping.permission == permission
+            and self._scope_covers(mapping.scope, scope)
+            for mapping in snapshot.role_permissions
+        ):
             self._audit_scope_denial(actor_id, permission, scope, "No Owner-approved role-permission mapping covers this action and scope")
             raise AccessDeniedError("Access denied: assigned role is not authorized for this permission")
-        if not self._permission_grant_covers_scope(actor_id, permission, scope):
+
+        scoped_grant = any(
+            grant.active
+            and grant.subject_id == actor_id
+            and grant.permission == permission
+            and self._scope_covers(grant.scope, scope)
+            for grant in snapshot.scoped_grants
+        )
+        legacy_business_grant = (
+            scope.business_id is not None
+            and any(
+                grant.active
+                and grant.subject_id == actor_id
+                and grant.permission == permission
+                and grant.business_id == scope.business_id
+                for grant in snapshot.legacy_grants
+            )
+        )
+        if not (scoped_grant or legacy_business_grant):
             self._audit_scope_denial(actor_id, permission, scope, "No active subject permission grant covers this scope")
             raise AccessDeniedError("Access denied: no active permission grant for this scope")
 
-        actor_identity = next(
-            (item for item in self.repository.identities.values() if item.employee_id == actor_id),
-            None,
-        )
-        if actor_identity is not None and IdentityStatus(actor_identity.status) != IdentityStatus.ACTIVE:
+        identity = snapshot.identity
+        if identity is not None and IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             self._audit_scope_denial(actor_id, permission, scope, "Workforce identity is not Active")
             raise AccessDeniedError("Workforce identity must be Active to access scoped resources")
 
-        if definition.owner_reserved:
-            approved = any(
-                item.action == permission
-                and item.scope_key == self.scope_key_for(scope)
-                and item.approver_id == self.owner_id
-                and item.approved
-                for item in self.repository.approvals.values()
-            )
-            if not approved:
-                self._audit_scope_denial(actor_id, permission, scope, "Explicit Owner approval is missing")
-                raise AccessDeniedError("Owner-reserved action requires explicit Owner approval")
+        if definition.owner_reserved and not snapshot.owner_approval_exists:
+            self._audit_scope_denial(actor_id, permission, scope, "Explicit Owner approval is missing")
+            raise AccessDeniedError("Owner-reserved action requires explicit Owner approval")
 
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
         resource_id = scope.business_id or scope.company_id or scope.group_id

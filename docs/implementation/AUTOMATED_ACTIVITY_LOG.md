@@ -4612,3 +4612,11 @@
 - Merge commit: 8e0b3d3b4eff77afd70917d0eab9c2b4b1f6f367
 
 <!-- activity-event:pull_request:closed:5779227654:f04f7676f1035e207d408d87a89497b5920b30f8 -->
+
+## 2026-12-11T16:55:21.040Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8e0b3d3b4eff` feat(platform): add PostgreSQL provider usage guard (#1380)
+
+<!-- activity-event:push:8e0b3d3b4eff77afd70917d0eab9c2b4b1f6f367 -->

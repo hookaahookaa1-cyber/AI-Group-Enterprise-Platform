@@ -26696,3 +26696,14 @@
 - Merge commit: d3cfb680b98b57426974a74f75daf3a2583bc142
 
 <!-- activity-event:pull_request:edited:5774758114:a096fd30e63310ac46153ce0fda7d4cef4a25195 -->
+
+## 2026-12-11T12:40:10.574Z — PR #1328 ready_for_review: feat(tia): add PostgreSQL Trade Request persistence adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a096fd30e63310ac46153ce0fda7d4cef4a25195
+- Base: main
+- Merged: false
+- Merge commit: d3cfb680b98b57426974a74f75daf3a2583bc142
+
+<!-- activity-event:pull_request:ready_for_review:5774758114:a096fd30e63310ac46153ce0fda7d4cef4a25195 -->

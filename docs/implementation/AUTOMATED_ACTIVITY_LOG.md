@@ -25956,3 +25956,14 @@
 - `8d80f34ac786` docs(tia): record approved D02 D03 surrogate implementation
 
 <!-- activity-event:push:8d80f34ac786e5552a984ea4d4d1407d47ec0fc3 -->
+
+## 2026-12-11T11:21:38.552Z — PR #1314 synchronize: docs: propose TIA integration with D03 research registry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d80f34ac786e5552a984ea4d4d1407d47ec0fc3
+- Base: main
+- Merged: false
+- Merge commit: a331f7ab9a74fefc8e59321a8f8f24bcd35e45ef
+
+<!-- activity-event:pull_request:synchronize:5755021416:8d80f34ac786e5552a984ea4d4d1407d47ec0fc3 -->

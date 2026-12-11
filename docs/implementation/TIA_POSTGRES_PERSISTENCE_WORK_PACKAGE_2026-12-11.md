@@ -165,3 +165,20 @@ Latest focused PostgreSQL persistence CI for Verification: **311 passed**. TIA O
 - No TIA migration has been applied to Supabase or production. No live runtime, model provider, external outreach, Telegram, paid resource or production cutover is enabled by these merges.
 
 This execution record does not close #1329, W0, W1 or #521 and does not waive any reserved Owner decision or production gate.
+
+
+## 11. Agent/Runtime PostgreSQL boundary — current-main review 2026-12-11
+
+The detailed source-backed store/event/failure matrix is maintained in [FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md, Section 12](FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md#12-tia-agentruntime-transaction-and-event-class-matrix--current-main-review-2026-12-11).
+
+### Findings accepted for the next implementation increment
+
+- TIA task leases and tool invocation claims must share one transaction because the exact worker/attempt/fencing generation is revalidated inside the same transaction as the unique effect claim. The downstream effect remains outside that transaction; UNKNOWN must never trigger blind replay.
+- Model invocation lifecycle, LOCAL/FREE model quota, provider usage, reconciliation and Owner-approved overrun are distinct state machines. Their source records and audit event classes must remain distinct.
+- Model-usage and reconciliation/provider-usage relays already implement deterministic event identity, append-or-confirm and source acknowledgement after confirmation. These are two-boundary protocols, not cross-database atomicity.
+- The strict current SQLite workforce composition and overrun approval revalidation require Foundation repositories to share the exact SQLite connection with TIA state. The accepted PostgreSQL UoW only composes repositories on one exact PostgreSQL connection; it does not bridge SQLite and PostgreSQL.
+- No end-to-end Foundation-event-to-witness bridge is established by TIA relay success. W1 GAP-06/GAP-07 review remains a separate Architecture/Security gate.
+
+### Delivery disposition
+
+No Agent/Runtime PostgreSQL adapter or cutover is safe until a provider-neutral task+tool transaction composition and a compatible Foundation workforce/identity/approval boundary are demonstrated, with the outbox failure matrix passing on PostgreSQL 17 and SQLite. Do not close #1358 by merely adding CRUD adapters. The existing business repository slices through #1360 remain accepted and independent of this blocker. No Supabase or production migration/runtime activation is authorized.

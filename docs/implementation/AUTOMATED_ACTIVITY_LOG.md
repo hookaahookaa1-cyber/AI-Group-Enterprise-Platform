@@ -1995,3 +1995,11 @@
 - `d19314708249` refactor(tia): inject D03 link repository port
 
 <!-- activity-event:push:d19314708249d41aa95ab5751ab95585bc280f4c -->
+
+## 2026-12-11T14:01:25.462Z — Push to refs/heads/feat/tia-postgres-d03-links: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3ca7118e0b9e` feat(tia): export PostgreSQL D03 link adapter
+
+<!-- activity-event:push:3ca7118e0b9e5c11249c28317306a344d4504544 -->

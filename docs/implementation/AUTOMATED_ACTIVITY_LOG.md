@@ -6447,3 +6447,11 @@
 - `9742817b8974` fix(foundation): preserve reporting relationship uniqueness semantics
 
 <!-- activity-event:push:9742817b897404e3988386b3598fef3975b474e7 -->
+
+## 2026-12-11T22:56:00.513Z — Push to refs/heads/feat/foundation-postgres-governance-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea5c1d620118` ci(foundation): test PostgreSQL governance records
+
+<!-- activity-event:push:ea5c1d620118cbbb41026691e1c1fac06fd0b800 -->

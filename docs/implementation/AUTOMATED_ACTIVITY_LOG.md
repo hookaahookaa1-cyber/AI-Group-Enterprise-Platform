@@ -4188,3 +4188,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5779021733:b16d9026b0a5ee90f629c9eca3505f995e7b1035 -->
+
+## 2026-12-11T16:40:37.114Z — Push to refs/heads/feat/tia-postgres-model-usage-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d511f38b64f9` ci(tia): include SQLite model usage reference tests
+
+<!-- activity-event:push:d511f38b64f905c11713261dd26bd22d1fa59047 -->

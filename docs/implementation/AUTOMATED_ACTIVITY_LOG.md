@@ -24851,3 +24851,15 @@
 - Merge commit: 3c0a86d109b0faa0f450b398598b4f95391dde26
 
 <!-- activity-event:pull_request:edited:5761589816:1dce8d4caf61a05a964c34f2b82001fef756dfdf -->
+
+## 2026-12-11T03:18:58.297Z — Push to refs/heads/ci/tia-operational-acceptance-tests: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f05005e373ac` feat(tia): progressive request intake and trade archetypes (#1317)
+- `4ed35ceae3ed` feat(tia): unified operational analysis readiness engine (#1318)
+- `f434998145cf` feat(tia): operational assessment orchestration and unified reporting (#1319)
+- `8c8d4884d404` test(tia): end-to-end operational acceptance across pilot flows (#1320)
+- `c51317bb7f0a` merge: align TIA acceptance workflow branch with merged operational packages
+
+<!-- activity-event:push:c51317bb7f0a23635e8cd5476e364230e82e07cc -->

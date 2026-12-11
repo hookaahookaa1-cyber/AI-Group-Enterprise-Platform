@@ -300,3 +300,20 @@ PR #1388 merged as `debaf5464e96ee5ae197c8336e431d4460188863`.
 1. Implement the PostgreSQL snapshot adapter using canonical Foundation registry/workforce/permission/approval tables, not duplicate masters. The adapter must return all required facts from one coherent database snapshot and exact scope.
 2. Implement the PostgreSQL workforce/capability persistence participants required by the same authorization path, and test that identity binding/session/audit/workforce/capability stores share one physical connection/UoW.
 3. Keep PostgreSQL FoundationApplication composition and TIA runtime cutover separate until the full dependency census and W1 Architecture/Security conditions are satisfied.
+
+
+## 20. PostgreSQL scoped authorization read adapter — 2026-12-11 22:34 UTC
+
+PR #1390 merged as `eb4953606f499a4ea4fa8f4e39986ea08ef897d8`.
+
+- Implemented the PostgreSQL scoped-authorization schema baseline and read-only `PostgreSQLFoundationScopedAuthorizationStore`.
+- Snapshot retrieval is one SQL statement and returns deterministic Group/Company/Business scope, permission definition, employee, assignments/roles/departments, role permissions, grants, identity state and exact Owner approval facts.
+- Composite FKs enforce hierarchy; schema drift fails closed. Audit appends share the same exact psycopg connection and caller-owned Unit-of-Work.
+- PostgreSQL 17 conformance: **407 passed** (run [48890088151](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088151)); Final Enterprise Batch [48890088059](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088059) and Project Activity Ledger [48890088119](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088119) succeeded.
+
+### Next implementation increment
+
+1. Implement PostgreSQL Foundation write repositories/ports for the canonical organization registry and workforce/authorization tables so the new read schema can be populated through governed application writes, not manual SQL.
+2. Add the PostgreSQL capability-profile store and prove exact same-connection UoW across identity binding/session, authorization snapshot, workforce/capability and audit participants.
+3. Implement full Foundation RegistryRepository/Application composition and test read/write authorization and audit behavior against PostgreSQL before any runtime selection.
+4. No data cutover or production activation until data migration/reconciliation, complete direct/indirect SQLite census, recovery, and W1 Architecture/Security gates pass.

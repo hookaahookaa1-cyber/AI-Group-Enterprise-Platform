@@ -25948,3 +25948,11 @@
 - `3b99b9794c31` feat(d03): expose scoped authorized research reads for TIA
 
 <!-- activity-event:push:3b99b9794c314280dd59378532686eca9523657f -->
+
+## 2026-12-11T11:21:35.696Z — Push to refs/heads/docs/tia-d03-research-integration-contract-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d80f34ac786` docs(tia): record approved D02 D03 surrogate implementation
+
+<!-- activity-event:push:8d80f34ac786e5552a984ea4d4d1407d47ec0fc3 -->

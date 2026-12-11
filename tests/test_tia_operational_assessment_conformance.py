@@ -70,7 +70,7 @@ class OperationalAssessmentConformanceMixin:
         self.assertEqual(self.repository.latest_for_request("REQ-OPS-001", business_id="BUS-A"), item)
         self.assertEqual(self.repository.list_for_request("REQ-OPS-001", business_id="BUS-A"), (item,))
         loaded = self.repository.latest_for_request("REQ-OPS-001", business_id="BUS-A")
-        self.assertEqual(loaded.inputs[3].source_reference, "SRC-QTY")
+        self.assertEqual(next(item for item in loaded.inputs if item.key == "cargo_quantity").source_reference, "SRC-QTY")
         self.assertEqual(loaded.module_fingerprints, item.module_fingerprints)
         self.assertEqual(loaded.results, item.results)
 

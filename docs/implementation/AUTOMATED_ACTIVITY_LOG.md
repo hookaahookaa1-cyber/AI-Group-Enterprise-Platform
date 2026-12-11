@@ -4169,3 +4169,11 @@
 - `b16d9026b0a5` ci(tia): run PostgreSQL model usage guard conformance
 
 <!-- activity-event:push:b16d9026b0a5ee90f629c9eca3505f995e7b1035 -->
+
+## 2026-12-11T16:39:52.777Z — Push to refs/heads/feat/tia-postgres-model-usage-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f1d1d83174a1` feat(tia): export PostgreSQL model usage guard
+
+<!-- activity-event:push:f1d1d83174a1cfe4255e4986023ba00a6002d8f5 -->

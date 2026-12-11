@@ -1013,3 +1013,11 @@
 - `1be7c94b5e33` feat(tia): export provider-neutral Offer repository
 
 <!-- activity-event:push:1be7c94b5e3394c37dad623bd23ee72fb82bd6d8 -->
+
+## 2026-12-11T13:35:10.856Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a8de7a5d503` chore(tia): remove unused Offer base error import
+
+<!-- activity-event:push:6a8de7a5d50362421fd8f88ee353eefea787aa79 -->

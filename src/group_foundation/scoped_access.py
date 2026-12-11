@@ -121,10 +121,15 @@ class ScopedAccessMixin:
         )
         return scoped or legacy_business
 
+    def _append_audit_in_transaction(self, event: AuditEvent) -> None:
+        """Append audit inside the repository-owned or caller-owned transaction."""
+        with self.repository.transaction():
+            self.repository.append_audit(event)
+
     def _append_denial_audit(self, event: AuditEvent) -> None:
         """Best-effort diagnostic only; audit failure must never replace a denial."""
         try:
-            self.repository.append_audit(event)
+            self._append_audit_in_transaction(event)
         except Exception as exc:
             # Payload-free diagnostic; this does not guarantee alert delivery.
             try:
@@ -195,7 +200,7 @@ class ScopedAccessMixin:
 
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
         resource_id = scope.business_id or scope.company_id or scope.group_id
-        self.repository.append_audit(AuditEvent(
+        self._append_audit_in_transaction(AuditEvent(
             event_id=f"scope-authz-allowed:{uuid4().hex}",
             actor_id=actor_id, action=permission, resource_type=resource_type,
             resource_id=resource_id, scope_key=self.scope_key_for(scope),
@@ -219,16 +224,17 @@ class ScopedAccessMixin:
             grant_id=grant_id, subject_id=subject_id, permission=permission,
             scope=scope, approved_by=approved_by, active=True,
         )
-        self.repository.add_scoped_grant(grant)
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
         resource_id = scope.business_id or scope.company_id or scope.group_id
-        self.repository.append_audit(AuditEvent(
-            event_id=f"scoped-grant-created:{uuid4().hex}",
+        with self.repository.transaction():
+            self.repository.add_scoped_grant(grant)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"scoped-grant-created:{uuid4().hex}",
             actor_id=approved_by, action="permission.grant",
             resource_type=resource_type, resource_id=resource_id,
             scope_key=self.scope_key_for(scope), outcome="allowed",
-            reason=f"Owner-approved scoped permission grant created: {grant_id}",
-        ))
+                reason=f"Owner-approved scoped permission grant created: {grant_id}",
+            ))
         return grant
 
     def revoke_scoped_permission(self, grant_id: str, *, revoked_by: str) -> None:
@@ -237,13 +243,14 @@ class ScopedAccessMixin:
         grant = self.repository.scoped_grants.get(grant_id)
         if grant is None:
             raise RecordNotFoundError(f"Scoped permission grant not found: {grant_id}")
-        self.repository.revoke_scoped_grant(grant_id)
         resource_type = "business" if grant.scope.business_id else "company" if grant.scope.company_id else "group"
         resource_id = grant.scope.business_id or grant.scope.company_id or grant.scope.group_id
-        self.repository.append_audit(AuditEvent(
-            event_id=f"scoped-grant-revoked:{uuid4().hex}",
+        with self.repository.transaction():
+            self.repository.revoke_scoped_grant(grant_id)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"scoped-grant-revoked:{uuid4().hex}",
             actor_id=revoked_by, action="permission.revoke",
             resource_type=resource_type, resource_id=resource_id,
             scope_key=self.scope_key_for(grant.scope), outcome="allowed",
-            reason=f"Owner revoked scoped permission grant: {grant_id}",
-        ))
+                reason=f"Owner revoked scoped permission grant: {grant_id}",
+            ))

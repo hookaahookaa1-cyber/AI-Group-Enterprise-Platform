@@ -19,6 +19,7 @@ on:
       - "src/tia/application.py"
       - "db/migrations/tia/**"
       - "tests/test_tia_postgres_repository.py"
+      - "tests/test_tia_trade_request_conformance.py"
       - "tests/test_tia_trade_requests.py"
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"

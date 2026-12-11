@@ -19,21 +19,10 @@ from .models import (
 )
 
 
-class TradeRequestRepositoryError(RuntimeError):
-    pass
-
-
-class TradeRequestAlreadyExists(TradeRequestRepositoryError):
-    pass
-
-
-class TradeRequestNotFound(TradeRequestRepositoryError):
-    pass
-
-
-class TradeRequestConcurrencyConflict(TradeRequestRepositoryError):
-    pass
-
+from .repository import (
+    TradeRequestAlreadyExists, TradeRequestConcurrencyConflict,
+    TradeRequestNotFound,
+)
 
 class SQLiteTradeRequestRepository:
     """Local/reference persistence only; authorization belongs in the app boundary."""

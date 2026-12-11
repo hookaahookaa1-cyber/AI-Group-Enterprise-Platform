@@ -4330,3 +4330,11 @@
 - Merge commit: 20abe400a119e4dbb8d302b16e8591f771639985
 
 <!-- activity-event:pull_request:closed:5779021733:4b9e660836d67afaae10b328c04daa076dac5b11 -->
+
+## 2026-12-11T16:43:16.812Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `20abe400a119` feat(tia): add PostgreSQL model usage guard (#1378)
+
+<!-- activity-event:push:20abe400a119e4dbb8d302b16e8591f771639985 -->

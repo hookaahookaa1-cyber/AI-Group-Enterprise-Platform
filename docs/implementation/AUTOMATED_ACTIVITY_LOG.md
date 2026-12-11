@@ -25333,3 +25333,11 @@
 - `696fab3476a1` feat(d03): define explicit authorized research read results
 
 <!-- activity-event:push:696fab3476a18312437e18ea58131e6981f1f447 -->
+
+## 2026-12-11T11:08:29.786Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4960bd448ce5` feat(d03): add scoped authorized source project and evidence reads
+
+<!-- activity-event:push:4960bd448ce5198140b348df42213997ce6586bd -->

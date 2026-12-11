@@ -152,3 +152,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5775704269:e33d18b6e0b303d89c10a1ecfd3820c5da1d94ac -->
+
+## 2026-12-11T13:20:59.978Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27be9e58bff8` test(tia): import PostgreSQL migration runner adapter
+
+<!-- activity-event:push:27be9e58bff8bc8397670d5a2a3651d9c12653ca -->

@@ -296,7 +296,7 @@ class FoundationOwnerFinancialApprovalVerifier:
             artifact = self._artifact(approval.artifact_id, case)
             if self._proof(artifact) != approval:
                 return False
-            return self.foundation_verifier.verify(
+            return self.foundation_approval_port.verify_artifact(
                 approval.artifact_id, expected=artifact,
             ) is True
         except (AttributeError, PermissionError, TypeError, ValueError):

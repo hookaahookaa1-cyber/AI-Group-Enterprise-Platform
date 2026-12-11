@@ -25596,3 +25596,14 @@
 - `808f4f74616d` feat(tia): connect application facade to D03 research read port
 
 <!-- activity-event:push:808f4f74616d8dcf997dc9106a14484bb57ffd39 -->
+
+## 2026-12-11T11:14:48.400Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 808f4f74616d8dcf997dc9106a14484bb57ffd39
+- Base: main
+- Merged: false
+- Merge commit: 14758e580c1c576c7c9b72485197157035e1473d
+
+<!-- activity-event:pull_request:synchronize:5773760167:808f4f74616d8dcf997dc9106a14484bb57ffd39 -->

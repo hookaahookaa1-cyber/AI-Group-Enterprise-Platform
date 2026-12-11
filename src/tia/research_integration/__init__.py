@@ -7,11 +7,11 @@ from .contracts import (
     D03EvidenceStatus,
     ResearchReadOutcome,
     ResearchReadPage,
-    ResearchProjectLink,
     ResearchSourceMetadata,
     SourceCoverageQuery,
 )
 from .link_repository import (
+    ResearchProjectLink,
     ResearchProjectLinkConflict,
     SQLiteResearchProjectLinkRepository,
 )

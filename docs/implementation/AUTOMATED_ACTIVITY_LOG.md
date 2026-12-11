@@ -6407,3 +6407,11 @@
 - `a13a1a3201cb` fix(foundation): enforce exact company group on scoped approval requests
 
 <!-- activity-event:push:a13a1a3201cbbceee54ea8c528a4ee78409546c3 -->
+
+## 2026-12-11T22:54:23.492Z — Push to refs/heads/feat/foundation-postgres-governance-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de88774a38d8` feat(foundation): compose PostgreSQL governance store
+
+<!-- activity-event:push:de88774a38d8a9a6fcbf59143a86e6ef040aed1e -->

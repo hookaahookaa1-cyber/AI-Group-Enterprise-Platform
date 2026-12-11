@@ -3608,3 +3608,14 @@
 - `02c1fa3f126a` Merge pull request #1373 from hookaahookaa1-cyber/docs/tia-agent-task-store-port-record
 
 <!-- activity-event:push:02c1fa3f126ab31824a417bb0491c1459a7f84bd -->
+
+## 2026-12-11T15:56:32.697Z — PR #1373 closed: docs(tia): record provider-neutral AgentTaskStore port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bd3f6e4ae86907a29ebfa2f503cd6d1ec3b1b6a0
+- Base: main
+- Merged: true
+- Merge commit: 02c1fa3f126ab31824a417bb0491c1459a7f84bd
+
+<!-- activity-event:pull_request:closed:5778292009:bd3f6e4ae86907a29ebfa2f503cd6d1ec3b1b6a0 -->

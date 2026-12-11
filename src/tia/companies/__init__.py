@@ -1,13 +1,19 @@
 """TIA counterparty registry public interface."""
 
 from .models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
-from .sqlite_repository import (
-    CounterpartyAlreadyExists,
-    CounterpartyNotFound,
-    SQLiteCounterpartyRepository,
+from .repository import (
+    CounterpartyAlreadyExists, CounterpartyNotFound, CounterpartyRepository,
+    CounterpartyRepositoryError,
+)
+from .sqlite_repository import SQLiteCounterpartyRepository
+from .postgres_repository import (
+    COUNTERPARTY_POSTGRES_MIGRATIONS, PostgreSQLCounterpartyRepository,
 )
 
 __all__ = [
     "CounterpartyProfile", "CounterpartyRole", "CounterpartyStatus",
-    "SQLiteCounterpartyRepository", "CounterpartyAlreadyExists", "CounterpartyNotFound",
+    "CounterpartyRepository", "CounterpartyRepositoryError",
+    "SQLiteCounterpartyRepository", "PostgreSQLCounterpartyRepository",
+    "COUNTERPARTY_POSTGRES_MIGRATIONS",
+    "CounterpartyAlreadyExists", "CounterpartyNotFound",
 ]

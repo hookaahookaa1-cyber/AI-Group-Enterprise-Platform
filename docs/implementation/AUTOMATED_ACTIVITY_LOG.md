@@ -5945,3 +5945,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48890888346:1:success -->
+
+## 2026-12-11T22:39:47.037Z — Push to refs/heads/feat/foundation-postgres-agent-capability-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96218fec275b` test(workforce): cover concurrency reduction below active reservations
+
+<!-- activity-event:push:96218fec275bdeede7588cf73ee8c8cacf7be73e -->

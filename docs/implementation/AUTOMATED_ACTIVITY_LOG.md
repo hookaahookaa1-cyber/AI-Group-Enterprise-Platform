@@ -6043,3 +6043,14 @@
 - `8c9236ce216d` Merge pull request #1392 from hookaahookaa1-cyber/feat/foundation-postgres-agent-capability-store-ci
 
 <!-- activity-event:push:8c9236ce216d4cdea1c08e4796a2bae0a0db09f3 -->
+
+## 2026-12-11T22:40:53.094Z — PR #1392 closed: feat(workforce): add PostgreSQL agent capability repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 96218fec275bdeede7588cf73ee8c8cacf7be73e
+- Base: main
+- Merged: true
+- Merge commit: 8c9236ce216d4cdea1c08e4796a2bae0a0db09f3
+
+<!-- activity-event:pull_request:closed:5784317662:96218fec275bdeede7588cf73ee8c8cacf7be73e -->

@@ -1733,3 +1733,11 @@
 - `f9e5a4aa1f4a` fix(tia): expose operational codec functions
 
 <!-- activity-event:push:f9e5a4aa1f4ad708c8630b0a896b5a309f879a7d -->
+
+## 2026-12-11T13:56:06.802Z — Push to refs/heads/feat/tia-postgres-operational-assessments: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b81e5b2e4df` refactor(tia): share operational assessment codec and port
+
+<!-- activity-event:push:0b81e5b2e4df34a23baaba48190364451120e51c -->

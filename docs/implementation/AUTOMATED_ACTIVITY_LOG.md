@@ -625,3 +625,11 @@
 - `a4bb6225ad7f` feat(tia): export provider-neutral evidence adapters
 
 <!-- activity-event:push:a4bb6225ad7fa7d0d85a9103d7ebdbc74d2b59aa -->
+
+## 2026-12-11T13:29:18.110Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `02fe80315ac2` refactor(tia): inject evidence repository port
+
+<!-- activity-event:push:02fe80315ac29e0bf666572491ece7ef2798256f -->

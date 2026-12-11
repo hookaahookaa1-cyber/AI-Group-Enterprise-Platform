@@ -3055,3 +3055,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48816406475:1:success -->
+
+## 2026-12-11T15:42:36.188Z — Push to refs/heads/feat/tia-foundation-overrun-approval-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5cd87c72242` fix(tia): fail closed when approval registry cannot refresh
+
+<!-- activity-event:push:f5cd87c72242ac095b9ab5542efcf6b68b7c47bb -->

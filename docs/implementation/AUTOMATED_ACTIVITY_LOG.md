@@ -117,3 +117,11 @@
 - `b17b017f8dab` test(tia): add SQLite and PostgreSQL Counterparty conformance
 
 <!-- activity-event:push:b17b017f8dab1966e36cd5a7949ffdb689e19d80 -->
+
+## 2026-12-11T13:19:52.582Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7155a764560` ci: add Counterparty SQLite/PostgreSQL conformance
+
+<!-- activity-event:push:f7155a7645607f39039974ee6fa04156fa2abc79 -->

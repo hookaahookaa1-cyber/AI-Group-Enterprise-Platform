@@ -12,11 +12,10 @@ from .contracts import (
     ResearchEvidenceReference,
     SourceCoverageQuery,
 )
-from .link_repository import (
-    ResearchProjectLink,
-    ResearchProjectLinkConflict,
-    SQLiteResearchProjectLinkRepository,
-)
+from .link_models import ResearchProjectLink
+from .link_repository_port import ResearchProjectLinkConflict, ResearchProjectLinkRepository, ResearchProjectLinkRepositoryError
+from .link_repository import SQLiteResearchProjectLinkRepository
+from .postgres_link_repository import TIA_D03_LINK_POSTGRES_MIGRATIONS, PostgreSQLResearchProjectLinkRepository
 
 __all__ = [
     "D03EvidenceStatus",
@@ -27,8 +26,9 @@ __all__ = [
     "ResearchProjectReference",
     "ResearchEvidenceReference",
     "SourceCoverageQuery",
-    "ResearchProjectLinkConflict",
-    "SQLiteResearchProjectLinkRepository",
+    "ResearchProjectLinkConflict", "ResearchProjectLinkRepository",
+    "ResearchProjectLinkRepositoryError", "SQLiteResearchProjectLinkRepository",
+    "PostgreSQLResearchProjectLinkRepository", "TIA_D03_LINK_POSTGRES_MIGRATIONS",
 ]
 
 from .d03_adapter import D03ResearchAdapterError, D03ResearchApplicationServiceAdapter

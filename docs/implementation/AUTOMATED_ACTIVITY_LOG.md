@@ -925,3 +925,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-postgres-offers:88b19260c7b6723769d4a52ccd88f7e329cbacfb -->
+
+## 2026-12-11T13:33:22.650Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1ea0ee8f4e0` feat(tia): define Offer repository port
+
+<!-- activity-event:push:b1ea0ee8f4e0d9093b7afba6ce7adaea0f03d0e3 -->

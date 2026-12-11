@@ -33,7 +33,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"
   push:
-    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence]
+    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated]
     paths:
       - "src/tia/requests/**"
       - "src/tia/companies/**"

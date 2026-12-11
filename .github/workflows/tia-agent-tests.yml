@@ -53,6 +53,7 @@ jobs:
             tests.test_tia_agent_task_store \
             tests.test_tia_agent_task_worker \
             tests.test_tia_agent_workforce_candidates \
+            tests.test_tia_agent_task_store \
             tests.test_tia_foundation_authorizer \
             tests.test_tia_foundation_workforce_port \
             tests.test_tia_usage_overrun \

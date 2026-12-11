@@ -26092,3 +26092,11 @@
 - `e031a16e7ae4` docs: add company-driven delivery priority decision
 
 <!-- activity-event:push:e031a16e7ae4ced44732e3f5d7751663945f3e37 -->
+
+## 2026-12-11T12:08:18.004Z — Push to refs/heads/docs/dec-program-002-company-driven-delivery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `24de6cae3a30` docs: register company-driven delivery priority decision
+
+<!-- activity-event:push:24de6cae3a3009fc48e432ba96cce2efc6ebc356 -->

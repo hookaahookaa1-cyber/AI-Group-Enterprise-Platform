@@ -700,3 +700,20 @@ Merged PR #1364 (`49a75270bec4f8a1c2b3f7d5228883366e93cbce`) introduces `Foundat
 **Validation:** TIA Agent Runtime workflow passed **172 tests**; Final Enterprise Batch Acceptance passed **1,034 tests, 0 failures, 0 errors, 0 skips**. The initial CI attempt exposed lightweight identity fixtures without `identity_id`; the adapter was corrected to tolerate the optional fixture attribute, and the successful CI run is for the corrected PR head.
 
 **Boundary:** This is a read-port extraction and SQLite/reference adapter, not a Foundation PostgreSQL adapter, cross-store transaction coordinator, or runtime cutover. Existing strict shared-SQLite connection composition remains unchanged. The Foundation auth/session/audit and approval repositories still have to be composed with TIA on one proven transaction boundary before PostgreSQL runtime use. No schema, permissions, D03, Supabase or production changes occurred.
+
+
+## 14. Foundation workforce port composition — PR #1366
+
+Merged PR #1366 as `ad2a34a5428f015f46f68d0da56a9b85d624a8fc`.
+
+The follow-up removes TIA candidate resolution's remaining direct dependency on the Foundation repository object:
+
+- `FoundationWorkforcePort` now includes a caller-transaction `refresh_read_model` operation. The repository-backed adapter refreshes its cached read model only when the caller's connection is already inside a transaction; if a transactional reference adapter cannot refresh, it fails closed.
+- `TIAWorkforceCandidateResolver`, principal-reference resolution and exact assignment verification consume the port. Repository dictionary and refresh mechanics remain inside `RepositoryFoundationWorkforceAdapter`.
+- `AgentCapabilityProfilePort` defines the capability-profile and capacity operations required by governed claims, without typing the resolver to the SQLite concrete repository.
+- `build_tia_agent_runtime` composes one Foundation workforce port and preserves the existing exact shared SQLite connection checks for Foundation, task store, capability profiles and tool invocation ledger.
+- The TIA Agent Runtime workflow now executes the Foundation workforce port contract tests, including caller-owned refresh, no transaction ownership, and fail-closed missing-refresh behavior.
+
+**Exact-head validation:** TIA Agent Runtime workflow run [48814781490](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781490) passed **181 tests**. Final Enterprise Batch Acceptance run [48814781517](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781517) passed **1,034 tests, 0 failures, 0 errors, 0 skips**. Project Activity Ledger run [48814781404](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781404) succeeded.
+
+**Boundary:** this is a provider-neutral port/composition improvement using the SQLite reference adapter. It does not add a Foundation PostgreSQL adapter, a cross-store transaction coordinator, a PostgreSQL Agent/Runtime store, or a runtime cutover. It does not change authorization permissions, Foundation audit contracts, approval rules, schemas, W1 evidence policy, or production state. The separate Foundation authorization/session/approval transaction composition and W1 GAP-06/GAP-07 Architecture/Security gates remain open under #1358/#521.

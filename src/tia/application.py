@@ -176,9 +176,7 @@ class TIAApplication:
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
         business = self.foundation.repository.businesses.get(business_id)
         if business is None:
-            self.foundation.check_business_access_as(
-                context, permission=permission, business_id=business_id,
-            )
+            raise TIAAuthorizationError("Business scope is not available")
         return self._authorize(
             context, permission,
             Scope(business.group_id, business.company_id, business.business_id),

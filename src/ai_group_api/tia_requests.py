@@ -305,11 +305,12 @@ def register_tia_request_routes(app, tia_application) -> None:
         except Exception as exc:
             translate_error(exc)
 
-    app.add_api_route(
-        "/api/v1/tia/requests/{request_id}/operational-assessments",
-        run_operational_assessment, methods=["POST"], status_code=200,
-        tags=["tia-operational-analysis"],
-    )
+    if getattr(tia_application, "operational_assessment", None) is not None:
+        app.add_api_route(
+            "/api/v1/tia/requests/{request_id}/operational-assessments",
+            run_operational_assessment, methods=["POST"], status_code=200,
+            tags=["tia-operational-analysis"],
+        )
     async def list_discovery_candidates(
         request_id: str,
         request: Request,

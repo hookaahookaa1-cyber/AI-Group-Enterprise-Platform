@@ -72,6 +72,8 @@ class TIAReportService:
             if self.operational_assessments is not None else ()
         )
         rfqs = self.rfqs.list_for_request(request_id, business_id=business_id)
+        if any(item.scope != scope for item in operational_assessments):
+            raise ValueError("Operational assessments must belong to the exact request scope")
 
         candidate_keys = {
             (normalize_legal_name(item.legal_name), item.country)
@@ -179,8 +181,6 @@ class TIAReportService:
             for item in analyses
         ) or "No commercial cost analysis is recorded for this request."
         sections.append(ReportSection("7. Commercial Analysis", analysis_body))
-        if any(item.scope != scope for item in operational_assessments):
-            raise ValueError("Operational assessments must belong to the exact request scope")
         operational_lines = []
         for assessment in operational_assessments:
             operational_lines.append(

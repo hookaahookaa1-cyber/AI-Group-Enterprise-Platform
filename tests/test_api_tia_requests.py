@@ -15,6 +15,8 @@ from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskReviewService
 from tia.analysis.risk_repository import SQLiteRiskReviewRepository
+from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+from tia.analysis.operational_service import OperationalAssessmentService
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.offers.intake import OfferIntakeService
@@ -134,6 +136,10 @@ class TIARequestApiTests(unittest.TestCase):
         self.verifications = SQLiteVerificationRepository(self.connection)
         self.risk_reviews = SQLiteRiskReviewRepository(self.connection)
         self.reports = SQLiteTIAReportRepository(self.connection)
+        self.operational_assessments = SQLiteOperationalAssessmentRepository(self.connection)
+        self.operational_assessment_service = OperationalAssessmentService(
+            requests=self.repository, assessments=self.operational_assessments,
+        )
         self.risk_review_service = RiskReviewService(
             offers=self.offers, evidence=self.evidence, reviews=self.risk_reviews,
         )
@@ -148,6 +154,7 @@ class TIARequestApiTests(unittest.TestCase):
             risk_reviews=self.risk_reviews,
             rfqs=self.rfqs,
             reports=self.reports,
+            operational_assessments=self.operational_assessments,
         )
         self.offer_intake = OfferIntakeService(
             requests=self.repository,
@@ -174,6 +181,7 @@ class TIARequestApiTests(unittest.TestCase):
             commercial_analysis=self.commercial_analysis,
             risk_reviews=self.risk_review_service,
             reporting=self.reporting_service,
+            operational_assessment=self.operational_assessment_service,
             discovery=DiscoveryIngestionService(self.discovery_repository),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             website_inspection=WebsiteInspectionService(self.evidence, fetcher=self.website_fetcher),
@@ -190,6 +198,117 @@ class TIARequestApiTests(unittest.TestCase):
     def tearDown(self):
         self.client.close()
         self.connection.close()
+
+    def test_operational_readiness_does_not_block_the_three_pilot_intake_archetypes(self):
+        scenarios = (
+            {
+                "title": "Crude fish oil cross trade", "trade_type": "cross_trade",
+                "product": {"product_name": "Crude Fish Oil", "grade_or_intended_use": "Food-grade raw material"},
+                "supplier_countries": ["Peru", "Morocco", "Mauritania"],
+                "buyer_country": "China", "destination_country": "China",
+                "destination_ports": ["Shenzhen", "Shanghai"],
+                "selected_operational_modules": ["shipping_feasibility", "landed_cost", "customs_trade"],
+            },
+            {
+                "title": "Egyptian coal export discovery", "trade_type": "export",
+                "product": {"product_name": "Egyptian Coal"},
+                "selected_operational_modules": ["shipping_feasibility", "customs_trade"],
+            },
+            {
+                "title": "Polish apples import discovery", "trade_type": "import",
+                "product": {"product_name": "Apples"},
+                "supplier_countries": ["Poland"], "buyer_country": "Egypt",
+                "destination_country": "Egypt",
+                "selected_operational_modules": ["shipping_feasibility", "customs_trade", "licensing_compliance"],
+            },
+        )
+        for scenario in scenarios:
+            with self.subTest(title=scenario["title"]):
+                created = self.client.post(
+                    "/api/v1/tia/requests", headers=self.headers,
+                    json={
+                        "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                        **scenario,
+                    },
+                )
+                self.assertEqual(created.status_code, 201, created.text)
+                request_id = created.json()["request_id"]
+                assessed = self.client.post(
+                    f"/api/v1/tia/requests/{request_id}/operational-assessments",
+                    params={"business_id": "BUS-TIA"}, headers=self.headers,
+                    json={"inputs": []},
+                )
+                self.assertEqual(assessed.status_code, 200, assessed.text)
+                statuses = {item["module"]: item["status"] for item in assessed.json()["results"]}
+                self.assertTrue(all(
+                    statuses[module] == "incomplete"
+                    for module in scenario["selected_operational_modules"]
+                ))
+                stored = self.repository.get_for_business(request_id, business_id="BUS-TIA")
+                self.assertEqual(stored.title, scenario["title"])
+                self.assertEqual(stored.status.value, "draft")
+
+    def test_operational_assessment_api_is_authenticated_persisted_and_included_in_report(self):
+        created = self.client.post(
+            "/api/v1/tia/requests", headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                "title": "Crude fish oil operational qualification",
+                "trade_type": "cross_trade",
+                "product": {"product_name": "Crude Fish Oil"},
+                "selected_operational_modules": ["shipping_feasibility", "tax"],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        payload = {"inputs": [
+            {"key": "origin_port", "value": "Callao", "source_reference": "SRC-PORT-01"},
+            {"key": "destination_port", "value": "Shenzhen"},
+            {"key": "cargo_description", "value": "Crude fish oil"},
+            {"key": "cargo_quantity", "value": "500 MT", "source_reference": "SRC-QTY-01"},
+            {"key": "ready_date", "value": "2027-01-15"},
+            {"key": "transport_mode", "value": "ocean"},
+        ]}
+        endpoint = f"/api/v1/tia/requests/{request_id}/operational-assessments"
+        missing_csrf = self.client.post(endpoint, params={"business_id": "BUS-TIA"}, json=payload)
+        self.assertEqual(missing_csrf.status_code, 403, missing_csrf.text)
+        assessed = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"}, headers=self.headers, json=payload,
+        )
+        self.assertEqual(assessed.status_code, 200, assessed.text)
+        body = assessed.json()
+        self.assertEqual(body["version"], 1)
+        self.assertFalse(body["reused"])
+        by_module = {item["module"]: item for item in body["results"]}
+        self.assertEqual(by_module["shipping_feasibility"]["status"], "ready_for_analyst")
+        self.assertEqual(by_module["tax"]["status"], "incomplete")
+        self.assertIn("tax_base", by_module["tax"]["missing_inputs"])
+        self.assertEqual(
+            self.operational_assessments.latest_for_request(request_id, business_id="BUS-TIA").version,
+            1,
+        )
+        reused = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"}, headers=self.headers, json=payload,
+        )
+        self.assertEqual(reused.status_code, 200, reused.text)
+        self.assertTrue(reused.json()["reused"])
+        self.assertEqual(reused.json()["assessment_id"], body["assessment_id"])
+        denied = self.client.post(
+            endpoint, params={"business_id": "BUS-OTHER"}, headers=self.headers, json=payload,
+        )
+        self.assertEqual(denied.status_code, 403, denied.text)
+        report = self.client.post(
+            "/api/v1/tia/reports", params={"business_id": "BUS-TIA"},
+            headers=self.headers, json={"request_id": request_id},
+        )
+        self.assertEqual(report.status_code, 201, report.text)
+        self.assertIn("Operational Analysis Readiness & History", report.json()["markdown"])
+        self.assertIn("shipping_feasibility: ready_for_analyst", report.json()["markdown"])
+        self.assertIn("tax: incomplete", report.json()["markdown"])
+        self.assertIn("SRC-PORT-01", report.json()["markdown"])
+        actions = {event.action for event in self.foundation.repository.audit_events}
+        self.assertIn("tia.operational_analysis.run", actions)
+        self.assertIn("tia.operational_analysis.reuse", actions)
 
     def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
         created = self.client.post(
@@ -264,8 +383,17 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/tia/analyses", paths)
         self.assertNotIn("/api/v1/tia/reports", paths)
         self.assertNotIn("/api/v1/tia/offers/{offer_id}/risk-reviews", paths)
+        self.assertNotIn("/api/v1/tia/requests/{request_id}/operational-assessments", paths)
         with self.assertRaises(ValueError):
             create_app(tia_application=self.tia)
+        configured = create_app(
+            foundation_application=self.foundation, tia_application=self.tia,
+        )
+        configured_paths = {route.path for route in configured.routes}
+        self.assertIn(
+            "/api/v1/tia/requests/{request_id}/operational-assessments",
+            configured_paths,
+        )
 
     def test_list_discovery_candidates_is_business_scoped_and_source_linked(self):
         created = self.client.post(

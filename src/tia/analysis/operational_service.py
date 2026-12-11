@@ -47,8 +47,9 @@ class OperationalAssessmentService:
         fingerprints = []
         for module in OperationalModule:
             required = OperationalAnalysisEngine._REQUIREMENTS[module]
+            is_selected = module in selected
             payload = {
-                "selected": module in selected,
+                "selected": is_selected,
                 "inputs": [
                     {
                         "key": key,
@@ -56,7 +57,7 @@ class OperationalAssessmentService:
                         "source_reference": by_key[key].source_reference,
                         "observed_at": by_key[key].observed_at,
                     }
-                    for key in sorted(required) if key in by_key
+                    for key in sorted(required) if is_selected and key in by_key
                 ],
             }
             fingerprints.append((module.value, cls._digest(payload)))

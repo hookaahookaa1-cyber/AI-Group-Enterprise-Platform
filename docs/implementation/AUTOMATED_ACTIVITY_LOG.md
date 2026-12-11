@@ -2542,3 +2542,11 @@
 - `74651b0d2979` fix(tia): support narrow workforce read fixtures
 
 <!-- activity-event:push:74651b0d29796cb8031a7f9bddf4c4913e486f12 -->
+
+## 2026-12-11T15:14:03.996Z — Push to refs/heads/feat/tia-foundation-workforce-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `439938ba97c2` test(tia): cover Foundation workforce port scope invariants
+
+<!-- activity-event:push:439938ba97c21cb577471aeede7f2aec0064164a -->

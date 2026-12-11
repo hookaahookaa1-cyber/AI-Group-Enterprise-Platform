@@ -1,0 +1,207 @@
+"""PostgreSQL 17 conformance for the shared provider usage quota/spend guard."""
+import os
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from pathlib import Path
+import threading
+import unittest
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from ai_group_platform.usage import (
+    PaidUsageNotApproved, ProviderUsagePolicy, UsageBudgetExceeded,
+    UsageQuotaExceeded, UsageReservationAlreadyExists, UsageReservationStatus,
+    UsageSettlementExceeded, UsageIdempotencyConflict,
+)
+from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+
+
+DSN = os.environ.get("AI_GROUP_POSTGRES_DSN") or os.environ.get("TIA_POSTGRES_DSN")
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable AI_GROUP_POSTGRES_DSN")
+class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.connection = psycopg.connect(DSN)
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS provider_usage_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_reservations CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
+            cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
+        cls.connection.commit()
+
+    @classmethod
+    def tearDownClass(cls):
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS provider_usage_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_reservations CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
+        cls.connection.commit()
+        cls.connection.close()
+
+    def setUp(self):
+        with self.connection.cursor() as cur:
+            cur.execute("TRUNCATE provider_usage_audit_outbox,provider_usage_reservations,provider_usage_policies CASCADE")
+        self.connection.commit()
+        self.start = datetime.now(timezone.utc) - timedelta(minutes=1)
+        self.end = self.start + timedelta(hours=2)
+        self.now = self.start + timedelta(minutes=2)
+        self.guard = PostgreSQLProviderUsageGuard(self.connection)
+        self.policy = ProviderUsagePolicy(
+            policy_id="POLICY-FREE", business_id="BUS-A", provider_id="SEARCH",
+            service_id="company-search", window_start=self.start, window_end=self.end,
+            unit_limit=5, spend_limit=Decimal("0.00"),
+        )
+        self.guard.add_policy(self.policy)
+
+    def paid_policy(self, *, policy_id="POLICY-PAID", spend_limit="1.00", unit_limit=10):
+        return ProviderUsagePolicy(
+            policy_id=policy_id, business_id="BUS-A", provider_id="AI",
+            service_id="classification", window_start=self.start, window_end=self.end,
+            unit_limit=unit_limit, spend_limit=Decimal(spend_limit), currency="USD",
+            paid_usage_approved=True, approval_reference="OWNER-APPROVAL",
+        )
+
+    def audit(self, reservation_id, *, event_kind="reserved"):
+        base = {
+            "group_id": "GROUP-A", "company_id": "COMPANY-A", "business_id": "BUS-A",
+            "actor_id": "actor-a", "task_id": "task-a", "correlation_id": "corr-a",
+            "provider_id": "SEARCH", "service_id": "company-search", "tool_id": "search-tool",
+            "idempotency_key": f"idem-{reservation_id}", "payload_digest": "digest-a", "currency": "USD",
+        }
+        if event_kind == "reserved":
+            return {"event_id": f"provider-usage-reserved:{reservation_id}", **base}
+        if event_kind == "settled":
+            return {
+                "event_id": f"provider-usage-settled:{reservation_id}", **base,
+                "provider_request_id": "request-a", "provider_receipt_ref": "receipt-a",
+                "outcome": "usage_settled",
+            }
+        return {"event_id": f"provider-usage-not-invoked:{reservation_id}", **base}
+
+    def reserve(self, *, key="idem-1", reservation="RSV-1", units=1, cost="0", policy="POLICY-FREE",
+                audit_event=None, guard=None):
+        return (guard or self.guard).reserve(
+            policy_id=policy, business_id="BUS-A", idempotency_key=key, units=units,
+            reserved_cost=Decimal(cost), currency="USD", occurred_at=self.now,
+            reservation_id=reservation, audit_event=audit_event,
+        )
+
+    def test_free_reserve_settle_and_decimal_snapshot(self):
+        item = self.reserve(units=2, key="search-1", reservation="RSV-FREE")
+        settled = self.guard.settle(
+            item.reservation_id, business_id="BUS-A", actual_units=2,
+            actual_cost=Decimal("0"), settled_at=self.now+timedelta(seconds=1),
+        )
+        self.assertEqual(settled.status, UsageReservationStatus.SETTLED)
+        snapshot = self.guard.snapshot("POLICY-FREE", business_id="BUS-A")
+        self.assertEqual((snapshot.units_committed, snapshot.units_remaining), (2, 3))
+        self.assertEqual(snapshot.spend_committed, Decimal("0"))
+
+    def test_paid_usage_fails_closed_without_owner_verifier(self):
+        self.guard.add_policy(self.paid_policy())
+        with self.assertRaises(PaidUsageNotApproved):
+            self.reserve(key="paid", reservation="RSV-PAID", units=1, cost="0.01", policy="POLICY-PAID")
+
+    def test_paid_usage_requires_and_accepts_explicit_verifier(self):
+        self.guard.add_policy(self.paid_policy())
+        guard = PostgreSQLProviderUsageGuard(self.connection, approval_verifier=lambda policy: True)
+        item = self.reserve(
+            key="paid-approved", reservation="RSV-PAID-OK", units=2, cost="0.10",
+            policy="POLICY-PAID", guard=guard,
+        )
+        self.assertEqual(item.reserved_cost, Decimal("0.10"))
+
+    def test_quota_and_budget_are_enforced(self):
+        self.reserve(key="four", reservation="RSV-FOUR", units=4)
+        with self.assertRaises(UsageQuotaExceeded):
+            self.reserve(key="overflow", reservation="RSV-OVER", units=2)
+        self.guard.add_policy(self.paid_policy(policy_id="POLICY-BUDGET", spend_limit="0.15"))
+        paid = PostgreSQLProviderUsageGuard(self.connection, approval_verifier=lambda policy: True)
+        self.reserve(key="paid-one", reservation="RSV-P1", units=1, cost="0.10", policy="POLICY-BUDGET", guard=paid)
+        with self.assertRaises(UsageBudgetExceeded):
+            self.reserve(key="paid-two", reservation="RSV-P2", units=1, cost="0.10", policy="POLICY-BUDGET", guard=paid)
+
+    def test_idempotency_and_existing_reservation_rejection(self):
+        first = self.reserve(key="same", reservation="RSV-IDEM", units=2)
+        self.assertEqual(self.reserve(key="same", reservation="unused", units=2), first)
+        with self.assertRaises(UsageReservationAlreadyExists):
+            self.guard.reserve(
+                policy_id="POLICY-FREE", business_id="BUS-A", idempotency_key="same",
+                units=2, reserved_cost=Decimal("0"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-REPLAY", reject_existing=True,
+            )
+        with self.assertRaises(UsageIdempotencyConflict):
+            self.reserve(key="same", reservation="RSV-CONFLICT", units=3)
+
+    def test_settlement_overrun_commits_reconciliation_required_before_raise(self):
+        item = self.reserve(key="overrun", reservation="RSV-OVERRUN", units=1)
+        with self.assertRaises(UsageSettlementExceeded):
+            self.guard.settle(
+                item.reservation_id, business_id="BUS-A", actual_units=2,
+                actual_cost=Decimal("0"), settled_at=self.now,
+            )
+        stored = self.guard.get_reservation(item.reservation_id, business_id="BUS-A")
+        self.assertEqual(stored.status, UsageReservationStatus.RECONCILIATION_REQUIRED)
+        self.assertEqual(stored.actual_units, 2)
+
+    def test_atomic_reservation_and_settlement_outbox_ack(self):
+        reservation = self.reserve(
+            key="idem-RSV-AUDIT", reservation="RSV-AUDIT",
+            audit_event=self.audit("RSV-AUDIT"),
+        )
+        self.guard.settle(
+            reservation.reservation_id, business_id="BUS-A", actual_units=1,
+            actual_cost=Decimal("0"), settled_at=self.now,
+            audit_event=self.audit("RSV-AUDIT", event_kind="settled"),
+        )
+        pending = self.guard.pending_provider_usage_audit_outbox()
+        self.assertEqual(len(pending), 2)
+        self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (2, 0))
+        self.guard.acknowledge_provider_usage_audit_outbox(pending[0]["event_id"])
+        self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (1, 1))
+
+    def test_pre_invocation_release_requires_original_audit_and_releases_quota(self):
+        audit = self.audit("RSV-RELEASE")
+        item = self.reserve(key="idem-RSV-RELEASE", reservation="RSV-RELEASE", units=5, audit_event=audit)
+        released = self.guard.release_before_invocation(
+            item.reservation_id, business_id="BUS-A", audit_event=self.audit("RSV-RELEASE", event_kind="not_invoked"),
+        )
+        self.assertEqual(released.status, UsageReservationStatus.RELEASED)
+        self.assertEqual(self.guard.snapshot("POLICY-FREE", business_id="BUS-A").units_committed, 0)
+
+    def test_concurrent_reservations_are_serialized_by_policy_row(self):
+        with self.connection.cursor() as cur:
+            cur.execute("UPDATE provider_usage_policies SET unit_limit=1 WHERE policy_id='POLICY-FREE'")
+        self.connection.commit()
+        barrier = threading.Barrier(2)
+
+        def run(suffix):
+            connection = psycopg.connect(DSN)
+            try:
+                guard = PostgreSQLProviderUsageGuard(connection)
+                barrier.wait()
+                try:
+                    return guard.reserve(
+                        policy_id="POLICY-FREE", business_id="BUS-A", idempotency_key=f"parallel-{suffix}",
+                        units=1, reserved_cost=Decimal("0"), currency="USD",
+                        occurred_at=self.now, reservation_id=f"RSV-PAR-{suffix}",
+                    )
+                except UsageQuotaExceeded:
+                    return None
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = tuple(pool.map(run, ("a", "b")))
+        self.assertEqual(sum(item is not None for item in results), 1)
+        self.assertEqual(self.guard.snapshot("POLICY-FREE", business_id="BUS-A").units_committed, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

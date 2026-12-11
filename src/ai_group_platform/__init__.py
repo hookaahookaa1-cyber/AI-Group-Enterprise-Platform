@@ -39,6 +39,7 @@ from .schema_migrations import (
     SchemaMigrationRunnerPort, SchemaMigrationTransactionError,
     SchemaMigrationVerificationError, SQLiteSchemaMigrationRunner,
 )
+from .postgres_usage import PostgreSQLProviderUsageGuard
 from .usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
     UsageBudgetExceeded, UsageControlError, UsageIdempotencyConflict,
@@ -63,7 +64,7 @@ __all__ = [
     "IncidentStatus", "SQLiteIncidentRegistry",
     "GovernedProviderExecutor", "ProviderAccountingFailed",
     "ProviderExecutionReceipt", "ProviderOperationFailed",
-    "PaidUsageNotApproved", "ProviderUsagePolicy", "SQLiteProviderUsageGuard",
+    "PaidUsageNotApproved", "ProviderUsagePolicy", "SQLiteProviderUsageGuard", "PostgreSQLProviderUsageGuard",
     "UsageBudgetExceeded", "UsageControlError", "UsageIdempotencyConflict",
     "UsagePolicyConflict", "UsagePolicyNotFound", "UsageQuotaExceeded",
     "UsageReservation", "UsageReservationNotFound", "UsageReservationAlreadyExists",

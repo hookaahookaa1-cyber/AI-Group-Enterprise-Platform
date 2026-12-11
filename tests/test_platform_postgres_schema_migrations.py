@@ -78,6 +78,7 @@ class PostgresSchemaMigrationRunnerTests(unittest.TestCase):
             admin.execute(f'CREATE SCHEMA "{self.schema}"')
         self.db = psycopg.connect(DSN)
         self.db.execute(f'SET search_path TO "{self.schema}"')
+        self.db.commit()
 
     def tearDown(self):
         self.db.close()
@@ -170,6 +171,7 @@ class PostgresSchemaMigrationRunnerTests(unittest.TestCase):
         def run_once():
             with psycopg.connect(DSN) as connection:
                 connection.execute(f'SET search_path TO "{self.schema}"')
+                connection.commit()
                 return PostgresSchemaMigrationRunner(connection).apply(
                     "tia.concurrent", (migration,), now=NOW,
                 )

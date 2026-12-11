@@ -4601,3 +4601,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48830165084:1:success -->
+
+## 2026-12-11T16:55:20.874Z — PR #1380 closed: feat(platform): add PostgreSQL provider usage guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f04f7676f1035e207d408d87a89497b5920b30f8
+- Base: main
+- Merged: true
+- Merge commit: 8e0b3d3b4eff77afd70917d0eab9c2b4b1f6f367
+
+<!-- activity-event:pull_request:closed:5779227654:f04f7676f1035e207d408d87a89497b5920b30f8 -->

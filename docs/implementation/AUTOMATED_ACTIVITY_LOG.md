@@ -383,3 +383,11 @@
 - `41930c9db313` chore(tia): remove duplicate Discovery export import
 
 <!-- activity-event:push:41930c9db31375c0124c324718262eeb775566ff -->
+
+## 2026-12-11T13:25:49.504Z — Push to refs/heads/feat/tia-postgres-discovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `71b862c8e492` test(tia): add SQLite and PostgreSQL Discovery conformance
+
+<!-- activity-event:push:71b862c8e4929808a776f86ebdc26b28451c808f -->

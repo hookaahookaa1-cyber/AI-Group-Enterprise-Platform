@@ -5687,3 +5687,11 @@
 - `0a98e5f6be2b` test(foundation): add PostgreSQL scoped authorization conformance
 
 <!-- activity-event:push:0a98e5f6be2b0991830eeb6232453f3818fa71f7 -->
+
+## 2026-12-11T22:32:16.711Z — Push to refs/heads/feat/foundation-postgres-scoped-authorization-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f374506d4dcf` feat(foundation): export PostgreSQL scoped authorization store
+
+<!-- activity-event:push:f374506d4dcf6f7372f9faf84890455effea48d1 -->

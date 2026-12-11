@@ -80,7 +80,7 @@ class PostgreSQLTradeRequestRepository:
             cur.execute(
                 """UPDATE tia_trade_requests SET status = %s, version = %s, record_json = %s
                    WHERE request_id = %s AND version = %s""",
-                (request.status.value, request.version, self._dump(request), request.request_id, expected_version),
+                (request.status.value, request.version, dump_trade_request(request), request.request_id, expected_version),
             )
             changed = cur.rowcount
         if changed == 0:
@@ -99,4 +99,4 @@ class PostgreSQLTradeRequestRepository:
                 (business_id, limit),
             )
             rows = cur.fetchall()
-        return tuple(self._load(row[0]) for row in rows)
+        return tuple(load_trade_request(row[0]) for row in rows)

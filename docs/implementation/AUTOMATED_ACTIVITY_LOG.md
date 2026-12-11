@@ -1197,3 +1197,11 @@
 - `3b34289d87ac` chore(tia): expose RFQ adapter connection identity
 
 <!-- activity-event:push:3b34289d87ac10d9429ca896a8c3e8205daecf43 -->
+
+## 2026-12-11T13:38:33.908Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `30dff1bafe0a` test(tia): add SQLite and PostgreSQL RFQ conformance
+
+<!-- activity-event:push:30dff1bafe0a8363d8f65340b90e10f6bcd7cff7 -->

@@ -25626,3 +25626,14 @@
 - `08ee31c0aaa9` test(tia): cover application integration with D03 research
 
 <!-- activity-event:push:08ee31c0aaa9b223f25e8e7851836c03199d89ea -->
+
+## 2026-12-11T11:15:16.388Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 08ee31c0aaa9b223f25e8e7851836c03199d89ea
+- Base: main
+- Merged: false
+- Merge commit: df028c0baddaa8a9e1645c6a5864d67ddff46bc0
+
+<!-- activity-event:pull_request:synchronize:5773760167:08ee31c0aaa9b223f25e8e7851836c03199d89ea -->

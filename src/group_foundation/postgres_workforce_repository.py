@@ -17,6 +17,7 @@ from .models import (
 )
 from .repository import ApprovalRecord, PermissionGrant, ScopedPermissionGrant
 from .postgres_authorization_read_store import PostgreSQLFoundationScopedAuthorizationStore
+from .postgres_governance_store import PostgreSQLFoundationGovernanceStore
 
 
 class PostgreSQLFoundationWorkforceRepository:
@@ -27,6 +28,7 @@ class PostgreSQLFoundationWorkforceRepository:
             raise TypeError("a caller-managed psycopg connection is required")
         self._connection = connection
         self.authorization_store = PostgreSQLFoundationScopedAuthorizationStore(connection)
+        self.governance_store = PostgreSQLFoundationGovernanceStore(connection)
 
     @property
     def connection(self):
@@ -321,3 +323,28 @@ class PostgreSQLFoundationWorkforceRepository:
 
     def append_audit(self, event) -> None:
         self.authorization_store.append_audit(event)
+
+    def add_legal_entity(self, record) -> None:
+        self.governance_store.add_legal_entity(record)
+
+    def add_reporting_relationship(self, record) -> None:
+        self.governance_store.add_reporting_relationship(record)
+
+    def add_authority_rule(self, rule) -> None:
+        self.governance_store.add_authority_rule(rule)
+
+    def update_authority_rule(self, rule) -> None:
+        self.governance_store.update_authority_rule(rule)
+
+    def add_approval_request(self, request) -> None:
+        self.governance_store.add_approval_request(request)
+
+    def update_approval_request(self, request) -> None:
+        self.governance_store.update_approval_request(request)
+
+    def get_approval_verification_snapshot(
+        self, request_id: str, *, action: str, scope_key: str, owner_id: str,
+    ):
+        return self.governance_store.get_approval_verification_snapshot(
+            request_id, action=action, scope_key=scope_key, owner_id=owner_id,
+        )

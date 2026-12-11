@@ -3691,3 +3691,11 @@
 - `d6e2754d264d` fix(tia): cast invocation result to PostgreSQL jsonb
 
 <!-- activity-event:push:d6e2754d264dbb2cbdda4eaf1ed8b3be69e1dcf3 -->
+
+## 2026-12-11T16:19:53.620Z — Push to refs/heads/feat/tia-postgres-tool-invocation-ledger: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `85857e3343ed` test(tia): add PostgreSQL tool invocation ledger conformance
+
+<!-- activity-event:push:85857e3343ed6480b9d21d8e0f139c812cfd0a31 -->

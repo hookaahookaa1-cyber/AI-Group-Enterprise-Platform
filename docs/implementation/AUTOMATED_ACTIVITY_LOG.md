@@ -25411,3 +25411,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48770665526:1:success -->
+
+## 2026-12-11T11:12:30.693Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7ce7a3c32348` feat(tia): add typed D03 project and evidence references
+
+<!-- activity-event:push:7ce7a3c32348fe8fea23e1408a5698bbe3dda68e -->

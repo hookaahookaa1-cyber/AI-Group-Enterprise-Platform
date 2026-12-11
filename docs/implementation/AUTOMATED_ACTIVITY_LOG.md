@@ -1565,3 +1565,11 @@
 - `b133ac5fa4cb` refactor(tia): share report codec and repository port
 
 <!-- activity-event:push:b133ac5fa4cbe8aac8d164a5d3da81706ed5dbfe -->
+
+## 2026-12-11T13:53:34.493Z — Push to refs/heads/feat/tia-postgres-reports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e147476bcc4` feat(tia): add PostgreSQL TIA report repository
+
+<!-- activity-event:push:5e147476bcc417aa71071368e2380cfbe43fab5f -->

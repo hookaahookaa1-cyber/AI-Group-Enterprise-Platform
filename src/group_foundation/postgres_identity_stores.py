@@ -120,6 +120,7 @@ def _identity_session_migrations():
                    FROM pg_constraint
                    WHERE conrelid=to_regclass('identity_sessions')""",
                 """SELECT COUNT(*)=1
+                     AND (SELECT COUNT(*) FROM pg_index WHERE indrelid=to_regclass('identity_sessions'))=2
                    FROM pg_index i
                    JOIN pg_class idx ON idx.oid=i.indexrelid
                    JOIN pg_class tbl ON tbl.oid=i.indrelid

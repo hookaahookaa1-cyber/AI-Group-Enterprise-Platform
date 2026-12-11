@@ -26278,3 +26278,11 @@
 - Merge commit: bccc31567458bd8c3f59e7a458c7109ea5838496
 
 <!-- activity-event:pull_request:synchronize:5774758114:b1be395861610394cde42e7336134bc7d522f715 -->
+
+## 2026-12-11T12:21:20.534Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1be39586161` refactor(tia): decouple trade request persistence contract
+
+<!-- activity-event:push:b1be395861610394cde42e7336134bc7d522f715 -->

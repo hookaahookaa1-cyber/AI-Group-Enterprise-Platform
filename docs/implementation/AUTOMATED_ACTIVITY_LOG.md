@@ -1717,3 +1717,11 @@
 - `03dc6da58260` refactor(tia): extract operational assessment codec
 
 <!-- activity-event:push:03dc6da58260761741d35580889ba0b770b6afed -->
+
+## 2026-12-11T13:55:55.949Z — Push to refs/heads/feat/tia-postgres-operational-assessments: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5ef38a499fe` feat(tia): define operational assessment repository port
+
+<!-- activity-event:push:f5ef38a499fe83de575c2a8c36aa9c8ad7f7d166 -->

@@ -3914,3 +3914,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5778816320:6614db941b30c645f397d1f7cc94e93487cff020 -->
+
+## 2026-12-11T16:27:22.403Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `965ff7b62454` docs(tia): define Foundation transaction participant contract (#1376)
+
+<!-- activity-event:push:965ff7b62454e29a731fb216d53855a46823b4a7 -->

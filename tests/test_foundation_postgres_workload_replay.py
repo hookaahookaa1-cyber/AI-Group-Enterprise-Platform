@@ -81,10 +81,13 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
         with self.connection.cursor() as cur:
             cur.execute("DROP TABLE workload_credential_replays")
         self.connection.commit()
-        self.connection.execute("BEGIN")
-        PostgreSQLWorkloadCredentialReplayStore(self.connection)
-        self.assertEqual(self.connection.info.transaction_status, 2)  # INTRANS
-        self.connection.rollback()
+        class RollbackSchemaInitialization(Exception):
+            pass
+        with self.assertRaises(RollbackSchemaInitialization):
+            with self.connection.transaction():
+                PostgreSQLWorkloadCredentialReplayStore(self.connection)
+                self.assertEqual(self.connection.info.transaction_status, 2)  # INTRANS
+                raise RollbackSchemaInitialization()
         with self.connection.cursor() as cur:
             cur.execute("SELECT to_regclass('public.workload_credential_replays')")
             self.assertIsNone(cur.fetchone()[0])

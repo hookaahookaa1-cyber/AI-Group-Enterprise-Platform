@@ -6439,3 +6439,11 @@
 - `05473b9a04cf` test(foundation): use explicit governance model imports
 
 <!-- activity-event:push:05473b9a04cf0e41c685ce90cd7de80a9c664455 -->
+
+## 2026-12-11T22:55:36.167Z — Push to refs/heads/feat/foundation-postgres-governance-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9742817b8974` fix(foundation): preserve reporting relationship uniqueness semantics
+
+<!-- activity-event:push:9742817b897404e3988386b3598fef3975b474e7 -->

@@ -3699,3 +3699,11 @@
 - `85857e3343ed` test(tia): add PostgreSQL tool invocation ledger conformance
 
 <!-- activity-event:push:85857e3343ed6480b9d21d8e0f139c812cfd0a31 -->
+
+## 2026-12-11T16:20:04.949Z — Push to refs/heads/feat/tia-postgres-tool-invocation-ledger: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d27837d15611` feat(tia): export PostgreSQL invocation ledger adapter
+
+<!-- activity-event:push:d27837d156116d3a825fc90d29ab16e8fbcde5a5 -->

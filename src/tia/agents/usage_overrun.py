@@ -156,8 +156,9 @@ class RepositoryFoundationProviderUsageOverrunApprovalAdapter:
     def get_artifact(self, approval_ref: str):
         try:
             refresh = getattr(self._repository, "refresh", None)
-            if callable(refresh):
-                refresh()
+            if not callable(refresh):
+                raise PermissionError("Foundation approval registry cannot refresh its current read model")
+            refresh()
             return self._repository.provider_usage_overrun_approvals.get(approval_ref)
         except Exception as exc:
             raise PermissionError("Foundation approval artifact is unavailable") from exc

@@ -593,3 +593,11 @@
 - `68c127e82384` refactor(tia): extract portable evidence codec
 
 <!-- activity-event:push:68c127e82384ad63f497f6db66153e0bee17ff3f -->
+
+## 2026-12-11T13:28:33.282Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `886ce5184caf` refactor(tia): share evidence repository contract and codec
+
+<!-- activity-event:push:886ce5184caf16cb401db159529ddfd629b2abee -->

@@ -93,6 +93,11 @@ class AgentTaskStore(Protocol):
         max_attempts: int | None = None,
     ) -> bool: ...
 
+    def configure_workforce_candidate_resolution(
+        self, resolver, *, required: bool = True,
+        allow_initial_alternate_claims: bool = False,
+    ) -> None: ...
+
     def claim(
         self, *, limit: int = 1, now: datetime | None = None,
         worker_id: str | None = None,

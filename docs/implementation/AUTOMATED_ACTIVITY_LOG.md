@@ -6161,3 +6161,16 @@
 - Merge commit: 607b4b2b8cb852512d5c4a9d73a1759a5aa6e899
 
 <!-- activity-event:pull_request:closed:5784356861:0417e63e54a6f859a3858f09f157ff2f5da4e8bb -->
+
+## 2026-12-11T22:44:15.843Z — Push to refs/heads/main: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0cd6276ba6f4` feat(tia): add PostgreSQL Foundation workforce port
+- `c131c9df0ef5` test(tia): add PostgreSQL Foundation workforce port conformance
+- `b396b0dcba5e` ci(tia): test PostgreSQL Foundation workforce port
+- `67aab7c93b6f` fix(workforce): bound standalone capability reads to owned transactions
+- `0417e63e54a6` test(workforce): assert standalone profile reads close owned transactions
+- `607b4b2b8cb8` Merge pull request #1393 from hookaahookaa1-cyber/feat/tia-postgres-foundation-workforce-port
+
+<!-- activity-event:push:607b4b2b8cb852512d5c4a9d73a1759a5aa6e899 -->

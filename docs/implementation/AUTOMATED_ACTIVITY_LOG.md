@@ -6280,3 +6280,11 @@
 - `6a6a6e3e8e10` test(foundation): cover company and business Owner approval writes
 
 <!-- activity-event:push:6a6a6e3e8e103f24f81360d79fa9ccd7022f3be9 -->
+
+## 2026-12-11T22:49:51.619Z — Push to refs/heads/feat/foundation-postgres-workforce-write-repository: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0d81ccdff63d` fix(foundation): lock scope and grant facts during authorization writes
+
+<!-- activity-event:push:0d81ccdff63d5e51b8371c1d170445a1f94912dc -->

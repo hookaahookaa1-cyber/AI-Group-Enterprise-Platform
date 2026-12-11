@@ -1905,3 +1905,13 @@
 - URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1356
 
 <!-- activity-event:issue:labeled:6946183210:2026-12-11T13:59:36Z -->
+
+## 2026-12-11T13:59:46.976Z — Issue #1329 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329#issuecomment-7622796651
+- First line: DB2-J completed: #1355 merged as `110265e702c1bd444a6ed813e1b0cecd33ab61d0`; issue #1354 closed. Operational assessments now use a provider-neutral port/shared codec and PostgreSQL adapter/migration; OperationalAssessmentService and TIARepo
+
+<!-- activity-event:comment:7622796651 -->

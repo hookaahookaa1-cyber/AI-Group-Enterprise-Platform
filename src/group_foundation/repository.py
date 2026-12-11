@@ -118,6 +118,12 @@ class RegistryRepository(Protocol):
     policies: dict
 
     def transaction(self): ...
+    def get_group(self, group_id: str) -> Group | None: ...
+    def get_company(self, company_id: str) -> Company | None: ...
+    def get_business(self, business_id: str) -> Business | None: ...
+    def get_employee(self, employee_id: str) -> Employee | None: ...
+    def get_permission_definition(self, permission_id: str) -> PermissionDefinition | None: ...
+    def get_scoped_grant(self, grant_id: str) -> ScopedPermissionGrant | None: ...
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
     ) -> ScopeAuthorizationSnapshot: ...
@@ -306,6 +312,21 @@ class InMemoryRegistryRepository:
             identity=identity,
             owner_approval_exists=owner_approval_exists,
         )
+
+    def get_group(self, group_id: str) -> Group | None:
+        return self.groups.get(group_id)
+
+    def get_company(self, company_id: str) -> Company | None:
+        return self.companies.get(company_id)
+
+    def get_employee(self, employee_id: str) -> Employee | None:
+        return self.employees.get(employee_id)
+
+    def get_permission_definition(self, permission_id: str) -> PermissionDefinition | None:
+        return self.permission_catalog.get(permission_id)
+
+    def get_scoped_grant(self, grant_id: str) -> ScopedPermissionGrant | None:
+        return self.scoped_grants.get(grant_id)
 
     def get_business(self, business_id: str) -> Business | None:
         return self.businesses.get(business_id)

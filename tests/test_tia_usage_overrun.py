@@ -395,6 +395,14 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
         )
         return app, repository, artifact, adapter
 
+    async def test_foundation_approval_port_exposes_exact_connection_and_reads_live_artifact(self):
+        app, repository, artifact, adapter = self._foundation_owner_approval()
+        self.assertIs(adapter.connection, self.connection)
+        port = adapter.foundation_approval_port
+        self.assertIs(port.connection, self.connection)
+        self.assertEqual(port.get_artifact(artifact.artifact_id), artifact)
+        self.assertTrue(port.verify_artifact(artifact.artifact_id, expected=artifact))
+
     async def test_foundation_snapshot_revalidation_shares_settlement_transaction(self):
         app, repository, artifact, adapter = self._foundation_owner_approval()
         snapshots_in_transaction = []

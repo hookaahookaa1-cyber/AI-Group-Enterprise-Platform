@@ -145,7 +145,7 @@ class PostgreSQLTIAToolInvocationLedger:
             with self._connection.cursor() as cur:
                 cur.execute(
                     """UPDATE tia_tool_invocations
-                       SET status='completed', result_json=%s
+                       SET status='completed', result_json=%s::jsonb
                        WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s
                          AND status='started'""",
                     (json.dumps(serialized, ensure_ascii=False, allow_nan=False),

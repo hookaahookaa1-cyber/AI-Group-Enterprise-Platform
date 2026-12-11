@@ -85,13 +85,16 @@ def build_tia_agent_runtime(
         # Import workforce adapters lazily to avoid the catalog/task-binding
         # cycle through the broader group_operating_systems package.
         from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
+        from .foundation_workforce_port import RepositoryFoundationWorkforceAdapter
         from .workforce_candidates import (
             FoundationExactWorkforceAssignmentVerifier,
             FoundationWorkerPrincipalReferenceResolver,
             TIAWorkforceCandidateResolver,
         )
-        foundation_repository = foundation.repository
-        if getattr(foundation_repository, "connection", None) is not store.db:
+        foundation_workforce_port = RepositoryFoundationWorkforceAdapter(
+            foundation.repository,
+        )
+        if foundation_workforce_port.connection is not store.db:
             raise ValueError(
                 "strict workforce composition requires Foundation and task store to share the exact SQLite connection"
             )
@@ -104,12 +107,12 @@ def build_tia_agent_runtime(
                 "strict workforce composition requires tool invocation ledger and task store to share the exact SQLite connection"
             )
         candidate_resolver = TIAWorkforceCandidateResolver(
-            foundation_repository=foundation_repository,
+            foundation_workforce_port=foundation_workforce_port,
             principal_reference_resolver=FoundationWorkerPrincipalReferenceResolver(
-                foundation_repository,
+                foundation_workforce_port,
             ),
             assignment_verifier=FoundationExactWorkforceAssignmentVerifier(
-                foundation_repository,
+                foundation_workforce_port,
             ),
             profile_repository=agent_capability_repository,
             matching_engine=AgentCapabilityMatchingEngine(),

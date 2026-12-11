@@ -1173,3 +1173,11 @@
 - `17b292992cd9` refactor(tia): inject RFQ repository port in application
 
 <!-- activity-event:push:17b292992cd92da50bf4897d3ed51421caac54a8 -->
+
+## 2026-12-11T13:38:10.423Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a91da4e8684` refactor(tia): inject RFQ repository port in reporting
+
+<!-- activity-event:push:7a91da4e868448b94e5114d7c5940aa0320fbf36 -->

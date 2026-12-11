@@ -4571,3 +4571,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48829959188:1:success -->
+
+## 2026-12-11T16:53:59.004Z — Push to refs/heads/feat/postgres-provider-usage-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f04f7676f103` fix(platform): qualify joined provider reservation columns
+
+<!-- activity-event:push:f04f7676f1035e207d408d87a89497b5920b30f8 -->

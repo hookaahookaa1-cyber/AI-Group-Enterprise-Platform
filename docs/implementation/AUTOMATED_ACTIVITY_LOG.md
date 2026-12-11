@@ -899,3 +899,12 @@
 - First line: DB2-E completed via #1345 (merged `88b19260c7b6723769d4a52ccd88f7e329cbacfb`), issue #1343 closed. TIA evidence associations now have a driver-neutral port, shared codec, PostgreSQL adapter and versioned migration. D03 remains canonical own
 
 <!-- activity-event:comment:7622096876 -->
+
+## 2026-12-11T13:32:51.412Z — Issue #1346 labeled: TIA DB2-F: PostgreSQL Offer repository and conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: open
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1346
+
+<!-- activity-event:issue:labeled:6945684150:2026-12-11T13:32:44Z -->

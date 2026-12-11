@@ -26422,3 +26422,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48782266046:1:skipped -->
+
+## 2026-12-11T12:26:24.246Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5931563df3e` fix(tia): call shared request codec from adapters
+
+<!-- activity-event:push:f5931563df3e371de2083443273b9b29dfb2da71 -->

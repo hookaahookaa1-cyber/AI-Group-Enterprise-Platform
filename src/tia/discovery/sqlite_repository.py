@@ -2,26 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
 from dataclasses import replace
 
-from group_foundation.models import Scope
-from tia.companies.models import CounterpartyRole
 
 from .models import DiscoveryCandidate, DiscoveryCandidateStatus, normalize_country_identity
-
-
-class DiscoveryRepositoryError(RuntimeError):
-    pass
-
-
-class DiscoveryCandidateDuplicate(DiscoveryRepositoryError):
-    pass
-
-
-class DiscoveryCandidateNotFound(DiscoveryRepositoryError):
-    pass
+from .codec import dump_discovery_candidate, load_discovery_candidate
+from .repository import (
+    DiscoveryCandidateDuplicate, DiscoveryCandidateNotFound, DiscoveryRepositoryError,
+)
 
 
 class SQLiteDiscoveryRepository:
@@ -80,48 +69,18 @@ class SQLiteDiscoveryRepository:
                 "review the records before applying this migration"
             ) from exc
 
+    @property
+    def connection(self):
+        """Expose exact connection identity for transaction composition checks."""
+        return self._connection
+
     @staticmethod
     def _dump(item: DiscoveryCandidate) -> str:
-        return json.dumps({
-            "candidate_id": item.candidate_id,
-            "request_id": item.request_id,
-            "scope": {
-                "group_id": item.scope.group_id,
-                "company_id": item.scope.company_id,
-                "business_id": item.scope.business_id,
-            },
-            "legal_name": item.legal_name,
-            "normalized_name": item.normalized_name,
-            "country": item.country,
-            "roles": [role.value for role in item.roles],
-            "source_url": item.source_url,
-            "source_name": item.source_name,
-            "discovered_at": item.discovered_at,
-            "website_url": item.website_url,
-            "status": item.status.value,
-        }, separators=(",", ":"), sort_keys=True)
+        return dump_discovery_candidate(item)
 
     @staticmethod
     def _load(raw: str) -> DiscoveryCandidate:
-        data = json.loads(raw)
-        scope = data["scope"]
-        return DiscoveryCandidate(
-            candidate_id=data["candidate_id"],
-            request_id=data["request_id"],
-            scope=Scope(
-                scope["group_id"], company_id=scope.get("company_id"),
-                business_id=scope.get("business_id"),
-            ),
-            legal_name=data["legal_name"],
-            normalized_name=data["normalized_name"],
-            country=data["country"],
-            roles=tuple(CounterpartyRole(item) for item in data["roles"]),
-            source_url=data["source_url"],
-            source_name=data["source_name"],
-            discovered_at=data["discovered_at"],
-            website_url=data.get("website_url"),
-            status=DiscoveryCandidateStatus(data["status"]),
-        )
+        return load_discovery_candidate(raw)
 
     def add(self, item: DiscoveryCandidate) -> bool:
         if not isinstance(item, DiscoveryCandidate):

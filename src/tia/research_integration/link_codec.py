@@ -1,7 +1,7 @@
 """Shared row/value codec for TIA-owned immutable D03 project-version references."""
 from __future__ import annotations
 from group_foundation.models import Scope
-from .link_repository import ResearchProjectLink
+from .link_models import ResearchProjectLink
 
 def link_values(link: ResearchProjectLink) -> tuple:
     return (

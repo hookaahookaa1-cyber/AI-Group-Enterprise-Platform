@@ -26903,3 +26903,14 @@
 - `0d099ecca90c` ci: include platform persistence conformance suites
 
 <!-- activity-event:push:0d099ecca90cedc5a9ae70a2c73ba739815c0845 -->
+
+## 2026-12-11T13:10:03.009Z — PR #1332 opened: feat(platform): add PostgreSQL schema migration runner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0d099ecca90cedc5a9ae70a2c73ba739815c0845
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5775547558:0d099ecca90cedc5a9ae70a2c73ba739815c0845 -->

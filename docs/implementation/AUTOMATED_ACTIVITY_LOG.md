@@ -25765,3 +25765,14 @@
 - `c735e4589300` test(d03): fail closed when signed cursor service is absent
 
 <!-- activity-event:push:c735e4589300c4f7f46180d2bcaeb653135bdd93 -->
+
+## 2026-12-11T11:17:41.277Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c735e4589300c4f7f46180d2bcaeb653135bdd93
+- Base: main
+- Merged: false
+- Merge commit: 56f2e1b513018fa5c6906d929d637c778fa2fc2c
+
+<!-- activity-event:pull_request:synchronize:5773760167:c735e4589300c4f7f46180d2bcaeb653135bdd93 -->

@@ -186,8 +186,9 @@ class TIAApplication:
 
 
     def _research_request_as(self, context, *, request_id, business_id):
-        self._authorize_business(context, "tia.request.read", business_id)
-        return self.trade_requests.get_for_business(request_id, business_id=business_id)
+        return self.get_trade_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
 
     def list_d03_approved_sources_as(
         self, context, *, request_id, business_id, purpose, correlation_id,

@@ -26084,3 +26084,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/dec-program-002-company-driven-delivery:6deec4ea49eb4dd9b418f8e7cf6a6ab668a9df22 -->
+
+## 2026-12-11T12:08:09.424Z — Push to refs/heads/docs/dec-program-002-company-driven-delivery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e031a16e7ae4` docs: add company-driven delivery priority decision
+
+<!-- activity-event:push:e031a16e7ae4ced44732e3f5d7751663945f3e37 -->

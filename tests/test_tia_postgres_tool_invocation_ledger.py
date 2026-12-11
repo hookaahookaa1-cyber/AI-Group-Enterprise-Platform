@@ -103,15 +103,19 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
             allow_completed_replay=False, lease_validator=validator,
             fencing_generation=3, worker_id="WORKER-1", attempt_id="ATTEMPT-1",
         ))
-        with self.assertRaises(ToolInvocationLeaseFenceRejected):
-            self.ledger.claim_fenced(
-                task_id="TASK-2",
+        other = psycopg.connect(DSN)
+        try:
+            with self.assertRaises(ToolInvocationLeaseFenceRejected):
+                self.ledger.claim_fenced(
+                    task_id="TASK-2",
                 scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
                 tool_ref="tool", idempotency_key="KEY-2", payload_digest="b" * 64,
                 allow_completed_replay=False,
-                lease_validator=_LeaseValidator(psycopg.connect(DSN)),
-                fencing_generation=3, worker_id="WORKER-1", attempt_id="ATTEMPT-2",
-            )
+                lease_validator=_LeaseValidator(other),
+                    fencing_generation=3, worker_id="WORKER-1", attempt_id="ATTEMPT-2",
+                )
+        finally:
+            other.close()
         with self.assertRaises(ToolInvocationLeaseFenceRejected):
             self.ledger.claim_fenced(
                 task_id="TASK-3",

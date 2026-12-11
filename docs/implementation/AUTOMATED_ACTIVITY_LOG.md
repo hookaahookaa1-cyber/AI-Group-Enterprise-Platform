@@ -2786,3 +2786,14 @@
 - `e86a9ffc34d8` fix(tia): validate workforce port connection contract
 
 <!-- activity-event:push:e86a9ffc34d8d4c611c6cc1f7c359c47be27074a -->
+
+## 2026-12-11T15:33:00.675Z — PR #1366 opened: refactor(tia): compose governed workforce claims through provider-neutral ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e86a9ffc34d8d4c611c6cc1f7c359c47be27074a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5777923531:e86a9ffc34d8d4c611c6cc1f7c359c47be27074a -->

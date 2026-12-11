@@ -2808,3 +2808,20 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48814781517:1:success -->
+
+## 2026-12-11T15:34:29.882Z — Push to refs/heads/main: 10 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3bb27a9d82a9` refactor(tia): expose transactional workforce refresh through port
+- `e237e87bb2c1` fix(tia): implement workforce refresh on reference adapter
+- `bfa013945815` refactor(tia): consume workforce facts through provider-neutral ports
+- `55ba9cc85335` refactor(tia): compose governed runtime through workforce port
+- `67d4cdd1efbd` test(tia): assert workforce port transaction composition
+- `b6d10ffe1eaa` test(tia): cover workforce refresh transaction boundary
+- `793f40e01802` fix(tia): complete workforce port transaction contract
+- `2e938935ea1b` ci(tia): run foundation workforce port contract tests
+- `e86a9ffc34d8` fix(tia): validate workforce port connection contract
+- `ad2a34a5428f` Merge pull request #1366 from hookaahookaa1-cyber/feat/tia-foundation-workforce-port-composition
+
+<!-- activity-event:push:ad2a34a5428f015f46f68d0da56a9b85d624a8fc -->

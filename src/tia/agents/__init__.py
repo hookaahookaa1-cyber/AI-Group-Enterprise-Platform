@@ -83,7 +83,7 @@ __all__ = [
     "ModelResponse", "ModelRuntimeError", "PromptRegistry",
     "StructuredOutputValidator", "ValidatedAgentOutput",
     "ModelInvocationAttempt", "ModelInvocationLedger",
-    "ModelInvocationReconciliationRequired", "SQLiteModelInvocationLedger",
+    "ModelInvocationReconciliationRequired", "SQLiteModelInvocationLedger",\n    "PostgreSQLModelInvocationLedger",
     "ModelAdapterRegistration", "ModelAdapterRegistryError",
     "ModelProviderAdapterRegistry", "RoutedLLMRoleExecutor",
     "BenchmarkCase", "DEFAULT_SYNTHETIC_BENCHMARK", "EvaluationCaseResult",

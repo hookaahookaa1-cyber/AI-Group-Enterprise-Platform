@@ -27209,3 +27209,14 @@
 - `6771cd8eadb6` ci: run PostgreSQL Unit-of-Work conformance
 
 <!-- activity-event:push:6771cd8eadb68f67e4eb9e0b9d8d445013651ac8 -->
+
+## 2026-12-11T13:15:41.533Z — PR #1335 opened: feat(platform): add PostgreSQL Unit of Work adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6771cd8eadb68f67e4eb9e0b9d8d445013651ac8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5775632551:6771cd8eadb68f67e4eb9e0b9d8d445013651ac8 -->

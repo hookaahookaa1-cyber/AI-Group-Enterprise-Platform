@@ -2382,3 +2382,14 @@
 - `b872d0a54d31` docs: record agent runtime PostgreSQL boundary
 
 <!-- activity-event:push:b872d0a54d317361171fa40646df71c8d7f922f5 -->
+
+## 2026-12-11T14:53:07.423Z — PR #1362 opened: docs: define TIA agent runtime transaction boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b872d0a54d317361171fa40646df71c8d7f922f5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5777233157:b872d0a54d317361171fa40646df71c8d7f922f5 -->

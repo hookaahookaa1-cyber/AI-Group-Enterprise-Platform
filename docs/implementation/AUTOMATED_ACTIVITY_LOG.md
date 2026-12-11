@@ -24932,3 +24932,14 @@
 - `a1ae4c228c60` docs(tia): clarify D03 read and evidence contract gates
 
 <!-- activity-event:push:a1ae4c228c6027ed0e042a523a49d72198ce56e1 -->
+
+## 2026-12-11T03:43:02.868Z — PR #1314 synchronize: docs: propose TIA integration with D03 research registry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a1ae4c228c6027ed0e042a523a49d72198ce56e1
+- Base: main
+- Merged: false
+- Merge commit: 05f63954c2c1300bf670d7356c11ad66f06eb172
+
+<!-- activity-event:pull_request:synchronize:5755021416:a1ae4c228c6027ed0e042a523a49d72198ce56e1 -->

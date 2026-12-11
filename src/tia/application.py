@@ -31,7 +31,7 @@ from tia.website_intelligence.inspection import WebsiteInspectionService
 from tia.website_intelligence.ports import WebsiteInspectionAdapter
 from tia.outreach.models import RFQDraft
 from tia.outreach.lifecycle import RFQDraftLifecycle, RFQValidationError
-from tia.outreach.sqlite_repository import SQLiteRFQRepository
+from tia.outreach.repository import RFQRepository
 from tia.offers.models import Offer
 from tia.offers.intake import OfferIntakeService
 from tia.offers.repository import OfferRepository
@@ -70,7 +70,7 @@ class TIAApplication:
         discovery: DiscoveryIngestionService,
         verification: CounterpartyVerificationService,
         website_inspection: WebsiteInspectionService,
-        rfqs: SQLiteRFQRepository | None = None,
+        rfqs: RFQRepository | None = None,
         offer_intake: OfferIntakeService | None = None,
         offers: OfferRepository | None = None,
         commercial_analysis: CommercialAnalysisService | None = None,

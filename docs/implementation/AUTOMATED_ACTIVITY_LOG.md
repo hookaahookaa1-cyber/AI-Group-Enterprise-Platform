@@ -375,3 +375,11 @@
 - `d7f202e473a1` feat(tia): export provider-neutral Discovery adapters
 
 <!-- activity-event:push:d7f202e473a1302eea86791916d5ea54e4b1576d -->
+
+## 2026-12-11T13:25:32.526Z — Push to refs/heads/feat/tia-postgres-discovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `41930c9db313` chore(tia): remove duplicate Discovery export import
+
+<!-- activity-event:push:41930c9db31375c0124c324718262eeb775566ff -->

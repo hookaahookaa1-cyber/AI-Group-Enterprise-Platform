@@ -34,7 +34,7 @@ from tia.outreach.lifecycle import RFQDraftLifecycle, RFQValidationError
 from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.offers.models import Offer
 from tia.offers.intake import OfferIntakeService
-from tia.offers.sqlite_repository import SQLiteOfferRepository
+from tia.offers.repository import OfferRepository
 from tia.analysis.landed_cost import LandedCostScenario
 from tia.analysis.records import CommercialAnalysisRecord
 from tia.analysis.service import CommercialAnalysisService
@@ -72,7 +72,7 @@ class TIAApplication:
         website_inspection: WebsiteInspectionService,
         rfqs: SQLiteRFQRepository | None = None,
         offer_intake: OfferIntakeService | None = None,
-        offers: SQLiteOfferRepository | None = None,
+        offers: OfferRepository | None = None,
         commercial_analysis: CommercialAnalysisService | None = None,
         risk_reviews: RiskReviewService | None = None,
         reporting: TIAReportService | None = None,

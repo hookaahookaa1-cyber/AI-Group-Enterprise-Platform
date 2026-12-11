@@ -25896,3 +25896,14 @@
 - `d0e55032695c` docs(tia): record application adapter and request-bound evidence reads
 
 <!-- activity-event:push:d0e55032695c4adf2f399daf97e8a4093b205933 -->
+
+## 2026-12-11T11:19:26.266Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d0e55032695c4adf2f399daf97e8a4093b205933
+- Base: main
+- Merged: false
+- Merge commit: 38bb8efef3f832225175b5287fe0c70a18e2b2ab
+
+<!-- activity-event:pull_request:synchronize:5773760167:d0e55032695c4adf2f399daf97e8a4093b205933 -->

@@ -144,6 +144,8 @@ class RepositoryFoundationProviderUsageOverrunApprovalAdapter:
             raise TypeError("Foundation approval registry is required")
         if not callable(getattr(verifier, "verify", None)):
             raise TypeError("Foundation approval verifier is required")
+        if getattr(verifier, "_repository", None) is not repository:
+            raise ValueError("Foundation approval verifier must use the exact approval repository")
         self._repository = repository
         self._verifier = verifier
 

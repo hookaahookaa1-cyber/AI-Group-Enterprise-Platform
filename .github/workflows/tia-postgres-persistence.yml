@@ -29,6 +29,7 @@ on:
     branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties]
     paths:
       - "src/tia/requests/**"
+      - "src/tia/companies/**"
       - "src/ai_group_platform/postgres_schema_migrations.py"
       - "src/ai_group_platform/__init__.py"
       - "src/tia/application.py"
@@ -36,6 +37,8 @@ on:
       - "tests/test_tia_postgres_repository.py"
       - "tests/test_tia_trade_request_conformance.py"
       - "tests/test_tia_trade_requests.py"
+      - "tests/test_tia_counterparty_conformance.py"
+      - "tests/test_tia_counterparties.py"
       - "tests/test_platform_postgres_schema_migrations.py"
       - "tests/test_platform_schema_migrations.py"
       - "tests/test_platform_unit_of_work.py"

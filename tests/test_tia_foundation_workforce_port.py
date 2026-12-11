@@ -90,6 +90,26 @@ class RepositoryFoundationWorkforceAdapterTests(unittest.TestCase):
             "EMP-1", scope=SCOPE, allowed_role_ids=("ROLE-1",),
         ))
 
+    def test_refresh_read_model_delegates_inside_the_caller_transaction(self):
+        calls = []
+        connection = SimpleNamespace(in_transaction=True)
+        self.repository.connection = connection
+        self.repository.refresh_read_model = lambda: calls.append("refreshed")
+        self.port.refresh_read_model()
+        self.assertEqual(calls, ["refreshed"])
+
+    def test_refresh_read_model_fails_closed_when_transactional_adapter_cannot_refresh(self):
+        self.repository.connection = SimpleNamespace(in_transaction=True)
+        with self.assertRaisesRegex(RuntimeError, "requires a read-model refresh"):
+            self.port.refresh_read_model()
+
+    def test_refresh_read_model_does_not_open_or_own_a_transaction(self):
+        calls = []
+        self.repository.connection = SimpleNamespace(in_transaction=False)
+        self.repository.refresh_read_model = lambda: calls.append("refreshed")
+        self.port.refresh_read_model()
+        self.assertEqual(calls, [])
+
 
 if __name__ == "__main__":
     unittest.main()

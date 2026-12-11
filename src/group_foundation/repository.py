@@ -254,27 +254,31 @@ class InMemoryRegistryRepository:
                     and business.company_id == scope.company_id
                 )
 
-        assignments = tuple(
-            item for item in self.assignments.values() if item.employee_id == actor_id
-        )
+        assignments = tuple(sorted(
+            (item for item in self.assignments.values() if item.employee_id == actor_id),
+            key=lambda item: item.assignment_id,
+        ))
         role_ids = {item.role_id for item in assignments}
-        roles = tuple(self.roles[item] for item in role_ids if item in self.roles)
+        roles = tuple(self.roles[item] for item in sorted(role_ids) if item in self.roles)
         department_ids = frozenset(self.departments)
-        role_permissions = tuple(
-            item for item in self.role_permissions.values()
-            if item.role_id in role_ids and item.permission == permission
-        )
-        scoped_grants = tuple(
-            item for item in self.scoped_grants.values()
-            if item.subject_id == actor_id and item.permission == permission
-        )
-        legacy_grants = tuple(
-            item for item in self.grants.values()
-            if scope.business_id is not None
-            and item.subject_id == actor_id
-            and item.permission == permission
-            and item.business_id == scope.business_id
-        )
+        role_permissions = tuple(sorted(
+            (item for item in self.role_permissions.values()
+             if item.role_id in role_ids and item.permission == permission),
+            key=lambda item: item.mapping_id,
+        ))
+        scoped_grants = tuple(sorted(
+            (item for item in self.scoped_grants.values()
+             if item.subject_id == actor_id and item.permission == permission),
+            key=lambda item: item.grant_id,
+        ))
+        legacy_grants = tuple(sorted(
+            (item for item in self.grants.values()
+             if scope.business_id is not None
+             and item.subject_id == actor_id
+             and item.permission == permission
+             and item.business_id == scope.business_id),
+            key=lambda item: item.grant_id,
+        ))
         identity = next(
             (item for item in self.identities.values() if item.employee_id == actor_id),
             None,

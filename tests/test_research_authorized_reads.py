@@ -1,0 +1,219 @@
+"""Authorized D03 source, project and evidence read contract tests."""
+import sqlite3
+import unittest
+from contextlib import nullcontext
+from dataclasses import replace
+
+from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+from group_operating_systems.research.models import (
+    ResearchSource, ResearchProject, ResearchEvidence, ResearchStatus,
+    ResearchSourceType, ResearchTrustTier, ResearchEvidenceStatus,
+    ResearchReadOutcome,
+)
+from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.service import (
+    ResearchIntelligenceApplicationService, ResearchServiceError,
+)
+
+
+def actor(employee="EMP-READER"):
+    return TrustedRequestContext(
+        principal=TrustedPrincipal(
+            principal_id="P-" + employee, employee_id=employee,
+            issuer="https://synthetic.invalid", subject=employee,
+        ),
+        authenticated_at="2026-12-11T10:00:00Z",
+        authentication_method="synthetic_test",
+        expires_at=1795860000,
+        session_id="session:" + employee,
+    )
+
+
+class AuthorizedResearchReadTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.repo = SQLiteResearchRepository(self.db)
+        self.scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
+        self.audit = type("Audit", (), {
+            "__init__": lambda obj: setattr(obj, "events", []),
+            "record_research_event": lambda obj, **event: obj.events.append(event),
+            "record_research_read": lambda obj, **event: obj.events.append(event),
+        })()
+        class ContextVerifier:
+            def verify(self, context): return context
+        class Authorizer:
+            def require_scope(inner, employee, permission, scope):
+                if employee == "EMP-DENIED":
+                    raise PermissionError("denied")
+                if permission != "permission:research.read":
+                    raise PermissionError("wrong permission")
+        keys = (
+            "source.create", "source.review", "source.approve", "project.create",
+            "project.activate", "evidence.capture", "evidence.verify", "finding.create",
+            "finding.review", "report.create", "report.review", "report.approve",
+            "research.read",
+        )
+        self.service = ResearchIntelligenceApplicationService(
+            context_verifier=ContextVerifier(), authorizer=Authorizer(),
+            source_policy_verifier=None, evidence_capture_verifier=None,
+            document_storage_verifier=None, qualified_reviewer=None,
+            finding_verifier=None, report_verifier=None, approval_verifier=None,
+            repository=self.repo, audit_sink=self.audit,
+            transaction_context=nullcontext,
+            permission_refs={key: "permission:" + key for key in keys},
+            clock=lambda: "2026-12-11T10:00:00Z",
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def add_approved_source(self, source_id):
+        draft = ResearchSource(
+            source_id, self.scope, "Approved source " + source_id,
+            ResearchSourceType.OFFICIAL_REGISTRY, ResearchTrustTier.TIER_1,
+            "https://registry.example.invalid/" + source_id, "Public research",
+            "terms://v1", "license://v1", "access://public", "robots://allow",
+            "manual", 30, "EMP-CREATOR", "2026-12-01T00:00:00Z",
+        )
+        self.repo.create("source", draft)
+        reviewed = replace(
+            draft, status=ResearchStatus.REVIEWED, reviewed_by="EMP-REVIEWER",
+            reviewed_at="2026-12-02T00:00:00Z", version=2,
+        )
+        self.repo.save("source", reviewed, expected_version=1)
+        approved = replace(
+            reviewed, status=ResearchStatus.APPROVED,
+            owner_approval_ref="APR-" + source_id, version=3,
+        )
+        self.repo.save("source", approved, expected_version=2)
+        return approved
+
+    def add_active_project(self):
+        project = ResearchProject(
+            "PROJ-1", self.scope, "Research project", "Question?",
+            "Decision support", "Industrial inputs", "Peru",
+            "2026-01-01", "2026-12-11", "Primary source research",
+            ("SRC-1",), "EMP-CREATOR", "2026-12-01T00:00:00Z",
+        )
+        self.repo.create("project", project)
+        active = replace(
+            project, status=ResearchStatus.ACTIVE, approval_ref="APR-PROJ-1", version=2,
+        )
+        self.repo.save("project", active, expected_version=1)
+        return active
+
+    def test_read_approved_source_is_exact_scope_and_audited_with_purpose(self):
+        self.add_approved_source("SRC-1")
+        page = self.service.read_approved_source(
+            actor(), "SRC-1", scope=self.scope, purpose="TIA source selection",
+            correlation_id="corr-1",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(page.items[0].source_id, "SRC-1")
+        self.assertEqual(self.audit.events[-1]["purpose"], "TIA source selection")
+        self.assertEqual(self.audit.events[-1]["record_type"], "source_read")
+
+    def test_wrong_scope_and_unapproved_source_are_not_found(self):
+        self.add_approved_source("SRC-1")
+        other = Scope("GRP-1", company_id="COMP-2", business_id="BUS-2")
+        wrong_scope = self.service.read_approved_source(
+            actor(), "SRC-1", scope=other, purpose="scope test", correlation_id="corr-2",
+        )
+        self.assertEqual(wrong_scope.outcome, ResearchReadOutcome.NOT_FOUND)
+        draft = ResearchSource(
+            "SRC-DRAFT", self.scope, "Draft source", ResearchSourceType.NEWS,
+            ResearchTrustTier.TIER_3, "https://news.example.invalid", "Lead only",
+            "terms://v1", "license://v1", "access://public", "robots://allow",
+            "manual", 10, "EMP-CREATOR", "2026-12-01T00:00:00Z",
+        )
+        self.repo.create("source", draft)
+        hidden = self.service.read_approved_source(
+            actor(), "SRC-DRAFT", scope=self.scope, purpose="status test", correlation_id="corr-3",
+        )
+        self.assertEqual(hidden.outcome, ResearchReadOutcome.NOT_FOUND)
+
+    def test_denied_scope_returns_denied_without_records(self):
+        self.add_approved_source("SRC-1")
+        page = self.service.read_approved_source(
+            actor("EMP-DENIED"), "SRC-1", scope=self.scope,
+            purpose="denial test", correlation_id="corr-4",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.DENIED)
+        self.assertEqual(page.items, ())
+        self.assertEqual(self.audit.events[-1]["status"], "denied")
+
+    def test_source_listing_uses_pinned_keyset_pages_and_preserves_approved_only(self):
+        for source_id in ("SRC-1", "SRC-2", "SRC-3"):
+            self.add_approved_source(source_id)
+        draft = ResearchSource(
+            "SRC-Z-DRAFT", self.scope, "Draft source", ResearchSourceType.NEWS,
+            ResearchTrustTier.TIER_3, "https://news.example.invalid", "Lead only",
+            "terms://v1", "license://v1", "access://public", "robots://allow",
+            "manual", 10, "EMP-CREATOR", "2026-12-01T00:00:00Z",
+        )
+        self.repo.create("source", draft)
+        first = self.service.list_approved_sources(
+            actor(), scope=self.scope, purpose="TIA approved-source enumeration",
+            page_size=2, correlation_id="corr-5",
+        )
+        self.assertEqual(first.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual([x.source_id for x in first.items], ["SRC-1", "SRC-2"])
+        self.assertTrue(first.next_cursor)
+        second = self.service.list_approved_sources(
+            actor(), scope=self.scope, purpose="TIA approved-source enumeration",
+            page_size=2, cursor=first.next_cursor, correlation_id="corr-6",
+        )
+        self.assertEqual(second.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual([x.source_id for x in second.items], ["SRC-3"])
+        self.assertIsNone(second.next_cursor)
+
+    def test_cursor_is_invalidated_when_snapshot_changes(self):
+        for source_id in ("SRC-1", "SRC-2", "SRC-3"):
+            self.add_approved_source(source_id)
+        first = self.service.list_approved_sources(
+            actor(), scope=self.scope, purpose="snapshot test", page_size=1,
+            correlation_id="corr-7",
+        )
+        self.add_approved_source("SRC-4")
+        second = self.service.list_approved_sources(
+            actor(), scope=self.scope, purpose="snapshot test", page_size=1,
+            cursor=first.next_cursor, correlation_id="corr-8",
+        )
+        self.assertEqual(second.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(second.items, ())
+        self.assertIsNone(second.next_cursor)
+
+    def test_active_project_and_project_evidence_reads_are_scoped(self):
+        self.add_approved_source("SRC-1")
+        self.add_active_project()
+        evidence = ResearchEvidence(
+            "EVD-1", "PROJ-1", "SRC-1", self.scope,
+            "https://registry.example.invalid/entity/1", "Official registry",
+            "Company record", "2026-11-01", "2026-12-01T00:00:00Z",
+            "object://evidence/1", "a" * 64, "registry-v1",
+            "manual_capture", "EMP-CREATOR",
+        )
+        self.repo.create("evidence", evidence)
+        project_page = self.service.read_active_project(
+            actor(), "PROJ-1", scope=self.scope, purpose="TIA project linkage",
+            correlation_id="corr-9",
+        )
+        self.assertEqual(project_page.outcome, ResearchReadOutcome.COMPLETE)
+        evidence_page = self.service.list_project_evidence(
+            actor(), project_id="PROJ-1", scope=self.scope,
+            purpose="TIA evidence references", correlation_id="corr-10",
+        )
+        self.assertEqual(evidence_page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(evidence_page.items[0].status, ResearchEvidenceStatus.CAPTURED)
+
+    def test_read_purpose_is_mandatory(self):
+        with self.assertRaisesRegex(ValueError, "purpose"):
+            self.service.read_approved_source(
+                actor(), "missing", scope=self.scope, purpose=" ",
+                correlation_id="corr-11",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

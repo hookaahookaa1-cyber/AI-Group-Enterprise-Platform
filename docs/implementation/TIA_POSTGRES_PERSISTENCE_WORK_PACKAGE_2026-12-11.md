@@ -297,9 +297,10 @@ PR #1388 merged as `debaf5464e96ee5ae197c8336e431d4460188863`.
 
 ### Next implementation increment
 
-1. Implement the PostgreSQL snapshot adapter using canonical Foundation registry/workforce/permission/approval tables, not duplicate masters. The adapter must return all required facts from one coherent database snapshot and exact scope.
-2. Implement the PostgreSQL workforce/capability persistence participants required by the same authorization path, and test that identity binding/session/audit/workforce/capability stores share one physical connection/UoW.
-3. Keep PostgreSQL FoundationApplication composition and TIA runtime cutover separate until the full dependency census and W1 Architecture/Security conditions are satisfied.
+1. Implement PostgreSQL Foundation workforce directory/assignment/principal read and write adapters over the canonical authorization schema; the Group Agent Capability Repository is now available in PostgreSQL.
+2. Prove the complete same-connection Unit-of-Work across Foundation identity binding/session, authorization snapshot, audit, workforce assignments/principals and Group capability profiles.
+3. Implement full Foundation RegistryRepository/Application composition and test read/write authorization and audit behavior against PostgreSQL before any runtime selection.
+4. Keep data migration/reconciliation, SQLite cutover and production activation separate until the full dependency census and W1 Architecture/Security conditions are satisfied.
 
 
 ## 20. PostgreSQL scoped authorization read adapter — 2026-12-11 22:34 UTC
@@ -317,3 +318,18 @@ PR #1390 merged as `eb4953606f499a4ea4fa8f4e39986ea08ef897d8`.
 2. Add the PostgreSQL capability-profile store and prove exact same-connection UoW across identity binding/session, authorization snapshot, workforce/capability and audit participants.
 3. Implement full Foundation RegistryRepository/Application composition and test read/write authorization and audit behavior against PostgreSQL before any runtime selection.
 4. No data cutover or production activation until data migration/reconciliation, complete direct/indirect SQLite census, recovery, and W1 Architecture/Security gates pass.
+
+
+## 21. Group PostgreSQL Agent Capability Repository — 2026-12-11 22:42 UTC
+
+PR #1392 merged as `8c9236ce216d4cdea1c08e4796a2bae0a0db09f3`.
+
+- Added PostgreSQL persistence for Group Agent Capability Profiles, immutable versions and task reservations.
+- Preserved caller-owned transaction semantics and same-connection UoW enlistment. Profile row locks serialize capacity checks and task reservation writes.
+- PostgreSQL conformance: **416 passed** (run [48891043852](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043852)); Final Enterprise Batch [48891043882](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043882) and Project Activity Ledger [48891043836](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043836) succeeded.
+
+### Next implementation increment
+
+1. Implement PostgreSQL Foundation workforce directory, assignment and principal read/write adapters using the canonical authorization tables from PR #1390.
+2. Prove same-connection UoW across Foundation identity/session, authorization snapshot, audit, workforce assignments/principals and Group capability profiles.
+3. Build Foundation RegistryRepository/Application composition and run complete read/write acceptance against PostgreSQL; no production runtime selection or data cutover yet.

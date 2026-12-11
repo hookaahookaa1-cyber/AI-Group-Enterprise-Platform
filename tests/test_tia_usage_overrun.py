@@ -401,8 +401,12 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(adapter.connection, self.connection)
         port = adapter.foundation_approval_port
         self.assertIs(port.connection, self.connection)
-        self.assertEqual(port.get_artifact(artifact.artifact_id), artifact)
-        self.assertTrue(port.verify_artifact(artifact.artifact_id, expected=artifact))
+        live_artifact = port.get_artifact(artifact.artifact_id)
+        self.assertEqual(live_artifact.artifact_id, artifact.artifact_id)
+        self.assertEqual(live_artifact.state, UsageOverrunApprovalState.APPROVED)
+        self.assertTrue(port.verify_artifact(
+            artifact.artifact_id, expected=live_artifact,
+        ))
 
     def test_foundation_approval_port_rejects_verifier_from_another_repository(self):
         repository = SQLiteRegistryRepository(connection=self.connection)

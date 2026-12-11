@@ -25457,3 +25457,14 @@
 - `79128f0dcd66` fix(tia): align D03 read port with application service contract
 
 <!-- activity-event:push:79128f0dcd66760a7b05d0d7dd43ba4d1df11445 -->
+
+## 2026-12-11T11:12:56.159Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 79128f0dcd66760a7b05d0d7dd43ba4d1df11445
+- Base: main
+- Merged: false
+- Merge commit: a49ae027161bc2cb592230a93c85782c7052179e
+
+<!-- activity-event:pull_request:synchronize:5773760167:79128f0dcd66760a7b05d0d7dd43ba4d1df11445 -->

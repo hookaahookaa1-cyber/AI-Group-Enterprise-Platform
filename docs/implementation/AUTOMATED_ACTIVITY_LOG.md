@@ -3538,3 +3538,17 @@
 - Merge commit: 78a0e6bd2cca1e31714d6e5aea1ccf028f871fc3
 
 <!-- activity-event:pull_request:closed:5778242829:f31acdb9ee9685650c37b60a82c4b803c3fa5a3e -->
+
+## 2026-12-11T15:54:39.617Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `21a9d02666e6` refactor(tia): define provider-neutral agent task store port
+- `ba6f179d434a` refactor(tia): fence tool claims through task store port
+- `62d52086e8ef` test(tia): verify task store port fences tool claims
+- `a410641f95e6` ci(tia): include agent task store port tests
+- `3557fdb80fcb` refactor(tia): complete task store workforce configuration contract
+- `f31acdb9ee96` refactor(tia): type task worker against task store port
+- `78a0e6bd2cca` Merge pull request #1372 from hookaahookaa1-cyber/feat/tia-agent-task-store-port
+
+<!-- activity-event:push:78a0e6bd2cca1e31714d6e5aea1ccf028f871fc3 -->

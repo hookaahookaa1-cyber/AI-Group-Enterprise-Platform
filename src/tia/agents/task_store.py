@@ -12,7 +12,7 @@ from enum import StrEnum
 import hashlib
 import json
 import sqlite3
-from typing import Mapping
+from typing import Mapping, Protocol
 from uuid import uuid4
 
 from group_foundation.models import Scope
@@ -80,6 +80,64 @@ class StoredAgentTask:
     result: AgentTaskResult | None
     selected_worker_id: str | None = None
     last_attempt_id: str | None = None
+
+
+class AgentTaskStore(Protocol):
+    """Provider-neutral task lease/state contract used by TIA workers and ledgers."""
+
+    @property
+    def connection(self): ...
+
+    def enqueue(
+        self, task: AgentTaskEnvelope, *, now: datetime | None = None,
+        max_attempts: int | None = None,
+    ) -> bool: ...
+
+    def claim(
+        self, *, limit: int = 1, now: datetime | None = None,
+        worker_id: str | None = None,
+    ) -> tuple[AgentTaskLease, ...]: ...
+
+    def renew(
+        self, task_id: str, claim_token: str, *, now: datetime | None = None,
+        fencing_generation: int | None = None,
+    ) -> datetime: ...
+
+    def complete(
+        self, task_id: str, claim_token: str, result: AgentTaskResult, *,
+        now: datetime | None = None, fencing_generation: int | None = None,
+    ) -> None: ...
+
+    def retry(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None, delay_seconds: int = 0,
+        fencing_generation: int | None = None,
+    ) -> StoredTaskState: ...
+
+    def require_review(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None, fencing_generation: int | None = None,
+    ) -> None: ...
+
+    def fail_permanently(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None, fencing_generation: int | None = None,
+    ) -> None: ...
+
+    def is_lease_current(
+        self, task_id: str, fencing_generation: int, *, now: datetime | None = None,
+    ) -> bool: ...
+
+    def is_attempt_current(
+        self, task_id: str, worker_id: str, attempt_id: str,
+        fencing_generation: int, *, now: datetime | None = None,
+    ) -> bool: ...
+
+    def get(self, task_id: str) -> StoredAgentTask | None: ...
+
+    def list_attempt_events(
+        self, task_id: str, *, attempt_id: str | None = None, limit: int = 100,
+    ) -> tuple[AgentTaskAttemptEvent, ...]: ...
 
 
 def _timestamp(value: datetime) -> str:
@@ -193,6 +251,11 @@ def _decode_result(raw: str) -> AgentTaskResult:
 
 class SQLiteAgentTaskStore:
     """Development/reference adapter; caller owns the shared SQLite connection."""
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Provider-neutral connection identity for exact transaction composition."""
+        return self.db
 
     def __init__(
         self, connection: sqlite3.Connection, *, lease_seconds: int = 60,

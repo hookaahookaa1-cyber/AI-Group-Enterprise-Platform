@@ -154,6 +154,7 @@ class PostgresSchemaMigrationRunnerTests(unittest.TestCase):
         runner = PostgresSchemaMigrationRunner(self.db)
         with self.assertRaises(SchemaMigrationNotApplied):
             runner.verify("tia.requests", (migration_one(),))
+        self.assertEqual(self.db.info.transaction_status.name, "IDLE")
         runner.apply("tia.requests", (migration_one(),), now=NOW)
         self.db.execute("BEGIN")
         self.db.execute("INSERT INTO records(value) VALUES ('caller-owned')")

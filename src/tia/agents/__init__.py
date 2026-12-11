@@ -15,6 +15,7 @@ from .model_invocation_ledger import (
     ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
 )
 from .postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
+from .postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from .model_provider_registry import (
     ModelAdapterRegistration, ModelAdapterRegistryError,
     ModelProviderAdapterRegistry, RoutedLLMRoleExecutor,
@@ -85,7 +86,7 @@ __all__ = [
     "StructuredOutputValidator", "ValidatedAgentOutput",
     "ModelInvocationAttempt", "ModelInvocationLedger",
     "ModelInvocationReconciliationRequired", "SQLiteModelInvocationLedger",
-    "PostgreSQLModelInvocationLedger",
+    "PostgreSQLModelInvocationLedger", "PostgreSQLModelUsageGuard",
     "ModelAdapterRegistration", "ModelAdapterRegistryError",
     "ModelProviderAdapterRegistry", "RoutedLLMRoleExecutor",
     "BenchmarkCase", "DEFAULT_SYNTHETIC_BENCHMARK", "EvaluationCaseResult",

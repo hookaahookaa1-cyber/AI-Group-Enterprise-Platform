@@ -3836,3 +3836,14 @@
 - `7b5b9fbd77bc` fix(tia): correct PostgreSQL task claim locking clause
 
 <!-- activity-event:push:7b5b9fbd77bcc294a5d0fe510d5f21973249f63b -->
+
+## 2026-12-11T16:23:37.701Z — PR #1375 opened: feat(tia): add PostgreSQL agent task store
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7b5b9fbd77bcc294a5d0fe510d5f21973249f63b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5778759120:7b5b9fbd77bcc294a5d0fe510d5f21973249f63b -->

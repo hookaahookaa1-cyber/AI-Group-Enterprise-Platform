@@ -33,6 +33,8 @@ on:
       - "src/ai_group_platform/postgres_schema_migrations.py"
       - "src/group_foundation/postgres_identity_stores.py"
       - "src/group_foundation/postgres_audit_store.py"
+      - "src/group_foundation/authorization_read_port.py"
+      - "src/group_foundation/repository.py"
       - "src/group_foundation/scoped_access.py"
       - "src/group_foundation/access_control.py"
       - "src/group_foundation/trusted_identity.py"

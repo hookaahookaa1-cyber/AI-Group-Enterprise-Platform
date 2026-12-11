@@ -266,12 +266,13 @@ class FoundationProviderUsageOverrunAuthorizer:
     CAPABILITY = "tia.provider_usage_overrun.resolve"
 
     def __init__(
-        self, foundation: FoundationApplication, *,
+        self, foundation: FoundationWorkloadAuthorizationPort, *,
         credential_provider: AgentWorkloadCredentialProvider,
     ) -> None:
         if foundation is None or credential_provider is None:
             raise ValueError("Foundation and workload credential provider are required")
         self.foundation = foundation
+        self.foundation_authorization = _require_foundation_workload_authorization_port(foundation)
         self.credential_provider = credential_provider
 
     async def authorize(self, *, actor_role_id: str, scope, capability: str) -> None:

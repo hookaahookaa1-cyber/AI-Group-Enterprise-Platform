@@ -1987,3 +1987,11 @@
 - `2b3329e65d2f` db(tia): add immutable D03 project version link migration
 
 <!-- activity-event:push:2b3329e65d2f85dd13e7792efdec6673f93bf442 -->
+
+## 2026-12-11T14:01:23.263Z — Push to refs/heads/feat/tia-postgres-d03-links: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d19314708249` refactor(tia): inject D03 link repository port
+
+<!-- activity-event:push:d19314708249d41aa95ab5751ab95585bc280f4c -->

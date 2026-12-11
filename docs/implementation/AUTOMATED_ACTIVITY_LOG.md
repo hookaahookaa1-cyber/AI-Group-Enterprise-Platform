@@ -6399,3 +6399,11 @@
 - `c27b5f17ff55` feat(foundation): add PostgreSQL governance records store
 
 <!-- activity-event:push:c27b5f17ff551d29a600b5fadb4b977fcbe5f229 -->
+
+## 2026-12-11T22:54:15.546Z — Push to refs/heads/feat/foundation-postgres-governance-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a13a1a3201cb` fix(foundation): enforce exact company group on scoped approval requests
+
+<!-- activity-event:push:a13a1a3201cbbceee54ea8c528a4ee78409546c3 -->

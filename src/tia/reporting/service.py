@@ -15,7 +15,7 @@ from tia.verification.sqlite_repository import SQLiteVerificationRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository
 from tia.analysis.risk_repository_port import RiskReviewRepository
 from tia.analysis.operational import OperationalAnalysisStatus
-from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+from tia.analysis.operational_repository_port import OperationalAssessmentRepository
 
 from .models import ReportSection, TIAReport
 from .repository import TIAReportRepository
@@ -43,7 +43,7 @@ class TIAReportService:
         risk_reviews: RiskReviewRepository,
         rfqs: RFQRepository,
         reports: TIAReportRepository,
-        operational_assessments: SQLiteOperationalAssessmentRepository | None = None,
+        operational_assessments: OperationalAssessmentRepository | None = None,
     ) -> None:
         self.requests = requests
         self.discovery = discovery

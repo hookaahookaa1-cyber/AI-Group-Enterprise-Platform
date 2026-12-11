@@ -3707,3 +3707,11 @@
 - `d27837d15611` feat(tia): export PostgreSQL invocation ledger adapter
 
 <!-- activity-event:push:d27837d156116d3a825fc90d29ab16e8fbcde5a5 -->
+
+## 2026-12-11T16:20:09.827Z — Push to refs/heads/feat/tia-postgres-tool-invocation-ledger: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `56c6f84a07e4` test(tia): close test connection and cover release semantics
+
+<!-- activity-event:push:56c6f84a07e42851af0fa695fd640648fc083164 -->

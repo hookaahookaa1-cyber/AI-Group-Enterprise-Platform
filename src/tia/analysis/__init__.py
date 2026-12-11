@@ -15,24 +15,33 @@ __all__ = [
 ]
 from .risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewService, RiskSeverity
 from .risk_repository import SQLiteRiskReviewRepository
+from .risk_repository_port import RiskReviewRepository, RiskReviewRepositoryError, RiskReviewAlreadyExists
 
 __all__ += [
     "RiskDisposition", "RiskFlag", "RiskReview", "RiskReviewService",
-    "RiskSeverity", "SQLiteRiskReviewRepository",
+    "RiskSeverity", "SQLiteRiskReviewRepository", "RiskReviewRepository",
+    "RiskReviewRepositoryError", "RiskReviewAlreadyExists",
 ]
 
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
-from .repository import (
-    CommercialAnalysisAlreadyExists,
-    CommercialAnalysisNotFound,
-    SQLiteCommercialAnalysisRepository,
+from .repository import SQLiteCommercialAnalysisRepository
+from .repository_port import (
+    CommercialAnalysisRepository, CommercialAnalysisRepositoryError,
+    CommercialAnalysisAlreadyExists, CommercialAnalysisNotFound,
+)
+from .postgres_repository import (
+    ANALYSIS_POSTGRES_MIGRATIONS, RISK_REVIEW_POSTGRES_MIGRATIONS,
+    PostgreSQLCommercialAnalysisRepository, PostgreSQLRiskReviewRepository,
 )
 from .service import CommercialAnalysisError, CommercialAnalysisService
 
 __all__ += [
     "AnalysisScenarioSnapshot", "CommercialAnalysisRecord",
     "CommercialAnalysisAlreadyExists", "CommercialAnalysisNotFound",
-    "SQLiteCommercialAnalysisRepository", "CommercialAnalysisError",
+    "CommercialAnalysisRepository", "CommercialAnalysisRepositoryError",
+    "SQLiteCommercialAnalysisRepository", "PostgreSQLCommercialAnalysisRepository",
+    "ANALYSIS_POSTGRES_MIGRATIONS", "CommercialAnalysisError", 
+    "PostgreSQLRiskReviewRepository", "RISK_REVIEW_POSTGRES_MIGRATIONS",
     "CommercialAnalysisService",
 ]
 

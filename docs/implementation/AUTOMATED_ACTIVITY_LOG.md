@@ -1099,3 +1099,12 @@
 - First line: DB2-F completed via #1347 (merged `ef23c4464a51058de31542651e9553f36be3e759`), issue #1346 closed. Offer repository now has a provider-neutral port, Decimal-safe codec, PostgreSQL adapter/migration, natural-key uniqueness and optimistic ver
 
 <!-- activity-event:comment:7622194653 -->
+
+## 2026-12-11T13:36:39.345Z — Issue #1348 opened: TIA DB2-G: PostgreSQL RFQ draft repository and conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: open
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1348
+
+<!-- activity-event:issue:opened:6945753330:2026-12-11T13:36:32Z -->

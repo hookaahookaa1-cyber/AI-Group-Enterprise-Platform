@@ -10,10 +10,12 @@ from group_foundation.models import Scope
 
 from .models import (
     BuyerMode,
+    OperationalModule,
     ProductRequirements,
     RequestCompleteness,
     TradeRequest,
     TradeRequestStatus,
+    TradeType,
 )
 
 
@@ -90,6 +92,13 @@ class SQLiteTradeRequestRepository:
                 "missing_fields": list(request.completeness.missing_fields),
                 "open_questions": list(request.completeness.open_questions),
             },
+            "trade_type": request.trade_type.value,
+            "supplier_countries": list(request.supplier_countries),
+            "origin_countries": list(request.origin_countries),
+            "buyer_country": request.buyer_country,
+            "destination_country": request.destination_country,
+            "transit_countries": list(request.transit_countries),
+            "selected_operational_modules": [item.value for item in request.selected_operational_modules],
         }
         return json.dumps(data, separators=(",", ":"), sort_keys=True)
 
@@ -130,6 +139,15 @@ class SQLiteTradeRequestRepository:
             completeness=RequestCompleteness(
                 missing_fields=tuple(c.get("missing_fields", ())),
                 open_questions=tuple(c.get("open_questions", ())),
+            ),
+            trade_type=TradeType(data.get("trade_type", TradeType.UNSPECIFIED.value)),
+            supplier_countries=tuple(data.get("supplier_countries", ())),
+            origin_countries=tuple(data.get("origin_countries", ())),
+            buyer_country=data.get("buyer_country"),
+            destination_country=data.get("destination_country"),
+            transit_countries=tuple(data.get("transit_countries", ())),
+            selected_operational_modules=tuple(
+                OperationalModule(item) for item in data.get("selected_operational_modules", ())
             ),
         )
 

@@ -191,6 +191,69 @@ class TIARequestApiTests(unittest.TestCase):
         self.client.close()
         self.connection.close()
 
+    def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Egyptian coal market discovery",
+                "trade_type": "export",
+                "product": {"product_name": "Egyptian Coal"},
+                "selected_operational_modules": [
+                    "shipping_feasibility", "customs_trade", "tax"
+                ],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        payload = created.json()
+        self.assertEqual(payload["trade_type"], "export")
+        self.assertEqual(payload["selected_operational_modules"], [
+            "shipping_feasibility", "customs_trade", "tax"
+        ])
+        self.assertEqual(payload["target_countries"], [])
+        self.assertIsNone(payload["annual_quantity_tonnes"])
+        self.assertIsNone(payload["product"]["grade_or_intended_use"])
+
+        apples = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Polish apples supplier discovery",
+                "trade_type": "import",
+                "supplier_countries": ["Poland"],
+                "buyer_country": "Egypt",
+                "destination_country": "Egypt",
+                "product": {"product_name": "Apples"},
+            },
+        )
+        self.assertEqual(apples.status_code, 201, apples.text)
+        apples_payload = apples.json()
+        self.assertEqual(apples_payload["trade_type"], "import")
+        self.assertEqual(apples_payload["supplier_countries"], ["Poland"])
+        self.assertEqual(apples_payload["buyer_country"], "Egypt")
+        self.assertEqual(apples_payload["destination_country"], "Egypt")
+        self.assertIsNone(apples_payload["product"]["grade_or_intended_use"])
+
+        request_id = payload["request_id"]
+        for expected, target in [
+            (1, "ready_for_discovery"), (2, "in_discovery"),
+        ]:
+            response = self.client.patch(
+                f"/api/v1/tia/requests/{request_id}",
+                params={"business_id": "BUS-TIA"},
+                headers=self.headers,
+                json={"expected_version": expected, "target_status": target},
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+
     def test_routes_are_opt_in_and_require_the_same_foundation(self):
         paths = {route.path for route in create_app().routes}
         self.assertNotIn("/api/v1/tia/requests", paths)
@@ -1031,14 +1094,14 @@ class TIARequestApiTests(unittest.TestCase):
             "tia.risk.review", "tia.report.generate",
         }.issubset(actions))
 
-    def test_incomplete_request_cannot_enter_discovery(self):
+    def test_initial_discovery_allows_progressive_request_without_commercial_qualification(self):
         response = self.client.post(
             "/api/v1/tia/requests",
             headers=self.headers,
             json={
                 "scope": {"group_id": "GRP-TIA", "business_id": "BUS-TIA"},
-                "title": "Incomplete request",
-                "product": {"product_name": "Fish Oil", "grade_or_intended_use": "Food"},
+                "title": "Initial fish oil discovery",
+                "product": {"product_name": "Fish Oil"},
             },
         )
         self.assertEqual(response.status_code, 201, response.text)
@@ -1049,7 +1112,8 @@ class TIARequestApiTests(unittest.TestCase):
             headers=self.headers,
             json={"expected_version": 1, "target_status": "ready_for_discovery"},
         )
-        self.assertEqual(transition.status_code, 422, transition.text)
+        self.assertEqual(transition.status_code, 200, transition.text)
+        self.assertEqual(transition.json()["status"], "ready_for_discovery")
 
     def test_mutations_require_csrf_and_reads_require_a_session(self):
         denied_post = self.client.post(

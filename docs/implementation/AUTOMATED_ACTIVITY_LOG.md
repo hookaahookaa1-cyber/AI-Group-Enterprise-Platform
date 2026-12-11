@@ -2987,3 +2987,11 @@
 - `1dc6febf4430` ci(tia): run Foundation overrun approval port tests
 
 <!-- activity-event:push:1dc6febf4430646523b8d5039bf98c71cc3f9663 -->
+
+## 2026-12-11T15:40:06.127Z — Push to refs/heads/feat/tia-foundation-overrun-approval-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04b6ed4ead82` fix(tia): bind approval adapter and verifier to exact repository
+
+<!-- activity-event:push:04b6ed4ead82f834caf48871a3a6677dac8de1d3 -->

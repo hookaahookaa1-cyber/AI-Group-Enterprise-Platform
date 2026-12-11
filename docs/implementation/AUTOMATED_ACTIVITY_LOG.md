@@ -1133,3 +1133,11 @@
 - `295b57abc402` refactor(tia): extract portable RFQ codec
 
 <!-- activity-event:push:295b57abc4022c54eb06db84c77a0937488f31d8 -->
+
+## 2026-12-11T13:37:12.814Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c63da104309e` feat(tia): define RFQ repository port
+
+<!-- activity-event:push:c63da104309e9889ee531bd9dee4ed5baadb030f -->

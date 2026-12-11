@@ -3456,3 +3456,14 @@
 - `a410641f95e6` ci(tia): include agent task store port tests
 
 <!-- activity-event:push:a410641f95e6ab1ae2c2f67d27b6115020d4dc01 -->
+
+## 2026-12-11T15:52:43.637Z — PR #1372 synchronize: refactor(tia): define provider-neutral agent task store port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a410641f95e6ab1ae2c2f67d27b6115020d4dc01
+- Base: main
+- Merged: false
+- Merge commit: 054c4f1ff641504ba65b9d0db74e5ae8c7108653
+
+<!-- activity-event:pull_request:synchronize:5778242829:a410641f95e6ab1ae2c2f67d27b6115020d4dc01 -->

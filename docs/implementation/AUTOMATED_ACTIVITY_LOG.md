@@ -26663,3 +26663,14 @@
 - `a096fd30e633` ci(tia): rerun operational acceptance for persistence record
 
 <!-- activity-event:push:a096fd30e63310ac46153ce0fda7d4cef4a25195 -->
+
+## 2026-12-11T12:39:25.809Z — PR #1328 synchronize: feat(tia): add PostgreSQL Trade Request persistence adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a096fd30e63310ac46153ce0fda7d4cef4a25195
+- Base: main
+- Merged: false
+- Merge commit: e535359343414cb831ecf666644ef93b777cca4d
+
+<!-- activity-event:pull_request:synchronize:5774758114:a096fd30e63310ac46153ce0fda7d4cef4a25195 -->

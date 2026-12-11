@@ -45,10 +45,17 @@ from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewS
 from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
+from tia.research_integration.contracts import ResearchReadOutcome
+from tia.research_integration.link_repository import SQLiteResearchProjectLinkRepository
+from tia.research_integration.ports import D03ResearchReadPort
 
 
 class TIAAuthorizationError(PermissionError):
     """Raised when a TIA operation lacks trusted, scoped authorization."""
+
+
+class TIAResearchIntegrationError(RuntimeError):
+    """A TIA-to-D03 read or immutable-link contract could not be satisfied."""
 
 
 class TIAApplication:
@@ -71,6 +78,8 @@ class TIAApplication:
         risk_reviews: RiskReviewService | None = None,
         reporting: TIAReportService | None = None,
         operational_assessment: OperationalAssessmentService | None = None,
+        research_read_port: D03ResearchReadPort | None = None,
+        research_project_links: SQLiteResearchProjectLinkRepository | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -86,6 +95,8 @@ class TIAApplication:
         self.risk_reviews = risk_reviews
         self.reporting = reporting
         self.operational_assessment = operational_assessment
+        self.research_read_port = research_read_port
+        self.research_project_links = research_project_links
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
         self.foundation.check_scope_access_as(
@@ -172,6 +183,73 @@ class TIAApplication:
             self.trade_requests.save(updated, expected_version=expected_version)
             self._audit(actor, "tia.request.transition", "trade_request", request_id, business_id)
         return updated
+
+
+    def _research_request_as(self, context, *, request_id, business_id):
+        self._authorize_business(context, "tia.request.read", business_id)
+        return self.trade_requests.get_for_business(request_id, business_id=business_id)
+
+    def list_d03_approved_sources_as(
+        self, context, *, request_id, business_id, purpose, correlation_id,
+        page_size=100, cursor=None,
+    ):
+        if self.research_read_port is None:
+            raise TIAResearchIntegrationError("D03 Research read port is not configured")
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        return self.research_read_port.list_approved_sources(
+            context, scope=request.scope, purpose=purpose,
+            correlation_id=correlation_id, page_size=page_size, cursor=cursor,
+        )
+
+    def read_d03_active_project_as(
+        self, context, *, request_id, business_id, project_id, purpose, correlation_id,
+    ):
+        if self.research_read_port is None:
+            raise TIAResearchIntegrationError("D03 Research read port is not configured")
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        return self.research_read_port.read_active_project(
+            context, scope=request.scope, purpose=purpose,
+            correlation_id=correlation_id, project_id=project_id,
+        )
+
+    def list_d03_project_evidence_as(
+        self, context, *, request_id, business_id, project_id, purpose,
+        correlation_id, page_size=100, cursor=None,
+    ):
+        if self.research_read_port is None or self.research_project_links is None:
+            raise TIAResearchIntegrationError("D03 Research read port and TIA project-link repository are required")
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        link = self.research_project_links.get_for_request(
+            request_id=request.request_id, request_version=request.version,
+            scope=request.scope,
+        )
+        if link is None or link.project_id != project_id:
+            raise TIAResearchIntegrationError(
+                "No exact-scope immutable D03 project link exists for this TIA request version"
+            )
+        project_page = self.research_read_port.read_active_project(
+            context, scope=request.scope, purpose=purpose,
+            correlation_id=correlation_id, project_id=project_id,
+        )
+        if (
+            project_page.outcome != ResearchReadOutcome.COMPLETE
+            or len(project_page.items) != 1
+            or project_page.items[0].project_version != link.project_version
+        ):
+            raise TIAResearchIntegrationError(
+                "D03 project is not the ACTIVE immutable version bound to this TIA request"
+            )
+        return self.research_read_port.list_project_evidence(
+            context, scope=request.scope, purpose=purpose,
+            correlation_id=correlation_id, project_id=project_id,
+            page_size=page_size, cursor=cursor,
+        )
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
         business = self.foundation.repository.businesses.get(business_id)

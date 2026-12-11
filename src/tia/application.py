@@ -23,9 +23,8 @@ from tia.evidence.models import EvidenceItem
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.requests.models import TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
-from tia.requests.sqlite_repository import (
-    SQLiteTradeRequestRepository, TradeRequestConcurrencyConflict,
-)
+from tia.requests.repository import TradeRequestRepository, TradeRequestConcurrencyConflict
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.verification.service import CounterpartyVerificationService
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionService
@@ -65,7 +64,7 @@ class TIAApplication:
         self,
         foundation,
         *,
-        trade_requests: SQLiteTradeRequestRepository,
+        trade_requests: TradeRequestRepository,
         counterparties: SQLiteCounterpartyRepository,
         evidence: SQLiteTIAEvidenceRepository,
         discovery: DiscoveryIngestionService,

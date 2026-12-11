@@ -8,6 +8,7 @@ on:
       - feat/tia-operational-analysis-engine
       - feat/tia-operational-orchestration-reporting
     paths:
+      - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "src/tia/requests/**"
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"

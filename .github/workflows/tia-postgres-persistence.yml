@@ -1,0 +1,68 @@
+name: TIA PostgreSQL Persistence Conformance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/tia/requests/**"
+      - "src/tia/application.py"
+      - "db/migrations/tia/**"
+      - "tests/test_tia_postgres_repository.py"
+      - "tests/test_tia_trade_request_conformance.py"
+      - "tests/test_tia_trade_requests.py"
+      - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
+      - "pyproject.toml"
+      - ".github/workflows/tia-postgres-persistence.yml"
+  push:
+    branches: [feat/tia-postgres-request-adapter]
+    paths:
+      - "src/tia/requests/**"
+      - "src/tia/application.py"
+      - "db/migrations/tia/**"
+      - "tests/test_tia_postgres_repository.py"
+      - "tests/test_tia_trade_request_conformance.py"
+      - "tests/test_tia_trade_requests.py"
+      - "pyproject.toml"
+      - ".github/workflows/tia-postgres-persistence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tia_test
+          POSTGRES_PASSWORD: tia_test
+          POSTGRES_DB: tia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tia_test -d tia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install test and PostgreSQL dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,postgres]" "pytest>=8,<9"
+      - name: Run SQLite reference and PostgreSQL adapter tests
+        env:
+          PYTHONPATH: src:tests
+          TIA_POSTGRES_DSN: postgresql://tia_test:tia_test@localhost:5432/tia_test
+        run: |
+          python -m pytest -v \
+            tests/test_tia_trade_requests.py \
+            tests/test_tia_postgres_repository.py \
+            tests/test_tia_trade_request_conformance.py

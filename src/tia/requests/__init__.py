@@ -11,12 +11,14 @@ from .models import (
     TradeRequestStatus,
     TradeType,
 )
-from .sqlite_repository import (
-    SQLiteTradeRequestRepository,
+from .repository import (
+    TradeRequestRepository,
     TradeRequestAlreadyExists,
     TradeRequestConcurrencyConflict,
     TradeRequestNotFound,
 )
+from .sqlite_repository import SQLiteTradeRequestRepository
+from .postgres_repository import PostgreSQLTradeRequestRepository
 
 __all__ = [
     "BuyerMode",
@@ -29,7 +31,9 @@ __all__ = [
     "TradeType",
     "TradeRequestLifecycle",
     "TradeRequestValidationError",
+    "TradeRequestRepository",
     "SQLiteTradeRequestRepository",
+    "PostgreSQLTradeRequestRepository",
     "TradeRequestAlreadyExists",
     "TradeRequestConcurrencyConflict",
     "TradeRequestNotFound",

@@ -1939,3 +1939,11 @@
 - `bea756c541be` refactor(tia): add shared D03 link codec
 
 <!-- activity-event:push:bea756c541be48aff9911d4f41f94bb513796e79 -->
+
+## 2026-12-11T14:00:36.851Z — Push to refs/heads/feat/tia-postgres-d03-links: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29b3be00f997` refactor(tia): isolate immutable D03 link model
+
+<!-- activity-event:push:29b3be00f997d0ab94d62c3e249fd581724d9d6b -->

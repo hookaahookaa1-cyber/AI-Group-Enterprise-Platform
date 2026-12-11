@@ -6112,3 +6112,11 @@
 - `b396b0dcba5e` ci(tia): test PostgreSQL Foundation workforce port
 
 <!-- activity-event:push:b396b0dcba5e36df1002163bfc5a92240d25f2a5 -->
+
+## 2026-12-11T22:42:47.888Z — Push to refs/heads/feat/tia-postgres-foundation-workforce-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67aab7c93b6f` fix(workforce): bound standalone capability reads to owned transactions
+
+<!-- activity-event:push:67aab7c93b6fe475a3378d6417acb99c547b8a75 -->

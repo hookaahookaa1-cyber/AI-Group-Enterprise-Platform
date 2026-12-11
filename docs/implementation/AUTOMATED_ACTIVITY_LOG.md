@@ -6216,3 +6216,11 @@
 - `a570a4fa51a9` refactor(foundation): add provider-neutral authorization getters
 
 <!-- activity-event:push:a570a4fa51a95d22be331ab9f9bd73075c17dbf3 -->
+
+## 2026-12-11T22:45:58.510Z — Push to refs/heads/feat/foundation-postgres-workforce-write-repository: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc9cfd98c321` refactor(foundation): use authorization getters for scoped grants
+
+<!-- activity-event:push:fc9cfd98c321021b43e68b9ea81456bcc38f508b -->

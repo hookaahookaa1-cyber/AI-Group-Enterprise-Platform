@@ -30,9 +30,12 @@ on:
       - "src/tia/application.py"
       - "src/ai_group_platform/postgres_schema_migrations.py"
       - "src/ai_group_platform/unit_of_work.py"
+      - "src/ai_group_platform/usage.py"
+      - "src/ai_group_platform/postgres_usage.py"
       - "src/ai_group_platform/__init__.py"
       - "src/tia/application.py"
       - "db/migrations/tia/**"
+      - "db/migrations/platform/**"
       - "tests/test_tia_postgres_repository.py"
       - "tests/test_tia_postgres_tool_invocation_ledger.py"
       - "tests/test_tia_postgres_model_invocation_ledger.py"
@@ -65,6 +68,7 @@ on:
       - "tests/test_tia_risk_review.py"
       - "tests/test_platform_postgres_schema_migrations.py"
       - "tests/test_platform_postgres_unit_of_work.py"
+      - "tests/test_platform_postgres_usage.py"
       - "tests/test_platform_schema_migrations.py"
       - "tests/test_platform_unit_of_work.py"
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
@@ -167,7 +171,8 @@ jobs:
             tests/test_tia_discovery.py \
             tests/test_tia_counterparty_conformance.py \
             tests/test_tia_counterparties.py \
-            tests/test_platform_postgres_unit_of_work.py \
+            tests/test_platform_postgres_unit_of_work.py \\
+            tests/test_platform_postgres_usage.py \
             tests/test_platform_schema_migrations.py \
             tests/test_platform_unit_of_work.py \
             tests/test_platform_postgres_schema_migrations.py \

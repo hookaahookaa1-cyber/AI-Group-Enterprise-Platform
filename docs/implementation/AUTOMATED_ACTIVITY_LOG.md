@@ -3437,3 +3437,14 @@
 - `62d52086e8ef` test(tia): verify task store port fences tool claims
 
 <!-- activity-event:push:62d52086e8efd8ab7818d1aae963c7aadcbfca4a -->
+
+## 2026-12-11T15:52:25.237Z — PR #1372 opened: refactor(tia): define provider-neutral agent task store port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 62d52086e8efd8ab7818d1aae963c7aadcbfca4a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5778242829:62d52086e8efd8ab7818d1aae963c7aadcbfca4a -->

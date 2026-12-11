@@ -10,7 +10,7 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     psycopg = None
 
-from ai_group_platform.schema_migrations import PostgresSchemaMigrationRunner
+from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_foundation.models import Scope
 from tia.companies import (
     COUNTERPARTY_POSTGRES_MIGRATIONS,

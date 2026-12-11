@@ -3115,3 +3115,23 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48816645246:1:success -->
+
+## 2026-12-11T15:43:58.124Z — Push to refs/heads/main: 13 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cb39653ec91d` refactor(tia): introduce Foundation overrun approval port
+- `2925a11cd7a7` fix(tia): revalidate overrun through approval port
+- `0ba91c08ccbb` refactor(tia): validate Foundation approval participant connection
+- `bfe3417b8abd` refactor(tia): validate Foundation approval participant connection
+- `c003b7411865` refactor(tia): compose usage overrun through Foundation approval port
+- `66ca66f647f3` test(tia): cover Foundation approval transaction port
+- `1dc6febf4430` ci(tia): run Foundation overrun approval port tests
+- `04b6ed4ead82` fix(tia): bind approval adapter and verifier to exact repository
+- `63cc998dca04` test(tia): reject mismatched Foundation approval repository
+- `01e860992f39` test(tia): assert refreshed approved artifact snapshot
+- `f5cd87c72242` fix(tia): fail closed when approval registry cannot refresh
+- `36bb6e39e8c1` test(tia): require refreshable Foundation approval read model
+- `95dc23716769` Merge pull request #1368 from hookaahookaa1-cyber/feat/tia-foundation-overrun-approval-port
+
+<!-- activity-event:push:95dc237167696398266852c36ab436c61bce0eed -->

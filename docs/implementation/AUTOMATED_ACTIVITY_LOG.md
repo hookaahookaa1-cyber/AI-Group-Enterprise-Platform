@@ -5733,3 +5733,14 @@
 - `4ee6bb7f2c12` test(foundation): isolate authorization schema drift fixture
 
 <!-- activity-event:push:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->
+
+## 2026-12-11T22:33:34.167Z — PR #1389 synchronize: feat(foundation): add PostgreSQL scoped authorization read adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918
+- Base: main
+- Merged: false
+- Merge commit: 3a17cb93eadc58cee1c4c6ae64b82df8852de9ce
+
+<!-- activity-event:pull_request:synchronize:5784225473:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->

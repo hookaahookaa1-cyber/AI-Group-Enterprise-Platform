@@ -59,7 +59,11 @@ def _as_foundation_workforce_port(value) -> FoundationWorkforcePort:
         "get_worker_directory_record", "resolve_principal_ref",
         "has_active_assignment", "refresh_read_model",
     )
-    if value is not None and all(callable(getattr(value, name, None)) for name in required):
+    if (
+        value is not None
+        and hasattr(value, "connection")
+        and all(callable(getattr(value, name, None)) for name in required)
+    ):
         return value
     return RepositoryFoundationWorkforceAdapter(value)
 

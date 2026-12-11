@@ -4579,3 +4579,14 @@
 - `f04f7676f103` fix(platform): qualify joined provider reservation columns
 
 <!-- activity-event:push:f04f7676f1035e207d408d87a89497b5920b30f8 -->
+
+## 2026-12-11T16:54:03.958Z — PR #1380 synchronize: feat(platform): add PostgreSQL provider usage guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f04f7676f1035e207d408d87a89497b5920b30f8
+- Base: main
+- Merged: false
+- Merge commit: 0a185ef580f4f4e87fad699be22de28ab035ef56
+
+<!-- activity-event:pull_request:synchronize:5779227654:f04f7676f1035e207d408d87a89497b5920b30f8 -->

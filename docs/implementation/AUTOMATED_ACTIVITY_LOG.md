@@ -25148,3 +25148,14 @@
 - `a75fdf4d868a` docs(tia): record D03 integration implementation slice
 
 <!-- activity-event:push:a75fdf4d868ae6e6967991ef7d6fe9a214b71df1 -->
+
+## 2026-12-11T11:01:51.597Z — PR #1323 opened: feat(tia): add D03 research integration contracts and immutable links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a75fdf4d868ae6e6967991ef7d6fe9a214b71df1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5773626337:a75fdf4d868ae6e6967991ef7d6fe9a214b71df1 -->

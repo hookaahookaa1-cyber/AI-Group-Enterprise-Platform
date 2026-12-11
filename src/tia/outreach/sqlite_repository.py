@@ -35,6 +35,11 @@ class SQLiteRFQRepository:
         """Expose exact connection identity for transaction composition checks."""
         return self._connection
 
+    @property
+    def connection(self):
+        """Expose exact connection identity for transaction composition checks."""
+        return self._connection
+
     @staticmethod
     def _dump(item: RFQDraft) -> str:
         return dump_rfq(item)

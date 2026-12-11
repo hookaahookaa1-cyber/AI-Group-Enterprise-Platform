@@ -25268,3 +25268,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48769518550:1:failure -->
+
+## 2026-12-11T11:04:31.689Z — Push to refs/heads/feat/tia-d03-research-integration-contracts: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7e981f86a377` test(tia): bind superseding request to new project version
+
+<!-- activity-event:push:7e981f86a3772e6eed58e91b0b55ad6d5bc695e7 -->

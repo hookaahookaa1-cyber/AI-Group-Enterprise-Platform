@@ -25697,3 +25697,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48771346622:1:cancelled -->
+
+## 2026-12-11T11:17:03.819Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `078f82904e52` fix(d03): require verified signatures for research cursors
+
+<!-- activity-event:push:078f82904e527967d7c39be39cb668ced0bfc2f2 -->

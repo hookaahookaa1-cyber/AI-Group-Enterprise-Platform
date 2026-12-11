@@ -123,15 +123,79 @@ class VerifiedOwnerFinancialApproval:
     approved_max_cost: Decimal = Decimal("0")
 
 
+class FoundationProviderUsageOverrunApprovalPort(Protocol):
+    """Foundation approval participant used by TIA settlement on the caller's transaction."""
+
+    @property
+    def connection(self): ...
+
+    def get_artifact(self, approval_ref: str): ...
+
+    def verify_artifact(self, approval_ref: str, *, expected) -> bool: ...
+
+
+class RepositoryFoundationProviderUsageOverrunApprovalAdapter:
+    """Reference adapter for the Foundation approval registry and verifier."""
+
+    def __init__(self, repository, verifier) -> None:
+        if repository is None or verifier is None:
+            raise ValueError("Foundation approval repository and verifier are required")
+        if not hasattr(repository, "provider_usage_overrun_approvals"):
+            raise TypeError("Foundation approval registry is required")
+        if not callable(getattr(verifier, "verify", None)):
+            raise TypeError("Foundation approval verifier is required")
+        self._repository = repository
+        self._verifier = verifier
+
+    @property
+    def connection(self):
+        return getattr(self._repository, "connection", None)
+
+    def get_artifact(self, approval_ref: str):
+        try:
+            refresh = getattr(self._repository, "refresh", None)
+            if callable(refresh):
+                refresh()
+            return self._repository.provider_usage_overrun_approvals.get(approval_ref)
+        except Exception as exc:
+            raise PermissionError("Foundation approval artifact is unavailable") from exc
+
+    def verify_artifact(self, approval_ref: str, *, expected) -> bool:
+        return self._verifier.verify(approval_ref, expected=expected) is True
+
+
 class FoundationOwnerFinancialApprovalVerifier:
     """Verify and revalidate the exact immutable Foundation approval artifact."""
 
-    def __init__(self, *, foundation_repository, foundation_verifier, owner_id: str):
+    def __init__(
+        self, *, owner_id: str,
+        foundation_approval_port: FoundationProviderUsageOverrunApprovalPort | None = None,
+        foundation_repository=None, foundation_verifier=None,
+    ):
         if not isinstance(owner_id, str) or not owner_id.strip():
             raise ValueError("configured Foundation Owner ID is required")
-        self.repository = foundation_repository
-        self.foundation_verifier = foundation_verifier
+        if foundation_approval_port is not None and (
+            foundation_repository is not None or foundation_verifier is not None
+        ):
+            raise ValueError("Provide the Foundation approval port or repository/verifier inputs, not both")
+        if foundation_approval_port is None:
+            if foundation_repository is None or foundation_verifier is None:
+                raise ValueError("Foundation approval port is required")
+            foundation_approval_port = RepositoryFoundationProviderUsageOverrunApprovalAdapter(
+                foundation_repository, foundation_verifier,
+            )
+        if any(not callable(getattr(foundation_approval_port, name, None)) for name in (
+            "get_artifact", "verify_artifact",
+        )):
+            raise TypeError("Foundation approval port does not implement the required contract")
+        if not hasattr(foundation_approval_port, "connection"):
+            raise TypeError("Foundation approval port must expose its transaction connection")
+        self.foundation_approval_port = foundation_approval_port
         self.owner_id = owner_id
+
+    @property
+    def connection(self):
+        return self.foundation_approval_port.connection
 
     @staticmethod
     def _case_binding(case: ProviderUsageOverrunCase) -> dict[str, object]:
@@ -159,7 +223,7 @@ class FoundationOwnerFinancialApprovalVerifier:
         }
 
     def _artifact(self, approval_ref: str, case: ProviderUsageOverrunCase):
-        artifact = self.repository.provider_usage_overrun_approvals.get(approval_ref)
+        artifact = self.foundation_approval_port.get_artifact(approval_ref)
         if artifact is None:
             raise PermissionError("Foundation usage-overrun approval artifact does not exist")
         try:
@@ -219,7 +283,7 @@ class FoundationOwnerFinancialApprovalVerifier:
 
     async def verify(self, *, approval_ref: str, case: ProviderUsageOverrunCase):
         artifact = self._artifact(approval_ref, case)
-        if self.foundation_verifier.verify(approval_ref, expected=artifact) is not True:
+        if self.foundation_approval_port.verify_artifact(approval_ref, expected=artifact) is not True:
             raise PermissionError("Foundation did not confirm a live Owner-approved exact-case artifact")
         return self._proof(artifact)
 

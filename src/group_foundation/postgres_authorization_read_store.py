@@ -261,7 +261,7 @@ def _authorization_schema_migrations():
             + " FROM information_schema.columns WHERE table_schema=current_schema()"
             + " AND table_name='" + table + "'"
         )
-        constraint_values = ", ".join("'" + value.replace("'", "''") + "'" for value in constraints)
+        constraint_values = ", ".join("'" + value.replace("'", "''") + "'" for value in sorted(constraints))
         verification_queries.append(
             "SELECT COALESCE(array_agg(pg_get_constraintdef(oid) ORDER BY pg_get_constraintdef(oid)),"
             " ARRAY[]::text[]) = ARRAY[" + constraint_values + "]::text[]"

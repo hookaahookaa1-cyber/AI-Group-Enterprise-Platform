@@ -25888,3 +25888,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48771785629:1:cancelled -->
+
+## 2026-12-11T11:19:22.887Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d0e55032695c` docs(tia): record application adapter and request-bound evidence reads
+
+<!-- activity-event:push:d0e55032695c4adf2f399daf97e8a4093b205933 -->

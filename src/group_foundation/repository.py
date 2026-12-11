@@ -14,6 +14,7 @@ from typing import Protocol
 from .correlation import current_correlation_id
 from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus, EvidenceRecord, Scope)
+from .authorization_read_port import ScopeAuthorizationSnapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +118,9 @@ class RegistryRepository(Protocol):
     policies: dict
 
     def transaction(self): ...
+    def get_scope_authorization_snapshot(
+        self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
+    ) -> ScopeAuthorizationSnapshot: ...
     def add_group(self, record: Group) -> None: ...
     def add_company(self, record: Company) -> None: ...
     def add_business(self, record: Business) -> None: ...
@@ -231,6 +235,77 @@ class InMemoryRegistryRepository:
 
     def add_reporting_relationship(self, record: ReportingRelationship) -> None:
         self._add(self.reporting_relationships, record.relationship_id, record)
+
+    def get_scope_authorization_snapshot(
+        self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
+    ) -> ScopeAuthorizationSnapshot:
+        """Return only the records needed for one exact scoped authorization check."""
+        group = self.groups.get(scope.group_id)
+        if scope.company_id is None:
+            scope_exists = group is not None and scope.business_id is None
+        else:
+            company = self.companies.get(scope.company_id)
+            scope_exists = company is not None and company.group_id == scope.group_id
+            if scope_exists and scope.business_id is not None:
+                business = self.businesses.get(scope.business_id)
+                scope_exists = (
+                    business is not None
+                    and business.group_id == scope.group_id
+                    and business.company_id == scope.company_id
+                )
+
+        assignments = tuple(sorted(
+            (item for item in self.assignments.values() if item.employee_id == actor_id),
+            key=lambda item: item.assignment_id,
+        ))
+        role_ids = {item.role_id for item in assignments}
+        roles = tuple(self.roles[item] for item in sorted(role_ids) if item in self.roles)
+        department_ids = frozenset(self.departments)
+        role_permissions = tuple(sorted(
+            (item for item in self.role_permissions.values()
+             if item.role_id in role_ids and item.permission == permission),
+            key=lambda item: item.mapping_id,
+        ))
+        scoped_grants = tuple(sorted(
+            (item for item in self.scoped_grants.values()
+             if item.subject_id == actor_id and item.permission == permission),
+            key=lambda item: item.grant_id,
+        ))
+        legacy_grants = tuple(sorted(
+            (item for item in self.grants.values()
+             if scope.business_id is not None
+             and item.subject_id == actor_id
+             and item.permission == permission
+             and item.business_id == scope.business_id),
+            key=lambda item: item.grant_id,
+        ))
+        identity = next(
+            (item for item in self.identities.values() if item.employee_id == actor_id),
+            None,
+        )
+        scope_key = (
+            f"business:{scope.business_id}" if scope.business_id is not None
+            else f"company:{scope.company_id}" if scope.company_id is not None
+            else f"group:{scope.group_id}"
+        )
+        owner_approval_exists = any(
+            item.action == permission and item.scope_key == scope_key
+            and item.approver_id == owner_id and item.approved
+            for item in self.approvals.values()
+        )
+        return ScopeAuthorizationSnapshot(
+            scope_exists=scope_exists,
+            permission_definition=self.permission_catalog.get(permission),
+            employee_exists=actor_id in self.employees,
+            assignments=assignments,
+            roles=roles,
+            department_ids=department_ids,
+            role_permissions=role_permissions,
+            scoped_grants=scoped_grants,
+            legacy_grants=legacy_grants,
+            identity=identity,
+            owner_approval_exists=owner_approval_exists,
+        )
 
     def get_business(self, business_id: str) -> Business | None:
         return self.businesses.get(business_id)

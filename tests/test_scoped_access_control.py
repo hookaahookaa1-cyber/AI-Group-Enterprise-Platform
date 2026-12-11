@@ -48,6 +48,35 @@ def seeded_repository():
 
 
 class ScopedAccessControlTests(unittest.TestCase):
+    def test_authorization_read_snapshot_contains_only_exact_actor_permission_facts(self):
+        repository = seeded_repository()
+        snapshot = repository.get_scope_authorization_snapshot(
+            EMPLOYEE, PERMISSION, Scope("GRP-001"), owner_id=OWNER,
+        )
+        self.assertTrue(snapshot.scope_exists)
+        self.assertTrue(snapshot.employee_exists)
+        self.assertEqual(PERMISSION, snapshot.permission_definition.permission_id)
+        self.assertEqual(("ASN-001",), tuple(item.assignment_id for item in snapshot.assignments))
+        self.assertEqual(("ROLE-001",), tuple(item.role_id for item in snapshot.roles))
+        self.assertEqual(("RPM-001",), tuple(item.mapping_id for item in snapshot.role_permissions))
+        self.assertEqual(("SGR-001",), tuple(item.grant_id for item in snapshot.scoped_grants))
+        self.assertFalse(snapshot.owner_approval_exists)
+
+    def test_authorization_read_snapshot_rejects_inconsistent_hierarchy_and_filters_other_actor(self):
+        repository = seeded_repository()
+        repository.add_employee(Employee("EMP-OTHER", "Other Employee"))
+        repository.add_scoped_grant(ScopedPermissionGrant(
+            "SGR-OTHER", "EMP-OTHER", PERMISSION, Scope("GRP-001"), OWNER, True,
+        ))
+        snapshot = repository.get_scope_authorization_snapshot(
+            EMPLOYEE, PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-002"),
+            owner_id=OWNER,
+        )
+        self.assertFalse(snapshot.scope_exists)
+        self.assertEqual(("SGR-001",), tuple(item.grant_id for item in snapshot.scoped_grants))
+        self.assertEqual((), snapshot.legacy_grants)
+
     def test_group_wide_assignment_and_grant_authorize_group_scope(self):
         repository = seeded_repository()
         access = AccessController(repository, owner_id=OWNER)
@@ -113,6 +142,10 @@ class ScopedAccessControlTests(unittest.TestCase):
             "APR-OWNER-001", "group.finance.approve", "group:GRP-001",
             OWNER, True, preparer_id="EMP-002",
         ))
+        snapshot = repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "group.finance.approve", Scope("GRP-001"), owner_id=OWNER,
+        )
+        self.assertTrue(snapshot.owner_approval_exists)
         access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
 
     def test_scoped_grant_creation_requires_owner(self):

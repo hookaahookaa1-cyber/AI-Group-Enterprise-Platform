@@ -25705,3 +25705,14 @@
 - `078f82904e52` fix(d03): require verified signatures for research cursors
 
 <!-- activity-event:push:078f82904e527967d7c39be39cb668ced0bfc2f2 -->
+
+## 2026-12-11T11:17:07.611Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 078f82904e527967d7c39be39cb668ced0bfc2f2
+- Base: main
+- Merged: false
+- Merge commit: b5b9a780ba0b9b4a1aacd1c142649856d9eaf74e
+
+<!-- activity-event:pull_request:synchronize:5773760167:078f82904e527967d7c39be39cb668ced0bfc2f2 -->

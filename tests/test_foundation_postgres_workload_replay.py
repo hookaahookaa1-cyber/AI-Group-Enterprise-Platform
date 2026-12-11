@@ -1,0 +1,149 @@
+"""PostgreSQL workload replay guard conformance and transaction-boundary tests."""
+import os
+from concurrent.futures import ThreadPoolExecutor
+import threading
+import time
+import unittest
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from group_foundation.postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
+
+
+DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
+class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.connection = psycopg.connect(DSN)
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS workload_credential_replays CASCADE")
+        cls.connection.commit()
+        cls.store = PostgreSQLWorkloadCredentialReplayStore(cls.connection)
+        cls.connection.commit()
+
+    @classmethod
+    def tearDownClass(cls):
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS workload_credential_replays CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS reject_workload_replay_cleanup()")
+        cls.connection.commit()
+        cls.connection.close()
+
+    def setUp(self):
+        with self.connection.cursor() as cur:
+            cur.execute("DROP TRIGGER IF EXISTS reject_workload_replay_delete ON workload_credential_replays")
+            cur.execute("TRUNCATE workload_credential_replays")
+        self.connection.commit()
+
+    def test_exact_replay_identity_is_consumed_once(self):
+        expires = int(time.time()) + 300
+        self.assertTrue(self.store.consume("issuer-a", "subject-a", "credential-a", expires))
+        self.assertFalse(self.store.consume("issuer-a", "subject-a", "credential-a", expires))
+        self.assertTrue(self.store.consume("issuer-a", "subject-b", "credential-a", expires))
+        self.assertTrue(self.store.consume("issuer-b", "subject-a", "credential-a", expires))
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM workload_credential_replays")
+            self.assertEqual(cur.fetchone()[0], 3)
+        self.connection.commit()
+
+    def test_expired_markers_are_cleaned_in_the_same_consume_transaction(self):
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "INSERT INTO workload_credential_replays(issuer,subject,credential_id,expires_at) "
+                "VALUES ('issuer-a','subject-a','expired',%s)",
+                (int(time.time()) - 10,),
+            )
+        self.connection.commit()
+        self.assertTrue(self.store.consume(
+            "issuer-a", "subject-a", "fresh", int(time.time()) + 300,
+        ))
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT credential_id FROM workload_credential_replays")
+            self.assertEqual(tuple(row[0] for row in cur.fetchall()), ("fresh",))
+        self.connection.commit()
+
+    def test_consume_rejects_caller_owned_active_transaction(self):
+        with self.connection.transaction():
+            with self.assertRaisesRegex(RuntimeError, "requires an idle connection"):
+                self.store.consume("issuer-a", "subject-a", "credential-a", int(time.time()) + 300)
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM workload_credential_replays")
+            self.assertEqual(cur.fetchone()[0], 0)
+        self.connection.commit()
+
+    def test_constructor_schema_initialization_joins_and_does_not_commit_caller_transaction(self):
+        with self.connection.cursor() as cur:
+            cur.execute("DROP TABLE workload_credential_replays")
+        self.connection.commit()
+        class RollbackSchemaInitialization(Exception):
+            pass
+        with self.assertRaises(RollbackSchemaInitialization):
+            with self.connection.transaction():
+                PostgreSQLWorkloadCredentialReplayStore(self.connection)
+                self.assertEqual(self.connection.info.transaction_status, 2)  # INTRANS
+                raise RollbackSchemaInitialization()
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT to_regclass('public.workload_credential_replays')")
+            self.assertIsNone(cur.fetchone()[0])
+        self.connection.commit()
+        self.store = PostgreSQLWorkloadCredentialReplayStore(self.connection)
+        self.connection.commit()
+
+    def test_failed_expiry_cleanup_rolls_back_delete_and_insert(self):
+        expired_at = int(time.time()) - 10
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "INSERT INTO workload_credential_replays(issuer,subject,credential_id,expires_at) "
+                "VALUES ('issuer-a','subject-a','expired',%s)", (expired_at,),
+            )
+            cur.execute("""
+                CREATE OR REPLACE FUNCTION reject_workload_replay_cleanup()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'replay cleanup unavailable'; END;
+                $$
+            """)
+            cur.execute("""
+                CREATE TRIGGER reject_workload_replay_delete
+                BEFORE DELETE ON workload_credential_replays
+                FOR EACH ROW EXECUTE FUNCTION reject_workload_replay_cleanup()
+            """)
+        self.connection.commit()
+        with self.assertRaises(psycopg.errors.RaiseException):
+            self.store.consume("issuer-a", "subject-a", "fresh", int(time.time()) + 300)
+        with self.connection.cursor() as cur:
+            cur.execute("DROP TRIGGER reject_workload_replay_delete ON workload_credential_replays")
+            cur.execute("SELECT credential_id FROM workload_credential_replays")
+            self.assertEqual(tuple(row[0] for row in cur.fetchall()), ("expired",))
+        self.connection.commit()
+        self.assertTrue(self.store.consume("issuer-a", "subject-a", "fresh", int(time.time()) + 300))
+
+    def test_concurrent_same_credential_is_consumed_exactly_once(self):
+        barrier = threading.Barrier(2)
+
+        def consume():
+            connection = psycopg.connect(DSN)
+            try:
+                store = PostgreSQLWorkloadCredentialReplayStore(connection)
+                connection.commit()
+                barrier.wait()
+                return store.consume("issuer-a", "subject-a", "one-race", int(time.time()) + 300)
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = tuple(pool.map(lambda _: consume(), range(2)))
+        self.assertEqual(sum(results), 1)
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM workload_credential_replays WHERE credential_id='one-race'")
+            self.assertEqual(cur.fetchone()[0], 1)
+        self.connection.commit()
+
+
+if __name__ == "__main__":
+    unittest.main()

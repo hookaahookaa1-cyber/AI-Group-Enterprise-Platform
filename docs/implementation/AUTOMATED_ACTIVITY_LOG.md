@@ -609,3 +609,11 @@
 - `cd978a892754` feat(tia): add PostgreSQL evidence-association repository
 
 <!-- activity-event:push:cd978a89275468fdf6bf101b586415d3dc0c27d3 -->
+
+## 2026-12-11T13:29:06.430Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d1dc0e48659` db(tia): add PostgreSQL evidence association migration
+
+<!-- activity-event:push:2d1dc0e48659a92e16b1b6068eb3799c0e4eaab9 -->

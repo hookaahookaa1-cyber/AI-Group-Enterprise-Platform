@@ -7,7 +7,7 @@ from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRe
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository, TradeRequestNotFound
 
 from .models import Offer
-from .sqlite_repository import SQLiteOfferRepository
+from .repository import OfferRepository
 
 
 class OfferValidationError(ValueError):
@@ -21,7 +21,7 @@ class OfferIntakeService:
         requests: SQLiteTradeRequestRepository,
         counterparties: SQLiteCounterpartyRepository,
         evidence: SQLiteTIAEvidenceRepository,
-        offers: SQLiteOfferRepository,
+        offers: OfferRepository,
     ) -> None:
         self.requests = requests
         self.counterparties = counterparties

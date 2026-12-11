@@ -1421,3 +1421,11 @@
 - `f4ad49943691` refactor(tia): depend on analysis and risk repository ports
 
 <!-- activity-event:push:f4ad4994369111ee559e8208af4d8140a3b34fce -->
+
+## 2026-12-11T13:50:40.568Z — Push to refs/heads/feat/tia-postgres-analysis-risk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b0870cbd3d2a` fix(tia): map duplicate risk review IDs to domain error
+
+<!-- activity-event:push:b0870cbd3d2addfd1d5aad3523e8e977ef8e923b -->

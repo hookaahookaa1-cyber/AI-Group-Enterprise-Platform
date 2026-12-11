@@ -1,0 +1,142 @@
+"""PostgreSQL Foundation audit-event participant.
+
+This adapter preserves the current SQLite audit table's nullable event_id and
+correlation_id semantics. It is a transaction participant, not an audit
+acknowledgement/read-back protocol or an independent witness.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+from .repository import AuditEvent
+from .errors import DuplicateRecordError
+
+
+def _audit_event_migrations():
+    from ai_group_platform.schema_migrations import SchemaMigration
+
+    return (
+        SchemaMigration(
+            version=1,
+            name="baseline_legacy_compatible_audit_events",
+            statements=(
+                """CREATE TABLE IF NOT EXISTS audit_events (
+                    event_id TEXT,
+                    actor_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    resource_type TEXT NOT NULL,
+                    resource_id TEXT NOT NULL,
+                    scope_key TEXT NOT NULL,
+                    outcome TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL DEFAULT '',
+                    correlation_id TEXT
+                )""",
+                """CREATE UNIQUE INDEX IF NOT EXISTS audit_events_event_id_uq
+                   ON audit_events(event_id)""",
+            ),
+            verification_queries=(
+                """SELECT COUNT(*)=10
+                    AND SUM(CASE WHEN column_name='event_id' AND data_type='text' AND is_nullable='YES' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='actor_id' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='action' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='resource_type' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='resource_id' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='scope_key' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='outcome' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='reason' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='occurred_at' AND data_type='text' AND is_nullable='NO' AND column_default=quote_literal('') || '::text' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='correlation_id' AND data_type='text' AND is_nullable='YES' AND column_default IS NULL THEN 1 ELSE 0 END)=1
+                   FROM information_schema.columns
+                   WHERE table_schema=current_schema() AND table_name='audit_events'""",
+                """SELECT COUNT(*)=1
+                    AND COUNT(*) FILTER (WHERE i.indisunique AND NOT i.indisprimary AND i.indpred IS NULL AND i.indnkeyatts=1)=1
+                    AND COUNT(*) FILTER (WHERE idx.relname='audit_events_event_id_uq')=1
+                    AND (SELECT array_agg(a.attname ORDER BY k.ordinality)
+                         FROM pg_index ix
+                         JOIN pg_class ixrel ON ixrel.oid=ix.indexrelid
+                         JOIN pg_class tbl ON tbl.oid=ix.indrelid
+                         CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum,ordinality)
+                         JOIN pg_attribute a ON a.attrelid=tbl.oid AND a.attnum=k.attnum
+                         WHERE ixrel.relname='audit_events_event_id_uq'
+                           AND tbl.oid=to_regclass('audit_events')
+                           AND k.ordinality<=ix.indnkeyatts)=ARRAY['event_id']::name[]
+                   FROM pg_index i
+                   JOIN pg_class idx ON idx.oid=i.indexrelid
+                   WHERE i.indrelid=to_regclass('audit_events')""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid=to_regclass('audit_events') AND contype='f'
+                )""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid=to_regclass('audit_events') AND NOT tgisinternal
+                )""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM audit_events
+                    WHERE (event_id IS NOT NULL AND pg_typeof(event_id)::text<>'text')
+                       OR pg_typeof(actor_id)::text<>'text'
+                       OR pg_typeof(action)::text<>'text'
+                       OR pg_typeof(resource_type)::text<>'text'
+                       OR pg_typeof(resource_id)::text<>'text'
+                       OR pg_typeof(scope_key)::text<>'text'
+                       OR pg_typeof(outcome)::text<>'text'
+                       OR pg_typeof(reason)::text<>'text'
+                       OR pg_typeof(occurred_at)::text<>'text'
+                       OR (correlation_id IS NOT NULL AND pg_typeof(correlation_id)::text<>'text')
+                )""",
+            ),
+        ),
+    )
+
+
+class PostgreSQLFoundationAuditStore:
+    """Caller-managed Foundation audit append participant on one psycopg connection.
+
+    append_audit never commits or rolls back. transaction() owns a transaction
+    only when the connection is idle; inside a caller transaction psycopg
+    creates a savepoint, so the outer owner retains final commit/rollback.
+    """
+
+    def __init__(self, connection: Any) -> None:
+        if not callable(getattr(connection, "execute", None)) or not hasattr(connection, "info"):
+            raise TypeError("a caller-managed psycopg connection is required")
+        self._connection = connection
+        from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+
+        runner = PostgresSchemaMigrationRunner(connection)
+        if connection.info.transaction_status == 0:
+            runner.apply("group_foundation.audit_events", _audit_event_migrations())
+        else:
+            runner.verify("group_foundation.audit_events", _audit_event_migrations())
+
+    @property
+    def connection(self):
+        """Exact connection identity for Unit-of-Work composition."""
+        return self._connection
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        with self._connection.transaction():
+            yield
+
+    def append_audit(self, event: AuditEvent) -> None:
+        if not isinstance(event, AuditEvent):
+            raise TypeError("event must be a Foundation AuditEvent")
+        try:
+            self._connection.execute(
+                """INSERT INTO audit_events
+                   (event_id,actor_id,action,resource_type,resource_id,scope_key,
+                    outcome,reason,occurred_at,correlation_id)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (event.event_id, event.actor_id, event.action, event.resource_type,
+                 event.resource_id, event.scope_key, event.outcome, event.reason,
+                 event.occurred_at, event.correlation_id),
+            )
+        except Exception as exc:
+            if getattr(exc, "sqlstate", None) == "23505":
+                raise DuplicateRecordError(
+                    f"Audit event already exists: {event.event_id}"
+                ) from exc
+            raise

@@ -6248,3 +6248,11 @@
 - `8a8e1b60203d` ci(foundation): test PostgreSQL workforce write repository
 
 <!-- activity-event:push:8a8e1b60203d0aadb82c055454aec7ea845cdbc4 -->
+
+## 2026-12-11T22:48:10.883Z — Push to refs/heads/feat/foundation-postgres-workforce-write-repository: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b118f1024e4c` fix(foundation): keep scoped grant checks and writes in one transaction
+
+<!-- activity-event:push:b118f1024e4c9a63376778bd5d6615f4ddef5914 -->

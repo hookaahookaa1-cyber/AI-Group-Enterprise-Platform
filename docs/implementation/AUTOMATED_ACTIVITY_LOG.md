@@ -5859,3 +5859,11 @@
 - `0a2927dbe20e` docs(foundation): record PostgreSQL authorization read adapter
 
 <!-- activity-event:push:0a2927dbe20e8246fa3f1f2d96c2f4542d8eb3c0 -->
+
+## 2026-12-11T22:36:32.263Z — Git ref create: branch feat/foundation-postgres-agent-capability-store
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/foundation-postgres-agent-capability-store:c39c9a99b7c2320d0b209cb0637646074f6d5fd2 -->

@@ -2534,3 +2534,11 @@
 - `da2e8d6b9f80` refactor(tia): consume Foundation workforce facts through port
 
 <!-- activity-event:push:da2e8d6b9f8073e3ed7bd1bcbc812cec63c9395b -->
+
+## 2026-12-11T15:13:50.420Z — Push to refs/heads/feat/tia-foundation-workforce-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74651b0d2979` fix(tia): support narrow workforce read fixtures
+
+<!-- activity-event:push:74651b0d29796cb8031a7f9bddf4c4913e486f12 -->

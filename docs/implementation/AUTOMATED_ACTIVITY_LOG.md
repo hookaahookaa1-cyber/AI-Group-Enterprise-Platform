@@ -965,3 +965,11 @@
 - `758e4e4ad2dd` db(tia): add PostgreSQL Offer migration
 
 <!-- activity-event:push:758e4e4ad2dd50605365d30a65c0d3819440aebd -->
+
+## 2026-12-11T13:34:14.024Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5eb77b1de2e3` refactor(tia): inject Offer repository port
+
+<!-- activity-event:push:5eb77b1de2e3aaad6df073078868973e06b42ae3 -->

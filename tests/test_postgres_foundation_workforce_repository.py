@@ -193,6 +193,27 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         controller.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
         self.connection.commit()
 
+    def test_company_and_business_approval_records_use_their_canonical_tables(self):
+        self.seed_workforce()
+        self.repository.add_approval(ApprovalRecord(
+            "APR-CO", "company.finance.approve", "company:CO-001", OWNER, True,
+        ))
+        self.repository.add_approval(ApprovalRecord(
+            "APR-BUS", "business.finance.approve", "business:BUS-001", OWNER, True,
+        ))
+        self.connection.commit()
+        company_snapshot = self.repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "company.finance.approve",
+            Scope("GRP-001", company_id="CO-001"), owner_id=OWNER,
+        )
+        business_snapshot = self.repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "business.finance.approve",
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"), owner_id=OWNER,
+        )
+        self.assertTrue(company_snapshot.owner_approval_exists)
+        self.assertTrue(business_snapshot.owner_approval_exists)
+        self.connection.commit()
+
     def test_scoped_grant_and_audit_rollback_together_on_append_then_error(self):
         self.seed_workforce()
         self.repository.add_permission_definition(PermissionDefinition(

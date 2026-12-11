@@ -224,7 +224,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             evidence_digest="receipt-digest",
         )
         self.store.create_open(case)
-        self.assertEqual(len(asyncio.run(self.store.get("OVR-A", scope=self.scope)).case_id), 5)
+        self.assertEqual(asyncio.run(self.store.get("OVR-A", scope=self.scope)).case_id, "OVR-A")
         approval = VerifiedOwnerFinancialApproval(
             approval_ref="approval-A", authority="OWNER", owner_subject_id="owner-A",
             business_id="BUS-A", reservation_id="RSV-A", provider_id="PROVIDER-A",

@@ -1029,3 +1029,14 @@
 - `60f886527e3e` ci: add Offer SQLite/PostgreSQL conformance
 
 <!-- activity-event:push:60f886527e3e00e5a50848c69971ab7a1fdcfba9 -->
+
+## 2026-12-11T13:35:26.624Z — PR #1347 opened: feat(tia): add PostgreSQL Offer repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 60f886527e3e00e5a50848c69971ab7a1fdcfba9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5775937117:60f886527e3e00e5a50848c69971ab7a1fdcfba9 -->

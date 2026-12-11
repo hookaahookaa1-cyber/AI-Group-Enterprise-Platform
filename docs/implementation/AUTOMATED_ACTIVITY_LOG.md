@@ -27012,3 +27012,14 @@
 - `a2721eea32e8` ci: refresh DB2-A PostgreSQL conformance workflow
 
 <!-- activity-event:push:a2721eea32e8e840fb5f64dbcde9a103719699b6 -->
+
+## 2026-12-11T13:12:29.524Z — PR #1332 synchronize: feat(platform): add PostgreSQL schema migration runner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2721eea32e8e840fb5f64dbcde9a103719699b6
+- Base: main
+- Merged: false
+- Merge commit: b52560cea4d8c9a2453a65b5a34b56c72411781e
+
+<!-- activity-event:pull_request:synchronize:5775547558:a2721eea32e8e840fb5f64dbcde9a103719699b6 -->

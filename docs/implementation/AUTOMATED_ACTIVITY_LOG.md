@@ -25389,3 +25389,14 @@
 - `dcc2985baba2` ci(d03): run authorized research read contract tests
 
 <!-- activity-event:push:dcc2985baba26279d5a30236e3aa184d7992cd52 -->
+
+## 2026-12-11T11:11:01.863Z — PR #1324 opened: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dcc2985baba26279d5a30236e3aa184d7992cd52
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5773760167:dcc2985baba26279d5a30236e3aa184d7992cd52 -->

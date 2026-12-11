@@ -5005,3 +5005,11 @@
 - `c509798d4f2f` test(foundation): add PostgreSQL identity store conformance
 
 <!-- activity-event:push:c509798d4f2f093af889a1b4d6a09864b4b02ba9 -->
+
+## 2026-12-11T22:15:33.302Z — Push to refs/heads/feat/foundation-postgres-identity-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf3ad5975e32` feat(foundation): export PostgreSQL identity stores
+
+<!-- activity-event:push:cf3ad5975e3216108c175be9fe4d9b3e4050623b -->

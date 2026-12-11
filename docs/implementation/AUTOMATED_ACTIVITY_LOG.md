@@ -5463,3 +5463,11 @@
 - `133583a46dde` ci(foundation): include authorization read snapshot changes
 
 <!-- activity-event:push:133583a46dde81c8aceffc64a884ac9738fe5654 -->
+
+## 2026-12-11T22:25:48.412Z — Push to refs/heads/feat/foundation-postgres-auth-audit-participants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `97f326b15fb6` fix(foundation): correct authorization port exports
+
+<!-- activity-event:push:97f326b15fb68651aa6497a988cd6212a989d9dc -->

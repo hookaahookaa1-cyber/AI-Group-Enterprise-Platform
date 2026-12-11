@@ -6431,3 +6431,11 @@
 - `0a5d37acdb86` test(foundation): add PostgreSQL governance store conformance
 
 <!-- activity-event:push:0a5d37acdb86e82bf595a6e3c624d686f6a2f045 -->
+
+## 2026-12-11T22:55:26.734Z — Push to refs/heads/feat/foundation-postgres-governance-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05473b9a04cf` test(foundation): use explicit governance model imports
+
+<!-- activity-event:push:05473b9a04cf0e41c685ce90cd7de80a9c664455 -->

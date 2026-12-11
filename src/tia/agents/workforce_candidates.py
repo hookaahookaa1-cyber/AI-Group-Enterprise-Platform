@@ -20,6 +20,9 @@ from group_operating_systems.workforce.agent_repository import (
 )
 
 from .contracts import AgentTaskEnvelope
+from .foundation_workforce_port import (
+    FoundationWorkforcePort, RepositoryFoundationWorkforceAdapter,
+)
 from .recovery import (
     AgentExecutionPolicy,
     AgentWorkerCandidate,
@@ -45,15 +48,10 @@ class FoundationWorkerPrincipalReferenceResolver:
         if foundation_repository is None or not hasattr(foundation_repository, "identities"):
             raise TypeError("A Foundation identity registry is required")
         self.foundation_repository = foundation_repository
+        self.workforce_port = RepositoryFoundationWorkforceAdapter(foundation_repository)
 
     def resolve_principal_ref(self, worker_id: str) -> str:
-        identities = tuple(
-            item for item in self.foundation_repository.identities.values()
-            if item.employee_id == worker_id
-        )
-        if len(identities) != 1:
-            raise LookupError("Foundation principal identity is missing or ambiguous")
-        return f"principal:{identities[0].identity_id}"
+        return self.workforce_port.resolve_principal_ref(worker_id)
 
 
 class FoundationExactWorkforceAssignmentVerifier:
@@ -74,31 +72,14 @@ class FoundationExactWorkforceAssignmentVerifier:
         ):
             raise TypeError("A Foundation workforce registry is required")
         self.foundation_repository = foundation_repository
+        self.workforce_port = RepositoryFoundationWorkforceAdapter(foundation_repository)
 
     def has_active_assignment(
         self, employee_id: str, *, scope, allowed_role_ids: tuple[str, ...],
     ) -> bool:
-        repository = self.foundation_repository
-        if employee_id not in repository.employees or scope.group_id not in repository.groups:
-            return False
-        company = repository.companies.get(scope.company_id)
-        business = repository.businesses.get(scope.business_id)
-        if (
-            company is None or business is None
-            or company.group_id != scope.group_id
-            or business.group_id != scope.group_id
-            or business.company_id != scope.company_id
-        ):
-            return False
-        matches = tuple(
-            assignment for assignment in repository.assignments.values()
-            if assignment.employee_id == employee_id
-            and assignment.role_id in allowed_role_ids
-            and assignment.role_id in repository.roles
-            and AssignmentStatus(assignment.status) in self.ACTIVE_ASSIGNMENT_STATUSES
-            and assignment.scope == scope
+        return self.workforce_port.has_active_assignment(
+            employee_id, scope=scope, allowed_role_ids=allowed_role_ids,
         )
-        return len(matches) == 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,6 +125,7 @@ class TIAWorkforceCandidateResolver:
         assignment_verifier,
         profile_repository: SQLiteAgentCapabilityRepository,
         matching_engine: AgentCapabilityMatchingEngine,
+        foundation_workforce_port: FoundationWorkforcePort | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         if foundation_repository is None or not all(
@@ -157,6 +139,11 @@ class TIAWorkforceCandidateResolver:
         )):
             raise ValueError("All authoritative candidate-resolution dependencies are required")
         self.foundation_repository = foundation_repository
+        self.foundation_workforce_port = (
+            foundation_workforce_port
+            if foundation_workforce_port is not None
+            else RepositoryFoundationWorkforceAdapter(foundation_repository)
+        )
         self.principal_reference_resolver = principal_reference_resolver
         self.assignment_verifier = assignment_verifier
         self.profile_repository = profile_repository
@@ -233,20 +220,16 @@ class TIAWorkforceCandidateResolver:
         def reject(code: str) -> WorkerCandidateRejection:
             return WorkerCandidateRejection(worker_id, code)
 
-        employee = self.foundation_repository.employees.get(worker_id)
-        if employee is None:
+        directory_record = self.foundation_workforce_port.get_worker_directory_record(worker_id)
+        if directory_record is None:
             return reject("FOUNDATION_EMPLOYEE_NOT_FOUND")
-        if getattr(employee, "workforce_type", None) != "virtual":
+        if directory_record.workforce_type != "virtual":
             return reject("WORKFORCE_TYPE_NOT_VIRTUAL")
 
-        identities = tuple(
-            item for item in self.foundation_repository.identities.values()
-            if item.employee_id == worker_id
-        )
-        if len(identities) != 1:
+        if len(directory_record.identities) != 1:
             return reject("FOUNDATION_IDENTITY_NOT_UNIQUE")
-        identity = identities[0]
-        if getattr(identity, "principal_type", None) != "virtual_agent":
+        identity = directory_record.identities[0]
+        if identity.principal_type != "virtual_agent":
             return reject("FOUNDATION_PRINCIPAL_KIND_NOT_VIRTUAL_AGENT")
         if IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             return reject("FOUNDATION_IDENTITY_NOT_ACTIVE")

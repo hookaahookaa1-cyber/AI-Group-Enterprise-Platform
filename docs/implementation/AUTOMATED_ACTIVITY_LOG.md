@@ -941,3 +941,11 @@
 - `27f3b087d534` refactor(tia): extract portable Offer codec
 
 <!-- activity-event:push:27f3b087d5341f4a83358d1a8dd0f10452c31c28 -->
+
+## 2026-12-11T13:33:34.093Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `15cef4d75790` refactor(tia): share Offer repository port and codec
+
+<!-- activity-event:push:15cef4d75790893e383a2dd2a9c6acae37c7bb02 -->

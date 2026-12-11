@@ -79,7 +79,7 @@ class SQLiteTradeRequestRepository:
         ).fetchone()
         if row is None:
             raise TradeRequestNotFound(request_id)
-        return self._load(row[0])
+        return load_trade_request(row[0])
 
     def save(self, request: TradeRequest, *, expected_version: int) -> TradeRequest:
         if not isinstance(request, TradeRequest):
@@ -98,7 +98,7 @@ class SQLiteTradeRequestRepository:
              WHERE request_id = ? AND version = ?
             """,
             (
-                request.status.value, request.version, self._dump(request),
+                request.status.value, request.version, dump_trade_request(request),
                 request.request_id, expected_version,
             ),
         )
@@ -120,4 +120,4 @@ class SQLiteTradeRequestRepository:
             """,
             (business_id, limit),
         ).fetchall()
-        return tuple(self._load(row[0]) for row in rows)
+        return tuple(load_trade_request(row[0]) for row in rows)

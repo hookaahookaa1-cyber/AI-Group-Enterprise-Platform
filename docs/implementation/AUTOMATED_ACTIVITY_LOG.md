@@ -3576,3 +3576,14 @@
 - `bd3f6e4ae869` docs(tia): record AgentTaskStore port validation
 
 <!-- activity-event:push:bd3f6e4ae86907a29ebfa2f503cd6d1ec3b1b6a0 -->
+
+## 2026-12-11T15:55:21.786Z — PR #1373 opened: docs(tia): record provider-neutral AgentTaskStore port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bd3f6e4ae86907a29ebfa2f503cd6d1ec3b1b6a0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5778292009:bd3f6e4ae86907a29ebfa2f503cd6d1ec3b1b6a0 -->

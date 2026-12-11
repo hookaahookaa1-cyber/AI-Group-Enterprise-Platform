@@ -296,8 +296,9 @@ class PostgreSQLProviderUsageGuard:
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 cur.execute(
-                    f"SELECT {self._RESERVATION},p.provider_id,p.service_id "
-                    "FROM provider_usage_reservations r JOIN provider_usage_policies p ON p.policy_id=r.policy_id "
+                    "SELECT " + ",".join(f"r.{name}" for name in self._RESERVATION.split(",")) +
+                    ",p.provider_id,p.service_id FROM provider_usage_reservations r "
+                    "JOIN provider_usage_policies p ON p.policy_id=r.policy_id "
                     "WHERE r.reservation_id=%s AND r.business_id=%s FOR UPDATE OF r",
                     (reservation_id, business_id),
                 )

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
 
-from group_foundation.models import Scope
 
-from .models import VerificationCheck, VerificationOutcome
+from .models import VerificationCheck
+from .codec import dump_verification_check, load_verification_check
+from .repository import VerificationRepository, VerificationRepositoryError, VerificationAlreadyExists
 
 
 class SQLiteVerificationRepository:
@@ -29,59 +29,37 @@ class SQLiteVerificationRepository:
             """
         )
 
+    @property
+    def connection(self):
+        return self._connection
+
     @staticmethod
     def _dump(item: VerificationCheck) -> str:
-        return json.dumps({
-            "check_id": item.check_id,
-            "scope": {
-                "group_id": item.scope.group_id,
-                "company_id": item.scope.company_id,
-                "business_id": item.scope.business_id,
-            },
-            "counterparty_id": item.counterparty_id,
-            "criterion_key": item.criterion_key,
-            "outcome": item.outcome.value,
-            "evidence_ids": list(item.evidence_ids),
-            "rationale": item.rationale,
-            "reviewed_by": item.reviewed_by,
-            "reviewed_at": item.reviewed_at,
-        }, separators=(",", ":"), sort_keys=True)
+        return dump_verification_check(item)
 
     @staticmethod
     def _load(raw: str) -> VerificationCheck:
-        data = json.loads(raw)
-        scope = data["scope"]
-        return VerificationCheck(
-            check_id=data["check_id"],
-            scope=Scope(
-                scope["group_id"], company_id=scope.get("company_id"),
-                business_id=scope.get("business_id"),
-            ),
-            counterparty_id=data["counterparty_id"],
-            criterion_key=data["criterion_key"],
-            outcome=VerificationOutcome(data["outcome"]),
-            evidence_ids=tuple(data["evidence_ids"]),
-            rationale=data["rationale"],
-            reviewed_by=data["reviewed_by"],
-            reviewed_at=data["reviewed_at"],
-        )
+        return load_verification_check(raw)
 
     def add(self, item: VerificationCheck) -> VerificationCheck:
         if not isinstance(item, VerificationCheck):
             raise TypeError("item must be a VerificationCheck")
-        self._connection.execute(
-            """
-            INSERT INTO tia_verification_checks
-                (check_id, group_id, business_id, counterparty_id,
-                 criterion_key, reviewed_at, record_json)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                item.check_id, item.scope.group_id, item.scope.business_id,
-                item.counterparty_id, item.criterion_key, item.reviewed_at,
-                self._dump(item),
-            ),
-        )
+        try:
+            self._connection.execute(
+                """
+                INSERT INTO tia_verification_checks
+                    (check_id, group_id, business_id, counterparty_id,
+                     criterion_key, reviewed_at, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    item.check_id, item.scope.group_id, item.scope.business_id,
+                    item.counterparty_id, item.criterion_key, item.reviewed_at,
+                    self._dump(item),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise VerificationAlreadyExists(item.check_id) from exc
         return item
 
     def list_for_counterparty(

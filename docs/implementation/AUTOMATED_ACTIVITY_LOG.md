@@ -26479,3 +26479,11 @@
 - `207ae6bc8740` test(tia): share request repository conformance across adapters
 
 <!-- activity-event:push:207ae6bc87406612f9a9f569ea942df893a686b6 -->
+
+## 2026-12-11T12:37:31.699Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d21a17a59286` ci(tia): run shared repository conformance on both adapters
+
+<!-- activity-event:push:d21a17a592863d1aeda5ab1507c64817c0912047 -->

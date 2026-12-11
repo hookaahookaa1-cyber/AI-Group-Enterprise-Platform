@@ -27,6 +27,7 @@ from tia.agents.usage_overrun import (
     ProviderUsageOverrunCase, VerifiedOwnerFinancialApproval,
     TIAProviderUsageOverrunService, UsageOverrunDenied, UsageOverrunConflict,
     FoundationOwnerFinancialApprovalVerifier,
+    RepositoryFoundationProviderUsageOverrunApprovalAdapter,
 )
 
 
@@ -394,6 +395,47 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             foundation_verifier=foundation_verifier, owner_id="OWNER",
         )
         return app, repository, artifact, adapter
+
+    async def test_foundation_approval_port_exposes_exact_connection_and_reads_live_artifact(self):
+        app, repository, artifact, adapter = self._foundation_owner_approval()
+        self.assertIs(adapter.connection, self.connection)
+        port = adapter.foundation_approval_port
+        self.assertIs(port.connection, self.connection)
+        live_artifact = port.get_artifact(artifact.artifact_id)
+        self.assertEqual(live_artifact.artifact_id, artifact.artifact_id)
+        self.assertEqual(live_artifact.state, UsageOverrunApprovalState.APPROVED)
+        self.assertTrue(port.verify_artifact(
+            artifact.artifact_id, expected=live_artifact,
+        ))
+
+    def test_foundation_approval_port_rejects_verifier_from_another_repository(self):
+        repository = SQLiteRegistryRepository(connection=self.connection)
+        verifier = FoundationProviderUsageOverrunApprovalVerifier(
+            repository, owner_id="OWNER",
+        )
+        other_repository = SimpleNamespace(
+            connection=self.connection,
+            provider_usage_overrun_approvals={},
+        )
+        with self.assertRaisesRegex(ValueError, "exact approval repository"):
+            RepositoryFoundationProviderUsageOverrunApprovalAdapter(
+                other_repository, verifier,
+            )
+
+    def test_foundation_approval_port_fails_closed_without_refreshable_read_model(self):
+        repository = SimpleNamespace(provider_usage_overrun_approvals={"APPROVAL-1": object()})
+
+        class Verifier:
+            _repository = repository
+
+            def verify(self, approval_ref, *, expected):
+                return True
+
+        port = RepositoryFoundationProviderUsageOverrunApprovalAdapter(
+            repository, Verifier(),
+        )
+        with self.assertRaisesRegex(PermissionError, "unavailable"):
+            port.get_artifact("APPROVAL-1")
 
     async def test_foundation_snapshot_revalidation_shares_settlement_transaction(self):
         app, repository, artifact, adapter = self._foundation_owner_approval()

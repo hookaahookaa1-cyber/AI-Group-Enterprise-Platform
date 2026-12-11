@@ -172,16 +172,20 @@ def build_sqlite_tia_usage_overrun_service(
     from group_foundation.usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier
     from .sqlite_reconciliation import SQLiteTIAReconciliationStore
     from .usage_overrun import (
-        FoundationOwnerFinancialApprovalVerifier, TIAProviderUsageOverrunService,
+        FoundationOwnerFinancialApprovalVerifier,
+        RepositoryFoundationProviderUsageOverrunApprovalAdapter,
+        TIAProviderUsageOverrunService,
     )
 
     owner_id = foundation.access.owner_id
     foundation_verifier = FoundationProviderUsageOverrunApprovalVerifier(
         foundation.repository, owner_id=owner_id,
     )
+    foundation_approval_port = RepositoryFoundationProviderUsageOverrunApprovalAdapter(
+        foundation.repository, foundation_verifier,
+    )
     approval_verifier = FoundationOwnerFinancialApprovalVerifier(
-        foundation_repository=foundation.repository,
-        foundation_verifier=foundation_verifier,
+        foundation_approval_port=foundation_approval_port,
         owner_id=owner_id,
     )
     authorizer = FoundationProviderUsageOverrunAuthorizer(

@@ -32,10 +32,13 @@ class SQLiteTIAUsageOverrunStore:
         self.usage_guard = usage_guard
         self.foundation_approval_revalidator = foundation_approval_revalidator
         if foundation_approval_revalidator is not None:
-            foundation_repository = getattr(foundation_approval_revalidator, "repository", None)
-            if getattr(foundation_repository, "connection", None) is not connection:
+            approval_connection = getattr(foundation_approval_revalidator, "connection", None)
+            if approval_connection is None:
+                foundation_repository = getattr(foundation_approval_revalidator, "repository", None)
+                approval_connection = getattr(foundation_repository, "connection", None)
+            if approval_connection is not connection:
                 raise ValueError(
-                    "Foundation approval repository must use the exact TIA settlement connection"
+                    "Foundation approval participant must use the exact TIA settlement connection"
                 )
         self.connection.row_factory = sqlite3.Row
         self.connection.executescript(

@@ -25,5 +25,6 @@ __all__ = [
     "FoundationProviderUsageApprovalVerifier", "provider_usage_approval_action",
     "FoundationProviderUsageOverrunApprovalVerifier", "ProviderUsageOverrunApproval",
     "UsageOverrunApprovalState", "PostgreSQLWorkloadCredentialReplayStore",
-    "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore", "PostgreSQLFoundationAuditStore",\n    "FoundationAuthorizationReadPort", "ScopeAuthorizationSnapshot",
+    "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore", "PostgreSQLFoundationAuditStore",
+    "FoundationAuthorizationReadPort", "ScopeAuthorizationSnapshot",
 ]

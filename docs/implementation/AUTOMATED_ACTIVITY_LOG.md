@@ -26963,3 +26963,14 @@
 - `f677fc5da1af` fix(platform): serialize migration bootstrap and close owned verify transactions
 
 <!-- activity-event:push:f677fc5da1af37da7b036f5448c3199e49e65e49 -->
+
+## 2026-12-11T13:11:59.511Z — PR #1332 synchronize: feat(platform): add PostgreSQL schema migration runner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f677fc5da1af37da7b036f5448c3199e49e65e49
+- Base: main
+- Merged: false
+- Merge commit: 4e5ec79aa97ab25a452d4b379c04f964c6792aad
+
+<!-- activity-event:pull_request:synchronize:5775547558:f677fc5da1af37da7b036f5448c3199e49e65e49 -->

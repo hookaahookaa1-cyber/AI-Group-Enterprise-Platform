@@ -26955,3 +26955,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48789362360:1:success -->
+
+## 2026-12-11T13:11:57.327Z — Push to refs/heads/feat/postgres-schema-migration-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f677fc5da1af` fix(platform): serialize migration bootstrap and close owned verify transactions
+
+<!-- activity-event:push:f677fc5da1af37da7b036f5448c3199e49e65e49 -->

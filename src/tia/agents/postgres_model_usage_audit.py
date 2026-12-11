@@ -52,13 +52,14 @@ class PostgreSQLModelUsageAuditOutboxRelay:
     def pending(self, *, limit: int = 100) -> tuple[ModelUsageOutboxRecord, ...]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
-        with self.connection.cursor() as cur:
-            cur.execute(
-                f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
-                "WHERE delivery_state='PENDING' ORDER BY event_time,outbox_id LIMIT %s",
-                (limit,),
-            )
-            rows = cur.fetchall()
+        with self.connection.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
+                    "WHERE delivery_state='PENDING' ORDER BY event_time,outbox_id LIMIT %s",
+                    (limit,),
+                )
+                rows = cur.fetchall()
         return tuple(self._record(row) for row in rows)
 
     @staticmethod
@@ -99,15 +100,16 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         return True
 
     def snapshot(self) -> ModelUsageOutboxSnapshot:
-        with self.connection.cursor() as cur:
-            cur.execute(
-                """SELECT
-                    COUNT(*) FILTER (WHERE delivery_state='PENDING'),
-                    COUNT(*) FILTER (WHERE delivery_state='DELIVERED'),
-                    MIN(event_time) FILTER (WHERE delivery_state='PENDING')
-                FROM tia_model_usage_audit_outbox"""
-            )
-            pending, delivered, oldest = cur.fetchone()
+        with self.connection.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    """SELECT
+                        COUNT(*) FILTER (WHERE delivery_state='PENDING'),
+                        COUNT(*) FILTER (WHERE delivery_state='DELIVERED'),
+                        MIN(event_time) FILTER (WHERE delivery_state='PENDING')
+                    FROM tia_model_usage_audit_outbox"""
+                )
+                pending, delivered, oldest = cur.fetchone()
         return ModelUsageOutboxSnapshot(
             pending_count=int(pending or 0), delivered_count=int(delivered or 0),
             oldest_pending_at=oldest,
@@ -153,12 +155,13 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         return actor_id
 
     def relay_one(self, outbox_id: str) -> bool:
-        with self.connection.cursor() as cur:
-            cur.execute(
-                f"SELECT {self._COLUMNS},delivery_state FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
-                (outbox_id,),
-            )
-            row = cur.fetchone()
+        with self.connection.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    f"SELECT {self._COLUMNS},delivery_state FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                    (outbox_id,),
+                )
+                row = cur.fetchone()
         if row is None:
             raise ModelUsageAuditRelayError("model-usage outbox record does not exist")
         item = self._record(row[:20])

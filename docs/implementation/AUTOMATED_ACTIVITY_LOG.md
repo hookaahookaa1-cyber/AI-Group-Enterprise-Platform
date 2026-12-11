@@ -3715,3 +3715,11 @@
 - `56c6f84a07e4` test(tia): close test connection and cover release semantics
 
 <!-- activity-event:push:56c6f84a07e42851af0fa695fd640648fc083164 -->
+
+## 2026-12-11T16:20:14.995Z — Push to refs/heads/feat/tia-postgres-tool-invocation-ledger: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8736395e8e8e` ci(tia): run PostgreSQL tool invocation ledger conformance
+
+<!-- activity-event:push:8736395e8e8ee89fa872d2f53ded9a3c3f0977b6 -->

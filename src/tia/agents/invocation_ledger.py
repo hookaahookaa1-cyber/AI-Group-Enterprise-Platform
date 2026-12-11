@@ -13,6 +13,7 @@ from typing import Protocol, TYPE_CHECKING
 from group_foundation.models import Scope
 
 if TYPE_CHECKING:
+    from .task_store import AgentTaskStore
     from .tool_broker import ToolCallResult
 
 
@@ -43,7 +44,7 @@ class ToolInvocationLedger(Protocol):
     def claim_fenced(
         self, *, task_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
-        lease_validator, fencing_generation: int, worker_id: str, attempt_id: str,
+        lease_validator: AgentTaskStore, fencing_generation: int, worker_id: str, attempt_id: str,
     ) -> ToolCallResult | None:
         """Atomically validate a governed task lease and claim its effect record."""
         ...
@@ -157,7 +158,9 @@ class SQLiteTIAToolInvocationLedger:
         connection. The lock covers the lease read and invocation claim only;
         downstream adapter execution remains outside the transaction.
         """
-        validator_connection = getattr(lease_validator, "db", None)
+        validator_connection = getattr(lease_validator, "connection", None)
+        if validator_connection is None:
+            validator_connection = getattr(lease_validator, "db", None)
         if validator_connection is not self.connection:
             raise ToolInvocationLeaseFenceRejected(
                 "Fenced invocation claim requires the task store and invocation ledger to share one connection"

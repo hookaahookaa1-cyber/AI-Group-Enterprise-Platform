@@ -9,6 +9,7 @@ from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import (
     AgentTaskConflict, AgentTaskLeaseError, SQLiteAgentTaskStore, StoredTaskState,
 )
+from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 
 
 class SQLiteAgentTaskStoreTests(unittest.TestCase):
@@ -28,6 +29,40 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
 
     def tearDown(self):
         self.db.close()
+
+    def test_task_store_exposes_provider_neutral_connection_identity(self):
+        self.assertIs(self.store.connection, self.db)
+
+    def test_fenced_invocation_claim_accepts_task_store_port_without_sqlite_db_attribute(self):
+        ledger = SQLiteTIAToolInvocationLedger(self.db)
+        self.db.commit()
+
+        class LeaseValidator:
+            connection = self.db
+
+            def is_attempt_current(
+                self, task_id, worker_id, attempt_id, fencing_generation,
+            ):
+                return (
+                    task_id == "TASK-PORT"
+                    and worker_id == "EMP-1"
+                    and attempt_id == "ATTEMPT-1"
+                    and fencing_generation == 1
+                )
+
+        result = ledger.claim_fenced(
+            task_id="TASK-PORT", scope=self.task.scope,
+            tool_ref="tia.test.tool:1", idempotency_key="idem-port",
+            payload_digest="a" * 64, allow_completed_replay=False,
+            lease_validator=LeaseValidator(), fencing_generation=1,
+            worker_id="EMP-1", attempt_id="ATTEMPT-1",
+        )
+        self.assertIsNone(result)
+        row = self.db.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            ("TASK-PORT",),
+        ).fetchone()
+        self.assertEqual(row[0], "started")
 
     def _result(self):
         return AgentTaskResult(

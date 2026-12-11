@@ -1,0 +1,255 @@
+"""PostgreSQL 17 conformance for shared TIA reconciliation/overrun transactions."""
+import asyncio
+import os
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from pathlib import Path
+import unittest
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from group_foundation.models import Scope
+from ai_group_platform.usage import (
+    ProviderUsagePolicy, UsageSettlementExceeded, UsageReservationStatus,
+)
+from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
+from tia.agents.postgres_reconciliation import PostgreSQLTIAReconciliationStore
+from tia.agents.reconciliation import (
+    ReconciliationAction, ReconciliationNotFound, ReconciliationStatus, ReconciliationCase, VerifiedEvidence,
+)
+from tia.agents.usage_overrun import (
+    ProviderUsageOverrunCase, UsageOverrunConflict, VerifiedOwnerFinancialApproval,
+)
+
+
+DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
+class PostgreSQLTIAReconciliationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.connection = psycopg.connect(DSN)
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS tia_reconciliation_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_provider_usage_overruns CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_reconciliation_cases CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_tool_invocations CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_reservations CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
+            cur.execute(Path("db/migrations/tia/0012_create_tia_tool_invocations.sql").read_text())
+            cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
+            cur.execute(Path("db/migrations/tia/0016_create_tia_reconciliation.sql").read_text())
+        cls.connection.commit()
+        cls.ledger = PostgreSQLTIAToolInvocationLedger(cls.connection)
+        cls.guard = PostgreSQLProviderUsageGuard(cls.connection)
+
+    @classmethod
+    def tearDownClass(cls):
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS tia_reconciliation_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_provider_usage_overruns CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_reconciliation_cases CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_tool_invocations CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_reservations CASCADE")
+            cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
+        cls.connection.commit()
+        cls.connection.close()
+
+    def setUp(self):
+        with self.connection.cursor() as cur:
+            cur.execute("TRUNCATE tia_reconciliation_audit_outbox,tia_provider_usage_overruns,"
+                        "tia_reconciliation_cases,tia_tool_invocations,provider_usage_audit_outbox,"
+                        "provider_usage_reservations,provider_usage_policies CASCADE")
+        self.connection.commit()
+        self.scope = Scope("GROUP-A", "COMPANY-A", "BUS-A")
+        self.now = datetime.now(timezone.utc)
+        self.guard.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-A", business_id="BUS-A", provider_id="PROVIDER-A",
+            service_id="search", window_start=self.now-timedelta(minutes=1),
+            window_end=self.now+timedelta(hours=1), unit_limit=10, spend_limit=Decimal("0"),
+        ))
+        self.store = PostgreSQLTIAReconciliationStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+        )
+
+    def seed_invocation(self, *, task="TASK-A", tool="tool-contract-v1", key="attempt-A", digest="payload-digest"):
+        with self.connection.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO tia_tool_invocations
+                    (task_id,tool_ref,idempotency_key,group_id,company_id,business_id,payload_digest,status,result_json)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,'outcome_unknown',NULL)""",
+                    (task, tool, key, self.scope.group_id, self.scope.company_id, self.scope.business_id, digest),
+                )
+
+    def seed_reservation(self, *, reservation="RSV-A", key="usage-A", units=2):
+        return self.guard.reserve(
+            policy_id="POLICY-A", business_id="BUS-A", idempotency_key=key,
+            units=units, reserved_cost=Decimal("0"), currency="USD",
+            occurred_at=self.now, reservation_id=reservation,
+        )
+
+    def standard_case(self, reservation):
+        return ReconciliationCase(
+            case_id="CASE-A", scope=self.scope, task_id="TASK-A",
+            executor_role_id="tia.agent.research", provider_id="PROVIDER-A",
+            provider_contract_version="provider-v1", service_id="search",
+            tool_id="search-tool", tool_contract_ref="tool-contract-v1",
+            invocation_idempotency_key="attempt-A", usage_reservation_id=reservation.reservation_id,
+            usage_policy_id="POLICY-A", payload_digest="payload-digest",
+            reserved_units=reservation.units, reserved_cost=reservation.reserved_cost,
+            currency=reservation.currency,
+        )
+
+    def evidence(self, action):
+        if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
+            units, cost = 1, Decimal("0")
+        else:
+            units, cost = None, None
+        return VerifiedEvidence(
+            action=action, provider_id="PROVIDER-A", contract_version="provider-v1",
+            service_id="search", request_or_attempt_ref="provider-request-A",
+            units=units, actual_cost=cost, currency="USD",
+            evidence_digest=f"evidence-{action.value}", submitted_by="reviewer-1",
+        )
+
+    def test_standard_confirmed_result_atomically_settles_all_three_records(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+        result = asyncio.run(self.store.settle_both(
+            case, self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT),
+            actor_role_id="tia.agent.research",
+        ))
+        self.assertEqual(result.invocation_status, "reconciled_result")
+        self.assertEqual(result.usage_status, "SETTLED")
+        stored = asyncio.run(self.store.get("CASE-A", scope=self.scope))
+        self.assertEqual(stored.status, ReconciliationStatus.RESOLVED_SETTLED)
+        self.assertEqual(self.guard.get_reservation("RSV-A", business_id="BUS-A").status, UsageReservationStatus.SETTLED)
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
+            self.assertEqual(cur.fetchone()[0], "reconciled_result")
+        self.assertEqual(self.store.pending_audit_outbox().__len__(), 1)
+        retry = asyncio.run(self.store.settle_both(
+            case, self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT),
+            actor_role_id="tia.agent.research",
+        ))
+        self.assertEqual(retry, result)
+
+    def test_confirmed_non_execution_releases_usage_and_sets_explicit_invocation_state(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+        result = asyncio.run(self.store.release_both(
+            case, self.evidence(ReconciliationAction.RELEASE_CONFIRMED_NOT_EXECUTED),
+            actor_role_id="tia.agent.research",
+        ))
+        self.assertEqual(result.invocation_status, "not_executed")
+        self.assertEqual(result.usage_status, "RELEASED")
+        self.assertEqual(self.guard.get_reservation("RSV-A", business_id="BUS-A").status, UsageReservationStatus.RELEASED)
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
+            self.assertEqual(cur.fetchone()[0], "not_executed")
+
+    def test_exact_scope_read_and_case_creation_are_enforced(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+        with self.assertRaises(ReconciliationNotFound):
+            asyncio.run(self.store.get("CASE-A", scope=Scope("GROUP-X","COMPANY-A","BUS-A")))
+        with self.assertRaises(ReconciliationNotFound):
+            asyncio.run(self.store.get("missing", scope=self.scope))
+
+    def test_outbox_failure_rolls_back_case_usage_and_invocation_together(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+        with self.connection.cursor() as cur:
+            cur.execute("""
+                CREATE OR REPLACE FUNCTION reject_tia_reconciliation_outbox()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'reconciliation outbox unavailable'; END;
+                $$
+            """)
+            cur.execute("""
+                CREATE TRIGGER reject_reconciliation_outbox
+                BEFORE INSERT ON tia_reconciliation_audit_outbox
+                FOR EACH ROW EXECUTE FUNCTION reject_tia_reconciliation_outbox()
+            """)
+        self.connection.commit()
+        with self.assertRaises(psycopg.errors.RaiseException):
+            asyncio.run(self.store.settle_both(
+                case, self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT),
+                actor_role_id="tia.agent.research",
+            ))
+        with self.connection.cursor() as cur:
+            cur.execute("DROP TRIGGER reject_reconciliation_outbox ON tia_reconciliation_audit_outbox")
+            cur.execute("DROP FUNCTION reject_tia_reconciliation_outbox()")
+            cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
+            self.assertEqual(cur.fetchone()[0], "outcome_unknown")
+            cur.execute("SELECT status FROM provider_usage_reservations WHERE reservation_id='RSV-A'")
+            self.assertEqual(cur.fetchone()[0], "RESERVED")
+            cur.execute("SELECT status FROM tia_reconciliation_cases WHERE case_id='CASE-A'")
+            self.assertEqual(cur.fetchone()[0], "OPEN")
+        self.connection.commit()
+
+    def test_overrun_case_is_recorded_but_cannot_settle_without_foundation_participant(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation(units=1)
+        with self.assertRaises(UsageSettlementExceeded):
+            self.guard.settle(
+                reservation.reservation_id, business_id="BUS-A", actual_units=2,
+                actual_cost=Decimal("0"), settled_at=self.now,
+            )
+        case = ProviderUsageOverrunCase(
+            case_id="OVR-A", scope=self.scope, task_id="TASK-A",
+            executor_role_id="tia.agent.finance", provider_id="PROVIDER-A",
+            provider_contract_version="provider-v1", service_id="search",
+            tool_id="search-tool", tool_contract_ref="tool-contract-v1",
+            invocation_idempotency_key="attempt-A", payload_digest="payload-digest",
+            reservation_id="RSV-A", policy_id="POLICY-A", reserved_units=1,
+            reserved_cost=Decimal("0"), actual_units=2, actual_cost=Decimal("0"),
+            currency="USD", provider_request_id="request-A", provider_receipt_ref="receipt-A",
+            evidence_digest="receipt-digest",
+        )
+        self.store.create_open(case)
+        self.assertEqual(asyncio.run(self.store.get("OVR-A", scope=self.scope)).case_id, "OVR-A")
+        approval = VerifiedOwnerFinancialApproval(
+            approval_ref="approval-A", authority="OWNER", owner_subject_id="owner-A",
+            business_id="BUS-A", reservation_id="RSV-A", provider_id="PROVIDER-A",
+            service_id="search", approved_units=2, approved_cost=Decimal("0"),
+            currency="USD", expires_at=self.now+timedelta(hours=1), evidence_digest="approval-digest",
+        )
+        with self.assertRaises(UsageOverrunConflict):
+            asyncio.run(self.store.settle_overrun(case, approval, actor_role_id="tia.agent.finance"))
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT status FROM provider_usage_reservations WHERE reservation_id='RSV-A'")
+            self.assertEqual(cur.fetchone()[0], "RECONCILIATION_REQUIRED")
+            cur.execute("SELECT status FROM tia_provider_usage_overruns WHERE case_id='OVR-A'")
+            self.assertEqual(cur.fetchone()[0], "OPEN")
+
+    def test_constructor_requires_exact_connection_participants(self):
+        other = psycopg.connect(DSN)
+        try:
+            other_guard = PostgreSQLProviderUsageGuard(other)
+            with self.assertRaises(ValueError):
+                PostgreSQLTIAReconciliationStore(
+                    self.connection, invocation_ledger=self.ledger, usage_guard=other_guard,
+                )
+        finally:
+            other.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

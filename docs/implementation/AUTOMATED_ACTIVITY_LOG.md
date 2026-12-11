@@ -3364,3 +3364,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48817777226:1:success -->
+
+## 2026-12-11T15:50:04.203Z — PR #1371 closed: docs(tia): record Foundation workload authorization port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94ddaafa65f8e794489dd9cfc3f89cd124915250
+- Base: main
+- Merged: true
+- Merge commit: 575143361ae2b5f6b652fc12fd31e2e6a3fb45a5
+
+<!-- activity-event:pull_request:closed:5778184326:94ddaafa65f8e794489dd9cfc3f89cd124915250 -->

@@ -25487,3 +25487,14 @@
 - `6412a1760ca8` feat(tia): add D03 application service read adapter
 
 <!-- activity-event:push:6412a1760ca89741b364d5e1d2a4e618506348d5 -->
+
+## 2026-12-11T11:13:10.114Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6412a1760ca89741b364d5e1d2a4e618506348d5
+- Base: main
+- Merged: false
+- Merge commit: 05296119a17ba6073dbd4933aa57e89c03cdfeec
+
+<!-- activity-event:pull_request:synchronize:5773760167:6412a1760ca89741b364d5e1d2a4e618506348d5 -->

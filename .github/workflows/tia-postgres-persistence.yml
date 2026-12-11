@@ -173,7 +173,7 @@ jobs:
             tests/test_tia_postgres_repository.py \
             tests/test_tia_postgres_tool_invocation_ledger.py \
             tests/test_tia_postgres_agent_task_store.py \
-            tests/test_tia_postgres_model_invocation_ledger.py \\
-            tests/test_tia_postgres_model_usage_governance.py \\
+            tests/test_tia_postgres_model_invocation_ledger.py \
+            tests/test_tia_postgres_model_usage_governance.py \
             tests/test_tia_model_usage_governance.py \
             tests/test_tia_trade_request_conformance.py

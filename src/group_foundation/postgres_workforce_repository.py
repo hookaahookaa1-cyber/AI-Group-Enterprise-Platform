@@ -265,7 +265,7 @@ class PostgreSQLFoundationWorkforceRepository:
         with self._read_transaction():
             row = self._connection.execute(
                 """SELECT company_id,group_id,name,operating_status
-                   FROM companies WHERE company_id=%s""",
+                   FROM companies WHERE company_id=%s FOR KEY SHARE""",
                 (company_id,),
             ).fetchone()
         return Company(*row) if row is not None else None
@@ -274,7 +274,7 @@ class PostgreSQLFoundationWorkforceRepository:
         with self._read_transaction():
             row = self._connection.execute(
                 """SELECT business_id,group_id,company_id,name,operating_status
-                   FROM businesses WHERE business_id=%s""",
+                   FROM businesses WHERE business_id=%s FOR KEY SHARE""",
                 (business_id,),
             ).fetchone()
         return Business(*row) if row is not None else None
@@ -291,7 +291,7 @@ class PostgreSQLFoundationWorkforceRepository:
         with self._read_transaction():
             row = self._connection.execute(
                 """SELECT permission_id,description,owner_reserved,status,approved_by
-                   FROM permission_catalog WHERE permission_id=%s""",
+                   FROM permission_catalog WHERE permission_id=%s FOR SHARE""",
                 (permission_id,),
             ).fetchone()
         if row is None:
@@ -305,7 +305,7 @@ class PostgreSQLFoundationWorkforceRepository:
             row = self._connection.execute(
                 """SELECT grant_id,subject_id,permission,group_id,company_id,business_id,
                           approved_by,active
-                   FROM scoped_permission_grants WHERE grant_id=%s""",
+                   FROM scoped_permission_grants WHERE grant_id=%s FOR UPDATE""",
                 (grant_id,),
             ).fetchone()
         if row is None:

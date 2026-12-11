@@ -27185,3 +27185,11 @@
 - `333d0d170d6f` feat(tia): expose request adapter connection identity
 
 <!-- activity-event:push:333d0d170d6f785e0a4b10c237ca07d07ca3a287 -->
+
+## 2026-12-11T13:15:12.772Z — Push to refs/heads/feat/postgres-unit-of-work: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `717c3137673a` test(platform): add PostgreSQL Unit-of-Work conformance
+
+<!-- activity-event:push:717c3137673a481257593ca324591a66789243a8 -->

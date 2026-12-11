@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Tracking issue:** #1327  
-**Status:** Discovery baseline; implementation not yet accepted  
+**Status:** Trade Request vertical slice implemented and CI-accepted; remaining TIA persistence rollout tracked in #1329  
 **Scope:** TIA non-production MVP persistence only
 
 ## 1. Objective
@@ -113,3 +113,23 @@ This plan does not claim:
 - a TIA schema has been deployed to Supabase;
 - identity, authorization, audit, W1 or production gates are accepted;
 - live suppliers, buyers, external research providers or outreach are enabled.
+
+
+## 9. Accepted first vertical slice — 2026-12-11
+
+The Trade Request adapter slice has been implemented on branch `feat/tia-postgres-request-adapter` and validated with:
+
+- A driver-independent `TradeRequestRepository` Protocol and shared domain exceptions.
+- PostgreSQL and SQLite adapters using one driver-neutral JSON codec.
+- A versioned PostgreSQL migration for `tia_trade_requests`.
+- Shared behavioral conformance tests executed against both SQLite and disposable PostgreSQL 17.
+- PostgreSQL-specific tests for independent-connection optimistic concurrency, rollback, uniqueness and parameter binding.
+- TIA application composition accepts the repository Protocol for Trade Requests.
+- TIA Operational Acceptance regression suite.
+
+Latest validation on PR head `52f4065d93a6a198de545cd8497107765e3ccacc`:
+- PostgreSQL + SQLite request persistence suite: **31 passed**.
+- TIA Operational Acceptance: **42 passed, 1 warning**.
+- No TIA schema was applied to Supabase; no production deployment occurred.
+
+This acceptance is limited to the Trade Request vertical slice. It does not mean all TIA repositories are PostgreSQL-ready and does not provide a migration runner or cross-store atomicity between TIA and Foundation audit. Those remaining items, along with the full repository inventory and remaining repository families, are tracked in [#1329](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329).

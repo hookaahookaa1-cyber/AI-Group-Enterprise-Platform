@@ -5517,3 +5517,14 @@
 - `f19eed62cf17` test(foundation): correct snapshot scope and approval assertions
 
 <!-- activity-event:push:f19eed62cf172cf68b3471f7b96f7971815bc422 -->
+
+## 2026-12-11T22:26:57.348Z — PR #1387 synchronize: refactor(foundation): introduce scoped authorization read snapshot port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f19eed62cf172cf68b3471f7b96f7971815bc422
+- Base: main
+- Merged: false
+- Merge commit: 2fdd4487fb8a804b268c0744db001ed9275d8c82
+
+<!-- activity-event:pull_request:synchronize:5784145843:f19eed62cf172cf68b3471f7b96f7971815bc422 -->

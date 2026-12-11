@@ -788,3 +788,15 @@ PR #1386 merged as `d2bcf026793a284dd9d7dd795edb2169a90d8dd3`.
 - PostgreSQL 17 conformance: **397 passed** (run [48888337696](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337696)). Final Enterprise Batch Acceptance succeeded (run [48888337648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337648)); Project Activity Ledger succeeded (run [48888337672](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337672)).
 
 **Remaining boundary:** D02 append acknowledgement/read-back remains unaccepted and unimplemented. No PostgreSQL Foundation authorization-read snapshot, workforce/capability stores, full RegistryRepository, FoundationApplication runtime composition, cross-store audit relay, Agent/Runtime cutover, W1 acceptance or production readiness is implied.
+
+
+## 19. Provider-neutral scoped authorization read snapshot — PR #1388
+
+PR #1388 merged as `debaf5464e96ee5ae197c8336e431d4460188863`.
+
+- Added `FoundationAuthorizationReadPort` and immutable `ScopeAuthorizationSnapshot`. The contract is read-only: it returns scope hierarchy, permission definition, actor workforce existence, assignments/roles/departments, role-permission mappings, scoped/legacy grants, identity state and exact-scope Owner approval facts. It does not decide or grant permissions.
+- `InMemoryRegistryRepository` now implements a deterministic reference snapshot; `SQLiteRegistryRepository` inherits that reference implementation. `ScopedAccessMixin.require_scope` evaluates the unchanged authorization rules from that snapshot.
+- The port contract requires a coherent one-snapshot result and deterministic collection ordering. This PR does not yet provide a PostgreSQL snapshot adapter or prove PostgreSQL authorization reads.
+- Exact-head PostgreSQL conformance workflow [48889044768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044768): **399 passed**. Final Enterprise Batch Acceptance [48889044790](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044790): **SUCCESS**. Project Activity Ledger [48889044796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044796): **SUCCESS**.
+
+**Next:** implement the PostgreSQL read adapter against canonical Foundation Group/Company/Business/workforce/permission/approval tables, then migrate the required workforce and capability stores. Preserve one coherent authorization snapshot and exact same-connection Unit-of-Work. No permission catalogue or Owner authority changes.

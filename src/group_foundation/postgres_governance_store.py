@@ -33,7 +33,6 @@ def _governance_migrations():
             relationship_type TEXT NOT NULL,
             active BOOLEAN NOT NULL,
             CHECK(manager_employee_id <> report_employee_id),
-            UNIQUE(manager_employee_id, report_employee_id, relationship_type),
             FOREIGN KEY(manager_employee_id) REFERENCES employees(employee_id),
             FOREIGN KEY(report_employee_id) REFERENCES employees(employee_id),
             FOREIGN KEY(group_id) REFERENCES groups(group_id)
@@ -82,13 +81,12 @@ def _governance_migrations():
             AND COUNT(*) FILTER (WHERE ordinal_position=5 AND column_name='relationship_type' AND data_type='text' AND is_nullable='NO')=1
             AND COUNT(*) FILTER (WHERE ordinal_position=6 AND column_name='active' AND data_type='boolean' AND is_nullable='NO')=1
            FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='reporting_relationships'""",
-        """SELECT COUNT(*)=6
+        """SELECT COUNT(*)=5
             AND COUNT(*) FILTER (WHERE contype='p')=1
-            AND COUNT(*) FILTER (WHERE contype='u')=1
             AND COUNT(*) FILTER (WHERE contype='c')=1
             AND COUNT(*) FILTER (WHERE contype='f')=3
            FROM pg_constraint WHERE conrelid=to_regclass('reporting_relationships')""",
-        """SELECT COUNT(*)=2 FROM pg_index WHERE indrelid=to_regclass('reporting_relationships')""",
+        """SELECT COUNT(*)=1 FROM pg_index WHERE indrelid=to_regclass('reporting_relationships')""",
         """SELECT COUNT(*)=7
             AND COUNT(*) FILTER (WHERE ordinal_position=1 AND column_name='rule_id' AND data_type='text' AND is_nullable='NO')=1
             AND COUNT(*) FILTER (WHERE ordinal_position=2 AND column_name='action' AND data_type='text' AND is_nullable='NO')=1

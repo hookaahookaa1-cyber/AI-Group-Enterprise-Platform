@@ -5407,3 +5407,11 @@
 - First line: ## Foundation audit transaction participant completed
 
 <!-- activity-event:comment:7636887436 -->
+
+## 2026-12-11T22:24:34.924Z — Push to refs/heads/feat/foundation-postgres-auth-audit-participants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7657a01000bd` feat(foundation): define scoped authorization read port
+
+<!-- activity-event:push:7657a01000bdba4497b47ccdec33aca2801b7b88 -->

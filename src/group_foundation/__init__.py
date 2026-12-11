@@ -1,6 +1,7 @@
 """Provider-neutral domain foundation for the AI Group platform."""
 
 from .postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
+from .postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
 from .usage_approval import FoundationProviderUsageApprovalVerifier, provider_usage_approval_action
 from .usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier, ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .models import (
@@ -22,4 +23,5 @@ __all__ = [
     "FoundationProviderUsageApprovalVerifier", "provider_usage_approval_action",
     "FoundationProviderUsageOverrunApprovalVerifier", "ProviderUsageOverrunApproval",
     "UsageOverrunApprovalState", "PostgreSQLWorkloadCredentialReplayStore",
+    "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore",
 ]

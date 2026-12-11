@@ -240,7 +240,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             ))
         return repository
 
-    def test_sqlite_scoped_grant_audit_rejection_leaves_grant_durable_without_audit(self):
+    def test_sqlite_scoped_grant_audit_rejection_rolls_back_grant(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "foundation.sqlite"
             repository = self._sqlite_business_scope_repository(path, include_grant=False)
@@ -260,13 +260,13 @@ class ScopedAccessControlTests(unittest.TestCase):
             repository.close()
 
             reopened = SQLiteRegistryRepository(path)
-            self.assertTrue(reopened.scoped_grants["SGR-NEW"].active)
+            self.assertNotIn("SGR-NEW", reopened.scoped_grants)
             self.assertEqual((), reopened.list_audit_events(
                 resource_type="business", resource_id="BUS-001",
             ))
             reopened.close()
 
-    def test_sqlite_scoped_grant_append_then_error_leaves_grant_and_audit_durable(self):
+    def test_sqlite_scoped_grant_append_then_error_rolls_back_grant_and_audit(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "foundation.sqlite"
             repository = self._sqlite_business_scope_repository(path, include_grant=False)
@@ -288,15 +288,14 @@ class ScopedAccessControlTests(unittest.TestCase):
             repository.close()
 
             reopened = SQLiteRegistryRepository(path)
-            self.assertTrue(reopened.scoped_grants["SGR-NEW"].active)
+            self.assertNotIn("SGR-NEW", reopened.scoped_grants)
             events = reopened.list_audit_events(
                 resource_type="business", resource_id="BUS-001",
             )
-            self.assertEqual(1, len(events))
-            self.assertEqual("permission.grant", events[0].action)
+            self.assertEqual(0, len(events))
             reopened.close()
 
-    def test_sqlite_scoped_revoke_audit_rejection_leaves_revocation_durable_without_audit(self):
+    def test_sqlite_scoped_revoke_audit_rejection_rolls_back_revocation(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "foundation.sqlite"
             repository = self._sqlite_business_scope_repository(path, include_grant=True)
@@ -312,13 +311,13 @@ class ScopedAccessControlTests(unittest.TestCase):
             repository.close()
 
             reopened = SQLiteRegistryRepository(path)
-            self.assertFalse(reopened.scoped_grants["SGR-DB"].active)
+            self.assertTrue(reopened.scoped_grants["SGR-DB"].active)
             self.assertEqual((), reopened.list_audit_events(
                 resource_type="business", resource_id="BUS-001",
             ))
             reopened.close()
 
-    def test_sqlite_scoped_revoke_append_then_error_leaves_revocation_and_audit_durable(self):
+    def test_sqlite_scoped_revoke_append_then_error_rolls_back_revocation_and_audit(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "foundation.sqlite"
             repository = self._sqlite_business_scope_repository(path, include_grant=True)
@@ -336,12 +335,11 @@ class ScopedAccessControlTests(unittest.TestCase):
             repository.close()
 
             reopened = SQLiteRegistryRepository(path)
-            self.assertFalse(reopened.scoped_grants["SGR-DB"].active)
+            self.assertTrue(reopened.scoped_grants["SGR-DB"].active)
             events = reopened.list_audit_events(
                 resource_type="business", resource_id="BUS-001",
             )
-            self.assertEqual(1, len(events))
-            self.assertEqual("permission.revoke", events[0].action)
+            self.assertEqual(0, len(events))
             reopened.close()
 
 

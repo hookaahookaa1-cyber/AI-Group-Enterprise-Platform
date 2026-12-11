@@ -2,6 +2,7 @@
 
 from .postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
 from .postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
+from .postgres_audit_store import PostgreSQLFoundationAuditStore
 from .usage_approval import FoundationProviderUsageApprovalVerifier, provider_usage_approval_action
 from .usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier, ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .models import (
@@ -23,5 +24,5 @@ __all__ = [
     "FoundationProviderUsageApprovalVerifier", "provider_usage_approval_action",
     "FoundationProviderUsageOverrunApprovalVerifier", "ProviderUsageOverrunApproval",
     "UsageOverrunApprovalState", "PostgreSQLWorkloadCredentialReplayStore",
-    "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore",
+    "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore", "PostgreSQLFoundationAuditStore",
 ]

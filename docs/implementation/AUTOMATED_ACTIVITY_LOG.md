@@ -5883,3 +5883,11 @@
 - `684e1140c5a1` fix(workforce): verify exact capability profile constraints
 
 <!-- activity-event:push:684e1140c5a16d49e594da694fd05d520934c427 -->
+
+## 2026-12-11T22:37:27.771Z — Push to refs/heads/feat/foundation-postgres-agent-capability-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f6ddfca16fc3` test(workforce): add PostgreSQL agent capability conformance
+
+<!-- activity-event:push:f6ddfca16fc38535a362ade937dcbf96a7bba2b6 -->

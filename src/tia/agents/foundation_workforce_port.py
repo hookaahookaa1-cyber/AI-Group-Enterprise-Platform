@@ -51,6 +51,10 @@ class FoundationWorkforcePort(Protocol):
         """Require exactly one active assignment at the exact Group/Company/Business scope."""
         ...
 
+    def refresh_read_model(self) -> None:
+        """Refresh cached Foundation facts inside the caller-owned transaction."""
+        ...
+
 
 
 class RepositoryFoundationWorkforceAdapter:

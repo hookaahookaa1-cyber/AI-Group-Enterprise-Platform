@@ -1757,3 +1757,11 @@
 - `7436ac4123d3` db(tia): add PostgreSQL operational assessment history
 
 <!-- activity-event:push:7436ac4123d382d8c724e19e8b476699632187b9 -->
+
+## 2026-12-11T13:56:29.056Z — Push to refs/heads/feat/tia-postgres-operational-assessments: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b69ae93df73` refactor(tia): inject operational assessment repository port
+
+<!-- activity-event:push:2b69ae93df733bd4c2e0933e17eb9ddc30cd0459 -->

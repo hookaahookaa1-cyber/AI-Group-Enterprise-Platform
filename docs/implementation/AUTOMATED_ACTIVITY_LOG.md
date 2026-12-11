@@ -4091,3 +4091,11 @@
 - First line: ## Progress — PostgreSQL model invocation ledger in review
 
 <!-- activity-event:comment:7627307920 -->
+
+## 2026-12-11T16:33:06.803Z — Push to refs/heads/feat/tia-postgres-model-invocation-ledger: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88c691801982` fix(tia): normalize PostgreSQL ledger exports
+
+<!-- activity-event:push:88c691801982ca5bdcd58e418868755fbe55b470 -->

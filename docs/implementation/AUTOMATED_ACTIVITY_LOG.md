@@ -26974,3 +26974,11 @@
 - Merge commit: 4e5ec79aa97ab25a452d4b379c04f964c6792aad
 
 <!-- activity-event:pull_request:synchronize:5775547558:f677fc5da1af37da7b036f5448c3199e49e65e49 -->
+
+## 2026-12-11T13:12:02.531Z — Push to refs/heads/feat/postgres-schema-migration-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b5ebe4e4c37` test(platform): assert idle verify releases its read transaction
+
+<!-- activity-event:push:0b5ebe4e4c37a17596b2cf322068ab1fe5359c2e -->

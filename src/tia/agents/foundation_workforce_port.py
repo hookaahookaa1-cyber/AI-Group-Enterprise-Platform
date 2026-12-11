@@ -86,7 +86,7 @@ class RepositoryFoundationWorkforceAdapter:
             return None
         identities = tuple(
             FoundationWorkerIdentity(
-                identity_id=item.identity_id,
+                identity_id=getattr(item, "identity_id", ""),
                 employee_id=item.employee_id,
                 principal_type=item.principal_type,
                 status=IdentityStatus(item.status),

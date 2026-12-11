@@ -220,3 +220,16 @@ PR #1368 merged as `95dc237167696398266852c36ab436c61bce0eed`.
 **Exact-head validation:** TIA Agent Runtime **204 passed** (run [48816645131](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645131)); TIA Reconciliation **79 passed** (run [48816645123](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645123)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48816645246](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645246)); Project Activity Ledger **SUCCESS** (run [48816645043](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645043)).
 
 This remains a SQLite reference implementation, not a Foundation PostgreSQL adapter or runtime cutover. Workload authentication/session still needs its own provider-neutral boundary; W1 audit/completeness gates remain independent. #1358 and #1329 remain open.
+
+
+## 15. Foundation workload authorization port — PR #1370
+
+PR #1370 merged as `c9cc9e4aa97974d7af2f1589a0d4c1460ef5ddc4`.
+
+- Added `FoundationWorkloadAuthorizationPort` for workload credential authentication, scoped permission checks and temporary-session revocation.
+- Refactored the TIA capability authorizer, model-usage actor resolver and provider-usage-overrun authorizer to depend on the port rather than the concrete `FoundationApplication` type.
+- Added structural-port validation and tests proving TIA can authorize through a non-`FoundationApplication` implementation while preserving authenticate → exact-scope authorization → revoke order.
+
+**Exact-head validation:** TIA Agent Runtime **206 passed** (run [48817428257](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428257)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48817428192](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428192)); Project Activity Ledger **SUCCESS** (run [48817428218](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428218)).
+
+This port is not a transaction coordinator. Foundation retains transaction ownership for replay consumption, session creation/audit, permission checks and session revocation. No atomicity with task claims is claimed; no Foundation PostgreSQL adapter or Agent/Runtime cutover is implemented. W1 GAP-06/GAP-07 remains open. #1358 and #1329 remain open.

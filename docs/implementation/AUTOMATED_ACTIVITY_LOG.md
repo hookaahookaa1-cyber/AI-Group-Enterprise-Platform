@@ -5439,3 +5439,11 @@
 - `91f0176d4443` fix(foundation): return deterministic authorization snapshots
 
 <!-- activity-event:push:91f0176d44434f259f62b7ff1e9c1d994c8d6bd0 -->
+
+## 2026-12-11T22:25:26.214Z — Push to refs/heads/feat/foundation-postgres-auth-audit-participants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7996bd96c49c` feat(foundation): export authorization read port
+
+<!-- activity-event:push:7996bd96c49c0f402aef5603974ea621ca88d4a8 -->

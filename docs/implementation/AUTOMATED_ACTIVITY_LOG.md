@@ -5763,3 +5763,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5784239860:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->
+
+## 2026-12-11T22:33:42.204Z — PR #1389 edited: feat(foundation): add PostgreSQL scoped authorization read adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918
+- Base: main
+- Merged: false
+- Merge commit: c05c841407b875e76f2e710529c6b81345a769ab
+
+<!-- activity-event:pull_request:edited:5784225473:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->

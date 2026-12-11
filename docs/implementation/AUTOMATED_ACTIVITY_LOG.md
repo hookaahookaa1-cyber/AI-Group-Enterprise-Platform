@@ -4196,3 +4196,14 @@
 - `d511f38b64f9` ci(tia): include SQLite model usage reference tests
 
 <!-- activity-event:push:d511f38b64f905c11713261dd26bd22d1fa59047 -->
+
+## 2026-12-11T16:40:42.804Z — PR #1378 synchronize: feat(tia): add PostgreSQL model usage guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d511f38b64f905c11713261dd26bd22d1fa59047
+- Base: main
+- Merged: false
+- Merge commit: 2485a20951336b6d8bed2781f16b27b7a3405e8d
+
+<!-- activity-event:pull_request:synchronize:5779021733:d511f38b64f905c11713261dd26bd22d1fa59047 -->

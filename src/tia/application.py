@@ -20,7 +20,7 @@ from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResul
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
-from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
+from tia.evidence.repository import TIAEvidenceRepository
 from tia.requests.models import TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.repository import TradeRequestRepository, TradeRequestConcurrencyConflict
@@ -66,7 +66,7 @@ class TIAApplication:
         *,
         trade_requests: TradeRequestRepository,
         counterparties: SQLiteCounterpartyRepository,
-        evidence: SQLiteTIAEvidenceRepository,
+        evidence: TIAEvidenceRepository,
         discovery: DiscoveryIngestionService,
         verification: CounterpartyVerificationService,
         website_inspection: WebsiteInspectionService,

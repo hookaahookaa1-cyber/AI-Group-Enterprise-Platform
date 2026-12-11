@@ -1,4 +1,8 @@
 """Authorized D03 source, project and evidence read contract tests."""
+import base64
+import hashlib
+import hmac
+import json
 import sqlite3
 import unittest
 from contextlib import nullcontext
@@ -28,6 +32,28 @@ def actor(employee="EMP-READER"):
         expires_at=1795860000,
         session_id="session:" + employee,
     )
+
+
+
+class TestCursorSigner:
+    def __init__(self):
+        self.secret = b"test-only-research-cursor-secret"
+
+    def encode(self, payload):
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        signature = hmac.new(self.secret, raw, hashlib.sha256).digest()
+        body = base64.urlsafe_b64encode(raw).decode().rstrip("=")
+        mac = base64.urlsafe_b64encode(signature).decode().rstrip("=")
+        return body + "." + mac
+
+    def decode(self, token):
+        body, mac = token.split(".", 1)
+        raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
+        signature = base64.urlsafe_b64decode(mac + "=" * (-len(mac) % 4))
+        expected = hmac.new(self.secret, raw, hashlib.sha256).digest()
+        if not hmac.compare_digest(signature, expected):
+            raise ValueError("cursor signature mismatch")
+        return json.loads(raw.decode())
 
 
 class AuthorizedResearchReadTests(unittest.TestCase):
@@ -63,6 +89,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             transaction_context=nullcontext,
             permission_refs={key: "permission:" + key for key in keys},
             clock=lambda: "2026-12-11T10:00:00Z",
+            read_cursor_signer=TestCursorSigner(),
         )
 
     def tearDown(self):
@@ -183,6 +210,22 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         self.assertEqual(second.outcome, ResearchReadOutcome.INCOMPLETE)
         self.assertEqual(second.items, ())
         self.assertIsNone(second.next_cursor)
+
+
+    def test_cursor_signature_is_verified_before_page_continuation(self):
+        for source_id in ("SRC-1", "SRC-2", "SRC-3"):
+            self.add_approved_source(source_id)
+        first = self.service.list_approved_sources(
+            actor(), scope=self.scope, purpose="cursor signature test", page_size=1,
+            correlation_id="corr-sign-1",
+        )
+        token = first.next_cursor
+        tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+        with self.assertRaisesRegex(ResearchServiceError, "signature"):
+            self.service.list_approved_sources(
+                actor(), scope=self.scope, purpose="cursor signature test", page_size=1,
+                cursor=tampered, correlation_id="corr-sign-2",
+            )
 
     def test_active_project_and_project_evidence_reads_are_scoped(self):
         self.add_approved_source("SRC-1")

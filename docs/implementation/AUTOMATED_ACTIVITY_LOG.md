@@ -26076,3 +26076,11 @@
 - First line: Final execution record: PR #1325 is also merged, rebased on current main, documenting Owner approval, the temporary D02/D03 programming-surrogate role, implementation evidence (#1323 and #1324), and the remaining W1/specialist boundaries. C
 
 <!-- activity-event:comment:7618816090 -->
+
+## 2026-12-11T12:07:52.805Z — Git ref create: branch docs/dec-program-002-company-driven-delivery
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/dec-program-002-company-driven-delivery:6deec4ea49eb4dd9b418f8e7cf6a6ab668a9df22 -->

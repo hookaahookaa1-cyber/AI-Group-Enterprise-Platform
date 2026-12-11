@@ -15,6 +15,7 @@ on:
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"
       - "src/tia/research_integration/**"
+      - "src/tia/verification/**"
       - "src/tia/reporting/service.py"
       - "src/tia/application.py"
       - "src/ai_group_platform/postgres_schema_migrations.py"
@@ -42,6 +43,8 @@ on:
       - "tests/test_tia_d03_link_postgres_conformance.py"
       - "tests/test_tia_d03_research_integration_contracts.py"
       - "tests/test_tia_research_application_integration.py"
+      - "tests/test_tia_verification_conformance.py"
+      - "tests/test_tia_verification.py"
       - "tests/test_tia_commercial_analysis_records.py"
       - "tests/test_tia_risk_review.py"
       - "tests/test_platform_postgres_schema_migrations.py"
@@ -52,7 +55,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"
   push:
-    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated, feat/tia-postgres-offers, feat/tia-postgres-rfq, feat/tia-postgres-analysis-risk, feat/tia-postgres-reports, feat/tia-postgres-operational-assessments, feat/tia-postgres-d03-links]
+    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated, feat/tia-postgres-offers, feat/tia-postgres-rfq, feat/tia-postgres-analysis-risk, feat/tia-postgres-reports, feat/tia-postgres-operational-assessments, feat/tia-postgres-d03-links, feat/tia-postgres-verification]
     paths:
       - "src/tia/requests/**"
       - "src/tia/companies/**"
@@ -136,6 +139,8 @@ jobs:
             tests/test_tia_d03_link_postgres_conformance.py \
             tests/test_tia_d03_research_integration_contracts.py \
             tests/test_tia_research_application_integration.py \
+            tests/test_tia_verification_conformance.py \
+            tests/test_tia_verification.py \
             tests/test_tia_commercial_analysis_records.py \
             tests/test_tia_risk_review.py \
             tests/test_tia_offer_conformance.py \

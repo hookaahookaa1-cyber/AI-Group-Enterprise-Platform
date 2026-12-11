@@ -152,7 +152,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
 
     def test_atomic_reservation_and_settlement_outbox_ack(self):
         reservation = self.reserve(
-            key="audit-key", reservation="RSV-AUDIT",
+            key="idem-RSV-AUDIT", reservation="RSV-AUDIT",
             audit_event=self.audit("RSV-AUDIT"),
         )
         self.guard.settle(
@@ -168,7 +168,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
 
     def test_pre_invocation_release_requires_original_audit_and_releases_quota(self):
         audit = self.audit("RSV-RELEASE")
-        item = self.reserve(key="release", reservation="RSV-RELEASE", units=5, audit_event=audit)
+        item = self.reserve(key="idem-RSV-RELEASE", reservation="RSV-RELEASE", units=5, audit_event=audit)
         released = self.guard.release_before_invocation(
             item.reservation_id, business_id="BUS-A", audit_event=self.audit("RSV-RELEASE", event_kind="not_invoked"),
         )

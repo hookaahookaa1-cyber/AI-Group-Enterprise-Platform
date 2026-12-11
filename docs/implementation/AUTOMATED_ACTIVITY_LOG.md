@@ -1955,3 +1955,11 @@
 - `30cc510d78a5` fix(tia): use standalone D03 link model in port
 
 <!-- activity-event:push:30cc510d78a55fcca5154c6c49ed5d743a9348e8 -->
+
+## 2026-12-11T14:00:41.792Z — Push to refs/heads/feat/tia-postgres-d03-links: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `15f47c832699` fix(tia): use standalone D03 link model in codec
+
+<!-- activity-event:push:15f47c832699f2878d3aecd228cc3ddc4052ed21 -->

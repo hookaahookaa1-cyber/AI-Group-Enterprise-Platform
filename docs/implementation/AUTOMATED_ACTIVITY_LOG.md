@@ -26376,3 +26376,11 @@
 - Merge commit: b7f3248f1d243d4a80af044377f02083dad156f7
 
 <!-- activity-event:pull_request:edited:5774758114:e5a1da8bc426ada553de16726441cc2f944f1749 -->
+
+## 2026-12-11T12:25:44.225Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3ec44fe61a8` refactor(tia): centralize trade request JSON codec
+
+<!-- activity-event:push:e3ec44fe61a83b31526944237ce1b386c0e11257 -->

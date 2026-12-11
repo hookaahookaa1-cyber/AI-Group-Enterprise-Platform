@@ -26982,3 +26982,14 @@
 - `0b5ebe4e4c37` test(platform): assert idle verify releases its read transaction
 
 <!-- activity-event:push:0b5ebe4e4c37a17596b2cf322068ab1fe5359c2e -->
+
+## 2026-12-11T13:12:06.107Z — PR #1332 synchronize: feat(platform): add PostgreSQL schema migration runner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0b5ebe4e4c37a17596b2cf322068ab1fe5359c2e
+- Base: main
+- Merged: false
+- Merge commit: 3da42b28d31942f18b64d5c051155e543ac86234
+
+<!-- activity-event:pull_request:synchronize:5775547558:0b5ebe4e4c37a17596b2cf322068ab1fe5359c2e -->

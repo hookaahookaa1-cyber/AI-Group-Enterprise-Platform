@@ -9,14 +9,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
-from ai_group_platform.schema_migrations import SchemaMigration
 from .trusted_identity import (
     ExternalIdentityBinding, IdentitySession, IdentityBindingStore, IdentitySessionStore,
 )
 
 
-def _identity_binding_migrations() -> tuple[SchemaMigration, ...]:
+def _identity_binding_migrations():
+    from ai_group_platform.schema_migrations import SchemaMigration
+
     return (
         SchemaMigration(
             version=1,
@@ -65,7 +65,9 @@ def _identity_binding_migrations() -> tuple[SchemaMigration, ...]:
     )
 
 
-def _identity_session_migrations() -> tuple[SchemaMigration, ...]:
+def _identity_session_migrations():
+    from ai_group_platform.schema_migrations import SchemaMigration
+
     return (
         SchemaMigration(
             version=1,
@@ -154,7 +156,9 @@ def _identity_session_migrations() -> tuple[SchemaMigration, ...]:
     )
 
 
-def _apply_or_verify(connection: Any, component: str, migrations: tuple[SchemaMigration, ...]) -> None:
+def _apply_or_verify(connection: Any, component: str, migrations) -> None:
+    from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+
     runner = PostgresSchemaMigrationRunner(connection)
     if connection.info.transaction_status == 0:
         runner.apply(component, migrations)

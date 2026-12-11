@@ -1773,3 +1773,11 @@
 - `b0d3040ddc88` refactor(tia): inject operational assessment repository port in reporting
 
 <!-- activity-event:push:b0d3040ddc88d26956d7152c101b55da6053e1fa -->
+
+## 2026-12-11T13:56:38.428Z — Push to refs/heads/feat/tia-postgres-operational-assessments: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f2db335da3c` feat(tia): export PostgreSQL operational assessment adapter
+
+<!-- activity-event:push:8f2db335da3c096e8042b195543868bd5e7de86c -->

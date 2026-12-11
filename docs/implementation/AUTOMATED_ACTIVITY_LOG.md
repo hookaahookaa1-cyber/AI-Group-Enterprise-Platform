@@ -6326,3 +6326,23 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48892699649:1:success -->
+
+## 2026-12-11T22:52:00.051Z — Push to refs/heads/main: 13 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a570a4fa51a9` refactor(foundation): add provider-neutral authorization getters
+- `fc9cfd98c321` refactor(foundation): use authorization getters for scoped grants
+- `c147b6c966a8` feat(foundation): add PostgreSQL workforce write repository
+- `d8d4d8610aab` test(foundation): add PostgreSQL workforce write and UoW conformance
+- `8a8e1b60203d` ci(foundation): test PostgreSQL workforce write repository
+- `b118f1024e4c` fix(foundation): keep scoped grant checks and writes in one transaction
+- `2eeb73fe6d16` feat(foundation): export PostgreSQL workforce repository
+- `011c1e5e2667` refactor(foundation): remove duplicate repository getter declaration
+- `6a6a6e3e8e10` test(foundation): cover company and business Owner approval writes
+- `0d81ccdff63d` fix(foundation): lock scope and grant facts during authorization writes
+- `f9f0ae10b923` ci(foundation): include PostgreSQL workforce exports in conformance
+- `3a4abad749be` fix(foundation): lock company business permission and grant reads
+- `c4142b2ae558` Merge pull request #1394 from hookaahookaa1-cyber/feat/foundation-postgres-workforce-write-repository
+
+<!-- activity-event:push:c4142b2ae55806c9122203f5a8ca741da7dfc320 -->

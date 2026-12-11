@@ -657,3 +657,14 @@
 - `34bfa38951d0` ci: add evidence SQLite/PostgreSQL conformance
 
 <!-- activity-event:push:34bfa38951d0dbf36a759e5acc8223e093b7146d -->
+
+## 2026-12-11T13:30:14.409Z — PR #1344 opened: feat(tia): add PostgreSQL evidence association repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 34bfa38951d0dbf36a759e5acc8223e093b7146d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5775857541:34bfa38951d0dbf36a759e5acc8223e093b7146d -->

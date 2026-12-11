@@ -26487,3 +26487,14 @@
 - `d21a17a59286` ci(tia): run shared repository conformance on both adapters
 
 <!-- activity-event:push:d21a17a592863d1aeda5ab1507c64817c0912047 -->
+
+## 2026-12-11T12:37:34.394Z — PR #1328 synchronize: feat(tia): add PostgreSQL Trade Request persistence adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d21a17a592863d1aeda5ab1507c64817c0912047
+- Base: main
+- Merged: false
+- Merge commit: 6649346b4ac978a3c91dfcb93ba6d0f5752961fd
+
+<!-- activity-event:pull_request:synchronize:5774758114:d21a17a592863d1aeda5ab1507c64817c0912047 -->

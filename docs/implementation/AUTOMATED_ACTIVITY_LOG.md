@@ -5875,3 +5875,11 @@
 - `a1051745aa46` feat(workforce): add PostgreSQL agent capability repository
 
 <!-- activity-event:push:a1051745aa468ce3d1cbc236a3157b7f69cd3fc1 -->
+
+## 2026-12-11T22:37:03.343Z — Push to refs/heads/feat/foundation-postgres-agent-capability-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `684e1140c5a1` fix(workforce): verify exact capability profile constraints
+
+<!-- activity-event:push:684e1140c5a16d49e594da694fd05d520934c427 -->

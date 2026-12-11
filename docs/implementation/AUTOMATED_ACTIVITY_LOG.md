@@ -1541,3 +1541,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-postgres-reports:7c83bbb343dd3dade4157f9a1ab2a7c117b8a122 -->
+
+## 2026-12-11T13:53:14.252Z — Push to refs/heads/feat/tia-postgres-reports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c89aa90cdb3` refactor(tia): extract provider-neutral report codec
+
+<!-- activity-event:push:1c89aa90cdb3ade2a778f2a99e3ec9f0e4c9e1fc -->

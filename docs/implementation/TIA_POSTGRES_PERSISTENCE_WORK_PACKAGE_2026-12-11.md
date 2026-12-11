@@ -333,3 +333,19 @@ PR #1392 merged as `8c9236ce216d4cdea1c08e4796a2bae0a0db09f3`.
 1. Implement PostgreSQL Foundation workforce directory, assignment and principal read/write adapters using the canonical authorization tables from PR #1390.
 2. Prove same-connection UoW across Foundation identity/session, authorization snapshot, audit, workforce assignments/principals and Group capability profiles.
 3. Build Foundation RegistryRepository/Application composition and run complete read/write acceptance against PostgreSQL; no production runtime selection or data cutover yet.
+
+
+## 22. PostgreSQL Foundation Workforce Port — 2026-12-11 22:48 UTC
+
+PR #1393 merged as `607b4b2b8cb852512d5c4a9d73a1759a5aa6e899`.
+
+- Added PostgreSQL implementation of FoundationWorkforcePort over the canonical PostgreSQL Group/Company/Business, Employee, Assignment, Job Role and Principal Identity tables.
+- Enforces exactly one active assignment at exact Business scope and allowlisted role; principal resolution requires exactly one identity.
+- Read methods own a short transaction only when idle and join caller-owned transactions. PostgreSQL Agent Capability Repository standalone reads now close their own read transaction.
+- PostgreSQL conformance **422 passed** (48891536780); TIA Agent Runtime, Final Enterprise Batch Acceptance and Project Activity Ledger all succeeded (48891536676, 48891536697, 48891536695).
+
+### Next implementation increment
+
+1. Implement Foundation workforce/identity write adapters (employee, job role, assignment, principal identity) using the same canonical tables and exact caller-owned PostgreSQL connection.
+2. Extend same-connection Unit-of-Work conformance to include identity binding/session, authorization read store, audit, workforce writes/read port and Group capability profile store in one transaction.
+3. Implement full Foundation RegistryRepository/Application composition, then test governed TIA task claim/authorization against PostgreSQL without enabling runtime cutover.

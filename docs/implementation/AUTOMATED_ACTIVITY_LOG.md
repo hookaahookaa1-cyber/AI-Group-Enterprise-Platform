@@ -25419,3 +25419,14 @@
 - `7ce7a3c32348` feat(tia): add typed D03 project and evidence references
 
 <!-- activity-event:push:7ce7a3c32348fe8fea23e1408a5698bbe3dda68e -->
+
+## 2026-12-11T11:12:34.256Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ce7a3c32348fe8fea23e1408a5698bbe3dda68e
+- Base: main
+- Merged: false
+- Merge commit: da922193d079a77e88f10c76e84782396777037f
+
+<!-- activity-event:pull_request:synchronize:5773760167:7ce7a3c32348fe8fea23e1408a5698bbe3dda68e -->

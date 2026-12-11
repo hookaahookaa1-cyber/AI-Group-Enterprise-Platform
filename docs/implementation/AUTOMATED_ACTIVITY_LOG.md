@@ -25238,3 +25238,11 @@
 - Merge commit: 489bb54572e4ffebcbd6e94d672a33c57d6e554d
 
 <!-- activity-event:pull_request:synchronize:5773626337:910df07f41ced3a767cc3ebade64f6e589fdf437 -->
+
+## 2026-12-11T11:04:01.059Z — Push to refs/heads/feat/tia-d03-research-integration-contracts: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `910df07f41ce` fix(tia): export project link from its repository module
+
+<!-- activity-event:push:910df07f41ced3a767cc3ebade64f6e589fdf437 -->

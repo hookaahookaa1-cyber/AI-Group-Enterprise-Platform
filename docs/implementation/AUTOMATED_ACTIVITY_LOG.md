@@ -949,3 +949,11 @@
 - `15cef4d75790` refactor(tia): share Offer repository port and codec
 
 <!-- activity-event:push:15cef4d75790893e383a2dd2a9c6acae37c7bb02 -->
+
+## 2026-12-11T13:33:52.948Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebd28f1e8e7c` feat(tia): add PostgreSQL Offer repository
+
+<!-- activity-event:push:ebd28f1e8e7c437fcb74d03896227e7be3fca590 -->

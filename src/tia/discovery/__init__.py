@@ -3,7 +3,18 @@
 from .ingestion import DiscoveryIngestionError, DiscoveryIngestionService, DiscoveryRunResult
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
-from tia.provider_registry import ProviderContract, ProviderKind, ProviderRegistration, ProviderRegistryError, TIAProviderRegistry
+from .repository import (
+    DiscoveryCandidateDuplicate, DiscoveryCandidateNotFound,
+    DiscoveryRepository, DiscoveryRepositoryError,
+)
+from .sqlite_repository import SQLiteDiscoveryRepository
+from .postgres_repository import (
+    DISCOVERY_POSTGRES_MIGRATIONS, PostgreSQLDiscoveryRepository,
+)
+from tia.provider_registry import (
+    ProviderContract, ProviderKind, ProviderRegistration, ProviderRegistryError,
+    ProviderRegistryError, TIAProviderRegistry,
+)
 from .tool_adapter import (
     DISCOVERY_CANDIDATE_TOOL_ID,
     DISCOVERY_CANDIDATE_INPUT_CONTRACT,
@@ -11,15 +22,14 @@ from .tool_adapter import (
     SQLiteDiscoveryCandidateToolAdapter,
     discovery_candidate_tool_spec,
 )
-from .sqlite_repository import (
-    DiscoveryCandidateDuplicate,
-    SQLiteDiscoveryRepository,
-)
 
 __all__ = [
     "CandidateSeed", "DiscoveryCandidate", "DiscoveryCandidateStatus",
     "DiscoveryAdapter", "DiscoveryIngestionError", "DiscoveryIngestionService", "DiscoveryRunResult",
-    "SQLiteDiscoveryRepository", "DiscoveryCandidateDuplicate",
+    "DiscoveryRepository", "DiscoveryRepositoryError",
+    "SQLiteDiscoveryRepository", "PostgreSQLDiscoveryRepository",
+    "DISCOVERY_POSTGRES_MIGRATIONS",
+    "DiscoveryCandidateDuplicate", "DiscoveryCandidateNotFound",
     "DISCOVERY_CANDIDATE_TOOL_ID", "DISCOVERY_CANDIDATE_INPUT_CONTRACT",
     "DISCOVERY_CANDIDATE_OUTPUT_CONTRACT", "SQLiteDiscoveryCandidateToolAdapter",
     "discovery_candidate_tool_spec",

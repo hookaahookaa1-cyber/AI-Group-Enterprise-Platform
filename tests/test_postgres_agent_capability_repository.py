@@ -1,6 +1,8 @@
 """PostgreSQL Group agent capability profile repository conformance."""
 import os
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from dataclasses import replace
 from uuid import uuid4
 
@@ -252,6 +254,38 @@ class PostgreSQLAgentCapabilityRepositoryTests(unittest.TestCase):
             ).fetchone()[0],
         )
         self.connection.commit()
+
+    def test_concurrent_reservations_serialize_on_profile_row(self):
+        profile = self.profile(max_tasks=1)
+        self.repository.create(profile)
+        self.connection.commit()
+
+        second_connection = psycopg.connect(DSN)
+        try:
+            second_connection.execute(f'SET search_path TO "{self.schema}"')
+            second_connection.commit()
+            second_repository = PostgreSQLAgentCapabilityRepository(second_connection)
+            second_connection.commit()
+            barrier = Barrier(2)
+
+            def reserve(connection, repository, task_id):
+                with connection.transaction():
+                    barrier.wait(timeout=10)
+                    return repository.reserve_task_slot(
+                        employee_id="EMP-001", task_id=task_id,
+                        scope=Scope("GRP-001"), updated_at=EVALUATED,
+                    )
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first = pool.submit(reserve, self.connection, self.repository, "TASK-RACE-1")
+                second = pool.submit(reserve, second_connection, second_repository, "TASK-RACE-2")
+                results = (first.result(timeout=20), second.result(timeout=20))
+            self.assertEqual(1, sum(1 for value in results if value))
+            self.assertEqual(1, self.repository.active_task_count("EMP-001", Scope("GRP-001")))
+            self.connection.commit()
+        finally:
+            second_connection.rollback()
+            second_connection.close()
 
     def test_schema_drift_fails_closed(self):
         connection = psycopg.connect(DSN)

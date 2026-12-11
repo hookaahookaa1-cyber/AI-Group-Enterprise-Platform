@@ -77,3 +77,11 @@
 - `0b83b5b9c366` refactor(tia): extract portable Counterparty codec
 
 <!-- activity-event:push:0b83b5b9c366dc3bd3237d6586869aaf256fa1a6 -->
+
+## 2026-12-11T13:18:51.674Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f64b22a2e7d1` refactor(tia): share Counterparty port and codec with adapters
+
+<!-- activity-event:push:f64b22a2e7d15e2775f88b596ae8f823107cc787 -->

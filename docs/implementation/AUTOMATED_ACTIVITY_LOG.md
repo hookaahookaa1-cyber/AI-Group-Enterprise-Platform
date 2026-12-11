@@ -26384,3 +26384,11 @@
 - `e3ec44fe61a8` refactor(tia): centralize trade request JSON codec
 
 <!-- activity-event:push:e3ec44fe61a83b31526944237ce1b386c0e11257 -->
+
+## 2026-12-11T12:25:44.768Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36aa1634ec02` refactor(tia): share trade request codec across adapters
+
+<!-- activity-event:push:36aa1634ec0232c234f703105d29ed2359ad1d4b -->

@@ -2,6 +2,7 @@
 from .models import (
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,
     ResearchFindingStatus,ResearchSource,ResearchProject,ResearchEvidence,
+    ResearchReadOutcome,ResearchReadPage,
     ResearchFinding,ResearchReport,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
@@ -10,7 +11,7 @@ from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 __all__=[
     "ResearchStatus","ResearchSourceType","ResearchTrustTier","ResearchEvidenceStatus",
     "ResearchFindingStatus","ResearchSource","ResearchProject","ResearchEvidence",
-    "ResearchFinding","ResearchReport","SQLiteResearchRepository",
+    "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
 ]

@@ -1,0 +1,158 @@
+"""TIAApplication composition tests for the D03 research read adapter."""
+import sqlite3
+import unittest
+from contextlib import nullcontext
+from types import SimpleNamespace
+
+from group_foundation.models import Business, Scope
+from tia.application import TIAApplication, TIAResearchIntegrationError
+from tia.companies import SQLiteCounterpartyRepository
+from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
+from tia.evidence import SQLiteTIAEvidenceRepository
+from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
+from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
+from tia.website_intelligence import WebsiteInspectionService
+from tia.research_integration.contracts import (
+    ResearchReadOutcome, ResearchReadPage, ResearchSourceMetadata,
+    ResearchProjectReference, ResearchEvidenceReference, D03EvidenceStatus,
+)
+from tia.research_integration.link_repository import (
+    ResearchProjectLink, SQLiteResearchProjectLinkRepository,
+)
+
+
+class FakeD03ReadPort:
+    def __init__(self, scope, project_version=2):
+        self.scope = scope
+        self.project_version = project_version
+        self.calls = []
+
+    def _page(self, items):
+        return ResearchReadPage(
+            ResearchReadOutcome.COMPLETE, self.scope, "query-v1",
+            "snapshot-v1", "record_id ASC", True, None, tuple(items),
+        )
+
+    def list_approved_sources(self, context, **kwargs):
+        self.calls.append(("sources", kwargs))
+        return self._page((ResearchSourceMetadata(
+            "SRC-1", 3, "approved", self.scope, "tier_1",
+            "public research", {}, "source-v3",
+        ),))
+
+    def read_active_project(self, context, **kwargs):
+        self.calls.append(("project", kwargs))
+        return self._page((ResearchProjectReference(
+            kwargs["project_id"], self.project_version, "active", self.scope,
+        ),))
+
+    def list_project_evidence(self, context, **kwargs):
+        self.calls.append(("evidence", kwargs))
+        return self._page((ResearchEvidenceReference(
+            "EVD-1", kwargs["project_id"], "SRC-1", 1,
+            D03EvidenceStatus.CAPTURED, self.scope,
+            "https://registry.example/entity/1", "object://d03/evidence/1",
+            "a" * 64, "registry-v1", "Official registry",
+            "Company record", "2026-12-01", "2026-12-11T10:00:00Z",
+        ),))
+
+
+class FakeFoundation:
+    def __init__(self, business):
+        self.repository = SimpleNamespace(
+            businesses=SimpleNamespace(get=lambda business_id: business),
+            transaction=nullcontext,
+            append_audit=lambda event: None,
+        )
+
+    def check_scope_access_as(self, context, *, permission, scope):
+        if permission != "tia.request.read" or scope.business_id != "BUS-1":
+            raise PermissionError("TIA scope denied")
+
+
+class TIAResearchApplicationIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
+        self.business = Business("BUS-1", "GRP-1", "COMP-1", "TIA")
+        self.requests = SQLiteTradeRequestRepository(self.connection)
+        self.counterparties = SQLiteCounterpartyRepository(self.connection)
+        self.evidence = SQLiteTIAEvidenceRepository(self.connection)
+        self.discovery = DiscoveryIngestionService(SQLiteDiscoveryRepository(self.connection))
+        self.verification = CounterpartyVerificationService(
+            self.evidence, SQLiteVerificationRepository(self.connection),
+        )
+        self.links = SQLiteResearchProjectLinkRepository(self.connection)
+        self.d03 = FakeD03ReadPort(self.scope)
+        self.tia = TIAApplication(
+            FakeFoundation(self.business),
+            trade_requests=self.requests,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            discovery=self.discovery,
+            verification=self.verification,
+            website_inspection=WebsiteInspectionService(self.evidence),
+            research_read_port=self.d03,
+            research_project_links=self.links,
+        )
+        self.context = SimpleNamespace(principal=SimpleNamespace(employee_id="EMP-1"))
+        self.request = TradeRequest(
+            request_id="REQ-1", scope=self.scope, title="Find suppliers",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(self.request)
+
+    def tearDown(self):
+        self.connection.close()
+
+    def test_source_reads_use_the_exact_request_scope_and_d03_port(self):
+        page = self.tia.list_d03_approved_sources_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            purpose="TIA supplier source discovery", correlation_id="corr-1",
+        )
+        self.assertEqual(page.items[0].source_id, "SRC-1")
+        self.assertEqual(self.d03.calls[0][0], "sources")
+        self.assertEqual(self.d03.calls[0][1]["scope"], self.scope)
+        self.assertEqual(self.d03.calls[0][1]["purpose"], "TIA supplier source discovery")
+
+    def test_project_evidence_read_requires_the_current_immutable_link(self):
+        self.links.create(ResearchProjectLink(
+            "LINK-1", "REQ-1", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        ))
+        page = self.tia.list_d03_project_evidence_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", purpose="TIA claim evidence",
+            correlation_id="corr-2",
+        )
+        self.assertEqual(page.items[0].evidence_id, "EVD-1")
+        self.assertEqual([call[0] for call in self.d03.calls], ["project", "evidence"])
+
+    def test_evidence_read_rejects_unlinked_project_before_d03_evidence_query(self):
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.list_d03_project_evidence_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", purpose="TIA claim evidence",
+                correlation_id="corr-3",
+            )
+        self.assertEqual(self.d03.calls, [])
+
+    def test_evidence_read_rejects_project_version_mismatch(self):
+        self.links.create(ResearchProjectLink(
+            "LINK-1", "REQ-1", 1, "PROJ-1", 1, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        ))
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.list_d03_project_evidence_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", purpose="TIA claim evidence",
+                correlation_id="corr-4",
+            )
+        self.assertEqual([call[0] for call in self.d03.calls], ["project"])
+
+
+if __name__ == "__main__":
+    unittest.main()

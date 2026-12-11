@@ -1,14 +1,18 @@
 """Authorized research source governance, evidence capture and report workflows."""
 from __future__ import annotations
 from dataclasses import replace
+import hashlib
+import json
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_foundation.models import Scope
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
+    ResearchReadOutcome,ResearchReadPage,
 )
-from .repository import SQLiteResearchRepository
+from .repository import SQLiteResearchRepository,ResearchRecordNotFound
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
@@ -21,7 +25,7 @@ class ResearchIntelligenceApplicationService:
                  finding_verifier,report_verifier,approval_verifier,
                  repository:SQLiteResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
-                 clock:Callable[[],str]):
+                 clock:Callable[[],str],read_cursor_signer=None):
         required={"source.create","source.review","source.approve","project.create","project.activate",
             "evidence.capture","evidence.verify","finding.create","finding.review",
             "report.create","report.review","report.approve","research.read"}
@@ -35,6 +39,7 @@ class ResearchIntelligenceApplicationService:
         self.report_verifier=report_verifier; self.approval_verifier=approval_verifier
         self.repository=repository; self.audit_sink=audit_sink
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
+        self.read_cursor_signer=read_cursor_signer
 
     def _trusted(self,context):
         if not isinstance(context,TrustedRequestContext): raise ResearchServiceError("Trusted context required")
@@ -289,6 +294,270 @@ class ResearchIntelligenceApplicationService:
             saved=self.repository.save("report",approved,expected_version=report.version)
             self._audit(trusted,saved,"report","report.approved",correlation_id)
         return saved
+
+
+    @staticmethod
+    def _read_fingerprint(record_type, scope, *, filters, page_size):
+        payload = {
+            "record_type": record_type,
+            "scope": [scope.group_id, scope.company_id, scope.business_id],
+            "filters": filters,
+            "page_size": page_size,
+            "ordering": "record_id ASC",
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return hashlib.sha256(raw).hexdigest()
+
+    @staticmethod
+    def _read_snapshot(records):
+        rows = []
+        for record in records:
+            if hasattr(record, "source_id"):
+                record_id = record.source_id
+            elif hasattr(record, "project_id") and hasattr(record, "evidence_id"):
+                record_id = record.evidence_id
+            else:
+                record_id = getattr(record, "project_id", "")
+            rows.append([record_id, record.status.value, record.version])
+        raw = json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()
+        return hashlib.sha256(raw).hexdigest()
+
+    def _encode_read_cursor(self, *, query_fingerprint, snapshot_ref, last_record_id):
+        if self.read_cursor_signer is None:
+            return None
+        payload = {
+            "query": query_fingerprint,
+            "snapshot": snapshot_ref,
+            "last": last_record_id,
+        }
+        token = self.read_cursor_signer.encode(payload)
+        if not isinstance(token, str) or not token:
+            raise ResearchServiceError("Research cursor signer returned an invalid token")
+        return token
+
+    def _decode_read_cursor(self, cursor):
+        if self.read_cursor_signer is None:
+            raise ResearchServiceError("Signed research cursor verification is not configured")
+        try:
+            value = self.read_cursor_signer.decode(cursor)
+            if not isinstance(value, dict) or set(value) != {"query", "snapshot", "last"} or not all(
+                isinstance(value[key], str) and value[key] for key in value
+            ):
+                raise ValueError("invalid cursor fields")
+            return value
+        except Exception as exc:
+            raise ResearchServiceError("Research read cursor is invalid or its signature is not verified") from exc
+
+    def _audit_read(self, trusted, *, scope, record_type, record_id, status,
+                    purpose, correlation_id):
+        self.audit_sink.record_research_event(
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            scope=scope,
+            record_type=record_type,
+            record_id=record_id,
+            status=status,
+            version=1,
+            action="research.read",
+            purpose=purpose,
+            correlation_id=correlation_id,
+        )
+
+
+    @staticmethod
+    def _validate_read_scope(scope):
+        if not isinstance(scope, Scope):
+            raise ResearchServiceError("Exact Foundation scope is required")
+        if not scope.group_id or not scope.company_id or not scope.business_id:
+            raise ResearchServiceError("Research reads require exact Group, Company and Business scope")
+
+    def _read_single(self, context, *, record_type, record_id, scope, purpose,
+                     correlation_id, allowed_statuses):
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Research read purpose is required")
+        fingerprint = self._read_fingerprint(
+            record_type, scope, filters={"record_id": record_id, "statuses": sorted(allowed_statuses)},
+            page_size=1,
+        )
+        with self.transaction_context():
+            try:
+                self._authorize(trusted, "research.read", scope)
+            except PermissionError:
+                self._audit_read(trusted, scope=scope, record_type=record_type+"_read",
+                    record_id=fingerprint, status=ResearchReadOutcome.DENIED.value,
+                    purpose=purpose, correlation_id=correlation_id)
+                return ResearchReadPage(ResearchReadOutcome.DENIED, scope, fingerprint,
+                    None, None, False, None, ())
+            try:
+                record = self.repository.get(record_type, record_id)
+            except ResearchRecordNotFound:
+                record = None
+            if record is None or record.scope != scope or record.status.value not in allowed_statuses:
+                self._audit_read(trusted, scope=scope, record_type=record_type+"_read",
+                    record_id=record_id, status=ResearchReadOutcome.NOT_FOUND.value,
+                    purpose=purpose, correlation_id=correlation_id)
+                return ResearchReadPage(ResearchReadOutcome.NOT_FOUND, scope, fingerprint,
+                    None, None, False, None, ())
+            snapshot = self._read_snapshot((record,))
+            self._audit_read(trusted, scope=scope, record_type=record_type+"_read",
+                record_id=record_id, status=ResearchReadOutcome.COMPLETE.value,
+                purpose=purpose, correlation_id=correlation_id)
+            return ResearchReadPage(ResearchReadOutcome.COMPLETE, scope, fingerprint,
+                snapshot, "record_id ASC", True, None, (record,))
+
+    def read_approved_source(self, context, source_id, *, scope, purpose, correlation_id):
+        return self._read_single(
+            context, record_type="source", record_id=source_id, scope=scope,
+            purpose=purpose, correlation_id=correlation_id,
+            allowed_statuses={ResearchStatus.APPROVED.value},
+        )
+
+    def read_active_project(self, context, project_id, *, scope, purpose, correlation_id):
+        return self._read_single(
+            context, record_type="project", record_id=project_id, scope=scope,
+            purpose=purpose, correlation_id=correlation_id,
+            allowed_statuses={ResearchStatus.ACTIVE.value},
+        )
+
+    def _read_collection(self, context, *, record_type, records, scope, purpose,
+                         correlation_id, filters, page_size, cursor):
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Research read purpose is required")
+        if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= 100:
+            raise ValueError("page_size must be an integer between 1 and 100")
+        fingerprint = self._read_fingerprint(
+            record_type, scope, filters=filters, page_size=page_size,
+        )
+        with self.transaction_context():
+            try:
+                self._authorize(trusted, "research.read", scope)
+            except PermissionError:
+                self._audit_read(trusted, scope=scope, record_type=record_type+"_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.DENIED.value,
+                    purpose=purpose, correlation_id=correlation_id)
+                return ResearchReadPage(ResearchReadOutcome.DENIED, scope, fingerprint,
+                    None, None, False, None, ())
+            # The repository caps one deterministic snapshot at 500 rows. Hitting
+            # that cap cannot prove terminal completeness, so fail closed.
+            if len(records) >= 500:
+                self._audit_read(trusted, scope=scope, record_type=record_type+"_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.INCOMPLETE.value,
+                    purpose=purpose, correlation_id=correlation_id)
+                return ResearchReadPage(ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
+                    None, "record_id ASC", False, None, ())
+            snapshot = self._read_snapshot(records)
+            visible_records = tuple(
+                item for item in records
+                if record_type != "source" or item.status == ResearchStatus.APPROVED
+            )
+            start = 0
+            if cursor is not None:
+                decoded = self._decode_read_cursor(cursor)
+                if decoded["query"] != fingerprint:
+                    raise ResearchServiceError("Research read cursor does not match scope/query/page size")
+                if decoded["snapshot"] != snapshot:
+                    self._audit_read(trusted, scope=scope, record_type=record_type+"_collection",
+                        record_id=fingerprint, status=ResearchReadOutcome.INCOMPLETE.value,
+                        purpose=purpose, correlation_id=correlation_id)
+                    return ResearchReadPage(ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
+                        snapshot, "record_id ASC", False, None, ())
+                ids = [
+                    getattr(item, "source_id", None) or getattr(item, "evidence_id", None)
+                    or getattr(item, "project_id", None)
+                    for item in visible_records
+                ]
+                if decoded["last"] not in ids:
+                    raise ResearchServiceError("Research read cursor position is not in the pinned snapshot")
+                start = ids.index(decoded["last"]) + 1
+            page_items = visible_records[start:start + page_size]
+            terminal = start + len(page_items) >= len(visible_records)
+            next_cursor = None
+            outcome = ResearchReadOutcome.COMPLETE if terminal else ResearchReadOutcome.INCOMPLETE
+            if not terminal and page_items:
+                item = page_items[-1]
+                last_id = (getattr(item, "source_id", None) or getattr(item, "evidence_id", None)
+                           or getattr(item, "project_id", None))
+                next_cursor = self._encode_read_cursor(
+                    query_fingerprint=fingerprint, snapshot_ref=snapshot, last_record_id=last_id,
+                )
+            self._audit_read(trusted, scope=scope, record_type=record_type+"_collection",
+                record_id=fingerprint, status=outcome.value,
+                purpose=purpose, correlation_id=correlation_id)
+            return ResearchReadPage(outcome, scope, fingerprint, snapshot,
+                "record_id ASC", terminal, next_cursor, tuple(page_items))
+
+    def list_approved_sources(self, context, *, scope, purpose, page_size=100,
+                              cursor=None, correlation_id):
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Research read purpose is required")
+        if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= 100:
+            raise ValueError("page_size must be an integer between 1 and 100")
+        try:
+            self._authorize(trusted, "research.read", scope)
+        except PermissionError:
+            fingerprint = self._read_fingerprint(
+                "source", scope, filters={"status": ResearchStatus.APPROVED.value},
+                page_size=page_size,
+            )
+            with self.transaction_context():
+                self._audit_read(trusted, scope=scope, record_type="source_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.DENIED.value,
+                    purpose=purpose, correlation_id=correlation_id)
+            return ResearchReadPage(ResearchReadOutcome.DENIED, scope, fingerprint,
+                None, None, False, None, ())
+        # ResearchSource currently has no governed country/product coverage fields.
+        # Return only approved source records; TIA must treat absent coverage as UNKNOWN.
+        records = self.repository.list_for_scope("source", scope, limit=500)
+        return self._read_collection(
+            context, record_type="source", records=records, scope=scope,
+            purpose=purpose, correlation_id=correlation_id,
+            filters={"status": ResearchStatus.APPROVED.value},
+            page_size=page_size, cursor=cursor,
+        )
+
+    def list_project_evidence(self, context, *, project_id, scope, purpose,
+                              page_size=100, cursor=None, correlation_id):
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Research read purpose is required")
+        if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= 100:
+            raise ValueError("page_size must be an integer between 1 and 100")
+        fingerprint = self._read_fingerprint(
+            "evidence", scope, filters={"project_id": project_id}, page_size=page_size,
+        )
+        try:
+            self._authorize(trusted, "research.read", scope)
+        except PermissionError:
+            with self.transaction_context():
+                self._audit_read(trusted, scope=scope, record_type="evidence_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.DENIED.value,
+                    purpose=purpose, correlation_id=correlation_id)
+            return ResearchReadPage(ResearchReadOutcome.DENIED, scope, fingerprint,
+                None, None, False, None, ())
+        with self.transaction_context():
+            try:
+                project = self.repository.get("project", project_id)
+            except ResearchRecordNotFound:
+                project = None
+            if project is None or project.scope != scope or project.status != ResearchStatus.ACTIVE:
+                self._audit_read(trusted, scope=scope, record_type="evidence_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.NOT_FOUND.value,
+                    purpose=purpose, correlation_id=correlation_id)
+                return ResearchReadPage(ResearchReadOutcome.NOT_FOUND, scope, fingerprint,
+                    None, None, False, None, ())
+            records = self.repository.list_for_project("evidence", project_id, scope, limit=500)
+        return self._read_collection(
+            context, record_type="evidence", records=records, scope=scope,
+            purpose=purpose, correlation_id=correlation_id,
+            filters={"project_id": project_id}, page_size=page_size, cursor=cursor,
+        )
 
     def read_report(self,context,report_id,*,purpose,correlation_id):
         trusted=self._trusted(context); report=self.repository.get("report",report_id)

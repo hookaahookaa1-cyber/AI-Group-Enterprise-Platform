@@ -1,0 +1,119 @@
+"""TIA adapter for the D03 ResearchIntelligenceApplicationService.
+
+This is the only cross-domain adapter. It accepts a D03 application service,
+never a D03 repository or database connection, and converts D03-owned records
+into TIA reference DTOs without copying source/evidence masters.
+"""
+from __future__ import annotations
+
+from group_foundation.models import Scope
+
+from .contracts import (
+    D03EvidenceStatus,
+    ResearchEvidenceReference,
+    ResearchProjectReference,
+    ResearchReadOutcome,
+    ResearchReadPage,
+    ResearchSourceMetadata,
+)
+
+
+class D03ResearchAdapterError(RuntimeError):
+    """The D03 application service returned a contract-incompatible result."""
+
+
+class D03ResearchApplicationServiceAdapter:
+    def __init__(self, application_service) -> None:
+        required = ("list_approved_sources", "read_active_project", "list_project_evidence")
+        if any(not callable(getattr(application_service, name, None)) for name in required):
+            raise TypeError("D03 ResearchIntelligenceApplicationService read surface is required")
+        self._service = application_service
+
+    @staticmethod
+    def _map_page(page, *, scope: Scope, mapper) -> ResearchReadPage:
+        if page.scope != scope:
+            raise D03ResearchAdapterError("D03 response scope does not match the requested exact scope")
+        try:
+            outcome = ResearchReadOutcome(page.outcome.value)
+            items = tuple(mapper(item) for item in page.items)
+            return ResearchReadPage(
+                outcome=outcome,
+                scope=page.scope,
+                query_fingerprint=page.query_fingerprint,
+                snapshot_ref=page.snapshot_ref,
+                ordering=page.ordering,
+                terminal_page=page.terminal_page,
+                next_cursor=page.next_cursor,
+                items=items,
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise D03ResearchAdapterError("D03 response does not satisfy the agreed read contract") from exc
+
+    @staticmethod
+    def _source(source) -> ResearchSourceMetadata:
+        return ResearchSourceMetadata(
+            source_id=source.source_id,
+            source_version=source.version,
+            status=source.status.value,
+            scope=source.scope,
+            trust_tier=source.trust_tier.value,
+            permitted_use=source.permitted_use,
+            coverage={},
+            metadata_version=f"research-source-v{source.version}",
+        )
+
+    @staticmethod
+    def _project(project) -> ResearchProjectReference:
+        return ResearchProjectReference(
+            project_id=project.project_id,
+            project_version=project.version,
+            status=project.status.value,
+            scope=project.scope,
+        )
+
+    @staticmethod
+    def _evidence(evidence) -> ResearchEvidenceReference:
+        return ResearchEvidenceReference(
+            evidence_id=evidence.evidence_id,
+            project_id=evidence.project_id,
+            source_id=evidence.source_id,
+            version=evidence.version,
+            status=D03EvidenceStatus(evidence.status.value),
+            scope=evidence.scope,
+            source_url=evidence.source_url,
+            document_ref=evidence.document_ref,
+            content_hash=evidence.content_hash,
+            source_version=evidence.source_version,
+            publisher=evidence.publisher,
+            title=evidence.title,
+            published_at=evidence.published_at,
+            retrieved_at=evidence.retrieved_at,
+        )
+
+    def list_approved_sources(
+        self, trusted_context, *, scope, purpose, correlation_id, cursor=None, page_size=100,
+    ) -> ResearchReadPage:
+        page = self._service.list_approved_sources(
+            trusted_context, scope=scope, purpose=purpose, correlation_id=correlation_id,
+            cursor=cursor, page_size=page_size,
+        )
+        return self._map_page(page, scope=scope, mapper=self._source)
+
+    def read_active_project(
+        self, trusted_context, *, scope, purpose, correlation_id, project_id,
+    ) -> ResearchReadPage:
+        page = self._service.read_active_project(
+            trusted_context, project_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id,
+        )
+        return self._map_page(page, scope=scope, mapper=self._project)
+
+    def list_project_evidence(
+        self, trusted_context, *, scope, purpose, correlation_id, project_id,
+        cursor=None, page_size=100,
+    ) -> ResearchReadPage:
+        page = self._service.list_project_evidence(
+            trusted_context, project_id=project_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id, cursor=cursor, page_size=page_size,
+        )
+        return self._map_page(page, scope=scope, mapper=self._evidence)

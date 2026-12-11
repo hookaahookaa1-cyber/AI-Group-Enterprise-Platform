@@ -6,6 +6,8 @@ on:
     paths:
       - "src/tia/research_integration/**"
       - "tests/test_tia_d03_research_integration_contracts.py"
+      - "tests/test_tia_d03_research_adapter.py"
+      - "tests/test_tia_research_application_integration.py"
       - ".github/workflows/tia-d03-research-integration.yml"
   push:
     branches: [feat/tia-d03-research-integration-contracts]
@@ -35,4 +37,4 @@ jobs:
       - name: Run D03 research integration contract tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_tia_d03_research_integration_contracts
+        run: python -m unittest -v tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_integration_contracts tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration

@@ -8,6 +8,8 @@ from .contracts import (
     ResearchReadOutcome,
     ResearchReadPage,
     ResearchSourceMetadata,
+    ResearchProjectReference,
+    ResearchEvidenceReference,
     SourceCoverageQuery,
 )
 from .link_repository import (
@@ -22,7 +24,12 @@ __all__ = [
     "ResearchReadPage",
     "ResearchProjectLink",
     "ResearchSourceMetadata",
+    "ResearchProjectReference",
+    "ResearchEvidenceReference",
     "SourceCoverageQuery",
     "ResearchProjectLinkConflict",
     "SQLiteResearchProjectLinkRepository",
 ]
+
+from .d03_adapter import D03ResearchAdapterError, D03ResearchApplicationServiceAdapter
+__all__ += ["D03ResearchAdapterError", "D03ResearchApplicationServiceAdapter"]

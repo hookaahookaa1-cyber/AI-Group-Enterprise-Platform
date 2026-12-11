@@ -110,25 +110,25 @@ class PostgreSQLTIAEvidenceRepository:
     def add_evidence(self, item: EvidenceItem) -> EvidenceItem:
         if not isinstance(item, EvidenceItem):
             raise TypeError("item must be an EvidenceItem")
-        try:
-            with self._connection.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO tia_source_evidence
-                        (evidence_id, group_id, business_id, subject_type,
-                         subject_id, claim_key, collected_at, record_json)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (
-                        item.evidence_id, item.scope.group_id, item.scope.business_id,
-                        item.subject_type, item.subject_id, item.claim_key,
-                        item.collected_at, dump_evidence(item),
-                    ),
-                )
-        except Exception as exc:
-            if getattr(exc, "sqlstate", None) == "23505":
-                raise EvidenceAlreadyExists(item.evidence_id) from exc
-            raise
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO tia_source_evidence
+                    (evidence_id, group_id, business_id, subject_type,
+                     subject_id, claim_key, collected_at, record_json)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (evidence_id) DO NOTHING
+                RETURNING evidence_id
+                """,
+                (
+                    item.evidence_id, item.scope.group_id, item.scope.business_id,
+                    item.subject_type, item.subject_id, item.claim_key,
+                    item.collected_at, dump_evidence(item),
+                ),
+            )
+            inserted = cur.fetchone()
+        if inserted is None:
+            raise EvidenceAlreadyExists(item.evidence_id)
         return item
 
     def add_assessment(self, item: ClaimAssessment) -> ClaimAssessment:
@@ -151,25 +151,25 @@ class PostgreSQLTIAEvidenceRepository:
             raise EvidenceNotFound(
                 "Assessment must reference evidence for the same business and claim"
             )
-        try:
-            with self._connection.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO tia_claim_assessments
-                        (assessment_id, group_id, business_id, subject_type,
-                         subject_id, claim_key, assessed_at, record_json)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (
-                        item.assessment_id, item.scope.group_id, item.scope.business_id,
-                        item.subject_type, item.subject_id, item.claim_key,
-                        item.assessed_at, dump_assessment(item),
-                    ),
-                )
-        except Exception as exc:
-            if getattr(exc, "sqlstate", None) == "23505":
-                raise EvidenceAlreadyExists(item.assessment_id) from exc
-            raise
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO tia_claim_assessments
+                    (assessment_id, group_id, business_id, subject_type,
+                     subject_id, claim_key, assessed_at, record_json)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (assessment_id) DO NOTHING
+                RETURNING assessment_id
+                """,
+                (
+                    item.assessment_id, item.scope.group_id, item.scope.business_id,
+                    item.subject_type, item.subject_id, item.claim_key,
+                    item.assessed_at, dump_assessment(item),
+                ),
+            )
+            inserted = cur.fetchone()
+        if inserted is None:
+            raise EvidenceAlreadyExists(item.assessment_id)
         return item
 
     def get_evidence(self, evidence_id: str, *, business_id: str) -> EvidenceItem:

@@ -4380,3 +4380,11 @@
 - `95fddbb06519` test(tia): clean up audit relay conformance
 
 <!-- activity-event:push:95fddbb0651915256b36fcd027d5077612339708 -->
+
+## 2026-12-11T16:45:40.480Z — Push to refs/heads/feat/tia-postgres-model-usage-audit-relay: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `111ca5ab797d` feat(tia): export PostgreSQL model usage audit relay
+
+<!-- activity-event:push:111ca5ab797d57997655048c135e81c826eb6eb9 -->

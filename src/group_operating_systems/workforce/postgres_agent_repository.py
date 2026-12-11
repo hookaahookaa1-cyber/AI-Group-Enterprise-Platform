@@ -50,12 +50,12 @@ def _capability_migrations():
     )
     verification_queries = (
         """SELECT COUNT(*)=6
-            AND SUM(CASE WHEN column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='principal_ref' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='group_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='schema_version' AND data_type='integer' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='version' AND data_type='integer' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='record_json' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=1 AND column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=2 AND column_name='principal_ref' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=3 AND column_name='group_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=4 AND column_name='schema_version' AND data_type='integer' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=5 AND column_name='version' AND data_type='integer' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=6 AND column_name='record_json' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
            FROM information_schema.columns
            WHERE table_schema=current_schema() AND table_name='group_agent_capability_profiles'""",
         """SELECT COUNT(*)=2
@@ -66,9 +66,9 @@ def _capability_migrations():
         """SELECT COUNT(*)=2 FROM pg_index
            WHERE indrelid=to_regclass('group_agent_capability_profiles')""",
         """SELECT COUNT(*)=3
-            AND SUM(CASE WHEN column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='version' AND data_type='integer' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='record_json' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=1 AND column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=2 AND column_name='version' AND data_type='integer' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=3 AND column_name='record_json' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
            FROM information_schema.columns
            WHERE table_schema=current_schema() AND table_name='group_agent_capability_profile_versions'""",
         """SELECT COUNT(*)=1
@@ -78,11 +78,11 @@ def _capability_migrations():
         """SELECT COUNT(*)=1 FROM pg_index
            WHERE indrelid=to_regclass('group_agent_capability_profile_versions')""",
         """SELECT COUNT(*)=5
-            AND SUM(CASE WHEN column_name='task_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='group_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='status' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
-            AND SUM(CASE WHEN column_name='updated_at' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=1 AND column_name='task_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=2 AND column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=3 AND column_name='group_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=4 AND column_name='status' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+            AND SUM(CASE WHEN ordinal_position=5 AND column_name='updated_at' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
            FROM information_schema.columns
            WHERE table_schema=current_schema() AND table_name='group_agent_task_reservations'""",
         """SELECT COUNT(*)=1
@@ -179,8 +179,8 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
 
     def get(self, employee_id: str) -> AgentCapabilityProfile:
         row = self._connection.execute(
-            """SELECT schema_version,record_json FROM group_agent_capability_profiles
-               WHERE employee_id=%s""",
+            """SELECT schema_version,record_json,principal_ref,group_id
+               FROM group_agent_capability_profiles WHERE employee_id=%s""",
             (employee_id,),
         ).fetchone()
         if row is None:
@@ -190,6 +190,8 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
         profile = self._deserialize(row[1])
         if profile.employee_id != employee_id:
             raise AgentCapabilityRepositoryError("Agent capability profile key mismatch")
+        if profile.principal_ref != row[2] or profile.scope.group_id != row[3]:
+            raise AgentCapabilityRepositoryError("Agent capability profile identity/scope mismatch")
         return profile
 
     def get_version(self, employee_id: str, version: int) -> AgentCapabilityProfile:
@@ -207,8 +209,8 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
 
     def _get_for_update(self, employee_id: str) -> AgentCapabilityProfile:
         row = self._connection.execute(
-            """SELECT schema_version,record_json FROM group_agent_capability_profiles
-               WHERE employee_id=%s FOR UPDATE""",
+            """SELECT schema_version,record_json,principal_ref,group_id
+               FROM group_agent_capability_profiles WHERE employee_id=%s FOR UPDATE""",
             (employee_id,),
         ).fetchone()
         if row is None:
@@ -218,6 +220,8 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
         profile = self._deserialize(row[1])
         if profile.employee_id != employee_id:
             raise AgentCapabilityRepositoryError("Agent capability profile key mismatch")
+        if profile.principal_ref != row[2] or profile.scope.group_id != row[3]:
+            raise AgentCapabilityRepositoryError("Agent capability profile identity/scope mismatch")
         return profile
 
     def save(self, profile: AgentCapabilityProfile, *, expected_version: int) -> AgentCapabilityProfile:

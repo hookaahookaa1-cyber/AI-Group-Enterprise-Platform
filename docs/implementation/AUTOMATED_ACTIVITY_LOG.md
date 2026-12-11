@@ -25,3 +25,13 @@
 - First line: Completed in PR #1336, merged as `1f43e1646a0b1c8079f98b1f7d552a66a12fe08b1`. Added PostgreSQL Unit-of-Work implementation on the shared provider-neutral ports, exact registered repository connection identity, caller-owned transaction rejec
 
 <!-- activity-event:comment:7621711372 -->
+
+## 2026-12-11T13:17:43.624Z — Issue #1329 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329#issuecomment-7621712155
+- First line: DB2-B completed via #1336 (merged `1f43e1646a0b1c8079f98b1f7d552a66a12fe08b1`), issue #1334 closed. PostgreSQL Unit-of-Work adapter now reuses shared provider-neutral ports, validates exact registered connection identity, rejects caller-own
+
+<!-- activity-event:comment:7621712155 -->

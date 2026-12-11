@@ -25073,3 +25073,11 @@
 - First line: Owner approval recorded in §14.5 (commit `f8a9758396088e83fa072425464affd8b6d7feb8`): the Owner has approved the TIA integration direction and TIA-side constraints, including the system-of-record split, exact-scope first slice, evidence/sta
 
 <!-- activity-event:comment:7618182040 -->
+
+## 2026-12-11T10:56:29.485Z — Push to refs/heads/docs/tia-d03-research-integration-contract-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8a975839608` docs(tia): record Owner approval of TIA integration direction
+
+<!-- activity-event:push:f8a9758396088e83fa072425464affd8b6d7feb8 -->

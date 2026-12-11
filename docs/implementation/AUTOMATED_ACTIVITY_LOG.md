@@ -25866,3 +25866,14 @@
 - `1a03a0e1921c` fix(tia): retain request-read audit on D03 integration calls
 
 <!-- activity-event:push:1a03a0e1921c472546cecd5f23b5b872499cf276 -->
+
+## 2026-12-11T11:18:30.303Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1a03a0e1921c472546cecd5f23b5b872499cf276
+- Base: main
+- Merged: false
+- Merge commit: 5777297536f854714594b879c38ba882bc042352
+
+<!-- activity-event:pull_request:synchronize:5773760167:1a03a0e1921c472546cecd5f23b5b872499cf276 -->

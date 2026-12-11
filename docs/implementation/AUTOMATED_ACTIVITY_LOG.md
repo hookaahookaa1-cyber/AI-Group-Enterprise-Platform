@@ -26403,3 +26403,11 @@
 - Merge commit: b7f3248f1d243d4a80af044377f02083dad156f7
 
 <!-- activity-event:pull_request:synchronize:5774758114:99cdb0de10d7a38069297ace907c6c3fa14bd736 -->
+
+## 2026-12-11T12:25:47.798Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99cdb0de10d7` refactor(tia): use shared trade request codec
+
+<!-- activity-event:push:99cdb0de10d7a38069297ace907c6c3fa14bd736 -->

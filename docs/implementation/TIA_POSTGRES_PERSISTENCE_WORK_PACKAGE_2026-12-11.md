@@ -1,0 +1,115 @@
+# TIA PostgreSQL Persistence Work Package — Initial Technical Plan
+
+**Date:** 2026-12-11  
+**Tracking issue:** #1327  
+**Status:** Discovery baseline; implementation not yet accepted  
+**Scope:** TIA non-production MVP persistence only
+
+## 1. Objective
+
+Add a generic PostgreSQL persistence adapter for TIA without changing business rules, authorization semantics, D03 ownership, or the existing SQLite reference/test path.
+
+The migration is incremental. SQLite remains available until each repository family has equivalent conformance evidence. PostgreSQL is accessed through a generic driver and platform-owned contracts; TIA must not depend on Supabase-specific SDKs or services.
+
+## 2. Verified baseline
+
+- The repository's current mainline includes commit `b3071e75ecd607711fbca7cedb32856bfe8d5649` (DEC-PROGRAM-002 documentation merge).
+- The existing TIA Operational Acceptance workflow is scoped to request, operational-analysis, reporting and API test files. It installs the project with `.[test]` and does not currently provision PostgreSQL.
+- The TIA request repository (`src/tia/requests/sqlite_repository.py`) accepts a caller-managed `sqlite3.Connection`, creates `tia_trade_requests` itself, and stores a JSON text snapshot plus indexed scope/status/version columns.
+- The TIA offer repository (`src/tia/offers/sqlite_repository.py`) follows the same caller-managed SQLite pattern and adds a business/request/counterparty/source uniqueness constraint.
+- `TIAApplication` currently imports and annotates multiple concrete SQLite repository classes. Persistence portability therefore requires a composition/typing seam, not only a new SQL driver.
+- The Group platform has `UnitOfWorkFactoryPort` and a SQLite reference implementation in `src/ai_group_platform/unit_of_work.py`. The UoW port intentionally exposes repositories, not raw connections. Its current transaction implementation is SQLite-specific and uses `BEGIN IMMEDIATE`; PostgreSQL semantics must be implemented and tested separately.
+- The existing Supabase project `AI-Group-W1-Test` is PostgreSQL 17.12.0.002. Its recorded application migrations are W1-only (`w1_s1_s2_test_schema`, `w1_s1_s2_schema_evolution`, `w1_s1_s2_test_cleanup`). No TIA application tables were found. This project is not modified by this work package.
+
+## 3. Preliminary TIA persistence inventory
+
+The following concrete SQLite consumers were identified in repository search. This is an initial inventory, not yet a complete repository-by-repository audit:
+
+### TIA repositories / services
+- `src/tia/requests/sqlite_repository.py` — trade requests.
+- `src/tia/companies/sqlite_repository.py` — counterparties.
+- `src/tia/evidence/sqlite_repository.py` — TIA evidence associations/references (not D03 evidence masters).
+- `src/tia/discovery/sqlite_repository.py` — discovery candidates.
+- `src/tia/offers/sqlite_repository.py` — supplier offers.
+- `src/tia/outreach/sqlite_repository.py` — RFQ drafts/lifecycle.
+- `src/tia/analysis/repository.py` — commercial analysis records.
+- `src/tia/analysis/risk_repository.py` — risk reviews.
+- `src/tia/reporting/sqlite_repository.py` — TIA reports.
+- `src/tia/research_integration/link_repository.py` — immutable TIA request-version to D03 project-version links; TIA-owned link only, D03 remains canonical for research records.
+- Additional direct SQLite use appears in TIA agent/runtime/audit components and must be inventoried before declaring the migration complete.
+
+### Cross-cutting composition
+- `src/tia/application.py` currently names concrete SQLite repositories in imports and constructor annotations.
+- Existing Group Unit-of-Work contracts are a candidate reference for transaction lifecycle, but the TIA adapter must not assume Foundation audit storage shares the same PostgreSQL transaction unless the composition explicitly proves a shared transaction boundary.
+
+## 4. Chosen first vertical slice: Trade Requests
+
+Trade Requests are the first adapter slice because they are foundational to downstream discovery, offers, analysis and reporting, and the repository already has explicit version and exact-Business operations.
+
+The first implementation must:
+1. Define a repository Protocol independent of `sqlite3` and psycopg.
+2. Preserve the existing domain model and JSON serialization semantics, including Decimal values encoded as decimal strings.
+3. Keep scope, creator and request identity immutable across updates.
+4. Preserve exact-Business filtering and deterministic ordering.
+5. Preserve optimistic concurrency using a conditional update on the expected version.
+6. Map PostgreSQL uniqueness/constraint failures into the existing domain exceptions without leaking driver exceptions through the application boundary.
+7. Accept a caller-managed PostgreSQL connection/transaction; repository methods must not commit or roll back.
+8. Use explicit, versioned migrations rather than creating tables in repository constructors.
+9. Run the same repository conformance cases against SQLite and PostgreSQL.
+
+## 5. PostgreSQL design constraints
+
+- Use a generic PostgreSQL driver (candidate: psycopg 3) behind an optional dependency extra; do not couple repository code to Supabase.
+- Use PostgreSQL parameter binding (`%s` for psycopg) and never interpolate user-controlled values into SQL.
+- Keep JSON as portable JSON text initially unless query/index requirements justify JSONB. Do not introduce vendor-specific features merely because they are available.
+- Keep Decimal values exact; no float conversion.
+- Make transaction ownership explicit and caller-managed.
+- Use conditional writes / row counts for optimistic concurrency. Add a concurrency test using separate database connections.
+- Treat a lost COMMIT acknowledgement as UNKNOWN until reconciled; never blindly retry a non-idempotent write.
+- Do not introduce RLS policies, grants, auth claims or new permissions as part of this repository slice. Application authorization remains in the trusted TIA/Foundation boundary.
+- Keep D03 ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport canonical in D03. No duplicate TIA research masters.
+
+## 6. Test plan
+
+### Shared conformance tests (both adapters)
+- create then get round-trip (all fields populated, including Decimal, enum, optional fields and tuples);
+- duplicate request ID;
+- exact Business get/list isolation;
+- deterministic list order and limit boundaries;
+- reject non-v1 creates;
+- immutable scope and creator on update;
+- expected-version mismatch and concurrent stale update;
+- transaction rollback leaves no row;
+- repository does not commit caller-owned transaction.
+
+### PostgreSQL-specific integration tests
+- use a disposable PostgreSQL service in CI with synthetic fixtures;
+- verify migrations from an empty database and migration re-application behavior;
+- run concurrent updates from independent connections and assert exactly one expected-version write succeeds;
+- verify uniqueness and transaction rollback;
+- verify SQL parameterization with hostile-looking input treated as data;
+- cleanly isolate each test schema/database and never point tests at the Supabase W1 project.
+
+### Regression
+- retain current TIA request/API/operational/report acceptance tests on SQLite;
+- add PostgreSQL adapter conformance to a dedicated CI job;
+- do not claim baseline or adapter acceptance until CI evidence is available.
+
+## 7. Sequencing
+
+1. Complete inventory of TIA SQLite repositories, service imports, composition and cross-store transaction boundaries.
+2. Define repository Protocol and shared conformance fixture for Trade Requests.
+3. Implement PostgreSQL Trade Request repository + versioned migration.
+4. Add disposable PostgreSQL CI service and run both adapter suites.
+5. Review and accept the vertical slice.
+6. Extend the same pattern to Counterparties, Discovery, Evidence associations, Offers, RFQ, Commercial Analysis, Risk, Reports and D03 link references in dependency order.
+7. Only after repository migrations and CI pass, consider applying the reviewed TIA migrations to the already-existing W1-Test project as a bounded integration experiment. This requires a separate explicit migration/deployment step and does not imply production readiness.
+
+## 8. Explicit non-claims
+
+This plan does not claim:
+- TIA currently runs on PostgreSQL;
+- PostgreSQL concurrency, rollback or restore tests have passed;
+- a TIA schema has been deployed to Supabase;
+- identity, authorization, audit, W1 or production gates are accepted;
+- live suppliers, buyers, external research providers or outreach are enabled.

@@ -72,6 +72,57 @@ class ResearchSourceMetadata:
 
 
 @dataclass(frozen=True, slots=True)
+
+@dataclass(frozen=True, slots=True)
+class ResearchProjectReference:
+    project_id: str
+    project_version: int
+    status: str
+    scope: Scope
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.project_id, str) or not self.project_id.strip():
+            raise ValueError("project_id is required")
+        if self.project_version < 1:
+            raise ValueError("project_version must be positive")
+        if self.status != "active":
+            raise ValueError("TIA may consume only ACTIVE D03 project references")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchEvidenceReference:
+    evidence_id: str
+    project_id: str
+    source_id: str
+    version: int
+    status: D03EvidenceStatus
+    scope: Scope
+    source_url: str
+    document_ref: str
+    content_hash: str
+    source_version: str
+    publisher: str
+    title: str
+    published_at: str
+    retrieved_at: str
+
+    def __post_init__(self) -> None:
+        for name in ("evidence_id", "project_id", "source_id", "source_url",
+                     "document_ref", "content_hash", "source_version", "publisher",
+                     "title", "published_at", "retrieved_at"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if self.version < 1:
+            raise ValueError("version must be positive")
+        if not isinstance(self.status, D03EvidenceStatus):
+            object.__setattr__(self, "status", D03EvidenceStatus(self.status))
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+
+
 class ResearchReadPage:
     """One page with explicit completeness and stable-snapshot semantics.
 

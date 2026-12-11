@@ -63,5 +63,5 @@ jobs:
         run: |
           python -m pytest -v \
             tests/test_tia_trade_requests.py \
-            tests/test_tia_postgres_repository.py \\
+            tests/test_tia_postgres_repository.py \
             tests/test_tia_trade_request_conformance.py

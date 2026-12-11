@@ -7,10 +7,10 @@ from uuid import uuid4
 from group_foundation.models import Scope
 
 from tia.evidence.models import EvidencePolarity
-from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRepository
+from tia.evidence.repository import EvidenceNotFound, TIAEvidenceRepository
 
 from .models import VerificationCheck, VerificationOutcome
-from .sqlite_repository import SQLiteVerificationRepository
+from .repository import VerificationRepository
 
 
 class VerificationError(ValueError):
@@ -22,8 +22,8 @@ class CounterpartyVerificationService:
 
     def __init__(
         self,
-        evidence_repository: SQLiteTIAEvidenceRepository,
-        verification_repository: SQLiteVerificationRepository,
+        evidence_repository: TIAEvidenceRepository,
+        verification_repository: VerificationRepository,
     ) -> None:
         self.evidence_repository = evidence_repository
         self.verification_repository = verification_repository

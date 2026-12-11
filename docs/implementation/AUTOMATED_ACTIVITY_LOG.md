@@ -5487,3 +5487,14 @@
 - `83bab40af7f5` test(foundation): verify exact Owner approval snapshot
 
 <!-- activity-event:push:83bab40af7f586959560b535f697c59bb04849f3 -->
+
+## 2026-12-11T22:26:06.610Z — PR #1387 opened: refactor(foundation): introduce scoped authorization read snapshot port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83bab40af7f586959560b535f697c59bb04849f3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5784145843:83bab40af7f586959560b535f697c59bb04849f3 -->

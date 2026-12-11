@@ -14,6 +14,7 @@ from .model_invocation_ledger import (
     ModelInvocationAttempt, ModelInvocationLedger,
     ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
 )
+from .postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from .model_provider_registry import (
     ModelAdapterRegistration, ModelAdapterRegistryError,
     ModelProviderAdapterRegistry, RoutedLLMRoleExecutor,

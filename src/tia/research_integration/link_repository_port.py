@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import Protocol, runtime_checkable
 from group_foundation.models import Scope
-from .link_repository import ResearchProjectLink
+from .link_models import ResearchProjectLink
 
 class ResearchProjectLinkRepositoryError(RuntimeError):
     """Base persistence error for immutable D03 project references."""

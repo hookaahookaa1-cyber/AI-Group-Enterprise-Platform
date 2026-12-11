@@ -233,3 +233,18 @@ PR #1370 merged as `c9cc9e4aa97974d7af2f1589a0d4c1460ef5ddc4`.
 **Exact-head validation:** TIA Agent Runtime **206 passed** (run [48817428257](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428257)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48817428192](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428192)); Project Activity Ledger **SUCCESS** (run [48817428218](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428218)).
 
 This port is not a transaction coordinator. Foundation retains transaction ownership for replay consumption, session creation/audit, permission checks and session revocation. No atomicity with task claims is claimed; no Foundation PostgreSQL adapter or Agent/Runtime cutover is implemented. W1 GAP-06/GAP-07 remains open. #1358 and #1329 remain open.
+
+
+## 16. Provider-neutral AgentTaskStore port — PR #1372
+
+PR #1372 merged as `78a0e6bd2cca1e31714d6e5aea1ccf028f871fc3`.
+
+- Added `AgentTaskStore` as the provider-neutral task/lease/state contract.
+- Exposed `.connection` from `SQLiteAgentTaskStore` and retained `.db` compatibility.
+- Changed `TIAAgentTaskWorker` to depend on the protocol.
+- Changed fenced invocation validation to use the task-store connection port first, with legacy fallback.
+- Added structural tests for a connection-port-only lease validator in the atomic task-lease + tool-effect claim.
+
+**Exact-head validation:** TIA Agent Runtime **230 passed** (run [48818679121](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679121)); Governed Tool Broker **54 passed** (run [48818679199](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679199)); Governed Provider Integration **72 passed** (run [48818679152](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679152)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48818679314](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679314)); Project Activity Ledger **SUCCESS** (run [48818679254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679254)).
+
+This does not add PostgreSQL task or invocation persistence. The next slice is the PostgreSQL implementation of task/attempt state and fenced tool invocation over one exact PostgreSQL connection, while preserving no-blind-replay and UNKNOWN semantics. Strict governed runtime activation remains blocked on Foundation workforce/capability transaction participation and W1 acceptance. #1358 and #1329 remain open.

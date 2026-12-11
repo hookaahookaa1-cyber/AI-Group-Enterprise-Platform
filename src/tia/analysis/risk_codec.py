@@ -4,7 +4,7 @@ import json
 from group_foundation.models import Scope
 from .risk import RiskDisposition, RiskFlag, RiskReview, RiskSeverity
 
-def _dump(item: RiskReview) -> str:
+def dump_risk_review(item: RiskReview) -> str:
     return json.dumps({
         "review_id": item.review_id,
         "offer_id": item.offer_id,
@@ -29,8 +29,7 @@ def _dump(item: RiskReview) -> str:
         ],
     }, separators=(",", ":"), sort_keys=True)
 
-@staticmethod
-def _load(raw: str) -> RiskReview:
+def load_risk_review(raw: str) -> RiskReview:
     data = json.loads(raw)
     scope = data["scope"]
     return RiskReview(

@@ -25349,3 +25349,11 @@
 - `121629b4587e` fix(d03): enforce authorization before scoped research reads
 
 <!-- activity-event:push:121629b4587e33e014262c73defcf47a485bb068 -->
+
+## 2026-12-11T11:10:11.732Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `07090fafc992` feat(d03): export research read result contract
+
+<!-- activity-event:push:07090fafc992928bc74c3e101ca8a2b73cdd92f0 -->

@@ -1089,3 +1089,13 @@
 - First line: Completed in PR #1347, merged as `ef23c4464a51058de31542651e9553f36be3e759`. Added OfferRepository port, Decimal-safe shared codec, caller-managed PostgreSQL adapter, versioned migration, natural source identity uniqueness and optimistic ve
 
 <!-- activity-event:comment:7622193806 -->
+
+## 2026-12-11T13:36:33.139Z — Issue #1329 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329#issuecomment-7622194653
+- First line: DB2-F completed via #1347 (merged `ef23c4464a51058de31542651e9553f36be3e759`), issue #1346 closed. Offer repository now has a provider-neutral port, Decimal-safe codec, PostgreSQL adapter/migration, natural-key uniqueness and optimistic ver
+
+<!-- activity-event:comment:7622194653 -->

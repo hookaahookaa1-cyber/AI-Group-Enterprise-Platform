@@ -21,7 +21,7 @@ from .execution import (
 from .task_store import (
     AgentTaskLease,
     AgentTaskLeaseError,
-    SQLiteAgentTaskStore,
+    AgentTaskStore,
     StoredTaskState,
 )
 
@@ -42,7 +42,7 @@ class TIAAgentTaskWorker:
     """Run one bounded batch; the caller owns scheduling and process lifecycle."""
 
     def __init__(
-        self, store: SQLiteAgentTaskStore, *, authorizer: AgentCapabilityAuthorizer,
+        self, store: AgentTaskStore, *, authorizer: AgentCapabilityAuthorizer,
         executor: AgentExecutor, execution_service: AgentExecutionService | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:

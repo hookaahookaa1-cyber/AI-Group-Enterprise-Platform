@@ -3233,3 +3233,14 @@
 - `0c83861a27a9` test(tia): exercise provider-neutral Foundation authorization port
 
 <!-- activity-event:push:0c83861a27a9381fe2052b10685b610c41f18815 -->
+
+## 2026-12-11T15:46:53.447Z — PR #1370 opened: refactor(tia): define Foundation workload authorization port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0c83861a27a9381fe2052b10685b610c41f18815
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5778154922:0c83861a27a9381fe2052b10685b610c41f18815 -->

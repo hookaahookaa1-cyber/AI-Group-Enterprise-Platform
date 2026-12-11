@@ -359,3 +359,14 @@ Before integration implementation acceptance, obtain recorded dispositions for:
 - Owner: only any future reserved policy, scope, budget, production or external-commitment decision. The Egypt-default continuation decision is confirmed above and is not open for re-asking in this contract cycle.
 
 **Disposition:** TIA technical position recorded. Cross-domain contract acceptance and runtime implementation remain OPEN / NOT AUTHORIZED pending the applicable accountable reviews and gates.
+
+
+### 14.5 Owner approval of the TIA integration direction (2026-12-11)
+
+The Owner explicitly approved the TIA integration contracts/direction represented by this proposal and the TIA-side dispositions in §14, within the scope of the Owner's authority over TIA. This approval confirms TIA's adoption of the stated system-of-record split, exact-scope first-slice relationship, evidence/status handling, coverage-metadata ownership position, completeness requirements, and continuation of the Egypt-default jurisdiction context without policy change.
+
+**Approval boundary:** This is Owner approval of TIA's direction and constraints. It is not a substitute for D03 acceptance of its source/evidence lifecycle and read boundary; D02 acceptance of the technical interface, persistence, authorization and pagination contract; Security/W1 acceptance of identity, audit and cross-scope controls; or D05/qualified professional review where legal or regulatory interpretation is required. Those dispositions remain outstanding and must be recorded by their accountable owners before the corresponding cross-domain implementation is accepted.
+
+This approval does not authorize D03 runtime/schema changes, permission expansion, Group-scope access, live/paid provider activation, external data transfer, external outreach, Telegram dispatch, production deployment, or bypass of W0/W1 gates.
+
+**Disposition:** OWNER-APPROVED FOR TIA DIRECTION; CROSS-DOMAIN CONTRACT ACCEPTANCE PENDING.

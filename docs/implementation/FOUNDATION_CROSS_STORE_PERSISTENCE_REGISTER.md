@@ -825,4 +825,18 @@ PR #1392 merged as `8c9236ce216d4cdea1c08e4796a2bae0a0db09f3`.
 - Same-connection UoW tests prove profile changes and Foundation audit append commit or roll back together.
 - PostgreSQL 17 conformance [48891043852](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043852): **416 passed**. Final Enterprise Batch Acceptance [48891043882](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043882): **SUCCESS**. Project Activity Ledger [48891043836](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043836): **SUCCESS**.
 
-**Boundary:** capability profiles are now PostgreSQL-persistable, but no PostgreSQL Foundation workforce directory/assignment/principal adapter, full RegistryRepository, FoundationApplication runtime composition, SQLite data migration, TIA Agent Runtime activation, W1 acceptance or production cutover is claimed.
+**Boundary:** capability profiles are now PostgreSQL-persistable, but no PostgreSQL Foundation workforce write RegistryRepository, full RegistryRepository, FoundationApplication runtime composition, SQLite data migration, TIA Agent Runtime activation, W1 acceptance or production cutover is claimed.
+
+
+## 22. PostgreSQL Foundation Workforce Port — PR #1393
+
+PR #1393 merged as `607b4b2b8cb852512d5c4a9d73a1759a5aa6e899`.
+
+- Added `PostgreSQLFoundationWorkforcePort` implementing the existing read-only provider-neutral Foundation workforce port over the canonical PostgreSQL tables from PR #1390.
+- Reads employee workforce type and registered principal identities; stable principal resolution fails closed unless exactly one identity exists.
+- Verifies exactly one active assignment at the exact Group/Company/Business scope and allowlisted role, with hierarchy joins and active assignment status. Missing employee, wrong scope/role, inactive assignment or duplicate matching assignments do not qualify.
+- Standalone reads own short read transactions; calls inside a caller transaction do not commit/rollback. The port exposes the exact psycopg connection.
+- Updated `PostgreSQLAgentCapabilityRepository` standalone read methods to close their own read transactions while joining a caller Unit-of-Work.
+- Conformance: **422 passed** (PostgreSQL run [48891536780](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536780)). TIA Agent Runtime [48891536676](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536676), Final Enterprise Batch [48891536697](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536697), and Project Activity Ledger [48891536695](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536695) all succeeded.
+
+**Boundary:** this is read-only workforce access. No Foundation workforce write repository, principal/session mutation, full RegistryRepository/Application composition, SQLite data migration, TIA runtime cutover, W1 acceptance or production readiness is claimed. The UoW conformance in this PR covered workforce port + Group capability store + Foundation audit on one connection; it did not yet prove all identity/session/authorization participants together.

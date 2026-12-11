@@ -33,15 +33,32 @@ def _identity_binding_migrations() -> tuple[SchemaMigration, ...]:
                 )""",
             ),
             verification_queries=(
-                """SELECT COUNT(*)=6 FROM information_schema.columns
+                """SELECT COUNT(*)=6
+                    AND SUM(CASE WHEN column_name='issuer' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='subject' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='principal_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='active' AND data_type='boolean' AND is_nullable='NO' AND column_default='true' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='created_at' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                   FROM information_schema.columns
                    WHERE table_schema=current_schema() AND table_name='external_identity_bindings'""",
-                """SELECT to_regclass('external_identity_bindings_pkey') IS NOT NULL
-                   AND to_regclass('external_identity_bindings_principal_id_key') IS NOT NULL
-                   AND to_regclass('external_identity_bindings_employee_id_key') IS NOT NULL""",
+                """SELECT COUNT(*)=3
+                    AND COUNT(*) FILTER (WHERE contype='p' AND pg_get_constraintdef(oid)='PRIMARY KEY (issuer, subject)')=1
+                    AND COUNT(*) FILTER (WHERE contype='u' AND pg_get_constraintdef(oid)='UNIQUE (principal_id)')=1
+                    AND COUNT(*) FILTER (WHERE contype='u' AND pg_get_constraintdef(oid)='UNIQUE (employee_id)')=1
+                   FROM pg_constraint
+                   WHERE conrelid=to_regclass('external_identity_bindings')""",
                 """SELECT NOT EXISTS (
-                    SELECT 1 FROM information_schema.table_constraints
-                    WHERE table_schema=current_schema() AND table_name='external_identity_bindings'
-                      AND constraint_type='FOREIGN KEY'
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid=to_regclass('external_identity_bindings') AND contype='f'
+                )""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM external_identity_bindings
+                    WHERE issuer IS NULL OR btrim(issuer)=''
+                       OR subject IS NULL OR btrim(subject)=''
+                       OR principal_id IS NULL OR btrim(principal_id)=''
+                       OR employee_id IS NULL OR btrim(employee_id)=''
+                       OR created_at IS NULL OR btrim(created_at)=''
                 )""",
             ),
         ),
@@ -81,13 +98,56 @@ def _identity_session_migrations() -> tuple[SchemaMigration, ...]:
                    ON identity_sessions(principal_id,expires_at)""",
             ),
             verification_queries=(
-                """SELECT COUNT(*)=10 FROM information_schema.columns
+                """SELECT COUNT(*)=10
+                    AND SUM(CASE WHEN column_name='session_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='principal_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='employee_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='issuer' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='subject' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='authenticated_at' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='expires_at' AND data_type='bigint' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='revoked_at' AND data_type='text' AND is_nullable='YES' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='revocation_reason' AND data_type='text' AND is_nullable='NO'
+                                      AND column_default=quote_literal('') || '::text' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='csrf_token_digest' AND data_type='text' AND is_nullable='NO'
+                                      AND column_default=quote_literal('') || '::text' THEN 1 ELSE 0 END)=1
+                   FROM information_schema.columns
                    WHERE table_schema=current_schema() AND table_name='identity_sessions'""",
-                """SELECT to_regclass('idx_identity_sessions_principal') IS NOT NULL""",
+                """SELECT COUNT(*)=1
+                    AND COUNT(*) FILTER (WHERE contype='p' AND pg_get_constraintdef(oid)='PRIMARY KEY (session_id)')=1
+                   FROM pg_constraint
+                   WHERE conrelid=to_regclass('identity_sessions')""",
+                """SELECT COUNT(*)=1
+                   FROM pg_index i
+                   JOIN pg_class idx ON idx.oid=i.indexrelid
+                   JOIN pg_class tbl ON tbl.oid=i.indrelid
+                   WHERE tbl.oid=to_regclass('identity_sessions')
+                     AND idx.relname='idx_identity_sessions_principal'
+                     AND i.indisunique=FALSE AND i.indpred IS NULL
+                     AND i.indnkeyatts=2
+                     AND (SELECT array_agg(a.attname ORDER BY k.ordinality)
+                          FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum,ordinality)
+                          JOIN pg_attribute a ON a.attrelid=tbl.oid AND a.attnum=k.attnum
+                          WHERE k.ordinality<=i.indnkeyatts)=ARRAY['principal_id','expires_at']::name[]""",
                 """SELECT NOT EXISTS (
-                    SELECT 1 FROM information_schema.table_constraints
-                    WHERE table_schema=current_schema() AND table_name='identity_sessions'
-                      AND constraint_type='FOREIGN KEY'
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid=to_regclass('identity_sessions') AND contype='f'
+                )""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid=to_regclass('identity_sessions') AND NOT tgisinternal
+                )""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM identity_sessions
+                    WHERE session_id IS NULL OR btrim(session_id)=''
+                       OR principal_id IS NULL OR btrim(principal_id)=''
+                       OR employee_id IS NULL OR btrim(employee_id)=''
+                       OR issuer IS NULL OR btrim(issuer)=''
+                       OR subject IS NULL OR btrim(subject)=''
+                       OR authenticated_at IS NULL OR btrim(authenticated_at)=''
+                       OR expires_at<=0
+                       OR (revoked_at IS NOT NULL AND btrim(revoked_at)='')
+                       OR revocation_reason IS NULL OR csrf_token_digest IS NULL
                 )""",
             ),
         ),

@@ -319,3 +319,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-postgres-discovery:e0eea3aa683b44ae815401e4485500d781d4a759 -->
+
+## 2026-12-11T13:24:22.644Z — Push to refs/heads/feat/tia-postgres-discovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `211098e0726a` refactor(tia): extract portable Discovery candidate codec
+
+<!-- activity-event:push:211098e0726ad5060080a130d2abfe1f65c215d3 -->

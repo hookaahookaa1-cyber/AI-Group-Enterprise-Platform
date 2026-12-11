@@ -5,11 +5,11 @@ from __future__ import annotations
 from dataclasses import replace
 from uuid import uuid4
 
-from tia.offers.sqlite_repository import OfferNotFound, SQLiteOfferRepository
+from tia.offers.repository import OfferNotFound, OfferRepository
 
 from .landed_cost import LandedCostCalculator, LandedCostScenario
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
-from .repository import SQLiteCommercialAnalysisRepository
+from .repository_port import CommercialAnalysisRepository
 
 
 class CommercialAnalysisError(ValueError):
@@ -20,8 +20,8 @@ class CommercialAnalysisService:
     def __init__(
         self,
         *,
-        offers: SQLiteOfferRepository,
-        analyses: SQLiteCommercialAnalysisRepository,
+        offers: OfferRepository,
+        analyses: CommercialAnalysisRepository,
     ) -> None:
         self.offers = offers
         self.analyses = analyses

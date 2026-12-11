@@ -12,6 +12,7 @@ on:
       - "src/tia/evidence/**"
       - "src/tia/offers/**"
       - "src/tia/outreach/**"
+      - "src/tia/analysis/**"
       - "src/tia/reporting/service.py"
       - "src/tia/application.py"
       - "src/ai_group_platform/postgres_schema_migrations.py"
@@ -32,6 +33,9 @@ on:
       - "tests/test_tia_offer_intake.py"
       - "tests/test_tia_rfq_conformance.py"
       - "tests/test_tia_rfq_drafting.py"
+      - "tests/test_tia_analysis_risk_conformance.py"
+      - "tests/test_tia_commercial_analysis_records.py"
+      - "tests/test_tia_risk_review.py"
       - "tests/test_platform_postgres_schema_migrations.py"
       - "tests/test_platform_postgres_unit_of_work.py"
       - "tests/test_platform_schema_migrations.py"
@@ -40,7 +44,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"
   push:
-    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated, feat/tia-postgres-offers, feat/tia-postgres-rfq]
+    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated, feat/tia-postgres-offers, feat/tia-postgres-rfq, feat/tia-postgres-analysis-risk]
     paths:
       - "src/tia/requests/**"
       - "src/tia/companies/**"
@@ -117,6 +121,9 @@ jobs:
           python -m pytest -v \
             tests/test_tia_rfq_conformance.py \
             tests/test_tia_rfq_drafting.py \
+            tests/test_tia_analysis_risk_conformance.py \
+            tests/test_tia_commercial_analysis_records.py \
+            tests/test_tia_risk_review.py \
             tests/test_tia_offer_conformance.py \
             tests/test_tia_offer_intake.py \
             tests/test_tia_evidence_conformance.py \

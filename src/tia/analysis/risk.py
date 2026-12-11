@@ -13,11 +13,11 @@ from typing import TYPE_CHECKING
 
 from group_foundation.models import Scope
 from tia.evidence.models import EvidencePolarity
-from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRepository
-from tia.offers.sqlite_repository import OfferNotFound, SQLiteOfferRepository
+from tia.evidence.repository import EvidenceNotFound, TIAEvidenceRepository
+from tia.offers.repository import OfferNotFound, OfferRepository
 
 if TYPE_CHECKING:
-    from .risk_repository import SQLiteRiskReviewRepository
+    from .risk_repository_port import RiskReviewRepository
 
 
 class RiskSeverity(str, Enum):
@@ -83,9 +83,9 @@ class RiskReviewService:
     def __init__(
         self,
         *,
-        offers: SQLiteOfferRepository,
-        evidence: SQLiteTIAEvidenceRepository,
-        reviews: SQLiteRiskReviewRepository,
+        offers: OfferRepository,
+        evidence: TIAEvidenceRepository,
+        reviews: RiskReviewRepository,
     ) -> None:
         self.offers = offers
         self.evidence = evidence

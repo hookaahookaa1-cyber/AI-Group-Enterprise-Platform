@@ -1,0 +1,141 @@
+"""Provider-neutral JSON codec for immutable TIA commercial analysis snapshots."""
+from __future__ import annotations
+import json
+from decimal import Decimal
+from group_foundation.models import Scope
+from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
+from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
+
+def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
+    return json.dumps({
+        "analysis_id": item.analysis_id,
+        "request_id": item.request_id,
+        "scope": {
+            "group_id": item.scope.group_id,
+            "company_id": item.scope.company_id,
+            "business_id": item.scope.business_id,
+        },
+        "base_currency": item.base_currency,
+        "analyst_id": item.analyst_id,
+        "analyzed_at": item.analyzed_at,
+        "scenario_snapshots": [
+            {
+                "offer_id": x.offer_id,
+                "offer_price_per_tonne": x.offer_price_per_tonne,
+                "offer_currency": x.offer_currency,
+                "offer_fx_rate_to_base": x.offer_fx_rate_to_base,
+                "required_component_keys": list(x.required_component_keys),
+                "cost_components": [
+                    {
+                        "key": component.key,
+                        "amount_per_tonne": str(component.amount_per_tonne),
+                        "currency": component.currency,
+                        "fx_rate_to_base": str(component.fx_rate_to_base),
+                    }
+                    for component in x.cost_components
+                ],
+                "selling_price_per_tonne": x.selling_price_per_tonne,
+                "selling_price_currency": x.selling_price_currency,
+                "selling_price_fx_rate_to_base": x.selling_price_fx_rate_to_base,
+                "assumptions": list(x.assumptions),
+                "excluded_costs": list(x.excluded_costs),
+            }
+            for x in item.scenario_snapshots
+        ],
+        "results": [
+            {
+                "offer_id": x.offer_id,
+                "base_currency": x.base_currency,
+                "status": x.status.value,
+                "base_price_per_tonne": str(x.base_price_per_tonne),
+                "additional_costs_per_tonne": str(x.additional_costs_per_tonne),
+                "total_landed_cost_per_tonne": (
+                    str(x.total_landed_cost_per_tonne)
+                    if x.total_landed_cost_per_tonne is not None else None
+                ),
+                "missing_components": list(x.missing_components),
+                "gross_margin_per_tonne": (
+                    str(x.gross_margin_per_tonne)
+                    if x.gross_margin_per_tonne is not None else None
+                ),
+                "gross_margin_percent": (
+                    str(x.gross_margin_percent)
+                    if x.gross_margin_percent is not None else None
+                ),
+                "assumptions": list(x.assumptions),
+                "excluded_costs": list(x.excluded_costs),
+            }
+            for x in item.results
+        ],
+        "ranked_offer_ids": list(item.ranked_offer_ids),
+        "ranking_complete": item.ranking_complete,
+    }, separators=(",", ":"), sort_keys=True)
+
+def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
+    data = json.loads(raw)
+    scope = data["scope"]
+    snapshots = tuple(
+        AnalysisScenarioSnapshot(
+            offer_id=x["offer_id"],
+            offer_price_per_tonne=x["offer_price_per_tonne"],
+            offer_currency=x["offer_currency"],
+            offer_fx_rate_to_base=x["offer_fx_rate_to_base"],
+            required_component_keys=tuple(x["required_component_keys"]),
+            cost_components=tuple(
+                CostComponent(
+                    component["key"],
+                    Decimal(component["amount_per_tonne"]),
+                    component["currency"],
+                    __import__("decimal").Decimal(component["fx_rate_to_base"]),
+                )
+                for component in x["cost_components"]
+            ),
+            selling_price_per_tonne=x.get("selling_price_per_tonne"),
+            selling_price_currency=x.get("selling_price_currency"),
+            selling_price_fx_rate_to_base=x.get("selling_price_fx_rate_to_base"),
+            assumptions=tuple(x["assumptions"]),
+            excluded_costs=tuple(x["excluded_costs"]),
+        )
+        for x in data["scenario_snapshots"]
+    )
+    results = tuple(
+        LandedCostResult(
+            offer_id=x["offer_id"],
+            base_currency=x["base_currency"],
+            status=LandedCostStatus(x["status"]),
+            base_price_per_tonne=__import__("decimal").Decimal(x["base_price_per_tonne"]),
+            additional_costs_per_tonne=__import__("decimal").Decimal(x["additional_costs_per_tonne"]),
+            total_landed_cost_per_tonne=(
+                __import__("decimal").Decimal(x["total_landed_cost_per_tonne"])
+                if x["total_landed_cost_per_tonne"] is not None else None
+            ),
+            missing_components=tuple(x["missing_components"]),
+            gross_margin_per_tonne=(
+                __import__("decimal").Decimal(x["gross_margin_per_tonne"])
+                if x["gross_margin_per_tonne"] is not None else None
+            ),
+            gross_margin_percent=(
+                __import__("decimal").Decimal(x["gross_margin_percent"])
+                if x["gross_margin_percent"] is not None else None
+            ),
+            assumptions=tuple(x["assumptions"]),
+            excluded_costs=tuple(x["excluded_costs"]),
+        )
+        for x in data["results"]
+    )
+    return CommercialAnalysisRecord(
+        analysis_id=data["analysis_id"],
+        request_id=data["request_id"],
+        scope=Scope(
+            scope["group_id"], company_id=scope.get("company_id"),
+            business_id=scope.get("business_id"),
+        ),
+        base_currency=data["base_currency"],
+        analyst_id=data["analyst_id"],
+        analyzed_at=data["analyzed_at"],
+        scenario_snapshots=snapshots,
+        results=results,
+        ranked_offer_ids=tuple(data["ranked_offer_ids"]),
+        ranking_complete=data["ranking_complete"],
+    )
+

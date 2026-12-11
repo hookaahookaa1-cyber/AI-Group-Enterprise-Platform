@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
 
-from group_foundation.models import Scope
 
-from .risk import RiskDisposition, RiskFlag, RiskReview, RiskSeverity
+from .risk import RiskReview
+from .risk_codec import dump_risk_review, load_risk_review
+from .risk_repository_port import RiskReviewRepository, RiskReviewRepositoryError, RiskReviewAlreadyExists
 
 
 class SQLiteRiskReviewRepository:
@@ -28,73 +28,35 @@ class SQLiteRiskReviewRepository:
             """
         )
 
+    @property
+    def connection(self):
+        return self._connection
+
     @staticmethod
     def _dump(item: RiskReview) -> str:
-        return json.dumps({
-            "review_id": item.review_id,
-            "offer_id": item.offer_id,
-            "scope": {
-                "group_id": item.scope.group_id,
-                "company_id": item.scope.company_id,
-                "business_id": item.scope.business_id,
-            },
-            "reviewer_id": item.reviewer_id,
-            "reviewed_at": item.reviewed_at,
-            "disposition": item.disposition.value,
-            "rationale": item.rationale,
-            "flags": [
-                {
-                    "risk_key": flag.risk_key,
-                    "severity": flag.severity.value,
-                    "rationale": flag.rationale,
-                    "evidence_ids": list(flag.evidence_ids),
-                    "mitigation": flag.mitigation,
-                }
-                for flag in item.flags
-            ],
-        }, separators=(",", ":"), sort_keys=True)
+        return dump_risk_review(item)
 
     @staticmethod
     def _load(raw: str) -> RiskReview:
-        data = json.loads(raw)
-        scope = data["scope"]
-        return RiskReview(
-            review_id=data["review_id"],
-            offer_id=data["offer_id"],
-            scope=Scope(
-                scope["group_id"], company_id=scope.get("company_id"),
-                business_id=scope.get("business_id"),
-            ),
-            reviewer_id=data["reviewer_id"],
-            reviewed_at=data["reviewed_at"],
-            disposition=RiskDisposition(data["disposition"]),
-            rationale=data["rationale"],
-            flags=tuple(
-                RiskFlag(
-                    risk_key=flag["risk_key"],
-                    severity=RiskSeverity(flag["severity"]),
-                    rationale=flag["rationale"],
-                    evidence_ids=tuple(flag["evidence_ids"]),
-                    mitigation=flag.get("mitigation", ""),
-                )
-                for flag in data["flags"]
-            ),
-        )
+        return load_risk_review(raw)
 
     def add(self, item: RiskReview) -> RiskReview:
         if not isinstance(item, RiskReview):
             raise TypeError("item must be a RiskReview")
-        self._connection.execute(
-            """
-            INSERT INTO tia_offer_risk_reviews
-                (review_id, group_id, business_id, offer_id, reviewed_at, record_json)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (
-                item.review_id, item.scope.group_id, item.scope.business_id,
-                item.offer_id, item.reviewed_at, self._dump(item),
-            ),
-        )
+        try:
+            self._connection.execute(
+                """
+                INSERT INTO tia_offer_risk_reviews
+                    (review_id, group_id, business_id, offer_id, reviewed_at, record_json)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    item.review_id, item.scope.group_id, item.scope.business_id,
+                    item.offer_id, item.reviewed_at, self._dump(item),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise RiskReviewAlreadyExists(item.review_id) from exc
         return item
 
     def list_for_offer(

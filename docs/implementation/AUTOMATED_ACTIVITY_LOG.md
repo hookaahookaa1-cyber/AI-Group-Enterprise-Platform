@@ -633,3 +633,11 @@
 - `02fe80315ac2` refactor(tia): inject evidence repository port
 
 <!-- activity-event:push:02fe80315ac29e0bf666572491ece7ef2798256f -->
+
+## 2026-12-11T13:29:31.203Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2593224ba1de` chore(tia): clean evidence adapter imports
+
+<!-- activity-event:push:2593224ba1de509852866c6aab706f1de70804d2 -->

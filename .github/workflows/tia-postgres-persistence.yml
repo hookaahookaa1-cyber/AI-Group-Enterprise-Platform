@@ -7,6 +7,7 @@ on:
     paths:
       - "src/tia/requests/**"
       - "src/ai_group_platform/postgres_schema_migrations.py"
+      - "src/ai_group_platform/unit_of_work.py"
       - "src/ai_group_platform/__init__.py"
       - "src/tia/application.py"
       - "db/migrations/tia/**"
@@ -14,13 +15,14 @@ on:
       - "tests/test_tia_trade_request_conformance.py"
       - "tests/test_tia_trade_requests.py"
       - "tests/test_platform_postgres_schema_migrations.py"
+      - "tests/test_platform_postgres_unit_of_work.py"
       - "tests/test_platform_schema_migrations.py"
       - "tests/test_platform_unit_of_work.py"
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"
   push:
-    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner]
+    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work]
     paths:
       - "src/tia/requests/**"
       - "src/ai_group_platform/postgres_schema_migrations.py"
@@ -75,6 +77,7 @@ jobs:
           AI_GROUP_POSTGRES_DSN: postgresql://tia_test:tia_test@localhost:5432/tia_test
         run: |
           python -m pytest -v \
+            tests/test_platform_postgres_unit_of_work.py \
             tests/test_platform_schema_migrations.py \
             tests/test_platform_unit_of_work.py \
             tests/test_platform_postgres_schema_migrations.py \

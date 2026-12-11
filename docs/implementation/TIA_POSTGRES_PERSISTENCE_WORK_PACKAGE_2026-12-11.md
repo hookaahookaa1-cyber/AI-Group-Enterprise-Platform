@@ -1,8 +1,8 @@
-# TIA PostgreSQL Persistence Work Package — Initial Technical Plan
+# TIA PostgreSQL Persistence Work Package — Technical Plan and Execution Record
 
 **Date:** 2026-12-11  
 **Tracking issue:** #1327  
-**Status:** Trade Request vertical slice implemented and CI-accepted; remaining TIA persistence rollout tracked in #1329  
+**Status:** Initial Trade Request slice and subsequent business-repository PostgreSQL rollout are CI-accepted through #1360; Agent/Runtime persistence and Foundation audit consistency remain open under #1329/#1358  
 **Scope:** TIA non-production MVP persistence only
 
 ## 1. Objective
@@ -133,3 +133,35 @@ Latest validation on PR head `52f4065d93a6a198de545cd8497107765e3ccacc`:
 - No TIA schema was applied to Supabase; no production deployment occurred.
 
 This acceptance is limited to the Trade Request vertical slice. It does not mean all TIA repositories are PostgreSQL-ready and does not provide a migration runner or cross-store atomicity between TIA and Foundation audit. Those remaining items, along with the full repository inventory and remaining repository families, are tracked in [#1329](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329).
+
+
+## 10. Current execution record — 2026-12-11 14:08 UTC
+
+The following bounded slices are merged to `main`; each has PostgreSQL 17 + SQLite shared conformance and TIA/enterprise regression evidence:
+
+| Slice | Merged PR | Accepted scope |
+|---|---:|---|
+| Trade Requests | #1328 | Provider-neutral request repository, PostgreSQL adapter/migration, concurrency and shared conformance |
+| PostgreSQL migration runner | #1333 | Ordered/checksummed migration history, drift/ahead checks, atomic apply and verification |
+| PostgreSQL Unit of Work | #1336 | Exact shared-connection registration, transaction owner, COMMITTED / ROLLED_BACK / UNKNOWN |
+| Counterparties | #1339 | Provider-neutral port, SQLite/PostgreSQL adapters |
+| Discovery | #1342 | Provider-neutral port, SQLite/PostgreSQL adapters |
+| TIA evidence associations | #1345 | TIA-owned evidence association persistence only; no D03 master duplication |
+| Supplier Offers | #1347 | Provider-neutral port, Decimal-safe codec, PostgreSQL adapter and optimistic versioning |
+| RFQ drafts | #1349 | Provider-neutral port and draft-only PostgreSQL persistence; no dispatch |
+| Commercial Analysis + Risk Reviews | #1351 | Immutable analysis snapshots and human-entered risk review persistence |
+| TIA Reports | #1353 | Full structured report and rendered Markdown persistence |
+| Operational Assessments | #1355 | Versioned readiness history, module fingerprints and provenance |
+| D03 project-version links | #1357 | TIA-owned immutable request-version ↔ D03 project-version references only |
+| Verification checks | #1360 | Criterion-level human-reviewed evidence checks |
+
+Latest focused PostgreSQL persistence CI for Verification: **311 passed**. TIA Operational Acceptance: **42 passed, 1 existing Starlette/httpx deprecation warning**. Final Enterprise Batch Acceptance: **1,034 passed, 0 failures, 0 errors, 0 skips**.
+
+### Remaining bounded work
+
+- #1358: TIA Agent/Runtime stores, complete direct SQLite/constructor-DDL/composition census, and cross-store Foundation audit/outbox/reconciliation proof.
+- TIA AgentTask leases, ToolInvocation idempotency, ModelInvocation lifecycle, ModelUsage reservation/outbox, ProviderUsage reconciliation and usage-overrun stores remain separate state machines. They must not be flattened into ordinary CRUD repositories or one generic audit outbox.
+- No claim of cross-database atomicity: the accepted PostgreSQL UoW only composes repositories sharing one exact PostgreSQL connection. Foundation identity/authorization/audit and TIA business stores are not yet proven to share that same transaction topology.
+- No TIA migration has been applied to Supabase or production. No live runtime, model provider, external outreach, Telegram, paid resource or production cutover is enabled by these merges.
+
+This execution record does not close #1329, W0, W1 or #521 and does not waive any reserved Owner decision or production gate.

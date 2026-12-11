@@ -6288,3 +6288,11 @@
 - `0d81ccdff63d` fix(foundation): lock scope and grant facts during authorization writes
 
 <!-- activity-event:push:0d81ccdff63d5e51b8371c1d170445a1f94912dc -->
+
+## 2026-12-11T22:50:13.393Z — Push to refs/heads/feat/foundation-postgres-workforce-write-repository: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9f0ae10b923` ci(foundation): include PostgreSQL workforce exports in conformance
+
+<!-- activity-event:push:f9f0ae10b923e6b7fef2c07a19984abe981dc7c8 -->

@@ -205,3 +205,18 @@ PR #1366 merged as `ad2a34a5428f015f46f68d0da56a9b85d624a8fc`.
 **Validation on the exact merged PR head:** TIA Agent Runtime **181 passed** (run [48814781490](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781490)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48814781517](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781517)); Project Activity Ledger **SUCCESS** (run [48814781404](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781404)).
 
 This is still the SQLite reference composition. It does not supply a Foundation PostgreSQL adapter, a cross-store coordinator, or Agent/Runtime PostgreSQL cutover. The next implementation slice must establish the provider-neutral Foundation authorization/session/approval transaction participant boundary and prove its exact relationship to task leases, tool invocation and audit delivery without merging distinct event classes or weakening W1 controls. #1358 and #1329 remain open.
+
+
+## 14. Foundation usage-overrun approval participant — PR #1368
+
+PR #1368 merged as `95dc237167696398266852c36ab436c61bce0eed`.
+
+- Added `FoundationProviderUsageOverrunApprovalPort` with exact connection identity, artifact lookup and live verification operations.
+- Added the repository-backed reference adapter; it refreshes Foundation's read model before returning the artifact, rejects a verifier bound to a different repository, and fails closed when refresh is unavailable.
+- Refactored `FoundationOwnerFinancialApprovalVerifier` to use the port and expose its connection to the TIA settlement stores.
+- Updated SQLite reconciliation and usage-overrun stores to validate the exact approval participant connection, retaining a compatibility fallback for older reference revalidators.
+- Settlement-time approval revalidation continues to use the caller-owned exact SQLite transaction. Initial verification may use the Foundation verifier's own bounded read transaction.
+
+**Exact-head validation:** TIA Agent Runtime **204 passed** (run [48816645131](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645131)); TIA Reconciliation **79 passed** (run [48816645123](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645123)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48816645246](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645246)); Project Activity Ledger **SUCCESS** (run [48816645043](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645043)).
+
+This remains a SQLite reference implementation, not a Foundation PostgreSQL adapter or runtime cutover. Workload authentication/session still needs its own provider-neutral boundary; W1 audit/completeness gates remain independent. #1358 and #1329 remain open.

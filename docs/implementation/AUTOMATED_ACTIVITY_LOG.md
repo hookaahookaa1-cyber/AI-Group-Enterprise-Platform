@@ -2738,3 +2738,11 @@
 - `bfa013945815` refactor(tia): consume workforce facts through provider-neutral ports
 
 <!-- activity-event:push:bfa0139458159eb3676819c12a294cdd69eda3f2 -->
+
+## 2026-12-11T15:31:44.834Z — Push to refs/heads/feat/tia-foundation-workforce-port-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `55ba9cc85335` refactor(tia): compose governed runtime through workforce port
+
+<!-- activity-event:push:55ba9cc85335c12e13141aad949d0546886f9922 -->

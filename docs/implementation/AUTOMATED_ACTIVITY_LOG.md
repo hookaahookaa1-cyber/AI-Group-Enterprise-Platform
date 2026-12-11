@@ -1725,3 +1725,11 @@
 - `f5ef38a499fe` feat(tia): define operational assessment repository port
 
 <!-- activity-event:push:f5ef38a499fe83de575c2a8c36aa9c8ad7f7d166 -->
+
+## 2026-12-11T13:56:05.318Z — Push to refs/heads/feat/tia-postgres-operational-assessments: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9e5a4aa1f4a` fix(tia): expose operational codec functions
+
+<!-- activity-event:push:f9e5a4aa1f4ad708c8630b0a896b5a309f879a7d -->

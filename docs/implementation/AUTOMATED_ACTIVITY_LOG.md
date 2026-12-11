@@ -25536,3 +25536,14 @@
 - `e8ca932fc3d8` test(tia): verify D03 application service adapter mapping
 
 <!-- activity-event:push:e8ca932fc3d895f39e08265f98cc571a6f138f1b -->
+
+## 2026-12-11T11:13:36.813Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e8ca932fc3d895f39e08265f98cc571a6f138f1b
+- Base: main
+- Merged: false
+- Merge commit: 4f1611df267e27414d57a4da648e198ffcc5dba2
+
+<!-- activity-event:pull_request:synchronize:5773760167:e8ca932fc3d895f39e08265f98cc571a6f138f1b -->

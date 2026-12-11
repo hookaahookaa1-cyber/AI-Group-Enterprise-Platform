@@ -27,7 +27,7 @@ from .provider_execution import (
     ProviderOperationFailed,
 )
 from .postgres_schema_migrations import PostgresSchemaMigrationRunner, SchemaMigrationOutcomeUnknown
-from .schema_migrations import (
+from .unit_of_work import (\n    PostgresRepositoryUnitOfWorkFactory, RepositoryUnitOfWorkPort,\n    SQLiteRepositoryUnitOfWorkFactory, UnitOfWorkFactoryPort, UnitOfWorkOutcome,\n)\nfrom .schema_migrations import (
     SchemaMigration, SchemaMigrationChecksumMismatch, SchemaMigrationError,
     SchemaMigrationExecutionError, SchemaMigrationHistoryAhead,
     SchemaMigrationNotApplied,
@@ -64,7 +64,7 @@ __all__ = [
     "UsagePolicyConflict", "UsagePolicyNotFound", "UsageQuotaExceeded",
     "UsageReservation", "UsageReservationNotFound", "UsageReservationAlreadyExists",
     "UsageSettlementExceeded", "UsageReservationStatus", "UsageSnapshot",
-    "PostgresSchemaMigrationRunner", "SchemaMigrationOutcomeUnknown",
+    "PostgresRepositoryUnitOfWorkFactory", "RepositoryUnitOfWorkPort",\n    "SQLiteRepositoryUnitOfWorkFactory", "UnitOfWorkFactoryPort", "UnitOfWorkOutcome",\n    "PostgresSchemaMigrationRunner", "SchemaMigrationOutcomeUnknown",
     "SchemaMigration", "SchemaMigrationChecksumMismatch", "SchemaMigrationError",
     "SchemaMigrationExecutionError", "SchemaMigrationHistoryAhead",
     "SchemaMigrationNotApplied",

@@ -3413,3 +3413,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-agent-task-store-port:575143361ae2b5f6b652fc12fd31e2e6a3fb45a5 -->
+
+## 2026-12-11T15:51:36.261Z — Push to refs/heads/feat/tia-agent-task-store-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `21a9d02666e6` refactor(tia): define provider-neutral agent task store port
+
+<!-- activity-event:push:21a9d02666e637c8e63162adf21b9545a76b2c1b -->

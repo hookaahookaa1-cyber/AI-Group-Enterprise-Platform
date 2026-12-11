@@ -45,7 +45,7 @@ from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
 from tia.research_integration.contracts import ResearchReadOutcome
-from tia.research_integration.link_repository import SQLiteResearchProjectLinkRepository
+from tia.research_integration.link_repository_port import ResearchProjectLinkRepository
 from tia.research_integration.ports import D03ResearchReadPort
 
 
@@ -78,7 +78,7 @@ class TIAApplication:
         reporting: TIAReportService | None = None,
         operational_assessment: OperationalAssessmentService | None = None,
         research_read_port: D03ResearchReadPort | None = None,
-        research_project_links: SQLiteResearchProjectLinkRepository | None = None,
+        research_project_links: ResearchProjectLinkRepository | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests

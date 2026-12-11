@@ -981,3 +981,11 @@
 - `7270ca98f82b` chore(tia): expose Offer adapter connection identity
 
 <!-- activity-event:push:7270ca98f82bb7d8c8707b27d9b8b84f79a53862 -->
+
+## 2026-12-11T13:34:20.971Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `00ec289b32d7` refactor(tia): inject Offer repository port in application
+
+<!-- activity-event:push:00ec289b32d73ef80ed04c55da9cb91108a5a1fa -->

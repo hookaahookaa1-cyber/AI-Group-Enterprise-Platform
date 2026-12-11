@@ -343,3 +343,11 @@
 - `0fd89f968c85` refactor(tia): share Discovery port and codec with adapters
 
 <!-- activity-event:push:0fd89f968c855934d0d73e2a894d1ea1ed5582d9 -->
+
+## 2026-12-11T13:24:38.174Z — Push to refs/heads/feat/tia-postgres-discovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06028b027730` refactor(tia): depend on Discovery repository port
+
+<!-- activity-event:push:06028b0277303254262b3a2cc1d6399cd58d24d2 -->

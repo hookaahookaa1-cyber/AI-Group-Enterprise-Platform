@@ -11,7 +11,7 @@ from group_foundation.models import Scope
 from .models import CounterpartyProfile
 from .codec import dump_counterparty, load_counterparty
 from .repository import (
-    CounterpartyAlreadyExists, CounterpartyNotFound, CounterpartyRepositoryError,
+    CounterpartyAlreadyExists, CounterpartyNotFound,
 )
 
 

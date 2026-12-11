@@ -2079,3 +2079,13 @@
 - First line: Completed in PR #1357, merged as `e45d7b10d0bcd31953e268753d351b1547b38a20`. Added provider-neutral immutable link port/model/codec, caller-managed PostgreSQL adapter and governed migration. TIAApplication now depends on the port. Fixed the
 
 <!-- activity-event:comment:7622893942 -->
+
+## 2026-12-11T14:03:17.119Z — Issue #1329 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329#issuecomment-7622895232
+- First line: DB2-K completed: #1357 merged as `e45d7b10d0bcd31953e268753d351b1547b38a20`; issue #1356 closed. TIA-owned immutable D03 project-version links now have provider-neutral port/model/codec, PostgreSQL adapter/migration and exact Group/Company/
+
+<!-- activity-event:comment:7622895232 -->

@@ -3820,3 +3820,11 @@
 - `45f57eb54153` feat(tia): export PostgreSQL agent task store
 
 <!-- activity-event:push:45f57eb5415356ff19b0131f1022fb5f3c2fece6 -->
+
+## 2026-12-11T16:23:29.269Z — Push to refs/heads/feat/tia-postgres-agent-task-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61104f789774` ci(tia): run PostgreSQL agent task store conformance
+
+<!-- activity-event:push:61104f7897749f9648b2f32525f3c375c70891b9 -->

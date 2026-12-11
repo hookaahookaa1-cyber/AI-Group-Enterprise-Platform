@@ -25276,3 +25276,14 @@
 - `7e981f86a377` test(tia): bind superseding request to new project version
 
 <!-- activity-event:push:7e981f86a3772e6eed58e91b0b55ad6d5bc695e7 -->
+
+## 2026-12-11T11:04:33.689Z — PR #1323 synchronize: feat(tia): add D03 research integration contracts and immutable links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e981f86a3772e6eed58e91b0b55ad6d5bc695e7
+- Base: main
+- Merged: false
+- Merge commit: 07faccf4d77e1a25f1948c6dd1c1377c5865c3f8
+
+<!-- activity-event:pull_request:synchronize:5773626337:7e981f86a3772e6eed58e91b0b55ad6d5bc695e7 -->

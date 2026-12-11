@@ -585,3 +585,11 @@
 - `6b0949e9b5d4` feat(tia): define evidence association repository port
 
 <!-- activity-event:push:6b0949e9b5d4e584f13365d358d123b4eff1f8ff -->
+
+## 2026-12-11T13:28:22.822Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68c127e82384` refactor(tia): extract portable evidence codec
+
+<!-- activity-event:push:68c127e82384ad63f497f6db66153e0bee17ff3f -->

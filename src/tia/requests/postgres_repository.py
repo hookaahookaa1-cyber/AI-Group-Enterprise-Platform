@@ -25,6 +25,11 @@ class PostgreSQLTradeRequestRepository:
             raise TypeError("A caller-managed psycopg connection is required")
         self._connection = connection
 
+    @property
+    def connection(self):
+        """Expose exact connection identity for transaction composition checks."""
+        return self._connection
+
     def create(self, request: TradeRequest) -> TradeRequest:
         if not isinstance(request, TradeRequest):
             raise TypeError("request must be a TradeRequest")

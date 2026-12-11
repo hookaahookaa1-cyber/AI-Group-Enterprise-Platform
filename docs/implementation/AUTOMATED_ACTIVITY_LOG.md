@@ -706,3 +706,14 @@
 - `690d423f30f5` test(tia): ensure duplicate evidence leaves transaction usable
 
 <!-- activity-event:push:690d423f30f5a5f399bfca7884dc51e7e6e7ecf3 -->
+
+## 2026-12-11T13:31:15.624Z — PR #1344 synchronize: feat(tia): add PostgreSQL evidence association repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 690d423f30f5a5f399bfca7884dc51e7e6e7ecf3
+- Base: main
+- Merged: false
+- Merge commit: 33e38098779851de72b5cd4414efbf3b17cf5283
+
+<!-- activity-event:pull_request:synchronize:5775857541:690d423f30f5a5f399bfca7884dc51e7e6e7ecf3 -->

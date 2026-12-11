@@ -25637,3 +25637,11 @@
 - Merge commit: df028c0baddaa8a9e1645c6a5864d67ddff46bc0
 
 <!-- activity-event:pull_request:synchronize:5773760167:08ee31c0aaa9b223f25e8e7851836c03199d89ea -->
+
+## 2026-12-11T11:15:20.401Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14af1dc088bb` ci(tia): test request-bound D03 evidence reads
+
+<!-- activity-event:push:14af1dc088bb40a7532c7900b7336add1c9cf177 -->

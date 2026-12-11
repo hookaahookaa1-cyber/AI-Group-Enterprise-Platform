@@ -12,8 +12,8 @@ from tia.offers.sqlite_repository import SQLiteOfferRepository
 from tia.outreach.repository import RFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
-from tia.analysis.repository import SQLiteCommercialAnalysisRepository
-from tia.analysis.risk_repository import SQLiteRiskReviewRepository
+from tia.analysis.repository_port import CommercialAnalysisRepository
+from tia.analysis.risk_repository_port import RiskReviewRepository
 from tia.analysis.operational import OperationalAnalysisStatus
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 
@@ -39,8 +39,8 @@ class TIAReportService:
         evidence: SQLiteTIAEvidenceRepository,
         verifications: SQLiteVerificationRepository,
         offers: SQLiteOfferRepository,
-        analyses: SQLiteCommercialAnalysisRepository,
-        risk_reviews: SQLiteRiskReviewRepository,
+        analyses: CommercialAnalysisRepository,
+        risk_reviews: RiskReviewRepository,
         rfqs: RFQRepository,
         reports: SQLiteTIAReportRepository,
         operational_assessments: SQLiteOperationalAssessmentRepository | None = None,

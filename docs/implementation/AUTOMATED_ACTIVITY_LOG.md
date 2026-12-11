@@ -26517,3 +26517,11 @@
 - `952cedf9a013` test(tia): tighten shared adapter conformance fixture
 
 <!-- activity-event:push:952cedf9a0130d10eea710f3fee06a4aeec7c959 -->
+
+## 2026-12-11T12:37:47.274Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea34213ae5d8` ci(tia): correct shared conformance workflow paths
+
+<!-- activity-event:push:ea34213ae5d8495b0bb3f1604c4811b48c728804 -->

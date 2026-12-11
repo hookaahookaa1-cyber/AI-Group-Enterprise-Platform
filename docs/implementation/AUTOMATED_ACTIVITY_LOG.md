@@ -5602,3 +5602,22 @@
 - Merge commit: debaf5464e96ee5ae197c8336e431d4460188863
 
 <!-- activity-event:pull_request:closed:5784157577:f19eed62cf172cf68b3471f7b96f7971815bc422 -->
+
+## 2026-12-11T22:28:03.862Z — Push to refs/heads/main: 12 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7657a01000bd` feat(foundation): define scoped authorization read port
+- `f3340b9868dd` feat(foundation): implement authorization snapshot in reference repository
+- `04bcf712677f` refactor(foundation): authorize scope from read snapshot port
+- `91f0176d4443` fix(foundation): return deterministic authorization snapshots
+- `7996bd96c49c` feat(foundation): export authorization read port
+- `beb6b771a0da` test(foundation): verify scoped authorization read snapshots
+- `133583a46dde` ci(foundation): include authorization read snapshot changes
+- `97f326b15fb6` fix(foundation): correct authorization port exports
+- `cd7df8c68ae1` docs(foundation): specify coherent authorization snapshot contract
+- `83bab40af7f5` test(foundation): verify exact Owner approval snapshot
+- `f19eed62cf17` test(foundation): correct snapshot scope and approval assertions
+- `debaf5464e96` Merge pull request #1388 from hookaahookaa1-cyber/feat/foundation-authorization-read-snapshot-validated
+
+<!-- activity-event:push:debaf5464e96ee5ae197c8336e431d4460188863 -->

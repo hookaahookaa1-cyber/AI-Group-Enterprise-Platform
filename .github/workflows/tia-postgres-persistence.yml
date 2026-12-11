@@ -37,6 +37,7 @@ on:
       - "src/group_operating_systems/workforce/postgres_agent_repository.py"
       - "src/group_operating_systems/workforce/agent_repository.py"
       - "src/group_operating_systems/workforce/agent_models.py"
+      - "tests/test_postgres_agent_capability_repository.py"
       - "src/group_foundation/authorization_read_port.py"
       - "src/group_foundation/repository.py"
       - "src/group_foundation/scoped_access.py"

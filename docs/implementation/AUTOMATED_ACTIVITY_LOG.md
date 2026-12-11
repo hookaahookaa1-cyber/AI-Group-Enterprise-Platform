@@ -25675,3 +25675,14 @@
 - `7ee6ff9249e0` ci(tia): include D03 adapter and application integration tests
 
 <!-- activity-event:push:7ee6ff9249e0b15239f63b129c68c388c317ab18 -->
+
+## 2026-12-11T11:16:06.332Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ee6ff9249e0b15239f63b129c68c388c317ab18
+- Base: main
+- Merged: false
+- Merge commit: d94ec76b239e090913b8a62eb72ed23c7c4a66a4
+
+<!-- activity-event:pull_request:synchronize:5773760167:7ee6ff9249e0b15239f63b129c68c388c317ab18 -->

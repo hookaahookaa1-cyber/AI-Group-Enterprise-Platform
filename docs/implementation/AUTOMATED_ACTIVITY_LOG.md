@@ -3598,3 +3598,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48819036830:1:success -->
+
+## 2026-12-11T15:56:32.719Z — Push to refs/heads/main: 3 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `58a3b8d1cc78` docs(tia): record provider-neutral task store port
+- `bd3f6e4ae869` docs(tia): record AgentTaskStore port validation
+- `02c1fa3f126a` Merge pull request #1373 from hookaahookaa1-cyber/docs/tia-agent-task-store-port-record
+
+<!-- activity-event:push:02c1fa3f126ab31824a417bb0491c1459a7f84bd -->

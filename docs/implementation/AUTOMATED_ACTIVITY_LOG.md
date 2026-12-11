@@ -2550,3 +2550,14 @@
 - `439938ba97c2` test(tia): cover Foundation workforce port scope invariants
 
 <!-- activity-event:push:439938ba97c21cb577471aeede7f2aec0064164a -->
+
+## 2026-12-11T15:14:14.091Z — PR #1364 opened: feat(tia): introduce Foundation workforce read port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 439938ba97c21cb577471aeede7f2aec0064164a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5777599162:439938ba97c21cb577471aeede7f2aec0064164a -->

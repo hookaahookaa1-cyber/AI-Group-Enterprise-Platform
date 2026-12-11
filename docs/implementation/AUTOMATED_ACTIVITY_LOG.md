@@ -6027,3 +6027,19 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48891058935:1:success -->
+
+## 2026-12-11T22:40:52.880Z — Push to refs/heads/main: 9 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1051745aa46` feat(workforce): add PostgreSQL agent capability repository
+- `684e1140c5a1` fix(workforce): verify exact capability profile constraints
+- `f6ddfca16fc3` test(workforce): add PostgreSQL agent capability conformance
+- `73a5a7651a1d` ci(workforce): test PostgreSQL agent capability persistence
+- `704bca270332` ci(workforce): trigger PostgreSQL capability conformance
+- `71befb81b8d4` fix(workforce): verify capability row identity and exact schema order
+- `843b60201b22` test(workforce): prove concurrent slot reservation fencing
+- `96218fec275b` test(workforce): cover concurrency reduction below active reservations
+- `8c9236ce216d` Merge pull request #1392 from hookaahookaa1-cyber/feat/foundation-postgres-agent-capability-store-ci
+
+<!-- activity-event:push:8c9236ce216d4cdea1c08e4796a2bae0a0db09f3 -->

@@ -1389,3 +1389,11 @@
 - `6551cace3cef` db(tia): add PostgreSQL analysis and risk review tables
 
 <!-- activity-event:push:6551cace3cefe00618dcd31757ed1227bcc66d81 -->
+
+## 2026-12-11T13:50:09.799Z — Push to refs/heads/feat/tia-postgres-analysis-risk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `396ecff858c7` refactor(tia): depend on analysis and risk repository ports
+
+<!-- activity-event:push:396ecff858c75f209cf5e11fd5181221a6de1634 -->

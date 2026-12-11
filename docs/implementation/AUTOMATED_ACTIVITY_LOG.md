@@ -698,3 +698,11 @@
 - Merge commit: 27af437fbb867894344df2eea252c636303c617b
 
 <!-- activity-event:pull_request:synchronize:5775857541:59d154e09fb026f261a5e2eed6f271bdd5d3db49 -->
+
+## 2026-12-11T13:31:11.276Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `690d423f30f5` test(tia): ensure duplicate evidence leaves transaction usable
+
+<!-- activity-event:push:690d423f30f5a5f399bfca7884dc51e7e6e7ecf3 -->

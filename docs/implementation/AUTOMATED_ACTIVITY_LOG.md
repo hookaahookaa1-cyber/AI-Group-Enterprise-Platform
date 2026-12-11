@@ -25929,3 +25929,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48771969690:1:success -->
+
+## 2026-12-11T11:20:24.272Z — PR #1324 closed: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d0e55032695c4adf2f399daf97e8a4093b205933
+- Base: main
+- Merged: true
+- Merge commit: 3b99b9794c314280dd59378532686eca9523657f
+
+<!-- activity-event:pull_request:closed:5773760167:d0e55032695c4adf2f399daf97e8a4093b205933 -->

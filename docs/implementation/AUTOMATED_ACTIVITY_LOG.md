@@ -4525,3 +4525,11 @@
 - `8a41426f103b` test(platform): align audit idempotency binding
 
 <!-- activity-event:push:8a41426f103b7c17f6d7e76cb9322c57baf9618a -->
+
+## 2026-12-11T16:52:33.912Z — Push to refs/heads/feat/postgres-provider-usage-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3c7f819b79b8` feat(platform): export PostgreSQL provider usage guard
+
+<!-- activity-event:push:3c7f819b79b88db1f3f04a6c0975bed717a55d03 -->

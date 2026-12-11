@@ -101,3 +101,11 @@
 - `1c50d08ef802` db(tia): add PostgreSQL Counterparty migration
 
 <!-- activity-event:push:1c50d08ef802a6752bde559988c8c25ef7c99eef -->
+
+## 2026-12-11T13:19:26.380Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6da77c392e5a` feat(tia): export provider-neutral Counterparty adapters
+
+<!-- activity-event:push:6da77c392e5a4a865887ad2bf6ec421822e7cac1 -->

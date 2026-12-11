@@ -25757,3 +25757,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48771617830:1:cancelled -->
+
+## 2026-12-11T11:17:37.082Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c735e4589300` test(d03): fail closed when signed cursor service is absent
+
+<!-- activity-event:push:c735e4589300c4f7f46180d2bcaeb653135bdd93 -->

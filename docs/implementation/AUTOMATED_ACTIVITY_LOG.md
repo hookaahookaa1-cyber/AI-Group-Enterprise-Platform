@@ -617,3 +617,11 @@
 - `2d1dc0e48659` db(tia): add PostgreSQL evidence association migration
 
 <!-- activity-event:push:2d1dc0e48659a92e16b1b6068eb3799c0e4eaab9 -->
+
+## 2026-12-11T13:29:17.689Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4bb6225ad7f` feat(tia): export provider-neutral evidence adapters
+
+<!-- activity-event:push:a4bb6225ad7fa7d0d85a9103d7ebdbc74d2b59aa -->

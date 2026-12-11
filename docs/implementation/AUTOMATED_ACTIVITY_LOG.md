@@ -26887,3 +26887,11 @@
 - `790b4c7e3858` ci: run PostgreSQL migration runner conformance
 
 <!-- activity-event:push:790b4c7e38583fc51bbc2c1c739ecdff2ea64065 -->
+
+## 2026-12-11T13:09:37.136Z — Push to refs/heads/feat/postgres-schema-migration-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5a7f8af5dac1` ci: include migration and unit-of-work conformance suites
+
+<!-- activity-event:push:5a7f8af5dac1ca647e394ff09bb6cfbea0382d12 -->

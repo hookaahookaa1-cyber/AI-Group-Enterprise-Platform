@@ -10,7 +10,6 @@ from contextlib import contextmanager
 from typing import Any, Iterator
 
 from group_foundation.models import Scope
-from ai_group_platform.schema_migrations import SchemaMigrationVerificationError
 
 from .agent_models import AgentCapabilityProfile, AgentCapabilityStatus
 from .agent_repository import (
@@ -59,7 +58,7 @@ def _capability_migrations():
             AND SUM(CASE WHEN column_name='record_json' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
            FROM information_schema.columns
            WHERE table_schema=current_schema() AND table_name='group_agent_capability_profiles'""",
-        """SELECT COUNT(*)=3
+        """SELECT COUNT(*)=2
             AND COUNT(*) FILTER (WHERE contype='p' AND pg_get_constraintdef(oid)='PRIMARY KEY (employee_id)')=1
             AND COUNT(*) FILTER (WHERE contype='u' AND pg_get_constraintdef(oid)='UNIQUE (principal_ref)')=1
            FROM pg_constraint

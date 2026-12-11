@@ -13,7 +13,7 @@ from .operational import (
     OperationalAnalysisEngine, OperationalInput,
 )
 from .operational_records import OperationalAssessmentRecord
-from .operational_repository import SQLiteOperationalAssessmentRepository
+from .operational_repository_port import OperationalAssessmentRepository
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,7 +29,7 @@ class OperationalAssessmentService:
     def __init__(
         self, *,
         requests: SQLiteTradeRequestRepository,
-        assessments: SQLiteOperationalAssessmentRepository,
+        assessments: OperationalAssessmentRepository,
     ) -> None:
         self.requests = requests
         self.assessments = assessments

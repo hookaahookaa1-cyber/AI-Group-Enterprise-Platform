@@ -13,7 +13,7 @@ from .postgres_repository import (
 )
 from tia.provider_registry import (
     ProviderContract, ProviderKind, ProviderRegistration, ProviderRegistryError,
-    ProviderRegistryError, TIAProviderRegistry,
+    TIAProviderRegistry,
 )
 from .tool_adapter import (
     DISCOVERY_CANDIDATE_TOOL_ID,

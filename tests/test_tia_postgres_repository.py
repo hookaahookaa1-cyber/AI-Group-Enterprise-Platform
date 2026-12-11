@@ -96,6 +96,29 @@ class PostgreSQLTradeRequestRepositoryTests(unittest.TestCase):
             self.repository.get(hostile.request_id)
         self.connection.rollback()
 
+    def test_two_independent_connections_allow_only_one_stale_version_writer(self):
+        second = psycopg.connect(DSN)
+        try:
+            first_repo = PostgreSQLTradeRequestRepository(self.connection)
+            second_repo = PostgreSQLTradeRequestRepository(second)
+            request = sample_request()
+            first_repo.create(request)
+            self.connection.commit()
+
+            updated = TradeRequestLifecycle.transition(
+                request, target=TradeRequestStatus.READY_FOR_DISCOVERY,
+                actor_id="EMP-002", occurred_at="2026-12-11T10:05:00Z",
+            )
+            first_repo.save(updated, expected_version=1)
+            self.connection.commit()
+
+            with self.assertRaises(TradeRequestConcurrencyConflict):
+                second_repo.save(updated, expected_version=1)
+            second.rollback()
+            self.assertEqual(first_repo.get(request.request_id).version, 2)
+        finally:
+            second.close()
+
 
 if __name__ == "__main__":
     unittest.main()

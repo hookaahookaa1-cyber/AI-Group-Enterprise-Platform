@@ -25012,3 +25012,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48766972670:1:failure -->
+
+## 2026-12-11T10:55:14.511Z — Push to refs/heads/docs/tia-d03-research-integration-contract-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f13783865912` docs(tia): record delegated integration decisions and Egypt-default confirmation
+
+<!-- activity-event:push:f13783865912119d47a73b0a407d9b12af8346a9 -->

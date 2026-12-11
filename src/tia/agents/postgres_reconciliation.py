@@ -94,7 +94,7 @@ class PostgreSQLTIAUsageOverrunStore:
                 ):
                     raise UsageOverrunConflict("usage ledger does not match the exact overrun receipt")
                 cur.execute(
-                    f"INSERT INTO tia_provider_usage_overruns ({self._COLUMNS.split(',')[0] if False else self._COLUMNS}) "
+                    f"INSERT INTO tia_provider_usage_overruns ({self._COLUMNS}) "
                     "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'OPEN',NULL,NULL,NULL)",
                     (case.case_id, case.scope.group_id, case.scope.company_id, case.scope.business_id,
                      case.task_id, case.executor_role_id, case.provider_id, case.provider_contract_version,

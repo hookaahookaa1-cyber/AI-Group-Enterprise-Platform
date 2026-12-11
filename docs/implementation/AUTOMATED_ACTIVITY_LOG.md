@@ -5029,3 +5029,11 @@
 - `adec358d3b82` fix(foundation): defer migration imports to avoid package cycle
 
 <!-- activity-event:push:adec358d3b8290c5385274c541c6d89a6e6f457b -->
+
+## 2026-12-11T22:15:56.586Z — Push to refs/heads/feat/foundation-postgres-identity-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06b5fcff67ac` ci(foundation): include identity stores in PostgreSQL test run
+
+<!-- activity-event:push:06b5fcff67acb3caf5fa42892686e56e74b9ac5c -->

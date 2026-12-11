@@ -191,3 +191,17 @@ PR #1364 merged as `49a75270bec4f8a1c2b3f7d5228883366e93cbce`. Added the provide
 CI evidence on the corrected PR head: **TIA Agent Runtime 172 passed**; **Final Enterprise Batch Acceptance 1,034 passed, 0 failures, 0 errors, 0 skipped**. An earlier attempt failed on a lightweight test fixture lacking `identity_id`; that was corrected before the successful run.
 
 This does not supply a PostgreSQL Foundation adapter or resolve shared-transaction composition. The next bounded slice must define the Foundation authorization/audit/approval transaction participant contract and the shared connection/transaction identity expected across Foundation, capability, task and invocation repositories. No runtime cutover is approved by this merge.
+
+
+## 13. Workforce port composition follow-up — PR #1366
+
+PR #1366 merged as `ad2a34a5428f015f46f68d0da56a9b85d624a8fc`.
+
+- Extended `FoundationWorkforcePort` with a caller-owned transaction read-model refresh operation; the SQLite reference adapter fails closed if a cached read cannot be refreshed inside the active transaction.
+- Removed direct Foundation repository-object dependence from TIA candidate resolution and its principal/assignment collaborators. The runtime composition now constructs one port and preserves exact shared-connection identity checks.
+- Added `AgentCapabilityProfilePort` for the profile and capacity operations used by governed task claims.
+- Added and wired Foundation workforce port contract tests into the TIA Agent Runtime workflow.
+
+**Validation on the exact merged PR head:** TIA Agent Runtime **181 passed** (run [48814781490](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781490)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48814781517](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781517)); Project Activity Ledger **SUCCESS** (run [48814781404](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781404)).
+
+This is still the SQLite reference composition. It does not supply a Foundation PostgreSQL adapter, a cross-store coordinator, or Agent/Runtime PostgreSQL cutover. The next implementation slice must establish the provider-neutral Foundation authorization/session/approval transaction participant boundary and prove its exact relationship to task leases, tool invocation and audit delivery without merging distinct event classes or weakening W1 controls. #1358 and #1329 remain open.

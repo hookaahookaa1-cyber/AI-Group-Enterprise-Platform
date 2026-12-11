@@ -933,3 +933,11 @@
 - `b1ea0ee8f4e0` feat(tia): define Offer repository port
 
 <!-- activity-event:push:b1ea0ee8f4e0d9093b7afba6ce7adaea0f03d0e3 -->
+
+## 2026-12-11T13:33:25.726Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27f3b087d534` refactor(tia): extract portable Offer codec
+
+<!-- activity-event:push:27f3b087d5341f4a83358d1a8dd0f10452c31c28 -->

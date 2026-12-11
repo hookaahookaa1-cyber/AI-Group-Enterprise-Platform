@@ -717,3 +717,20 @@ The follow-up removes TIA candidate resolution's remaining direct dependency on 
 **Exact-head validation:** TIA Agent Runtime workflow run [48814781490](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781490) passed **181 tests**. Final Enterprise Batch Acceptance run [48814781517](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781517) passed **1,034 tests, 0 failures, 0 errors, 0 skips**. Project Activity Ledger run [48814781404](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48814781404) succeeded.
 
 **Boundary:** this is a provider-neutral port/composition improvement using the SQLite reference adapter. It does not add a Foundation PostgreSQL adapter, a cross-store transaction coordinator, a PostgreSQL Agent/Runtime store, or a runtime cutover. It does not change authorization permissions, Foundation audit contracts, approval rules, schemas, W1 evidence policy, or production state. The separate Foundation authorization/session/approval transaction composition and W1 GAP-06/GAP-07 Architecture/Security gates remain open under #1358/#521.
+
+
+## 15. Foundation usage-overrun approval transaction port — PR #1368
+
+Merged PR #1368 as `95dc237167696398266852c36ab436c61bce0eed`.
+
+The TIA Owner-approved provider usage-overrun settlement path now consumes `FoundationProviderUsageOverrunApprovalPort` rather than reading the Foundation approval repository directly:
+
+- The port exposes the exact connection identity, current approval-artifact lookup and live verification operations.
+- `RepositoryFoundationProviderUsageOverrunApprovalAdapter` owns repository-specific access and refreshes the Foundation read model before returning an artifact. It fails closed if the read model cannot be refreshed, and binds the verifier to the exact same repository instance.
+- `FoundationOwnerFinancialApprovalVerifier` uses the port for initial verification and settlement-time revalidation and exposes the port connection as its transaction-participant identity.
+- SQLite reconciliation and usage-overrun stores validate that participant connection against the exact TIA settlement connection. Legacy test/reference revalidators retain a repository-connection fallback.
+- The existing Foundation verifier owns a bounded read transaction when called independently; when settlement already owns the shared transaction, it reuses that transaction for the live approval snapshot.
+
+**Exact-head validation:** TIA Agent Runtime workflow run [48816645131](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645131) passed **204 tests**; TIA Reconciliation run [48816645123](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645123) passed **79 tests**; Final Enterprise Batch Acceptance run [48816645246](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645246) passed **1,034 tests, 0 failures, 0 errors, 0 skips**; Project Activity Ledger run [48816645043](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48816645043) succeeded.
+
+**Boundary:** this is a provider-neutral approval transaction-participant port with the existing SQLite Foundation adapter. It does not add a Foundation PostgreSQL adapter, cross-store PostgreSQL coordinator, or Agent/Runtime PostgreSQL cutover. Workload authentication/session composition remains a separate boundary; W1 GAP-06/GAP-07 and Architecture/Security gates remain open. No approval authority, permission, schema, audit event class, provider spend or production behavior changed.

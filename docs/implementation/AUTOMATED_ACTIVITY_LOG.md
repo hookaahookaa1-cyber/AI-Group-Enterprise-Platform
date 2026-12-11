@@ -1079,3 +1079,13 @@
 - URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1346
 
 <!-- activity-event:issue:closed:6945684150:2026-12-11T13:36:21Z -->
+
+## 2026-12-11T13:36:31.606Z — Issue #1346 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1346#issuecomment-7622193806
+- First line: Completed in PR #1347, merged as `ef23c4464a51058de31542651e9553f36be3e759`. Added OfferRepository port, Decimal-safe shared codec, caller-managed PostgreSQL adapter, versioned migration, natural source identity uniqueness and optimistic ve
+
+<!-- activity-event:comment:7622193806 -->

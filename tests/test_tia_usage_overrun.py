@@ -27,6 +27,7 @@ from tia.agents.usage_overrun import (
     ProviderUsageOverrunCase, VerifiedOwnerFinancialApproval,
     TIAProviderUsageOverrunService, UsageOverrunDenied, UsageOverrunConflict,
     FoundationOwnerFinancialApprovalVerifier,
+    RepositoryFoundationProviderUsageOverrunApprovalAdapter,
 )
 
 
@@ -402,6 +403,20 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(port.connection, self.connection)
         self.assertEqual(port.get_artifact(artifact.artifact_id), artifact)
         self.assertTrue(port.verify_artifact(artifact.artifact_id, expected=artifact))
+
+    def test_foundation_approval_port_rejects_verifier_from_another_repository(self):
+        repository = SQLiteRegistryRepository(connection=self.connection)
+        verifier = FoundationProviderUsageOverrunApprovalVerifier(
+            repository, owner_id="OWNER",
+        )
+        other_repository = SimpleNamespace(
+            connection=self.connection,
+            provider_usage_overrun_approvals={},
+        )
+        with self.assertRaisesRegex(ValueError, "exact approval repository"):
+            RepositoryFoundationProviderUsageOverrunApprovalAdapter(
+                other_repository, verifier,
+            )
 
     async def test_foundation_snapshot_revalidation_shares_settlement_transaction(self):
         app, repository, artifact, adapter = self._foundation_owner_approval()

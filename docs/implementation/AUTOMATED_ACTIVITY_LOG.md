@@ -5822,3 +5822,14 @@
 - `eb4953606f49` Merge pull request #1390 from hookaahookaa1-cyber/feat/foundation-postgres-scoped-authorization-read-ci
 
 <!-- activity-event:push:eb4953606f499a4ea4fa8f4e39986ea08ef897d8 -->
+
+## 2026-12-11T22:34:34.135Z — PR #1390 closed: feat(foundation): add PostgreSQL scoped authorization read adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918
+- Base: main
+- Merged: true
+- Merge commit: eb4953606f499a4ea4fa8f4e39986ea08ef897d8
+
+<!-- activity-event:pull_request:closed:5784239860:4ee6bb7f2c12c8c9ee0a3fde2ad8ccba5f820918 -->

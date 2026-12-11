@@ -5953,3 +5953,14 @@
 - `96218fec275b` test(workforce): cover concurrency reduction below active reservations
 
 <!-- activity-event:push:96218fec275bdeede7588cf73ee8c8cacf7be73e -->
+
+## 2026-12-11T22:39:51.536Z — PR #1391 synchronize: feat(workforce): add PostgreSQL agent capability repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 96218fec275bdeede7588cf73ee8c8cacf7be73e
+- Base: main
+- Merged: false
+- Merge commit: 6192e6d33c38d3d8b7a42305d95e1aa1525ee12a
+
+<!-- activity-event:pull_request:synchronize:5784303375:96218fec275bdeede7588cf73ee8c8cacf7be73e -->

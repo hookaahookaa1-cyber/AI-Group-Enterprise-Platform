@@ -29,10 +29,11 @@ on:
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"
   push:
-    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties]
+    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery]
     paths:
       - "src/tia/requests/**"
       - "src/tia/companies/**"
+      - "src/tia/discovery/**"
       - "src/tia/discovery/**"
       - "src/ai_group_platform/postgres_schema_migrations.py"
       - "src/ai_group_platform/__init__.py"
@@ -43,6 +44,8 @@ on:
       - "tests/test_tia_trade_requests.py"
       - "tests/test_tia_counterparty_conformance.py"
       - "tests/test_tia_counterparties.py"
+      - "tests/test_tia_discovery_conformance.py"
+      - "tests/test_tia_discovery.py"
       - "tests/test_tia_discovery_conformance.py"
       - "tests/test_tia_discovery.py"
       - "tests/test_platform_postgres_schema_migrations.py"

@@ -27064,3 +27064,14 @@
 - Merge commit: bc5eff6143c19fda2793ac674326246fac5f5871
 
 <!-- activity-event:pull_request:closed:5775547558:a2721eea32e8e840fb5f64dbcde9a103719699b6 -->
+
+## 2026-12-11T13:13:03.818Z — PR #1333 opened: feat(platform): add PostgreSQL schema migration runner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2721eea32e8e840fb5f64dbcde9a103719699b6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5775592510:a2721eea32e8e840fb5f64dbcde9a103719699b6 -->

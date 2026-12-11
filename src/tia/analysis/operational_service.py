@@ -1,0 +1,111 @@
+"""Idempotent orchestration for versioned operational readiness assessments."""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, replace
+from uuid import uuid4
+
+from tia.requests.models import OperationalModule
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+
+from .operational import (
+    OperationalAnalysisEngine, OperationalInput,
+)
+from .operational_records import OperationalAssessmentRecord
+from .operational_repository import SQLiteOperationalAssessmentRepository
+
+
+@dataclass(frozen=True, slots=True)
+class OperationalAssessmentRun:
+    record: OperationalAssessmentRecord
+    reused: bool
+    changed_modules: tuple[OperationalModule, ...]
+
+
+class OperationalAssessmentService:
+    """Persists readiness only; it does not perform live operational calculations."""
+
+    def __init__(
+        self, *,
+        requests: SQLiteTradeRequestRepository,
+        assessments: SQLiteOperationalAssessmentRepository,
+    ) -> None:
+        self.requests = requests
+        self.assessments = assessments
+
+    @staticmethod
+    def _digest(value: object) -> str:
+        encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def _module_fingerprints(
+        cls, inputs: tuple[OperationalInput, ...], selected: tuple[OperationalModule, ...],
+    ) -> tuple[tuple[str, str], ...]:
+        by_key = {item.key: item for item in inputs}
+        fingerprints = []
+        for module in OperationalModule:
+            required = OperationalAnalysisEngine._REQUIREMENTS[module]
+            payload = {
+                "selected": module in selected,
+                "inputs": [
+                    {
+                        "key": key,
+                        "value": by_key[key].value,
+                        "source_reference": by_key[key].source_reference,
+                        "observed_at": by_key[key].observed_at,
+                    }
+                    for key in sorted(required) if key in by_key
+                ],
+            }
+            fingerprints.append((module.value, cls._digest(payload)))
+        return tuple(fingerprints)
+
+    def assess(
+        self, *, request_id: str, business_id: str,
+        inputs: tuple[OperationalInput, ...], assessed_at: str,
+    ) -> OperationalAssessmentRun:
+        request = self.requests.get_for_business(request_id, business_id=business_id)
+        if any(not isinstance(item, OperationalInput) for item in inputs):
+            raise TypeError("inputs must contain OperationalInput records")
+        if len({item.key for item in inputs}) != len(inputs):
+            raise ValueError("Operational input keys must be unique")
+        if not isinstance(assessed_at, str) or not assessed_at.strip():
+            raise ValueError("assessed_at is required")
+        fingerprints = self._module_fingerprints(inputs, request.selected_operational_modules)
+        fingerprint_map = dict(fingerprints)
+        previous = self.assessments.latest_for_request(request_id, business_id=business_id)
+        if previous is not None and previous.scope != request.scope:
+            raise ValueError("Assessment history must match the exact request scope")
+        changed = tuple(
+            module for module in OperationalModule
+            if previous is None
+            or dict(previous.module_fingerprints).get(module.value) != fingerprint_map[module.value]
+        )
+        if previous is not None and not changed:
+            return OperationalAssessmentRun(previous, True, ())
+
+        fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
+        if previous is not None:
+            old_results = {item.module: item for item in previous.results}
+            fresh = replace(
+                fresh,
+                results=tuple(
+                    fresh_result if fresh_result.module in changed
+                    else old_results[fresh_result.module]
+                    for fresh_result in fresh.results
+                ),
+            )
+        record = OperationalAssessmentRecord(
+            assessment_id=f"OPS-{uuid4().hex}",
+            request_id=request_id,
+            scope=request.scope,
+            version=previous.version + 1 if previous else 1,
+            assessed_at=assessed_at,
+            inputs=tuple(sorted(inputs, key=lambda item: item.key)),
+            results=fresh.results,
+            module_fingerprints=fingerprints,
+            input_fingerprint=self._digest(fingerprints),
+        )
+        return OperationalAssessmentRun(self.assessments.add(record), False, changed)

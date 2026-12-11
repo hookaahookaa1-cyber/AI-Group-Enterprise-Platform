@@ -14,6 +14,8 @@ from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.risk_repository import SQLiteRiskReviewRepository
+from tia.analysis.operational import OperationalAnalysisStatus
+from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 
 from .models import ReportSection, TIAReport
 from .sqlite_repository import SQLiteTIAReportRepository
@@ -41,6 +43,7 @@ class TIAReportService:
         risk_reviews: SQLiteRiskReviewRepository,
         rfqs: SQLiteRFQRepository,
         reports: SQLiteTIAReportRepository,
+        operational_assessments: SQLiteOperationalAssessmentRepository | None = None,
     ) -> None:
         self.requests = requests
         self.discovery = discovery
@@ -52,6 +55,7 @@ class TIAReportService:
         self.risk_reviews = risk_reviews
         self.rfqs = rfqs
         self.reports = reports
+        self.operational_assessments = operational_assessments
 
     def generate(
         self, *, request_id: str, business_id: str,
@@ -63,6 +67,10 @@ class TIAReportService:
         candidates = self.discovery.list_for_request(request_id, business_id=business_id)
         offers = self.offers.list_for_request(request_id, business_id=business_id)
         analyses = self.analyses.list_for_request(request_id, business_id=business_id)
+        operational_assessments = (
+            self.operational_assessments.list_for_request(request_id, business_id=business_id)
+            if self.operational_assessments is not None else ()
+        )
         rfqs = self.rfqs.list_for_request(request_id, business_id=business_id)
 
         candidate_keys = {
@@ -171,6 +179,29 @@ class TIAReportService:
             for item in analyses
         ) or "No commercial cost analysis is recorded for this request."
         sections.append(ReportSection("7. Commercial Analysis", analysis_body))
+        if any(item.scope != scope for item in operational_assessments):
+            raise ValueError("Operational assessments must belong to the exact request scope")
+        operational_lines = []
+        for assessment in operational_assessments:
+            operational_lines.append(
+                f"- Assessment {assessment.assessment_id} v{assessment.version}; assessed {assessment.assessed_at}; "
+                f"input fingerprint {assessment.input_fingerprint}"
+            )
+            operational_lines.extend(
+                f"  - Input {item.key}; source reference: {item.source_reference or 'Not recorded'}; observed: {item.observed_at or 'Not recorded'}"
+                for item in assessment.inputs
+            )
+            for result in assessment.results:
+                if result.status == OperationalAnalysisStatus.NOT_SELECTED:
+                    continue
+                operational_lines.append(
+                    f"  - {result.module.value}: {result.status.value}; "
+                    f"missing inputs: {', '.join(result.missing_inputs) or 'none'}; "
+                    f"qualified review required: {'yes' if result.qualified_review_required else 'no'}"
+                )
+                operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
+        operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
+        sections.append(ReportSection("7A. Operational Analysis Readiness & History", operational_body))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "
             + "; ".join(
@@ -215,6 +246,13 @@ class TIAReportService:
             for flag in item.flags:
                 if flag.mitigation:
                     open_items.append(f"{item.offer_id}: {flag.mitigation}")
+        if operational_assessments:
+            latest_operational = operational_assessments[0]
+            for result in latest_operational.results:
+                if result.status == OperationalAnalysisStatus.INCOMPLETE:
+                    open_items.append(f"Operational module {result.module.value} is incomplete; missing: " + ", ".join(result.missing_inputs))
+                elif result.status == OperationalAnalysisStatus.REVIEW_REQUIRED:
+                    open_items.append(f"Operational module {result.module.value} is ready for qualified review; no legal/customs/tax clearance is implied.")
         unique_open_items = tuple(dict.fromkeys(value for value in open_items if value.strip()))
         sections.append(ReportSection(
             "10. Open Items & Limitations",

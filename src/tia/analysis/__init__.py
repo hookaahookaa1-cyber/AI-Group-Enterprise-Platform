@@ -44,7 +44,17 @@ from .operational import (
     OperationalInput,
 )
 
+from .operational_records import OperationalAssessmentRecord
+from .operational_repository import (
+    OperationalAssessmentAlreadyExists, OperationalAssessmentNotFound,
+    SQLiteOperationalAssessmentRepository,
+)
+from .operational_service import OperationalAssessmentRun, OperationalAssessmentService
+
 __all__ += [
     "OperationalAnalysisAssessment", "OperationalAnalysisEngine",
     "OperationalAnalysisResult", "OperationalAnalysisStatus", "OperationalInput",
+    "OperationalAssessmentRecord", "OperationalAssessmentAlreadyExists",
+    "OperationalAssessmentNotFound", "SQLiteOperationalAssessmentRepository",
+    "OperationalAssessmentRun", "OperationalAssessmentService",
 ]

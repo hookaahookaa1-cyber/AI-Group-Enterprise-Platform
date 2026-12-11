@@ -989,3 +989,11 @@
 - `00ec289b32d7` refactor(tia): inject Offer repository port in application
 
 <!-- activity-event:push:00ec289b32d73ef80ed04c55da9cb91108a5a1fa -->
+
+## 2026-12-11T13:34:28.119Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e4ee7d4adf29` feat(tia): export provider-neutral Offer adapters
+
+<!-- activity-event:push:e4ee7d4adf292c599124a5d581e9546c6dec5186 -->

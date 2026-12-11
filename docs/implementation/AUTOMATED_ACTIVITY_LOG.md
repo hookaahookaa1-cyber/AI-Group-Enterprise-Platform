@@ -26005,3 +26005,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5773914995:1a7845c7cb2f5adfc4143d3982438264e661ce93 -->
+
+## 2026-12-11T11:22:07.996Z — PR #1314 closed: docs: propose TIA integration with D03 research registry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d80f34ac786e5552a984ea4d4d1407d47ec0fc3
+- Base: main
+- Merged: false
+- Merge commit: 122445137c392cc40d6341969b3ce3becc340206
+
+<!-- activity-event:pull_request:closed:5755021416:8d80f34ac786e5552a984ea4d4d1407d47ec0fc3 -->

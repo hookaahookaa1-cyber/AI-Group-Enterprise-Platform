@@ -1549,3 +1549,11 @@
 - `1c89aa90cdb3` refactor(tia): extract provider-neutral report codec
 
 <!-- activity-event:push:1c89aa90cdb3ade2a778f2a99e3ec9f0e4c9e1fc -->
+
+## 2026-12-11T13:53:18.088Z — Push to refs/heads/feat/tia-postgres-reports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2094b095272` feat(tia): define provider-neutral report repository
+
+<!-- activity-event:push:a2094b0952721e1b0802da615d29f66367fe21c6 -->

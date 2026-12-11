@@ -6054,3 +6054,11 @@
 - Merge commit: 8c9236ce216d4cdea1c08e4796a2bae0a0db09f3
 
 <!-- activity-event:pull_request:closed:5784317662:96218fec275bdeede7588cf73ee8c8cacf7be73e -->
+
+## 2026-12-11T22:41:13.578Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b9df7fada502` docs(foundation): record PostgreSQL agent capability store
+
+<!-- activity-event:push:b9df7fada5028e1616a27dc08abcfad56c1b142c -->

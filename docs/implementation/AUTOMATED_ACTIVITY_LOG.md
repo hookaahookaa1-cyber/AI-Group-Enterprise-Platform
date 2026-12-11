@@ -3296,3 +3296,14 @@
 - First line: Documentation closeout #1369 merged as `342ed0f00ed9ea0a00a77b94b00eda7c2a6a5d05`, recording PR #1368 and its validation in the canonical cross-store register §15 and TIA PostgreSQL work package §14.
 
 <!-- activity-event:comment:7626037460 -->
+
+## 2026-12-11T15:48:07.378Z — Push to refs/heads/main: 4 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `58a33ffb793f` refactor(tia): define Foundation workload authorization port
+- `7df1c40e0d08` fix(tia): type overrun authorizer against workload port
+- `0c83861a27a9` test(tia): exercise provider-neutral Foundation authorization port
+- `c9cc9e4aa979` Merge pull request #1370 from hookaahookaa1-cyber/feat/tia-foundation-workload-authorization-port
+
+<!-- activity-event:push:c9cc9e4aa97974d7af2f1589a0d4c1460ef5ddc4 -->

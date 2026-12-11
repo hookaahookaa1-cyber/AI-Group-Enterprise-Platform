@@ -129,14 +129,14 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             case, self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT),
             actor_role_id="tia.agent.research",
         ))
-        self.assertEqual(result.invocation_status, "completed")
+        self.assertEqual(result.invocation_status, "reconciled_result")
         self.assertEqual(result.usage_status, "SETTLED")
         stored = asyncio.run(self.store.get("CASE-A", scope=self.scope))
         self.assertEqual(stored.status, ReconciliationStatus.RESOLVED_SETTLED)
         self.assertEqual(self.guard.get_reservation("RSV-A", business_id="BUS-A").status, UsageReservationStatus.SETTLED)
         with self.connection.cursor() as cur:
             cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
-            self.assertEqual(cur.fetchone()[0], "completed")
+            self.assertEqual(cur.fetchone()[0], "reconciled_result")
         self.assertEqual(self.store.pending_audit_outbox().__len__(), 1)
         retry = asyncio.run(self.store.settle_both(
             case, self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT),

@@ -25449,3 +25449,11 @@
 - Merge commit: c97a4711597656d47857a4fe18b6e7fc43276592
 
 <!-- activity-event:pull_request:synchronize:5773760167:2e71017b8ab4b4a6b9b0ffd8241b4bee2dd60f99 -->
+
+## 2026-12-11T11:12:52.426Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79128f0dcd66` fix(tia): align D03 read port with application service contract
+
+<!-- activity-event:push:79128f0dcd66760a7b05d0d7dd43ba4d1df11445 -->

@@ -267,3 +267,21 @@ PR #1385 merged as `70868e78542a676c5a8b5e076184f8d4f6251e2e`.
 4. Only after those contracts and W1 Architecture/Security conditions pass, consider a separate runtime-composition proposal. No cutover is implied by PR #1385.
 
 **Explicit non-claims:** identity provider cryptography/credential issuance, Foundation permission policy, cross-store audit atomicity, PostgreSQL workforce/capability composition, Agent/Runtime activation, W1 acceptance and production readiness are not delivered by this slice.
+
+
+## 18. Foundation audit participant and scope authorization atomicity — 2026-12-11 22:25 UTC
+
+PR #1386 merged as `d2bcf026793a284dd9d7dd795edb2169a90d8dd3`.
+
+- Added `PostgreSQLFoundationAuditStore` with exact legacy-compatible audit schema semantics and caller-owned transaction participation.
+- Verified exact same-connection Unit-of-Work commit/rollback behavior. PostgreSQL 17 conformance: **397 passed** (run [48888337696](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337696)). Final Enterprise Batch Acceptance [48888337648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337648) and Project Activity Ledger [48888337672](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337672) succeeded.
+- Scoped grant/revoke state change and audit append are now atomic under the repository transaction. Append rejection and append-then-error regression tests confirm rollback of both sides.
+- Authorization audit appends use repository transaction ownership for standalone and caller-owned transactions.
+
+### Next implementation increment
+
+1. Implement a provider-neutral Foundation authorization read snapshot/port for exact Group/Company/Business scope checks; the PostgreSQL adapter must read the required records from one consistent snapshot and preserve all existing assignment, role-permission, active-grant, identity-status and Owner-approval gates.
+2. Add PostgreSQL workforce and capability-profile stores and prove same-connection Unit-of-Work composition with identity/session/audit participants.
+3. Do not compose a PostgreSQL FoundationApplication or switch TIA runtime until the complete registry/authorization transaction boundary and W1 Architecture/Security conditions are satisfied.
+
+**D02 boundary:** typed append acknowledgement, stable retry identity, exact-event read-back and complete-history proofs remain open. No permission policy or permission catalogue changes are included.

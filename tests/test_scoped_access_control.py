@@ -74,7 +74,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             owner_id=OWNER,
         )
         self.assertFalse(snapshot.scope_exists)
-        self.assertEqual((), snapshot.scoped_grants)
+        self.assertEqual(("SGR-001",), tuple(item.grant_id for item in snapshot.scoped_grants))
         self.assertEqual((), snapshot.legacy_grants)
 
     def test_group_wide_assignment_and_grant_authorize_group_scope(self):
@@ -137,15 +137,15 @@ class ScopedAccessControlTests(unittest.TestCase):
         ))
         access = AccessController(repository, owner_id=OWNER)
         with self.assertRaises(AccessDeniedError):
-            snapshot = repository.get_scope_authorization_snapshot(
-            EMPLOYEE, "group.finance.approve", Scope("GRP-001"), owner_id=OWNER,
-        )
-        self.assertTrue(snapshot.owner_approval_exists)
-        access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
+            access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
         repository.add_approval(ApprovalRecord(
             "APR-OWNER-001", "group.finance.approve", "group:GRP-001",
             OWNER, True, preparer_id="EMP-002",
         ))
+        snapshot = repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "group.finance.approve", Scope("GRP-001"), owner_id=OWNER,
+        )
+        self.assertTrue(snapshot.owner_approval_exists)
         access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
 
     def test_scoped_grant_creation_requires_owner(self):

@@ -1,0 +1,38 @@
+name: TIA D03 Research Integration Contract Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/tia/research_integration/**"
+      - "tests/test_tia_d03_research_integration_contracts.py"
+      - ".github/workflows/tia-d03-research-integration.yml"
+  push:
+    branches: [feat/tia-d03-research-integration-contracts]
+    paths:
+      - "src/tia/research_integration/**"
+      - "tests/test_tia_d03_research_integration_contracts.py"
+      - ".github/workflows/tia-d03-research-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+      - name: Run D03 research integration contract tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_tia_d03_research_integration_contracts

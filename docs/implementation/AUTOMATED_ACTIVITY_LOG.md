@@ -25836,3 +25836,14 @@
 - `b07675562c12` ci(d03): run full authorized read and TIA adapter test slice
 
 <!-- activity-event:push:b07675562c124419a57df443dadd4ec788858942 -->
+
+## 2026-12-11T11:18:14.347Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b07675562c124419a57df443dadd4ec788858942
+- Base: main
+- Merged: false
+- Merge commit: 4ec599a1b22cddd687b69a7ef4b9ecd2b0fb881d
+
+<!-- activity-event:pull_request:synchronize:5773760167:b07675562c124419a57df443dadd4ec788858942 -->

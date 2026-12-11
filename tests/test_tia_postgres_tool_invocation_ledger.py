@@ -108,10 +108,10 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
             with self.assertRaises(ToolInvocationLeaseFenceRejected):
                 self.ledger.claim_fenced(
                     task_id="TASK-2",
-                scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
-                tool_ref="tool", idempotency_key="KEY-2", payload_digest="b" * 64,
-                allow_completed_replay=False,
-                lease_validator=_LeaseValidator(other),
+                    scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+                    tool_ref="tool", idempotency_key="KEY-2", payload_digest="b" * 64,
+                    allow_completed_replay=False,
+                    lease_validator=_LeaseValidator(other),
                     fencing_generation=3, worker_id="WORKER-1", attempt_id="ATTEMPT-2",
                 )
         finally:
@@ -153,10 +153,19 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
         )
         with self.assertRaises(ToolReconciliationRequired):
             self._claim()
-        self.ledger.release_unstarted(
-            task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
-            idempotency_key="KEY-1",
-        )
+        self.assertIsNone(self.ledger.claim(
+            task_id="TASK-2",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool", idempotency_key="KEY-2", payload_digest="c" * 64,
+            allow_completed_replay=False,
+        ))
+        self.ledger.release_unstarted(task_id="TASK-2", tool_ref="tool", idempotency_key="KEY-2")
+        self.assertIsNone(self.ledger.claim(
+            task_id="TASK-2",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool", idempotency_key="KEY-2", payload_digest="c" * 64,
+            allow_completed_replay=False,
+        ))
 
 
 if __name__ == "__main__":

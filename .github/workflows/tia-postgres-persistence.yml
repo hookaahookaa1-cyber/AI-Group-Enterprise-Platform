@@ -18,6 +18,8 @@ on:
       - "src/tia/verification/**"
       - "src/tia/agents/invocation_ledger.py"
       - "src/tia/agents/postgres_invocation_ledger.py"
+      - "src/tia/agents/model_invocation_ledger.py"
+      - "src/tia/agents/postgres_model_invocation_ledger.py"
       - "src/tia/agents/__init__.py"
       - "src/tia/agents/task_store.py"
       - "src/tia/agents/postgres_task_store.py"
@@ -30,6 +32,7 @@ on:
       - "db/migrations/tia/**"
       - "tests/test_tia_postgres_repository.py"
       - "tests/test_tia_postgres_tool_invocation_ledger.py"
+      - "tests/test_tia_postgres_model_invocation_ledger.py"
       - "tests/test_tia_postgres_agent_task_store.py"
       - "tests/test_tia_trade_request_conformance.py"
       - "tests/test_tia_trade_requests.py"
@@ -166,4 +169,5 @@ jobs:
             tests/test_tia_postgres_repository.py \
             tests/test_tia_postgres_tool_invocation_ledger.py \
             tests/test_tia_postgres_agent_task_store.py \
+            tests/test_tia_postgres_model_invocation_ledger.py \
             tests/test_tia_trade_request_conformance.py

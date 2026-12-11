@@ -4898,3 +4898,11 @@
 - `1fa325da7190` test(foundation): verify replay schema joins caller transaction
 
 <!-- activity-event:push:1fa325da71901ab0e9b1ba5e6c4db43550c42e3c -->
+
+## 2026-12-11T17:10:52.029Z — Push to refs/heads/feat/foundation-postgres-workload-replay: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dad25416113f` feat(foundation): export PostgreSQL workload replay store
+
+<!-- activity-event:push:dad25416113fb538cad8fe1894194eed28ba7599 -->

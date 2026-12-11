@@ -40,10 +40,13 @@ class SQLiteTIAReconciliationStore:
         if getattr(usage_guard, "_connection", None) is not connection:
             raise ValueError("usage guard must use the exact reconciliation connection")
         if foundation_approval_revalidator is not None:
-            foundation_repository = getattr(foundation_approval_revalidator, "repository", None)
-            if getattr(foundation_repository, "connection", None) is not connection:
+            approval_connection = getattr(foundation_approval_revalidator, "connection", None)
+            if approval_connection is None:
+                foundation_repository = getattr(foundation_approval_revalidator, "repository", None)
+                approval_connection = getattr(foundation_repository, "connection", None)
+            if approval_connection is not connection:
                 raise ValueError(
-                    "Foundation approval repository must use the exact TIA settlement connection"
+                    "Foundation approval participant must use the exact TIA settlement connection"
                 )
         self.connection = connection
         self.connection.row_factory = sqlite3.Row

@@ -13,7 +13,8 @@ from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
 from group_foundation.errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from group_foundation.models import (
     ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus,
-    Business, Company, Employee, Group, LegalEntity, ReportingRelationship,
+    Business, Company, Employee, Group, IdentityStatus, LegalEntity,
+    PermissionDefinition, PermissionStatus, PrincipalIdentity, ReportingRelationship, Scope,
 )
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_foundation.postgres_governance_store import PostgreSQLFoundationGovernanceStore
@@ -87,7 +88,7 @@ class PostgreSQLFoundationGovernanceStoreTests(unittest.TestCase):
         )
         return AgentCapabilityProfile(
             employee_id="EMP-001", principal_ref="principal:IDENT-001",
-            scope=__import__("group_foundation.models", fromlist=["Scope"]).Scope("GRP-001"),
+            scope=Scope("GRP-001"),
             status=AgentCapabilityStatus.ACTIVE, capability_evidence=(capability,),
             tool_evidence=(), competencies=(competency,), supported_locales=("en", "ar"),
             max_concurrent_tasks=2, last_evaluated_at=NOW, updated_at=NOW,
@@ -148,16 +149,12 @@ class PostgreSQLFoundationGovernanceStoreTests(unittest.TestCase):
 
     def test_approval_verification_snapshot_reads_request_approval_rule_permission_and_owner(self):
         self.seed_org()
-        self.repository.add_identity(__import__(
-            "group_foundation.models", fromlist=["PrincipalIdentity", "IdentityStatus"]
-        ).PrincipalIdentity("OWNER-IDENTITY", "EMP-OWNER", "human", __import__(
-            "group_foundation.models", fromlist=["IdentityStatus"]
-        ).IdentityStatus.ACTIVE))
-        self.repository.add_permission_definition(__import__(
-            "group_foundation.models", fromlist=["PermissionDefinition", "PermissionStatus"]
-        ).PermissionDefinition("finance.approve", "Finance approval", True, __import__(
-            "group_foundation.models", fromlist=["PermissionStatus"]
-        ).PermissionStatus.ACTIVE, OWNER))
+        self.repository.add_identity(PrincipalIdentity(
+            "OWNER-IDENTITY", "EMP-OWNER", "human", IdentityStatus.ACTIVE,
+        ))
+        self.repository.add_permission_definition(PermissionDefinition(
+            "finance.approve", "Finance approval", True, PermissionStatus.ACTIVE, OWNER,
+        ))
         rule = ApprovalAuthorityRule(
             "RULE-001", "finance.approve", "business:BUS-001", "owner",
             True, AuthorityRuleStatus.ACTIVE, OWNER,

@@ -1189,3 +1189,11 @@
 - `01a5ec6f61ed` feat(tia): export provider-neutral RFQ adapters
 
 <!-- activity-event:push:01a5ec6f61ed9fcf3c982f84f4a071ec9c18fc9f -->
+
+## 2026-12-11T13:38:16.851Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3b34289d87ac` chore(tia): expose RFQ adapter connection identity
+
+<!-- activity-event:push:3b34289d87ac10d9429ca896a8c3e8205daecf43 -->

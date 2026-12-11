@@ -1125,3 +1125,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-postgres-rfq:ef23c4464a51058de31542651e9553f36be3e759 -->
+
+## 2026-12-11T13:37:10.148Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `295b57abc402` refactor(tia): extract portable RFQ codec
+
+<!-- activity-event:push:295b57abc4022c54eb06db84c77a0937488f31d8 -->

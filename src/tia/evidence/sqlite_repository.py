@@ -6,14 +6,9 @@ import sqlite3
 
 
 from .codec import dump_assessment, dump_evidence, load_assessment, load_evidence
-from .repository import EvidenceAlreadyExists, EvidenceNotFound, TIAEvidenceRepositoryError
+from .repository import EvidenceAlreadyExists, EvidenceNotFound
 
-from .models import (
-    ClaimAssessment,
-    EvidenceClassification,
-    EvidenceItem,
-    EvidencePolarity,
-)
+from .models import ClaimAssessment, EvidenceItem
 
 
 class SQLiteTIAEvidenceRepository:

@@ -1,0 +1,133 @@
+"""Disposable PostgreSQL conformance for the provider-neutral TIA task store."""
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import unittest
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from group_foundation.models import Scope
+from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
+from tia.agents.task_store import AgentTaskConflict, AgentTaskLeaseError, StoredTaskState
+from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+from dataclasses import replace
+
+
+DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
+class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.connection = psycopg.connect(DSN)
+        for name in ("tia_agent_task_attempt_events", "tia_agent_tasks"):
+            with cls.connection.cursor() as cur:
+                cur.execute(f"DROP TABLE IF EXISTS {name} CASCADE")
+        with cls.connection.cursor() as cur:
+            cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
+        cls.connection.commit()
+        cls.store = PostgreSQLAgentTaskStore(cls.connection, lease_seconds=20, max_attempts=2)
+        cls.now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+        cls.task = AgentTaskEnvelope(
+            task_id="PG-TASK-1", role_id="tia.agent.discovery",
+            scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-1"),
+            correlation_id="pg-corr-1", request_id="PG-REQ-1",
+            input_contract="DiscoveryProfile", input_payload={"product": "fish oil"},
+            expected_output_contract="SourcedCandidateSet", idempotency_key="pg-discover-1",
+            created_at=cls.now, deadline_at=cls.now + timedelta(minutes=5),
+            requested_capabilities=("approved_source.search",),
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation()")
+        cls.connection.commit()
+        cls.connection.close()
+
+    def setUp(self):
+        with self.connection.cursor() as cur:
+            cur.execute("TRUNCATE tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
+        self.connection.commit()
+
+    def _result(self, task=None):
+        task = task or self.task
+        return AgentTaskResult(
+            task_id=task.task_id, role_id=task.role_id, scope=task.scope,
+            correlation_id=task.correlation_id, status=AgentTaskStatus.SUCCEEDED,
+            output_contract=task.expected_output_contract, output_payload={"candidates": []},
+            evidence_ids=("EVID-1",), warnings=(), started_at=self.now,
+            finished_at=self.now + timedelta(seconds=1), usage_metadata={"input_tokens": 4},
+        )
+
+    def test_enqueue_idempotency_and_conflict(self):
+        self.assertTrue(self.store.enqueue(self.task, now=self.now))
+        self.assertFalse(self.store.enqueue(self.task, now=self.now))
+        changed = replace(self.task, task_id="PG-TASK-2", input_payload={"product": "other"})
+        with self.assertRaises(AgentTaskConflict):
+            self.store.enqueue(changed, now=self.now)
+
+    def test_claim_complete_and_append_only_attempt_history(self):
+        self.store.enqueue(self.task, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        self.assertEqual(lease.fencing_generation, 1)
+        self.assertTrue(self.store.is_lease_current(self.task.task_id, 1, now=self.now))
+        self.store.complete(self.task.task_id, lease.claim_token, self._result(),
+                            now=self.now + timedelta(seconds=2), fencing_generation=1)
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.SUCCEEDED)
+        self.assertEqual(stored.result.usage_metadata["input_tokens"], 4)
+        events = self.store.list_attempt_events(self.task.task_id)
+        self.assertEqual([event.event_type for event in events], ["claimed", "completed"])
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    "UPDATE tia_agent_task_attempt_events SET event_type='rewritten' WHERE event_id=%s",
+                    (events[0].event_id,),
+                )
+            self.connection.commit()
+        self.connection.rollback()
+
+    def test_retry_increments_fence_and_rejects_stale_claim(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        state = self.store.retry(self.task.task_id, first.claim_token,
+                                 error_code="SAFE_PRE_ENTRY_RETRY",
+                                 now=self.now + timedelta(seconds=1),
+                                 fencing_generation=first.fencing_generation)
+        self.assertEqual(state, StoredTaskState.PENDING)
+        second = self.store.claim(now=self.now + timedelta(seconds=2))[0]
+        self.assertEqual(second.fencing_generation, 2)
+        self.assertFalse(self.store.is_lease_current(self.task.task_id, 1, now=self.now + timedelta(seconds=2)))
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.renew(self.task.task_id, second.claim_token,
+                             now=self.now + timedelta(seconds=3), fencing_generation=1)
+
+    def test_expired_lease_moves_to_review_not_pending(self):
+        self.store.enqueue(self.task, now=self.now)
+        self.store.claim(now=self.now)
+        leases = self.store.claim(now=self.now + timedelta(seconds=21))
+        self.assertEqual(leases, ())
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
+        self.assertEqual(stored.last_error, "LEASE_EXPIRED_OUTCOME_UNKNOWN")
+
+    def test_governed_workforce_task_fails_closed(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-1",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        with self.assertRaisesRegex(Exception, "workforce"):
+            self.store.enqueue(replace(self.task, execution_policy=policy), now=self.now)
+
+
+if __name__ == "__main__":
+    unittest.main()

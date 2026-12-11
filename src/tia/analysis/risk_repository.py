@@ -43,17 +43,20 @@ class SQLiteRiskReviewRepository:
     def add(self, item: RiskReview) -> RiskReview:
         if not isinstance(item, RiskReview):
             raise TypeError("item must be a RiskReview")
-        self._connection.execute(
-            """
-            INSERT INTO tia_offer_risk_reviews
-                (review_id, group_id, business_id, offer_id, reviewed_at, record_json)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (
-                item.review_id, item.scope.group_id, item.scope.business_id,
-                item.offer_id, item.reviewed_at, self._dump(item),
-            ),
-        )
+        try:
+            self._connection.execute(
+                """
+                INSERT INTO tia_offer_risk_reviews
+                    (review_id, group_id, business_id, offer_id, reviewed_at, record_json)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    item.review_id, item.scope.group_id, item.scope.business_id,
+                    item.offer_id, item.reviewed_at, self._dump(item),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise RiskReviewAlreadyExists(item.review_id) from exc
         return item
 
     def list_for_offer(

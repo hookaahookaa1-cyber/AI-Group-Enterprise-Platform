@@ -4922,3 +4922,14 @@
 - `bd17bce449a1` fix(ci): correct Foundation replay test continuation
 
 <!-- activity-event:push:bd17bce449a1f242bc0963e0acbfacb23868a8f5 -->
+
+## 2026-12-11T17:11:16.420Z — PR #1383 opened: feat(foundation): add PostgreSQL workload replay guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bd17bce449a1f242bc0963e0acbfacb23868a8f5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5779525346:bd17bce449a1f242bc0963e0acbfacb23868a8f5 -->

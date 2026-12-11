@@ -346,6 +346,22 @@ PR #1393 merged as `607b4b2b8cb852512d5c4a9d73a1759a5aa6e899`.
 
 ### Next implementation increment
 
-1. Implement Foundation workforce/identity write adapters (employee, job role, assignment, principal identity) using the same canonical tables and exact caller-owned PostgreSQL connection.
-2. Extend same-connection Unit-of-Work conformance to include identity binding/session, authorization read store, audit, workforce writes/read port and Group capability profile store in one transaction.
-3. Implement full Foundation RegistryRepository/Application composition, then test governed TIA task claim/authorization against PostgreSQL without enabling runtime cutover.
+1. Complete remaining Foundation PostgreSQL persistence for Legal Entities, Reporting Relationships, Authority Rules, Approval Requests, Evidence/Governance records and other RegistryRepository surfaces.
+2. Compose the full PostgreSQL Foundation RegistryRepository/Application over the accepted stores and verify all methods against the provider-neutral contract.
+3. Run full Foundation/TIA governed task-claim and authorization acceptance through one exact-connection UoW; no runtime cutover until data migration/reconciliation, full SQLite census and W1 Architecture/Security gates pass.
+
+
+## 23. PostgreSQL Foundation workforce and authorization writes — 2026-12-11 22:55 UTC
+
+PR #1394 merged as `c4142b2ae55806c9122203f5a8ca741da7dfc320`.
+
+- Implemented caller-owned PostgreSQL writes for Group/Company/Business, departments, employees, job roles, assignments, principal identities, permission catalogue, role permission mappings, grants and approval records.
+- Scoped grant/revoke precondition reads now execute inside the same transaction as the mutation and audit append. PostgreSQL row locks protect exact scope, permission and grant facts during those writes.
+- Proven one same-connection UoW across identity binding/session, authorization snapshot, audit, workforce repository/read port and Group capability store. Both commit and rollback paths pass.
+- PostgreSQL conformance **429 passed** (48892699552); Final Enterprise Batch Acceptance **SUCCESS** (48892699649); Project Activity Ledger **SUCCESS** (48892699709).
+
+### Next implementation increment
+
+1. Complete remaining PostgreSQL Foundation persistence: LegalEntity, ReportingRelationship, AuthorityRule, ApprovalRequest, evidence/governance and remaining RegistryRepository records.
+2. Compose the full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity.
+3. Run full governed TIA task claim and authorization acceptance on the same UoW. No data migration/cutover or production activation until reconciliation, full SQLite census and W1 Architecture/Security gates pass.

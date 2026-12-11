@@ -25020,3 +25020,14 @@
 - `f13783865912` docs(tia): record delegated integration decisions and Egypt-default confirmation
 
 <!-- activity-event:push:f13783865912119d47a73b0a407d9b12af8346a9 -->
+
+## 2026-12-11T10:55:17.723Z — PR #1314 synchronize: docs: propose TIA integration with D03 research registry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f13783865912119d47a73b0a407d9b12af8346a9
+- Base: main
+- Merged: false
+- Merge commit: c78746565f2863608dee7cfaf24d65024ec28646
+
+<!-- activity-event:pull_request:synchronize:5755021416:f13783865912119d47a73b0a407d9b12af8346a9 -->

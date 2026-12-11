@@ -1663,3 +1663,13 @@
 - URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1352
 
 <!-- activity-event:issue:closed:6946053251:2026-12-11T13:55:24Z -->
+
+## 2026-12-11T13:55:33.097Z — Issue #1352 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1352#issuecomment-7622689088
+- First line: Completed in PR #1353, merged as `5b1ac145f290a0dd27bbe8487a54dbf2d83ae922`. Added TIAReportRepository port, shared complete report codec, caller-managed PostgreSQL adapter and migration; TIAReportService now depends on the port. PostgreSQL
+
+<!-- activity-event:comment:7622689088 -->

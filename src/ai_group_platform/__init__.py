@@ -26,6 +26,7 @@ from .provider_execution import (
     GovernedProviderExecutor, ProviderAccountingFailed, ProviderExecutionReceipt,
     ProviderOperationFailed,
 )
+from .postgres_schema_migrations import PostgresSchemaMigrationRunner, SchemaMigrationOutcomeUnknown
 from .schema_migrations import (
     SchemaMigration, SchemaMigrationChecksumMismatch, SchemaMigrationError,
     SchemaMigrationExecutionError, SchemaMigrationHistoryAhead,
@@ -63,6 +64,7 @@ __all__ = [
     "UsagePolicyConflict", "UsagePolicyNotFound", "UsageQuotaExceeded",
     "UsageReservation", "UsageReservationNotFound", "UsageReservationAlreadyExists",
     "UsageSettlementExceeded", "UsageReservationStatus", "UsageSnapshot",
+    "PostgresSchemaMigrationRunner", "SchemaMigrationOutcomeUnknown",
     "SchemaMigration", "SchemaMigrationChecksumMismatch", "SchemaMigrationError",
     "SchemaMigrationExecutionError", "SchemaMigrationHistoryAhead",
     "SchemaMigrationNotApplied",

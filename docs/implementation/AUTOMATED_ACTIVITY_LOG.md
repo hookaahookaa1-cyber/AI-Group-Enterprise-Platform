@@ -26267,3 +26267,14 @@
 - `6fb0c4cd9860` refactor(tia): decouple trade request persistence contract
 
 <!-- activity-event:push:6fb0c4cd9860e3bcbb621151d9beba4ad32165fe -->
+
+## 2026-12-11T12:21:20.413Z — PR #1328 synchronize: docs(tia): define PostgreSQL persistence work package
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1be395861610394cde42e7336134bc7d522f715
+- Base: main
+- Merged: false
+- Merge commit: bccc31567458bd8c3f59e7a458c7109ea5838496
+
+<!-- activity-event:pull_request:synchronize:5774758114:b1be395861610394cde42e7336134bc7d522f715 -->

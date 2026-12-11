@@ -93,3 +93,11 @@
 - `88bf7bb514b9` feat(tia): add PostgreSQL Counterparty repository
 
 <!-- activity-event:push:88bf7bb514b9dd8fafb72f4321f767063f8833eb -->
+
+## 2026-12-11T13:19:21.064Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c50d08ef802` db(tia): add PostgreSQL Counterparty migration
+
+<!-- activity-event:push:1c50d08ef802a6752bde559988c8c25ef7c99eef -->

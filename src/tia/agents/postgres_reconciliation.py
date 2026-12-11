@@ -431,7 +431,7 @@ class PostgreSQLTIAReconciliationStore:
         elif evidence.units is not None or evidence.actual_cost is not None:
             raise ReconciliationStoreConflict("no-execution evidence must not contain metered usage")
         target_case = ReconciliationStatus.RESOLVED_SETTLED if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT else ReconciliationStatus.RESOLVED_NOT_EXECUTED
-        target_invocation = "completed" if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT else "not_executed"
+        target_invocation = "reconciled_result" if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT else "not_executed"
         target_usage = "SETTLED" if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT else "RELEASED"
         event_id = hashlib.sha256(f"{case.case_id}|{action.value}|{evidence.evidence_digest}".encode()).hexdigest()
         with self.connection.transaction():

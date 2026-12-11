@@ -3074,3 +3074,11 @@
 - Merge commit: be5ce7900a12220b5d4b2b76b1a606ef58c41a60
 
 <!-- activity-event:pull_request:synchronize:5778052757:f5cd87c72242ac095b9ab5542efcf6b68b7c47bb -->
+
+## 2026-12-11T15:42:43.115Z — Push to refs/heads/feat/tia-foundation-overrun-approval-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36bb6e39e8c1` test(tia): require refreshable Foundation approval read model
+
+<!-- activity-event:push:36bb6e39e8c1855310c114eda63b0c1ce6cfc56e -->

@@ -24924,3 +24924,11 @@
 - First line: ## D03 integration review checkpoint — 2026-12-11
 
 <!-- activity-event:comment:7608685488 -->
+
+## 2026-12-11T03:42:56.843Z — Push to refs/heads/docs/tia-d03-research-integration-contract-20261210: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1ae4c228c60` docs(tia): clarify D03 read and evidence contract gates
+
+<!-- activity-event:push:a1ae4c228c6027ed0e042a523a49d72198ce56e1 -->

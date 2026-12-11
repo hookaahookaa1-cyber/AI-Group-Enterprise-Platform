@@ -3723,3 +3723,11 @@
 - `8736395e8e8e` ci(tia): run PostgreSQL tool invocation ledger conformance
 
 <!-- activity-event:push:8736395e8e8ee89fa872d2f53ded9a3c3f0977b6 -->
+
+## 2026-12-11T16:20:37.077Z — Push to refs/heads/feat/tia-postgres-tool-invocation-ledger: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac57e0a445ad` ci(tia): include invocation ledger conformance in postgres job
+
+<!-- activity-event:push:ac57e0a445ada4a6444a740b8b76ff0d50de917c -->

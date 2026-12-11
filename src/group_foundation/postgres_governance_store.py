@@ -58,7 +58,7 @@ def _governance_migrations():
             reviewer_outcome TEXT, approver_id TEXT, decision_reason TEXT NOT NULL,
             evidence_refs TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
             FOREIGN KEY(group_id) REFERENCES groups(group_id),
-            FOREIGN KEY(company_id) REFERENCES companies(company_id)
+            FOREIGN KEY(company_id,group_id) REFERENCES companies(company_id,group_id)
         )""",
     )
     verification = (

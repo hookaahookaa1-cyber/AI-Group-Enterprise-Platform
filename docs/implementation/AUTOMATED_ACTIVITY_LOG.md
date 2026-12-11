@@ -1005,3 +1005,11 @@
 - `455274d54186` test(tia): add SQLite and PostgreSQL Offer conformance
 
 <!-- activity-event:push:455274d54186fe92846d58fa7e4a040f66d1839c -->
+
+## 2026-12-11T13:34:58.660Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1be7c94b5e33` feat(tia): export provider-neutral Offer repository
+
+<!-- activity-event:push:1be7c94b5e3394c37dad623bd23ee72fb82bd6d8 -->

@@ -116,9 +116,11 @@ class PostgreSQLAgentCapabilityRepositoryTests(unittest.TestCase):
     def test_create_get_get_version_and_duplicate_profile(self):
         profile = self.profile()
         self.assertEqual(profile, self.repository.create(profile))
+        self.connection.commit()
         self.assertEqual(profile, self.repository.get("EMP-001"))
         self.assertEqual(profile, self.repository.get_version("EMP-001", 1))
         self.assertEqual(Scope("GRP-001"), self.repository.get_scope("EMP-001"))
+        self.assertEqual(0, self.connection.info.transaction_status)
         with self.assertRaises(AgentCapabilityProfileExists):
             with self.connection.transaction():
                 self.repository.create(profile)

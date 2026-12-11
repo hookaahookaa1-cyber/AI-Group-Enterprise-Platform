@@ -139,15 +139,24 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
         return self._connection
 
     @contextmanager
+    def _read_transaction(self) -> Iterator[None]:
+        if self._connection.info.transaction_status == 0:
+            with self._connection.transaction():
+                yield
+        else:
+            yield
+
+    @contextmanager
     def transaction(self) -> Iterator[None]:
         with self._connection.transaction():
             yield
 
     def get_scope(self, employee_id: str) -> Scope:
-        row = self._connection.execute(
-            "SELECT group_id FROM group_agent_capability_profiles WHERE employee_id=%s",
-            (employee_id,),
-        ).fetchone()
+        with self._read_transaction():
+            row = self._connection.execute(
+                "SELECT group_id FROM group_agent_capability_profiles WHERE employee_id=%s",
+                (employee_id,),
+            ).fetchone()
         if row is None:
             raise AgentCapabilityProfileNotFound(employee_id)
         return Scope(row[0])
@@ -178,11 +187,12 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
         return profile
 
     def get(self, employee_id: str) -> AgentCapabilityProfile:
-        row = self._connection.execute(
-            """SELECT schema_version,record_json,principal_ref,group_id
-               FROM group_agent_capability_profiles WHERE employee_id=%s""",
-            (employee_id,),
-        ).fetchone()
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT schema_version,record_json,principal_ref,group_id
+                   FROM group_agent_capability_profiles WHERE employee_id=%s""",
+                (employee_id,),
+            ).fetchone()
         if row is None:
             raise AgentCapabilityProfileNotFound(employee_id)
         if row[0] != self.SCHEMA_VERSION:
@@ -195,11 +205,12 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
         return profile
 
     def get_version(self, employee_id: str, version: int) -> AgentCapabilityProfile:
-        row = self._connection.execute(
-            """SELECT record_json FROM group_agent_capability_profile_versions
-               WHERE employee_id=%s AND version=%s""",
-            (employee_id, version),
-        ).fetchone()
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT record_json FROM group_agent_capability_profile_versions
+                   WHERE employee_id=%s AND version=%s""",
+                (employee_id, version),
+            ).fetchone()
         if row is None:
             raise AgentCapabilityProfileNotFound(f"{employee_id}@{version}")
         profile = self._deserialize(row[0])
@@ -254,11 +265,13 @@ class PostgreSQLAgentCapabilityRepository(SQLiteAgentCapabilityRepository):
         return profile
 
     def active_task_count(self, employee_id: str, scope: Scope) -> int:
-        return int(self._connection.execute(
-            """SELECT COUNT(*) FROM group_agent_task_reservations
-               WHERE employee_id=%s AND group_id=%s AND status='reserved'""",
-            (employee_id, scope.group_id),
-        ).fetchone()[0])
+        with self._read_transaction():
+            count = self._connection.execute(
+                """SELECT COUNT(*) FROM group_agent_task_reservations
+                   WHERE employee_id=%s AND group_id=%s AND status='reserved'""",
+                (employee_id, scope.group_id),
+            ).fetchone()[0]
+        return int(count)
 
     def reserve_task_slot(
         self, *, employee_id: str, task_id: str, scope: Scope, updated_at: str,

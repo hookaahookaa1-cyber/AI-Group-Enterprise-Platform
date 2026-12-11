@@ -18,7 +18,7 @@ from tia.analysis.operational import OperationalAnalysisStatus
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 
 from .models import ReportSection, TIAReport
-from .sqlite_repository import SQLiteTIAReportRepository
+from .repository import TIAReportRepository
 
 
 class TIAReportService:
@@ -42,7 +42,7 @@ class TIAReportService:
         analyses: CommercialAnalysisRepository,
         risk_reviews: RiskReviewRepository,
         rfqs: RFQRepository,
-        reports: SQLiteTIAReportRepository,
+        reports: TIAReportRepository,
         operational_assessments: SQLiteOperationalAssessmentRepository | None = None,
     ) -> None:
         self.requests = requests

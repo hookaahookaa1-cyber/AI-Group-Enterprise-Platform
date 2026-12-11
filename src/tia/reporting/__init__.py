@@ -2,9 +2,16 @@
 
 from .models import ReportSection, TIAReport
 from .service import TIAReportService
-from .sqlite_repository import SQLiteTIAReportRepository, TIAReportAlreadyExists, TIAReportNotFound
+from .repository import (
+    TIAReportRepository, TIAReportRepositoryError,
+    TIAReportAlreadyExists, TIAReportNotFound,
+)
+from .sqlite_repository import SQLiteTIAReportRepository
+from .postgres_repository import TIA_REPORT_POSTGRES_MIGRATIONS, PostgreSQLTIAReportRepository
 
 __all__ = [
     "ReportSection", "TIAReport", "TIAReportService",
-    "SQLiteTIAReportRepository", "TIAReportAlreadyExists", "TIAReportNotFound",
+    "TIAReportRepository", "TIAReportRepositoryError",
+    "SQLiteTIAReportRepository", "PostgreSQLTIAReportRepository",
+    "TIA_REPORT_POSTGRES_MIGRATIONS", "TIAReportAlreadyExists", "TIAReportNotFound",
 ]

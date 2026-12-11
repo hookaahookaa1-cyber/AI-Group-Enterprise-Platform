@@ -152,7 +152,6 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
     def test_conflicting_or_ambiguous_foundation_event_is_never_acknowledged(self):
         item = self.relay.pending()[0]
-        self.repository.append_audit(type("Event", (), {})()) if False else None
         class ConflictingRepository(InMemoryRegistryRepository):
             def list_audit_events(self, **filters):
                 return (type("Conflicting", (), {

@@ -1,7 +1,6 @@
 """Authorized research source governance, evidence capture and report workflows."""
 from __future__ import annotations
 from dataclasses import replace
-import base64
 import hashlib
 import json
 from decimal import Decimal
@@ -26,7 +25,7 @@ class ResearchIntelligenceApplicationService:
                  finding_verifier,report_verifier,approval_verifier,
                  repository:SQLiteResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
-                 clock:Callable[[],str]):
+                 clock:Callable[[],str],read_cursor_signer=None):
         required={"source.create","source.review","source.approve","project.create","project.activate",
             "evidence.capture","evidence.verify","finding.create","finding.review",
             "report.create","report.review","report.approve","research.read"}
@@ -40,6 +39,7 @@ class ResearchIntelligenceApplicationService:
         self.report_verifier=report_verifier; self.approval_verifier=approval_verifier
         self.repository=repository; self.audit_sink=audit_sink
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
+        self.read_cursor_signer=read_cursor_signer
 
     def _trusted(self,context):
         if not isinstance(context,TrustedRequestContext): raise ResearchServiceError("Trusted context required")
@@ -322,27 +322,31 @@ class ResearchIntelligenceApplicationService:
         raw = json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()
         return hashlib.sha256(raw).hexdigest()
 
-    @staticmethod
-    def _encode_read_cursor(*, query_fingerprint, snapshot_ref, last_record_id):
-        raw = json.dumps({
+    def _encode_read_cursor(self, *, query_fingerprint, snapshot_ref, last_record_id):
+        if self.read_cursor_signer is None:
+            return None
+        payload = {
             "query": query_fingerprint,
             "snapshot": snapshot_ref,
             "last": last_record_id,
-        }, sort_keys=True, separators=(",", ":")).encode()
-        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+        }
+        token = self.read_cursor_signer.encode(payload)
+        if not isinstance(token, str) or not token:
+            raise ResearchServiceError("Research cursor signer returned an invalid token")
+        return token
 
-    @staticmethod
-    def _decode_read_cursor(cursor):
+    def _decode_read_cursor(self, cursor):
+        if self.read_cursor_signer is None:
+            raise ResearchServiceError("Signed research cursor verification is not configured")
         try:
-            padded = cursor + "=" * (-len(cursor) % 4)
-            value = json.loads(base64.urlsafe_b64decode(padded.encode()).decode())
-            if set(value) != {"query", "snapshot", "last"} or not all(
+            value = self.read_cursor_signer.decode(cursor)
+            if not isinstance(value, dict) or set(value) != {"query", "snapshot", "last"} or not all(
                 isinstance(value[key], str) and value[key] for key in value
             ):
                 raise ValueError("invalid cursor fields")
             return value
         except Exception as exc:
-            raise ResearchServiceError("Research read cursor is invalid") from exc
+            raise ResearchServiceError("Research read cursor is invalid or its signature is not verified") from exc
 
     def _audit_read(self, trusted, *, scope, record_type, record_id, status,
                     purpose, correlation_id):

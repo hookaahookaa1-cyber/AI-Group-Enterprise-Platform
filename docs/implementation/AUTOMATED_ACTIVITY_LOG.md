@@ -2656,3 +2656,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5777637559:65f62b6231bfd7cd16e723d3e3afe38fd7544bb5 -->
+
+## 2026-12-11T15:16:37.499Z — PR #1365 closed: docs: record Foundation workforce port acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 65f62b6231bfd7cd16e723d3e3afe38fd7544bb5
+- Base: main
+- Merged: true
+- Merge commit: 9a97aa334bb7bd04032e69cdd02f2bc3811966c2
+
+<!-- activity-event:pull_request:closed:5777637559:65f62b6231bfd7cd16e723d3e3afe38fd7544bb5 -->

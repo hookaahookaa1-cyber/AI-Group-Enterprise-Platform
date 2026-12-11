@@ -9,7 +9,7 @@ from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.offers.sqlite_repository import SQLiteOfferRepository
-from tia.outreach.sqlite_repository import SQLiteRFQRepository
+from tia.outreach.repository import RFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
@@ -41,7 +41,7 @@ class TIAReportService:
         offers: SQLiteOfferRepository,
         analyses: SQLiteCommercialAnalysisRepository,
         risk_reviews: SQLiteRiskReviewRepository,
-        rfqs: SQLiteRFQRepository,
+        rfqs: RFQRepository,
         reports: SQLiteTIAReportRepository,
         operational_assessments: SQLiteOperationalAssessmentRepository | None = None,
     ) -> None:

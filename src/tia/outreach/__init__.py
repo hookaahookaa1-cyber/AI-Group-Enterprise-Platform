@@ -2,9 +2,16 @@
 
 from .models import RFQDraft, RFQStatus
 from .lifecycle import RFQDraftLifecycle, RFQValidationError
-from .sqlite_repository import SQLiteRFQRepository, RFQAlreadyExists, RFQNotFound
+from .repository import (
+    RFQRepository, RFQRepositoryError, RFQAlreadyExists,
+    RFQConcurrencyConflict, RFQNotFound,
+)
+from .sqlite_repository import SQLiteRFQRepository
+from .postgres_repository import RFQ_POSTGRES_MIGRATIONS, PostgreSQLRFQRepository
 
 __all__ = [
     "RFQDraft", "RFQStatus", "RFQDraftLifecycle", "RFQValidationError",
-    "SQLiteRFQRepository", "RFQAlreadyExists", "RFQNotFound",
+    "RFQRepository", "RFQRepositoryError", "SQLiteRFQRepository",
+    "PostgreSQLRFQRepository", "RFQ_POSTGRES_MIGRATIONS",
+    "RFQAlreadyExists", "RFQConcurrencyConflict", "RFQNotFound",
 ]

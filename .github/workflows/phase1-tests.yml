@@ -63,6 +63,6 @@ jobs:
       - name: Run TIA-D03 research integration contract tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_tia_d03_research_integration_contracts
       - name: Run D03 authorized research read contract tests
-        run: PYTHONPATH=src:tests python -m unittest tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_adapter
+        run: PYTHONPATH=src:tests python -m unittest tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration
       - name: Run the one-shot D01-D09 enterprise acceptance suite
         run: PYTHONPATH=src:tests python -m tests.run_enterprise_department_acceptance

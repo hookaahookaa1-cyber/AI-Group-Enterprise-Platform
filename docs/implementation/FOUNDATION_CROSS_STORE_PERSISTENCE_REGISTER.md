@@ -812,4 +812,17 @@ PR #1390 merged as `eb4953606f499a4ea4fa8f4e39986ea08ef897d8`.
 - The existing `ScopedAccessMixin` policy remains the decision-maker; the adapter only returns facts. PostgreSQL integration tests exercise AccessController success/denial, Owner-reserved approval, inactive identity, exact scope, hierarchy constraints, caller rollback and audit append rollback.
 - Exact-head PostgreSQL 17 conformance [48890088151](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088151): **407 passed**. Final Enterprise Batch Acceptance [48890088059](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088059): **SUCCESS**. Project Activity Ledger [48890088119](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48890088119): **SUCCESS**.
 
-**Boundary:** this is a read adapter plus canonical schema baseline, not a full PostgreSQL Foundation RegistryRepository/write path. No SQLite-to-PostgreSQL data migration, FoundationApplication composition, workforce/capability write stores, TIA runtime cutover, W1 acceptance or production readiness is claimed. SQLite remains active reference.
+**Boundary:** this is a read adapter plus canonical schema baseline, not a full PostgreSQL Foundation RegistryRepository/write path. No SQLite-to-PostgreSQL data migration, FoundationApplication composition, Foundation workforce write stores, TIA runtime cutover, W1 acceptance or production readiness is claimed. SQLite remains active reference.
+
+
+## 21. Group PostgreSQL Agent Capability Repository — PR #1392
+
+PR #1392 merged as `8c9236ce216d4cdea1c08e4796a2bae0a0db09f3`.
+
+- Added `PostgreSQLAgentCapabilityRepository` for Group-owned capability profiles, immutable profile-version history and task-slot reservations. It reuses the SQLite reference repository's pure JSON codec and preserves record semantics.
+- All operations are caller-transaction-owned; exposes exact psycopg connection for Unit-of-Work enlistment. Migration verification checks exact column order/types/nullability, key/index counts, absence of foreign keys/triggers and fails closed on drift.
+- `save` and `reserve_task_slot` lock the employee profile row. Concurrent reservations serialize per employee; task-ID uniqueness prevents a task from being silently reassigned while active. Tests cover capacity, idempotency, release/re-reserve, conflicts, immutable identity/scope, optimistic versions and active-reservation restrictions.
+- Same-connection UoW tests prove profile changes and Foundation audit append commit or roll back together.
+- PostgreSQL 17 conformance [48891043852](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043852): **416 passed**. Final Enterprise Batch Acceptance [48891043882](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043882): **SUCCESS**. Project Activity Ledger [48891043836](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891043836): **SUCCESS**.
+
+**Boundary:** capability profiles are now PostgreSQL-persistable, but no PostgreSQL Foundation workforce directory/assignment/principal adapter, full RegistryRepository, FoundationApplication runtime composition, SQLite data migration, TIA Agent Runtime activation, W1 acceptance or production cutover is claimed.

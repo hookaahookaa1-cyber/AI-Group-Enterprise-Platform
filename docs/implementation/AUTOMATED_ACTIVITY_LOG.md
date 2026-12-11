@@ -25517,3 +25517,14 @@
 - `98f378c162ac` feat(tia): export D03 application service adapter
 
 <!-- activity-event:push:98f378c162ac214024df3e9e4a7dca212fdd6dc5 -->
+
+## 2026-12-11T11:13:17.730Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 98f378c162ac214024df3e9e4a7dca212fdd6dc5
+- Base: main
+- Merged: false
+- Merge commit: 6779d3f3bd3667445b168854697972f82c62859e
+
+<!-- activity-event:pull_request:synchronize:5773760167:98f378c162ac214024df3e9e4a7dca212fdd6dc5 -->

@@ -41,17 +41,17 @@ class ScopedAccessMixin:
         )
 
     def _scope_exists(self, scope: Scope) -> bool:
-        group = self.repository.groups.get(scope.group_id)
+        group = self.repository.get_group(scope.group_id)
         if group is None:
             return False
         if scope.company_id is None:
             return scope.business_id is None
-        company = self.repository.companies.get(scope.company_id)
+        company = self.repository.get_company(scope.company_id)
         if company is None or company.group_id != scope.group_id:
             return False
         if scope.business_id is None:
             return True
-        business = self.repository.businesses.get(scope.business_id)
+        business = self.repository.get_business(scope.business_id)
         return (
             business is not None
             and business.group_id == scope.group_id
@@ -251,20 +251,20 @@ class ScopedAccessMixin:
     ) -> ScopedPermissionGrant:
         if approved_by != self.owner_id:
             raise AccessDeniedError("Scoped permission grants require the enrolled Owner")
-        if not self._scope_exists(scope):
-            raise RecordNotFoundError("Requested Group/Company/Business scope does not exist")
-        if subject_id not in self.repository.employees:
-            raise RecordNotFoundError(f"Employee not found: {subject_id}")
-        definition = self.repository.permission_catalog.get(permission)
-        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
-            raise AccessDeniedError("Permission must be active before it can be granted")
-        grant = ScopedPermissionGrant(
-            grant_id=grant_id, subject_id=subject_id, permission=permission,
-            scope=scope, approved_by=approved_by, active=True,
-        )
-        resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
-        resource_id = scope.business_id or scope.company_id or scope.group_id
         with self.repository.transaction():
+            if not self._scope_exists(scope):
+                raise RecordNotFoundError("Requested Group/Company/Business scope does not exist")
+            if self.repository.get_employee(subject_id) is None:
+                raise RecordNotFoundError(f"Employee not found: {subject_id}")
+            definition = self.repository.get_permission_definition(permission)
+            if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
+                raise AccessDeniedError("Permission must be active before it can be granted")
+            grant = ScopedPermissionGrant(
+                grant_id=grant_id, subject_id=subject_id, permission=permission,
+                scope=scope, approved_by=approved_by, active=True,
+            )
+            resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
+            resource_id = scope.business_id or scope.company_id or scope.group_id
             self.repository.add_scoped_grant(grant)
             self.repository.append_audit(AuditEvent(
                 event_id=f"scoped-grant-created:{uuid4().hex}",
@@ -278,12 +278,12 @@ class ScopedAccessMixin:
     def revoke_scoped_permission(self, grant_id: str, *, revoked_by: str) -> None:
         if revoked_by != self.owner_id:
             raise AccessDeniedError("Scoped permission revocation requires the enrolled Owner")
-        grant = self.repository.scoped_grants.get(grant_id)
-        if grant is None:
-            raise RecordNotFoundError(f"Scoped permission grant not found: {grant_id}")
-        resource_type = "business" if grant.scope.business_id else "company" if grant.scope.company_id else "group"
-        resource_id = grant.scope.business_id or grant.scope.company_id or grant.scope.group_id
         with self.repository.transaction():
+            grant = self.repository.get_scoped_grant(grant_id)
+            if grant is None:
+                raise RecordNotFoundError(f"Scoped permission grant not found: {grant_id}")
+            resource_type = "business" if grant.scope.business_id else "company" if grant.scope.company_id else "group"
+            resource_id = grant.scope.business_id or grant.scope.company_id or grant.scope.group_id
             self.repository.revoke_scoped_grant(grant_id)
             self.repository.append_audit(AuditEvent(
                 event_id=f"scoped-grant-revoked:{uuid4().hex}",

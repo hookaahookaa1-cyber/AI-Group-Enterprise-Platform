@@ -1,0 +1,343 @@
+"""PostgreSQL Foundation workforce write repository and cross-store UoW tests."""
+import os
+import unittest
+from dataclasses import replace
+from uuid import uuid4
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
+from group_foundation.access_control import AccessController
+from group_foundation.errors import (
+    AccessDeniedError, DuplicateRecordError, RecordNotFoundError,
+)
+from group_foundation.models import (
+    Assignment, AssignmentStatus, Business, Company, Department, Employee,
+    Group, IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
+    PrincipalIdentity, RolePermissionGrant, Scope,
+)
+from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
+from group_foundation.postgres_identity_stores import (
+    PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore,
+)
+from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+from group_foundation.repository import (
+    ApprovalRecord, AuditEvent, ScopedPermissionGrant,
+)
+from group_foundation.trusted_identity import ExternalIdentityBinding, IdentitySession
+from group_operating_systems.workforce.agent_models import (
+    AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
+    AgentCompetencyEvidence, AgentEvidenceStatus,
+)
+from group_operating_systems.workforce.competency import ProficiencyLevel
+from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
+from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
+
+
+DSN = os.environ.get("TIA_POSTGRES_DSN")
+OWNER = "OWNER-PRINCIPAL"
+EMPLOYEE = "EMP-001"
+PERMISSION = "tia.request.read"
+NOW = "2026-12-11T12:00:00+00:00"
+EXPIRES = "2027-12-11T12:00:00+00:00"
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
+class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = psycopg.connect(DSN)
+        self.schema = "foundation_workforce_write_" + uuid4().hex
+        self.connection.execute(f'CREATE SCHEMA "{self.schema}"')
+        self.connection.execute(f'SET search_path TO "{self.schema}"')
+        self.connection.commit()
+        self.repository = PostgreSQLFoundationWorkforceRepository(self.connection)
+        self.workforce_port = PostgreSQLFoundationWorkforcePort(self.connection)
+        self.binding_store = PostgreSQLIdentityBindingStore(self.connection)
+        self.session_store = PostgreSQLIdentitySessionStore(self.connection)
+        self.capability_store = PostgreSQLAgentCapabilityRepository(self.connection)
+        self.audit_store = PostgreSQLFoundationAuditStore(self.connection)
+
+    def tearDown(self):
+        self.connection.rollback()
+        self.connection.execute("SET search_path TO public")
+        self.connection.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
+        self.connection.commit()
+        self.connection.close()
+
+    @staticmethod
+    def capability_profile(*, version=1, status=AgentCapabilityStatus.ACTIVE):
+        capability = AgentCapabilityEvidence(
+            "tia.trade.research", "suite:capability-v1", "run:capability-001",
+            ("D03-EVIDENCE-001",), AgentEvidenceStatus.VERIFIED, NOW, EXPIRES,
+        )
+        competency = AgentCompetencyEvidence(
+            "trade.research", ProficiencyLevel.BASIC, "suite:competency-v1",
+            "run:competency-001", ("D03-EVIDENCE-002",),
+            AgentEvidenceStatus.VERIFIED, NOW, EXPIRES,
+        )
+        return AgentCapabilityProfile(
+            employee_id=EMPLOYEE, principal_ref="principal:IDENT-001",
+            scope=Scope("GRP-001"), status=status,
+            capability_evidence=(capability,), tool_evidence=(),
+            competencies=(competency,), supported_locales=("en", "ar"),
+            max_concurrent_tasks=2, last_evaluated_at=NOW, updated_at=NOW,
+            model_profile_ref="model-profile:trade-agent-v1", version=version,
+        )
+
+    def seed_workforce(self):
+        self.repository.add_group(Group("GRP-001", "Group One"))
+        self.repository.add_company(Company("CO-001", "GRP-001", "Company One", "active"))
+        self.repository.add_business(Business("BUS-001", "GRP-001", "CO-001", "Business One", "active"))
+        self.repository.add_department(Department("DEP-001", "Trade"))
+        self.repository.add_employee(Employee(EMPLOYEE, "Agent One", "virtual"))
+        self.repository.add_role(JobRole("ROLE-001", "Trade Analyst", "DEP-001"))
+        self.repository.add_assignment(Assignment(
+            "ASN-001", EMPLOYEE, "ROLE-001",
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            AssignmentStatus.ACCEPTED,
+        ))
+        self.repository.add_identity(PrincipalIdentity(
+            "IDENT-001", EMPLOYEE, "virtual_agent", IdentityStatus.ACTIVE,
+        ))
+
+    def seed_permission(self):
+        self.repository.add_permission_definition(PermissionDefinition(
+            PERMISSION, "Read TIA request", False, PermissionStatus.ACTIVE, OWNER,
+        ))
+        self.repository.add_role_permission(RolePermissionGrant(
+            "RPM-001", "ROLE-001", PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            OWNER, True,
+        ))
+        self.repository.add_scoped_grant(ScopedPermissionGrant(
+            "SGR-001", EMPLOYEE, PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            OWNER, True,
+        ))
+
+    def test_workforce_and_authorization_write_methods_round_trip(self):
+        self.seed_workforce()
+        self.seed_permission()
+        self.connection.commit()
+
+        self.assertEqual("Group One", self.repository.get_group("GRP-001").name)
+        self.assertEqual("Company One", self.repository.get_company("CO-001").name)
+        self.assertEqual("Business One", self.repository.get_business("BUS-001").name)
+        self.assertEqual("Agent One", self.repository.get_employee(EMPLOYEE).name)
+        self.assertEqual(PERMISSION, self.repository.get_permission_definition(PERMISSION).permission_id)
+        self.assertTrue(self.repository.get_scoped_grant("SGR-001").active)
+        self.assertEqual("principal:IDENT-001", self.workforce_port.resolve_principal_ref(EMPLOYEE))
+        self.assertTrue(self.workforce_port.has_active_assignment(
+            EMPLOYEE, scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            allowed_role_ids=("ROLE-001",),
+        ))
+        controller = AccessController(self.repository, owner_id=OWNER)
+        controller.require_scope(
+            EMPLOYEE, PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+        )
+        self.connection.commit()
+
+    def test_duplicate_and_missing_parent_writes_map_to_domain_errors(self):
+        self.repository.add_group(Group("GRP-001", "Group One"))
+        with self.assertRaises(DuplicateRecordError):
+            with self.connection.transaction():
+                self.repository.add_group(Group("GRP-001", "Duplicate"))
+        self.connection.commit()
+
+        with self.assertRaises(RecordNotFoundError):
+            with self.connection.transaction():
+                self.repository.add_company(Company("CO-001", "GRP-MISSING", "Company", "active"))
+        self.connection.rollback()
+
+        with self.assertRaises(RecordNotFoundError):
+            with self.connection.transaction():
+                self.repository.add_employee(Employee(EMPLOYEE, "Agent One", "virtual"))
+                self.repository.add_role(JobRole("ROLE-001", "Trade Analyst", None))
+                self.repository.add_assignment(Assignment(
+                    "ASN-ORPHAN", EMPLOYEE, "ROLE-001",
+                    Scope("GRP-MISSING", company_id="CO-MISSING", business_id="BUS-MISSING"),
+                    AssignmentStatus.ACCEPTED,
+                ))
+        self.connection.rollback()
+
+    def test_owner_approval_write_is_exactly_scoped(self):
+        self.seed_workforce()
+        self.repository.add_permission_definition(PermissionDefinition(
+            "group.finance.approve", "Finance approval", True, PermissionStatus.ACTIVE, OWNER,
+        ))
+        self.repository.add_role_permission(RolePermissionGrant(
+            "RPM-FIN", "ROLE-001", "group.finance.approve",
+            Scope("GRP-001"), OWNER, True,
+        ))
+        self.repository.add_scoped_grant(ScopedPermissionGrant(
+            "SGR-FIN", EMPLOYEE, "group.finance.approve",
+            Scope("GRP-001"), OWNER, True,
+        ))
+        self.repository.add_assignment(Assignment(
+            "ASN-GROUP", EMPLOYEE, "ROLE-001", Scope("GRP-001"), AssignmentStatus.ACCEPTED,
+        ))
+        self.connection.commit()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        with self.assertRaises(AccessDeniedError):
+            controller.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
+
+        self.repository.add_approval(ApprovalRecord(
+            "APR-FIN", "group.finance.approve", "group:GRP-001", OWNER, True,
+            preparer_id="EMP-PREPARER", reviewer_id="EMP-REVIEWER",
+        ))
+        self.connection.commit()
+        controller.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
+        self.connection.commit()
+
+    def test_company_and_business_approval_records_use_their_canonical_tables(self):
+        self.seed_workforce()
+        self.repository.add_approval(ApprovalRecord(
+            "APR-CO", "company.finance.approve", "company:CO-001", OWNER, True,
+        ))
+        self.repository.add_approval(ApprovalRecord(
+            "APR-BUS", "business.finance.approve", "business:BUS-001", OWNER, True,
+        ))
+        self.connection.commit()
+        company_snapshot = self.repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "company.finance.approve",
+            Scope("GRP-001", company_id="CO-001"), owner_id=OWNER,
+        )
+        business_snapshot = self.repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "business.finance.approve",
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"), owner_id=OWNER,
+        )
+        self.assertTrue(company_snapshot.owner_approval_exists)
+        self.assertTrue(business_snapshot.owner_approval_exists)
+        self.connection.commit()
+
+    def test_scoped_grant_and_audit_rollback_together_on_append_then_error(self):
+        self.seed_workforce()
+        self.repository.add_permission_definition(PermissionDefinition(
+            PERMISSION, "Read TIA request", False, PermissionStatus.ACTIVE, OWNER,
+        ))
+        self.connection.commit()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        original = self.repository.append_audit
+
+        def append_then_fail(event):
+            original(event)
+            raise RuntimeError("simulated acknowledgement loss after append")
+
+        self.repository.append_audit = append_then_fail
+        with self.assertRaises(RuntimeError):
+            controller.grant_scoped_permission(
+                grant_id="SGR-NEW", subject_id=EMPLOYEE, permission=PERMISSION,
+                scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                approved_by=OWNER,
+            )
+        self.repository.append_audit = original
+        self.connection.commit()
+        self.assertIsNone(self.repository.get_scoped_grant("SGR-NEW"))
+        self.assertEqual(
+            0, self.connection.execute(
+                "SELECT COUNT(*) FROM audit_events WHERE action='permission.grant'"
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
+    def test_scoped_revoke_and_audit_rollback_together_on_append_failure(self):
+        self.seed_workforce()
+        self.seed_permission()
+        self.connection.commit()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        original = self.repository.append_audit
+
+        def fail(event):
+            raise RuntimeError("audit append unavailable")
+
+        self.repository.append_audit = fail
+        with self.assertRaises(RuntimeError):
+            controller.revoke_scoped_permission("SGR-001", revoked_by=OWNER)
+        self.repository.append_audit = original
+        self.connection.commit()
+        self.assertTrue(self.repository.get_scoped_grant("SGR-001").active)
+        self.assertEqual(
+            0, self.connection.execute(
+                "SELECT COUNT(*) FROM audit_events WHERE action='permission.revoke'"
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
+    def test_identity_session_workforce_capability_authorization_and_audit_share_one_uow(self):
+        uow = PostgresRepositoryUnitOfWorkFactory(
+            self.connection,
+            repositories={
+                "foundation_workforce_repository": self.repository,
+                "foundation_authorization": self.repository.authorization_store,
+                "identity_binding": self.binding_store,
+                "identity_session": self.session_store,
+                "agent_capability": self.capability_store,
+                "foundation_audit": self.audit_store,
+                "tia_workforce_port": self.workforce_port,
+            },
+        )
+        profile = self.capability_profile()
+        session = IdentitySession(
+            "SESSION-001", "PRINCIPAL-001", EMPLOYEE, "issuer", "subject",
+            NOW, 1900000000, csrf_token_digest="csrf-digest",
+        )
+        with uow.transaction() as committed:
+            self.seed_workforce()
+            self.seed_permission()
+            self.binding_store.add(ExternalIdentityBinding(
+                "issuer", "subject", "PRINCIPAL-001", EMPLOYEE, True,
+            ))
+            self.session_store.create(session)
+            self.capability_store.create(profile)
+            self.audit_store.append_audit(AuditEvent(
+                "foundation-workforce-created", OWNER, "foundation.workforce.create",
+                "employee", EMPLOYEE, "group:GRP-001", "allowed", "", NOW, "corr-uow-1",
+            ))
+            AccessController(self.repository, owner_id=OWNER).require_scope(
+                EMPLOYEE, PERMISSION,
+                Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            )
+        self.assertEqual("COMMITTED", committed.outcome.value)
+        self.assertEqual("PRINCIPAL-001", self.binding_store.get("issuer", "subject").principal_id)
+        self.assertTrue(self.session_store.get("SESSION-001").active)
+        self.assertEqual(1, self.capability_store.get(EMPLOYEE).version)
+        self.assertTrue(self.workforce_port.has_active_assignment(
+            EMPLOYEE, scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            allowed_role_ids=("ROLE-001",),
+        ))
+        self.connection.commit()
+
+        with self.assertRaises(RuntimeError):
+            with uow.transaction() as rolled_back:
+                self.binding_store.set_active("issuer", "subject", False)
+                self.session_store.revoke("SESSION-001", reason="test rollback")
+                self.repository.update_identity(PrincipalIdentity(
+                    "IDENT-001", EMPLOYEE, "virtual_agent", IdentityStatus.SUSPENDED,
+                ))
+                updated = replace(profile, version=2, updated_at="2026-12-11T13:00:00+00:00")
+                self.capability_store.save(updated, expected_version=1)
+                self.audit_store.append_audit(AuditEvent(
+                    "foundation-workforce-rollback", OWNER, "foundation.workforce.rollback",
+                    "employee", EMPLOYEE, "group:GRP-001", "allowed", "",
+                    "2026-12-11T13:00:00+00:00", "corr-uow-2",
+                ))
+                raise RuntimeError("force cross-participant rollback")
+        self.assertEqual("ROLLED_BACK", rolled_back.outcome.value)
+        self.assertTrue(self.binding_store.get("issuer", "subject").active)
+        self.assertTrue(self.session_store.get("SESSION-001").active)
+        self.assertEqual(1, self.capability_store.get(EMPLOYEE).version)
+        self.assertEqual(IdentityStatus.ACTIVE, self.workforce_port.get_worker_directory_record(EMPLOYEE).identities[0].status)
+        self.assertEqual(
+            0, self.connection.execute(
+                "SELECT COUNT(*) FROM audit_events WHERE event_id='foundation-workforce-rollback'"
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
+
+if __name__ == "__main__":
+    unittest.main()

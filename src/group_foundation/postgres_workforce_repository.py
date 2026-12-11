@@ -1,0 +1,323 @@
+"""Caller-managed PostgreSQL Foundation workforce/authorization write adapter.
+
+This is a bounded repository slice over the canonical tables established by
+PostgreSQLFoundationScopedAuthorizationStore. It is not the full
+RegistryRepository or FoundationApplication composition.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
+from .models import (
+    Assignment, Business, Company, Department, Employee, Group, IdentityStatus,
+    JobRole, PermissionDefinition, PermissionStatus, PrincipalIdentity,
+    RolePermissionGrant, Scope,
+)
+from .repository import ApprovalRecord, PermissionGrant, ScopedPermissionGrant
+from .postgres_authorization_read_store import PostgreSQLFoundationScopedAuthorizationStore
+
+
+class PostgreSQLFoundationWorkforceRepository:
+    """Write participant for canonical organization/workforce/authorization records."""
+
+    def __init__(self, connection: Any) -> None:
+        if not callable(getattr(connection, "execute", None)) or not hasattr(connection, "info"):
+            raise TypeError("a caller-managed psycopg connection is required")
+        self._connection = connection
+        self.authorization_store = PostgreSQLFoundationScopedAuthorizationStore(connection)
+
+    @property
+    def connection(self):
+        return self._connection
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        with self._connection.transaction():
+            yield
+
+    @contextmanager
+    def _read_transaction(self) -> Iterator[None]:
+        if self._connection.info.transaction_status == 0:
+            with self._connection.transaction():
+                yield
+        else:
+            yield
+
+    def _execute_insert(self, sql: str, values: tuple, identifier: str) -> None:
+        try:
+            self._connection.execute(sql, values)
+        except Exception as exc:
+            state = getattr(exc, "sqlstate", None)
+            if state == "23505":
+                raise DuplicateRecordError(f"Foundation record already exists: {identifier}") from exc
+            if state == "23503":
+                raise RecordNotFoundError(f"Foundation parent/scope record is missing or inconsistent: {identifier}") from exc
+            if state in {"23502", "23514"}:
+                raise InvalidRecordError(f"Invalid Foundation record: {identifier}") from exc
+            raise
+
+    def _execute_update(self, sql: str, values: tuple, identifier: str) -> None:
+        cursor = self._connection.execute(sql, values)
+        if cursor.rowcount != 1:
+            raise RecordNotFoundError(f"Foundation record not found: {identifier}")
+
+    def add_group(self, record: Group) -> None:
+        if not isinstance(record, Group):
+            raise TypeError("record must be a Group")
+        self._execute_insert(
+            "INSERT INTO groups(group_id,name) VALUES (%s,%s)",
+            (record.group_id, record.name), record.group_id,
+        )
+
+    def add_company(self, record: Company) -> None:
+        if not isinstance(record, Company):
+            raise TypeError("record must be a Company")
+        self._execute_insert(
+            """INSERT INTO companies(company_id,group_id,name,operating_status)
+               VALUES (%s,%s,%s,%s)""",
+            (record.company_id, record.group_id, record.name, record.operating_status),
+            record.company_id,
+        )
+
+    def add_business(self, record: Business) -> None:
+        if not isinstance(record, Business):
+            raise TypeError("record must be a Business")
+        self._execute_insert(
+            """INSERT INTO businesses(business_id,group_id,company_id,name,operating_status)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (record.business_id, record.group_id, record.company_id, record.name, record.operating_status),
+            record.business_id,
+        )
+
+    def add_department(self, record: Department) -> None:
+        if not isinstance(record, Department):
+            raise TypeError("record must be a Department")
+        self._execute_insert(
+            "INSERT INTO departments(department_id,name) VALUES (%s,%s)",
+            (record.department_id, record.name), record.department_id,
+        )
+
+    def add_employee(self, record: Employee) -> None:
+        if not isinstance(record, Employee):
+            raise TypeError("record must be an Employee")
+        self._execute_insert(
+            "INSERT INTO employees(employee_id,name,workforce_type) VALUES (%s,%s,%s)",
+            (record.employee_id, record.name, record.workforce_type), record.employee_id,
+        )
+
+    def add_role(self, record: JobRole) -> None:
+        if not isinstance(record, JobRole):
+            raise TypeError("record must be a JobRole")
+        self._execute_insert(
+            "INSERT INTO job_roles(role_id,title,department_id) VALUES (%s,%s,%s)",
+            (record.role_id, record.title, record.department_id), record.role_id,
+        )
+
+    def add_assignment(self, record: Assignment) -> None:
+        if not isinstance(record, Assignment):
+            raise TypeError("record must be an Assignment")
+        self._execute_insert(
+            """INSERT INTO assignments
+               (assignment_id,employee_id,role_id,group_id,company_id,business_id,status)
+               VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+            (record.assignment_id, record.employee_id, record.role_id,
+             record.scope.group_id, record.scope.company_id, record.scope.business_id,
+             record.status.value),
+            record.assignment_id,
+        )
+
+    def add_identity(self, record: PrincipalIdentity) -> None:
+        if not isinstance(record, PrincipalIdentity):
+            raise TypeError("record must be a PrincipalIdentity")
+        status = record.status.value if isinstance(record.status, IdentityStatus) else str(record.status)
+        self._execute_insert(
+            """INSERT INTO principal_identities
+               (identity_id,employee_id,principal_type,status) VALUES (%s,%s,%s,%s)""",
+            (record.identity_id, record.employee_id, record.principal_type, status),
+            record.identity_id,
+        )
+
+    def update_identity(self, record: PrincipalIdentity) -> None:
+        if not isinstance(record, PrincipalIdentity):
+            raise TypeError("record must be a PrincipalIdentity")
+        status = record.status.value if isinstance(record.status, IdentityStatus) else str(record.status)
+        self._execute_update(
+            "UPDATE principal_identities SET status=%s WHERE identity_id=%s",
+            (status, record.identity_id), record.identity_id,
+        )
+
+    def add_permission_definition(self, definition: PermissionDefinition) -> None:
+        if not isinstance(definition, PermissionDefinition):
+            raise TypeError("definition must be a PermissionDefinition")
+        status = definition.status.value if isinstance(definition.status, PermissionStatus) else str(definition.status)
+        self._execute_insert(
+            """INSERT INTO permission_catalog
+               (permission_id,description,owner_reserved,status,approved_by)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (definition.permission_id, definition.description, definition.owner_reserved,
+             status, definition.approved_by),
+            definition.permission_id,
+        )
+
+    def add_role_permission(self, mapping: RolePermissionGrant) -> None:
+        if not isinstance(mapping, RolePermissionGrant):
+            raise TypeError("mapping must be a RolePermissionGrant")
+        self._execute_insert(
+            """INSERT INTO role_permission_grants
+               (mapping_id,role_id,permission,group_id,company_id,business_id,approved_by,active)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (mapping.mapping_id, mapping.role_id, mapping.permission,
+             mapping.scope.group_id, mapping.scope.company_id, mapping.scope.business_id,
+             mapping.approved_by, mapping.active),
+            mapping.mapping_id,
+        )
+
+    def revoke_role_permission(self, mapping_id: str) -> None:
+        self._execute_update(
+            "UPDATE role_permission_grants SET active=FALSE WHERE mapping_id=%s",
+            (mapping_id,), mapping_id,
+        )
+
+    def add_grant(self, grant: PermissionGrant) -> None:
+        if not isinstance(grant, PermissionGrant):
+            raise TypeError("grant must be a PermissionGrant")
+        self._execute_insert(
+            """INSERT INTO permission_grants
+               (grant_id,subject_id,permission,business_id,approved_by,active)
+               VALUES (%s,%s,%s,%s,%s,%s)""",
+            (grant.grant_id, grant.subject_id, grant.permission, grant.business_id,
+             grant.approved_by, grant.active),
+            grant.grant_id,
+        )
+
+    def revoke_grant(self, grant_id: str) -> None:
+        self._execute_update(
+            "UPDATE permission_grants SET active=FALSE WHERE grant_id=%s",
+            (grant_id,), grant_id,
+        )
+
+    def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None:
+        if not isinstance(grant, ScopedPermissionGrant):
+            raise TypeError("grant must be a ScopedPermissionGrant")
+        self._execute_insert(
+            """INSERT INTO scoped_permission_grants
+               (grant_id,subject_id,permission,group_id,company_id,business_id,approved_by,active)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (grant.grant_id, grant.subject_id, grant.permission, grant.scope.group_id,
+             grant.scope.company_id, grant.scope.business_id, grant.approved_by, grant.active),
+            grant.grant_id,
+        )
+
+    def revoke_scoped_grant(self, grant_id: str) -> None:
+        self._execute_update(
+            "UPDATE scoped_permission_grants SET active=FALSE WHERE grant_id=%s",
+            (grant_id,), grant_id,
+        )
+
+    def add_approval(self, approval: ApprovalRecord) -> None:
+        if not isinstance(approval, ApprovalRecord):
+            raise TypeError("approval must be an ApprovalRecord")
+        try:
+            scope_type, resource_id = approval.scope_key.split(":", 1)
+        except ValueError as exc:
+            raise InvalidRecordError("Approval scope key must be Group, Company or Business scoped") from exc
+        if scope_type == "business":
+            self._execute_insert(
+                """INSERT INTO approvals
+                   (approval_id,action,scope_key,business_id,approver_id,approved,preparer_id,reviewer_id)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (approval.approval_id, approval.action, approval.scope_key, resource_id,
+                 approval.approver_id, approval.approved, approval.preparer_id, approval.reviewer_id),
+                approval.approval_id,
+            )
+            return
+        if scope_type == "group":
+            group_id, company_id = resource_id, None
+        elif scope_type == "company":
+            row = self._connection.execute(
+                "SELECT group_id FROM companies WHERE company_id=%s", (resource_id,),
+            ).fetchone()
+            if row is None:
+                raise RecordNotFoundError(f"Company not found for approval scope: {resource_id}")
+            group_id, company_id = row[0], resource_id
+        else:
+            raise InvalidRecordError("Approval scope key must be Group, Company or Business scoped")
+        self._execute_insert(
+            """INSERT INTO scoped_approvals
+               (approval_id,action,scope_key,group_id,company_id,approver_id,approved,preparer_id,reviewer_id)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (approval.approval_id, approval.action, approval.scope_key, group_id,
+             company_id, approval.approver_id, approval.approved, approval.preparer_id,
+             approval.reviewer_id),
+            approval.approval_id,
+        )
+
+    def get_group(self, group_id: str) -> Group | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                "SELECT group_id,name FROM groups WHERE group_id=%s FOR KEY SHARE", (group_id,),
+            ).fetchone()
+        return Group(*row) if row is not None else None
+
+    def get_company(self, company_id: str) -> Company | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT company_id,group_id,name,operating_status
+                   FROM companies WHERE company_id=%s FOR KEY SHARE""",
+                (company_id,),
+            ).fetchone()
+        return Company(*row) if row is not None else None
+
+    def get_business(self, business_id: str) -> Business | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT business_id,group_id,company_id,name,operating_status
+                   FROM businesses WHERE business_id=%s FOR KEY SHARE""",
+                (business_id,),
+            ).fetchone()
+        return Business(*row) if row is not None else None
+
+    def get_employee(self, employee_id: str) -> Employee | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                "SELECT employee_id,name,workforce_type FROM employees WHERE employee_id=%s FOR KEY SHARE",
+                (employee_id,),
+            ).fetchone()
+        return Employee(*row) if row is not None else None
+
+    def get_permission_definition(self, permission_id: str) -> PermissionDefinition | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT permission_id,description,owner_reserved,status,approved_by
+                   FROM permission_catalog WHERE permission_id=%s FOR SHARE""",
+                (permission_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return PermissionDefinition(
+            row[0], row[1], bool(row[2]), PermissionStatus(row[3]), row[4],
+        )
+
+    def get_scoped_grant(self, grant_id: str) -> ScopedPermissionGrant | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT grant_id,subject_id,permission,group_id,company_id,business_id,
+                          approved_by,active
+                   FROM scoped_permission_grants WHERE grant_id=%s FOR UPDATE""",
+                (grant_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return ScopedPermissionGrant(
+            row[0], row[1], row[2], Scope(row[3], row[4], row[5]), row[6], bool(row[7]),
+        )
+
+    def get_scope_authorization_snapshot(self, actor_id: str, permission: str, scope: Scope, *, owner_id: str):
+        return self.authorization_store.get_scope_authorization_snapshot(
+            actor_id, permission, scope, owner_id=owner_id,
+        )
+
+    def append_audit(self, event) -> None:
+        self.authorization_store.append_audit(event)

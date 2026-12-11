@@ -24761,3 +24761,11 @@
 - `f434998145cf` feat(tia): operational assessment orchestration and unified reporting (#1319)
 
 <!-- activity-event:push:f434998145cf52f2b9a9fd7226204ce4922b17f1 -->
+
+## 2026-12-11T03:18:11.022Z — Push to refs/heads/feat/tia-end-to-end-operational-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9dcb4f29d06f` fix(tia): handle unavailable Business scope in operational authorization
+
+<!-- activity-event:push:9dcb4f29d06f376d70de646321151c776f51ff7d -->

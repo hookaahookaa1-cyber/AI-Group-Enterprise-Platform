@@ -25566,3 +25566,14 @@
 - `d067a463e1cc` ci(tia): validate D03 adapter in enterprise acceptance
 
 <!-- activity-event:push:d067a463e1cc3bb3985189d3c35509944190d4ff -->
+
+## 2026-12-11T11:14:06.447Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d067a463e1cc3bb3985189d3c35509944190d4ff
+- Base: main
+- Merged: false
+- Merge commit: 90b93cca1062d25a98afa6ac24170985418b46fa
+
+<!-- activity-event:pull_request:synchronize:5773760167:d067a463e1cc3bb3985189d3c35509944190d4ff -->

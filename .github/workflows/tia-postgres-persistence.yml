@@ -10,6 +10,7 @@ on:
       - "src/tia/companies/**"
       - "src/tia/discovery/**"
       - "src/tia/evidence/**"
+      - "src/tia/offers/**"
       - "src/tia/application.py"
       - "src/ai_group_platform/postgres_schema_migrations.py"
       - "src/ai_group_platform/unit_of_work.py"
@@ -25,6 +26,8 @@ on:
       - "tests/test_tia_discovery.py"
       - "tests/test_tia_evidence_conformance.py"
       - "tests/test_tia_evidence.py"
+      - "tests/test_tia_offer_conformance.py"
+      - "tests/test_tia_offer_intake.py"
       - "tests/test_platform_postgres_schema_migrations.py"
       - "tests/test_platform_postgres_unit_of_work.py"
       - "tests/test_platform_schema_migrations.py"
@@ -33,12 +36,13 @@ on:
       - "pyproject.toml"
       - ".github/workflows/tia-postgres-persistence.yml"
   push:
-    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated]
+    branches: [feat/tia-postgres-request-adapter, feat/postgres-schema-migration-runner, feat/postgres-unit-of-work, feat/tia-postgres-counterparties, feat/tia-postgres-discovery, feat/tia-postgres-evidence, feat/tia-postgres-evidence-validated, feat/tia-postgres-offers]
     paths:
       - "src/tia/requests/**"
       - "src/tia/companies/**"
       - "src/tia/discovery/**"
       - "src/tia/evidence/**"
+      - "src/tia/offers/**"
       - "src/tia/application.py"
       - "src/tia/discovery/**"
       - "src/ai_group_platform/postgres_schema_migrations.py"
@@ -54,6 +58,8 @@ on:
       - "tests/test_tia_discovery.py"
       - "tests/test_tia_evidence_conformance.py"
       - "tests/test_tia_evidence.py"
+      - "tests/test_tia_offer_conformance.py"
+      - "tests/test_tia_offer_intake.py"
       - "tests/test_tia_discovery_conformance.py"
       - "tests/test_tia_discovery.py"
       - "tests/test_platform_postgres_schema_migrations.py"
@@ -101,6 +107,8 @@ jobs:
           AI_GROUP_POSTGRES_DSN: postgresql://tia_test:tia_test@localhost:5432/tia_test
         run: |
           python -m pytest -v \
+            tests/test_tia_offer_conformance.py \
+            tests/test_tia_offer_intake.py \
             tests/test_tia_evidence_conformance.py \
             tests/test_tia_evidence.py \
             tests/test_tia_discovery_conformance.py \

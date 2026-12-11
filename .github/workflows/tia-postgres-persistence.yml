@@ -22,6 +22,7 @@ on:
       - "src/tia/agents/postgres_model_invocation_ledger.py"
       - "src/tia/agents/model_usage_governance.py"
       - "src/tia/agents/postgres_model_usage_governance.py"
+      - "src/tia/agents/postgres_model_usage_audit.py"
       - "src/tia/agents/__init__.py"
       - "src/tia/agents/task_store.py"
       - "src/tia/agents/postgres_task_store.py"
@@ -37,6 +38,7 @@ on:
       - "tests/test_tia_postgres_model_invocation_ledger.py"
       - "tests/test_tia_postgres_model_usage_governance.py"
       - "tests/test_tia_model_usage_governance.py"
+      - "tests/test_tia_postgres_model_usage_audit.py"
       - "tests/test_tia_postgres_agent_task_store.py"
       - "tests/test_tia_trade_request_conformance.py"
       - "tests/test_tia_trade_requests.py"
@@ -176,4 +178,5 @@ jobs:
             tests/test_tia_postgres_model_invocation_ledger.py \
             tests/test_tia_postgres_model_usage_governance.py \
             tests/test_tia_model_usage_governance.py \
+            tests/test_tia_postgres_model_usage_audit.py \
             tests/test_tia_trade_request_conformance.py

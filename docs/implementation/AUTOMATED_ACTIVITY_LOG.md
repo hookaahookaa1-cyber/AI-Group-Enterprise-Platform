@@ -1165,3 +1165,11 @@
 - `bf9face8e2e4` db(tia): add PostgreSQL RFQ draft migration
 
 <!-- activity-event:push:bf9face8e2e4f5a98a0c2c2486a771ae92cba24b -->
+
+## 2026-12-11T13:38:00.075Z — Push to refs/heads/feat/tia-postgres-rfq: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17b292992cd9` refactor(tia): inject RFQ repository port in application
+
+<!-- activity-event:push:17b292992cd92da50bf4897d3ed51421caac54a8 -->

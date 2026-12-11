@@ -29,6 +29,7 @@ from .model_routing import (
 )
 from .audit_sink import FoundationRegistryToolAuditSink
 from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
+from .postgres_task_store import PostgreSQLAgentTaskStore
 from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
     ToolInvocationLedger, ToolInvocationLeaseFenceRejected, ToolReconciliationRequired,
@@ -75,7 +76,7 @@ __all__ = [
     "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",
     "ReconciliationEvidenceRejected", "ReconciliationPartialFailure",
     "ReconciliationStatus", "TIAReconciliationService", "VerifiedEvidence",
-    "SQLiteTIAToolInvocationLedger", "PostgreSQLTIAToolInvocationLedger", "ToolIdempotencyConflict",
+    "SQLiteTIAToolInvocationLedger", "PostgreSQLTIAToolInvocationLedger", "PostgreSQLAgentTaskStore", "ToolIdempotencyConflict",
     "ToolInvocationLedger", "ToolReconciliationRequired",
     "AgentPromptSpec", "DEFAULT_PROMPTS", "LLMRoleExecutor", "ModelAdapter",
     "ModelRequest", "ModelCancellationAcknowledgement", "ModelExecutionTargetBinding",

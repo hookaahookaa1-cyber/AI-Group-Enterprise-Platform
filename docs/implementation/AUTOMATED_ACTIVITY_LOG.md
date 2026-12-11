@@ -668,3 +668,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5775857541:34bfa38951d0dbf36a759e5acc8223e093b7146d -->
+
+## 2026-12-11T13:31:01.676Z — Push to refs/heads/feat/tia-postgres-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `59d154e09fb0` fix(tia): keep caller transaction healthy on duplicate evidence
+
+<!-- activity-event:push:59d154e09fb026f261a5e2eed6f271bdd5d3db49 -->

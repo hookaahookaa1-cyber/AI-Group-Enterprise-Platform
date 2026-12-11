@@ -8,19 +8,11 @@ import sqlite3
 from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 
-from .models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
-
-
-class CounterpartyRepositoryError(RuntimeError):
-    pass
-
-
-class CounterpartyAlreadyExists(CounterpartyRepositoryError):
-    pass
-
-
-class CounterpartyNotFound(CounterpartyRepositoryError):
-    pass
+from .models import CounterpartyProfile
+from .codec import dump_counterparty, load_counterparty
+from .repository import (
+    CounterpartyAlreadyExists, CounterpartyNotFound,
+)
 
 
 _COUNTERPARTY_SCHEMA_COMPONENT = "tia.counterparties"
@@ -134,42 +126,18 @@ class SQLiteCounterpartyRepository:
                 _COUNTERPARTY_SCHEMA_MIGRATIONS,
             )
 
+    @property
+    def connection(self):
+        """Expose exact connection identity for transaction composition checks."""
+        return self._connection
+
     @staticmethod
     def _dump(item: CounterpartyProfile) -> str:
-        return json.dumps({
-            "counterparty_id": item.counterparty_id,
-            "scope": {
-                "group_id": item.scope.group_id,
-                "company_id": item.scope.company_id,
-                "business_id": item.scope.business_id,
-            },
-            "legal_name": item.legal_name,
-            "country": item.country,
-            "roles": [role.value for role in item.roles],
-            "source_refs": list(item.source_refs),
-            "website_url": item.website_url,
-            "status": item.status.value,
-            "normalized_name": item.normalized_name,
-        }, separators=(",", ":"), sort_keys=True)
+        return dump_counterparty(item)
 
     @staticmethod
     def _load(raw: str) -> CounterpartyProfile:
-        data = json.loads(raw)
-        scope = data["scope"]
-        return CounterpartyProfile(
-            counterparty_id=data["counterparty_id"],
-            scope=Scope(
-                scope["group_id"], company_id=scope.get("company_id"),
-                business_id=scope.get("business_id"),
-            ),
-            legal_name=data["legal_name"],
-            country=data["country"],
-            roles=tuple(CounterpartyRole(item) for item in data["roles"]),
-            source_refs=tuple(data["source_refs"]),
-            website_url=data.get("website_url"),
-            status=CounterpartyStatus(data["status"]),
-            normalized_name=data["normalized_name"],
-        )
+        return load_counterparty(raw)
 
     def create(self, item: CounterpartyProfile) -> CounterpartyProfile:
         if not isinstance(item, CounterpartyProfile):

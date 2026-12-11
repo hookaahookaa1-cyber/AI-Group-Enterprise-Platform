@@ -422,6 +422,21 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
                 other_repository, verifier,
             )
 
+    def test_foundation_approval_port_fails_closed_without_refreshable_read_model(self):
+        repository = SimpleNamespace(provider_usage_overrun_approvals={"APPROVAL-1": object()})
+
+        class Verifier:
+            _repository = repository
+
+            def verify(self, approval_ref, *, expected):
+                return True
+
+        port = RepositoryFoundationProviderUsageOverrunApprovalAdapter(
+            repository, Verifier(),
+        )
+        with self.assertRaisesRegex(PermissionError, "unavailable"):
+            port.get_artifact("APPROVAL-1")
+
     async def test_foundation_snapshot_revalidation_shares_settlement_transaction(self):
         app, repository, artifact, adapter = self._foundation_owner_approval()
         snapshots_in_transaction = []

@@ -8,7 +8,7 @@ import sqlite3
 from .models import Offer
 from .codec import dump_offer, load_offer
 from .repository import (
-    OfferAlreadyExists, OfferConcurrencyConflict, OfferNotFound, OfferRepositoryError,
+    OfferAlreadyExists, OfferConcurrencyConflict, OfferNotFound,
 )
 
 
@@ -33,6 +33,11 @@ class SQLiteOfferRepository:
             )
             """
         )
+
+    @property
+    def connection(self):
+        """Expose exact connection identity for transaction composition checks."""
+        return self._connection
 
     @property
     def connection(self):

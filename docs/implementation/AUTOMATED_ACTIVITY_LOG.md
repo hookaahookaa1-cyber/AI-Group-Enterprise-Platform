@@ -2173,3 +2173,11 @@
 - `332b1e09502f` db(tia): add PostgreSQL verification checks migration
 
 <!-- activity-event:push:332b1e09502fd863b3ecf0ba64971e921e57de33 -->
+
+## 2026-12-11T14:05:32.943Z — Push to refs/heads/feat/tia-postgres-verification: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e20e36de8d28` refactor(tia): inject verification repository port
+
+<!-- activity-event:push:e20e36de8d28e0b03125cbe0d501cfea1c8e3d14 -->

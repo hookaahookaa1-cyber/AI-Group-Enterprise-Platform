@@ -4177,3 +4177,14 @@
 - `f1d1d83174a1` feat(tia): export PostgreSQL model usage guard
 
 <!-- activity-event:push:f1d1d83174a1cfe4255e4986023ba00a6002d8f5 -->
+
+## 2026-12-11T16:40:03.708Z — PR #1378 opened: feat(tia): add PostgreSQL model usage guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b16d9026b0a5ee90f629c9eca3505f995e7b1035
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5779021733:b16d9026b0a5ee90f629c9eca3505f995e7b1035 -->

@@ -230,9 +230,9 @@ class ScopedAccessMixin:
             self.repository.add_scoped_grant(grant)
             self.repository.append_audit(AuditEvent(
                 event_id=f"scoped-grant-created:{uuid4().hex}",
-            actor_id=approved_by, action="permission.grant",
-            resource_type=resource_type, resource_id=resource_id,
-            scope_key=self.scope_key_for(scope), outcome="allowed",
+                actor_id=approved_by, action="permission.grant",
+                resource_type=resource_type, resource_id=resource_id,
+                scope_key=self.scope_key_for(scope), outcome="allowed",
                 reason=f"Owner-approved scoped permission grant created: {grant_id}",
             ))
         return grant
@@ -249,8 +249,8 @@ class ScopedAccessMixin:
             self.repository.revoke_scoped_grant(grant_id)
             self.repository.append_audit(AuditEvent(
                 event_id=f"scoped-grant-revoked:{uuid4().hex}",
-            actor_id=revoked_by, action="permission.revoke",
-            resource_type=resource_type, resource_id=resource_id,
-            scope_key=self.scope_key_for(grant.scope), outcome="allowed",
+                actor_id=revoked_by, action="permission.revoke",
+                resource_type=resource_type, resource_id=resource_id,
+                scope_key=self.scope_key_for(grant.scope), outcome="allowed",
                 reason=f"Owner revoked scoped permission grant: {grant_id}",
             ))

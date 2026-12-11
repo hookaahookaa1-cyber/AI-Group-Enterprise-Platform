@@ -5179,3 +5179,21 @@
 - Merge commit: 70868e78542a676c5a8b5e076184f8d4f6251e2e
 
 <!-- activity-event:pull_request:closed:5784038961:c72f878618bc7a583766a140a60e19ab19b6f5e4 -->
+
+## 2026-12-11T22:18:22.786Z — Push to refs/heads/main: 11 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b15cf63469ff` feat(foundation): add PostgreSQL identity binding and session stores
+- `c82730d1db60` fix(foundation): verify PostgreSQL identity schemas exactly
+- `c509798d4f2f` test(foundation): add PostgreSQL identity store conformance
+- `cf3ad5975e32` feat(foundation): export PostgreSQL identity stores
+- `d9441490943c` ci(foundation): run PostgreSQL identity store conformance
+- `adec358d3b82` fix(foundation): defer migration imports to avoid package cycle
+- `06b5fcff67ac` ci(foundation): include identity stores in PostgreSQL test run
+- `2cc9f4eab881` fix(foundation): reject unexpected session indexes
+- `bd0e91f22562` test(foundation): cover session transaction ownership
+- `c72f878618bc` test(foundation): correct savepoint and rollback assertions
+- `70868e78542a` Merge pull request #1385 from hookaahookaa1-cyber/feat/foundation-postgres-identity-stores-ci
+
+<!-- activity-event:push:70868e78542a676c5a8b5e076184f8d4f6251e2e -->

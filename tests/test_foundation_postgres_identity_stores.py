@@ -47,8 +47,8 @@ class PostgreSQLIdentityStoreTests(unittest.TestCase):
         self.assertEqual(binding, store.get(binding.issuer, binding.subject))
         store.set_active(binding.issuer, binding.subject, True)
         self.assertTrue(store.get(binding.issuer, binding.subject).active)
-        with self.connection.transaction():
-            with self.assertRaises(ValueError):
+        with self.assertRaises(ValueError):
+            with self.connection.transaction():
                 store.add(ExternalIdentityBinding(
                     "https://other-issuer.example", "subject-2", "PRINCIPAL-1", "EMP-2",
                 ))
@@ -157,6 +157,7 @@ class PostgreSQLIdentityStoreTests(unittest.TestCase):
     def test_reverification_inside_caller_transaction_does_not_commit_or_rollback(self):
         PostgreSQLIdentityBindingStore(self.connection)
         self.connection.execute("CREATE TABLE caller_work (value TEXT NOT NULL)")
+        self.connection.commit()
         self.connection.execute("INSERT INTO caller_work(value) VALUES ('pending')")
         PostgreSQLIdentityBindingStore(self.connection)
         self.assertEqual(
@@ -170,6 +171,7 @@ class PostgreSQLIdentityStoreTests(unittest.TestCase):
     def test_session_store_does_not_commit_caller_work(self):
         PostgreSQLIdentitySessionStore(self.connection)
         self.connection.execute("CREATE TABLE caller_session_work (value TEXT NOT NULL)")
+        self.connection.commit()
         self.connection.execute("INSERT INTO caller_session_work(value) VALUES ('pending')")
         PostgreSQLIdentitySessionStore(self.connection)
         self.connection.rollback()

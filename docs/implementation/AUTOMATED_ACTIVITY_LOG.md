@@ -1213,3 +1213,14 @@
 - `5529a9dc7783` ci: add RFQ SQLite/PostgreSQL conformance
 
 <!-- activity-event:push:5529a9dc778371e3f025dc8263cbb2f0147aa1df -->
+
+## 2026-12-11T13:38:58.265Z — PR #1349 opened: feat(tia): add PostgreSQL RFQ draft repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5529a9dc778371e3f025dc8263cbb2f0147aa1df
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5775992215:5529a9dc778371e3f025dc8263cbb2f0147aa1df -->

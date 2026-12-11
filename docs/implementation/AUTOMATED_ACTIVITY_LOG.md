@@ -5037,3 +5037,14 @@
 - `06b5fcff67ac` ci(foundation): include identity stores in PostgreSQL test run
 
 <!-- activity-event:push:06b5fcff67acb3caf5fa42892686e56e74b9ac5c -->
+
+## 2026-12-11T22:15:58.813Z — PR #1384 opened: feat(foundation): add PostgreSQL identity binding and session stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 06b5fcff67acb3caf5fa42892686e56e74b9ac5c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5784014594:06b5fcff67acb3caf5fa42892686e56e74b9ac5c -->

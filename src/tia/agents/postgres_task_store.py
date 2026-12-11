@@ -125,7 +125,7 @@ class PostgreSQLAgentTaskStore:
                 cur.execute(
                     """SELECT task_id,task_json,attempts,max_attempts,fencing_generation
                        FROM tia_agent_tasks WHERE state='PENDING' AND available_at<=%s
-                       ORDER BY created_at,task_id FOR UPDATE SKIP LOCKED LIMIT %s""",
+                       ORDER BY created_at,task_id LIMIT %s FOR UPDATE SKIP LOCKED""",
                     (instant, limit),
                 )
                 rows = cur.fetchall()

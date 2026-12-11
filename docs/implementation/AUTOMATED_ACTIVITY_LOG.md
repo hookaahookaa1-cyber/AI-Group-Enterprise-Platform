@@ -25776,3 +25776,11 @@
 - Merge commit: 56f2e1b513018fa5c6906d929d637c778fa2fc2c
 
 <!-- activity-event:pull_request:synchronize:5773760167:c735e4589300c4f7f46180d2bcaeb653135bdd93 -->
+
+## 2026-12-11T11:17:44.769Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a80ff09e263c` docs(d03): document signed cursor verification boundary
+
+<!-- activity-event:push:a80ff09e263c0f6483f9aeaa51b776fa1ec382ec -->

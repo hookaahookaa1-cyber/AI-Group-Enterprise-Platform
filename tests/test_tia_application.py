@@ -6,7 +6,7 @@ import unittest
 from decimal import Decimal
 
 from group_foundation.application import FoundationApplication
-from group_foundation.errors import AccessDeniedError, RecordNotFoundError
+from group_foundation.errors import AccessDeniedError
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Employee, Group,
     IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
@@ -16,7 +16,7 @@ from group_foundation.repository import InMemoryRegistryRepository, ScopedPermis
 from group_foundation.trusted_identity import (
     ExternalIdentityBinding, VerifiedIdentityClaims,
 )
-from tia.application import TIAApplication
+from tia.application import TIAApplication, TIAAuthorizationError
 from tia.companies import SQLiteCounterpartyRepository
 from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import SQLiteTIAEvidenceRepository
@@ -138,9 +138,9 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
             (),
         )
 
-    def test_cross_business_read_is_denied_by_foundation_scope(self):
+    def test_cross_business_read_is_denied_at_tia_scope_boundary(self):
         self.tia.create_trade_request_as(self.context, self.request())
-        with self.assertRaises(RecordNotFoundError):
+        with self.assertRaises(TIAAuthorizationError):
             self.tia.get_trade_request_as(
                 self.context, request_id="REQ-AUTH-001", business_id="BUS-OTHER",
             )

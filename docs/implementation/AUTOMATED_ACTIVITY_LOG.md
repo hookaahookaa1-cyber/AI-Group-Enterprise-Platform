@@ -2569,3 +2569,14 @@
 - `e276a1839db0` fix(tia): tolerate lightweight workforce identity fixtures
 
 <!-- activity-event:push:e276a1839db0fcef12416ac04d739c186b86364e -->
+
+## 2026-12-11T15:14:48.590Z — PR #1364 synchronize: feat(tia): introduce Foundation workforce read port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e276a1839db0fcef12416ac04d739c186b86364e
+- Base: main
+- Merged: false
+- Merge commit: 25fbeba9fa6d03dd726cedb97bb087fbf047ddb8
+
+<!-- activity-event:pull_request:synchronize:5777599162:e276a1839db0fcef12416ac04d739c186b86364e -->

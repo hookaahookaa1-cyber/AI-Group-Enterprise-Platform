@@ -64,6 +64,55 @@ Do not collapse these streams:
 
 A successful append to Foundation `audit_events` does not prove that every TIA source event was witnessed, independently recoverable, or covered by the W1 audit architecture gates.
 
+## 2.4 Current-main SQLite source census (2026-12-11)
+
+A repository-scoped code search for `sqlite3 path:src/tia` returns **21 TIA Python files**. Cross-checks for `connection.execute`, `BEGIN IMMEDIATE`, `commit()`, `rollback()` and `executescript` identify the following concrete SQLite/reference surfaces. This is a source-backed inventory of direct SQLite-importing modules, not yet a claim that every indirect connection consumer across all 124 TIA Python files has been classified.
+
+### Business repositories with PostgreSQL counterparts
+
+| SQLite/reference module | PostgreSQL counterpart | Current status |
+|---|---|---|
+| `src/tia/analysis/repository.py` | `src/tia/analysis/postgres_repository.py` | Merged business repository adapter |
+| `src/tia/offers/sqlite_repository.py` | `src/tia/offers/postgres_repository.py` | Merged |
+| `src/tia/evidence/sqlite_repository.py` | `src/tia/evidence/postgres_repository.py` | Merged |
+| `src/tia/outreach/sqlite_repository.py` | `src/tia/outreach/postgres_repository.py` | Merged |
+| `src/tia/requests/sqlite_repository.py` | `src/tia/requests/postgres_repository.py` | Merged |
+| `src/tia/companies/sqlite_repository.py` | `src/tia/companies/postgres_repository.py` | Merged |
+| `src/tia/reporting/sqlite_repository.py` | `src/tia/reporting/postgres_repository.py` | Merged |
+| `src/tia/discovery/sqlite_repository.py` | `src/tia/discovery/postgres_repository.py` | Merged |
+| `src/tia/verification/sqlite_repository.py` | `src/tia/verification/postgres_repository.py` | Merged |
+| `src/tia/analysis/operational_repository.py` | `src/tia/analysis/operational_postgres_repository.py` | Merged |
+| `src/tia/research_integration/link_repository.py` | `src/tia/research_integration/postgres_link_repository.py` | Merged |
+
+### Agent/runtime and cross-store stores
+
+| SQLite/reference module | PostgreSQL counterpart | Boundary |
+|---|---|---|
+| `src/tia/agents/task_store.py` | `src/tia/agents/postgres_task_store.py` | Adapter exists; governed worker claims still reject until Foundation workforce/capability participation |
+| `src/tia/agents/invocation_ledger.py` | `src/tia/agents/postgres_invocation_ledger.py` | Tool effect/idempotency ledger; exact-connection fencing contract |
+| `src/tia/agents/model_invocation_ledger.py` | `src/tia/agents/postgres_model_invocation_ledger.py` | Model attempt lifecycle; separate from usage quota |
+| `src/tia/agents/model_usage_governance.py` | `src/tia/agents/postgres_model_usage_governance.py` | Business-scoped LOCAL/FREE quota and source outbox |
+| `src/tia/agents/model_usage_audit.py` | `src/tia/agents/postgres_model_usage_audit.py` | Foundation append-or-confirm relay; separate source ACK |
+| `src/tia/agents/sqlite_reconciliation.py` | `src/tia/agents/postgres_reconciliation.py` | Same-connection case + tool invocation + provider usage + source audit outbox |
+| `src/tia/agents/sqlite_usage_overrun.py` | `src/tia/agents/postgres_reconciliation.py` | Overrun case is supported; settlement requires exact-connection live Foundation approval revalidation |
+| `src/tia/agents/runtime.py` | None | Explicit SQLite reference composition only; no PostgreSQL runtime composition/cutover |
+| `src/tia/discovery/tool_adapter.py` | None | Governed candidate destination adapter remains SQLite-only; it fences task, invocation, request and candidate write on one SQLite connection |
+
+### Remaining direct SQLite-only TIA modules
+
+- `src/tia/analysis/risk_repository.py`: SQLite risk-review repository; no PostgreSQL counterpart found in current source search.
+- `src/tia/discovery/tool_adapter.py`: candidate-write destination adapter remains SQLite-only as above.
+- `src/tia/agents/runtime.py`: reference composition helper remains SQLite-specific and is not a production composition root.
+- `src/tia/agents/foundation_workforce_port.py`: provider-neutral read port exists, but `RepositoryFoundationWorkforceAdapter` is still a SQLite/reference adapter; no PostgreSQL Foundation workforce adapter is present.
+
+### Transaction and initialization findings
+
+- `executescript` appears in `src/tia/agents/sqlite_reconciliation.py` and `src/tia/agents/sqlite_usage_overrun.py`; SQLite `executescript` can implicitly commit and these constructor initialization paths must not be nested in caller-owned transactions.
+- Explicit `BEGIN IMMEDIATE` / commit / rollback ownership appears in the task store, tool invocation ledger, model invocation ledger, model usage guard, discovery candidate destination adapter, reconciliation store and overrun store. Their transaction boundaries are not interchangeable.
+- The SQLite runtime factory requires exact connection identity between the task store, tool invocation ledger, model usage guard/model invocation ledger and (when governed workforce resolution is enabled) Foundation repository and capability profile repository.
+- PostgreSQL adapters now exist for the business repositories and several Agent/Runtime stores, but there is still no PostgreSQL runtime composition proving Foundation identity/session/permission/audit, workforce, capability profiles, task claims and tool effects participate in the required transactions.
+- This census does not close the direct-SQLite review: next source pass must classify indirect consumers, every constructor DDL path, each commit/rollback owner, the two remaining SQLite-only TIA repositories/adapters, and the complete Foundation/Group capability dependencies. Do not infer cutover readiness from adapter count.
+
 ## 3. Required transaction-participant contract
 
 A future Foundation PostgreSQL implementation must expose explicit, testable participants rather than relying on object reachability or an assumed shared connection.

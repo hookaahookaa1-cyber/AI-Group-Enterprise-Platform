@@ -25509,3 +25509,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48770960707:1:cancelled -->
+
+## 2026-12-11T11:13:14.868Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `98f378c162ac` feat(tia): export D03 application service adapter
+
+<!-- activity-event:push:98f378c162ac214024df3e9e4a7dca212fdd6dc5 -->

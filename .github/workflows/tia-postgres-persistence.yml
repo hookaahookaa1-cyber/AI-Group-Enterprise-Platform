@@ -1,3 +1,4 @@
+# DB2-B adds PostgreSQL Unit-of-Work conformance to the disposable PostgreSQL job.
 # DB2-A extends this disposable PostgreSQL job to the shared platform migration contract.
 name: TIA PostgreSQL Persistence Conformance
 

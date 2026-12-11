@@ -5021,3 +5021,11 @@
 - `d9441490943c` ci(foundation): run PostgreSQL identity store conformance
 
 <!-- activity-event:push:d9441490943ccd8bb468e441d7199207cfc5d46d -->
+
+## 2026-12-11T22:15:47.633Z — Push to refs/heads/feat/foundation-postgres-identity-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `adec358d3b82` fix(foundation): defer migration imports to avoid package cycle
+
+<!-- activity-event:push:adec358d3b8290c5385274c541c6d89a6e6f457b -->

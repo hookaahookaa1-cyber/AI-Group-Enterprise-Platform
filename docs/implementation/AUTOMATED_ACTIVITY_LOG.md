@@ -6120,3 +6120,11 @@
 - `67aab7c93b6f` fix(workforce): bound standalone capability reads to owned transactions
 
 <!-- activity-event:push:67aab7c93b6fe475a3378d6417acb99c547b8a75 -->
+
+## 2026-12-11T22:42:55.330Z — Push to refs/heads/feat/tia-postgres-foundation-workforce-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0417e63e54a6` test(workforce): assert standalone profile reads close owned transactions
+
+<!-- activity-event:push:0417e63e54a6f859a3858f09f157ff2f5da4e8bb -->

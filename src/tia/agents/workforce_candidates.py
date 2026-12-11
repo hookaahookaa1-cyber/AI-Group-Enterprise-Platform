@@ -11,13 +11,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Protocol
 
-from group_foundation.models import AssignmentStatus, IdentityStatus, Scope
+from group_foundation.models import IdentityStatus, Scope
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import AgentCapabilityStatus
-from group_operating_systems.workforce.agent_repository import (
-    AgentCapabilityProfileNotFound,
-    SQLiteAgentCapabilityRepository,
-)
+from group_operating_systems.workforce.agent_repository import AgentCapabilityProfileNotFound
 
 from .contracts import AgentTaskEnvelope
 from .foundation_workforce_port import (
@@ -40,39 +37,48 @@ class WorkerPrincipalReferenceResolver(Protocol):
         ...
 
 
+class AgentCapabilityProfilePort(Protocol):
+    """Capability-profile and capacity operations required by governed task claims."""
+
+    @property
+    def connection(self): ...
+
+    def get(self, employee_id: str): ...
+
+    def active_task_count(self, employee_id: str, scope: Scope) -> int: ...
+
+    def reserve_task_slot(
+        self, *, employee_id: str, task_id: str, scope: Scope, updated_at: str,
+    ) -> bool: ...
+
+    def release_task_slot(self, task_id: str, *, updated_at: str) -> None: ...
+
+
+def _as_foundation_workforce_port(value) -> FoundationWorkforcePort:
+    required = (
+        "get_worker_directory_record", "resolve_principal_ref",
+        "has_active_assignment", "refresh_read_model",
+    )
+    if value is not None and all(callable(getattr(value, name, None)) for name in required):
+        return value
+    return RepositoryFoundationWorkforceAdapter(value)
+
 
 class FoundationWorkerPrincipalReferenceResolver:
-    """Resolve the stable principal reference from the Foundation identity registry."""
+    """Resolve principal references through the provider-neutral Foundation port."""
 
-    def __init__(self, foundation_repository) -> None:
-        if foundation_repository is None or not hasattr(foundation_repository, "identities"):
-            raise TypeError("A Foundation identity registry is required")
-        self.foundation_repository = foundation_repository
-        self.workforce_port = RepositoryFoundationWorkforceAdapter(foundation_repository)
+    def __init__(self, foundation_workforce_port) -> None:
+        self.workforce_port = _as_foundation_workforce_port(foundation_workforce_port)
 
     def resolve_principal_ref(self, worker_id: str) -> str:
         return self.workforce_port.resolve_principal_ref(worker_id)
 
 
 class FoundationExactWorkforceAssignmentVerifier:
-    """Require one active role assignment whose Group/Company/Business scope is exact."""
+    """Verify exactly one active assignment at the task's exact scope through Foundation."""
 
-    ACTIVE_ASSIGNMENT_STATUSES = frozenset({
-        AssignmentStatus.ASSIGNED,
-        AssignmentStatus.ACCEPTED,
-        AssignmentStatus.IN_PROGRESS,
-        AssignmentStatus.PENDING_REVIEW,
-        AssignmentStatus.PENDING_APPROVAL,
-    })
-
-    def __init__(self, foundation_repository) -> None:
-        required = ("employees", "assignments", "roles", "groups", "companies", "businesses")
-        if foundation_repository is None or not all(
-            hasattr(foundation_repository, name) for name in required
-        ):
-            raise TypeError("A Foundation workforce registry is required")
-        self.foundation_repository = foundation_repository
-        self.workforce_port = RepositoryFoundationWorkforceAdapter(foundation_repository)
+    def __init__(self, foundation_workforce_port) -> None:
+        self.workforce_port = _as_foundation_workforce_port(foundation_workforce_port)
 
     def has_active_assignment(
         self, employee_id: str, *, scope, allowed_role_ids: tuple[str, ...],
@@ -120,29 +126,30 @@ class TIAWorkforceCandidateResolver:
     def __init__(
         self,
         *,
-        foundation_repository,
+        foundation_repository=None,
         principal_reference_resolver: WorkerPrincipalReferenceResolver,
         assignment_verifier,
-        profile_repository: SQLiteAgentCapabilityRepository,
+        profile_repository: AgentCapabilityProfilePort,
         matching_engine: AgentCapabilityMatchingEngine,
         foundation_workforce_port: FoundationWorkforcePort | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
-        if foundation_repository is None or not all(
-            hasattr(foundation_repository, name)
-            for name in ("employees", "identities")
-        ):
-            raise TypeError("A Foundation workforce registry is required")
+        if foundation_repository is not None and foundation_workforce_port is not None:
+            raise ValueError("Provide the Foundation workforce port or repository adapter input, not both")
+        selected_workforce_port = (
+            foundation_workforce_port
+            if foundation_workforce_port is not None
+            else foundation_repository
+        )
+        if selected_workforce_port is None:
+            raise TypeError("A provider-neutral Foundation workforce port is required")
         if any(item is None for item in (
             principal_reference_resolver, assignment_verifier,
             profile_repository, matching_engine,
         )):
             raise ValueError("All authoritative candidate-resolution dependencies are required")
-        self.foundation_repository = foundation_repository
-        self.foundation_workforce_port = (
-            foundation_workforce_port
-            if foundation_workforce_port is not None
-            else RepositoryFoundationWorkforceAdapter(foundation_repository)
+        self.foundation_workforce_port = _as_foundation_workforce_port(
+            selected_workforce_port,
         )
         self.principal_reference_resolver = principal_reference_resolver
         self.assignment_verifier = assignment_verifier
@@ -171,15 +178,17 @@ class TIAWorkforceCandidateResolver:
             raise TIAWorkforceCandidateResolutionError(
                 "Task role is outside the immutable execution-policy allowlist"
             )
-        repository_connection = getattr(self.foundation_repository, "connection", None)
-        refresh_read_model = getattr(self.foundation_repository, "refresh_read_model", None)
-        if repository_connection is not None and repository_connection.in_transaction:
-            if callable(refresh_read_model):
-                refresh_read_model()
-            else:
+        foundation_connection = self.foundation_workforce_port.connection
+        if (
+            foundation_connection is not None
+            and getattr(foundation_connection, "in_transaction", False)
+        ):
+            try:
+                self.foundation_workforce_port.refresh_read_model()
+            except Exception as exc:
                 raise TIAWorkforceCandidateResolutionError(
-                    "Transactional Foundation repository must support a read-model refresh"
-                )
+                    "Transactional Foundation workforce read could not be refreshed"
+                ) from exc
         now = self.clock()
         if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
             raise ValueError("candidate resolver clock must return an aware datetime")

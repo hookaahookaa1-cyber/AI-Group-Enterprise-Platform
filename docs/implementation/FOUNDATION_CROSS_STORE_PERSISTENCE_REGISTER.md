@@ -839,4 +839,17 @@ PR #1393 merged as `607b4b2b8cb852512d5c4a9d73a1759a5aa6e899`.
 - Updated `PostgreSQLAgentCapabilityRepository` standalone read methods to close their own read transactions while joining a caller Unit-of-Work.
 - Conformance: **422 passed** (PostgreSQL run [48891536780](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536780)). TIA Agent Runtime [48891536676](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536676), Final Enterprise Batch [48891536697](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536697), and Project Activity Ledger [48891536695](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48891536695) all succeeded.
 
-**Boundary:** this is read-only workforce access. No Foundation workforce write repository, principal/session mutation, full RegistryRepository/Application composition, SQLite data migration, TIA runtime cutover, W1 acceptance or production readiness is claimed. The UoW conformance in this PR covered workforce port + Group capability store + Foundation audit on one connection; it did not yet prove all identity/session/authorization participants together.
+**Boundary:** this is read-only workforce access. No full RegistryRepository/Application composition, SQLite data migration, TIA runtime cutover, W1 acceptance or production readiness is claimed. PR #1394 subsequently proves one same-connection UoW across identity binding/session, authorization snapshot, audit, workforce repository/read port and Group capability store.
+
+
+## 23. PostgreSQL Foundation workforce and authorization write repository — PR #1394
+
+PR #1394 merged as `c4142b2ae55806c9122203f5a8ca741da7dfc320`.
+
+- Added bounded `PostgreSQLFoundationWorkforceRepository` writes for Group/Company/Business, Departments, Employees, Job Roles, Assignments, Principal Identities, Permission Catalogue, Role Permission Grants, individual/scoped grants and Group/Company/Business approvals.
+- Added provider-neutral repository getters and moved scoped grant/revoke precondition reads inside the same transaction as the mutation and audit append. PostgreSQL getters take key/share/update locks where required to prevent stale scope, permission or grant facts during the write.
+- Exact-scope hierarchy is enforced by canonical composite FKs. SQLSTATE duplicate/missing-parent failures are translated to Foundation domain errors.
+- Same-connection UoW conformance now covers identity binding, identity session, authorization read store, audit, Foundation workforce write repository/read port and Group capability profile store in one transaction. Commit and coordinated rollback were both tested.
+- PostgreSQL 17 conformance [48892699552](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48892699552): **429 passed**. Final Enterprise Batch Acceptance [48892699649](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48892699649): **SUCCESS**. Project Activity Ledger [48892699709](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48892699709): **SUCCESS**.
+
+**Boundary:** this is still a bounded workforce/authorization repository, not the full `RegistryRepository` or `FoundationApplication`. Legal entities, reporting relationships, authority rules, approval requests, evidence/governance records and remaining Foundation services still require PostgreSQL persistence/composition. No SQLite data migration, runtime cutover, W1 acceptance or production readiness is claimed.

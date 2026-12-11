@@ -131,3 +131,16 @@ This is an evidence gap, not a proposal to choose new event classes, witness pol
 | `src/group_foundation/sqlite_repository.py` | repository-owned autocommit connection; explicit transaction context; scoped-grant INSERT/UPDATE; audit INSERT |
 | `tests/test_scoped_access_control.py` | positive grant/revoke and denial-audit failure tests; no focused grant/revoke append-failure case identified |
 
+
+
+## 6. Implementation follow-up — PR #1386
+
+PR #1386 merged to `main` as `d2bcf026793a284dd9d7dd795edb2169a90d8dd3`.
+
+The previously characterized scoped-grant/revoke mutation-plus-audit split is now enclosed by `repository.transaction()` in `ScopedAccessMixin.grant_scoped_permission` and `revoke_scoped_permission`. The same repository transaction boundary is used for scoped authorization success/denial audit appends and legacy business authorization success events.
+
+For SQLite, regression tests now inject both (a) audit rejection before insertion and (b) append-then-error after insertion. In both cases, a failed scoped grant leaves neither grant nor audit row; a failed scoped revoke preserves the active grant and leaves no audit row. This replaces the earlier characterization tests that recorded the split outcome. PostgreSQL adapter tests additionally prove the Foundation audit participant joins a same-connection Unit-of-Work and follows outer commit/rollback.
+
+**Current conclusion:** the local grant/revoke + Foundation audit atomicity gap is closed for transactional repository adapters. The implementation does not resolve the separate D02 proposal: `append_audit` still has no typed COMMITTED/REJECTED/UNKNOWN receipt, stable event identity across retries, exact-event read-back, restart reconciliation or complete-history proof. PostgreSQLFoundationAuditStore is not yet composed into a PostgreSQL FoundationApplication/RegistryRepository runtime. No production binding or W1 gate acceptance is claimed.
+
+Evidence: PostgreSQL conformance run [48888337696](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337696), **397 passed**; Final Enterprise Batch Acceptance [48888337648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337648), **SUCCESS**; Project Activity Ledger [48888337672](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48888337672), **SUCCESS**.

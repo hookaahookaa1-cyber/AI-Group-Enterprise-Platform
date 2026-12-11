@@ -25735,3 +25735,14 @@
 - `c796f6a2c6c0` test(d03): verify signed research pagination cursors
 
 <!-- activity-event:push:c796f6a2c6c0083da2f5183b1c4ee1e978f01508 -->
+
+## 2026-12-11T11:17:32.340Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c796f6a2c6c0083da2f5183b1c4ee1e978f01508
+- Base: main
+- Merged: false
+- Merge commit: c16b0c67c45b37ca39460b18a0f64fd9a00a8c45
+
+<!-- activity-event:pull_request:synchronize:5773760167:c796f6a2c6c0083da2f5183b1c4ee1e978f01508 -->

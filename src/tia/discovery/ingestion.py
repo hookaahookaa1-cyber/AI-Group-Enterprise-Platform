@@ -18,7 +18,7 @@ from tia.provider_tool_adapters import (
 
 from .models import CandidateSeed, DiscoveryCandidate
 from .ports import DiscoveryAdapter
-from .sqlite_repository import SQLiteDiscoveryRepository
+from .repository import DiscoveryRepository
 
 
 class DiscoveryIngestionError(ValueError):
@@ -35,7 +35,7 @@ class DiscoveryRunResult:
 class DiscoveryIngestionService:
     """Ingests sourced candidates; it does not search the web by itself."""
 
-    def __init__(self, repository: SQLiteDiscoveryRepository) -> None:
+    def __init__(self, repository: DiscoveryRepository) -> None:
         self.repository = repository
 
     async def run_with_provider(

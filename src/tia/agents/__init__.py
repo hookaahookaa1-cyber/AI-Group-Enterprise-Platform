@@ -28,6 +28,7 @@ from .model_routing import (
     ModelSelection, ModelTarget, ModelTier, ModelRoutingError, NoEligibleModel,
 )
 from .audit_sink import FoundationRegistryToolAuditSink
+from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
     ToolInvocationLedger, ToolInvocationLeaseFenceRejected, ToolReconciliationRequired,
@@ -74,7 +75,7 @@ __all__ = [
     "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",
     "ReconciliationEvidenceRejected", "ReconciliationPartialFailure",
     "ReconciliationStatus", "TIAReconciliationService", "VerifiedEvidence",
-    "SQLiteTIAToolInvocationLedger", "ToolIdempotencyConflict",
+    "SQLiteTIAToolInvocationLedger", "PostgreSQLTIAToolInvocationLedger", "ToolIdempotencyConflict",
     "ToolInvocationLedger", "ToolReconciliationRequired",
     "AgentPromptSpec", "DEFAULT_PROMPTS", "LLMRoleExecutor", "ModelAdapter",
     "ModelRequest", "ModelCancellationAcknowledgement", "ModelExecutionTargetBinding",

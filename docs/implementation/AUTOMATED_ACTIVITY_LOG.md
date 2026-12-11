@@ -125,3 +125,11 @@
 - `f7155a764560` ci: add Counterparty SQLite/PostgreSQL conformance
 
 <!-- activity-event:push:f7155a7645607f39039974ee6fa04156fa2abc79 -->
+
+## 2026-12-11T13:20:06.578Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `efc995f1b383` chore(tia): remove unused Counterparty base error import
+
+<!-- activity-event:push:efc995f1b3834a413830950685f9b95ac7fcd916 -->

@@ -25298,3 +25298,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48769606025:1:success -->
+
+## 2026-12-11T11:05:34.389Z — PR #1323 closed: feat(tia): add D03 research integration contracts and immutable links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e981f86a3772e6eed58e91b0b55ad6d5bc695e7
+- Base: main
+- Merged: true
+- Merge commit: be76f7ad6cefabf77c796cd8d08581784f05a45e
+
+<!-- activity-event:pull_request:closed:5773626337:7e981f86a3772e6eed58e91b0b55ad6d5bc695e7 -->

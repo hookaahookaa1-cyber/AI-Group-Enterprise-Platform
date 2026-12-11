@@ -26438,3 +26438,14 @@
 - `220248ed4b86` fix(tia): call shared request codec from adapters
 
 <!-- activity-event:push:220248ed4b865b7c02bc3fb461080ee8cf57bde0 -->
+
+## 2026-12-11T12:26:25.825Z — PR #1328 synchronize: feat(tia): add PostgreSQL Trade Request persistence adapter
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f5931563df3e371de2083443273b9b29dfb2da71
+- Base: main
+- Merged: false
+- Merge commit: 93ce7ebe186a8a6995d96bc5714946b6318e4d88
+
+<!-- activity-event:pull_request:synchronize:5774758114:f5931563df3e371de2083443273b9b29dfb2da71 -->

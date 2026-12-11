@@ -285,3 +285,18 @@ PR #1386 merged as `d2bcf026793a284dd9d7dd795edb2169a90d8dd3`.
 3. Do not compose a PostgreSQL FoundationApplication or switch TIA runtime until the complete registry/authorization transaction boundary and W1 Architecture/Security conditions are satisfied.
 
 **D02 boundary:** typed append acknowledgement, stable retry identity, exact-event read-back and complete-history proofs remain open. No permission policy or permission catalogue changes are included.
+
+
+## 19. Scoped authorization read port — 2026-12-11 22:28 UTC
+
+PR #1388 merged as `debaf5464e96ee5ae197c8336e431d4460188863`.
+
+- Provider-neutral `FoundationAuthorizationReadPort` and immutable `ScopeAuthorizationSnapshot` are now defined.
+- In-memory/SQLite reference repository returns deterministic facts; `require_scope` applies the existing authorization rules from the snapshot without changing scope matching, grant semantics, identity status or Owner approval policy.
+- Exact-head conformance: **399 passed** (run [48889044768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044768)); Final Enterprise Batch [48889044790](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044790) and Project Activity Ledger [48889044796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48889044796) succeeded.
+
+### Next implementation increment
+
+1. Implement the PostgreSQL snapshot adapter using canonical Foundation registry/workforce/permission/approval tables, not duplicate masters. The adapter must return all required facts from one coherent database snapshot and exact scope.
+2. Implement the PostgreSQL workforce/capability persistence participants required by the same authorization path, and test that identity binding/session/audit/workforce/capability stores share one physical connection/UoW.
+3. Keep PostgreSQL FoundationApplication composition and TIA runtime cutover separate until the full dependency census and W1 Architecture/Security conditions are satisfied.

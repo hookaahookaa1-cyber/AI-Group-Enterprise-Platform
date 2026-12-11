@@ -5907,3 +5907,11 @@
 - `704bca270332` ci(workforce): trigger PostgreSQL capability conformance
 
 <!-- activity-event:push:704bca270332b6a394b7399b0dc1611fb0c1fadd -->
+
+## 2026-12-11T22:38:17.713Z — Push to refs/heads/feat/foundation-postgres-agent-capability-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `71befb81b8d4` fix(workforce): verify capability row identity and exact schema order
+
+<!-- activity-event:push:71befb81b8d41457c462dd54e2da776851a33a0f -->

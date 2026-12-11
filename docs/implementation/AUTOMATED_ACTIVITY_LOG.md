@@ -26430,3 +26430,11 @@
 - `f5931563df3e` fix(tia): call shared request codec from adapters
 
 <!-- activity-event:push:f5931563df3e371de2083443273b9b29dfb2da71 -->
+
+## 2026-12-11T12:26:25.947Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `220248ed4b86` fix(tia): call shared request codec from adapters
+
+<!-- activity-event:push:220248ed4b865b7c02bc3fb461080ee8cf57bde0 -->

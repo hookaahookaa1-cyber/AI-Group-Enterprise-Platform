@@ -691,3 +691,12 @@ A cutover is blocked until all of the following are demonstrated without weakeni
 - The current capability assessment records the Agent runtime as a partial reference composition: no non-test production TIA runtime composition was identified. `build_tia_agent_runtime` is a composition helper; it does not start workers, select a model, or activate tools. Therefore the accepted repository adapters must not be represented as a deployed PostgreSQL Agent runtime.
 
 **Safe conclusion:** business-domain TIA PostgreSQL repositories already merged remain accepted; Agent/Runtime stores remain SQLite reference adapters until the above transaction and Foundation boundary is resolved. No schema was applied to Supabase or production, no runtime was activated, and no provider/outreach/Telegram action is enabled by this review.
+
+
+## 13. Provider-neutral Foundation workforce read port — PR #1364
+
+Merged PR #1364 (`49a75270bec4f8a1c2b3f7d5228883366e93cbce`) introduces `FoundationWorkforcePort` and `RepositoryFoundationWorkforceAdapter` in `src/tia/agents/foundation_workforce_port.py`. TIA's governed workforce candidate resolver now obtains immutable employee/identity facts through the port rather than directly reading Foundation repository dictionaries. The repository-backed adapter also owns the exact Group/Company/Business assignment hierarchy and uniqueness check; the existing principal-reference and assignment collaborators delegate through it.
+
+**Validation:** TIA Agent Runtime workflow passed **172 tests**; Final Enterprise Batch Acceptance passed **1,034 tests, 0 failures, 0 errors, 0 skips**. The initial CI attempt exposed lightweight identity fixtures without `identity_id`; the adapter was corrected to tolerate the optional fixture attribute, and the successful CI run is for the corrected PR head.
+
+**Boundary:** This is a read-port extraction and SQLite/reference adapter, not a Foundation PostgreSQL adapter, cross-store transaction coordinator, or runtime cutover. Existing strict shared-SQLite connection composition remains unchanged. The Foundation auth/session/audit and approval repositories still have to be composed with TIA on one proven transaction boundary before PostgreSQL runtime use. No schema, permissions, D03, Supabase or production changes occurred.

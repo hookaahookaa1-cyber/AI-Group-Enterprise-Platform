@@ -182,3 +182,12 @@ The detailed source-backed store/event/failure matrix is maintained in [FOUNDATI
 ### Delivery disposition
 
 No Agent/Runtime PostgreSQL adapter or cutover is safe until a provider-neutral task+tool transaction composition and a compatible Foundation workforce/identity/approval boundary are demonstrated, with the outbox failure matrix passing on PostgreSQL 17 and SQLite. Do not close #1358 by merely adding CRUD adapters. The existing business repository slices through #1360 remain accepted and independent of this blocker. No Supabase or production migration/runtime activation is authorized.
+
+
+## 12. Foundation workforce port — completed implementation slice
+
+PR #1364 merged as `49a75270bec4f8a1c2b3f7d5228883366e93cbce`. Added the provider-neutral `FoundationWorkforcePort` and repository-backed reference adapter, moved TIA candidate resolver's employee/identity reads and exact assignment checks behind that boundary, and added tests for immutable records, missing/ambiguous identity, exact scope hierarchy, role filtering and duplicate active assignments.
+
+CI evidence on the corrected PR head: **TIA Agent Runtime 172 passed**; **Final Enterprise Batch Acceptance 1,034 passed, 0 failures, 0 errors, 0 skipped**. An earlier attempt failed on a lightweight test fixture lacking `identity_id`; that was corrected before the successful run.
+
+This does not supply a PostgreSQL Foundation adapter or resolve shared-transaction composition. The next bounded slice must define the Foundation authorization/audit/approval transaction participant contract and the shared connection/transaction identity expected across Foundation, capability, task and invocation repositories. No runtime cutover is approved by this merge.

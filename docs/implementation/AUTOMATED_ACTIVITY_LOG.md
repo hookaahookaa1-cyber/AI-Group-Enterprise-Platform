@@ -4501,3 +4501,11 @@
 - `f344dae332d1` feat(platform): add PostgreSQL provider usage guard
 
 <!-- activity-event:push:f344dae332d136f2fb6b981d9c413679f93c0573 -->
+
+## 2026-12-11T16:51:11.464Z — Push to refs/heads/feat/postgres-provider-usage-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a67b18c5e95` feat(platform): add PostgreSQL provider usage migration
+
+<!-- activity-event:push:7a67b18c5e95c377acd7cf253aca7a924c49814f -->

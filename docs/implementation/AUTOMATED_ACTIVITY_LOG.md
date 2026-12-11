@@ -25588,3 +25588,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48771068090:1:cancelled -->
+
+## 2026-12-11T11:14:43.879Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `808f4f74616d` feat(tia): connect application facade to D03 research read port
+
+<!-- activity-event:push:808f4f74616d8dcf997dc9106a14484bb57ffd39 -->

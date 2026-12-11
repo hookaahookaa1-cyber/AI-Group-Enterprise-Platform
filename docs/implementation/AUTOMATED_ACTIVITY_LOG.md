@@ -25645,3 +25645,14 @@
 - `14af1dc088bb` ci(tia): test request-bound D03 evidence reads
 
 <!-- activity-event:push:14af1dc088bb40a7532c7900b7336add1c9cf177 -->
+
+## 2026-12-11T11:15:22.641Z — PR #1324 synchronize: feat(d03): expose scoped authorized research reads for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 14af1dc088bb40a7532c7900b7336add1c9cf177
+- Base: main
+- Merged: false
+- Merge commit: f985d4e391f21a4edcd75ad1386f871d7e3f46e6
+
+<!-- activity-event:pull_request:synchronize:5773760167:14af1dc088bb40a7532c7900b7336add1c9cf177 -->

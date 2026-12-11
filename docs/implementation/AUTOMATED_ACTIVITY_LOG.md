@@ -25430,3 +25430,11 @@
 - Merge commit: da922193d079a77e88f10c76e84782396777037f
 
 <!-- activity-event:pull_request:synchronize:5773760167:7ce7a3c32348fe8fea23e1408a5698bbe3dda68e -->
+
+## 2026-12-11T11:12:41.444Z — Push to refs/heads/feat/d03-authorized-research-read-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e71017b8ab4` fix(tia): correct research reference dataclass declarations
+
+<!-- activity-event:push:2e71017b8ab4b4a6b9b0ffd8241b4bee2dd60f99 -->

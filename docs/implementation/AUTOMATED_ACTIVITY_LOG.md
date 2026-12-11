@@ -1021,3 +1021,11 @@
 - `6a8de7a5d503` chore(tia): remove unused Offer base error import
 
 <!-- activity-event:push:6a8de7a5d50362421fd8f88ee353eefea787aa79 -->
+
+## 2026-12-11T13:35:14.171Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `60f886527e3e` ci: add Offer SQLite/PostgreSQL conformance
+
+<!-- activity-event:push:60f886527e3e00e5a50848c69971ab7a1fdcfba9 -->

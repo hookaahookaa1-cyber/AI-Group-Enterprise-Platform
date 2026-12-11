@@ -2526,3 +2526,11 @@
 - `7910e181dcb2` feat(tia): add provider-neutral Foundation workforce port
 
 <!-- activity-event:push:7910e181dcb2f416f00e696114a5a548bfae74ab -->
+
+## 2026-12-11T15:13:42.003Z — Push to refs/heads/feat/tia-foundation-workforce-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da2e8d6b9f80` refactor(tia): consume Foundation workforce facts through port
+
+<!-- activity-event:push:da2e8d6b9f8073e3ed7bd1bcbc812cec63c9395b -->

@@ -6,7 +6,7 @@ from group_foundation.models import Scope
 from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
 
-def _dump(item: CommercialAnalysisRecord) -> str:
+def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
     return json.dumps({
         "analysis_id": item.analysis_id,
         "request_id": item.request_id,
@@ -71,8 +71,7 @@ def _dump(item: CommercialAnalysisRecord) -> str:
         "ranking_complete": item.ranking_complete,
     }, separators=(",", ":"), sort_keys=True)
 
-@staticmethod
-def _load(raw: str) -> CommercialAnalysisRecord:
+def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
     data = json.loads(raw)
     scope = data["scope"]
     snapshots = tuple(

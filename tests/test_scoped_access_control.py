@@ -137,7 +137,11 @@ class ScopedAccessControlTests(unittest.TestCase):
         ))
         access = AccessController(repository, owner_id=OWNER)
         with self.assertRaises(AccessDeniedError):
-            access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
+            snapshot = repository.get_scope_authorization_snapshot(
+            EMPLOYEE, "group.finance.approve", Scope("GRP-001"), owner_id=OWNER,
+        )
+        self.assertTrue(snapshot.owner_approval_exists)
+        access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
         repository.add_approval(ApprovalRecord(
             "APR-OWNER-001", "group.finance.approve", "group:GRP-001",
             OWNER, True, preparer_id="EMP-002",

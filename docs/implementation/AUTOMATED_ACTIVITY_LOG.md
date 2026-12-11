@@ -957,3 +957,11 @@
 - `ebd28f1e8e7c` feat(tia): add PostgreSQL Offer repository
 
 <!-- activity-event:push:ebd28f1e8e7c437fcb74d03896227e7be3fca590 -->
+
+## 2026-12-11T13:33:58.994Z — Push to refs/heads/feat/tia-postgres-offers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `758e4e4ad2dd` db(tia): add PostgreSQL Offer migration
+
+<!-- activity-event:push:758e4e4ad2dd50605365d30a65c0d3819440aebd -->

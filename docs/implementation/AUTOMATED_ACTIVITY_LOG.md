@@ -5923,3 +5923,14 @@
 - `843b60201b22` test(workforce): prove concurrent slot reservation fencing
 
 <!-- activity-event:push:843b60201b226e221472e888a77268e7331b90bd -->
+
+## 2026-12-11T22:38:53.706Z — PR #1391 opened: feat(workforce): add PostgreSQL agent capability repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 843b60201b226e221472e888a77268e7331b90bd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5784303375:843b60201b226e221472e888a77268e7331b90bd -->

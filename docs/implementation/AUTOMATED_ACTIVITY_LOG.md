@@ -5807,3 +5807,18 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48890104600:1:success -->
+
+## 2026-12-11T22:34:34.348Z — Push to refs/heads/main: 8 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5a3b7444c91a` feat(foundation): add PostgreSQL scoped authorization read adapter
+- `3a5764123677` fix(foundation): sort PostgreSQL authorization constraint verification
+- `aa000c3f773e` fix(foundation): verify authorization column order
+- `0a98e5f6be2b` test(foundation): add PostgreSQL scoped authorization conformance
+- `f374506d4dcf` feat(foundation): export PostgreSQL scoped authorization store
+- `456abcd74f0c` ci(foundation): test PostgreSQL scoped authorization reads
+- `4ee6bb7f2c12` test(foundation): isolate authorization schema drift fixture
+- `eb4953606f49` Merge pull request #1390 from hookaahookaa1-cyber/feat/foundation-postgres-scoped-authorization-read-ci
+
+<!-- activity-event:push:eb4953606f499a4ea4fa8f4e39986ea08ef897d8 -->

@@ -248,3 +248,22 @@ PR #1372 merged as `78a0e6bd2cca1e31714d6e5aea1ccf028f871fc3`.
 **Exact-head validation:** TIA Agent Runtime **230 passed** (run [48818679121](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679121)); Governed Tool Broker **54 passed** (run [48818679199](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679199)); Governed Provider Integration **72 passed** (run [48818679152](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679152)); Final Enterprise Batch Acceptance **1,034 passed, 0 failures, 0 errors, 0 skips** (run [48818679314](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679314)); Project Activity Ledger **SUCCESS** (run [48818679254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679254)).
 
 This does not add PostgreSQL task or invocation persistence. The next slice is the PostgreSQL implementation of task/attempt state and fenced tool invocation over one exact PostgreSQL connection, while preserving no-blind-replay and UNKNOWN semantics. Strict governed runtime activation remains blocked on Foundation workforce/capability transaction participation and W1 acceptance. #1358 and #1329 remain open.
+
+
+## 17. Foundation identity/session PostgreSQL adapter slice — 2026-12-11 22:18 UTC
+
+PR #1385 merged as `70868e78542a676c5a8b5e076184f8d4f6251e2e`.
+
+- Implemented PostgreSQL Foundation external identity binding and identity session stores using the shared migration runner.
+- Exact schema verification now covers column count/names/types/nullability/defaults, key constraints, session index definition/count, absence of foreign keys/triggers, and existing-row invariants.
+- Preserved additive legacy `csrf_token_digest` migration and caller-owned CRUD transaction boundaries.
+- PostgreSQL 17 disposable conformance: **376 passed** (run [48887555693](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48887555693)). Final Enterprise Batch Acceptance succeeded (run [48887555576](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48887555576)); Project Activity Ledger succeeded (run [48887555666](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48887555666)).
+
+### Next implementation increment
+
+1. Implement PostgreSQL Foundation permission-check and audit transaction participants against the existing source-backed contracts. Keep session creation/revocation, permission decisions and audit append within the required exact caller-owned transaction; do not add permissions or change policy.
+2. Add PostgreSQL Foundation workforce and capability-profile stores, then prove all required participants can join the same physical PostgreSQL connection/Unit-of-Work.
+3. Complete direct and indirect SQLite call-site census, including runtime composition and event-class-specific outboxes/relays.
+4. Only after those contracts and W1 Architecture/Security conditions pass, consider a separate runtime-composition proposal. No cutover is implied by PR #1385.
+
+**Explicit non-claims:** identity provider cryptography/credential issuance, Foundation permission policy, cross-store audit atomicity, PostgreSQL workforce/capability composition, Agent/Runtime activation, W1 acceptance and production readiness are not delivered by this slice.

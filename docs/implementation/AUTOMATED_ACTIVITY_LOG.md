@@ -1878,3 +1878,12 @@
 - First line: Completed in PR #1355, merged as `110265e702c1bd444a6ed813e1b0cecd33ab61d0`. Added provider-neutral OperationalAssessmentRepository port/shared codec and caller-managed PostgreSQL adapter/migration. OperationalAssessmentService and TIARepor
 
 <!-- activity-event:comment:7622795532 -->
+
+## 2026-12-11T13:59:41.335Z — Issue #1354 closed: TIA DB2-J: PostgreSQL Operational Assessment persistence and conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: closed
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1354
+
+<!-- activity-event:issue:closed:6946103478:2026-12-11T13:59:30Z -->

@@ -1,6 +1,7 @@
 """Evidence-first research and intelligence records."""
 from __future__ import annotations
 from dataclasses import dataclass, field
+from typing import Any
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
@@ -46,6 +47,47 @@ class ResearchFindingStatus(StrEnum):
     DRAFT="draft"
     REVIEWED="reviewed"
     REJECTED="rejected"
+
+
+class ResearchReadOutcome(StrEnum):
+    COMPLETE = "complete"
+    INCOMPLETE = "incomplete"
+    DENIED = "denied"
+    NOT_FOUND = "not_found"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchReadPage:
+    """D03-owned, auditable read result with explicit completeness proof."""
+
+    outcome: ResearchReadOutcome
+    scope: Scope
+    query_fingerprint: str
+    snapshot_ref: str | None
+    ordering: str | None
+    terminal_page: bool
+    next_cursor: str | None
+    items: tuple[Any, ...] = ()
+
+    def __post_init__(self):
+        object.__setattr__(self, "outcome", ResearchReadOutcome(self.outcome))
+        if not isinstance(self.scope, Scope):
+            raise ValueError("Exact Foundation scope is required")
+        if not isinstance(self.query_fingerprint, str) or not self.query_fingerprint.strip():
+            raise ValueError("Read query fingerprint is required")
+        if not isinstance(self.items, tuple):
+            raise ValueError("Read page items must be an immutable tuple")
+        if self.outcome == ResearchReadOutcome.COMPLETE:
+            if not self.snapshot_ref or not self.ordering or not self.terminal_page:
+                raise ValueError("COMPLETE requires snapshot, deterministic ordering and terminal-page proof")
+            if self.next_cursor is not None:
+                raise ValueError("COMPLETE terminal page cannot have a continuation cursor")
+        elif self.outcome in {ResearchReadOutcome.DENIED, ResearchReadOutcome.NOT_FOUND,
+                              ResearchReadOutcome.UNKNOWN} and self.items:
+            raise ValueError("Non-readable outcomes cannot expose records")
+        elif self.outcome == ResearchReadOutcome.INCOMPLETE and self.terminal_page:
+            raise ValueError("INCOMPLETE cannot claim terminal-page proof")
 
 
 @dataclass(frozen=True,slots=True)

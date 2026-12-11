@@ -5108,3 +5108,11 @@
 - Merge commit: 885c5924a2e971a507480b88fbeaef75e019bc53
 
 <!-- activity-event:pull_request:synchronize:5784014594:c72f878618bc7a583766a140a60e19ab19b6f5e4 -->
+
+## 2026-12-11T22:17:32.301Z — Push to refs/heads/feat/foundation-postgres-identity-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c72f878618bc` test(foundation): correct savepoint and rollback assertions
+
+<!-- activity-event:push:c72f878618bc7a583766a140a60e19ab19b6f5e4 -->

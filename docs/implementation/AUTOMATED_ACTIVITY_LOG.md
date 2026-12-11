@@ -26100,3 +26100,14 @@
 - `24de6cae3a30` docs: register company-driven delivery priority decision
 
 <!-- activity-event:push:24de6cae3a3009fc48e432ba96cce2efc6ebc356 -->
+
+## 2026-12-11T12:08:33.780Z — PR #1326 opened: docs: record company-driven delivery priority
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 24de6cae3a3009fc48e432ba96cce2efc6ebc356
+- Base: main
+- Merged: false
+- Merge commit: fa4ef455f75e1414a685d9832ab201a53f0975f5
+
+<!-- activity-event:pull_request:opened:5774595199:24de6cae3a3009fc48e432ba96cce2efc6ebc356 -->

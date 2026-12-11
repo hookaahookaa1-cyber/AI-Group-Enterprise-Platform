@@ -2561,3 +2561,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5777599162:439938ba97c21cb577471aeede7f2aec0064164a -->
+
+## 2026-12-11T15:14:45.240Z — Push to refs/heads/feat/tia-foundation-workforce-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e276a1839db0` fix(tia): tolerate lightweight workforce identity fixtures
+
+<!-- activity-event:push:e276a1839db0fcef12416ac04d739c186b86364e -->

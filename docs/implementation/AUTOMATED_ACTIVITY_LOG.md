@@ -2730,3 +2730,11 @@
 - `e237e87bb2c1` fix(tia): implement workforce refresh on reference adapter
 
 <!-- activity-event:push:e237e87bb2c17d2966c6a28616bdeee5ee7b731c -->
+
+## 2026-12-11T15:31:34.489Z — Push to refs/heads/feat/tia-foundation-workforce-port-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bfa013945815` refactor(tia): consume workforce facts through provider-neutral ports
+
+<!-- activity-event:push:bfa0139458159eb3676819c12a294cdd69eda3f2 -->

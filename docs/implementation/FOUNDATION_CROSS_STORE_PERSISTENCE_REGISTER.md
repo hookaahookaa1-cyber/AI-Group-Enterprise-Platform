@@ -747,3 +747,18 @@ The TIA composition validates the three required methods and routes all auth/ses
 **Exact-head validation:** TIA Agent Runtime workflow run [48817428257](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428257) passed **206 tests**; Final Enterprise Batch Acceptance run [48817428192](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428192) passed **1,034 tests, 0 failures, 0 errors, 0 skips**; Project Activity Ledger run [48817428218](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48817428218) succeeded.
 
 **Boundary:** this is an application-service port, not a transaction coordinator. Credential replay consumption, session creation/audit, permission checks and session revocation retain their existing Foundation transaction ownership. It does not assert atomicity with task claim or tool invocation, and it does not add a Foundation PostgreSQL adapter or Agent/Runtime cutover. W1 GAP-06/GAP-07 remains separate and open. No permission, audit class, schema, approval authority, provider or production behavior changed.
+
+
+## 17. Provider-neutral AgentTaskStore port — PR #1372
+
+Merged PR #1372 as `78a0e6bd2cca1e31714d6e5aea1ccf028f871fc3`.
+
+- Added the `AgentTaskStore` protocol for task enqueue, lease claims/renewal, completion/retry/review/dead-letter transitions, exact attempt/lease validation, read-back and append-only attempt history.
+- `SQLiteAgentTaskStore` now exposes a provider-neutral `.connection` property while retaining `.db` for compatibility.
+- `TIAAgentTaskWorker` depends on the protocol rather than the SQLite concrete class.
+- `ToolInvocationLedger.claim_fenced` types its lease validator against the protocol and prefers its exact `.connection` identity, retaining the legacy `.db` fallback.
+- A structural test proves that the fenced tool-effect claim accepts a lease validator exposing only the provider-neutral connection and exact attempt-validation contract.
+
+**Exact-head validation:** TIA Agent Runtime run [48818679121](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679121) passed **230 tests**; Governed Tool Broker run [48818679199](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679199) passed **54 tests**; Governed Provider Integration run [48818679152](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679152) passed **72 tests**; Final Enterprise Batch Acceptance run [48818679314](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679314) passed **1,034 tests, 0 failures, 0 errors, 0 skips**; Project Activity Ledger run [48818679254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48818679254) succeeded.
+
+**Boundary:** this is a provider-neutral port plus SQLite reference conformance. It does not add PostgreSQL task/attempt persistence or PostgreSQL tool invocation ledger adapters. It does not change task lifecycle semantics, effect idempotency, UNKNOWN handling, or authorize Agent/Runtime cutover. Strict governed PostgreSQL composition still requires Foundation workforce and capability-profile participation on the exact transaction connection and the open W1 gates.

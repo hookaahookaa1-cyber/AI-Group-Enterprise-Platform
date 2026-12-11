@@ -1581,3 +1581,11 @@
 - `a0e2f35f6e65` db(tia): add PostgreSQL TIA report migration
 
 <!-- activity-event:push:a0e2f35f6e6505b8b672ebb4e1e4b82083df476e -->
+
+## 2026-12-11T13:53:47.341Z — Push to refs/heads/feat/tia-postgres-reports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4951740db420` refactor(tia): inject report repository port
+
+<!-- activity-event:push:4951740db420dbe9a8bb5084cbf0985fc0b1154d -->

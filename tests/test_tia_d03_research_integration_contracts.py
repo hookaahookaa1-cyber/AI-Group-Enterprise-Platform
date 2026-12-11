@@ -93,7 +93,7 @@ class ResearchProjectLinkRepositoryTests(unittest.TestCase):
     def test_new_request_version_requires_new_explicit_link(self):
         original, created = self.repo.create(self.link())
         next_version, next_created = self.repo.create(self.link(
-            link_id="LINK-2", request_version=2,
+            link_id="LINK-2", request_version=2, project_version=2,
         ))
         self.assertTrue(created)
         self.assertTrue(next_created)

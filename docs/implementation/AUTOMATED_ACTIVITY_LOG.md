@@ -6208,3 +6208,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/foundation-postgres-workforce-write-repository:0cd19c2d2b04d6f4faa80e735c57f11dba03cff4 -->
+
+## 2026-12-11T22:45:56.472Z — Push to refs/heads/feat/foundation-postgres-workforce-write-repository: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a570a4fa51a9` refactor(foundation): add provider-neutral authorization getters
+
+<!-- activity-event:push:a570a4fa51a95d22be331ab9f9bd73075c17dbf3 -->

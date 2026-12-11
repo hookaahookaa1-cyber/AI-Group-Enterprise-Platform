@@ -26251,3 +26251,11 @@
 - `759bea3a5d05` refactor(tia): decouple trade request persistence contract
 
 <!-- activity-event:push:759bea3a5d05231451c9c6c6a5afac08ddc0b02f -->
+
+## 2026-12-11T12:21:15.215Z — Push to refs/heads/feat/tia-postgres-request-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a956f15b41e6` refactor(tia): decouple trade request persistence contract
+
+<!-- activity-event:push:a956f15b41e6204eb00f14e528e0b3f7d205621c -->

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Tracking work package:** #1329  
-**Status:** Initial source-backed inventory checkpoint; not a complete repository census or PostgreSQL acceptance  
+**Status:** TIA business-repository PostgreSQL rollout accepted through #1360; Agent/Runtime and cross-store audit boundary remain open; complete static/call-site census not yet accepted  
 **Scope:** TIA-owned persistence and the shared Foundation transaction/audit boundary
 
 ## 1. Purpose and decision
@@ -25,17 +25,17 @@ The rollout is incremental and store-specific:
 
 src/ai_group_platform/unit_of_work.py already defines provider-neutral RepositoryUnitOfWorkPort, UnitOfWorkFactoryPort and UnitOfWorkOutcome (ACTIVE, COMMITTED, ROLLED_BACK, UNKNOWN). Its SQLite reference factory verifies exact shared-connection identity for registered repositories, rejects an already-active caller transaction, begins BEGIN IMMEDIATE, owns commit/rollback and reports UNKNOWN when the final outcome cannot be proven.
 
-**Gap:** the inspected module contains only the SQLite reference implementation. It does not establish PostgreSQL Unit-of-Work behavior, nor does it establish that every TIA application repository and Foundation audit repository is composed on one PostgreSQL connection.
+**Progress:** PR #1336 added and CI-accepted `PostgresRepositoryUnitOfWorkFactory`, exact-connection repository registration, and explicit COMMITTED / ROLLED_BACK / UNKNOWN outcomes. This proves PostgreSQL UoW behavior for repositories sharing one physical PostgreSQL connection. **Remaining gap:** it does not establish that Foundation identity/authorization/audit and every TIA application/runtime repository share one PostgreSQL connection, nor solve cross-database atomicity.
 
 ### 2.2 Schema migrations
 
 src/ai_group_platform/schema_migrations.py defines immutable SchemaMigration descriptors, SchemaMigrationRunnerPort, checksums, ordered contiguous versions, history-ahead/drift rejection, atomic runner-owned apply, and read-only verify. SQLiteSchemaMigrationRunner is the implemented reference runner.
 
-**Gap:** the existing runner uses SQLite-specific transaction handling, catalog queries and SQL binding. A PostgreSQL implementation must be separately implemented and tested; SQLite migration SQL/verification queries cannot be assumed portable.
+**Progress:** PR #1333 added and CI-accepted a separate PostgreSQL schema migration runner with ordered/checksummed history, drift/ahead detection, atomic application and verification. Migration SQL and catalog checks remain store-specific; SQLite SQL is not assumed portable.
 
 ### 2.3 Accepted Trade Request adapter
 
-PR #1328 added the driver-independent TradeRequestRepository port, SQLite/PostgreSQL request adapters, a versioned PostgreSQL request migration, and shared SQLite/PostgreSQL conformance tests. It is the accepted first business repository slice only.
+PR #1328 added the driver-independent TradeRequestRepository port, SQLite/PostgreSQL request adapters, a versioned migration and shared conformance. Subsequent slices #1339, #1342, #1345, #1347, #1349, #1351, #1353, #1355, #1357 and #1360 completed the currently inventoried TIA business repository families, including verification.
 
 ## 3. TIA business repository inventory
 
@@ -44,17 +44,17 @@ The following paths are explicitly identified in the current work-package source
 | Capability | Current source path | Current evidence / migration status |
 |---|---|---|
 | Trade Requests | src/tia/requests/repository.py, sqlite_repository.py, postgres_repository.py | Provider-neutral port and both adapters implemented in #1328; accepted first slice. |
-| Counterparties | src/tia/companies/sqlite_repository.py | SQLite adapter uses shared checksummed SQLiteSchemaMigrationRunner and verifies exact legacy schema; no PostgreSQL adapter accepted. |
-| TIA evidence associations | src/tia/evidence/sqlite_repository.py | SQLite repository identified; these are TIA associations/references, not D03 evidence masters. |
-| Discovery candidates | src/tia/discovery/sqlite_repository.py | SQLite repository identified. |
-| Supplier offers | src/tia/offers/sqlite_repository.py | SQLite repository identified; includes uniqueness by Business/request/counterparty/source and optimistic version update. |
-| RFQ lifecycle | src/tia/outreach/sqlite_repository.py | SQLite repository identified. External dispatch remains separately gated. |
-| Commercial analysis | src/tia/analysis/repository.py | SQLite repository identified. |
-| Risk reviews | src/tia/analysis/risk_repository.py | SQLite repository identified. |
-| Reports | src/tia/reporting/sqlite_repository.py | SQLite repository identified. |
-| Verification checks | src/tia/verification/sqlite_repository.py | SQLite repository imported by reporting/service and used by TIA workflows. |
-| Operational assessments | src/tia/analysis/operational_repository.py | SQLite operational-assessment repository is composed by TIA acceptance fixtures; confirm exact production composition and full method contract during census. |
-| D03 project-version links | src/tia/research_integration/link_repository.py | TIA-owned immutable link only. D03 remains canonical for ResearchSource/Project/Evidence/Finding/Report. |
+| Counterparties | src/tia/companies/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, SQLite/PostgreSQL adapters and shared conformance accepted in #1339. |
+| TIA evidence associations | src/tia/evidence/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, SQLite/PostgreSQL adapters and conformance accepted in #1345; these are TIA associations/references, not D03 evidence masters. |
+| Discovery candidates | src/tia/discovery/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, SQLite/PostgreSQL adapters and conformance accepted in #1342. |
+| Supplier offers | src/tia/offers/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, SQLite/PostgreSQL adapters and conformance accepted in #1347; preserves source identity uniqueness and optimistic versioning. |
+| RFQ lifecycle | src/tia/outreach/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, SQLite/PostgreSQL draft adapters and conformance accepted in #1349. External dispatch remains separately gated. |
+| Commercial analysis | src/tia/analysis/repository.py, repository_port.py, postgres_repository.py | Provider-neutral port, shared codec, SQLite/PostgreSQL adapters and conformance accepted in #1351. |
+| Risk reviews | src/tia/analysis/risk_repository.py, risk_repository_port.py, postgres_repository.py | Provider-neutral port, shared codec, SQLite/PostgreSQL adapters and conformance accepted in #1351; disposition remains human-entered. |
+| Reports | src/tia/reporting/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, full report codec, SQLite/PostgreSQL adapters and conformance accepted in #1353. |
+| Verification checks | src/tia/verification/sqlite_repository.py, repository.py, postgres_repository.py | Provider-neutral port, shared codec, SQLite/PostgreSQL adapters and conformance accepted in #1360; remains a human-reviewed criterion-level evidence record. |
+| Operational assessments | src/tia/analysis/operational_repository.py, operational_repository_port.py, operational_postgres_repository.py | Provider-neutral port, shared codec, SQLite/PostgreSQL adapters and conformance accepted in #1355; readiness does not imply legal/customs/tax clearance. |
+| D03 project-version links | src/tia/research_integration/link_repository.py, link_repository_port.py, postgres_link_repository.py | Provider-neutral port and PostgreSQL adapter accepted in #1357. SQLite adapter preserves caller transaction ownership. TIA stores references only; D03 remains canonical for research masters. |
 
 ## 4. TIA agent/runtime persistence that must not be collapsed into business repositories
 
@@ -88,22 +88,19 @@ A lost commit acknowledgement must remain UNKNOWN until exact reconciliation. Ne
 
 This is a dependency order for implementation planning, not an assertion that all listed work is complete:
 
-1. Complete repository, direct sqlite3 consumer, constructor-DDL and composition inventory; identify all connection identities and transaction owners.
-2. Define provider-neutral TIA persistence composition and transaction contracts, reusing the existing platform ports where they fit.
-3. Implement and test PostgreSQL Unit of Work and migration runner against disposable PostgreSQL, including commit-acknowledgement uncertainty.
-4. Migrate the remaining business repositories in dependency order: counterparties, discovery, TIA evidence associations, offers, RFQ, commercial analysis, risk reviews, reports, verification/operational assessment and TIA D03-version links.
-5. Migrate TIA agent/runtime stores separately according to their own outbox, lease, idempotency and recovery contracts; do not treat them as ordinary CRUD repositories.
-6. Run shared conformance suites per repository on SQLite and disposable PostgreSQL; test migrations from empty and legacy schemas, drift, rollback, restart, concurrency and safe repeat.
-7. Prove Foundation audit consistency using the exact single-store transaction or the explicit outbox/reconciliation protocol before accepting the relevant application mutation path.
+1. **Completed:** PostgreSQL migration runner (#1333) and PostgreSQL Unit of Work (#1336) accepted with disposable PostgreSQL CI.
+2. **Completed:** business repository adapters and shared conformance for requests, counterparties, discovery, evidence associations, offers, RFQ drafts, commercial analysis, risk reviews, reports, verification, operational assessments and TIA-owned D03 version links (#1328, #1339–#1360).
+3. **Open:** complete direct SQLite consumer/constructor-DDL/runtime-composition census, including Agent/Runtime stores.
+4. **Open:** migrate TIA Agent/Runtime stores separately according to their outbox, lease, idempotency and recovery contracts; do not treat them as ordinary CRUD repositories.
+5. **Open:** prove Foundation audit consistency using one exact shared transaction or an explicit source outbox / append-or-confirm / acknowledgement / reconciliation protocol before accepting affected mutation paths.
+6. Continue PostgreSQL 17 conformance per remaining slice; migrations remain unapplied to Supabase/production.
 
 ## 7. Explicit open items
 
 - The inventory is not yet a complete AST/static-analysis census; direct sqlite3 consumers, all constructor DDL and all runtime composition roots still need classification.
-- No PostgreSQL Unit-of-Work implementation has been accepted.
-- No PostgreSQL migration runner has been accepted.
-- No complete migration set exists for the remaining TIA repositories.
-- No repository-wide shared conformance suite exists yet.
-- TIA persistence ↔ Foundation audit atomicity is not established across all application/runtime compositions.
+- PostgreSQL Unit of Work and migration runner are accepted (#1336 and #1333), but do not prove one Foundation+TIA transaction topology.
+- TIA business repository families in §3 have PostgreSQL adapters and CI conformance; Agent/Runtime stores remain on their reference persistence and are not migrated.
+- TIA persistence ↔ Foundation audit atomicity is not established across all application/runtime compositions; #1358 tracks Agent/Runtime and cross-store audit boundaries.
 - No TIA migrations have been applied to Supabase or production.
 - This document does not close #1329, W0, W1 or #521 and does not grant production, paid-provider, external-data, outreach or Telegram approval.
 

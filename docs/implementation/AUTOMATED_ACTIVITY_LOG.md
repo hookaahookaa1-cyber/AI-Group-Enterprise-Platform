@@ -1589,3 +1589,11 @@
 - `4951740db420` refactor(tia): inject report repository port
 
 <!-- activity-event:push:4951740db420dbe9a8bb5084cbf0985fc0b1154d -->
+
+## 2026-12-11T13:53:48.882Z — Push to refs/heads/feat/tia-postgres-reports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68ece9841d4a` feat(tia): export PostgreSQL report repository
+
+<!-- activity-event:push:68ece9841d4a5ab9160451df197457ceac326f33 -->

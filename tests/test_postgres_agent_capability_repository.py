@@ -198,6 +198,11 @@ class PostgreSQLAgentCapabilityRepositoryTests(unittest.TestCase):
         with self.assertRaises(AgentCapabilityRepositoryError):
             self.repository.save(suspended, expected_version=1)
         self.connection.rollback()
+        self.repository.reserve_task_slot(
+            employee_id="EMP-001", task_id="TASK-002",
+            scope=Scope("GRP-001"), updated_at=EVALUATED,
+        )
+        self.connection.commit()
         reduced = replace(
             profile, max_concurrent_tasks=1, version=2,
             updated_at="2026-12-11T12:00:00+00:00",

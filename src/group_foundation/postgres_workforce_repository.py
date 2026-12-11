@@ -257,7 +257,7 @@ class PostgreSQLFoundationWorkforceRepository:
     def get_group(self, group_id: str) -> Group | None:
         with self._read_transaction():
             row = self._connection.execute(
-                "SELECT group_id,name FROM groups WHERE group_id=%s", (group_id,),
+                "SELECT group_id,name FROM groups WHERE group_id=%s FOR KEY SHARE", (group_id,),
             ).fetchone()
         return Group(*row) if row is not None else None
 
@@ -282,7 +282,7 @@ class PostgreSQLFoundationWorkforceRepository:
     def get_employee(self, employee_id: str) -> Employee | None:
         with self._read_transaction():
             row = self._connection.execute(
-                "SELECT employee_id,name,workforce_type FROM employees WHERE employee_id=%s",
+                "SELECT employee_id,name,workforce_type FROM employees WHERE employee_id=%s FOR KEY SHARE",
                 (employee_id,),
             ).fetchone()
         return Employee(*row) if row is not None else None

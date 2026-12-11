@@ -25940,3 +25940,11 @@
 - Merge commit: 3b99b9794c314280dd59378532686eca9523657f
 
 <!-- activity-event:pull_request:closed:5773760167:d0e55032695c4adf2f399daf97e8a4093b205933 -->
+
+## 2026-12-11T11:20:24.086Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3b99b9794c31` feat(d03): expose scoped authorized research reads for TIA
+
+<!-- activity-event:push:3b99b9794c314280dd59378532686eca9523657f -->

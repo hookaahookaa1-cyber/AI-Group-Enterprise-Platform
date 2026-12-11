@@ -69,3 +69,11 @@
 - `864147b5adf9` feat(tia): define Counterparty repository port
 
 <!-- activity-event:push:864147b5adf9470d5ad101c5eaae19a10df030aa -->
+
+## 2026-12-11T13:18:40.160Z — Push to refs/heads/feat/tia-postgres-counterparties: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b83b5b9c366` refactor(tia): extract portable Counterparty codec
+
+<!-- activity-event:push:0b83b5b9c366dc3bd3237d6586869aaf256fa1a6 -->

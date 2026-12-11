@@ -16,6 +16,7 @@
 
 - Read pages expose COMPLETE, INCOMPLETE, DENIED and NOT_FOUND explicitly.
 - Stable record-ID ordering, query fingerprints and snapshot hashes bind continuation cursors to the exact scope/query/page size.
+- Continuation cursors are issued and verified only through an injected signing service. If no signer is configured, a multi-page result remains INCOMPLETE with no continuation cursor; unsigned/tampered cursors are rejected.
 - Any source/evidence version or status change invalidates an outstanding cursor and returns INCOMPLETE rather than silently mixing snapshots.
 - The repository's 500-record bound is fail-closed: reaching the bound returns INCOMPLETE, never a false completeness claim.
 - A wrong-scope record or non-approved source/non-active project is returned as NOT_FOUND to avoid disclosing its existence.

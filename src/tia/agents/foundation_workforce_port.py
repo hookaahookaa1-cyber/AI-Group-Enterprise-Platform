@@ -69,10 +69,7 @@ class RepositoryFoundationWorkforceAdapter:
     })
 
     def __init__(self, repository) -> None:
-        required = (
-            "employees", "identities", "assignments", "roles",
-            "groups", "companies", "businesses",
-        )
+        required = ("employees", "identities")
         if repository is None or not all(hasattr(repository, name) for name in required):
             raise TypeError("A Foundation workforce repository is required")
         self._repository = repository
@@ -113,6 +110,9 @@ class RepositoryFoundationWorkforceAdapter:
         self, employee_id: str, *, scope: Scope, allowed_role_ids: tuple[str, ...],
     ) -> bool:
         repository = self._repository
+        required = ("assignments", "roles", "groups", "companies", "businesses")
+        if not all(hasattr(repository, name) for name in required):
+            return False
         if employee_id not in repository.employees or scope.group_id not in repository.groups:
             return False
         company = repository.companies.get(scope.company_id)

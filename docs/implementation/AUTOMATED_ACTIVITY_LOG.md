@@ -1947,3 +1947,11 @@
 - `29b3be00f997` refactor(tia): isolate immutable D03 link model
 
 <!-- activity-event:push:29b3be00f997d0ab94d62c3e249fd581724d9d6b -->
+
+## 2026-12-11T14:00:39.000Z — Push to refs/heads/feat/tia-postgres-d03-links: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `30cc510d78a5` fix(tia): use standalone D03 link model in port
+
+<!-- activity-event:push:30cc510d78a55fcca5154c6c49ed5d743a9348e8 -->

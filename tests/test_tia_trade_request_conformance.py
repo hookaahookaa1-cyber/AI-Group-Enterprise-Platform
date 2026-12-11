@@ -15,6 +15,7 @@ from tia.requests import (
     TradeRequestLifecycle,
     TradeRequestNotFound,
     TradeRequestStatus,
+    TradeType,
 )
 from tests.test_tia_trade_requests import sample_request
 
@@ -33,7 +34,7 @@ class TradeRequestRepositoryConformance:
 
     def test_round_trip_preserves_all_domain_fields_and_decimal_values(self):
         request = sample_request(
-            trade_type=__import__("tia.requests", fromlist=["TradeType"]).TradeType.CROSS_TRADE,
+            trade_type=TradeType.CROSS_TRADE,
             supplier_countries=("Peru", "Morocco"),
             origin_countries=("Peru",),
             buyer_country="China",
@@ -118,6 +119,7 @@ class PostgreSQLTradeRequestConformanceTests(TradeRequestRepositoryConformance, 
         self.repository = PostgreSQLTradeRequestRepository(self.connection)
 
     def tearDown(self):
+        self.connection.rollback()
         with self.connection.cursor() as cur:
             cur.execute("DROP TABLE IF EXISTS tia_trade_requests")
         self.connection.commit()

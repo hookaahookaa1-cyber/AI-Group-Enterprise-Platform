@@ -69,6 +69,9 @@ jobs:
           AI_GROUP_POSTGRES_DSN: postgresql://tia_test:tia_test@localhost:5432/tia_test
         run: |
           python -m pytest -v \
+            tests/test_platform_schema_migrations.py \
+            tests/test_platform_unit_of_work.py \
+            tests/test_platform_postgres_schema_migrations.py \
             tests/test_tia_trade_requests.py \
             tests/test_tia_postgres_repository.py \
             tests/test_tia_trade_request_conformance.py

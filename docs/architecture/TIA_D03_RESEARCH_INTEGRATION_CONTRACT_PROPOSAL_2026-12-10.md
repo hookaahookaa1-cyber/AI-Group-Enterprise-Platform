@@ -1,8 +1,8 @@
 # TIA–D03 Research & Intelligence Integration Contract — Proposal
 
 **Document ID:** TIA-ARCH-PROP-001  
-**Version:** 1.0  
-**Date:** 2026-12-10  
+**Version:** 1.1  
+**Date:** 2026-12-11  
 **Status:** PROPOSAL FOR D03 / D02 / OWNER REVIEW — NOT AN APPROVED RUNTIME CONTRACT  
 **Parent work item:** Issue #1313  
 **Related program:** DEC-PROGRAM-001 — Parallel AI Group & TIA Delivery Charter  
@@ -245,3 +245,73 @@ D03, D02, and the TIA Owner should review the open decisions in §9. After the s
 4. Deterministic tests for scope, approvals, coverage and idempotency.
 
 Only after that slice passes should the team add country coverage entries and connect a concrete discovery provider. This keeps the order evidence-first and prevents TIA from hard-coding country websites or bypassing Group research governance.
+
+
+---
+
+## 13. Implementation-readiness addendum — current-main review (2026-12-11)
+
+**Status:** Proposed clarification for D03/D02 review. This addendum does not amend D03 policy, authorize a new D03 API, or approve runtime/schema work.
+
+### 13.1 Authorized D03 read boundary — blocking contract gap
+
+The current `ResearchIntelligenceApplicationService` exposes `read_report(...)` as its only governed read operation. It does not currently expose authorized read/list operations for `ResearchSource`, `ResearchProject`, `ResearchEvidence`, or `ResearchFinding`. Repository methods such as `get`, `list_for_scope`, and `list_for_project` are persistence operations, not an integration authorization boundary; TIA must not call them directly.
+
+D03/D02 should decide whether to add a narrow read surface to the existing application service or another D03-owned application boundary. Candidate operations for review (names are illustrative, not an API decision):
+
+- retrieve an approved source by stable source ID;
+- enumerate approved source metadata for one exact scope and an explicit coverage query;
+- retrieve a project by stable project ID and exact scope;
+- enumerate evidence references for one project, with explicit evidence status and completeness;
+- retrieve a finding/report reference only at the status D03 permits for the consuming purpose.
+
+Every operation should receive a verified trusted context, an explicit permission reference, exact scope, non-empty purpose, and bounded query/page parameters. It should audit the read under D03's policy. A response should distinguish at least: complete result, partial/incomplete result, denied, not found, and unknown/unavailable. The exact result type and status eligibility remain D03/D02 decisions.
+
+For enumeration, D03/D02 must define stable cursor semantics bound to the exact scope and query, snapshot or high-water behavior, deterministic ordering, terminal-page proof, page-size limits, and how concurrent changes affect completeness. A page returning zero rows must not imply that the source set is complete. If the implementation cannot prove completeness, TIA must retain UNKNOWN/PARTIAL and must not report exhaustive coverage.
+
+### 13.2 Scope and link lifecycle decisions
+
+Before implementation, record explicit dispositions for:
+
+1. Whether one TIA request version may link to multiple D03 projects over time.
+2. Whether one D03 project may serve more than one TIA request, and under which exact scope and purpose conditions.
+3. Whether a link binds to immutable TIA request and D03 project versions.
+4. What happens when either side is superseded, archived, detached, or re-scoped.
+5. Whether any Group-scope access is in scope at all for the first vertical slice.
+
+The safe initial proposal is one exact-scope request-version to one project-version link, with no cross-Company/Business reuse. Any broader cardinality or Group-scope access requires explicit D03/D02/Owner disposition and the existing W1 authorization/audit/completeness gates; it must not be inferred from a matching product or geography.
+
+### 13.3 Evidence reference and status semantics
+
+The integration must preserve D03's lifecycle distinctions:
+
+- A captured source observation/document is not automatically independently verified.
+- VERIFIED evidence is not itself a reviewed finding.
+- A reviewed finding is not an Owner-approved report.
+- A URL, directory entry, company name, or source locator is not proof of a verified supplier.
+
+D03/D02 must define the stable evidence reference TIA may retain (including the applicable record ID and immutable version/integrity reference). They must decide whether CAPTURED evidence may be used only as an explicitly unverified lead, and which statuses are required before a TIA commercial claim can be marked substantiated. TIA must preserve the source status and limitations rather than flattening all evidence into a single verified flag.
+
+### 13.4 Coverage vocabulary ownership
+
+D03 remains owner of source coverage semantics. Before TIA can filter sources by country, region, industry, product, or evidence type, D03 must approve the vocabulary owner, taxonomy/version, field semantics, source-of-assertion, review requirements, and update lifecycle.
+
+Unknown, missing, ambiguous, or stale coverage must resolve to UNKNOWN/NEEDS REVIEW. Free-text geography or market descriptions are not a governed coverage index. HS references remain optional and source-attributed; they must not be inferred from product wording or converted into a customs determination.
+
+### 13.5 Research geography and activity-jurisdiction policy precedence
+
+Research target countries/geography describe the subject or coverage of research. They do not, by themselves, establish the Group's legal activity nexus in those countries.
+
+At the same time, this proposal does not supersede or reinterpret the Owner-approved Egypt-default jurisdiction policy or the existing `ActivityJurisdictionContext` lifecycle. D03 project creation/activation must continue to use the currently approved jurisdiction policy and its required determination/Owner-approval gates. Supplier-country coverage must not be copied into legal-jurisdiction fields. Any change to the Egypt-default policy, the treatment of inherited EG context, or the conditions under which research activation requires a jurisdiction determination is a reserved Owner/governance decision and must be resolved before changing the runtime behavior.
+
+### 13.6 Minimum first vertical slice after approval
+
+Once D03/D02 and the required governance reviewers accept the contract, the smallest non-production implementation slice should be:
+
+1. one exact-scope TIA request-version ↔ D03 project-version reference;
+2. one D03-authorized approved-source metadata read through the approved Application Service boundary;
+3. one stable D03 evidence reference with explicit status/version/integrity semantics;
+4. bounded, complete-or-explicitly-incomplete enumeration semantics;
+5. tests for denied scope, wrong status, incomplete pagination, stale/unknown coverage, idempotent link creation, and cross-scope isolation.
+
+No D03 repository access, D03 schema/runtime changes, permission expansion, provider activation, external transfer, outreach, or production deployment is authorized by this proposed slice. The PR remains Draft/Open until the accountable reviewers record their dispositions.

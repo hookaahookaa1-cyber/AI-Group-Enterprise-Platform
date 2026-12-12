@@ -24,6 +24,7 @@ from .models import IdentityStatus
 from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
+    IdentityBindingStore, IdentitySessionStore,
     IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
     InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, InMemoryWorkloadCredentialReplayStore, SQLiteWorkloadCredentialReplayStore, WorkloadCredentialReplayStore, TrustedRequestContext, TrustedPrincipal, WorkloadIdentityBoundary,
 )
@@ -39,8 +40,8 @@ class FoundationApplication:
         workload_expected_audience: str | None = None,
         workload_max_lifetime_seconds: int = 900,
         workload_replay_store: WorkloadCredentialReplayStore | None = None,
-        identity_binding_store: InMemoryIdentityBindingStore | SQLiteIdentityBindingStore | None = None,
-        identity_session_store: InMemoryIdentitySessionStore | SQLiteIdentitySessionStore | None = None,
+        identity_binding_store: IdentityBindingStore | None = None,
+        identity_session_store: IdentitySessionStore | None = None,
         evidence_content_store: EvidenceContentStore | None = None,
         evidence_require_encryption_at_rest: bool = False,
         evidence_require_retention_enforcement: bool = False,

@@ -7158,3 +7158,11 @@
 - `e971fb6acdd3` feat(foundation): add evidence and approval request read ports
 
 <!-- activity-event:push:e971fb6acdd38a1d5fada1fbadf4d86847735191 -->
+
+## 2026-12-12T03:10:41.271Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6faf87d75f87` feat(foundation): add PostgreSQL approval request lookup
+
+<!-- activity-event:push:6faf87d75f874840ecd3a104bbef95b2f2b39ad9 -->

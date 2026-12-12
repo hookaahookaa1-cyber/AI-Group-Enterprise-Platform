@@ -117,7 +117,9 @@ class RegistryRepository(Protocol):
     def list_authority_rules(self, *, action: str | None = None, scope_key: str | None = None) -> tuple[ApprovalAuthorityRule, ...]: ...
     def get_role_permission(self, mapping_id: str) -> RolePermissionGrant | None: ...
     def list_assignments(self, *, employee_id: str | None = None, role_id: str | None = None) -> tuple[Assignment, ...]: ...
-    def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]: ...
+    def get_permission_grant(self, grant_id: str) -> PermissionGrant | None: ...
+    def list_permission_grants(self, *, subject_id: str | None = None, permission: str | None = None, business_id: str | None = None) -> tuple[PermissionGrant, ...]: ...
+    def list_approvals(self, *, scope_key: str | None = None) -> tuple[ApprovalRecord, ...]: ...
     def list_scoped_grants(self, *, subject_id: str | None = None, permission: str | None = None) -> tuple[ScopedPermissionGrant, ...]: ...
     def list_role_permissions(self, *, role_id: str | None = None, permission: str | None = None) -> tuple[RolePermissionGrant, ...]: ...
     def get_provider_usage_overrun_approval_by_request(self, request_id: str) -> ProviderUsageOverrunApproval | None: ...
@@ -633,11 +635,27 @@ class InMemoryRegistryRepository:
             values = (item for item in values if item.role_id == role_id)
         return tuple(sorted(values, key=lambda item: item.assignment_id))
 
-    def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]:
+    def get_permission_grant(self, grant_id: str) -> PermissionGrant | None:
+        return self.grants.get(grant_id)
+
+    def list_permission_grants(
+        self, *, subject_id: str | None = None, permission: str | None = None,
+        business_id: str | None = None,
+    ) -> tuple[PermissionGrant, ...]:
         values = self.grants.values()
         if subject_id is not None:
             values = (item for item in values if item.subject_id == subject_id)
+        if permission is not None:
+            values = (item for item in values if item.permission == permission)
+        if business_id is not None:
+            values = (item for item in values if item.business_id == business_id)
         return tuple(sorted(values, key=lambda item: item.grant_id))
+
+    def list_approvals(self, *, scope_key: str | None = None) -> tuple[ApprovalRecord, ...]:
+        values = self.approvals.values()
+        if scope_key is not None:
+            values = (item for item in values if item.scope_key == scope_key)
+        return tuple(sorted(values, key=lambda item: item.approval_id))
 
     def get_provider_usage_overrun_approval_by_request(
         self, request_id: str,

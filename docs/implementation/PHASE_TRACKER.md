@@ -3408,3 +3408,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - The implementation proves exact-key `started → outcome_unknown`, exact read-back for same-key ALREADY_UNKNOWN/lost-ack, and suppresses duplicate hook/audit effects. It is SQLite reference evidence only.
 - The independent terminal UNKNOWN audit attempt after a reconciliation-hook failure remains open; Foundation append/ack/read-back, production durability and full D02 acceptance remain open.
 - Gate unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. See Master Execution Plan §17.121 and the implementation reconciliation dated 2026-12-12.
+
+
+## EC-09 provider-usage audit minimization v2 — candidate implementation (2026-12-12)
+
+- D04-W1-A9-003 / D02-W1-EC09-002 / D05-W1-EC09-002 / D01-W1-EC09-002 / ARCHSEC-W1-EC09-002 recorded under the delegated decision-surrogate authority for this bounded relay only.
+- New Foundation provider-usage audit reasons use v2 deterministic JSON and a receipt-evidence digest; raw provider request/receipt tokens remain in the source-specific records and are omitted from new general Foundation copies.
+- Exact pre-v2 legacy events are accepted only by same-ID/resource exact-content read-back; no historical rewrite or duplicate event. Conflicts/read-back failure leave the source outbox pending.
+- No new identifier ceilings, schema, retention/export policy, provider activation, paid use or production behavior. Exact-head CI is pending; no test pass is claimed yet.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. A9 descriptor, D04 lifecycle, Foundation append/ack/read-back and production durability remain open.

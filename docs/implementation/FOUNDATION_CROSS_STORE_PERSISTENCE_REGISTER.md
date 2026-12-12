@@ -935,3 +935,17 @@ PR #1400 merged as `a8f43c5413c260ba48f96a1c41fa3fc8f3529693`.
 - PostgreSQL 17 conformance [48924526863](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48924526863): **446 passed**. Final Enterprise Batch Acceptance [48924526853](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48924526853): **SUCCESS**. Project Activity Ledger [48924526883](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48924526883): **SUCCESS**.
 
 **Boundary:** the Foundation authorization/workforce service layer is now read-port compatible. FoundationApplication still auto-composes SQLite identity/session/replay stores and contains direct in-memory collection assumptions; the TIA FoundationCandidateVerificationAdapter also needs an explicit PostgreSQL composition path. No cutover is claimed.
+
+
+## 30. FoundationApplication PostgreSQL identity/replay composition — PR #1401
+
+PR #1401 merged as `0ff2e9fc82f9ffd229585007c6c02c30cc4c61a8`.
+
+- Added provider-neutral Company and Business list reads in PostgreSQL and in-memory repositories.
+- Refactored FoundationApplication's remaining registry collection reads to repository methods.
+- PostgreSQL Foundation repository now composes PostgreSQL identity-binding and identity-session stores.
+- Workload replay store creation is deferred to FoundationApplication: it requires an idle psycopg connection, initializes the replay table, then commits the application-owned bootstrap. Active caller transactions fail closed; no implicit commit of caller work.
+- SQLite store selection now uses an actual sqlite3 connection; non-SQLite repositories must supply their matching identity/session/replay stores.
+- PostgreSQL conformance [48925027240](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925027240): **448 passed**. Final Enterprise Batch Acceptance [48925027461](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925027461): **SUCCESS**. Project Activity Ledger [48925027221](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925027221): **SUCCESS**.
+
+**Boundary:** FoundationApplication now selects the PostgreSQL identity/session/replay participants and its registry reads no longer require in-memory collections. The TIA FoundationCandidateVerificationAdapter still needs a PostgreSQL read-port implementation; full application workflow acceptance, data migration, runtime cutover, W1 acceptance and production readiness remain unclaimed.

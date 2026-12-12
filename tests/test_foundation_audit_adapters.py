@@ -58,11 +58,11 @@ class InMemoryFoundationAuditAdapterTests(unittest.TestCase):
         self.assertEqual(first.disposition, AppendDisposition.COMMITTED)
         self.assertEqual(second.disposition, AppendDisposition.COMMITTED)
 
-    def test_same_identity_different_content_is_rejected_without_overwrite(self):
+    def test_same_identity_different_content_reports_conflict_without_overwrite(self):
         self.adapter.append(self.event)
         conflicting = replace(self.event, actor_ref="principal:other")
         receipt = self.adapter.append(conflicting)
-        self.assertEqual(receipt.disposition, AppendDisposition.REJECTED)
+        self.assertEqual(receipt.disposition, AppendDisposition.CONFLICT)
         lookup = self.adapter.read_exact(conflicting)
         self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_CONFLICT)
         self.assertEqual(lookup.stored_envelope, self.event)
@@ -158,6 +158,28 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
         self.assertEqual(
             self.adapter.read_exact(self.event).disposition,
             ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
+    def test_staged_resolution_preserves_conflict_after_rollback(self):
+        self.connection.execute("BEGIN IMMEDIATE")
+        staged = self.adapter.append(self.event, transaction_ref="uow:conflict")
+        self.connection.rollback()
+
+        conflicting = replace(self.event, actor_ref="principal:other")
+        inserted = self.adapter.append(conflicting)
+        self.assertEqual(inserted.disposition, AppendDisposition.COMMITTED)
+
+        resolved = self.adapter.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.CONFLICT)
+        self.assertEqual(
+            self.adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.FOUND_CONFLICT,
+        )
+        self.assertEqual(
+            self.adapter.read_exact(conflicting).disposition,
+            ExactEventDisposition.FOUND_MATCH,
         )
 
     def test_caller_owned_transaction_requires_reference(self):

@@ -115,7 +115,7 @@ class RegistryService:
             self._record_registry_creation("assignment", record.assignment_id, scope)
 
     def register_identity(self, record: PrincipalIdentity) -> None:
-        if record.employee_id not in self.repository.employees:
+        if self.repository.get_employee(record.employee_id) is None:
             raise RecordNotFoundError(f"Employee not found: {record.employee_id}")
         if self.repository.list_identities(employee_id=record.employee_id):
             raise DuplicateRecordError(f"An identity is already registered for employee: {record.employee_id}")
@@ -132,7 +132,7 @@ class RegistryService:
             raise RecordNotFoundError(f"Manager employee not found: {record.manager_employee_id}")
         if self.repository.get_employee(record.report_employee_id) is None:
             raise RecordNotFoundError(f"Report employee not found: {record.report_employee_id}")
-        if record.group_id not in self.repository.groups:
+        if self.repository.get_group(record.group_id) is None:
             raise RecordNotFoundError(f"Group not found: {record.group_id}")
         with self.repository.transaction():
             self.repository.add_reporting_relationship(record)

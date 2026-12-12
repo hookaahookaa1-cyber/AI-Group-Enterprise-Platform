@@ -32,6 +32,9 @@ OWNER = "OWNER-IDENTITY"
 class PostgreSQLFoundationEvidenceDecisionPolicyTests(unittest.TestCase):
     def setUp(self):
         self.connection = psycopg.connect(DSN, row_factory=psycopg.rows.dict_row)
+        self.assertIsInstance(
+            self.connection.execute("SELECT 1 AS value").fetchone(), dict,
+        )
         self.schema = "foundation_evidence_governance_" + uuid4().hex
         self.connection.execute(f'CREATE SCHEMA "{self.schema}"')
         self.connection.execute(f'SET search_path TO "{self.schema}"')

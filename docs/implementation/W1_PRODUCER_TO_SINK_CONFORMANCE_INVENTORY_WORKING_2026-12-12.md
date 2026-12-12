@@ -1968,3 +1968,44 @@ These are test-discovery findings, not a mandate to add tests or change runtime 
 - FND-028 and FND-029 remain UNKNOWN / NOT_PROVABLE. No producer conformance, witness mapping, D01 operational closure or D02 acceptance is inferred.
 
 **Execution boundary:** source/test/documentation mapping only. No runtime code, tests, schema, permission, API, incident/notification service, provider, credential, key, retention, export or deployment change was made; no application tests were run in this pass.
+
+
+## 18. FND-012–027 permission governance and approval workflow — exact test witness map (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. Source constructors and focused test files were re-fetched from this baseline in this pass.
+
+### FND-012–017 — Permission governance
+
+- Source: `src/group_foundation/permission_governance.py`, blob `8a7d16a323c36a2923b17438442196d9e66d37ff`; six direct `AuditEvent` constructor/append sites at lines 57, 87, 109, 142, 187 and 205.
+- Focused test: `tests/test_role_permission_registry.py`, blob `149d098c4fa7d5f4981b7114ef73e4ba406f9a7d`.
+- Named evidence:
+  - `test_unknown_business_and_inactive_permission_denials_are_audited` (test starts line 114): asserts the exact caller permission action, target Business ID, denied outcome and fixed reason for missing Business and unregistered permission.
+  - `test_role_permission_grant_rolls_back_when_audit_append_rejects` (line 140): append rejection prevents grant persistence and audit row, including after SQLite reopen.
+  - `test_role_permission_grant_rolls_back_append_then_error_before_commit` (line 170): append-then-error rolls back grant and audit row across reopen.
+  - `test_role_permission_revoke_rolls_back_when_audit_append_rejects` (line 200): rejected audit append preserves active grant.
+  - `test_role_permission_revoke_rolls_back_append_then_error_before_commit` (line 237): append-then-error preserves active grant and no revoke event after reopen.
+- Supporting registry evidence: `test_authority_rules_persist_across_sqlite_reopen`, `test_permission_requires_owner_mapping_and_active_assignment_scope`, and `test_role_permission_mapping_survives_sqlite_reopen` cover authority/role mapping and persistence, not a full audit receipt protocol.
+- Boundary: the inspected fault tests establish SQLite reference transaction rollback for exercised role-permission grant/revoke actions. They do not provide typed D02 acknowledgement, stable producer source identity, exact event-ID read-back, production adapter composition or independent witness receipt. The denial test is representative, not a complete branch-by-branch map of all six source rows.
+
+### FND-018–027 — Approval workflow
+
+- Source: `src/group_foundation/approval_workflow.py`, blob `a7372990c0674e15e228c0479c42801a86ba39ed`; ten direct `AuditEvent` constructor/append sites at lines 71, 137, 211, 236, 274, 319, 326, 348, 379 and 437.
+- Focused test: `tests/test_approval_workflow.py`, blob `28007e5d5453bffb5f1c9d1b25c4c48098779464`.
+- Named evidence:
+  - `test_submit_review_owner_decision_and_audit_trace` (line 156): exercises draft, submitted, reviewed and approved outcomes and checks their ordered audit outcome sequence for one approval request.
+  - `test_final_decision_audit_rejection_rolls_back_nested_owner_approval` (line 261): rejection of final-decision append rolls back the nested Owner approval and decision event, including after SQLite reopen.
+  - `test_final_decision_append_then_error_rolls_back_nested_approval_and_audit` (line 306): append-then-error similarly rolls back approval and audit after reopen.
+  - `test_approval_request_create_append_then_error_rolls_back_request_and_audit` (line 350): create append-then-error leaves no request or event after reopen.
+  - `test_approval_request_submit_append_then_error_rolls_back_status_and_audit` (line 384): submit append-then-error preserves draft status and no submit event after reopen.
+  - `test_approval_request_review_append_then_error_rolls_back_review_and_audit` (line 423): review append-then-error preserves submitted status, no reviewer identity and no review event after reopen.
+  - `test_approval_request_withdraw_append_then_error_rolls_back_withdrawal_and_audit` (line 466): withdraw append-then-error preserves draft status and no withdrawal event after reopen.
+  - `test_group_and_company_scoped_approval_requests_preserve_exact_hierarchy` (line 71) and `test_group_scoped_approval_request_survives_sqlite_reopen` (line 124): exercise Group/Company scope shape, hierarchy validation and persisted approval evidence.
+  - `test_failed_final_request_update_rolls_back_owner_approval` (line 185): failure updating final request state does not leave an approval or final-decision event.
+  - `test_reviewer_rejection_and_requester_withdrawal` (line 212) and `test_requester_cannot_review_and_only_owner_can_make_final_decision` (line 233): exercise rejection/withdrawal and separation of requester, reviewer and Owner authority.
+- Boundary: tests strongly exercise caller-owned SQLite transaction rollback and reopen behavior for multiple approval transitions. The ordered audit trace checks outcomes but does not independently assert every source row's exact action, actor kind, complete typed scope, event identity and immutable payload. It does not prove production adapter composition, D02 typed receipt/recovery or independent witness receipt.
+
+### Row-level interpretation
+
+This pass upgrades only test-discovery specificity for FND-012–027: source sites are tied to named test scenarios and exact test start lines. It does **not** mark any row CONFORMANT. Per-row action/actor/scope assertions, complete call-order proof, durable source identity, typed acknowledgement, exact-event read-back, restart recovery under the accepted D02 contract, production sink composition and independent witness remain open where not explicitly demonstrated. No D01/D02/D04/D05 policy disposition is expanded by these tests.
+
+**Execution boundary:** source/test mapping only. No runtime or test code changed; no application tests were run.

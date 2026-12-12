@@ -200,7 +200,6 @@ class PostgreSQLFoundationProviderUsageOverrunTests(unittest.TestCase):
         self.connection.rollback()
 
     def test_overrun_and_audit_share_one_unit_of_work_rollback(self):
-        self.seed_org()
         uow = PostgresRepositoryUnitOfWorkFactory(
             self.connection,
             repositories={
@@ -212,6 +211,7 @@ class PostgreSQLFoundationProviderUsageOverrunTests(unittest.TestCase):
         outcome = None
         with self.assertRaises(RuntimeError):
             with uow.transaction() as outcome:
+                self.seed_org()
                 self.repository.add_approval_request(self.request())
                 self.repository.add_provider_usage_overrun_approval(self.artifact())
                 self.repository.append_audit(AuditEvent(

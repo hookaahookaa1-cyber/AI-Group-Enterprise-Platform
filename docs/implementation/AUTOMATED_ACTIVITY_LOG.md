@@ -12347,3 +12347,11 @@
 - `444d33ad5854` feat(foundation): add explicit audit identity conflict disposition
 
 <!-- activity-event:push:444d33ad5854d568df91eb02776764ead6e331b9 -->
+
+## 2026-12-12T20:25:38.827Z — Push to refs/heads/feat/w1-d02-r6-conflict-disposition-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36a7a0dee499` fix(foundation): preserve audit identity conflicts in append receipts
+
+<!-- activity-event:push:36a7a0dee499fdccb18e776575910fb26fdd0f40 -->

@@ -3436,3 +3436,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Added `W1_D01_D02_A9_INDEPENDENT_ATTEMPT_IMPLEMENTATION_GATE_2026-12-12.md` with the proposed closed result contract, cross-domain decisions required, four D02 adapter gaps, and integrated failure/restart matrix.
 - No runtime/test code changed. Implementation is intentionally blocked pending D01/D02/D04/D05 and Architecture/Security dispositions.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## TIA W1 A9 delegated decision and runtime increment — 2026-12-12
+
+- Internal delegated decision record: W1_A9_DELEGATED_DECISION_AND_BOUNDED_IMPLEMENTATION_2026-12-12.md.
+- D01 ACCEPT-WITH-BOUNDS: after fresh exact TRANSITIONED, hook and terminal UNKNOWN audit attempts are independent; hook failure does not suppress audit; ALREADY_UNKNOWN repeats neither.
+- D02 typed append receipt, deterministic event identity and exact read-back remain DEFERRED; legacy sink return/exception is ACKNOWLEDGED/UNRESOLVED only, not commit/rejection proof.
+- D04/D05 bounded to unchanged existing fields and exact event tuple; no policy or identifier expansion. Internal Architecture/Security surrogate challenge is recorded, not independent assurance.
+- Runtime and two focused fault tests committed on tia/w1-a9-independent-unknown-attempts-20261212; exact-head CI pending. No test pass claimed.
+- D02 R1–R8 and four #1288 adapter gaps remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

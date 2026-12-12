@@ -7942,3 +7942,11 @@
 - `0ace47a3df2f` test(foundation): guard mapping row factory in PostgreSQL tests
 
 <!-- activity-event:push:0ace47a3df2f7206f807bcdf44f8223457b8ccb5 -->
+
+## 2026-12-12T04:13:41.529Z — Git ref create: branch test/foundation-governance-row-factory-regression
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:test/foundation-governance-row-factory-regression:a84ae39251276ce75ba4e4109acd7dc1720cc3ca -->

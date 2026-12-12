@@ -199,3 +199,12 @@ Inventory §25 now maps the SoD draft/approval rows and all three EC-09 source s
 The three EC-09 streams remain distinct. Production relay scheduling/composition and independent witness durability are not established by these bounded tests. The prior NOT MAPPED test-index labels are closed for these five rows only; conformance remains open and D05 dispositions unchanged.
 
 Documentation/source/test-name mapping only. No runtime/test changes, no application tests run, no paid usage/provider activation, no policy expansion, and no row marked CONFORMANT.
+
+
+## FND-066–077 catalog, venture and Company Factory test mapping (12 December 2026)
+
+Inventory §26 adds exact test-name/line mapping for catalog approval, venture task binding and Company Factory producer families. It distinguishes catalog's own domain-event store from its separate Foundation audit mirror; maps venture proposal/review audit and rollback tests; cross-references FND-074's existing provisioning fault/lost-ack tests; and identifies direct Foundation event assertion gaps for FND-066/069, FND-075, FND-076 and FND-077. Read/list rows FND-067/068/072/073 retain their D05 EXCLUDED_WITH_REASON status.
+
+FND-076's Owner-decision tests assert related Foundation approval_request outcomes, not the separate company_factory.owner_decision.create event. FND-077's duplicate-preparation test checks no second audit write by count, not the complete first event tuple. FND-075's end-to-end fit tests verify source/policy chain and no workforce side effects, not the exact Foundation audit event.
+
+Documentation/source/test-name mapping only. No runtime/test changes, no application tests run, no D05 change, and no row marked CONFORMANT.

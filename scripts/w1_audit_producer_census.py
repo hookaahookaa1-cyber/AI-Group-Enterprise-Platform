@@ -55,6 +55,12 @@ def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str
                     bound = alias.asname or alias.name.split(".")[0]
                     module_aliases[bound] = alias.name if alias.asname else alias.name.split(".")[0]
 
+    if in_foundation_package and any(
+        isinstance(node, ast.ClassDef) and node.name == "AuditEvent"
+        for node in tree.body
+    ):
+        event_aliases.setdefault("AuditEvent", (str(path), "AuditEvent", True))
+
     return event_aliases, module_aliases
 
 
@@ -146,6 +152,7 @@ class _SourceVisitor(ast.NodeVisitor):
         is_foundation, resolved_name = _is_foundation_audit_constructor(
             node.func, self.event_aliases, self.module_aliases,
         )
+        is_other = False
         if is_foundation:
             keywords = {
                 keyword.arg: ast.get_source_segment(self.source, keyword.value) or ""
@@ -185,7 +192,7 @@ class _SourceVisitor(ast.NodeVisitor):
                 "enclosing_callable": callable_path,
             }
             self.calls.append(call_record)
-            if not is_foundation and (
+            if not is_foundation and not is_other and (
                 "audit" in call_name.lower() or leaf in AUDIT_LIKE_METHODS
             ):
                 self.audit_like_calls.append(call_record)

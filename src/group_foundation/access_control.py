@@ -236,7 +236,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             )
             if not approved:
                 self._append_denial_audit(AuditEvent(
-                    event_id=f"owner-approval-denied:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
+                    event_id=f"owner-approval-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                     actor_id=actor_id, action=permission, resource_type="business",
                     resource_id=business_id, scope_key=self.scope_key(business_id),
                     outcome="denied", reason="Explicit Owner approval is missing",
@@ -245,7 +245,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
 
         with self.repository.transaction():
             self.repository.append_audit(AuditEvent(
-                event_id=f"authz-allowed:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
+                event_id=f"authz-allowed:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
             ))

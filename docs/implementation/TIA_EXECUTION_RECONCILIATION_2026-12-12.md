@@ -107,3 +107,9 @@ No runtime code, tests, policy classifications or producer behavior changed. No 
 Reopened the previously unmapped current-main test suites for Catalog Approval, Venture Task Binding and Company Factory workforce services. Exact file SHAs and test names/assertion boundaries are recorded in inventory §14. Catalog Approval and Venture Task Binding now have named audit/rollback test evidence; Company Factory workforce fit has service-level audit-presence evidence. FND-076 and FND-077 still lack direct assertions for their exact Foundation audit action/actor/scope fields in the inspected suites. Company Factory provisioning retains stronger SQLite transaction evidence, but no production adapter or D02 typed-ack acceptance is inferred.
 
 These refinements narrow test discovery gaps only. They do not upgrade producer conformance or close D02/D04/D05/Architecture-Security conditions. No runtime/test code changed and no application tests were run in this pass.
+
+## D02 R1–R8 decision docket prepared (12 December 2026)
+
+Inventory §15 now consolidates the eight open D02 semantic questions against the Owner-led current-main review and the current adapter/contract/test blobs. It distinguishes evidence already present in the reference adapter tests from the unresolved semantics: stable source identity, D04 immutable-field bounds, authenticated transaction-owner binding, begin ambiguity, staged-receipt restart recovery, conflict preservation, adapter-specific exact absence, and exhaustive producer/port mapping.
+
+D02 remains NOT CROSS-DOMAIN ACCEPTED. The earlier conditional Architecture/Security review is not treated as approval for the four SQLite corrections. No runtime changes, producer migration or tests were executed. Continue only non-semantic evidence and docket work until required decisions are recorded.

@@ -1653,29 +1653,11 @@ For each row, the D05 schedule is authoritative only for the exact source expres
 | Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
 
 
-## 5. Separate 11-port inventory — source-specific and not Foundation constructors
+## 5. Separate alternate-port inventory still required
 
-The last bounded source revalidation is `W1_D02_11_AUDIT_PORTS_CURRENT_MAIN_REVALIDATION_2026-12-10.md`, whose stated baseline was main `c1f600b7395b7627f51aa24aff2141ef8be03b29`. It is later than the 5-Dec supplement but predates the current 12-Dec main tip. The paths/line references below are therefore a traceable prior review baseline, not a claim that every port was re-read at the 12-Dec tip. Revalidate exact SHAs/call sites before row closure.
+The existing cross-domain status identifies 11 injected/alternate audit ports. Each must receive its own record with: interface/event type; producer and reachable callers; actor namespace; exact scope; source transaction owner; destination sink; append/receipt semantics; exact-event lookup or source-native equivalent; replay/recovery/quarantine; data minimization; named tests; exact-head CI; and whether its evidence is independent or merely a relay/copy.
 
-| Port | Source path / observed call sites at 10-Dec review | D05 disposition at that review | Key sink/transaction/identity gap |
-|---|---|---|---|
-| WorkloadExchangeAuditSink | `src/group_foundation/cloud_run_workload_identity.py:94,98` | DEFERRED — candidate EC-01 only | No event ID, correlation, exact org scope, stream/version or typed ack; issue may succeed before audit failure; no concrete sink/composition established |
-| TaskCreationAuditSink | `src/group_operating_systems/tasks/application.py:140` | NOT INCLUDED in EC-07 | Shared transaction covers task/contracts, not proven to include injected sink; concrete sink/stream not identified |
-| TaskTransitionAuditSink | `src/group_operating_systems/tasks/lifecycle_application.py:275` | NOT INCLUDED in EC-07 | Transaction covers task/contract/capacity operations; sink connection is not verified |
-| TaskOutputAuditSink | `src/group_operating_systems/tasks/outputs.py:459,488,523,595` | INCLUDED only for five exact EC-07 actions: `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted`, `output.review.rejected` | Port remains injected; no concrete durable sink/composition or typed acknowledgement established |
-| HandoffAuditSink | `src/group_operating_systems/tasks/handoffs.py:636,747` | NOT INCLUDED in EC-07 | Shared handoff/task transaction does not prove sink connection; no concrete sink/stream identified |
-| OperationsReadAuditSink | `src/group_operating_systems/operations/query_service.py:131` | NOT INCLUDED in EC-07 | Called after query result assembly; no typed receipt or concrete sink backing established |
-| EvaluationRunAuditSink | `src/group_operating_systems/evaluation/runner.py:369,380,458` | NOT INCLUDED in EC-07 | Start/completion around execution; run repository and audit sink are independent injected dependencies; no exact scope field observed |
-| TalentProfileAuditSink | `src/group_operating_systems/hr/service.py:117,148,173,199` | UNCLASSIFIED | Employee/talent data purpose/minimization and D05 class unresolved; sink connection not verified |
-| AgentCapabilityProfileAuditSink | `src/group_operating_systems/workforce/agent_service.py:108,137,162` | UNCLASSIFIED | Agent workforce profile is distinct from human talent profile; D05/D04 class and purpose unresolved |
-| TalentMatchAuditSink | `src/group_operating_systems/hr/matching.py:281,301,313` | UNCLASSIFIED | Capacity reservation ordering, source transaction and sink are not established |
-| AgentCapabilityMatchAuditSink | `src/group_operating_systems/workforce/agent_matching.py:217,237,250` | UNCLASSIFIED | Concurrency reservation ordering, source transaction and sink are not established |
-
-The 10-Dec review reports that bounded constructor searches found test compositions only for the reviewed service constructors; this does not prove absence of alternate factories, reflection, external launch configuration or hosted wiring. It also confirms that no one of these ports is approved for a Foundation-to-Group-Tool witness bridge.
-
-### 5.1 Per-port closure rule
-
-Each of the eleven ports requires its own exact record of source event/action/outcome, actor namespace, scope shape, call order, source transaction, sink composition, acknowledgement, read-back/recovery and tests. A shared interface name or shared transaction context does not establish sink participation. The four workforce/talent ports remain unclassified; do not assign them to EC-06/EC-07 by inference. The five Task Output actions remain the only exact D05 inclusion in this eleven-port population, and even those are not implementation-conformant until a concrete durable sink and its acknowledgement are proven.
+At minimum, preserve separate rows for the known families: Group Tool witness; SecretAccessAuditEvent; Task Output audit; TIA reconciliation/model-usage outboxes; and any remaining ports from the source inventory. This list is a grouping reminder, not a claim that the five named families equal the full count of eleven.
 
 ## 6. Acceptance evidence required to close an inventory row
 

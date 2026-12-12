@@ -32,7 +32,7 @@ class RegistryService:
     def register_company(self, record: Company) -> None:
         if not record.company_id.strip() or not record.name.strip():
             raise InvalidRecordError("Company ID and name are required")
-        if record.group_id not in self.repository.groups:
+        if self.repository.get_group(record.group_id) is None:
             raise RecordNotFoundError(f"Group not found: {record.group_id}")
         with self.repository.transaction():
             self.repository.add_company(record)
@@ -41,7 +41,7 @@ class RegistryService:
     def register_business(self, record: Business) -> None:
         if not record.business_id.strip() or not record.name.strip():
             raise InvalidRecordError("Business ID and name are required")
-        company = self.repository.companies.get(record.company_id)
+        company = self.repository.get_company(record.company_id)
         if company is None:
             raise RecordNotFoundError(f"Company not found: {record.company_id}")
         if company.group_id != record.group_id:
@@ -51,7 +51,7 @@ class RegistryService:
             self._record_registry_creation("business", record.business_id, f"business:{record.business_id}")
 
     def register_legal_entity(self, record: LegalEntity) -> None:
-        if record.company_id not in self.repository.companies:
+        if self.repository.get_company(record.company_id) is None:
             raise RecordNotFoundError(f"Company not found: {record.company_id}")
         if not all((record.registered_name.strip(), record.jurisdiction.strip(),
                     record.registration_evidence_ref.strip())):
@@ -79,7 +79,7 @@ class RegistryService:
     def register_role(self, record: JobRole) -> None:
         if not record.role_id.strip() or not record.title.strip():
             raise InvalidRecordError("Role ID and title are required")
-        if record.department_id is not None and record.department_id not in self.repository.departments:
+        if record.department_id is not None and self.repository.get_department(record.department_id) is None:
             raise RecordNotFoundError(f"Department not found: {record.department_id}")
         with self.repository.transaction():
             self.repository.add_role(record)
@@ -87,20 +87,20 @@ class RegistryService:
             self._record_registry_creation("role", record.role_id, scope)
 
     def register_assignment(self, record: Assignment) -> None:
-        if record.employee_id not in self.repository.employees:
+        if self.repository.get_employee(record.employee_id) is None:
             raise RecordNotFoundError(f"Employee not found: {record.employee_id}")
-        if record.role_id not in self.repository.roles:
+        if self.repository.get_role(record.role_id) is None:
             raise RecordNotFoundError(f"Role not found: {record.role_id}")
-        if record.scope.group_id not in self.repository.groups:
+        if self.repository.get_group(record.scope.group_id) is None:
             raise RecordNotFoundError(f"Group not found: {record.scope.group_id}")
         if record.scope.company_id:
-            company = self.repository.companies.get(record.scope.company_id)
+            company = self.repository.get_company(record.scope.company_id)
             if company is None:
                 raise RecordNotFoundError(f"Company not found: {record.scope.company_id}")
             if company.group_id != record.scope.group_id:
                 raise InvalidRecordError("Assignment company must belong to its group scope")
         if record.scope.business_id:
-            business = self.repository.businesses.get(record.scope.business_id)
+            business = self.repository.get_business(record.scope.business_id)
             if business is None:
                 raise RecordNotFoundError(f"Business not found: {record.scope.business_id}")
             if business.group_id != record.scope.group_id:
@@ -117,7 +117,7 @@ class RegistryService:
     def register_identity(self, record: PrincipalIdentity) -> None:
         if record.employee_id not in self.repository.employees:
             raise RecordNotFoundError(f"Employee not found: {record.employee_id}")
-        if any(item.employee_id == record.employee_id for item in self.repository.identities.values()):
+        if self.repository.list_identities(employee_id=record.employee_id):
             raise DuplicateRecordError(f"An identity is already registered for employee: {record.employee_id}")
         if not record.identity_id.strip() or not record.principal_type.strip() or not record.status.strip():
             raise InvalidRecordError("Identity ID, principal type and status are required")
@@ -128,9 +128,9 @@ class RegistryService:
     def register_reporting_relationship(self, record: ReportingRelationship) -> None:
         if record.manager_employee_id == record.report_employee_id:
             raise InvalidRecordError("An employee cannot report to themselves")
-        if record.manager_employee_id not in self.repository.employees:
+        if self.repository.get_employee(record.manager_employee_id) is None:
             raise RecordNotFoundError(f"Manager employee not found: {record.manager_employee_id}")
-        if record.report_employee_id not in self.repository.employees:
+        if self.repository.get_employee(record.report_employee_id) is None:
             raise RecordNotFoundError(f"Report employee not found: {record.report_employee_id}")
         if record.group_id not in self.repository.groups:
             raise RecordNotFoundError(f"Group not found: {record.group_id}")

@@ -7391,3 +7391,11 @@
 - `c99a163c7c31` refactor(foundation): use repository query ports for scoped authorization
 
 <!-- activity-event:push:c99a163c7c3175dc20b56a58849c0f405ca0809f -->
+
+## 2026-12-12T03:16:44.123Z — Push to refs/heads/refactor/foundation-authorization-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a48faadc4286` feat(foundation): add PostgreSQL permission grant and approval reads
+
+<!-- activity-event:push:a48faadc4286f7a5ceb973a8f97ae6e446ed9dc4 -->

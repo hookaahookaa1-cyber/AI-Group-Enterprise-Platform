@@ -295,3 +295,10 @@ The new tests are committed but not yet executed; no passing result is claimed. 
 Extended the existing Company Factory-to-D09 E2E tests to assert the exact Foundation mirror tuple for both HUMAN and AI_AGENT fit assessments, including event identity, actor, action, resource, business scope, result status, reason codes and supplied timestamp. Added a HUMAN-path Foundation append-rejection rollback test asserting that neither the immutable assessment nor its audit event remains.
 
 These tests are authored but not executed. Catalog application-service test coverage remains open; no conformance promotion or W1 acceptance is claimed.
+
+
+## EC-07 Catalog application-service test progress (12 December 2026)
+
+Extended the focused Catalog application-service test fixture to persist `resource_type` in its test Foundation audit table and assert the exact Foundation mirror tuple for create, submit, independent review, CEO decision and Department Director decision. The same lifecycle test separately checks the five Catalog domain-event types and five Foundation mirror rows. Added create append-then-error rollback assertions across the case, Catalog domain event and Foundation mirror.
+
+These are authored tests only and have not been executed. The fake Foundation fixture is not production-composition evidence. Existing transition append-then-error rollback coverage remains. D02 remains NOT CROSS-DOMAIN ACCEPTED; no conformance promotion or W1 acceptance is claimed.

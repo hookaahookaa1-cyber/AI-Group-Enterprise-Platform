@@ -482,3 +482,20 @@ PR #1401 merged as `0ff2e9fc82f9ffd229585007c6c02c30cc4c61a8`.
 1. Implement PostgreSQL FoundationCandidateVerificationAdapter over provider-neutral workforce/identity/assignment reads and test candidate plus separation-of-duties outcomes.
 2. Complete direct/indirect SQLite census across Foundation/TIA: connection identity, transaction ownership and cross-store audit event classes.
 3. Run full FoundationApplication acceptance over PostgreSQL with exact same-connection identity, authorization, audit, workforce/capability, task and effect participants. No migration/cutover until reconciliation and W1 Architecture/Security gates pass.
+
+
+## 31. TIA FoundationCandidateVerificationAdapter PostgreSQL read integration completed — 2026-12-12
+
+PR #1402 merged as `24768d4e217036d3a61d45458af6d25ff9b723dd`.
+
+- Added provider-neutral role-title listing and refactored the candidate adapter to repository reads for employee/scope/role/identity/assignment/evidence.
+- Exact scope, unique role, single principal identity, allowed active assignment states, exact Company/Business match and employee-scoped integrity-verified evidence are preserved.
+- Live evidence integrity recheck remains; independent SoD evaluator remains mandatory and injected.
+- Legacy in-memory fixture compatibility preserved.
+- PostgreSQL conformance **449 passed** (48925519144); Final Enterprise Batch Acceptance **SUCCESS** (48925519138); Project Activity Ledger **SUCCESS** (48925519276).
+
+### Next implementation increment
+
+1. Complete full direct/indirect SQLite call-site census across Foundation/TIA, including constructor DDL/commit, transaction ownership, failure/UNKNOWN outcomes and audit event classes.
+2. Compose TIA Agent Runtime over PostgreSQL FoundationApplication and one exact physical connection/UoW across workforce/capability, authorization/session/audit, task leases and tool/model/provider effect ledgers.
+3. Run governed-task end-to-end acceptance and cross-store commit/rollback/failure matrix. No data migration/cutover until reconciliation and W1 Architecture/Security gates pass.

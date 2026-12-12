@@ -6578,3 +6578,11 @@
 - `dfe5406de1ad` test(foundation): cover PostgreSQL evidence decision policy and audit reads
 
 <!-- activity-event:push:dfe5406de1ad98396bcd0796109d35b55cec76c5 -->
+
+## 2026-12-12T02:54:31.491Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c89639e6f91b` feat(foundation): export PostgreSQL evidence governance store
+
+<!-- activity-event:push:c89639e6f91b289077b33540715bb711407266ed -->

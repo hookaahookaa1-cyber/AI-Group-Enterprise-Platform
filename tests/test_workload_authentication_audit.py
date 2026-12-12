@@ -180,22 +180,30 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
     def test_fnd039_to_fnd041_append_rejection_and_append_then_error_are_characterized(self):
         cases = (
             ("FND-039", "identity.workload.authentication.failure",
-             StubWorkloadVerifier(error=ValueError("invalid signature"))),
+             lambda: StubWorkloadVerifier(error=ValueError("invalid signature"))),
             ("FND-040", "identity.workload.authentication.denied",
-             StubWorkloadVerifier()),
+             lambda: StubWorkloadVerifier()),
             ("FND-041", "identity.workload.assignment.denied",
-             StubWorkloadVerifier()),
+             lambda: StubWorkloadVerifier()),
         )
         for failure_mode in ("reject", "append_then_error"):
-            for case_id, action, verifier in cases:
+            for case_id, action, verifier_factory in cases:
                 with self.subTest(failure_mode=failure_mode, case_id=case_id):
+                    self.repository.employees[EMPLOYEE] = Employee(
+                        EMPLOYEE, "Workload Agent", workforce_type="virtual",
+                    )
+                    self.repository.assignments.clear()
                     if case_id == "FND-040":
                         self.repository.employees[EMPLOYEE] = Employee(
                             EMPLOYEE, "Not Virtual", workforce_type="human",
                         )
-                    elif case_id == "FND-041":
+                    elif case_id != "FND-041":
+                        self.repository.add_assignment(self._assignment())
+                    else:
+                        self.repository.add_assignment(self._assignment())
                         self.repository.assignments.clear()
 
+                    self.app = self._app(verifier_factory())
                     original_append = self.repository.append_audit
 
                     def injected_append(event):
@@ -268,10 +276,10 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
 
         self.assertEqual((), self.app.sessions.list_for_employee(EMPLOYEE))
         self.assertEqual((), self._events("identity.workload.authentication.success"))
-        self.repository.close()
         reopened = SQLiteRegistryRepository(self.database)
         try:
-            self.assertEqual((), reopened.identity_session_store.list_for_employee(EMPLOYEE))
+            reopened_app = FoundationApplication(reopened)
+            self.assertEqual((), reopened_app.sessions.list_for_employee(EMPLOYEE))
             self.assertFalse(any(
                 event.action == "identity.workload.authentication.success"
                 for event in reopened.audit_events

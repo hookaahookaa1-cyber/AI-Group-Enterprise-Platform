@@ -6648,3 +6648,14 @@
 - `c3b02a95c567` fix(foundation): support caller-owned tuple row factories
 
 <!-- activity-event:push:c3b02a95c56708adc47163380245298bd7cc08bc -->
+
+## 2026-12-12T02:56:31.970Z — PR #1396 synchronize: feat(foundation): persist evidence decisions policies and audit history in PostgreSQL
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 62797d0e2f508ac40966a1d1387a61563357adfa
+- Base: main
+- Merged: false
+- Merge commit: b81a292caeb5dc396911c29c64f1f92db1e9115b
+
+<!-- activity-event:pull_request:synchronize:5786965060:62797d0e2f508ac40966a1d1387a61563357adfa -->

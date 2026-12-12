@@ -7236,3 +7236,14 @@
 - `032b317dddf8` test(foundation): use a seeded evidence uploader
 
 <!-- activity-event:push:032b317dddf8a9c3133e2dfc08d667de3aad7a5b -->
+
+## 2026-12-12T03:12:33.623Z — PR #1399 synchronize: refactor(foundation): move evidence service to provider-neutral read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 032b317dddf8a9c3133e2dfc08d667de3aad7a5b
+- Base: main
+- Merged: false
+- Merge commit: a757f6e03335023eabcace479303598d69944c8d
+
+<!-- activity-event:pull_request:synchronize:5787121023:032b317dddf8a9c3133e2dfc08d667de3aad7a5b -->

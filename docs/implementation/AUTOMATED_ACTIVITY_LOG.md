@@ -6640,3 +6640,11 @@
 - `62797d0e2f50` fix(foundation): support tuple rows in audit history queries
 
 <!-- activity-event:push:62797d0e2f508ac40966a1d1387a61563357adfa -->
+
+## 2026-12-12T02:56:31.355Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3b02a95c567` fix(foundation): support caller-owned tuple row factories
+
+<!-- activity-event:push:c3b02a95c56708adc47163380245298bd7cc08bc -->

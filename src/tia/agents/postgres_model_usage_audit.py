@@ -6,6 +6,7 @@ The source ACK is written only after an immutable Foundation event is confirmed.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 from typing import Any
 
 from group_foundation.models import Scope
@@ -68,18 +69,28 @@ class PostgreSQLModelUsageAuditOutboxRelay:
 
     @staticmethod
     def _reason(item: ModelUsageOutboxRecord) -> str:
-        # Explicit allowlist: no prompts, outputs, tokens, costs or provider payload.
-        fields = (
-            ("provider_id", item.provider_id), ("model_id", item.model_id),
-            ("target_id", item.target_id), ("contract_version", item.contract_version),
-            ("task_id", item.task_id), ("reservation_id", item.reservation_id),
-            ("idempotency_key", item.idempotency_key), ("actor_role_id", item.actor_role_id),
-            ("worker_id", item.worker_id or ""), ("task_attempt_id", item.task_attempt_id or ""),
-            ("lifecycle_status", item.lifecycle_status),
-        )
+        """Return the bounded, deterministic FND-079 reason representation.
+
+        The allowlist is intentionally reference-only: no prompts, model outputs,
+        token counts, costs, provider payload, exception text or details_json.
+        """
+        reason = {
+            "schema": "tia.model_usage.audit.v1",
+            "provider_id": item.provider_id,
+            "model_id": item.model_id,
+            "target_id": item.target_id,
+            "contract_version": item.contract_version,
+            "task_id": item.task_id,
+            "reservation_id": item.reservation_id,
+            "idempotency_key": item.idempotency_key,
+            "actor_role_id": item.actor_role_id,
+            "worker_id": item.worker_id or "",
+            "task_attempt_id": item.task_attempt_id or "",
+            "lifecycle_status": item.lifecycle_status,
+        }
         if item.failure_code:
-            fields += (("failure_code", item.failure_code),)
-        return ";".join(f"{key}={value}" for key, value in fields)
+            reason["failure_code"] = item.failure_code
+        return json.dumps(reason, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
     @staticmethod
     def _same_event(existing: AuditEvent, expected: AuditEvent) -> bool:

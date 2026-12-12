@@ -2881,3 +2881,17 @@ The full Company Factory-to-D09 E2E test module now asserts the exact Foundation
 A further test injects Foundation audit append rejection on the HUMAN path and asserts the immutable assessment snapshot and matching Foundation event are both absent after rollback.
 
 These test assertions have been added to the existing end-to-end fixture; they have not been executed. Append rejection is a same-transaction failure case, not a D02 lost-ack/recovery claim. Catalog application-service tests remain outstanding.
+
+
+## 37. EC-07 Catalog application-service mirror assertions — authored, execution pending (12 December 2026)
+
+Extended `tests/test_catalog_approval_application_service.py` (the existing focused application-service fixture, not the repository-only test module):
+
+- Expanded the test Foundation audit table to retain `resource_type` as well as event identity, actor, action, resource ID, scope and outcome.
+- Added one end-to-end application-service test that separately asserts the Foundation mirror for create, submit, independent review, CEO decision and Department Director decision. Each assertion checks the generated event identity prefix, employee actor, exact action, resource type/ID, canonical scope key and status-derived outcome.
+- The same test independently asserts the Catalog domain-event sequence `created`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, and the expected five-row count in each stream.
+- Added a create append-then-error rollback assertion proving the case, Catalog domain event and Foundation mirror are all absent.
+
+The existing service fixture's `fail_audit` path inserts the Foundation mirror and then raises, so it specifically exercises transaction rollback after the append side effect. Existing transition append-then-error coverage remains in place.
+
+**Execution status:** authored only; not run. No Catalog application-service test pass is claimed. The fake Foundation fixture is test-only and does not establish production composition or independent witness durability. No D05 action set expansion or D02 recovery semantics are implied.

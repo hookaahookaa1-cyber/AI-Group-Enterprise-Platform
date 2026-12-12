@@ -7980,3 +7980,11 @@
 - `7794898e475d` fix(foundation): support mapping rows in PostgreSQL migrations
 
 <!-- activity-event:push:7794898e475d2c346f9de958a1ab62e25ee4b431 -->
+
+## 2026-12-12T04:17:44.566Z — Push to refs/heads/test/foundation-governance-row-factory-regression: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab301a7bd750` test(foundation): cover mapping row factory in migration runner
+
+<!-- activity-event:push:ab301a7bd750327e6da274c3d5d3974e8568145b -->

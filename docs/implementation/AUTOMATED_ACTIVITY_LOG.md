@@ -7814,3 +7814,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48925277929:1:failure -->
+
+## 2026-12-12T03:29:36.191Z — Push to refs/heads/feat/tia-postgres-foundation-candidate-verification: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c3fc0ca8b2f` test(tia): bind candidate SoD evidence to exact Foundation policy ref
+
+<!-- activity-event:push:6c3fc0ca8b2ff9375812a51f1a745842a8a98ff7 -->

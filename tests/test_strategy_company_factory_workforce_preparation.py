@@ -11,6 +11,7 @@ from group_operating_systems.strategy.company_factory_owner_decision import (
 )
 from group_operating_systems.strategy.company_factory_workforce_preparation import (
     CompanyFactoryWorkforcePreparationError, CompanyFactoryWorkforcePreparationConflict,
+    CompanyFactoryWorkforcePreparationNotFound,
     FoundationD09WorkforcePlanningAuthorizer,
     SQLiteCompanyWorkforcePreparationRepository,
     CompanyFactoryWorkforcePreparationService,
@@ -233,7 +234,7 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
                 owner_decision_id=self.decision.decision_id, actor_id="EMP-006",
             )
         self.foundation_repo.append_audit = original_append
-        with self.assertRaises(Exception):
+        with self.assertRaises(CompanyFactoryWorkforcePreparationNotFound):
             self.preparation_repository.get("CWFP-AUDIT-REJECT")
         self.assertEqual((), self.foundation_repo.list_audit_events(
             resource_type="company_workforce_preparation", resource_id="CWFP-AUDIT-REJECT",
@@ -252,7 +253,7 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
                 owner_decision_id=self.decision.decision_id, actor_id="EMP-006",
             )
         self.foundation_repo.append_audit = original_append
-        with self.assertRaises(Exception):
+        with self.assertRaises(CompanyFactoryWorkforcePreparationNotFound):
             self.preparation_repository.get("CWFP-AUDIT-APPEND-ERROR")
         self.assertEqual((), self.foundation_repo.list_audit_events(
             resource_type="company_workforce_preparation", resource_id="CWFP-AUDIT-APPEND-ERROR",

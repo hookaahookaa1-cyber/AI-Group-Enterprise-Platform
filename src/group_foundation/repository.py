@@ -118,6 +118,8 @@ class RegistryRepository(Protocol):
     def get_role_permission(self, mapping_id: str) -> RolePermissionGrant | None: ...
     def list_assignments(self, *, employee_id: str | None = None, role_id: str | None = None) -> tuple[Assignment, ...]: ...
     def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]: ...
+    def list_scoped_grants(self, *, subject_id: str | None = None, permission: str | None = None) -> tuple[ScopedPermissionGrant, ...]: ...
+    def list_role_permissions(self, *, role_id: str | None = None, permission: str | None = None) -> tuple[RolePermissionGrant, ...]: ...
     def get_provider_usage_overrun_approval_by_request(self, request_id: str) -> ProviderUsageOverrunApproval | None: ...
     def list_evidence_records(self, *, resource_type: str | None = None, resource_id: str | None = None) -> tuple[EvidenceRecord, ...]: ...
     def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]: ...
@@ -645,3 +647,24 @@ class InMemoryRegistryRepository:
         if len(matches) > 1:
             raise ValueError("Approval request cannot bind multiple provider usage-overrun artifacts")
         return matches[0] if matches else None
+
+
+    def list_scoped_grants(
+        self, *, subject_id: str | None = None, permission: str | None = None,
+    ) -> tuple[ScopedPermissionGrant, ...]:
+        values = self.scoped_grants.values()
+        if subject_id is not None:
+            values = (item for item in values if item.subject_id == subject_id)
+        if permission is not None:
+            values = (item for item in values if item.permission == permission)
+        return tuple(sorted(values, key=lambda item: item.grant_id))
+
+    def list_role_permissions(
+        self, *, role_id: str | None = None, permission: str | None = None,
+    ) -> tuple[RolePermissionGrant, ...]:
+        values = self.role_permissions.values()
+        if role_id is not None:
+            values = (item for item in values if item.role_id == role_id)
+        if permission is not None:
+            values = (item for item in values if item.permission == permission)
+        return tuple(sorted(values, key=lambda item: item.mapping_id))

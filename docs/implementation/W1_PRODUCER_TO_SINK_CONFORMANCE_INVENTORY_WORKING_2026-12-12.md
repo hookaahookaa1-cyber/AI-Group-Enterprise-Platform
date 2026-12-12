@@ -4247,3 +4247,36 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No runtime/test/schema/API/permission/event-class changes; no tests run in this documentation pass.
 
 **Disposition:** §74 records current-branch source behavior and the exact fault-test split. It does not authorize changing denial propagation, event identity, transaction handling or boundary semantics. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## TIA ToolBroker invocation audit lifecycle — inventory §75
+
+### Concrete Foundation sink
+- Source: src/tia/agents/audit_sink.py (blob e9c66bb7acf0f890dd1426b55e566ae38d01b50e).
+- `FoundationRegistryToolAuditSink.record_attempt` validates required strings and a typed Foundation Scope, derives one opaque scope key (Business, else Company, else Group), and appends Foundation AuditEvent with fixed `action=tia.tool.invoke`, `resource_type=tia_tool_invocation`, and task_id as resource_id.
+- Each call mints fresh `tia-audit:{uuid4()}`; the supplied attempt_id, idempotency_key and correlation_id are metadata, not event identity. It passes correlation_id explicitly but returns no receipt and performs no read-back or transaction management.
+- The source currently duplicates task_id in the free-form reason alongside tool_id, idempotency_key, payload_digest, approval_ref and optional attempt_id. This is a source fact; D04 minimization disposition remains controlling and no source edit is authorized here.
+- The sink accepts injected RegistryRepository and checks append_audit is callable; this does not establish a production repository composition or durable provider.
+
+### ToolBroker sequencing and operation-vs-audit outcomes
+- Source: src/tia/agents/tool_broker.py (blob 3cf8f1d422fc27115fd5a6146c36df7f95be40b6).
+- Before claim/start audit, the broker performs local tool/capability/effect/idempotency/payload/approval/adapter checks and a per-call Foundation authorization. Policy-bound effectful calls additionally require destination fencing support and an atomic lease-aware invocation ledger.
+- The broker claims the invocation ledger before appending `started`. The adapter is entered only after the start append returns normally. If start append raises, the broker retains the claim as `started`, returns an unresolved-acknowledgement error, does not enter the adapter/secret gateway, and blocks same-identity retry pending reconciliation.
+- After adapter entry, a successful result is committed to the invocation ledger before `completed` audit append. If the terminal append fails, the operation result is already recorded but Foundation audit delivery is unresolved; the broker reports reconciliation required. A later read-only replay may append a new `idempotent_replay` event; it does not prove or repair the missing original `completed` event.
+- On adapter exception after entry, the ledger transitions to `outcome_unknown`; an optional provider reconciliation hook runs before the terminal `outcome_unknown` audit. Hook failure can prevent that audit attempt. These are separate operation-state, reconciliation-hook and Foundation-audit outcomes.
+- Pre-provider `ToolAdapterNotStarted` is treated separately: broker attempts to mark not-executed and append terminal audit, but preserves the original denial if ledger/audit bookkeeping fails; fixed diagnostics are best-effort, not a durable incident channel.
+- ToolBroker audit actor uses `context.worker_id or context.role.role_id`; the adapter invocation arguments use `context.role.role_id` as actor_id. Role-only attribution is not a human employee identity, and actor provenance remains a D02/D05 issue. Task correlation, attempt ID, idempotency key, worker ID, role ID and Foundation event ID are distinct references.
+
+### Focused test evidence
+- `tests/test_tia_tool_broker.py` (blob 5c0033d38fe0b97f816d31d4f67fc8e71f6aef8d) includes policy-bound worker/attempt attribution and fencing tests.
+- The existing exact test `test_start_audit_lost_ack_retains_claim_and_blocks_same_identity_replay` simulates append-then-error and asserts one stored start event, retained claim, no adapter call and blocked retry. `test_start_audit_definite_rejection_also_retains_claim_without_typed_ack_contract` simulates failure before append and likewise retains the claim because the sink cannot classify definite rejection.
+- Existing coverage also characterizes adapter timeout as `started` then `outcome_unknown`, completed-audit failure after operation completion, and read-only replay outcomes. These use the broker's fake audit sink; they do not prove the concrete Foundation sink's persisted receipt/read-back or production adapter behavior.
+- No focused current test proves stable Foundation event ID across retry/restart, exact same-event read-back, typed append outcome, or an independent durable exception/alert path.
+
+### Disposition
+- Preserve TIA ToolBroker `tia.tool.invoke` as EC-08 Foundation AuditEvent, distinct from Group Tool PreparedGroupToolAuditEvent/witness, SecretAccessAuditEvent, and EC-09 provider/model accounting outboxes.
+- Keep operation outcome separate from Foundation append acknowledgement. A known `started`/`completed`/`outcome_unknown` ledger state does not prove its corresponding Foundation event committed.
+- D02 identity, typed acknowledgement/read-back, actor mapping, scope completeness, D04 metadata minimization and D01 UNKNOWN/operational handling remain open. No behavior change, migration or production activation is made.
+
+**Disposition:** §75 adds current-branch source sequencing and test boundaries only. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

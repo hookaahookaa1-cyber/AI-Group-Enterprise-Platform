@@ -41,6 +41,7 @@ on:
       - "src/group_foundation/scoped_access.py"
       - "src/group_foundation/repository.py"
       - "src/group_foundation/registry_service.py"
+      - "src/group_foundation/evidence.py"
       - "src/group_operating_systems/workforce/postgres_agent_repository.py"
       - "src/tia/agents/postgres_foundation_workforce_port.py"
       - "src/group_operating_systems/workforce/agent_repository.py"

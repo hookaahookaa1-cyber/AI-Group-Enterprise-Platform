@@ -3377,3 +3377,16 @@ This is a design/product approval only. It does not mark any phase or capability
 - Playwright is now the primary browser E2E tool for the Owner Dashboard. Keep Vitest for unit/component tests; do not replace it. The current browser tests run the actual React/Vite UI but intercept all model API endpoints with deterministic fixtures. The webServer uses Vite dev server; build is validated separately, not by testing the built production bundle.
 - This is not Telegram → Backend → Database → Dashboard integration coverage and does not prove live backend, database persistence, auth, event delivery, or production operation. A separate integration-test layer is required.
 - No backend, schema, Telegram, provider, production or deployment behavior changed. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+
+## TIA integrated execution and persistence checkpoint — 2026-12-12
+
+- Owner decision `TIA-DEC-2026-12-10-01` is recorded at `docs/governance/TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md`; it authorizes integrated technical execution within existing Group policy and Owner-reserved boundaries.
+- TIA WP1–WP5 are merged (#1317–#1321), with request/configuration, seven independent operational analysis modules, orchestration/reporting, end-to-end Pilot acceptance and automated CI.
+- D03 integration contracts and immutable links, D03 scoped authorized reads and the approved D02/D03 contract record are merged (#1323–#1325). D03 remains the canonical research source/evidence system of record.
+- TIA PostgreSQL persistence/transaction foundation issue #1329 is closed. TIA Foundation candidate-verification PostgreSQL read-port adapter #1402 and explicit PostgreSQL row-factory contract repair #1403 are merged.
+- PR #1403 exact head `827b0624315d1c338d93fc206ec605530fc8e92f` passed PostgreSQL conformance (**450 passed**) and Final Enterprise Batch; merge commit is `64212762db03c82da2254ad62c8cd23ddfdf8dae`.
+- This is bounded implementation/test evidence only. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; TIA production integration remains after accepted W7. No live provider, paid service, external outreach, production cutover or deployment is authorized by these merges.
+- Next dependency-safe action: fresh Architecture/Security disposition on D02 append/commit acknowledgement, D04/D01 cross-domain agreement, D05 producer/action/actor/scope/source mapping, reconciliation of #1288 reference-adapter gaps, and then an authoritative producer-to-sink conformance inventory. No producer migration before acceptance.
+
+Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCILIATION_2026-12-12.md` and `TIA_SESSION_HANDOVER.md` §18.

@@ -767,3 +767,10 @@ Next dependency-safe D02 W1 item: FND-074 commit-unknown closure. Preserve the e
 ## Current W1 increment — FND-074 retry after supersession (2026-12-09)
 
 D02-W1-FND074-002 approves resolving a prior committed Company Factory intent before latest-version/DRAFT eligibility gates when the exact `(blueprint_id, blueprint_version)` and approval ID match. A different approval conflicts; a never-provisioned superseded version remains ineligible. The SQLite reference implementation and lost-COMMIT-ack regression merged in PR #1244 as `8e35b1b523b963166c5a011e0c1d7610d1615228`; final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015 (1,017 passed, 0 failures/errors/skips) and Activity Ledger #48385576098 succeeded. Generic append/commit acknowledgement, independent event read-back, process restart, independent durability and production conformance remain open. The next D02 action is a cross-domain append/commit contract review, not generic runtime implementation. No production or TIA activation is authorized.
+
+
+## Latest TIA continuation — 2026-12-12
+
+TIA WP1–WP5 and the D03 integration contract/read boundary are merged; the TIA PostgreSQL persistence foundation and Foundation candidate-verification adapter are also merged. PR #1403 fixed the PostgreSQL migration-runner row-factory contract and passed **450 PostgreSQL conformance tests** plus Final Enterprise Batch. Current main: `64212762db03c82da2254ad62c8cd23ddfdf8dae`.
+
+Continue from the [TIA execution reconciliation — 12 December 2026](docs/implementation/TIA_EXECUTION_RECONCILIATION_2026-12-12.md), [TIA session handover](TIA_SESSION_HANDOVER.md) §18 and [Owner decision TIA-DEC-2026-12-10-01](docs/governance/TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md). W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. The next action is the W1 D02/D04/D01/D05 cross-domain contract gate, not TIA production activation.

@@ -1,0 +1,67 @@
+# TIA execution reconciliation — 12 December 2026
+
+**Purpose:** Record the verified TIA delivery state after the integrated work packages, D03 integration, PostgreSQL persistence work and the latest Foundation conformance repair. This is an implementation/evidence checkpoint, not a production-readiness declaration or a change to W0–W7 gates.
+
+## Repository baseline
+
+- Default branch: `main`
+- Verified current main commit: `64212762db03c82da2254ad62c8cd23ddfdf8dae`
+- Latest merged PR: [#1403](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1403)
+- TIA Owner decision: [TIA-DEC-2026-12-10-01](../governance/TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md)
+
+## Integrated TIA work packages
+
+| Package | PR | Disposition |
+|---|---:|---|
+| WP1 — Request & Configuration | [#1317](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1317) | Merged |
+| WP2 — Operational Analysis Engine | [#1318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1318) | Merged |
+| WP3 — Orchestration & Commercial Reporting | [#1319](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1319) | Merged |
+| WP4 — Integration & Operational Acceptance | [#1320](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1320) | Merged |
+| WP5 — Automated CI Workflow | [#1321](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1321) | Merged |
+
+The five packages provide the request archetypes and progressive completeness model, seven independently selectable operational analyses, module-local readiness/missing-input semantics, orchestration and versioned assessment/reporting, pilot-flow acceptance and a dedicated CI workflow. Their merge and test evidence is recorded in the 11 December reconciliation history and the merged PRs.
+
+## D03 research integration
+
+- [#1323](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1323) — TIA integration contracts and immutable links: merged.
+- [#1324](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1324) — D03 scoped, authorized research reads for TIA: merged.
+- [#1325](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1325) — approved D02/D03 integration contract and execution record: merged.
+
+D03 remains canonical for research sources, projects, evidence, findings and reports. TIA retains its commercial request/candidate/claim/offer/deal records and immutable links; no duplicate D03 source/evidence master is introduced. These merges do not by themselves establish live provider activation, production data transfer or production readiness. The D03/TIA boundary and its remaining external approvals remain governed by the merged contract record.
+
+## PostgreSQL persistence and Foundation integration
+
+- Issue [#1329](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1329) — TIA PostgreSQL persistence rollout and transaction foundation: closed.
+- [#1402](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1402) — TIA Foundation candidate-verification adapter using provider-neutral PostgreSQL read ports: merged.
+- [#1403](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1403) — explicit PostgreSQL row-factory contracts: merged at `64212762db03c82da2254ad62c8cd23ddfdf8dae`.
+
+PR #1403 keeps the composed Foundation stores on their explicit positional `tuple_row` contract while making the schema migration runner tolerant of tuple-like and Mapping rows. The migration-runner `dict_row` behavior is tested in isolation; it is not imposed globally on the composed Foundation connection.
+
+## Exact-head validation for PR #1403
+
+- [PostgreSQL persistence conformance — run 48930096142](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48930096142): **450 passed, 0 failures**.
+- [Final Enterprise Batch Acceptance — run 48930096134](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48930096134): succeeded.
+- Project Activity Ledger checks on the exact PR head: succeeded.
+- Exact PR head: `827b0624315d1c338d93fc206ec605530fc8e92f`.
+- Merge commit/current main: `64212762db03c82da2254ad62c8cd23ddfdf8dae`.
+
+## Gates and remaining boundaries
+
+- W0 remains **ACTIVE / NOT CLOSED**.
+- W1 / [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521) remains **OPEN / BLOCKING W2**.
+- W2–W7 remain **NOT ACCEPTED**; TIA production integration remains after accepted W7.
+- No production TIA API/worker composition, production identity/persistence cutover, approved live provider, paid provider activation, external supplier/buyer outreach, Telegram dispatch or deployment is established by these merges.
+- No legal/tax conclusion, HS classification, tariff/duty, FX, freight, insurance, Incoterm inclusion or regulatory approval is inferred from incomplete inputs.
+- Owner-reserved decisions, required independent reviews, branch protection, security checks and production gates remain in force.
+
+## Next dependency-safe action
+
+Continue the W1 contract gate before any producer migration or W2 start:
+
+1. Obtain fresh Architecture/Security disposition on the D02 append/commit acknowledgement contract and its exact remaining semantics.
+2. Complete D04/D01 cross-domain agreement and D05 producer/action/actor/scope/source mapping; preserve explicit UNKNOWN where evidence is absent.
+3. Reconcile the D02 reference-adapter gaps recorded in #1288: transaction-begin/absence proof, caller-transaction error identity, restart recovery of staged receipts and preservation of FOUND_CONFLICT.
+4. Build one authoritative producer-to-sink conformance inventory with event identity/class, actor kind, exact scope, action/outcome, transaction owner, sink, receipt/ack, exact-event read-back and retry/recovery behavior.
+5. Migrate no producer until the relevant D01/D02/D04/D05 and Architecture/Security acceptance criteria are met.
+
+This checkpoint records delivered implementation and test evidence only. It does not close W0/W1, accept W2, or authorize TIA production activation.

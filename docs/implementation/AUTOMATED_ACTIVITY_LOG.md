@@ -6546,3 +6546,11 @@
 - `dae220b0617f` feat(foundation): add PostgreSQL evidence decision and policy store
 
 <!-- activity-event:push:dae220b0617f309c50c0ae05bbc26903bd4a5040 -->
+
+## 2026-12-12T02:53:49.217Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd3662cd526f` feat(foundation): add PostgreSQL audit history queries
+
+<!-- activity-event:push:fd3662cd526fe8c7a5407159b46006782a46068c -->

@@ -2092,3 +2092,84 @@ FND-032–035 remain UNKNOWN / NOT_PROVABLE for full producer-to-sink conformanc
 These test links improve evidence traceability only. They do not close D02 conformance or convert any FND row to CONFORMANT. FND-052 remains an access-attempt record rather than history completeness; FND-054 remains one-resource fault evidence, not an eight-resource matrix; FND-055 is local SQLite savepoint evidence, not a production durability or independent-witness guarantee.
 
 **Execution boundary:** current-main source/test mapping and documentation only. No runtime or test code changed; no application tests were run; no policy disposition expanded.
+
+
+## 21. EC-06 resource-family scope, parent binding and fault-test coverage (12 December 2026)
+
+**Current-main baseline:** `298d551de3e6c2eb998dfac44131bd2e618e6170`.
+- Owner facade source: `src/group_foundation/application.py`, blob `222590f30a1e7f61f5344c4ec3842dd8cc656ad2`.
+- SYSTEM producer source: `src/group_foundation/registry_service.py`, blob `f18607ac2a0b011de6d149deced1ea7492acd92a`.
+- Focused atomicity test: `tests/test_registry_owner_write_atomicity.py`, blob `9fd5dc9fbcfed1447cbd4dd07759ff736ba17393`.
+
+### Eight D05-approved resource types — observed Owner wrapper scope expressions
+
+| Resource | Owner wrapper / event suffix | Owner event scope expression | Source observation |
+|---|---|---|---|
+| Group | `create_group_as_owner` / `group` | `group:{group_id}` | `application.py:1063–1067` |
+| Company | `create_company_as_owner` / `company` | `group:{group_id}` | `application.py:1069–1073` |
+| Business | `create_business_as_owner` / `business` | `business:{business_id}` | `application.py:1075–1079` |
+| LegalEntity | `create_legal_entity_as_owner` / `legal_entity` | `company:{company_id}` | `application.py:1103–1110` |
+| Department | `create_department_as_owner` / `department` | `organization:central` | `application.py:1112–1116` |
+| Employee | `create_employee_as_owner` / `employee` | `employee:{employee_id}` | `application.py:1118–1122` |
+| Role | `create_role_as_owner` / `role` | `department:{department_id}` or `organization:central` | `application.py:1124–1129` |
+| ReportingRelationship | `create_reporting_relationship_as_owner` / `reporting_relationship` | `group:{group_id}` | `application.py:1146–1153` |
+
+The shared Owner helper requires the trusted Owner context, opens the repository transaction, calls the ordinary RegistryService creator, then appends a separate employee-attributed `registry.owner_write.{resource_type}` event before returning (`application.py:1040–1061`). The RegistryService creator emits a distinct `registry.create.{resource_type}` event with actor `SYSTEM` inside its own repository transaction. The two actor/event meanings must remain separate.
+
+### Composite Company + Business wrapper
+
+`create_company_and_business_as_owner` creates both records in one outer repository transaction and appends two Owner events, one for Company and one for Business (`application.py:1081–1101`). The underlying creator calls also emit their respective SYSTEM create events. This is a four-event structural write sequence within the reference repository transaction; no dedicated named append-failure/lost-ack test for each of the four append positions was identified in the focused test reviewed.
+
+### Test evidence and explicit limits
+
+- `test_failed_owner_audit_rolls_back_registry_record_and_system_event` (`tests/test_registry_owner_write_atomicity.py:47`) explicitly tests a Group Owner-event append failure and rollback of the Group record plus its SYSTEM create event.
+- `tests/test_registry_application.py` (`5cac7d0588064c95cf08f2946f66660b91abe508`) covers Business isolation, access revocation audit and Owner constraints, but the focused tests do not establish an eight-resource append-failure/lost-ack/restart matrix.
+- `tests/test_request_boundary.py` has a negative trusted-context Owner wrapper check for Group creation; this is an authorization-boundary test, not a resource-family audit transaction matrix.
+- The current-main source exposes additional wrappers for `assignment` and `principal_identity`; D05 scope remains unchanged: Assignment deferred, PrincipalIdentity EC-01. Observed code does not expand EC-06.
+
+**Disposition:** source and scope map improved; atomicity evidence remains partial. No EC-06 row is promoted to CONFORMANT. The exact parent/scope binding and all-resource fault/ack matrix remain W1 blockers, along with D02/D04/Architecture-Security and AD-040 conditions.
+
+## 22. EC-05 evidence registration, metadata access and integrity — current-main source/test trace
+
+**Current-main baseline:** `298d551de3e6c2eb998dfac44131bd2e618e6170`.
+- Service source: `src/group_foundation/evidence.py`, blob `7e6378694d65ee288cbf1e8949860f31e508e572`.
+- Trusted facade source: `src/group_foundation/application.py`, blob `222590f30a1e7f61f5344c4ec3842dd8cc656ad2`.
+- Evidence reference tests: `tests/test_evidence_registry.py`, blob `ba6f51d21944b524ce28a322f1b9e25a9fe62b21`.
+- Trusted identity/facade tests: `tests/test_trusted_identity.py`, blob `fa6aec99bd32ac13fe3404ef3eb898ce00219fa9`.
+
+### Registration path
+
+1. `FoundationApplication.register_evidence_as` derives a trusted employee ID and calls `EvidenceRegistryService.register` (`application.py:591–604)).
+2. Service validates required fields, uploader registration, supported/existing target resource, duplicate evidence ID and content constraints (`evidence.py:183–201)).
+3. It derives the resource-reference key, digest and metadata, then publishes bytes through `content_store.put_scoped` before opening the SQLite metadata/audit transaction (`evidence.py:203–216)).
+4. Inside the repository transaction it adds EvidenceRecord and appends `evidence.register` with actor=employee, resource=evidence ID, scope=resource-reference key, outcome=`stored_unverified` (`evidence.py:228–236)).
+5. If metadata/audit work raises, it attempts content deletion. If compensation fails, the original registration exception is preserved with cleanup failure as its cause; a scoped orphan may remain for read-only discovery (`evidence.py:237–248)).
+
+The trusted registration facade does **not** invoke `require_scope` or another exact Group/Company/Business permission check. This is explicitly characterized by `test_register_evidence_as_currently_does_not_require_exact_scope_permission` in `tests/test_trusted_identity.py:268`. That test documents current behavior; it is not an accepted policy or authorization grant. Do not add an inferred permission or runtime check before the required D02/D05 and Architecture/Security disposition.
+
+### Registration and content-store tests
+
+`tests/test_evidence_registry.py` names the following relevant tests:
+- `test_register_compensates_content_object_on_base_exception` (line 82).
+- `test_failed_compensation_preserves_primary_error_and_reports_scoped_orphan` (line 111).
+- `test_register_audit_append_failure_rolls_back_metadata_and_compensates_content` (line 156).
+- `test_register_records_digest_and_starts_unverified` (line 202).
+- `test_filesystem_content_and_sqlite_metadata_survive_full_restart` (line 333).
+- `test_receipt_mismatch_cleanup_failure_preserves_primary_error_and_reports_orphan` (line 458).
+- `test_register_append_then_error_rolls_back_metadata_audit_and_content` (line 555).
+
+These prove selected SQLite/reference-store compensation, append-failure, append-then-error rollback, digest metadata and restart behavior. They do not prove distributed atomicity between an arbitrary production object store and SQLite, a durable typed receipt, exact operation identity/read-back after process restart, or recovery from ambiguous object-store put acknowledgement.
+
+### Metadata access and integrity verification
+
+- `FoundationApplication.get_evidence_as` and `verify_evidence_integrity_as` allow the uploader or enrolled Owner, audit missing/denied/allowed access, and append an allowed access event before returning metadata or invoking the verifier (`application.py:619–665`). This is an uploader-or-Owner rule, not proof of exact organizational-scope permission.
+- `test_metadata_read_is_audited_without_exposing_content` (trusted identity tests line 734), `test_missing_evidence_lookup_is_audited_as_denied` (747), `test_non_uploader_evidence_metadata_and_integrity_access_are_denied_and_audited` (769), and `test_integrity_verification_access_and_result_are_both_audited` (756) characterize these paths.
+- `test_integrity_access_audit_failure_prevents_verifier_invocation` (line 1019) proves that an allowed-access audit failure prevents verifier invocation; `test_verifier_failure_occurs_after_allowed_access_audit` (1050) proves the allowed access event can precede a later verification failure.
+- Service-level `test_integrity_status_and_audit_roll_back_together_on_sqlite_append_failure` (line 492) and `test_integrity_append_then_error_rolls_back_status_and_audit` (line 596) cover SQLite reference rollback, including append-then-error.
+- The read-only `check_integrity` path does not mutate metadata or audit history (`test_read_only_integrity_check_does_not_mutate_evidence_or_audit`, line 430; tamper variant line 443). It is distinct from the audited state-mutating `verify_integrity` path.
+
+### Open W1 conditions
+
+Exact-scope authorization and negative cross-scope tests; separate authorization action definitions for register/metadata/content/integrity/history; object-store put acknowledgement ambiguity; process interruption and compensation-failure discovery; production object-store/SQLite composition; typed D02 append outcome, stable source identity and exact-event read-back; post-read append/result binding; complete snapshot-pinned audit history; D04 minimization; Architecture/Security review and AD-040 independent assurance.
+
+**Disposition:** evidence/test trace expanded only. No authorization policy inferred, no permission added, no runtime changes, no CONFORMANT status, no production or external operation authorized.

@@ -12757,3 +12757,11 @@
 - `286c6b38bcf6` docs(w1): clarify AST census callable classification
 
 <!-- activity-event:push:286c6b38bcf694993bf806175b37ebeaab9dbdf6 -->
+
+## 2026-12-12T20:34:16.083Z — Push to refs/heads/feat/w1-d05-ast-producer-census-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d9cd96da3dd` ci(w1): report constructor callables precisely
+
+<!-- activity-event:push:2d9cd96da3dd072439e01f090e1d9ebac28fd352 -->

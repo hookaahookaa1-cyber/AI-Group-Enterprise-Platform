@@ -8301,3 +8301,11 @@
 - First line: W1 inventory expansion checkpoint on `tia/w1-producer-sink-inventory-20261212` (latest documentation commit `d557962a55beb95699c240edc4c140821b090028`).
 
 <!-- activity-event:comment:7644668484 -->
+
+## 2026-12-12T04:45:35.367Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eba49e7005af` revert(docs): restore W1 inventory to branch-only working baseline
+
+<!-- activity-event:push:eba49e7005afa8a52baba6fcb4f34e0121eb71a5 -->

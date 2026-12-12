@@ -449,3 +449,19 @@ PR #1399 merged as `2ee981ba140672d3c4907f8d41b99634ca33e0ea`.
 1. Refactor PermissionGovernanceMixin, ApprovalWorkflowMixin and IdentityLifecycleService to use provider-neutral read ports.
 2. Refactor FoundationApplication and TIA workforce candidate verification; complete direct/indirect SQLite census.
 3. Compose full PostgreSQL FoundationApplication and prove exact same-connection identity, authorization, audit, workforce/capability, task and effect participation. No migration/cutover until reconciliation and W1 Architecture/Security gates pass.
+
+
+## 29. Foundation authorization/identity service read-port increment completed — 2026-12-12
+
+PR #1400 merged as `a8f43c5413c260ba48f96a1c41fa3fc8f3529693`.
+
+- PostgreSQL and in-memory repositories now expose reads for authority rules, role permissions, assignments, individual/scoped grants and approvals.
+- PermissionGovernanceMixin, ApprovalWorkflowMixin, ScopedAccessMixin, AccessController, IdentityLifecycleService and FoundationActiveWorkforceAssignmentVerifier no longer depend on in-memory collection attributes.
+- PostgreSQL integration tests verify permission grant/revoke/deny, identity suspension with grant revocation, active workforce assignment and Owner approval workflow with independent review.
+- PostgreSQL conformance **446 passed** (48924526863); Final Enterprise Batch Acceptance **SUCCESS** (48924526853); Project Activity Ledger **SUCCESS** (48924526883).
+
+### Next implementation increment
+
+1. Refactor remaining FoundationApplication collection reads and inject PostgreSQL identity binding/session/workload-replay stores rather than selecting SQLite based only on a generic connection.
+2. Implement PostgreSQL FoundationCandidateVerificationAdapter over the provider-neutral workforce/identity/assignment ports and complete direct/indirect SQLite census.
+3. Compose full PostgreSQL FoundationApplication and prove exact same-connection identity, authorization, audit, workforce/capability, task and effect participation. No cutover until reconciliation and W1 Architecture/Security gates pass.

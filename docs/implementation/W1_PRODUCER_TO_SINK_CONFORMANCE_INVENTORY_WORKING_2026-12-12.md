@@ -1729,6 +1729,28 @@ Other nearby strings are also separate: `tia.rfq.submit` is an authorization per
 
 The 9-Dec Architecture/Security review of the five D02 semantics accepted the design direction for continued planning only. It did not accept the later consolidated PR #1286 plus PR #1288 adapter findings. The 10-Dec Owner-led current-main challenge explicitly records D02 as NOT CROSS-DOMAIN ACCEPTED and lists R1–R8 as OPEN. Therefore the existence of the earlier five-semantic review must not be represented as approval to implement the four SQLite corrections. The adapter findings remain the exact worklist; implementation remains held pending the applicable D02/D04/D05/D01 and Architecture/Security disposition.
 
+### 7.4 D02 SQLite reference-adapter current-main evidence
+
+The current-main re-fetch confirms the source blobs still match the 10-Dec bounded adapter review:
+
+| File | Current-main blob SHA | Role |
+|---|---|---|
+| `src/group_foundation/audit_contract.py` | `0576d4954340b96d5e15b2e4ba009988ff2a6a6d` | V1 envelope, identity, typed receipt and exact-lookup value objects |
+| `src/group_foundation/audit_adapters.py` | `0edd3b406f2d3957500d134bee7847644c6185cc` | in-memory and SQLite reference adapters |
+| `tests/test_foundation_audit_contract.py` | `2c49cce87fbd9066d2122d0d6693436b6b861bee` | value-object validation |
+| `tests/test_foundation_audit_adapters.py` | `f5352c1fc346fd90b974e9c9a292edd95b914718` | adapter identity/transaction/lost-ack/concurrency/exact-read tests |
+
+The four previously recorded implementation gaps remain present in the current source and are not inferred from a stale PR description:
+
+1. `BEGIN IMMEDIATE` failure returns REJECTED without proving exact identity absence; an earlier attempt may already have committed.
+2. An append error inside a caller-owned transaction can return UNKNOWN without retaining `transaction_ref` or staged identity registration, leaving the owner without the normal staged resolution path.
+3. `resolve_staged` depends on process-local `_staged_by_transaction`; a new adapter instance cannot resolve a persisted staged receipt after restart.
+4. `FOUND_CONFLICT` during staged resolution is collapsed into `AppendDisposition.REJECTED`, losing the typed integrity-conflict signal at the receipt boundary.
+
+Existing positive tests remain valuable and should be retained. The bounded review already covers same-identity/same-content, conflict lookup, commit/rollback, lost standalone/outer-UoW commit acknowledgement, concurrency and standalone persistence after connection reopen. The missing integrated probes are specifically: locked begin with an already durable exact event; caller-UoW append error plus resolution after commit/rollback; adapter restart with a previously staged receipt; and staged conflict propagation/quarantine.
+
+The review also identifies two contract-level decisions beyond those four code gaps: bind transaction references to the actual UoW owner/connection rather than trusting an arbitrary string, and define adapter-specific proof for `NOT_FOUND_COMPLETE`. These must be resolved before the correction is considered conformant. SQLite remains reference-only; the in-memory adapter remains a conformance double.
+
 ### 7.3 D01/D04 status reconciliation
 
 The bounded D01 and D04 EC-class reviews are usable decisions within their stated remits. They do not accept the consolidated D01 draft as a generic operational state machine and do not accept the TIAApplication D04 provenance proposal. Preserve the source-specific D04 ToolBroker decision separately from the TIAApplication proposal. No retention, legal hold, deletion, export, historical-read permission, severity, paging, retry-count, RTO or RPO value is inferred.

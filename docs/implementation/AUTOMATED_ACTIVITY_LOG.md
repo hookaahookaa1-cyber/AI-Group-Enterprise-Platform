@@ -13222,3 +13222,11 @@
 - `d480bf7ba1c6` docs(project): clarify EC09 cross-domain handover
 
 <!-- activity-event:push:d480bf7ba1c627be9c8ea1b7843c5a01fb0f1798 -->
+
+## 2026-12-12T20:44:02.579Z — Push to refs/heads/docs/w1-ec09-cross-domain-status-reconcile-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `097b6e12cda7` docs(tia): clarify EC09 source-specific cross-domain status
+
+<!-- activity-event:push:097b6e12cda7e5d51f9b77f85e71fc72624ee15d -->

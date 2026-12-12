@@ -145,11 +145,11 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
         ).fetchone()[0]
         self.assertEqual(count, 1)
 
-    def test_same_identity_different_content_is_rejected_without_overwrite(self):
+    def test_same_identity_different_content_reports_conflict_without_overwrite(self):
         self.adapter.append(self.event)
         conflicting = replace(self.event, outcome="DENIED")
         receipt = self.adapter.append(conflicting)
-        self.assertEqual(receipt.disposition, AppendDisposition.REJECTED)
+        self.assertEqual(receipt.disposition, AppendDisposition.CONFLICT)
         lookup = self.adapter.read_exact(conflicting)
         self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_CONFLICT)
         self.assertEqual(lookup.stored_envelope, self.event)

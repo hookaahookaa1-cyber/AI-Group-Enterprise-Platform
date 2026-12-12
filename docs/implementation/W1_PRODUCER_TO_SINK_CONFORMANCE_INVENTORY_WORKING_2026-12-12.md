@@ -3004,3 +3004,52 @@ The FND-039–041 tests characterize current behavior where an audit append exce
 
 No EC-08 row is promoted to CONFORMANT by this pass. The bounded D05 action/actor dispositions are recorded as policy decisions only. FND-061's integrated concrete-sink test gap and D02 identity/acknowledgement/read-back/recovery gaps remain open; FND-062's source-specific read-after-access and transaction proof remain open. D04's accepted ToolBroker minimization objective remains conditional and is not silently implemented here. No runtime code, schema, API, permissions, production composition or producer migration changed.
 
+## 46. EC-09 provider reconciliation, provider usage and model usage source/test revalidation (12 December 2026)
+
+**Evidence basis:** current W1 branch source and tests re-opened at the branch head immediately before this documentation update. This is a source/test-path revalidation only. D05-W1-EC09-001 remains APPROVE-WITH-CONDITIONS for its exact ten Foundation action values; D02 technical contract remains NOT ACCEPTED.
+
+### 46.1 Bounded streams and exact event boundary
+
+The three source/outbox families remain separate:
+
+1. **Provider-attempt reconciliation — FND-063.** `SQLiteTIAReconciliationStore` coordinates the reconciliation case, tool invocation and provider usage reservation using one caller-managed SQLite connection. Terminal case transition and reconciliation audit-outbox insertion share the source transaction. `ReconciliationOutboxRelay` maps only the three D05 exact `tia.provider_reconciliation.*` values. Owner-approved overrun settlement is a distinct branch whose EC-03 approval artifact and approval evidence remain separate from its EC-09 terminal settlement event.
+2. **Provider usage — FND-064.** `SQLiteProviderUsageGuard` maintains provider reservation/settlement/release state and a separate provider-usage audit outbox. The shared `ReconciliationOutboxRelay` maps only the three exact D05 `tia.provider_usage.*` values. This stream carries provider metering/receipt metadata; it is not proof of payment authorization or independent provider attestation.
+3. **Model usage — FND-065.** `SQLiteModelUsageGuard` maintains a separate LOCAL/FREE Business-scoped model invocation quota/reservation lifecycle and model audit outbox. `SQLiteModelUsageAuditOutboxRelay` separately resolves a role/worker actor, persists the resolved Foundation actor, appends the deterministic event and acknowledges the source row after append/confirmation. Its lifecycle is RESERVED, COUNTED, OUTCOME_UNCERTAIN and RELEASED; model invocation accounting is not provider billing/settlement.
+
+The exact Foundation action values remain:
+- Reconciliation: `tia.provider_reconciliation.settle_confirmed_result`, `tia.provider_reconciliation.release_confirmed_not_executed`, `tia.provider_reconciliation.owner_approved_usage_overrun`.
+- Provider usage: `tia.provider_usage.reservation_recorded`, `tia.provider_usage.settled`, `tia.provider_usage.released_before_invocation`.
+- Model usage: `tia.model_usage.reservation_created`, `tia.model_usage.released_before_invocation`, `tia.model_usage.invocation_counted`, `tia.model_usage.invocation_outcome_uncertain`.
+
+No wildcard action family is approved. EC-03 approval artifacts, EC-08 `tia.tool.invoke`, EC-10 witness records and EC-12 credential/secret lifecycle remain distinct.
+
+### 46.2 Source and composition findings
+
+- `src/tia/agents/reconciliation.py` defines `ReconciliationAuditSink` as an injected Protocol. Inspect/pre-decision/transaction-failure/ambiguous/partial-mismatch calls are not made durable by the terminal outbox merely because that outbox exists. No concrete production implementation for those service-level calls was established in this bounded review.
+- `src/tia/agents/reconciliation_outbox.py` implements append-or-confirm using deterministic Foundation event identity and exact immutable content comparison before source acknowledgement. A failed or unconfirmed row remains pending; bounded batch delivery isolates row failures.
+- Provider usage `reserve(..., audit_event=None)` and `settle(..., audit_event=None)` permit omission of the audit envelope. Their state/outbox atomicity applies only when the caller supplies the required envelope. Pre-invocation release requires an envelope and validates reservation-bound identity. This leaves caller coverage/composition as a material gap.
+- Model usage has its own transactional outbox and relay. `build_tia_agent_runtime` wires the model relay only when the executor is a `RoutedLLMRoleExecutor`; the actor resolver and credential/trust dependencies are injected. The inspected factory is an explicit reference composition, not proof of production deployment or live provider/model activation.
+- The three local SQLite source stores and Foundation reference repository do not establish independent failure domains, production backup/restore, separate administrator custody or independent witness durability.
+
+### 46.3 Existing tests and what they prove
+
+**FND-063 / FND-064 —** `tests/test_tia_reconciliation_outbox.py` includes named cases for terminal reconciliation relay, retry after Foundation append-before-ack, cancellation with source row pending, append committed/response lost confirmation, incomplete/duplicate/conflicting read-back rejection, provider-usage settlement/outbox atomicity, append failure pending, distinct pre-invocation release, and payload-free health. `tests/test_tia_reconciliation.py` covers authorization before inspection, SoD, evidence verification, exact coordinated ledger states, no-execution proof, over-reservation rejection, partial failure and ambiguous final-audit behavior. `tests/test_platform_usage.py` covers reservation/settlement policy, idempotency, scope isolation, reopen persistence and outbox acknowledgement transaction ownership. `tests/test_tia_usage_overrun.py` covers Owner approval binding/revalidation, same-connection constraints and rollback scenarios.
+
+**FND-065 —** `tests/test_tia_model_usage_governance.py` covers Business-scoped quota, duplicate attempts, uncertain outcome consumption, exact pre-invocation release identity, persistence/reopen and concurrency. `tests/test_tia_model_usage_audit.py` covers transactional source outbox insertion, worker-bound actor resolution, append-then-transport-error confirmation, unavailable/incomplete/ambiguous/conflicting Foundation reads, source-ack failure/retry, SQLite commit/lost-response cases, restart persistence and bounded batch isolation.
+
+These are substantive reference-adapter test suites. They do not establish that every production provider reserve/settle caller supplies an audit envelope, that the reconciliation service-level Protocol has a concrete production sink, that the relay is scheduled/composed in production, or that the model actor resolver is configured with a production-trusted credential source.
+
+### 46.4 Conformance and closure boundary
+
+No FND-063/FND-064/FND-065 row is promoted to CONFORMANT by this revalidation. Existing source/outbox tests are not a substitute for D02 acceptance, production composition evidence or independent assurance. The following remain open:
+
+- exhaustive producer/caller coverage for optional provider-usage envelopes;
+- concrete and attributable service-level reconciliation audit sink or explicit accepted exclusion;
+- authoritative production relay and scheduler composition for all three streams;
+- trusted model role/worker actor resolver configuration and production credential binding;
+- D02 typed acknowledgement, exact immutable read-back, source-ack ambiguity and restart/failure recovery semantics across each actual adapter;
+- D01 handling of pending/ambiguous settlement without blind retry;
+- D04 minimization/provenance and financial metadata review;
+- Architecture/Security failure-domain and trust review; AD-040 independent assurance.
+
+No runtime, schema, API, provider, credential, permission, payment, procurement, production, or deployment behavior changed. No test was run in this documentation-only pass. W1 remains OPEN / BLOCKING W2.

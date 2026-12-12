@@ -2872,3 +2872,12 @@ Two existing service test modules now contain new tests against the current serv
 The assertions cover event ID, actor, action, resource type/ID, business scope and outcome. The injected append-then-error case deliberately exercises the shared SQLite transaction rollback path. It is not characterized as a distributed lost-ack or D02 UNKNOWN/recovery test.
 
 **Execution status:** test code has been committed to the working branch but has not yet been executed in a Python test environment. These tests are authored, not passed. D09 fit and Catalog application-service test cases from §34 remain unimplemented. No runtime code changed, no conformance row promoted, and no W1 acceptance inferred.
+
+
+## 36. D09 workforce-fit Foundation mirror tests — authored, execution pending (12 December 2026)
+
+The full Company Factory-to-D09 E2E test module now asserts the exact Foundation event tuple for both HUMAN and AI_AGENT fit-assessment paths. Each assertion checks deterministic event ID, actor, action, resource type/ID, business scope, status-derived outcome, semicolon-joined reason codes and supplied `created_at`.
+
+A further test injects Foundation audit append rejection on the HUMAN path and asserts the immutable assessment snapshot and matching Foundation event are both absent after rollback.
+
+These test assertions have been added to the existing end-to-end fixture; they have not been executed. Append rejection is a same-transaction failure case, not a D02 lost-ack/recovery claim. Catalog application-service tests remain outstanding.

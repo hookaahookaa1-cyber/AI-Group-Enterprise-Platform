@@ -5,7 +5,7 @@
 ## Repository baseline
 
 - Default branch: `main`
-- Verified current main commit: `64212762db03c82da2254ad62c8cd23ddfdf8dae`
+- Previously recorded main commit: `64212762db03c82da2254ad62c8cd23ddfdf8dae` (superseded by the current comparison base recorded below)
 - Latest merged PR: [#1403](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1403)
 - TIA Owner decision: [TIA-DEC-2026-12-10-01](../governance/TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md)
 
@@ -77,3 +77,13 @@ Continue the W1 contract gate before any producer migration or W2 start:
 5. Migrate no producer until the relevant D01/D02/D04/D05 and Architecture/Security acceptance criteria are met.
 
 This checkpoint records delivered implementation and test evidence only. It does not close W0/W1, accept W2, or authorize TIA production activation.
+
+## W1 current-main verification delta — operational assessment (12 December 2026)
+
+The current branch comparison reports `main` base `298d551de3e6c2eb998dfac44131bd2e618e6170`; this supersedes the older main SHA recorded in the historical reconciliation above. The W1 branch remains six commits ahead and zero behind at the time of this check.
+
+The current-main TIA application source maps the conditional actions `tia.operational_analysis.run` and `tia.operational_analysis.reuse` to `TIAApplication.run_operational_assessment_as`. That method authorizes with `tia.analysis.run`, performs the assessment inside the Foundation repository transaction, and then audits resource `operational_assessment` using the returned assessment ID and business ID. The distinct permission string does not classify either audit action. Both remain UNKNOWN / NOT_PROVABLE pending exact D05 disposition.
+
+The operational orchestration test covers persistence, versioning, reuse, incremental module reassessment, history round-trip and business scoping, but does not assert the Foundation audit event. The API test composition wires the route and assessment service to a shared in-memory SQLite connection; it is not evidence of production composition or a production transaction guarantee. The detailed source/test mapping and closure boundary are recorded in the W1 inventory.
+
+No runtime code, policy classification or producer migration was changed in this pass.

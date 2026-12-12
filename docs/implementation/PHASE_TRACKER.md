@@ -3476,11 +3476,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - R1/R2/R3/R5/R8 remain OPEN/DEFERRED. R4/R7 remain bounded to SQLite reference semantics. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
 
-## TIA P1 country/product research coverage planner — 2026-12-12
+## TIA P1 country/product research coverage planner — merged 2026-12-12
 
-- Issue #1413; implementation branch `feat/tia-research-coverage-planner-20261212`.
+- Issue #1413 closed by PR #1414, merged to main as `33645f82cec07028a1924eaed8312022e2da48c8`; exact tested head `c6bd9e090c7c2a5558616313f4d91a8a545c80c6`.
 - Adds an immutable in-memory plan draft bound to exact TradeRequest ID/version and Group/Company/Business scope.
 - Creates separate country/product selectors for target-market, supplier, origin, buyer, destination and transit roles; exact duplicate pairs are deduplicated without normalizing country aliases or collapsing distinct roles.
 - Coverage remains UNKNOWN and source IDs remain empty until governed D03 coverage evidence exists. No source selection, HS inference, legal-jurisdiction inference, D03 write, persistence, provider call or external research is included.
-- Exact-head focused and enterprise CI pending; no test pass claimed.
+- Exact-head D03 Research Integration Contract Tests run 49022496211: 36 tests passed; TIA PostgreSQL Persistence Conformance run 49022496059: 450 passed; Final Enterprise Batch run 49022496072: 1,052 passed, 0 failures, 0 errors, 0 skipped; Project Activity Ledger run 49022496008 succeeded.
 - This TIA-side increment is parallel non-production work only. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

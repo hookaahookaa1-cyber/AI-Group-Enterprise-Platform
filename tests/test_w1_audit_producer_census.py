@@ -47,6 +47,24 @@ def second():
                 '"request.read"',
             )
 
+    def test_local_foundation_auditevent_definition_is_counted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "group_foundation"
+            root.mkdir()
+            (root / "events.py").write_text(
+                """
+class AuditEvent:
+    pass
+
+def emit():
+    return AuditEvent(event_id="local-1")
+""",
+                encoding="utf-8",
+            )
+            report = build_census(root)
+            self.assertEqual(report["foundation_constructor_count"], 1)
+            self.assertEqual(report["foundation_constructors"][0]["constructor"], "AuditEvent")
+
     def test_parse_errors_are_reported_and_never_silently_omitted(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

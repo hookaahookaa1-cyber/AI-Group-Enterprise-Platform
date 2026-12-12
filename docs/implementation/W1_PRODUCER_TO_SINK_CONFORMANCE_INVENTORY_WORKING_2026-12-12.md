@@ -4393,3 +4393,35 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - Required follow-up: preserve exact Group scope and Owner/evidence binding; add or identify accepted-adapter evidence for durable commit-ack loss, exact event read-back/conflict and restart/retry; reconcile any alternate repository composition before claiming adapter-wide conformance.
 
 **Disposition:** §79 is bounded source/decision/test reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no witness mapping authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## Evidence registration, integrity and access-event boundaries — inventory §80
+
+### EC-05 and exact D05 boundary
+- Revalidated `src/group_foundation/evidence.py` (blob `7e6378694d65ee288cbf1e8949860f31e508e572`), `tests/test_evidence_registry.py` (blob `ba6f51d21944b524ce28a322f1b9e25a9fe62b21`), `tests/test_trusted_identity.py`, D05-W1-EC05-001 and exact row dispositions FND-056/FND-057.
+- FND-056 `evidence.register` and FND-057 `evidence.integrity_check` are EXCLUDED_WITH_REASON from the organizational-scope witness schedule because their scope is a resource-reference key `{resource_type}:{resource_id}`, not canonical Group/Company/Business scope. They remain native EC-05 Foundation evidence records/events; exclusion is not deletion, omission from native audit, or permission to infer organizational scope.
+- D05 EC-05 separately includes facade access actions `evidence.metadata_read`, `evidence.integrity_verify` and `audit_history.read`. Keep these access attempts distinct from the content registration event, integrity-check result, EC-03 evidence references, EC-10 witness records and EC-11 completeness/recovery proof. No download/export producer is inferred.
+
+### Registration: content-first and compensation boundary
+- `EvidenceRegistryService.register` validates uploader registration, supported target-resource existence, evidence ID uniqueness, filename/content/size constraints, then writes bytes to the content store before opening the Foundation metadata/audit transaction.
+- The content-store receipt is checked against submitted byte count and SHA-256 before metadata persistence. A mismatch triggers scoped deletion; if cleanup also fails, the primary mismatch error is preserved and the cleanup failure is attached as cause, with a possible orphan.
+- Metadata insert plus deterministic `audit:evidence:register:{evidence_id}` append share a Foundation repository transaction. On any BaseException from that transaction, the service attempts content deletion compensation; if compensation fails, it re-raises the original registration failure with cleanup failure as cause. This can still leave an orphan requiring read-only discovery/operator review; no automatic orphan deletion is authorized.
+- Existing evidence-registry tests cover registration audit append rejection compensation, append-then-error rollback, BaseException compensation, failed compensation/orphan reporting, receipt mismatch plus cleanup failure, filesystem/SQLite restart and content integrity. They do not prove independent object-store/metadata atomic commit or durable cross-store lost-ack resolution.
+
+### Integrity result vs integrity access
+- `verify_integrity` reads scoped bytes, calculates size/SHA-256, then transactionally updates the EvidenceRecord status and appends `evidence.integrity_check`. That result event uses a fresh UUID per verification attempt; its reason is a fixed verification note, not content bytes.
+- The trusted application facade first appends `evidence.integrity_verify` access outcome and only then calls the verifier. A failed access-audit append prevents verifier invocation; a verifier failure after the allowed access append leaves the access event without a corresponding integrity result. Preserve this as two distinct lifecycle events, not a single success/failure event.
+- Existing tests prove integrity status + result audit rollback together on SQLite append failure and append-then-error; read-only `check_integrity` does not mutate evidence/audit; verifier failure after allowed access leaves only the access event.
+
+### Exact-scope authorization and read-boundary gaps
+- `register_evidence_as` derives trusted employee identity and calls `EvidenceRegistryService.register`; neither facade nor service invokes the exact-scope `require_scope` authorization path. The focused test `test_register_evidence_as_currently_does_not_require_exact_scope_permission` deliberately registers Business evidence without a scoped grant and labels this a characterization of the current gap, not desired policy.
+- Metadata and integrity access permit the uploader or enrolled Owner. `test_uploader_metadata_read_is_currently_allowed_outside_active_business_scope` demonstrates an uploader can read evidence for another Business outside active Business scope. This is not exact-scope authorization proof.
+- Access audit events use fresh UUIDs. A missing-record read is recorded as denied; unauthorized cross-uploader access is recorded as denied. Append failure on metadata/history access can replace the intended denial or prevent the metadata result from returning. These are evidence-access occurrence events, not proof of complete history.
+- D05 requires exact-scope authorization review and negative cross-scope tests before technical acceptance. No access, download or export permission is granted by this inventory.
+
+### D02/D04 follow-up
+- Required: define exact actor/resource/scope authorization for registration, metadata and integrity access; add negative cross-scope and Owner/uploader boundary tests; fault-test content receipt mismatch, metadata commit ambiguity, audit rejection/lost acknowledgement, failed compensation and orphan discovery; preserve access-event vs integrity-result ordering; prove accepted-adapter durability and exact event resolution; preserve evidence bytes outside audit metadata.
+- Audit-history access remains a request/access event only. Filtered Foundation history does not prove pinned snapshot, high-water mark, expected count, gap/duplicate detection or terminal completeness. No complete-history claim or export/download capability is inferred.
+
+**Disposition:** §80 is bounded source/decision/test reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no witness mapping or access expansion authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

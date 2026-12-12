@@ -6700,3 +6700,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48922274268:1:success -->
+
+## 2026-12-12T02:58:36.714Z — PR #1396 closed: feat(foundation): persist evidence decisions policies and audit history in PostgreSQL
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e08ad37832508eae7fecd24b56f99766f7e01ec6
+- Base: main
+- Merged: true
+- Merge commit: e21aee9efffab72ff49d9321e652adc457bfea16
+
+<!-- activity-event:pull_request:closed:5786965060:e08ad37832508eae7fecd24b56f99766f7e01ec6 -->

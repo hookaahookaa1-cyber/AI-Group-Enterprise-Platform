@@ -415,3 +415,28 @@ class PostgreSQLFoundationGovernanceStore:
             request=request, approval=approval, permission=permission,
             authority_rules=rules, owner_employee_ids=owner_employee_ids,
         )
+
+
+    def get_approval_request(self, request_id: str) -> ApprovalRequest | None:
+        row = self._connection.execute(
+            """SELECT request_id,action,scope_key,requester_id,preparer_id,status,
+                      reviewer_id,reviewer_outcome,approver_id,decision_reason,evidence_refs,
+                      created_at,updated_at
+               FROM approval_requests WHERE request_id=%s
+               UNION ALL
+               SELECT request_id,action,scope_key,requester_id,preparer_id,status,
+                      reviewer_id,reviewer_outcome,approver_id,decision_reason,evidence_refs,
+                      created_at,updated_at
+               FROM scoped_approval_requests WHERE request_id=%s
+               LIMIT 1""",
+            (request_id,request_id),
+        ).fetchone()
+        if row is None:
+            return None
+        return ApprovalRequest(
+            row[0],row[1],row[2],row[3],row[4],ApprovalRequestStatus(row[5]),
+            reviewer_id=row[6],reviewer_outcome=row[7],approver_id=row[8],
+            decision_reason=row[9],
+            evidence_refs=tuple(item for item in row[10].split("\\n") if item),
+            created_at=row[11],updated_at=row[12],
+        )

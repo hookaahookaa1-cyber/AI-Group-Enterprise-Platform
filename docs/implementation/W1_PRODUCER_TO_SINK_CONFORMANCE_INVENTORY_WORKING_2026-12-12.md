@@ -3594,3 +3594,117 @@ The Final Enterprise job log states: `Ran 1052 tests`, `OK`, and `FINAL ENTERPRI
 5. No runtime or test code changed in this documentation update; no phase acceptance, merge, deployment, producer migration, provider activation or external action is authorized.
 
 **Disposition:** exact-head repository CI is GREEN for the seven visible workflows at `4a8d3a0cfec7769470de0ffc82cc43f9355cadf2`. This is a regression/acceptance test result within the stated suite boundary, not W1 acceptance.
+
+
+## 58. Injected audit-port source/test assertion reconciliation — 12 December 2026
+
+This section adds a bounded assertion-level review of the previously inventoried injected audit ports. It distinguishes (a) code ordering, (b) same-connection transaction composition, (c) what the focused tests actually assert, and (d) what remains unproved. Source/test references below are on this branch. This is characterization only.
+
+### 58.1 Task Output — strongest local transaction/fault evidence, still not Foundation conformance
+
+Inspected:
+- `src/group_operating_systems/tasks/outputs.py`
+- `tests/test_task_output_application_service.py`
+
+The service wraps submit, review-queue read and review operations in its injected `transaction_context`. Its constructor verifies that task, execution-contract and output repositories expose the same connection. Submit persists or reuses the output and then calls `record_task_output_event`; review saves the updated output and then calls the sink. The review-queue path filters the queue and then records `output.review_queue.read` before returning.
+
+The focused tests provide more than happy-path assertions:
+- submit persists a digest/evidence-backed record and checks `output.submit`;
+- replay with the same key returns the same record and changed content conflicts;
+- authorization/evidence and contract failures prevent the relevant write/audit;
+- queue results are reviewer-filtered and the queue-read action is asserted;
+- audit failure on a new submit leaves no output row and closes the SQLite transaction;
+- audit failure on replay preserves the pre-existing output;
+- audit failure on review leaves the prior submitted status/version intact.
+
+These tests establish rollback behavior for the service's SQLite source repositories under the test's shared connection and transaction factory. They do **not** establish that an injected production audit sink shares that physical connection, that it writes a Foundation AuditEvent, that it returns a typed durable receipt, or that the receipt can be read back after restart. The source constructor's connection check covers task/contract/output repositories, not the audit sink.
+
+**Disposition:** retain Task Output's D05-bounded five-action inclusion only. Do not promote the port to a configured Foundation producer or infer cross-store atomicity. The test rollback evidence is local service/UoW evidence, not D02 acceptance.
+
+### 58.2 Task Creation — local rollback assertion; sink participation remains external to connection checks
+
+Inspected:
+- `src/group_operating_systems/tasks/application.py`
+- `tests/test_task_creation_application_service.py`
+
+The service checks task and execution-contract repositories share a connection, then creates the task, attaches the contract and calls `record_task_created` inside the injected transaction context. The focused test `test_audit_failure_rolls_back_task_and_contract` injects a failing audit fake and asserts both source records are absent afterward. The positive test asserts the task, contract and one audit-fake event are present.
+
+This proves the fake's exception aborts the source transaction in the test composition. It does not prove a concrete production sink is enlisted in that same transaction or has durable Foundation acknowledgement. The service's repository identity check does not inspect the sink's connection.
+
+**Disposition:** Task Creation remains outside EC-07; no Foundation producer equivalence or production composition is inferred.
+
+### 58.3 Task Handoff — transaction context around source state and sink call; focused assertions are not a full fault matrix
+
+Inspected:
+- `src/group_operating_systems/tasks/handoffs.py`
+- `tests/test_task_handoff_workflow.py`
+
+The service checks its task, execution-contract and handoff repositories share a connection. Create and respond/transition operations call the handoff audit sink from within the injected transaction context after the relevant repository create/save. The focused tests assert successful handoff state and event metadata, scope/owner/evidence guards, and status transitions.
+
+The reviewed test excerpts do not establish a sink that participates in the source connection, a durable receipt, restart read-back, or a complete audit-failure matrix for each create/transition outcome. A shared transaction factory plus repository connection checks is not proof that the injected sink is enlisted.
+
+**Disposition:** Handoff remains outside EC-07. No new handoff action, receiver acceptance or escalation event class is added.
+
+### 58.4 Operations Read — audit occurs inside the declared source transaction context, but the context is not a durable witness
+
+Inspected:
+- `src/group_operating_systems/operations/query_service.py`
+- `tests/test_operations_query_service.py`
+
+Task and handoff reads/list operations obtain records and call the read audit sink inside the injected transaction context. Service-catalog filtering occurs before entering that context and its audit call. The workload report builds its aggregates and audits within the context. The tests assert exact-scope authorization, no audit after authorization denial, and expected operation/result-count metadata.
+
+The test audit object is an in-memory fake. The assertions do not inject an audit failure after a successful read, prove a durable read receipt, prove sink enlistment in the repository transaction, or exercise restart recovery. Thus the source ordering is better characterized than “audit after return”, but it remains insufficient for D02 completeness and durable acknowledgement.
+
+**Disposition:** Operations Read remains outside the approved EC-07 action boundary. Do not infer a complete-history/read-receipt guarantee.
+
+### 58.5 Evaluation Run — start/completion/replay audit brackets execution and persistence
+
+Inspected:
+- `src/group_operating_systems/evaluation/runner.py`
+- `tests/test_department_evaluation_runner.py`
+
+The runner records `evaluation.replay` before returning an existing run; records `evaluation.started` before executing cases; creates the completed run record; then records `evaluation.completed`. The repository and audit sink are independent injected dependencies, and the inspected runner does not declare a shared transaction context or typed acknowledgement between them.
+
+The tests assert successful run persistence and the final `evaluation.completed` event, plus idempotent replay and `evaluation.replay`. They do not establish behavior when the start audit fails, execution fails after start, persistence succeeds but completion audit fails, or the audit sink acknowledges ambiguously.
+
+**Disposition:** Evaluation Run remains outside EC-07. D05 extension and D02 actor/scope/source/ack mapping remain required; evaluation assertions are not release-quality acceptance.
+
+### 58.6 Workload Credential Exchange — post-issuance audit exception can misclassify an issued credential
+
+Inspected:
+- `src/group_foundation/cloud_run_workload_identity.py`
+- `tests/test_cloud_run_workload_identity.py`
+
+The exchange invokes the credential issuer, validates the returned credential, records `issued`, and returns the credential. The same broad `except Exception` catches an exception from that `issued` audit call and then attempts to record `denied` before re-raising. Therefore, if issuance succeeds but the `issued` audit append fails, the caller may receive an exception even though the credential side effect may already have occurred; the fallback `denied` record can misstate that outcome. This is source ordering, not proof that every issuer has a particular side effect.
+
+The focused tests cover successful issuance/audit, replay denial, unknown/inactive registration and bounded lifetime. They do not inject an audit failure after issuer success or assert an issuance reconciliation/idempotency outcome.
+
+**Disposition:** Workload Exchange remains a deferred EC-01 candidate. No runtime behavior change is authorized by this characterization; the existing governing issuance/reconciliation contract and Architecture/Security disposition must resolve semantics first.
+
+### 58.7 Human and Agent matching — reservation precedes success audit
+
+Inspected:
+- `src/group_operating_systems/hr/matching.py`
+- `src/group_operating_systems/workforce/agent_matching.py`
+- `tests/test_human_talent_registry.py`
+- `tests/test_agent_capability_registry.py`
+
+Both verifier paths reserve capacity/task slot before recording a successful match audit. Failed reservation is also audited before the verifier raises its ineligible result. The focused tests exercise repository reservation concurrency/release and verifier success/authorization behavior, using local match-audit fakes. The reviewed verifier code does not declare a transaction context that joins the reservation operation and the audit call.
+
+Accordingly, an audit exception after successful reservation is a possible source-side effect ambiguity; the inspected tests do not characterize it with a failing sink and do not prove an atomic reserve-plus-audit unit of work. The separate profile-service transaction contexts do not establish the verifier's reservation/audit transaction.
+
+**Disposition:** Talent Match and Agent Capability Match remain UNCLASSIFIED / D05 DECISION REQUIRED. No EC-07 inclusion or Foundation event equivalence is inferred.
+
+### 58.8 Consolidated evidence and remaining closure requirements
+
+| Port | Source ordering / test evidence established | Material proof still absent |
+|---|---|---|
+| Task Output | Source mutation/read-queue and sink call inside transaction context; same connection among source repositories; submit/replay/review audit-failure rollback tests | Production sink composition, sink enlistment, typed receipt, Foundation event mapping, restart read-back |
+| Task Creation | Task + contract + sink call in transaction context; failing fake rolls back task and contract | Production sink composition/enlistment and durable Foundation receipt |
+| Task Handoff | Handoff create/save and sink call inside transaction context; same connection among source repositories | Complete audit-fault matrix, production sink enlistment, typed receipt/read-back |
+| Operations Read | Several read/list/report audit calls inside transaction context; denial prevents read/audit in test | Durable read receipt, sink enlistment, audit-failure and restart evidence |
+| Evaluation Run | Replay/start/completion ordering and successful/replay assertions | Start/completion failure matrix, shared transaction or approved protocol, durable receipt |
+| Workload Exchange | Issuer then issued audit; broad exception may attempt denied after issued-audit failure | Post-issuance audit-fault test and approved issuance reconciliation semantics |
+| Human / Agent Match | Reservation precedes success audit; repository reservation tests | Atomic reserve-plus-audit semantics and audit-fault characterization |
+
+No code/test/schema/API/permission/event-class changes were made. No injected port is reclassified as a Foundation AuditEvent producer. No production composition, cross-stream bridge, durable receipt, restart reconciliation, or phase acceptance is inferred. D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 remains NOT ASSIGNED / NOT STARTED; W1 / Issue #521 remains OPEN / BLOCKING W2.

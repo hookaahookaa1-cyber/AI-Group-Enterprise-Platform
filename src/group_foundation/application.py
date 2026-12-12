@@ -108,15 +108,25 @@ class FoundationApplication:
             or getattr(self.repository, "workload_replay_store", None)
         )
         if self.workload_replays is None:
-            if repository_connection is not None and not sqlite_backed:
-                raise ValueError("A non-SQLite Foundation repository must provide or receive a workload replay store")
-            self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
-            if self.workload_replays is None:
-                self.workload_replays = (
-                    SQLiteWorkloadCredentialReplayStore(repository_connection)
-                    if sqlite_backed else InMemoryWorkloadCredentialReplayStore()
-                )
-                setattr(self.repository, "_workload_replay_store", self.workload_replays)
+            if sqlite_backed:
+                self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
+                if self.workload_replays is None:
+                    self.workload_replays = SQLiteWorkloadCredentialReplayStore(repository_connection)
+                    setattr(self.repository, "_workload_replay_store", self.workload_replays)
+            elif repository_connection is not None and hasattr(repository_connection, "info"):
+                if repository_connection.info.transaction_status != 0:
+                    raise ValueError("PostgreSQL Foundation application composition requires an idle connection")
+                from .postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
+                self.workload_replays = PostgreSQLWorkloadCredentialReplayStore(repository_connection)
+                # The application owns this one-time schema initialization boundary.
+                repository_connection.commit()
+            elif repository_connection is not None:
+                raise ValueError("A non-SQLite Foundation repository must provide a workload replay store")
+            else:
+                self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
+                if self.workload_replays is None:
+                    self.workload_replays = InMemoryWorkloadCredentialReplayStore()
+                    setattr(self.repository, "_workload_replay_store", self.workload_replays)
         workload_configured = any((workload_credential_verifier, workload_expected_issuer, workload_expected_audience))
         if workload_configured:
             if workload_credential_verifier is None or not workload_expected_issuer or not workload_expected_audience:

@@ -139,3 +139,10 @@ Inventory §18 now maps FND-012–017 and FND-018–027 source constructor sites
 These are bounded reference-repository test witnesses, not D02 producer conformance. Exact per-row action/actor/scope assertions, typed append receipt, stable source identity, exact-event recovery, production sink composition and independent witness remain open. No row was marked CONFORMANT and no policy disposition changed.
 
 Documentation/source mapping only; no runtime/test code change and no application tests run.
+
+
+## W1 identity trust-boundary evidence refinement (12 December 2026)
+
+Inventory §19 maps FND-032–035 to current-main source/test blobs and named test scenarios. The evidence records an important semantic distinction: request-boundary authentication audit append rejection can replace the primary authentication denial/error, whereas the scoped-access denial helper preserves DENIED/NOT_FOUND while audit delivery remains best-effort/UNKNOWN. Identity lifecycle tests exercise SQLite append-then-error rollback of status, grants and audit rows. Supporting trusted-identity/session-administration suites cover verified actor derivation, correlation binding, session invalidation, reopen and audit-history limitations.
+
+These suites do not establish D02 typed acknowledgement, stable source identity, exact-event read-back, production sink composition or independent witness. FND-032–035 remain UNKNOWN / NOT_PROVABLE for full producer-to-sink conformance. No runtime/test code or policy disposition changed; no application tests were run.

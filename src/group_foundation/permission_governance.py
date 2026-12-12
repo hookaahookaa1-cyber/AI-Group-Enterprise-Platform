@@ -31,20 +31,20 @@ class PermissionGovernanceMixin:
             raise InvalidRecordError("Rule ID, action and scope are required")
         if approver_type != "OWNER_ONLY":
             raise InvalidRecordError("Only OWNER_ONLY authority is supported until delegated authority is explicitly approved")
-        definition = self.repository.permission_catalog.get(action)
+        definition = self.repository.get_permission_definition(action)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE or not definition.owner_reserved:
             raise InvalidRecordError("Authority rules require an active Owner-reserved catalogue permission")
         if scope_key.startswith("group:"):
             group_id = scope_key.removeprefix("group:")
-            if not group_id or group_id not in self.repository.groups:
+            if not group_id or self.repository.get_group(group_id) is None:
                 raise RecordNotFoundError("Authority rule must reference an existing Group scope")
         elif scope_key.startswith("company:"):
             company_id = scope_key.removeprefix("company:")
-            if not company_id or company_id not in self.repository.companies:
+            if not company_id or self.repository.get_company(company_id) is None:
                 raise RecordNotFoundError("Authority rule must reference an existing Company scope")
         elif scope_key.startswith("business:"):
             business_id = scope_key.removeprefix("business:")
-            if not business_id or business_id not in self.repository.businesses:
+            if not business_id or self.repository.get_business(business_id) is None:
                 raise RecordNotFoundError("Authority rule must reference an existing Business scope")
         else:
             raise InvalidRecordError("Authority rule scope must be an exact Group, Company or Business key")
@@ -67,7 +67,7 @@ class PermissionGovernanceMixin:
     ) -> ApprovalAuthorityRule:
         if actor_id != self.owner_id:
             raise AccessDeniedError("Only the Owner may activate or retire approval authority rules")
-        current = self.repository.authority_rules.get(rule_id)
+        current = self.repository.get_authority_rule(rule_id)
         if current is None:
             raise RecordNotFoundError(f"Authority rule not found: {rule_id}")
         target = AuthorityRuleStatus(target)
@@ -120,7 +120,7 @@ class PermissionGovernanceMixin:
     ) -> PermissionDefinition:
         if actor_id != self.owner_id:
             raise AccessDeniedError("Only the Owner may activate or retire permissions")
-        current = self.repository.permission_catalog.get(permission_id)
+        current = self.repository.get_permission_definition(permission_id)
         if current is None:
             raise RecordNotFoundError(f"Permission not found: {permission_id}")
         target = PermissionStatus(target)
@@ -153,29 +153,29 @@ class PermissionGovernanceMixin:
             raise AccessDeniedError("Role-permission mappings require explicit Owner approval")
         if not mapping.permission.strip():
             raise InvalidRecordError("A permission identifier is required")
-        definition = self.repository.permission_catalog.get(mapping.permission)
+        definition = self.repository.get_permission_definition(mapping.permission)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             raise AccessDeniedError("Role mappings require an active permission catalogue entry")
-        if mapping.role_id not in self.repository.roles:
+        if self.repository.get_role(mapping.role_id) is None:
             raise RecordNotFoundError(f"Role not found: {mapping.role_id}")
         if not any(
             assignment.role_id == mapping.role_id
             and self._assignment_scope_covers_scope(assignment, mapping.scope)
-            for assignment in self.repository.assignments.values()
+            for assignment in self.repository.list_assignments(role_id=mapping.role_id)
         ):
             raise AccessDeniedError(
                 "Role permission scope must be covered by an active assignment for that role"
             )
-        if mapping.scope.group_id not in self.repository.groups:
+        if self.repository.get_group(mapping.scope.group_id) is None:
             raise RecordNotFoundError(f"Group not found: {mapping.scope.group_id}")
         if mapping.scope.company_id is not None:
-            company = self.repository.companies.get(mapping.scope.company_id)
+            company = self.repository.get_company(mapping.scope.company_id)
             if company is None:
                 raise RecordNotFoundError(f"Company not found: {mapping.scope.company_id}")
             if company.group_id != mapping.scope.group_id:
                 raise InvalidRecordError("Role permission company must belong to its group")
         if mapping.scope.business_id is not None:
-            business = self.repository.businesses.get(mapping.scope.business_id)
+            business = self.repository.get_business(mapping.scope.business_id)
             if business is None:
                 raise RecordNotFoundError(f"Business not found: {mapping.scope.business_id}")
             if business.group_id != mapping.scope.group_id:
@@ -199,7 +199,9 @@ class PermissionGovernanceMixin:
             raise AccessDeniedError("Only the Owner may revoke a role-permission mapping")
         with self.repository.transaction():
             self.repository.revoke_role_permission(mapping_id)
-            mapping = self.repository.role_permissions[mapping_id]
+            mapping = self.repository.get_role_permission(mapping_id)
+            if mapping is None:
+                raise RecordNotFoundError(f"Role-permission mapping not found: {mapping_id}")
             self.repository.append_audit(AuditEvent(
                 event_id=f"audit:role-permission-revoke:{mapping_id}",
                 actor_id=actor_id, action="role_permission.revoke",

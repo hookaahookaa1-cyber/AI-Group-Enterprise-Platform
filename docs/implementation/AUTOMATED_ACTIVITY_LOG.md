@@ -8817,3 +8817,11 @@
 - `e2a7b8da44a8` docs(tia): reconcile W1 evidence closure ledger
 
 <!-- activity-event:push:e2a7b8da44a8cbca2cdd0bb5eb141bbc14710bfb -->
+
+## 2026-12-12T15:57:03.280Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `80c2f08f6832` docs(tia): refine workload identity evidence mapping
+
+<!-- activity-event:push:80c2f08f68325da2484850b37585d1d8a5738969 -->

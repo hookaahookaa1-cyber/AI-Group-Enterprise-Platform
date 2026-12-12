@@ -53,7 +53,7 @@ def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str
             for alias in node.names:
                 if alias.name.startswith("group_foundation"):
                     bound = alias.asname or alias.name.split(".")[0]
-                    module_aliases[bound] = alias.name
+                    module_aliases[bound] = alias.name if alias.asname else alias.name.split(".")[0]
 
     return event_aliases, module_aliases
 
@@ -110,6 +110,7 @@ class _SourceVisitor(ast.NodeVisitor):
         self.module_aliases = module_aliases
         self.class_stack: list[str] = []
         self.callable_stack: list[str] = []
+        self.callable_line_stack: list[int] = []
         self.foundation_constructors: list[dict[str, Any]] = []
         self.non_foundation_constructors: list[dict[str, Any]] = []
         self.calls: list[dict[str, Any]] = []
@@ -125,12 +126,16 @@ class _SourceVisitor(ast.NodeVisitor):
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         self.callable_stack.append(node.name)
+        self.callable_line_stack.append(node.lineno)
         self.generic_visit(node)
+        self.callable_line_stack.pop()
         self.callable_stack.pop()
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
         self.callable_stack.append(node.name)
+        self.callable_line_stack.append(node.lineno)
         self.generic_visit(node)
+        self.callable_line_stack.pop()
         self.callable_stack.pop()
 
     def visit_Call(self, node: ast.Call) -> None:
@@ -153,6 +158,7 @@ class _SourceVisitor(ast.NodeVisitor):
                 "constructor": resolved_name,
                 "enclosing_class": class_path,
                 "enclosing_callable": callable_path,
+                "enclosing_callable_line": self.callable_line_stack[-1] if self.callable_line_stack else None,
                 "keyword_expressions": keywords,
             })
         else:
@@ -180,7 +186,7 @@ class _SourceVisitor(ast.NodeVisitor):
             }
             self.calls.append(call_record)
             if not is_foundation and (
-                "audit" in leaf.lower() or leaf in AUDIT_LIKE_METHODS
+                "audit" in call_name.lower() or leaf in AUDIT_LIKE_METHODS
             ):
                 self.audit_like_calls.append(call_record)
 
@@ -236,7 +242,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
             key = (relative, class_path, helper_name)
             helper_contexts[key] = {
                 "path": relative,
-                "line": constructor["line"],
+                "line": constructor["enclosing_callable_line"] or constructor["line"],
                 "enclosing_class": class_path,
                 "helper": helper_name,
                 "qualified_callable": callable_path,
@@ -282,7 +288,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
 
     return {
         "schema_version": 1,
-        "source_root": str(source_root),
+        "source_root": Path(root).as_posix(),
         "files_scanned": len(files),
         "parse_error_count": len(parse_errors),
         "foundation_constructor_count": len(foundation),

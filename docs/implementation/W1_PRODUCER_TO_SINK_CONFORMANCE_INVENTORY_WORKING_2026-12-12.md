@@ -2569,3 +2569,46 @@ The following gates remain cumulative. A local test or one producer's successful
 - No application tests were run for this documentation update.
 
 **Next evidence work:** close the remaining exact-row and source/actor/scope/transaction mappings without changing semantics; then assemble the package-level acceptance matrix and a single batched test plan. Any gate requiring an Owner, Architecture/Security, D01/D02/D04/D05 or AD-040 decision stays explicitly blocked while independent evidence work continues.
+
+
+## 30. FND-039–042 workload authentication — targeted source and test revalidation (12 December 2026)
+
+**Evidence baseline:** current main 298d551de3e6c2eb998dfac44131bd2e618e6170. This section refines the earlier §24 statement that FND-039–042 lacked direct persisted-row assertions in the bounded test search. It does not change the EC-01/D05 disposition or claim conformance.
+
+### 30.1 Exact source rows and current source locations
+
+- **D05 source schedule:** docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md, blob c66cfc08307fe747ab5e73073178adce2156b6b3, rows at lines 72–75. All four rows are EC-01 / WITNESS_REQUIRED.
+- **Current producer source:** src/group_foundation/application.py, blob 222590f30a1e7f61f5344c4ec3842dd8cc656ad2. The source line locations have moved from the D05 schedule's historical locators; current action statements are at lines 222, 241, 265 and 284 respectively.
+
+| Row | Current action / resource | Current actor / scope / outcome | Source behavior |
+|---|---|---|---|
+| FND-039 | identity.workload.authentication.failure / workload_credential | SYSTEM / identity:workload / denied | Credential verification or replay-protection AuthenticationError is caught; a fresh random event ID is appended through _append_audit_in_transaction, then the public result is AccessDeniedError. The event uses generic credential_attempt; it does not identify an unverified principal. |
+| FND-040 | identity.workload.authentication.denied / workload_identity | SYSTEM / employee:{principal.employee_id} / denied | After verified claims resolve to a principal, inactive/missing/non-virtual employee or principal state is denied and audited. The resource ID is the resolved principal ID. |
+| FND-041 | identity.workload.assignment.denied / workload_identity | principal.employee_id / business:{scope.business_id} / denied | A missing active assignment matching employee, requested role and exact Group/Company/Business scope is denied and audited. The source checks the enumerated active assignment statuses; the event's Business scope is derived from the requested Scope. |
+| FND-042 | identity.workload.authentication.success / workload_identity | principal.employee_id / employee:{principal.employee_id} / authenticated | A bounded context must contain session ID, expiry and CSRF token. Foundation creates the session and appends the success event inside one repository.transaction(), then tracks the context. |
+
+**Source-specific transaction boundary:** src/group_foundation/trusted_identity.py, blob 210ff17ac6f6ad1b32b09bd0565c390cd8dbbb47, implements the workload replay guard. The SQLite replay store owns an independent consume/commit boundary and requires an idle connection (lines 596–634); _BoundedWorkloadCredentialVerifier consumes the credential ID before returning verified claims (lines 648–692). The later session creation plus FND-042 success append share the Foundation repository transaction. Do not flatten replay consumption and session/audit creation into one assumed transaction. The separate transaction-participant contract, blob 357a1ddb1be5d1c2a04b9d49d4b3ed3729c0a1d2, records this distinction at lines 11–37.
+
+### 30.2 Exact tests and what they do not prove
+
+- tests/test_tia_foundation_authorizer.py, blob e4d3116e7c23fd15a1cd2bc9fe02ad23940124c1:
+  - test_active_virtual_agent_receives_only_foundation_approved_capabilities (239) exercises a real Foundation application path and checks temporary session closure, but does not assert the FND-042 persisted event tuple.
+  - test_policy_bound_task_requires_worker_specific_foundation_identity (247), test_human_identity_cannot_authenticate_as_virtual_agent (283), test_agent_must_have_the_exact_active_role_assignment (288), test_workload_credential_cannot_be_replayed (304), and the SQLite replay tests (328, 338, 359, 392, 415) cover identity/worker/role/replay behavior. They do not assert FND-039–042 event rows.
+  - test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor (447) directly asserts the separate FND-061 tia.tool.invoke events (action/resource/actor/scope/outcome/attempt and payload minimization). It is not an assertion of the four EC-01 workload-authentication events.
+- tests/test_trusted_identity.py, blob fa6aec99bd32ac13fe3404ef3eb898ce00219fa9:
+  - test_authentication_success_and_failure_are_audited_without_credentials (669) asserts human authentication success/failure and credential minimization; it is not workload-authentication event coverage.
+  - TrustedAuthenticationAtomicityTests.test_failed_success_audit_rolls_back_new_sqlite_session (line 884) and test_success_audit_append_then_error_rolls_back_new_sqlite_session (line 919) cover human authentication success/session atomicity, not FND-042 workload success.
+- docs/implementation/W1_EC12_TIA_PRE_SERVICE_DENIAL_SOURCE_MAP.md, blob 54e6c49f1da265f0882ad0147739a5cd0169d514, identifies that Foundation authorization failures can occur before ToolBroker's started event. It does not provide a persisted-row assertion for FND-039–042.
+
+**Bounded negative finding:** in the inspected EC-01 decision, Foundation workload-authentication source, test_tia_foundation_authorizer.py, test_trusted_identity.py, and the pre-service denial map, no dedicated test was identified that asserts the complete persisted Foundation event tuple for each of FND-039, FND-040, FND-041 and FND-042, or injects rejection/append-then-error/lost acknowledgement for each of those four event appends. This is a bounded search finding, not a claim that no such test exists anywhere in the repository.
+
+### 30.3 Remaining D02 evidence
+
+1. Add direct exact-row assertions for all four outcomes, including event ID behavior, actor namespace, resource type/ID, exact scope, outcome, timestamp/correlation presence where supplied, and absence of credentials/token/CSRF/raw provider error material.
+2. Fault-inject audit append rejection and append-then-error independently for FND-039, FND-040 and FND-041. Preserve the known authentication denial separately from audit-delivery failure; current _append_audit_in_transaction can propagate an append exception in place of the intended AccessDeniedError, and no source-specific test in the inspected suites characterizes that behavior.
+3. Fault-inject FND-042 success append failure and append-then-error with a workload identity; prove session rollback and reopen behavior. The human-authentication analogue is not a substitute.
+4. Characterize replay-marker commit followed by later principal/assignment denial: the replay marker is already consumed even though no workload session is created. Preserve this independent boundary in retry semantics; do not promise replayability or rollback without a separately reviewed design.
+5. Resolve lost-ack behavior with stable source identity and exact read-back. The current four event IDs are random per call and the source append API does not return a typed receipt.
+6. Keep FND-039–042 WITNESS_REQUIRED. D02 cross-domain acceptance, D01 operational handling, D04 minimization/provenance, Architecture/Security review and AD-040 independent assurance remain prerequisites.
+
+**Disposition:** source behavior and relevant neighboring tests are now mapped more precisely; direct exact-event and workload-specific append-fault evidence remains NOT MAPPED / OPEN. No row is CONFORMANT. No runtime/test changes or application tests were performed.

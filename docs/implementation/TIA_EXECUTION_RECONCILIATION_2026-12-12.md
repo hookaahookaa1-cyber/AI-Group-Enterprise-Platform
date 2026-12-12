@@ -184,3 +184,18 @@ Inventory §24 adds exact test names and line references for human authenticatio
 FND-051/FND-056/FND-057 remain cross-referenced to §22; FND-052–055 to §20; FND-060 to §21. FND-058–059 still need exact SoD test mapping; FND-063–065 need separate reconciliation/provider/model outbox-to-relay mapping; FND-066–077 retain §14's exact test findings and gaps.
 
 Documentation/source/test-name mapping only. No runtime/test changes, no application tests run, no D05 or policy change, and no CONFORMANT status.
+
+
+## FND-058–059 and FND-063–065 exact test mapping (12 December 2026)
+
+Inventory §25 now maps the SoD draft/approval rows and all three EC-09 source streams to exact test names and line numbers.
+
+- FND-058 draft: direct policy registry tests plus SQLite append-then-error rollback/reopen.
+- FND-059 approval: exact Owner approval/stale request tests plus approval append-then-error status/audit rollback/reopen. D05 remains WITNESS_REQUIRED; Foundation SQLite audit rollback is not independent witness proof.
+- FND-063 reconciliation terminal outbox: deterministic event, append-before-ack retry, lost response exact read-back, incomplete/ambiguous/conflicting read fail-closed, cancellation and batch isolation.
+- FND-064 provider usage: source settlement/outbox atomicity, append failure pending, pre-invocation release, payload-free health and acknowledgement transaction tests.
+- FND-065 model usage: source/outbox atomicity, role/worker actor resolver, Business-scope checks, lost append/source-ack acknowledgement, restart and Postgres relay tests.
+
+The three EC-09 streams remain distinct. Production relay scheduling/composition and independent witness durability are not established by these bounded tests. The prior NOT MAPPED test-index labels are closed for these five rows only; conformance remains open and D05 dispositions unchanged.
+
+Documentation/source/test-name mapping only. No runtime/test changes, no application tests run, no paid usage/provider activation, no policy expansion, and no row marked CONFORMANT.

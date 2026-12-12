@@ -183,7 +183,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ModelUsageAuditRelayError, "unsupported model-usage audit event type"):
             self.relay.relay_one(item.outbox_id)
-        self.assertEqual(self.repository.audit_events, ())
+        self.assertEqual(tuple(self.repository.audit_events), ())
         self.assertEqual(len(self.relay.pending()), 1)
 
     def test_reason_is_versioned_canonical_json_and_excludes_unapproved_payload(self):

@@ -2421,3 +2421,61 @@ D05: WITNESS_REQUIRED. The exact provisioning source and its fault/retry evidenc
 6. Catalog, venture, Owner-decision, workforce-preparation and Company Factory provisioning records/events remain distinct sources. Do not merge catalog domain events, Owner approval request/ApprovalRecord, Owner-decision preparation, workforce preparation, fit assessment or provisioning into one generic "approval" event.
 
 **Disposition:** exact test names mapped for FND-066–077. Direct Foundation event assertion gaps remain explicitly visible for FND-066/069, FND-075/076/077 as described. No D05 classification, permission, producer wiring or conformance status changed. No application tests were run.
+
+
+## 27. FND-061 ToolBroker and FND-062 TIAApplication — exact test/action mapping (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. This section adds bounded exact test mapping and preserves the policy and source boundaries. It does not mark either producer conformant.
+
+### 27.1 FND-061 — ToolBroker Foundation audit sink
+
+- **Source:** `src/tia/agents/audit_sink.py`, blob `e9c66bb7acf0f890dd1426b55e566ae38d01b50e`; `src/tia/agents/tool_broker.py`, blob `3cf8f1d422fc27115fd5a6146c36df7f95be40b6`.
+- **Exact Foundation event:** action `tia.tool.invoke`, resource `tia_tool_invocation`, resource ID = task ID, Business/Company/Group scope selected from the typed task Scope, outcome = source-native ToolBroker outcome. Sink uses random `tia-audit:{uuid4()}` event ID and appends through injected `RegistryRepository.append_audit` (None return); reason contains task/tool/idempotency/payload digest/approval and optional attempt metadata, not raw payload.
+- **D05 disposition:** `D05-W1-FND061-001`, source decision blob `b371b257d54c69f3ddf56cb1abe32140f4a68bce`:
+  - policy-bound READ_ONLY: FOUNDATION_ONLY;
+  - policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT: WITNESS_REQUIRED;
+  - role-only execution with role ID as event actor: UNKNOWN / NOT_PROVABLE for every effect class.
+  This is mixed disposition; do not generalize policy-bound test evidence to role-only execution.
+
+**Exact tests:**
+- `tests/test_tia_foundation_authorizer.py`, blob `e4d3116e7c23fd15a1cd2bc9fe02ad23940124c1`:
+  - `test_policy_bound_worker_claim_persists_authenticated_worker_as_foundation_tool_actor` (447) is the strongest integrated worker→Foundation authentication→ToolBroker→Foundation sink test. It verifies the persisted event action/resource/task/correlation/Business scope, started/completed outcomes, authenticated employee actor and attempt reference; the adapter separately receives the role ID; raw payload/secret sentinel is absent.
+  - It uses the in-memory Foundation repository and a shared SQLite task/invocation ledger fixture. It is an integrated reference test, not proof of an independently durable production sink.
+- `tests/test_tia_tool_broker.py`, blob `5c0033d38fe0b97f816d31d4f67fc8e71f6aef8d`:
+  - `test_policy_bound_tool_audit_uses_worker_and_attempt_identity` (228) checks the audit port receives employee worker ID and attempt ID.
+  - `test_internal_write_records_start_and_completion` (673), `test_external_side_effect_requires_owner_approval_and_audit` (682), `test_external_side_effect_is_denied_without_approval_verifier` (700), `test_rejected_approval_blocks_external_adapter` (710), `test_adapter_timeout_is_recorded_as_unknown_side_effect_outcome` (720) cover effect/outcome sequencing in the fake audit port.
+  - `test_already_unknown_transition_does_not_repeat_reconciliation_or_terminal_audit` (730), `test_unknown_transition_failure_prevents_reconciliation_hook_and_terminal_audit` (784), `test_final_audit_failure_after_tool_execution_requires_reconciliation` (831) cover post-entry ambiguity and failure sequencing.
+  - `test_start_audit_lost_ack_retains_claim_and_blocks_same_identity_replay` (915), `test_start_audit_definite_rejection_also_retains_claim_without_typed_ack_contract` (942) show that both lost-ack and apparent rejection retain the claim because sink has no typed receipt.
+  - `test_mark_unknown_requires_exact_single_transition_and_confirms_same_unknown_row` (990), `test_mark_unknown_missing_exact_invocation_fails_closed` (1012), `test_mark_unknown_conflicting_terminal_state_fails_closed` (1027), `test_mark_unknown_lost_commit_ack_reads_back_exact_unknown_record` (1041), `test_concurrent_duplicate_claims_have_exactly_one_winner` (1075) cover invocation-ledger state, not Foundation append receipt.
+  - `test_unbound_tool_audit_preserves_role_id_as_role_reference` (1108) directly characterizes the role-only actor value; it does not convert role ID into an accepted human/non-human actor identity.
+  - `test_post_entry_reconciliation_hook_receives_raw_exception_object_characterization` (1288) is explicitly characterization, not approval of passing arbitrary exception objects to future adapters.
+- `tests/test_tia_runtime_composition.py`, blob `c808f7cd5694b677c14beef4b529eebd5bd99592`:
+  - `test_worker_and_tool_broker_share_required_foundation_authorizer` (34) verifies authorizer instance wiring only; its fixture does not execute a tool or prove a persisted ToolBroker event.
+
+**Gaps / limits:**
+1. The integrated persisted-event test proves only policy-bound READ_ONLY path with in-memory Foundation repository. The WITNESS_REQUIRED INTERNAL_WRITE/EXTERNAL_SIDE_EFFECT branches are represented by fake audit-sink tests; no independent witness receipt/anchor is proved here.
+2. Role-only execution remains supported by source, but `role_id` actor remains UNKNOWN / NOT_PROVABLE under D05. The role-only characterization test is not acceptance.
+3. Sink has random event ID per call, no typed COMMITTED/REJECTED/UNKNOWN result, no exact Foundation event-ID lookup/read-back, and no durable sink identity/restart recovery protocol. Invocation ledger state/read-back does not prove Foundation append state.
+4. ToolBroker effect-class ceiling and destination-fencing admission checks are conditional on `execution_policy`. The current concrete Discovery Candidate INTERNAL_WRITE adapter independently rejects unbound calls, but generic broker alone does not establish that all future injected effectful adapters fail closed.
+5. Runtime composition tests establish explicit caller-supplied dependency wiring; no production ToolRegistry, credential provider, worker lifecycle or production sink composition is established.
+6. D01/D02/D04 conditions, Architecture/Security review and AD-040 remain open. No external side effect, provider call, spend, outreach, witness bridge or production activation is authorized.
+
+### 27.2 FND-062 — TIAApplication shared audit helper and operational-analysis actions
+
+- **Source:** `src/tia/application.py`, blob `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5`; shared helper at line 106; operational assessment caller at line 601.
+- **Helper semantics:** random `tia-audit:{uuid4().hex}` event ID; authenticated Foundation employee ID actor; fixed `outcome="completed"`; `scope_key=business:{business_id}`; no reason, source correlation or source occurrence timestamp supplied by helper; direct `Foundation.repository.append_audit` returns no typed receipt.
+- **D05 disposition:** `D05-W1-FND062-001`, blob `29a5a6c22d2276554474daac3108d81a62bec638`, adds only five exact actions to the original 17, making 22 exact helper action values FOUNDATION_ONLY. Any unlisted helper value remains UNKNOWN / NOT_PROVABLE. The two dynamic operational-analysis values below are not in either exact action list.
+- **Exact API test:** `tests/test_api_tia_requests.py`, blob `4ee00eab40354f0b5d93f5432ace81222656318f`:
+  - `test_operational_assessment_api_is_authenticated_persisted_and_included_in_report` (251) checks CSRF denial, successful assessment, persistence/version, reuse, wrong-Business denial and report inclusion.
+  - At lines 309–311 it asserts that the Foundation repository's action set contains both `tia.operational_analysis.run` and `tia.operational_analysis.reuse`.
+  - The test does not assert the full event tuple (event ID, actor, resource type/ID, Business scope, outcome), append failure/append-then-error rollback, lost-ack read-back, or which exact invocation caused each action.
+- **Current disposition:** both `tia.operational_analysis.run` and `tia.operational_analysis.reuse` are UNKNOWN / NOT_PROVABLE for D05 exact-action policy coverage because they are not among the 22 exact actions in D05-W1-EC08-001 + D05-W1-FND062-001. A test asserting an action exists does not create D05 approval. Do not infer approval from permission `tia.analysis.run`; permission and emitted audit action are different fields and policy schedules.
+- **Transaction/source ordering:** `run_operational_assessment_as` authorizes `tia.analysis.run`, opens Foundation repository transaction, runs assessment, then emits one of the two dynamic helper actions and returns the result after transaction. The API test proves happy-path run and reuse, not append failure rollback or transaction-owner/connection behavior.
+- **Required next disposition:** preserve both exact dynamic values as UNKNOWN / NOT_PROVABLE pending an explicit D05 exact-action decision and D02/D04/Architecture-Security review. Do not rename them, silently map them to `tia.analysis.run`, or add them to the approved set through inventory work.
+
+### 27.3 Consolidated FND-061/FND-062 gap statement
+
+1. FND-061 has an integrated persisted-event test for policy-bound READ_ONLY only; WITNESS_REQUIRED effects, role-only actor attribution, typed Foundation acknowledgement/read-back, independent witness and production composition remain open.
+2. FND-062's existing API test checks both operational-analysis action strings are present but the two exact actions remain outside the 22-value D05 approved set. Their policy disposition is UNKNOWN / NOT_PROVABLE, not FOUNDATION_ONLY.
+3. The FND-061 and FND-062 source event IDs are random-per-call. Neither source helper/sink provides a stable semantic-transition ID or typed append receipt in the inspected interface.
+4. This mapping is evidence indexing only. No action/permission, actor schema, sink contract, witness bridge, provider, runtime behavior, deployment or production authority is changed. No application tests were run.

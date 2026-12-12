@@ -7988,3 +7988,14 @@
 - `ab301a7bd750` test(foundation): cover mapping row factory in migration runner
 
 <!-- activity-event:push:ab301a7bd750327e6da274c3d5d3974e8568145b -->
+
+## 2026-12-12T04:17:46.486Z — PR #1403 synchronize: test(foundation): verify PostgreSQL governance mapping rows
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ab301a7bd750327e6da274c3d5d3974e8568145b
+- Base: main
+- Merged: false
+- Merge commit: 52fee97ad92688873295371ad0dacf616cd327a4
+
+<!-- activity-event:pull_request:synchronize:5787659015:ab301a7bd750327e6da274c3d5d3974e8568145b -->

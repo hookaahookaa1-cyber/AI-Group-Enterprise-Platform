@@ -281,3 +281,10 @@ Inventory §34 converts the §33 bounded gaps into exact implementation-ready as
 The matrix keeps separate evidence streams separate: approval-request lifecycle vs Owner-decision create mirror; preparation/fit artifacts vs Foundation mirrors; Catalog's versioned domain-event stream vs Foundation AuditEvent. It also preserves Catalog's per-call UUID event identity and canonical scope-key format, and treats read audit actions as access-attempt records rather than history completeness.
 
 This is a test design plan only. No test code was added or run, no runtime changes were made, no D05 set was expanded, no D02 lost-ack semantics were inferred, and no row was promoted to CONFORMANT. D02 remains NOT CROSS-DOMAIN ACCEPTED; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## EC-07 test implementation progress (12 December 2026)
+
+Added service-level tests to the existing Owner-decision and D09 workforce-preparation test modules: exact Foundation event-tuple assertions, plus append rejection and append-then-error rollback coverage for D09 preparation and append-then-error rollback for Owner-decision creation. The checks explicitly distinguish transactional append-then-error rollback from D02 distributed lost-ack/UNKNOWN semantics.
+
+The new tests are committed but not yet executed; no passing result is claimed. D09 workforce-fit and Catalog application-service tests in inventory §34 remain outstanding. No runtime code changed and no conformance status was promoted.

@@ -405,7 +405,7 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
 
         domain_events = self.service.repository.list_events(case.case_id)
         self.assertEqual(
-            ["created", "submitted", "reviewed", "ceo_approved", "director_approved"],
+            ["created", "submitted", "reviewed", "ceo_decision", "director_decision"],
             [event["event_type"] for event in domain_events],
         )
         self.assertEqual(5, len(domain_events))

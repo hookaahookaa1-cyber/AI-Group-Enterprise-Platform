@@ -603,3 +603,48 @@ class PostgreSQLFoundationWorkforceRepository:
             (request_id,),
         ).fetchone()
         return None if row is None else self.provider_usage_overrun_store._decode(row[0])
+
+
+    def list_scoped_grants(
+        self, *, subject_id: str | None = None, permission: str | None = None,
+    ) -> tuple[ScopedPermissionGrant, ...]:
+        clauses = []
+        values = []
+        if subject_id is not None:
+            clauses.append("subject_id=%s")
+            values.append(subject_id)
+        if permission is not None:
+            clauses.append("permission=%s")
+            values.append(permission)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT grant_id,subject_id,permission,group_id,company_id,business_id,approved_by,active
+                   FROM scoped_permission_grants""" + where + " ORDER BY grant_id",
+                tuple(values),
+            ).fetchall()
+        return tuple(ScopedPermissionGrant(
+            row[0],row[1],row[2],Scope(row[3],row[4],row[5]),row[6],bool(row[7]),
+        ) for row in rows)
+
+    def list_role_permissions(
+        self, *, role_id: str | None = None, permission: str | None = None,
+    ) -> tuple[RolePermissionGrant, ...]:
+        clauses = []
+        values = []
+        if role_id is not None:
+            clauses.append("role_id=%s")
+            values.append(role_id)
+        if permission is not None:
+            clauses.append("permission=%s")
+            values.append(permission)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT mapping_id,role_id,permission,group_id,company_id,business_id,approved_by,active
+                   FROM role_permission_grants""" + where + " ORDER BY mapping_id",
+                tuple(values),
+            ).fetchall()
+        return tuple(RolePermissionGrant(
+            row[0],row[1],row[2],Scope(row[3],row[4],row[5]),row[6],bool(row[7]),
+        ) for row in rows)

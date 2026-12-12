@@ -2703,3 +2703,69 @@ The nested Company+Business path needs a four-event rollback assertion: Company 
 - Keep SYSTEM actor and enrolled Owner employee actor distinct; preserve `principal_identity` in EC-01 and `assignment` as deferred.
 - Existing Group and ReportingRelationship tests are positive bounded evidence, not a complete matrix. D05 conditions for per-resource scope/parent validation, D02, D01/D04, Architecture/Security and AD-040 remain open.
 - No runtime or test changes were made; no application tests were run; no EC-06 row is declared CONFORMANT.
+
+
+## 33. EC-07 Company Factory / D09 and Catalog approval — exact Foundation mirror-test coverage (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. This section distinguishes domain-artifact/event assertions from the separate Foundation AuditEvent mirror. It records only the bounded tests inspected; absence means not identified in that inspected set, not a repository-wide proof of absence.
+
+### 33.1 Exact source and test heads
+
+| Area | Source blob | Test blob | Relevant source behavior |
+|---|---|---|---|
+| Company Factory Owner decision | `src/group_operating_systems/strategy/company_factory_owner_decision.py` — `e253ce9152e27d1343473a765b38955c29b98120` | `tests/test_strategy_company_factory_owner_decision.py` — `cda56da82331d8571fb51372de2cc27d60b90197` | Creates immutable decision binding, Foundation approval request and Foundation event `company_factory.owner_decision.create` in one Foundation transaction |
+| Workforce preparation | `src/group_operating_systems/strategy/company_factory_workforce_preparation.py` — `961edcb34d86a9f4e70af660e32d993d37c3ab32` | `tests/test_strategy_company_factory_workforce_preparation.py` — `a8427c913b980a78b18ce29eb0f576e906f306a2` | Creates D09 preparation artifact and Foundation event `company_factory.workforce_preparation.create` in one Foundation transaction |
+| Workforce fit | `src/group_operating_systems/workforce/company_factory_fit_service.py` — `109f110944a35aa6dec5ec5f3374ba97f592edcf` | `tests/test_company_factory_d09_full_e2e.py` — `ad44fb3427864c448fa44860cd7e9c8c679ed5b0` | Creates immutable fit assessment and Foundation event `company_factory.workforce_fit.assess` in one Foundation transaction |
+| Catalog approval | `src/group_operating_systems/catalog/approval_application.py` — `3c44bb503c2c163e1302cc582ec2cc42545e6cdc` | `tests/test_catalog_approval_application.py` — `b7846c15457cd6cf453554efca388c8b8c97ae88` | Creates/updates catalog case and domain event, then appends separate Foundation AuditEvent inside shared Foundation transaction |
+
+### 33.2 Company Factory Owner-decision event
+
+Source `CompanyFactoryOwnerDecisionService.create_request` performs source-chain revalidation, creates the scoped Foundation approval request, persists the immutable Owner-decision binding, then appends:
+- action: `company_factory.owner_decision.create`
+- resource: `company_factory_owner_decision`
+- resource ID: supplied `decision_id`
+- actor: `requester_id`
+- scope: `business:{business_id}`
+- outcome: `draft`
+- event ID: deterministic `audit:company-factory-owner-decision:create:{decision_id}`
+
+The principal lifecycle test `test_exact_preflight_requires_independent_review_and_owner_decision` verifies final approval workflow outcomes by querying Foundation audit rows for resource type `approval_request` / request ID. That assertion covers the approval-request lifecycle; it does **not** query or assert the separate `company_factory_owner_decision.create` event. Other inspected Owner-decision tests cover stale readiness, requester/preparer separation and non-Owner final-decision denial, not the exact create-event tuple or append-failure rollback.
+
+### 33.3 Workforce preparation and fit
+
+Workforce preparation source appends:
+- action: `company_factory.workforce_preparation.create`
+- resource: `company_workforce_preparation`
+- resource ID: `preparation_id`
+- actor: `actor_id`
+- scope: `business:{decision.business_id}`
+- outcome: `draft`
+- event ID: deterministic `audit:company-factory-workforce-preparation:create:{preparation_id}`
+
+The test `test_d09_preparation_maps_roles_without_workforce_side_effects` verifies the draft artifact, persisted round-trip, exact scope/role mapping and absence of workforce activation side effects. `test_duplicate_preparation_is_rejected_without_second_audit_write` checks only that total Foundation audit-event count does not increase on duplicate rejection. Neither test asserts the exact preparation-event tuple or injects Foundation append rejection / append-then-error to prove artifact+event rollback.
+
+Workforce fit source appends:
+- action: `company_factory.workforce_fit.assess`
+- resource: `company_workforce_fit_assessment`
+- resource ID: `assessment_id`
+- actor: `actor_id`
+- scope: `business:{preparation.business_id}`
+- outcome: `result.status.value`
+- reason: semicolon-joined `result.reason_codes`
+- event ID: deterministic `audit:company-factory-workforce-fit:{assessment_id}`
+
+The end-to-end test `test_full_company_factory_to_d09_fit_assessment_persists_exact_source_and_policy_chain` verifies the assessment result, provenance references, persisted snapshot and absence of workforce/identity/permission side effects. It does not query or assert the Foundation fit-event tuple, nor inject Foundation append failure. The test's end-to-end name and source-chain coverage must not be interpreted as proof of the separate audit mirror.
+
+### 33.4 Catalog approval event distinction and test boundary
+
+The Catalog application writes its own versioned domain event (`catalog_approval_case_events`) and a separate Foundation AuditEvent. Source paths place case creation/transition and Foundation append within the same shared Foundation repository transaction. Observed Foundation actions include `catalog.approval.case.created`, `catalog.approval.submitted`, `catalog.approval.reviewed`, `catalog.approval.ceo_decision`, `catalog.approval.director_decision`, `catalog.approval.withdrawn`, and the bounded read actions `catalog.approval.case.read` / `catalog.approval.events.read`.
+
+The inspected `tests/test_catalog_approval_application.py` contains four repository-level tests: constructor transaction ownership, case/domain-event persistence, optimistic transition/domain-event persistence, and rollback of a case transition plus domain event when a synthetic exception is raised. It does not instantiate `CatalogApprovalApplicationService`, does not inject failure into `foundation.repository.append_audit`, and does not assert any exact Foundation mirror event. Therefore those tests do not prove cross-store/domain-event + Foundation-event atomicity at the application boundary.
+
+### 33.5 Bounded gaps and safe next work
+
+- Add service-level tests asserting exact Foundation event tuples for Owner-decision create, workforce-preparation create and workforce-fit assess, including actor/resource/scope/outcome/event ID.
+- Add append rejection and append-then-error fault tests for each of those three service paths; prove both the immutable artifact and Foundation event roll back together on the shared connection. Keep lost-ack/UNKNOWN semantics gated by accepted D02 receipt/recovery behavior.
+- Add Catalog application-service integration fixtures for create and each approved state transition; assert exact Foundation mirror tuple and domain-event rollback when Foundation append rejects or raises after append. Preserve the distinct Catalog domain event stream and Foundation AuditEvent.
+- Do not infer production composition, independent witness durability, or complete-history proof from these shared-SQLite reference tests.
+- No source/runtime/test changes were made; no application tests were run; no EC-07 row is promoted to CONFORMANT. D02 remains NOT CROSS-DOMAIN ACCEPTED; D01/D04 conditional review, Architecture/Security and AD-040 remain open.

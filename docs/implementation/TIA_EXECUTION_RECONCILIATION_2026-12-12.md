@@ -94,3 +94,10 @@ Current-main `ScopedAccessMixin._append_denial_audit` catches denial-audit appen
 This closes the earlier denial-masking behavior only. It does **not** provide durable denial evidence or a trusted incident/notification handoff. The D01 EC-02 gap review confirms that trusted incident creation and trusted notification creation methods are absent; direct low-level inbox/incident writes would bypass the trusted application boundary, and the SLA incident handler is source-specific rather than a generic exception channel.
 
 Operationally, keep the authorization result DENIED/NOT_FOUND and the denial-event delivery state UNKNOWN / NOT_PROVEN. D01 Option A remains recommended for design review only, NOT ACCEPTED; no generic event, queue, incident/notification API, permission or runtime behavior was added. Exact current-main source/test SHAs and closure conditions are recorded in the W1 inventory.
+## FND-001–FND-077 source/line reconciliation (12 December 2026)
+
+Revalidated the complete bounded D05 direct-constructor schedule against current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. The 77 scheduled rows map to 21 source files; current blob SHAs and actual constructor line positions (including shared helper constructors and the TIAApplication helper fan-in distinction) are recorded in inventory §12. Count reconciliation is 77/77 across those 21 files.
+
+Test-family evidence pointers and explicit NOT MAPPED boundaries are recorded in inventory §13. This is not a row-level conformance claim: multiple families still lack exact test-name/assertion mapping, and none of this establishes typed append acknowledgement, exact-event read-back, complete history, restart recovery, production composition or independent witness receipt. The 11 injected/alternate audit ports remain a separate population.
+
+No runtime code, tests, policy classifications or producer behavior changed. No application test suite was run in this source-mapping pass.

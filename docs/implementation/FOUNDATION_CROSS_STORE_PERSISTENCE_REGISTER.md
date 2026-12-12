@@ -866,4 +866,19 @@ PR #1395 merged as `109a0b574476d1f4bc8b5434e458dbce7241cb72`.
 - Same-connection UoW rollback was tested across governance records, workforce, identity binding/session, capability profile and Foundation audit.
 - PostgreSQL 17 conformance [48921628449](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48921628449): **433 passed**. Final Enterprise Batch Acceptance [48921628360](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48921628360): **SUCCESS**. Project Activity Ledger [48921628446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48921628446): **SUCCESS**.
 
-**Boundary:** this does not implement the full Foundation `RegistryRepository` or `FoundationApplication`. Evidence records, decisions, policies, audit listing and remaining Foundation services remain. No SQLite data migration, runtime cutover, W1 acceptance or production readiness is claimed.
+**Boundary:** this does not implement the full Foundation `RegistryRepository` or `FoundationApplication`. Permission catalogue update and ProviderUsageOverrunApproval persistence remain, followed by full FoundationApplication composition and provider-neutral contract acceptance. No SQLite data migration, runtime cutover, W1 acceptance or production readiness is claimed.
+
+
+## 25. PostgreSQL Foundation evidence, decision, policy and audit-history records — PR #1396
+
+PR #1396 merged as `e21aee9efffab72ff49d9321e652adc457bfea16`.
+
+- Added caller-managed PostgreSQL EvidenceRecord metadata persistence and read-back. Source/content identity, uploader and digest metadata remain immutable; only verification status/time/note can be updated. Content bytes remain outside this store.
+- Added DecisionRecord and PolicyRecord persistence, read-back and lifecycle updates.
+- Refactored `DecisionPolicyService` to use provider-neutral scope, decision, policy and Owner-identity read methods while retaining the existing transition, Owner-approval and preparer/reviewer separation rules.
+- Added parameterized PostgreSQL audit-history filters for correlation ID, resource type and resource ID, with deterministic chronological ordering.
+- Extended the RegistryRepository protocol and in-memory reference implementation with evidence/decision/policy/Owner reads.
+- Same-connection UoW rollback tested across evidence, decisions, policies and audit.
+- PostgreSQL 17 conformance [48922274275](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922274275): **437 passed**. Final Enterprise Batch Acceptance [48922274268](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922274268): **SUCCESS**. Project Activity Ledger [48922274250](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922274250): **SUCCESS**.
+
+**Boundary:** the PostgreSQL workforce repository now implements the majority of RegistryRepository operations but still lacks permission-catalogue update and ProviderUsageOverrunApproval persistence. Full FoundationApplication/runtime composition, SQLite data migration, runtime cutover, W1 acceptance and production readiness are not claimed.

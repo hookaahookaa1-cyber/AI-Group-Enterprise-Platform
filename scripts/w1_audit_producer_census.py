@@ -139,7 +139,7 @@ class _SourceVisitor(ast.NodeVisitor):
             }
             self.audit_like_types.append(declaration)
             if (
-                class_name.lower().endswith(("sink", "port"))
+                class_name.endswith(("Sink", "Port"))
                 or any(base.rsplit(".", 1)[-1] == "Protocol" for base in base_names)
             ):
                 self.audit_like_ports.append(declaration)

@@ -228,3 +228,12 @@ Inventory §28 maps all eight D05-approved EC-06 resource types and their source
 The two excluded/deferred source types remain distinct: principal_identity is EC-01; assignment is deferred, not EC-06. Typed D02 acknowledgement/read-back, D01, D04, Architecture/Security and AD-040 remain open.
 
 Documentation/source/test mapping only. No runtime/test changes, no application tests run, no classification change, and no row marked CONFORMANT.
+
+
+## Integrated W1 evidence closure ledger added (12 December 2026)
+
+Inventory §29 now consolidates the evidence-index coverage across the 77 direct Foundation AuditEvent rows, the 11 separate injected/alternate ports, and the EC-01–EC-09 producer families. It records where exact source/test mapping has been added, where direct persisted-event assertions remain absent or bounded, and which source-specific fault/recovery matrices are still incomplete.
+
+The consolidated gate register keeps D02 NOT CROSS-DOMAIN ACCEPTED; D01 and D04 conditional; D05 finite action/resource/outcome sets controlling; Architecture/Security and AD-040 outstanding; and production composition/witness durability unproven. It explicitly prohibits treating a completed test index as conformance, or treating this evidence inventory as W0/W1 acceptance, producer-migration authorization or production readiness.
+
+No runtime/API/schema/permission/provider/credential/key/retention/export/deployment changes, producer migration, application tests, paid provider use, external outreach, witness bridge or production activation were performed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.

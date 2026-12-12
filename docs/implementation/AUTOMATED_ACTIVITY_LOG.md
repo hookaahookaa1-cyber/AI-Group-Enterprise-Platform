@@ -8359,3 +8359,11 @@
 - First line: Correction to the prior checkpoint comment: after correcting a branch-targeting issue during file updates, the canonical working branch is now `tia/w1-producer-sink-inventory-batch-20261212`, based on current main `298d551de3e6c2eb998dfac44
 
 <!-- activity-event:comment:7644687242 -->
+
+## 2026-12-12T04:46:48.579Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28fa3f8122ce` docs(w1): revalidate alternate port source locations
+
+<!-- activity-event:push:28fa3f8122ce021e75bf464843c8f65e4d0c148b -->

@@ -687,3 +687,33 @@ class PostgreSQLFoundationWorkforceRepository:
         return tuple(RolePermissionGrant(
             row[0],row[1],row[2],Scope(row[3],row[4],row[5]),row[6],bool(row[7]),
         ) for row in rows)
+
+
+    def list_companies(self, group_id: str) -> tuple[Company, ...]:
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT company_id,group_id,name,operating_status
+                   FROM companies WHERE group_id=%s ORDER BY company_id""",
+                (group_id,),
+            ).fetchall()
+        return tuple(Company(*row) for row in rows)
+
+    def list_businesses(
+        self, *, group_id: str | None = None, company_id: str | None = None,
+    ) -> tuple[Business, ...]:
+        clauses = []
+        values = []
+        if group_id is not None:
+            clauses.append("group_id=%s")
+            values.append(group_id)
+        if company_id is not None:
+            clauses.append("company_id=%s")
+            values.append(company_id)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT business_id,group_id,company_id,name,operating_status
+                   FROM businesses""" + where + " ORDER BY business_id",
+                tuple(values),
+            ).fetchall()
+        return tuple(Business(*row) for row in rows)

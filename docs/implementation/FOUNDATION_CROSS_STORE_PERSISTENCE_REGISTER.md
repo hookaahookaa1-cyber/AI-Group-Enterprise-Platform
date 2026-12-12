@@ -881,4 +881,19 @@ PR #1396 merged as `e21aee9efffab72ff49d9321e652adc457bfea16`.
 - Same-connection UoW rollback tested across evidence, decisions, policies and audit.
 - PostgreSQL 17 conformance [48922274275](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922274275): **437 passed**. Final Enterprise Batch Acceptance [48922274268](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922274268): **SUCCESS**. Project Activity Ledger [48922274250](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922274250): **SUCCESS**.
 
-**Boundary:** the PostgreSQL workforce repository now implements the majority of RegistryRepository operations but still lacks permission-catalogue update and ProviderUsageOverrunApproval persistence. Full FoundationApplication/runtime composition, SQLite data migration, runtime cutover, W1 acceptance and production readiness are not claimed.
+**Boundary:** the PostgreSQL workforce repository now implements all methods declared by the current RegistryRepository protocol, including permission-catalogue update and ProviderUsageOverrunApproval create/read/update. This is method-level repository coverage, not proof of full FoundationApplication composition, production data migration, runtime cutover, W1 acceptance or production readiness.
+
+
+## 26. PostgreSQL RegistryRepository method coverage completed — PR #1397
+
+PR #1397 merged as `ab191d3ddf98af6f6e79dce4836d7fd275e0cffe`.
+
+- Added PostgreSQL create/read/update for immutable provider usage-overrun approval artifacts.
+- New artifacts bind only to the exact Business, Group and Company and a matching Draft `provider.usage.overrun` approval request.
+- State changes are constrained to PENDING → APPROVED after re-reading the approved request, independent reviewer, matching approval record, active Owner-reserved permission and active OWNER_ONLY authority rule; APPROVED → REVOKED requires validated revocation metadata.
+- Immutable artifact bindings and financial terms are protected by row locking and payload/state compare-and-swap.
+- Added provider-neutral artifact lookup and changed the overrun verifier to use repository reads and support SQLite and psycopg transaction ownership.
+- Implemented the last missing current RegistryRepository operation: permission catalogue update.
+- PostgreSQL 17 conformance [48922929694](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922929694): **442 passed**. Final Enterprise Batch Acceptance [48922929676](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922929676): **SUCCESS**. Project Activity Ledger [489229296?](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions) completed successfully; exact run reference is recorded in the PR checks.
+
+**Next boundary:** all current RegistryRepository protocol methods have PostgreSQL implementations, but the full FoundationApplication service graph and runtime composition still need to be wired and proven. This does not authorize SQLite migration, cutover, production activation or W1 closure.

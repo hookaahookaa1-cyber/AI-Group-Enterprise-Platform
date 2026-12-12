@@ -243,3 +243,28 @@ class PostgreSQLFoundationEvidenceGovernanceStore:
         )
         if cursor.rowcount != 1:
             raise RecordNotFoundError(f"Policy not found: {record.policy_id}")
+
+
+    def list_evidence_records(
+        self, *, resource_type: str | None = None, resource_id: str | None = None,
+    ) -> tuple[EvidenceRecord, ...]:
+        clauses = []
+        values = []
+        if resource_type is not None:
+            clauses.append("resource_type=%s")
+            values.append(resource_type)
+        if resource_id is not None:
+            clauses.append("resource_id=%s")
+            values.append(resource_id)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        rows = self._connection.execute(
+            """SELECT evidence_id,evidence_ref,resource_type,resource_id,filename,
+                      declared_media_type,size_bytes,sha256,storage_key,uploaded_by,
+                      status,created_at,verified_at,verification_note
+               FROM evidence_records""" + where + " ORDER BY evidence_id",
+            tuple(values),
+        ).fetchall()
+        return tuple(EvidenceRecord(
+            row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],
+            row[8],row[9],EvidenceStatus(row[10]),row[11],row[12],row[13],
+        ) for row in rows)

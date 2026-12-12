@@ -12387,3 +12387,14 @@
 - `5e31a2fed645` docs(w1): track bounded D02 conflict-preservation increment
 
 <!-- activity-event:push:5e31a2fed645e3a33ed51c0ea3bf1afe175b1792 -->
+
+## 2026-12-12T20:26:20.988Z — PR #1412 opened: fix(foundation): preserve audit identity conflicts in receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5e31a2fed645e3a33ed51c0ea3bf1afe175b1792
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5796605075:5e31a2fed645e3a33ed51c0ea3bf1afe175b1792 -->

@@ -3884,3 +3884,37 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 4. The next safe R1 task is to trace each candidate from request/idempotency key or source transition creation through persistence, append, retry and restart, prioritizing append-time UUID helpers and repeated-transition resource-derived IDs. Add no identity algorithm, preimage, event schema or producer migration until D05/D02 disposition the source-specific contract.
 
 **Disposition:** R1 remains OPEN; R8 remains a bounded census rather than an exhaustive reachable-producer/stream map; D02 remains NOT CROSS-DOMAIN ACCEPTED; EC-01–EC-12 remain PARTIAL / OPEN; W1 / Issue #521 remains OPEN / BLOCKING W2. This section makes no runtime/test change and does not authorize the separately reserved implementation increment A.
+
+
+## PostgreSQL Foundation audit participant vs D02 append contract — inventory §63
+
+### Scope and source identity
+- Re-fetched `src/group_foundation/postgres_audit_store.py` at the current PR branch. Blob SHA: `32a75f4b1c9467d7d04ca03707f295b4a39322ff`.
+- This class is explicitly a caller-managed Foundation audit-event transaction participant, not a D02 `FoundationAuditAppendPort` adapter, acknowledgement/read-back protocol or independent witness.
+- Its schema intentionally preserves legacy `AuditEvent` semantics: nullable `event_id` and nullable `correlation_id`; unique index on non-null event IDs. It does not persist the D02 source-namespaced identity tuple or canonical V1 immutable envelope.
+- `append_audit(event) -> None` performs INSERT on the supplied psycopg connection and never commits/rolls back. A PostgreSQL unique violation (SQLSTATE 23505) is translated to `DuplicateRecordError`; other errors propagate. This is not a typed COMMITTED/REJECTED/UNKNOWN receipt and does not distinguish exact-content replay from same-ID/different-content conflict.
+- `list_audit_events` filters by correlation/resource type/resource ID and orders rows; it has no exact event-ID lookup result, completeness token, cursor/snapshot contract or D02 `read_exact` implementation.
+
+### Existing PostgreSQL proof and its limits
+- Re-fetched `tests/test_foundation_postgres_audit_store.py`, blob SHA `12a98f889180e4e90959b3b22fd3aa402dc29bac`.
+- Existing tests prove schema baseline/idempotency, nullable legacy identity behavior, duplicate non-null ID translation, same-connection Unit-of-Work commit/rollback with another participant, and nested transaction behavior that leaves final outcome with the outer caller.
+- These tests provide useful same-connection transaction-participation evidence. They do not establish D02 transaction_ref owner authentication, staged receipt recovery, exact identity/content read-back, conflict-preserving lookup, authoritative NOT_FOUND_COMPLETE, or restart reconciliation.
+- Constructor schema migration applies only on an idle connection and verifies when already in a transaction; the exposed `connection` property allows exact connection identity checks. Neither fact creates a durable transaction identifier or an authenticated transaction-owner binding.
+
+### Cross-adapter reconciliation
+| D02 question | SQLite reference adapter | PostgreSQL audit participant inspected |
+|---|---|---|
+| Typed append receipt / source-namespaced immutable identity | Present as a separate reference adapter, with the §60 gaps | Not implemented by this participant; legacy `AuditEvent` + `None` return |
+| Caller-owned transaction | String `transaction_ref` convention; owner binding unresolved | Joins caller's psycopg connection/UoW; no D02 transaction_ref or receipt |
+| Exact read-back | `read_exact` exists; completeness proof is adapter-bounded | No exact-ID read API; list filters are not an equivalent proof |
+| Begin/commit ambiguity | §60 records unresolved classification/reconciliation gaps | Not represented as a typed result; database exceptions propagate, caller/UoW owns outcome |
+| Staged restart recovery | Process-local map prevents recovery after adapter restart | No staged receipt mechanism exists to recover |
+| Same-identity/different-content conflict | Exact lookup distinguishes conflict, but staged resolution currently collapses it to REJECTED | Unique constraint surfaces duplicate ID only; no immutable-content comparison or typed conflict result |
+
+### Disposition
+- PostgreSQL transaction-participant tests must not be cited as PostgreSQL D02 append-contract conformance. They prove a narrower same-connection atomicity property for the legacy Foundation audit store.
+- No evidence supports declaring PostgreSQL equivalent to SQLite's D02 adapter, nor does the absence of a D02 PostgreSQL adapter prove a production deployment gap by itself; runtime composition remains a separate evidence question.
+- Safe next work: keep the legacy participant and D02 reference adapter explicitly separated in the inventory; identify any approved PostgreSQL D02 adapter/composition only if one is introduced through an authorized architecture decision.
+- Blocked work: no conversion of this participant to V1 envelopes, no receipt/API/schema changes, no event-ID migration, no new conflict/absence semantics and no production composition.
+- R1–R8 remain OPEN; D02 remains NOT CROSS-DOMAIN ACCEPTED; EC-01–EC-12 remain PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+- Documentation-only source/test characterization. No runtime/test code changed and no tests were run for this section.

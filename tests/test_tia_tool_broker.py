@@ -727,6 +727,102 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertEqual([event["outcome"] for event in audit.events], ["started", "outcome_unknown"])
 
 
+    def test_reconciliation_hook_failure_does_not_suppress_terminal_unknown_audit(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        audit = FakeAudit()
+        hook_calls = []
+        private_hook_error = RuntimeError("private-hook-error-sentinel")
+
+        class ReconciliationHookAdapter(FakeToolAdapter):
+            async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
+                self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
+                raise TimeoutError("provider outcome uncertain")
+
+            async def record_reconciliation_case(self, **kwargs):
+                hook_calls.append(kwargs)
+                raise private_hook_error
+
+        adapter = ReconciliationHookAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=audit,
+        )
+
+        with self.assertRaisesRegex(
+            ToolBrokerError,
+            "reconciliation_hook=UNRESOLVED; terminal_audit=ACKNOWLEDGED",
+        ):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {}, idempotency_key="a9-hook-fails-audit-attempted",
+            ))
+
+        self.assertEqual(1, len(adapter.calls))
+        self.assertEqual(1, len(hook_calls))
+        self.assertEqual(["started", "outcome_unknown"], [
+            event["outcome"] for event in audit.events
+        ])
+        self.assertEqual("outcome_unknown", ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()[0])
+        self.assertNotIn("private-hook-error-sentinel", repr(audit.events))
+
+    def test_reconciliation_hook_and_terminal_audit_failures_are_both_reported_without_leakage(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        audit = FakeAudit(fail_outcome="outcome_unknown", fail_before_append=True)
+        hook_calls = []
+        private_hook_error = RuntimeError("private-hook-error-sentinel")
+
+        class ReconciliationHookAdapter(FakeToolAdapter):
+            async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
+                self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
+                raise TimeoutError("provider outcome uncertain")
+
+            async def record_reconciliation_case(self, **kwargs):
+                hook_calls.append(kwargs)
+                raise private_hook_error
+
+        adapter = ReconciliationHookAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=audit,
+        )
+
+        with self.assertRaisesRegex(
+            ToolBrokerError,
+            "reconciliation_hook=UNRESOLVED; terminal_audit=UNRESOLVED",
+        ) as raised:
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {}, idempotency_key="a9-both-independent-attempts-fail",
+            ))
+
+        self.assertEqual(1, len(adapter.calls))
+        self.assertEqual(1, len(hook_calls))
+        self.assertEqual(["started"], [event["outcome"] for event in audit.events])
+        self.assertNotIn("private-hook-error-sentinel", str(raised.exception))
+        self.assertEqual("outcome_unknown", ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()[0])
+
     def test_already_unknown_transition_does_not_repeat_reconciliation_or_terminal_audit(self):
         # A confirmed UNKNOWN row does not prove whether downstream recovery effects ran.
         from unittest.mock import patch

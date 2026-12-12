@@ -4425,3 +4425,16 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - Audit-history access remains a request/access event only. Filtered Foundation history does not prove pinned snapshot, high-water mark, expected count, gap/duplicate detection or terminal completeness. No complete-history claim or export/download capability is inferred.
 
 **Disposition:** §80 is bounded source/decision/test reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no witness mapping or access expansion authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## Owner audit-history access and completeness boundary — inventory §81
+
+- Revalidated `FoundationApplication.audit_history_as_owner`, `audit_history`, `RegistryRepository.list_audit_events` and `tests/test_audit_history.py` (blob `2177ea7674a0ac4ddb48ad3db21cffdb85e72cf4`), with the focused trusted-identity denial tests.
+- The facade first appends `audit_history.read` using a fresh UUID, employee actor, resource type `audit_history`, resource ID supplied filter or `*`, fixed scope `governance:audit`, and outcome allowed/denied based on enrolled Owner identity. A non-Owner denial event is appended before AccessDeniedError is raised; if append fails, the append exception replaces the intended denial.
+- Owner history is returned only after the access event append succeeds. The underlying repository API supports optional equality filters on correlation ID, resource type and resource ID; it returns the filtered event tuple, with no cursor, pinned snapshot, high-water mark, expected count, gap/duplicate detection or terminal completeness token.
+- `tests/test_audit_history.py` covers reconstruction by correlation, combined resource filters, SQLite reopen and empty result for unknown correlation. `tests/test_trusted_identity.py` covers Owner allow/non-Owner deny, audit append failure replacing denial, and positive audit behavior. These tests do not establish completeness, append lost-ack recovery or exact read-event retry identity.
+- Preserve the D05 EC-05 boundary: `audit_history.read` is an access-attempt record only. It is not a read receipt proving that all relevant Foundation events were returned, and it is not EC-11 recovery/completeness evidence. No export/download producer or permission is inferred.
+- Required follow-up: retain explicit UNKNOWN / NOT_PROVABLE for incomplete or filtered history; separately define any future snapshot/cursor/completeness contract under the authorized D02/D05 decision process; fault-test allowed/denied read-audit append rejection and ambiguous acknowledgement without replacing a known denial; do not silently broaden Owner-only access or query permissions.
+
+**Disposition:** §81 is source/test boundary reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no history-completeness or export permission authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

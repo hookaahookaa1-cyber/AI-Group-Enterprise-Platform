@@ -2035,3 +2035,60 @@ The current source/test evidence demonstrates **multiple distinct audit failure 
 FND-032–035 remain UNKNOWN / NOT_PROVABLE for full producer-to-sink conformance. Supporting suites do not establish production composition, typed append receipt, exact-event read-back, complete history, restart recovery or independent witness receipt. No policy eligibility is inferred beyond the verbatim bounded D05 rows.
 
 **Execution boundary:** source/test/documentation mapping only. No runtime or test code changed; no application tests were run.
+
+
+## 20. FND-052–055 Owner audit-history, session revocation, registry Owner writes and governance helper — exact test witness map (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. All source and test references below were re-fetched from this baseline.
+
+### FND-052 — Owner audit-history read
+
+- Source: `src/group_foundation/application.py:968` (audit event append) and the facade path at approximately lines 946–970; source blob `222590f30a1e7f61f5344c4ec3842dd8cc656ad2`.
+- Focused tests: `tests/test_trusted_identity.py`, blob `fa6aec99bd32ac13fe3404ef3eb898ce00219fa9`:
+  - `test_non_owner_audit_history_access_is_denied_and_audited` (line 827)
+  - `test_owner_audit_history_access_is_allowed_and_audited` (line 838)
+  - `test_audit_history_append_failure_replaces_non_owner_denial` (line 1072)
+- Supporting test: `tests/test_session_administration_atomicity.py` includes `test_audit_history_read_event_commits_before_facade_returns`; the separate A7 reconciliation notes that the history result has no snapshot/completeness receipt.
+- Boundary: confirms Owner/non-Owner behavior and append-before-facade return. Append failure replaces the non-Owner denial in this path. The audit event records an access attempt, not successful result delivery or complete history. No cursor/high-water/snapshot completeness proof or read-after-access result binding is established.
+
+### FND-053 — Identity session revocation lifecycle
+
+- Source: `src/group_foundation/application.py:968` session lifecycle revocation append and surrounding `revoke_identity_sessions` path near lines 946–1001; blob `222590f30a1e7f61f5344c4ec3842dd8cc656ad2`.
+- Focused tests: `tests/test_trusted_identity.py`, blob `fa6aec99bd32ac13fe3404ef3eb898ce00219fa9`:
+  - `test_session_revocation_invalidates_current_context` (line 403)
+  - `test_session_revocation_persists_after_sqlite_reopen` (line 410)
+  - `test_owner_can_revoke_another_session_but_non_owner_cannot` (line 438)
+  - `test_external_identity_deactivation_revokes_sessions_and_reactivation_does_not_restore` (line 466)
+  - `test_binding_deactivation_rolls_back_if_session_revocation_fails` (line 501)
+  - `test_suspending_workforce_identity_revokes_all_active_sessions` (line 576)
+  - `test_owner_cannot_suspend_or_revoke_own_only_external_identity_binding` (line 590)
+  - `test_owner_cannot_suspend_or_revoke_own_only_workforce_identity` (line 615)
+- Boundary: lifecycle, authorization and SQLite persistence/rollback are exercised. These tests do not establish a stable transition identity, typed D02 receipt, exact event-ID read-back, production sink composition or independent witness receipt.
+
+### FND-054 — Owner-attributed structural registry writes
+
+- Source: `src/group_foundation/application.py:1023` Owner event append, shared helper at lines 1041–1042, blob `222590f30a1e7f61f5344c4ec3842dd8cc656ad2`; dynamic caller set must remain separate from the approved eight-resource EC-06 set.
+- Focused test: `tests/test_registry_owner_write_atomicity.py`, blob `9fd5dc9fbcfed1447cbd4dd07759ff736ba17393`:
+  - `test_failed_owner_audit_rolls_back_registry_record_and_system_event` (line 47): one Group Owner-write append failure rolls back the Group registry record and its preceding SYSTEM `registry.create.group` event.
+- Supporting tests: `tests/test_registry_application.py`, blob `5cac7d0588064c95cf08f2946f66660b91abe508`, covers cross-Business isolation, access revocation audit and Owner/non-Owner constraints; it is not a per-resource audit fault matrix.
+- Boundary: only the Group Owner-write append-failure atomicity case is explicitly named in this focused test. No equivalent fault/lost-ack/restart test was identified here for Company, Business, LegalEntity, Department, Employee, Role or ReportingRelationship. Assignment remains deferred and PrincipalIdentity remains EC-01; neither is promoted by observed dynamic callers.
+
+### FND-055 — Shared GovernanceService helper, four exact callers
+
+- Source: `src/group_foundation/governance.py`, blob `74f530364dffee027d72f3225966814066502d2e`; four callers/actions remain exactly `decision.create`, `decision.transition`, `policy.create`, `policy.transition` under D05-W1-FND055-001.
+- Focused tests: `tests/test_decision_policy_governance.py`, blob `15af600211dd375565113a0bb26732fd44a67a63`:
+  - `test_decisions_policies_and_audit_metadata_survive_reopen` (line 180)
+  - `test_failed_transaction_rolls_back_governance_and_audit` (line 258)
+  - `test_nested_savepoint_rolls_back_audit_failure_but_outer_transaction_can_commit` (line 271)
+  - `test_nested_success_remains_subject_to_outer_rollback` (line 310)
+  - `test_nested_savepoint_supports_caller_owned_connection_transaction` (line 327)
+  - `test_nested_failure_isolated_inside_caller_owned_connection_transaction` (line 343)
+  - `test_nested_savepoint_isolates_all_four_governance_audit_callers` (line 387)
+  - role separation and scope/lifecycle tests include `test_preparer_cannot_review_or_approve_own_decision` (line 46), `test_reviewer_identity_cannot_be_spoofed_by_caller_parameter` (line 72), `test_invalid_transition_and_missing_scope_are_rejected` (line 153), and `test_policy_owner_control_and_lifecycle` (line 166).
+- Boundary: nested savepoint behavior and rollback isolation are now explicitly covered for all four callers in the SQLite reference. The helper still uses caller-supplied actor strings at its lower boundary, fresh event IDs and transition rationale in the audit reason; trusted wrapper provenance, stable source identity, correlation binding, D04 reason minimization, typed acknowledgement, exact-event recovery and production sink composition remain open. Invalid transitions/failed preconditions do not emit separate denial events.
+
+### Cross-row caution
+
+These test links improve evidence traceability only. They do not close D02 conformance or convert any FND row to CONFORMANT. FND-052 remains an access-attempt record rather than history completeness; FND-054 remains one-resource fault evidence, not an eight-resource matrix; FND-055 is local SQLite savepoint evidence, not a production durability or independent-witness guarantee.
+
+**Execution boundary:** current-main source/test mapping and documentation only. No runtime or test code changed; no application tests were run; no policy disposition expanded.

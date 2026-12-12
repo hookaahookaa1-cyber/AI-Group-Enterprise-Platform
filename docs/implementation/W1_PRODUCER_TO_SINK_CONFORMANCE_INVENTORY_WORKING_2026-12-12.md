@@ -3848,7 +3848,7 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 | Event ID is derived from a domain record/resource identifier | **25** | FND-001–002, 012, 014, 016–027, 034, 056, 058–060, 074–077 | A source record/resource identifier is available to the constructor. The expression alone does not prove that the ID is persisted before append, survives rollback/retry, or is unique for every repeated transition on the same resource. |
 | Event ID is derived from a source outbox identity | **3** | FND-063–065: FND-063 is a reconciliation outbox ID, FND-064 a provider-usage outbox ID, and FND-065 a persisted model-usage outbox ID. | The relay maps a source outbox event identity to a Foundation event ID. This is the strongest observed source-owned identity boundary in the bounded set; exact retry/restart conformance still depends on source outbox persistence and relay tests. |
 
-**Count note:** the 28 non-UUID rows comprise 26 domain-record/resource-derived rows plus 2 source-outbox-derived rows. Totals: 49 + 25 + 3 = 77. The FND row ranges above are the D05 schedule identifiers, not additional constructor counts.
+**Count note (corrected in inventory §64):** the 28 non-UUID rows comprise 25 domain-record/resource-derived rows plus 3 source-outbox-derived rows. Totals: 49 + 25 + 3 = 77. The FND row ranges above are the D05 schedule identifiers, not additional constructor counts.
 
 ### 62.2 Source-specific observations
 
@@ -3918,3 +3918,11 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - Blocked work: no conversion of this participant to V1 envelopes, no receipt/API/schema changes, no event-ID migration, no new conflict/absence semantics and no production composition.
 - R1–R8 remain OPEN; D02 remains NOT CROSS-DOMAIN ACCEPTED; EC-01–EC-12 remain PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
 - Documentation-only source/test characterization. No runtime/test code changed and no tests were run for this section.
+
+
+## R1 census arithmetic correction — inventory §64
+- Reconciled §62.1's class counts against its own D05 row populations and §62.2 source-specific observations.
+- The prior count note incorrectly said the 28 non-UUID rows comprised 26 domain-derived + 2 outbox-derived rows. The supported split is **25 domain-derived + 3 source-outbox-derived** (FND-063 reconciliation, FND-064 provider usage, FND-065 model usage).
+- The headline totals remain unchanged and reconcile: **49 UUID-expression + 25 domain-derived + 3 outbox-derived = 77** direct Foundation producer constructors. The source-specific table already describes all three outbox-derived rows; the error was confined to the explanatory count note.
+- Corrected the note in §62.1 and recorded this reconciliation to prevent the earlier contradictory 26+2 split from being reused.
+- This is a documentation arithmetic correction only. No source classification, runtime/test behavior, identity policy or W1 disposition changed. R1 remains OPEN; W1/#521 remains OPEN / BLOCKING W2.

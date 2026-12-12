@@ -3426,3 +3426,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - New provider-usage Foundation audit copies use deterministic v2 JSON and an unkeyed receipt-evidence digest; raw provider request/receipt references remain in the source-specific records and are omitted from new general Foundation audit reasons.
 - Exact legacy v1 events are accepted only by exact same-ID/resource/content read-back; conflicts and ambiguous outcomes remain pending. No historical rewrite, new identifier limit, schema migration, retention/export policy, provider activation or paid usage.
 - **Gate unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. A9 descriptor/hook-audit failure handling, D04 lifecycle, D02 typed append/ack/read-back and production durability remain open.
+
+
+## W1 A9 independent UNKNOWN attempts — implementation gate prepared (2026-12-12)
+
+- Source review reconfirmed that `ToolBroker` transitions the exact invocation to UNKNOWN, then awaits the provider reconciliation hook, and raises immediately on hook failure before attempting the terminal UNKNOWN Foundation audit.
+- The hook's `None` return cannot distinguish case-created/exact-existing, not-required, not-configured, unsupported, or ambiguous outcomes.
+- The terminal audit interface has no typed append receipt; deterministic event identity and exact-event read-back/completeness remain open.
+- Added `W1_D01_D02_A9_INDEPENDENT_ATTEMPT_IMPLEMENTATION_GATE_2026-12-12.md` with the proposed closed result contract, cross-domain decisions required, four D02 adapter gaps, and integrated failure/restart matrix.
+- No runtime/test code changed. Implementation is intentionally blocked pending D01/D02/D04/D05 and Architecture/Security dispositions.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

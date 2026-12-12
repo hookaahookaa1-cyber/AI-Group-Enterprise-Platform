@@ -430,6 +430,22 @@ PR #1398 merged as `77260fac8de916caf12fd6dd61eab1aa81fea393`.
 
 ### Next implementation increment
 
-1. Refactor EvidenceRegistryService, PermissionGovernanceMixin, ApprovalWorkflowMixin and IdentityLifecycleService to use provider-neutral reads.
+1. Refactor PermissionGovernanceMixin, ApprovalWorkflowMixin and IdentityLifecycleService to consume provider-neutral read ports.
 2. Refactor FoundationApplication and TIA workforce candidate verification, then complete direct/indirect SQLite census.
+3. Compose full PostgreSQL FoundationApplication and prove exact same-connection identity, authorization, audit, workforce/capability, task and effect participation. No migration/cutover until reconciliation and W1 Architecture/Security gates pass.
+
+
+## 28. EvidenceRegistryService provider-neutral read-port increment completed — 2026-12-12
+
+PR #1399 merged as `2ee981ba140672d3c4907f8d41b99634ca33e0ea`.
+
+- Added approval-request lookup and filtered evidence metadata listing to the provider-neutral repository contract.
+- EvidenceRegistryService now uses read ports for supported resource types, registered uploader, duplicate detection, evidence retrieval and orphan discovery.
+- PostgreSQL integration test verifies metadata registration/read-back, content integrity, verification update and orphan enumeration with a synthetic in-memory content-store adapter.
+- PostgreSQL conformance **444 passed** (48923737664); Final Enterprise Batch Acceptance **SUCCESS** (48923737608); Project Activity Ledger **SUCCESS** (48923737613).
+
+### Next implementation increment
+
+1. Refactor PermissionGovernanceMixin, ApprovalWorkflowMixin and IdentityLifecycleService to use provider-neutral read ports.
+2. Refactor FoundationApplication and TIA workforce candidate verification; complete direct/indirect SQLite census.
 3. Compose full PostgreSQL FoundationApplication and prove exact same-connection identity, authorization, audit, workforce/capability, task and effect participation. No migration/cutover until reconciliation and W1 Architecture/Security gates pass.

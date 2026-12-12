@@ -4367,3 +4367,29 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No inference that an approval enables settlement, provider activation, external spend or any other guarded action. D05 policy disposition does not authorize a live witness mapping.
 
 **Disposition:** §78 is bounded source/test/D05 reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no witness implementation authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## Foundation SoD policy version lifecycle — inventory §79
+
+### Exact EC-04 source rows and authority
+- Revalidated `src/group_foundation/sod_policy_registry.py` (blob `f060886ad868a4b08a355a0d12f81fb5ef4e158b`), `tests/test_foundation_sod_sqlite_integration.py` (blob `ac22e4cca0cd6db154bb55f8d4a65723df542465`), D05-W1-EC04-001 and exact row dispositions FND-058/FND-059.
+- FND-058 `foundation.sod_policy.create_draft` is FOUNDATION_ONLY. It requires a typed immutable `SeparationOfDutiesPolicy`, the exact same SQLite connection as the Foundation repository, a registered employee actor and an existing Group. It inserts a new policy/version row and appends a deterministic event ID `audit:foundation-sod-policy:draft:{policy_id}:{version}` inside the Foundation repository transaction.
+- FND-059 `foundation.sod_policy.approve` is WITNESS_REQUIRED for future implementation only. It requires the same SQLite connection, an existing DRAFT version, and successful verification of the exact current Foundation Owner approval plus evidence integrity. It performs a compare-and-set DRAFT→APPROVED update and appends deterministic event ID `audit:foundation-sod-policy:approve:{policy_id}:{version}` in the same Foundation transaction. Actor is the configured Owner; scope is the exact `group:{group_id}`.
+- Preserve the class distinction: the approval workflow's permission/action identifier is `foundation.sod.policy.approve` (EC-03 approval request), while the SoD policy registry audit action is `foundation.sod_policy.approve` (EC-04 control-configuration event). They are linked by approval_request_id/evidence reference but are not one event or one class.
+- Policy versions are append-only. Latest-version reads are authoritative: a latest DRAFT or RETIRED version blocks fallback to an earlier APPROVED version. Do not collapse policy ID/version into a mutable single record.
+
+### Existing failure and persistence evidence
+- The focused SQLite integration suite has three tests: read-only real Owner-approval/policy/evaluator integration; draft append-then-error rollback; and approval append-then-error rollback.
+- Both fault tests call the original `append_audit` successfully, then raise before the transaction exits. They verify the policy insert or DRAFT→APPROVED status and audit row are rolled back, close/reopen the SQLite database, and verify the same absence/state after reopen.
+- This is strong bounded rollback evidence for append-then-error before transaction commit in the tested same-connection SQLite reference composition. It is not a simulated lost COMMIT acknowledgement after the transaction has durably committed, nor typed D02 receipt/read-back, duplicate retry or content-conflict proof.
+- The integration setup exercises the upstream EC-03 approval request, evidence registration/integrity verification, independent reviewer, Owner final decision, and then SoD registry draft/approval. The evaluator uses the latest approved policy and exact Owner approval/evidence binding; its candidate verification test is read-only and confirms no assignment/evidence/audit mutation.
+- No PostgreSQL SoD policy registry implementation or producer-specific PostgreSQL append-fault test was identified in this bounded review. Do not generalize the SQLite connection proof to another adapter or production composition.
+
+### D02 / D04 / D05 implications
+- The deterministic event IDs are stable from policy ID + version for each distinct draft/approve action, but no explicit caller-supplied transition ID, typed append receipt or exact same-event read-back is exposed by this producer method.
+- The approve event reason includes the Foundation approval request ID. Keep it as the bounded linkage reference only; do not copy canonical policy content, incompatible-role pairs, evidence bytes or employee assessment material into the audit event.
+- D05 has already settled the policy boundary: FND-058 FOUNDATION_ONLY; FND-059 WITNESS_REQUIRED. Do not re-open FND-058 as a witness candidate or treat FND-059's policy disposition as authorization for a live mapping.
+- Required follow-up: preserve exact Group scope and Owner/evidence binding; add or identify accepted-adapter evidence for durable commit-ack loss, exact event read-back/conflict and restart/retry; reconcile any alternate repository composition before claiming adapter-wide conformance.
+
+**Disposition:** §79 is bounded source/decision/test reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no witness mapping authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

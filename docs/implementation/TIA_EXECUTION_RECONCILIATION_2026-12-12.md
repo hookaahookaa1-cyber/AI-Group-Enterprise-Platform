@@ -354,3 +354,10 @@ The current denial paths allow audit append exceptions to replace the intended p
 ## FND-039–042 CI failure and fixture correction reconciliation (12 December 2026)
 
 The first focused workflow run `48999572134` failed four subtests in the FND-039–041 append-fault matrix because the test cleared only the in-memory assignment collection, then attempted to reinsert an assignment row still present in SQLite, causing `DuplicateRecordError` before the intended audit path. The four positive event tuple tests and both FND-042 rollback/reopen tests passed. The fixture was corrected in test commit `deb673a5a6c2b0fb05ba2575d0bad7b6f2f0e361` to test FND-041 using an unassigned role rather than mutating persisted assignment state. No rerun for the corrected commit is currently available; focused validation remains pending and no pass is claimed. No runtime application behavior changed.
+
+
+## FND-039–042 focused execution reconciliation (12 December 2026)
+
+After correcting the test fixture to use an unassigned role for FND-041, the dedicated `W1 FND-039-042 Workload Authentication Audit Tests` workflow passed at code/test commit `deb673a5a6c2b0fb05ba2575d0bad7b6f2f0e361`: **7 tests, 0 failures, 0 errors** (run `48999748171`). This includes the complete FND-039–041 append-rejection/append-then-error matrix, all four exact event tuple assertions, and both FND-042 session/event rollback-after-reopen tests.
+
+At the same code/test commit, Group Operating Systems Reference Persistence Tests passed (run `48999748077`) and EC-06 Owner Registry Transaction Tests passed (run `48999748084`). EC-07 focused run `48999748136` and Final Enterprise Batch run `48999748113` were cancelled during later documentation commits; no pass is claimed for those specific runs. The last successful EC-07 run and 1,052-test enterprise batch remain the runs at earlier code/test commit `93e97c98` (runs `48998737429` and `48998737430`). The FND-039–041 audit-append exception behavior remains a documented gap, not changed by this test-only work. No producer row is promoted; W1/#521 remains OPEN / BLOCKING W2, and D02/Architecture-Security/AD-040 gates remain outstanding.

@@ -309,3 +309,13 @@ These are authored tests only and have not been executed. The fake Foundation fi
 Completed the authored test matrix's missing failure-shape cases: Owner-decision create append rejection; D09 fit append-then-error rollback; Catalog create and submit-transition append rejection. Catalog's test-only Foundation fixture now models both rejection-before-insert and append-then-error. Assertions preserve prior Catalog case version/domain events and ensure no false Foundation mirror is recorded on rejection.
 
 All new tests remain execution-pending. No runtime code changed, no conformance row promoted, and no W1 acceptance inferred.
+
+## EC-07 test execution and documentation reconciliation (12 December 2026)
+
+This section supersedes the earlier execution-pending statements in the EC-07 progress notes above. The focused GitHub Actions workflow `W1 EC-07 Producer-to-Foundation Mirror Tests` completed successfully at code/test commit `55eef0147cb4066a4c7a306b8485803ab9aa25cd`. All four affected test modules passed: Owner Decision, D09 Workforce Preparation, D09 Workforce Fit E2E, and Catalog Approval application service. The Group Operating Systems Reference Persistence Tests and Final Enterprise Batch Acceptance Tests also completed successfully at that same commit.
+
+Inventory §§35–38 were updated in documentation-only commit `70378f02b4e4c57c700e6b80579d90e21cef005a` to record those actual results. That documentation-only commit did not change runtime or test code, and the workflows were not rerun for it. PR #1405 therefore records the tested code commit and the subsequent documentation-only head separately.
+
+The evidence remains bounded: these are successful reference/test-fixture checks, not production composition, typed D02 acknowledgement, exact-event recovery after process restart, independent witness durability, producer conformance, or W1 acceptance. No FND/EC producer row is promoted to CONFORMANT. D02 remains NOT CROSS-DOMAIN ACCEPTED; Architecture/Security disposition and AD-040 remain outstanding. W1/#521 remains OPEN / BLOCKING W2; no W2 start, production integration, or deployment is authorized or claimed.
+
+PR #1405 remains OPEN and unmerged. At the latest check it had no submitted reviews or review threads. GitHub rulesets returned an empty list; the branch-protection endpoint was not accessible to the connected integration (403), so required-review and branch-protection settings could not be independently inspected. No reviewer identity was specified or safely inferable, and no reviewer request was fabricated.

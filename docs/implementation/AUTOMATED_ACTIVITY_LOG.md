@@ -10804,3 +10804,11 @@
 - Merge commit: b399b3304921eca48cee30289c1b9ef422e49260
 
 <!-- activity-event:pull_request:synchronize:5794163787:6ea1f34ed0fd1ab0d8dd4f42a58c14a9149d71e2 -->
+
+## 2026-12-12T18:25:37.138Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6ea1f34ed0fd` docs(tia): distinguish discovery and website evidence idempotency
+
+<!-- activity-event:push:6ea1f34ed0fd1ab0d8dd4f42a58c14a9149d71e2 -->

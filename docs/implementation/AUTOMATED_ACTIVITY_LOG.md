@@ -8193,3 +8193,18 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48930591280:1:success -->
+
+## 2026-12-12T04:26:04.962Z — Push to refs/heads/main: 8 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a45e5d11439` docs(tia): record Owner decision TIA-DEC-2026-12-10-01
+- `8a2d850c7cee` docs(tia): reconcile execution and persistence through 2026-12-12
+- `d7e329240c66` docs(tia): refresh session handover to 2026-12-12
+- `b501aa80b9e9` docs(tia): record integrated execution checkpoint in phase tracker
+- `3e10055bcdc9` docs(tia): update current continuation pointer
+- `3abbfff5cc9c` docs(tia): register TIA-DEC-2026-12-10-01
+- `c5ee28ae462a` docs(tia): reconcile integrated execution in master plan
+- `cb6671bceb14` Merge pull request #1404 from hookaahookaa1-cyber/docs/tia-current-decision-and-resume-20261212
+
+<!-- activity-event:push:cb6671bceb145776c0d245eae36ccc039eb749b2 -->

@@ -8021,3 +8021,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48929909942:1:success -->
+
+## 2026-12-12T04:19:43.055Z — Push to refs/heads/test/foundation-governance-row-factory-regression: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `827b0624315d` test(foundation): preserve tuple rows for composed PostgreSQL stores
+
+<!-- activity-event:push:827b0624315d1c338d93fc206ec605530fc8e92f -->

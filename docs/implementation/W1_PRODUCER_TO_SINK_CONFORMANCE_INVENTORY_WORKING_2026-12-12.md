@@ -2769,3 +2769,94 @@ The inspected `tests/test_catalog_approval_application.py` contains four reposit
 - Add Catalog application-service integration fixtures for create and each approved state transition; assert exact Foundation mirror tuple and domain-event rollback when Foundation append rejects or raises after append. Preserve the distinct Catalog domain event stream and Foundation AuditEvent.
 - Do not infer production composition, independent witness durability, or complete-history proof from these shared-SQLite reference tests.
 - No source/runtime/test changes were made; no application tests were run; no EC-07 row is promoted to CONFORMANT. D02 remains NOT CROSS-DOMAIN ACCEPTED; D01/D04 conditional review, Architecture/Security and AD-040 remain open.
+
+
+
+## 34. EC-07 service-level test implementation matrix — exact event and rollback assertions (12 December 2026)
+
+**Purpose:** Convert §33's bounded evidence gaps into an implementation-ready test contract. This section is a test design/evidence plan only; it does not claim tests were added or executed. All source behavior below was rechecked against current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`.
+
+### 34.1 Shared test rule
+
+For each operation, assert the Foundation `AuditEvent` by exact `event_id` and compare the complete persisted tuple: `actor_id`, `action`, `resource_type`, `resource_id`, `scope_key`, `outcome`, plus `reason` and `occurred_at` where populated. Do not treat Catalog's domain-event row, approval-request lifecycle events, total audit-event count, or a successful returned domain object as a substitute for the separate Foundation mirror. On append rejection, assert the primary artifact/state and all same-transaction records are absent or unchanged. A fault that appends and then raises is a separate rollback scenario, not a lost-ack/UNKNOWN test; do not infer D02 receipt semantics from it.
+
+### 34.2 Owner-decision creation
+
+Source: `CompanyFactoryOwnerDecisionService.create_request` creates the scoped Foundation approval request, immutable decision artifact and Foundation audit event inside one Foundation repository transaction.
+
+Exact expected mirror:
+- event ID: `audit:company-factory-owner-decision:create:{decision_id}`
+- actor: `requester_id`
+- action/resource: `company_factory.owner_decision.create` / `company_factory_owner_decision`
+- resource ID: `decision_id`
+- scope: `business:{scope.business_id}`
+- outcome: `draft`
+
+Required tests:
+1. successful creation asserts the exact event tuple and exact decision/request binding;
+2. append rejection leaves no decision artifact, no approval request and no matching Foundation event;
+3. append-then-error leaves the same three records absent after transaction rollback;
+4. retain the existing workflow test for submit/review/Owner approval, but keep its `approval_request` lifecycle assertions distinct from the create mirror.
+
+### 34.3 D09 workforce preparation
+
+Source: constructor explicitly requires the decision repository, preparation repository, source-chain repositories and Foundation repository to share the same SQLite connection. `prepare` inserts the immutable preparation then appends its Foundation event in the same Foundation transaction.
+
+Exact expected mirror:
+- event ID: `audit:company-factory-workforce-preparation:create:{preparation_id}`
+- actor: `actor_id`
+- action/resource: `company_factory.workforce_preparation.create` / `company_workforce_preparation`
+- resource ID: `preparation_id`
+- scope: `business:{decision.business_id}`
+- outcome: `draft`
+
+Required tests:
+1. successful preparation asserts the exact persisted event and the existing no-workforce-side-effect invariants;
+2. append rejection leaves no preparation record and no matching Foundation event;
+3. append-then-error leaves no preparation record and no matching Foundation event;
+4. duplicate preparation remains a separate conflict test; an unchanged audit count alone is not the positive event-tuple assertion.
+
+### 34.4 D09 workforce-fit assessment
+
+Source: `CompanyFactoryWorkforceFitAssessmentService.assess` performs verification, immutable assessment creation and Foundation append inside the shared Foundation transaction.
+
+Exact expected mirror:
+- event ID: `audit:company-factory-workforce-fit:{assessment_id}`
+- actor: `actor_id`
+- action/resource: `company_factory.workforce_fit.assess` / `company_workforce_fit_assessment`
+- resource ID: `assessment_id`
+- scope: `business:{preparation.business_id}`
+- outcome: `result.status.value`
+- reason: semicolon-joined `result.reason_codes`
+- occurred_at: supplied `created_at`
+
+Required tests:
+1. human and AI-agent assessment paths assert their own exact event tuples, without conflating candidate kind with actor identity;
+2. append rejection leaves no assessment snapshot and no matching Foundation event;
+3. append-then-error leaves no assessment snapshot and no matching Foundation event;
+4. retain the current no-identity/no-assignment/no-permission-mutation assertions. These are distinct from the Foundation event assertions.
+
+### 34.5 Catalog approval application
+
+The application constructor enforces the Catalog repository and Foundation repository share one SQLite connection. Catalog writes its own versioned domain event and the Foundation mirror in the same outer Foundation transaction; the two streams must be asserted independently.
+
+| Application operation | Foundation action | Resource/outcome | Actor/scope |
+|---|---|---|---|
+| `create` | `catalog.approval.case.created` | `catalog_approval_case` / `created` | `context.principal.employee_id`; canonical scope key |
+| `submit` | `catalog.approval.submitted` | same resource / resulting case status | employee actor; case scope |
+| `review` | `catalog.approval.reviewed` | same resource / resulting case status | employee actor; case scope |
+| `approve_as_ceo` | `catalog.approval.ceo_decision` | same resource / resulting case status | employee actor; case scope |
+| `approve_as_department_director` | `catalog.approval.director_decision` | same resource / resulting case status | employee actor; case scope |
+| `withdraw` | `catalog.approval.withdrawn` | same resource / resulting case status | employee actor; case scope |
+
+The exact event ID is generated per call (`audit:catalog-approval:create:{uuid}` for create and `audit:catalog-approval:{event}:{uuid}` for transitions); tests should capture the inserted event by the exact case/resource and action rather than assume a deterministic UUID. The scope key is `group:{group_id}|company:{company_id or '-'}|business:{business_id or '-'}`.
+
+Required application-service tests:
+1. create: assert the Catalog version-1 `created` domain event and separate Foundation `case.created` tuple;
+2. each permitted transition: assert version increment, exact Catalog domain event and separate Foundation mirror action/outcome;
+3. inject Foundation append rejection and append-then-error at create and transition boundaries; assert case/version/domain-event state and Foundation mirror all roll back to the prior snapshot;
+4. assert read actions `catalog.approval.case.read` and `catalog.approval.events.read` remain access-attempt audit records, not domain mutation events or proof of history completeness.
+
+### 34.6 Sequencing and disposition
+
+Implement service fixtures and successful exact-tuple assertions first, then append-rejection and append-then-error rollback scenarios as one EC-07 test package. Keep Catalog create/transition tests separate from repository-only tests. Do not add a lost-ack, UNKNOWN, retry or restart assertion until the accepted D02 receipt/recovery contract specifies the expected result. No D05 action/resource/outcome expansion is proposed. No runtime or test change, application test run, conformance promotion or W1 acceptance is claimed by this test plan.

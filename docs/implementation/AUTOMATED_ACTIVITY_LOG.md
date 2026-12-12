@@ -11692,3 +11692,11 @@
 - `63e4707696c9` docs(w1): decide bounded EC09 provider audit minimization
 
 <!-- activity-event:push:63e4707696c929a5dd3d20e09dcd11f701bfbd1e -->
+
+## 2026-12-12T19:24:04.876Z — Push to refs/heads/tia/w1-ec09-audit-minimization-v2-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6dfd79b812c` docs(w1): record EC09 delegated cross-domain decision
+
+<!-- activity-event:push:b6dfd79b812c9fd08b2019c9bab82527e6285f30 -->

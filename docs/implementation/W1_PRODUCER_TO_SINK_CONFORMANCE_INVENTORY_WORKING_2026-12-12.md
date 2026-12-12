@@ -4280,3 +4280,35 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - D02 identity, typed acknowledgement/read-back, actor mapping, scope completeness, D04 metadata minimization and D01 UNKNOWN/operational handling remain open. No behavior change, migration or production activation is made.
 
 **Disposition:** §75 adds current-branch source sequencing and test boundaries only. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## Foundation authentication, session and external-identity lifecycle — inventory §76
+
+### Authentication outcomes and session creation
+- Revalidated `src/group_foundation/application.py` against current-main baseline `298d551de3e6c2eb998dfac44131bd2e618e6170`; source blob `222590f30a1e7f61f5344c4ec3842dd8cc656ad2`.
+- `FoundationApplication.authenticate` emits separate `identity.authentication.failure` (SYSTEM / `authentication_attempt:credential_attempt`) and `identity.authentication.denied` (SYSTEM / `principal_identity:{principal_id}`) events. Both use fresh UUID event IDs through `_append_audit_in_transaction`; an append exception can replace the original authentication/denial exception.
+- `authenticate_virtual_agent` separates credential/replay failure (`identity.workload.authentication.failure`), inactive/non-virtual principal denial (`identity.workload.authentication.denied`) and missing active role/scope assignment (`identity.workload.assignment.denied`). The first two use SYSTEM attribution; assignment denial uses the resolved employee. Each invocation mints a fresh event UUID and appends before raising the public denial. Append failure therefore remains a distinct failure path and can replace the intended denial.
+- Successful workforce and workload authentication create an `IdentitySession` and append the corresponding success event inside one `repository.transaction()`. The session ID is created by the authentication boundary; the audit event ID is independently fresh UUID. The SQLite rollback evidence is local to the selected repository/store connection and does not establish D02 typed acknowledgement, stable retry identity or production composition.
+- Assignment evaluation is a read/check preceding the success transaction; no single source transition identity is passed through credential replay protection, session creation and the audit event.
+
+### Session lifecycle and inventory
+- Self logout, Owner administrative revoke, bulk employee-session revoke and immediate boundary-validation revoke each mutate session state and append one Foundation event inside a repository transaction. Their event IDs are fresh UUIDs; bulk revoke emits one event per actually revoked session, not one operation-summary event.
+- Session inventory obtains/redacts the session list before entering the transaction that appends `identity_session.inventory`; therefore the audit record is an access occurrence, not an atomic snapshot receipt or proof of the exact returned result.
+- `resume_session`, `verify_csrf_token` and `_trusted_employee_id` perform session/binding/workforce checks without appending an event in these methods. This is a bounded source observation; D05's required mapping of missing-session and unauthorized inventory/revocation attempts remains a separate coverage question, not an inferred exemption.
+- Existing `tests/test_session_administration_atomicity.py` provides SQLite reference evidence for: session inventory append-then-error rollback; bulk revoke rollback when the second session revoke fails; admin revoke append rejection rollback; admin revoke BaseException rollback; and self-logout append rejection rollback. These prove selected local rollback paths only. They do not exercise lost COMMIT acknowledgement, stable retry identity, typed receipt/read-back or production adapter composition.
+- The same test file proves authentication-failure audit is visible after reopen and inventory audit survives reopen. Its authentication-failure assertion is positive persistence evidence, not append-fault recovery evidence.
+
+### External identity binding and state changes
+- `bind_external_identity` verifies an already-active workforce identity, then adds the binding and appends `external_identity.bind` in one repository transaction. The event ID is fresh UUID; no durable caller transition/idempotency key is supplied.
+- `set_external_identity_active` changes binding state in one transaction. Deactivation additionally revokes each active session for the bound employee and appends one `identity_session.revoke_external_identity` event per revoked session, followed by `external_identity.state`. Reactivation changes only binding state; it does not reactivate previously revoked sessions.
+- The bounded tests inspected in `tests/test_trusted_identity.py` exercise binding-store validation, issuer/audience/claim validation and inactive/unmapped subject rejection. They do not provide an application-level bind/deactivate append-fault matrix, exact event tuple assertions, reopen reconciliation or lost-COMMIT-ack proof for the multi-session deactivation path.
+- D05 EC-01 distinguishes the external binding state event from linked session revocations and from EC-02 permission-grant revocations. Preserve those separate source events; do not merge or infer witness/acceptance obligations beyond the exact approved row dispositions.
+
+### Cross-cutting D02 and D05 implications
+- Across the reviewed methods, source event IDs are fresh per emitted event, while session ID, principal ID, issuer/subject binding, employee ID and correlation references identify resources or context; none is passed as a stable semantic-transition identity for retry.
+- The transaction blocks establish selected same-repository atomicity in the SQLite reference composition. They do not prove all stores share a physical transaction in every deployment, nor typed COMMITTED/REJECTED/UNKNOWN acknowledgement, exact event read-back, restart reconciliation or authoritative absence.
+- Denial-path append behavior is not uniform across producers. Do not generalize the existing workload-authentication FND-039–042 fault characterization to every workforce-authentication, external-identity or session producer.
+- Required bounded follow-up: exact event tuple and fault matrix for workforce auth denial, workload principal/assignment denial, external bind, binding deactivate/reactivate and each linked session revoke; prove behavior after adapter reopen and after commit acknowledgement loss; enumerate unrecorded session validation/authorization denials against D05; establish the concrete approved repository/store composition. Behavior-changing fixes remain blocked pending D02 + Architecture/Security semantic disposition.
+
+**Disposition:** §76 records source ordering, identity references and existing SQLite test limits only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no new D05 eligibility inferred. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

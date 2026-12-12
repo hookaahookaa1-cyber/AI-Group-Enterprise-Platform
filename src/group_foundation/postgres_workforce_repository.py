@@ -565,17 +565,56 @@ class PostgreSQLFoundationWorkforceRepository:
             row[0],row[1],row[2],Scope(row[3],row[4],row[5]),AssignmentStatus(row[6]),
         ) for row in rows)
 
-    def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]:
-        where = " WHERE subject_id=%s" if subject_id is not None else ""
-        params = (subject_id,) if subject_id is not None else ()
+    def get_permission_grant(self, grant_id: str):
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT grant_id,subject_id,permission,business_id,approved_by,active
+                   FROM permission_grants WHERE grant_id=%s""", (grant_id,),
+            ).fetchone()
+        return None if row is None else PermissionGrant(
+            row[0],row[1],row[2],row[3],row[4],bool(row[5]),
+        )
+
+    def list_permission_grants(
+        self, *, subject_id: str | None = None, permission: str | None = None,
+        business_id: str | None = None,
+    ) -> tuple[PermissionGrant, ...]:
+        clauses = []
+        values = []
+        for column, value in (("subject_id",subject_id),("permission",permission),("business_id",business_id)):
+            if value is not None:
+                clauses.append(f"{column}=%s")
+                values.append(value)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         with self._read_transaction():
             rows = self._connection.execute(
                 """SELECT grant_id,subject_id,permission,business_id,approved_by,active
                    FROM permission_grants""" + where + " ORDER BY grant_id",
-                params,
+                tuple(values),
             ).fetchall()
         return tuple(PermissionGrant(
             row[0],row[1],row[2],row[3],row[4],bool(row[5]),
+        ) for row in rows)
+
+    def list_approvals(self, *, scope_key: str | None = None) -> tuple[ApprovalRecord, ...]:
+        clauses = []
+        values = []
+        if scope_key is not None:
+            clauses.append("scope_key=%s")
+            values.append(scope_key)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT approval_id,action,scope_key,approver_id,approved,preparer_id,reviewer_id
+                   FROM approvals""" + where + """
+                   UNION ALL
+                   SELECT approval_id,action,scope_key,approver_id,approved,preparer_id,reviewer_id
+                   FROM scoped_approvals""" + where + """
+                   ORDER BY approval_id""",
+                tuple(values + values),
+            ).fetchall()
+        return tuple(ApprovalRecord(
+            row[0],row[1],row[2],row[3],bool(row[4]),row[5],row[6],
         ) for row in rows)
 
     def get_evidence_record_by_ref(self, evidence_ref: str):

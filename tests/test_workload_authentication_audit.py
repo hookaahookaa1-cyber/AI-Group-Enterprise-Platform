@@ -145,10 +145,9 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
         )
 
     def test_fnd041_missing_exact_active_assignment_persists_exact_foundation_tuple(self):
-        self.repository.assignments.clear()
         with self.assertRaises(AccessDeniedError):
             self.app.authenticate_virtual_agent(
-                "valid-workload-credential", role_id=ROLE, scope=SCOPE,
+                "valid-workload-credential", role_id="ROLE-NOT-ASSIGNED", scope=SCOPE,
             )
         events = self._events("identity.workload.assignment.denied")
         self.assertEqual(1, len(events))
@@ -194,18 +193,12 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
                     self.repository.employees[EMPLOYEE] = Employee(
                         EMPLOYEE, "Workload Agent", workforce_type="virtual",
                     )
-                    self.repository.assignments.clear()
                     if case_id == "FND-040":
                         self.repository.employees[EMPLOYEE] = Employee(
                             EMPLOYEE, "Not Virtual", workforce_type="human",
                         )
-                    elif case_id != "FND-041":
-                        self.repository.add_assignment(self._assignment())
-                    else:
-                        self.repository.add_assignment(self._assignment())
-                        self.repository.assignments.clear()
-
                     self.app = self._app(verifier_factory(f"{case_id}-{failure_mode}"))
+                    role_for_call = "ROLE-NOT-ASSIGNED" if case_id == "FND-041" else ROLE
                     original_append = self.repository.append_audit
 
                     def injected_append(event):
@@ -219,7 +212,7 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
                     try:
                         with self.assertRaisesRegex(RuntimeError, f"injected {failure_mode}"):
                             self.app.authenticate_virtual_agent(
-                                "valid-workload-credential", role_id=ROLE, scope=SCOPE,
+                                "valid-workload-credential", role_id=role_for_call, scope=SCOPE,
                             )
                     finally:
                         self.repository.append_audit = original_append

@@ -7228,3 +7228,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48923618556:1:success -->
+
+## 2026-12-12T03:12:30.080Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `032b317dddf8` test(foundation): use a seeded evidence uploader
+
+<!-- activity-event:push:032b317dddf8a9c3133e2dfc08d667de3aad7a5b -->

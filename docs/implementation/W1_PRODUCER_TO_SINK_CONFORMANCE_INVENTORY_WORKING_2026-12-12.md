@@ -2860,3 +2860,15 @@ Required application-service tests:
 ### 34.6 Sequencing and disposition
 
 Implement service fixtures and successful exact-tuple assertions first, then append-rejection and append-then-error rollback scenarios as one EC-07 test package. Keep Catalog create/transition tests separate from repository-only tests. Do not add a lost-ack, UNKNOWN, retry or restart assertion until the accepted D02 receipt/recovery contract specifies the expected result. No D05 action/resource/outcome expansion is proposed. No runtime or test change, application test run, conformance promotion or W1 acceptance is claimed by this test plan.
+
+
+## 35. EC-07 Owner-decision and D09 preparation audit tests — authored, execution pending (12 December 2026)
+
+Two existing service test modules now contain new tests against the current service implementations:
+
+- `tests/test_strategy_company_factory_owner_decision.py`: exact persisted Foundation event tuple for `create_request`; append-then-error rollback asserting the immutable decision artifact, Foundation approval request, and mirror event are all absent.
+- `tests/test_strategy_company_factory_workforce_preparation.py`: exact persisted Foundation event tuple for `prepare`; append rejection rollback; append-then-error rollback asserting the preparation artifact and mirror event are absent.
+
+The assertions cover event ID, actor, action, resource type/ID, business scope and outcome. The injected append-then-error case deliberately exercises the shared SQLite transaction rollback path. It is not characterized as a distributed lost-ack or D02 UNKNOWN/recovery test.
+
+**Execution status:** test code has been committed to the working branch but has not yet been executed in a Python test environment. These tests are authored, not passed. D09 fit and Catalog application-service test cases from §34 remain unimplemented. No runtime code changed, no conformance row promoted, and no W1 acceptance inferred.

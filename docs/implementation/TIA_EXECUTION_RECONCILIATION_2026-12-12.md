@@ -219,3 +219,12 @@ Inventory §27 adds exact source/test mapping for FND-061 and FND-062.
 - Both producer paths use random-per-call event IDs and lack typed append acknowledgements in the inspected interfaces.
 
 No runtime/test changes, no application tests run, no policy/action/permission expansion, no witness bridge and no row marked CONFORMANT.
+
+
+## FND-060 EC-06 resource-by-resource fault matrix (12 December 2026)
+
+Inventory §28 maps all eight D05-approved EC-06 resource types and their source scopes/parent checks. Dedicated append-failure rollback evidence is identified only for Group Owner-wrapper failure and ReportingRelationship system-event failure. Phase-one scenario confirms broad Group/Company/Business action presence and a Business event after reopen, but does not assert complete per-resource event tuples. LegalEntity validation test is validation-only. No equivalent dedicated Owner-event append rejection/append-then-error/lost-ack matrix was found for Company, Business, LegalEntity, Department, Employee, Role or ReportingRelationship; nested Company+Business four-event rollback also remains untested in this bounded review.
+
+The two excluded/deferred source types remain distinct: principal_identity is EC-01; assignment is deferred, not EC-06. Typed D02 acknowledgement/read-back, D01, D04, Architecture/Security and AD-040 remain open.
+
+Documentation/source/test mapping only. No runtime/test changes, no application tests run, no classification change, and no row marked CONFORMANT.

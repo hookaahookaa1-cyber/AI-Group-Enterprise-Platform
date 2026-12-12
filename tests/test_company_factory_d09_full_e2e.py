@@ -369,7 +369,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
         audit_event = audit_events[0]
         self.assertEqual(
             (
-                f"audit:company-factory-workforce-fit:{assessment_id}",
+                "audit:company-factory-workforce-fit:FIT-CF-D09-AGENT-E2E",
                 "EMP-006", "company_factory.workforce_fit.assess",
                 "company_workforce_fit_assessment", "FIT-CF-D09-AGENT-E2E",
                 "business:BUS-1", result.status.value,
@@ -431,7 +431,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
         audit_event = audit_events[0]
         self.assertEqual(
             (
-                f"audit:company-factory-workforce-fit:{assessment_id}",
+                "audit:company-factory-workforce-fit:FIT-CF-D09-E2E",
                 "EMP-006", "company_factory.workforce_fit.assess",
                 "company_workforce_fit_assessment", "FIT-CF-D09-E2E",
                 "business:BUS-1", result.status.value,

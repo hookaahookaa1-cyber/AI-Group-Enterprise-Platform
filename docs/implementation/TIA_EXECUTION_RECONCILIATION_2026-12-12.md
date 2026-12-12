@@ -264,3 +264,10 @@ Inventory §32 now refreshes EC-06 against current-main source and direct tests.
 Direct fault evidence is narrower than the source family: Group Owner-event append rejection rolls back the Group and both audit events; ReportingRelationship SYSTEM creation-event append failure rolls back its record and event. The latter is not an Owner-wrapper test. No direct Owner-event failure matrix was identified for the other six approved resources, and nested Company+Business four-event rollback remains unproven. Append-then-error, lost-ack and exact-read-back are not established by these two tests and remain gated by D02.
 
 No runtime/test changes, no application tests, no D05 boundary change, and no conformance promotion. D02 remains NOT CROSS-DOMAIN ACCEPTED; Architecture/Security and AD-040 remain outstanding.
+
+
+## EC-07 Company Factory / D09 and Catalog Foundation mirror-test refresh (12 December 2026)
+
+Inventory §33 now separates domain-artifact/domain-event tests from Foundation AuditEvent mirror evidence. The inspected Owner-decision lifecycle test verifies approval-request audit outcomes but does not assert the distinct `company_factory.owner_decision.create` event. Workforce-preparation tests verify draft artifact/round-trip/no activation and duplicate no-second-audit-count, but not the exact create tuple or append-failure rollback. The D09 fit E2E test verifies the persisted fit/provenance and no workforce side effects, but not the Foundation fit-event tuple. Catalog tests are repository-level only; they do not instantiate the application service or fault-inject the Foundation mirror append.
+
+The next bounded test package is exact Foundation tuple assertions plus append-rejection/append-then-error rollback for the three Company Factory/D09 services and Catalog create/transition service paths. Lost-ack/UNKNOWN handling remains gated by D02. No source/runtime/test changes, no application tests, and no conformance promotion. D02 remains NOT CROSS-DOMAIN ACCEPTED; Architecture/Security and AD-040 remain outstanding.

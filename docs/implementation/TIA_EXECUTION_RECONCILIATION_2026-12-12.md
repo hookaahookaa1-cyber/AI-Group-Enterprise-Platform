@@ -87,3 +87,10 @@ The current-main TIA application source maps the conditional actions `tia.operat
 The operational orchestration test covers persistence, versioning, reuse, incremental module reassessment, history round-trip and business scoping, but does not assert the Foundation audit event. The API test composition wires the route and assessment service to a shared in-memory SQLite connection; it is not evidence of production composition or a production transaction guarantee. The detailed source/test mapping and closure boundary are recorded in the W1 inventory.
 
 No runtime code, policy classification or producer migration was changed in this pass.
+## W1 D01 EC-02 operational-channel source mapping (12 December 2026)
+
+Current-main `ScopedAccessMixin._append_denial_audit` catches denial-audit append failures, attempts a payload-minimized logger diagnostic (`authorization_denial_audit_append_failed` plus exception type), and suppresses logger-handler failures. `require_scope` and the observed legacy `AccessController.require` denial branches preserve the original DENIED/NOT_FOUND result. Focused tests cover representative append failure, missing-scope, legacy Business-not-found and logger failure cases.
+
+This closes the earlier denial-masking behavior only. It does **not** provide durable denial evidence or a trusted incident/notification handoff. The D01 EC-02 gap review confirms that trusted incident creation and trusted notification creation methods are absent; direct low-level inbox/incident writes would bypass the trusted application boundary, and the SLA incident handler is source-specific rather than a generic exception channel.
+
+Operationally, keep the authorization result DENIED/NOT_FOUND and the denial-event delivery state UNKNOWN / NOT_PROVEN. D01 Option A remains recommended for design review only, NOT ACCEPTED; no generic event, queue, incident/notification API, permission or runtime behavior was added. Exact current-main source/test SHAs and closure conditions are recorded in the W1 inventory.

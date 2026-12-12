@@ -3834,3 +3834,53 @@ DEC-GROUP-003 does not waive technical controls or evidence. Exact-scope authori
 This section supersedes any current-status wording in §§50–60 that treats AD-040 reviewer assignment or an independent assurance report as a prerequisite to W1 internal progress or acceptance. Historical AD-040 handoff/scope documents remain traceability references only. The status “NOT ASSIGNED / NOT STARTED” describes the historical reviewer appointment; it is not a blocker under DEC-GROUP-003.
 
 The substantive gates remain unchanged: D02 R1–R8 OPEN; EC-01–EC-12 PARTIAL / OPEN; production composition and technical independent durability NOT PROVEN; W1 / Issue #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. Owner-led internal verification and the Owner's formal W1 acceptance remain required. No runtime, schema, permission, provider, credential, key, retention, restore, deployment or production change is authorized by this clarification.
+
+
+## 62. R1 source-event identity expression census — 77 direct Foundation producers — 12 December 2026
+
+A bounded source pass re-opened the 21 files named by the 77-row D05 schedule against current main `298d551de3e6c2eb998dfac44131bd2e618e6170`. The pass inspected the `event_id` expression at each scheduled constructor. It is a static expression census, not a retry/restart execution test and not an identity-policy decision.
+
+### 62.1 Expression classes observed
+
+| Observed expression class | Rows | FND population | What is established |
+|---|---:|---|---|
+| Fresh UUID expression appears directly in the Foundation event-ID construction | **49** | FND-003–011, 013, 015, 028–033, 035–055, 057, 061–062, 066–073 | The event ID is minted at the event-construction boundary. The expression itself does not show a source-owned durable transition ID or persisted intent available before first append. |
+| Event ID is derived from a domain record/resource identifier | **26** | FND-001–002, 012, 014, 016–027, 034, 056, 058–060, 074–077 | A source record/resource identifier is available to the constructor. The expression alone does not prove that the ID is persisted before append, survives rollback/retry, or is unique for every repeated transition on the same resource. |
+| Event ID is derived from a source outbox identity | **2** | FND-063–065 includes two outbox-backed producers: FND-063 and FND-064 are reconciliation/provider-usage outbox IDs; FND-065 is a persisted model-usage outbox ID. | The relay maps a source outbox event identity to a Foundation event ID. This is the strongest observed source-owned identity boundary in the bounded set; exact retry/restart conformance still depends on source outbox persistence and relay tests. |
+
+**Count note:** the 28 non-UUID rows comprise 26 domain-record/resource-derived rows plus 2 source-outbox-derived rows. Totals: 49 + 26 + 2 = 77. The FND row ranges above are the D05 schedule identifiers, not additional constructor counts.
+
+### 62.2 Source-specific observations
+
+| Source file / D05 rows | Current event-ID construction pattern | R1 implication |
+|---|---|---|
+| `group_foundation/access_control.py` — FND-001–011 | Grant/revoke rows derive from grant IDs; authorization denial/allow rows use fresh UUID expressions. | Mutation IDs and access-attempt IDs have different identity sources; no common retry guarantee follows. |
+| `group_foundation/permission_governance.py` — FND-012–017 | Create/grant/revoke derive from rule/permission/mapping IDs; rule/catalog transitions include fresh UUID expressions. | Transition IDs need a persisted transition identity, not only the resource ID or a new append-time UUID. |
+| `group_foundation/approval_workflow.py` — FND-018–027 | Event IDs derive from artifact/request/evidence/approval IDs and action labels; artifact ID itself is allocated with UUID before the write path. | Source-record identity is present, but persistence/idempotency across a rolled-back/retried operation and repeated same-action transitions must be proven. |
+| `group_foundation/scoped_access.py` — FND-028–031 | Denial, allowed, grant and revoke events use fresh UUID expressions. | No durable authorization-attempt/transition identity is visible in the constructor expression. |
+| `group_foundation/request_boundary.py` — FND-032–033 | Audit event ID uses fresh UUID; request correlation ID is separately generated/supplied. | Correlation is not event identity; a repeated boundary attempt can mint a different event ID. |
+| `group_foundation/workforce_identity.py` — FND-034–035 | Grant revocation derives from grant ID; principal-identity transition uses fresh UUID. | The two transition types have distinct identity provenance. |
+| `group_foundation/application.py` — FND-036–054 | Authentication/session/external-identity and Owner registry helper events use fresh UUID expressions; several are constructed inline around repository calls. | The source does not expose a common persisted semantic-transition identity for these rows. Retry/restart identity reuse is not established. |
+| `group_foundation/governance.py` — FND-055 | Shared helper creates `audit:{uuid4().hex}` for all four exact caller/action sub-dispositions. | Helper call identity is fresh per invocation; caller transition identity is not passed into the helper. |
+| `group_foundation/evidence.py` — FND-056–057 | Evidence registration derives from `evidence_id`; integrity check uses fresh UUID. | Registration identity follows the evidence record; each integrity check has no visible persisted check/transition ID. |
+| `group_foundation/sod_policy_registry.py` — FND-058–059 | IDs derive from policy ID and version. | Versioned resource identity is available; repeated action/version uniqueness and pre-append persistence still require proof. |
+| `group_foundation/registry_service.py` — FND-060 | ID derives from resource type and resource ID. | Resource identity is available; whether every create retry reuses the same resource ID is a source/application idempotency question. |
+| `tia/agents/audit_sink.py` — FND-061 | ToolBroker Foundation sink creates `tia-audit:{uuid4()}`; attempt ID is separate metadata. | Attempt metadata is not stable event identity; repeated sink invocation can mint a new event ID. |
+| `tia/application.py` — FND-062 | Shared `TIAApplication._audit` helper creates `tia-audit:{uuid4().hex}`; 26 helper call expressions feed it. | Source transition identity is not supplied to the helper. A repeated helper call can mint a new event ID; the existing source review does not prove retry/restart reuse. |
+| `tia/agents/reconciliation_outbox.py` — FND-063–064 | Foundation event ID is derived from persisted outbox `event_id`. | Source-owned outbox identity is carried into the relay; this is a candidate conforming pattern, subject to exact source outbox persistence/ack/restart evidence. |
+| `tia/agents/model_usage_audit.py` — FND-065 | Foundation event ID equals persisted `item.outbox_id`. | Source-owned outbox identity is directly reused; existing tests cover commit/lost-response/reopen behavior, but do not generalize to other producers. |
+| `group_operating_systems/catalog/approval_application.py` — FND-066–069 | Foundation audit IDs use fresh UUID expressions; the separate catalog event log also allocates its own event IDs. | The catalog event log ID and Foundation audit ID are separate; no bridge or shared identity is inferred. |
+| `group_operating_systems/strategy/venture_task_binding_application.py` — FND-070–073 | Proposal/review/read/list Foundation audit IDs use fresh UUID expressions; proposal/review records have separate IDs. | Record IDs are not passed as Foundation event IDs in these constructors; retry identity reuse is unproved. |
+| `group_operating_systems/strategy/company_provisioning.py` — FND-074 | Foundation event ID derives from `record.provisioning_id`; provisioning ID is allocated before save/audit. | A source record ID exists, but whether a retried provisioning request reuses the same ID across rollback/restart requires source idempotency proof. |
+| `group_operating_systems/workforce/company_factory_fit_service.py` — FND-075 | Event ID derives from `assessment_id`. | Assessment identity is available; retry/restart persistence and one-event-per-semantic-transition need proof. |
+| `group_operating_systems/strategy/company_factory_owner_decision.py` — FND-076 | Event ID derives from `decision_id`. | Decision identity is available; creation retry behavior and transaction boundary require proof. |
+| `group_operating_systems/strategy/company_factory_workforce_preparation.py` — FND-077 | Event ID derives from `preparation_id`. | Preparation identity is available; creation retry behavior and transaction boundary require proof. |
+
+### 62.3 R1 conclusion and safe next work
+
+1. The 49 append-construction UUID expressions are **R1 candidates requiring source-specific review**; they are not automatically proof of a defect because a producer may construct an event once and preserve it across a bounded operation. The current source expressions do not themselves demonstrate durable pre-append identity reuse across retries/restarts.
+2. The 26 domain-record-derived rows are not automatically conformant. A resource ID is not necessarily a semantic transition ID; repeated transitions/read events on one resource may require distinct identities, while retries of one transition must reuse the same identity.
+3. The two source-outbox-derived rows are the strongest bounded identity patterns. Their evidence must not be generalized to the other 75 rows or to the 11 injected ports.
+4. The next safe R1 task is to trace each candidate from request/idempotency key or source transition creation through persistence, append, retry and restart, prioritizing append-time UUID helpers and repeated-transition resource-derived IDs. Add no identity algorithm, preimage, event schema or producer migration until D05/D02 disposition the source-specific contract.
+
+**Disposition:** R1 remains OPEN; R8 remains a bounded census rather than an exhaustive reachable-producer/stream map; D02 remains NOT CROSS-DOMAIN ACCEPTED; EC-01–EC-12 remain PARTIAL / OPEN; W1 / Issue #521 remains OPEN / BLOCKING W2. This section makes no runtime/test change and does not authorize the separately reserved implementation increment A.

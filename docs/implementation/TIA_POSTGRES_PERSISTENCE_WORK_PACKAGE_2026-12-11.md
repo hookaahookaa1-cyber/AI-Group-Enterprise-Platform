@@ -379,6 +379,24 @@ PR #1395 merged as `109a0b574476d1f4bc8b5434e458dbce7241cb72`.
 
 ### Next implementation increment
 
-1. Complete PostgreSQL EvidenceRecord lifecycle, Decision and Policy records, and audit listing.
-2. Compose the full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity.
+1. Complete the remaining RegistryRepository methods: permission-catalogue update and ProviderUsageOverrunApproval create/update/read semantics.
+2. Complete the direct/indirect SQLite persistence census and compose the PostgreSQL Foundation RegistryRepository/Application over all canonical participants; prove provider-neutral contract parity.
 3. Run full governed TIA task-claim and authorization acceptance on the same UoW. No migration/cutover or production activation until data reconciliation, full SQLite census and W1 Architecture/Security gates pass.
+
+
+## 25. PostgreSQL Foundation evidence/decision/policy/audit persistence completed — 2026-12-12
+
+PR #1396 merged as `e21aee9efffab72ff49d9321e652adc457bfea16`.
+
+- EvidenceRecord metadata create/read/update with immutable source, uploader and content-digest fields; content bytes remain an external storage responsibility.
+- DecisionRecord and PolicyRecord persistence/read-back and lifecycle update methods.
+- DecisionPolicyService now resolves scope, decision, policy and Owner employee identity through provider-neutral repository reads, preserving its existing state machine and Owner-separation rules.
+- Parameterized audit history filters and deterministic ordering.
+- Same-connection UoW rollback proven across evidence, decisions, policies and audit.
+- PostgreSQL 17 conformance **437 passed** (48922274275); Final Enterprise Batch Acceptance **SUCCESS** (48922274268); Project Activity Ledger **SUCCESS** (48922274250).
+
+### Next implementation increment
+
+1. Implement remaining RegistryRepository methods: permission catalogue update and ProviderUsageOverrunApproval create/update/read.
+2. Complete direct/indirect SQLite persistence census and compose full PostgreSQL Foundation RegistryRepository/Application with provider-neutral contract parity.
+3. Execute governed TIA task-claim and authorization acceptance through the same UoW. No migration/cutover or production activation until data reconciliation, complete SQLite census and W1 Architecture/Security gates pass.

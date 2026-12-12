@@ -480,5 +480,33 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
 
 
 
+    def test_full_company_factory_d09_fit_audit_append_then_error_rolls_back_assessment(self):
+        original_append = self.foundation_repo.append_audit
+        def append_then_raise(event):
+            original_append(event)
+            raise RuntimeError("simulated Foundation fit-audit failure after append")
+        self.foundation_repo.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "failure after append"):
+            self.assessment_service.assess(
+                assessment_id="FIT-CF-D09-AUDIT-APPEND-ERROR",
+                preparation_id="CWFP-D09-E2E",
+                role_title="Business Lead",
+                employee_id="EMP-CANDIDATE",
+                candidate_kind=CandidateKind.HUMAN,
+                taxonomy_id="D09-COMPETENCIES",
+                foundation_evidence_ref="evidence://EV-D09-CANDIDATE-IDENTITY",
+                actor_id="EMP-006",
+                created_at=NOW,
+            )
+        self.foundation_repo.append_audit = original_append
+        with self.assertRaises(KeyError):
+            self.assessments.get("FIT-CF-D09-AUDIT-APPEND-ERROR")
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-AUDIT-APPEND-ERROR",
+        ))
+
+
+
 if __name__ == "__main__":
     unittest.main()

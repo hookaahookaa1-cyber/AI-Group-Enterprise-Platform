@@ -6,6 +6,7 @@ from .postgres_audit_store import PostgreSQLFoundationAuditStore
 from .authorization_read_port import FoundationAuthorizationReadPort, ScopeAuthorizationSnapshot
 from .postgres_authorization_read_store import PostgreSQLFoundationScopedAuthorizationStore
 from .postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+from .postgres_governance_store import PostgreSQLFoundationGovernanceStore
 from .usage_approval import FoundationProviderUsageApprovalVerifier, provider_usage_approval_action
 from .usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier, ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .models import (
@@ -29,5 +30,5 @@ __all__ = [
     "UsageOverrunApprovalState", "PostgreSQLWorkloadCredentialReplayStore",
     "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore", "PostgreSQLFoundationAuditStore",
     "FoundationAuthorizationReadPort", "ScopeAuthorizationSnapshot", "PostgreSQLFoundationScopedAuthorizationStore",
-    "PostgreSQLFoundationWorkforceRepository",
+    "PostgreSQLFoundationWorkforceRepository", "PostgreSQLFoundationGovernanceStore",
 ]

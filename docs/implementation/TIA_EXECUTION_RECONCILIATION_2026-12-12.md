@@ -255,3 +255,12 @@ Inventory §31 now refreshes the D02 SQLite reference-adapter evidence against c
 The source/test comparison preserves four unclosed adapter paths: (1) standalone `BEGIN IMMEDIATE` failure returns REJECTED without proving exact identity absence; (2) caller-owned append error returns UNKNOWN without retaining transaction_ref or staged identity registration; (3) staged receipt resolution depends on process-local state and has no adapter-restart proof; and (4) staged FOUND_CONFLICT is collapsed into REJECTED. Transaction-reference ownership and remote/replicated NOT_FOUND_COMPLETE evidence remain contract constraints, not solved by the SQLite reference tests.
 
 This is an exact-head test-index refresh, not a D02 acceptance or runtime change. D02 remains NOT CROSS-DOMAIN ACCEPTED; no producer migration, no CONFORMANT row, and no application tests were performed. The next permissible implementation step is to obtain the required Architecture/Security and cross-domain disposition for the four adapter semantics before changing runtime behavior.
+
+
+## EC-06 RegistryService / Owner-write fault coverage exact-head refresh (12 December 2026)
+
+Inventory §32 now refreshes EC-06 against current-main source and direct tests. The current RegistryService has ten dynamic creation values, but the D05 EC-06 policy boundary remains eight resources only; `principal_identity` remains EC-01 and `assignment` deferred. Owner wrappers preserve a separate enrolled-Owner event alongside the SYSTEM creation event, and nested Company+Business writes emit four distinct events under one outer repository transaction.
+
+Direct fault evidence is narrower than the source family: Group Owner-event append rejection rolls back the Group and both audit events; ReportingRelationship SYSTEM creation-event append failure rolls back its record and event. The latter is not an Owner-wrapper test. No direct Owner-event failure matrix was identified for the other six approved resources, and nested Company+Business four-event rollback remains unproven. Append-then-error, lost-ack and exact-read-back are not established by these two tests and remain gated by D02.
+
+No runtime/test changes, no application tests, no D05 boundary change, and no conformance promotion. D02 remains NOT CROSS-DOMAIN ACCEPTED; Architecture/Security and AD-040 remain outstanding.

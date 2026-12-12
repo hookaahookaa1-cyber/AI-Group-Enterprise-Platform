@@ -11,8 +11,8 @@ from typing import Any, Iterator
 
 from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import (
-    Assignment, Business, Company, Department, Employee, Group, IdentityStatus,
-    JobRole, PermissionDefinition, PermissionStatus, PrincipalIdentity,
+    Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, IdentityStatus,
+    JobRole, LegalEntity, PermissionDefinition, PermissionStatus, PrincipalIdentity, ReportingRelationship,
     RolePermissionGrant, Scope,
 )
 from .repository import ApprovalRecord, PermissionGrant, ScopedPermissionGrant
@@ -417,3 +417,67 @@ class PostgreSQLFoundationWorkforceRepository:
 
     def update_provider_usage_overrun_approval(self, artifact) -> None:
         self.provider_usage_overrun_store.update(artifact)
+
+
+    def get_legal_entity(self, legal_entity_id: str) -> LegalEntity | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT legal_entity_id,company_id,registered_name,jurisdiction,registration_evidence_ref
+                   FROM legal_entities WHERE legal_entity_id=%s""",
+                (legal_entity_id,),
+            ).fetchone()
+        return LegalEntity(*row) if row is not None else None
+
+    def get_department(self, department_id: str) -> Department | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                "SELECT department_id,name FROM departments WHERE department_id=%s",
+                (department_id,),
+            ).fetchone()
+        return Department(*row) if row is not None else None
+
+    def get_role(self, role_id: str) -> JobRole | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                "SELECT role_id,title,department_id FROM job_roles WHERE role_id=%s",
+                (role_id,),
+            ).fetchone()
+        return JobRole(*row) if row is not None else None
+
+    def get_assignment(self, assignment_id: str) -> Assignment | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT assignment_id,employee_id,role_id,group_id,company_id,business_id,status
+                   FROM assignments WHERE assignment_id=%s""",
+                (assignment_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return Assignment(
+            row[0],row[1],row[2],Scope(row[3],row[4],row[5]),AssignmentStatus(row[6]),
+        )
+
+    def get_identity(self, identity_id: str) -> PrincipalIdentity | None:
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT identity_id,employee_id,principal_type,status
+                   FROM principal_identities WHERE identity_id=%s""",
+                (identity_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return PrincipalIdentity(row[0],row[1],row[2],IdentityStatus(row[3]))
+
+    def list_identities(self, *, employee_id: str | None = None) -> tuple[PrincipalIdentity, ...]:
+        query = """SELECT identity_id,employee_id,principal_type,status
+                   FROM principal_identities"""
+        params: tuple = ()
+        if employee_id is not None:
+            query += " WHERE employee_id=%s"
+            params = (employee_id,)
+        query += " ORDER BY identity_id"
+        with self._read_transaction():
+            rows = self._connection.execute(query,params).fetchall()
+        return tuple(
+            PrincipalIdentity(row[0],row[1],row[2],IdentityStatus(row[3])) for row in rows
+        )

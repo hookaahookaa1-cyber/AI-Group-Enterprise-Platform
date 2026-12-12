@@ -94,33 +94,16 @@ class AuditEvent:
 class RegistryRepository(Protocol):
     """Provider-neutral contract consumed by application services."""
 
-    groups: dict[str, Group]
-    companies: dict[str, Company]
-    businesses: dict[str, Business]
-    legal_entities: dict[str, LegalEntity]
-    departments: dict[str, Department]
-    employees: dict[str, Employee]
-    roles: dict[str, JobRole]
-    assignments: dict[str, Assignment]
-    identities: dict[str, PrincipalIdentity]
-    reporting_relationships: dict[str, ReportingRelationship]
-    grants: dict[str, PermissionGrant]
-    scoped_grants: dict[str, ScopedPermissionGrant]
-    role_permissions: dict[str, RolePermissionGrant]
-    permission_catalog: dict[str, PermissionDefinition]
-    authority_rules: dict[str, ApprovalAuthorityRule]
-    approvals: dict[str, ApprovalRecord]
-    approval_requests: dict[str, ApprovalRequest]
-    provider_usage_overrun_approvals: dict[str, ProviderUsageOverrunApproval]
-    evidence_records: dict[str, EvidenceRecord]
-    audit_events: list[AuditEvent]
-    decisions: dict
-    policies: dict
-
     def transaction(self): ...
     def get_group(self, group_id: str) -> Group | None: ...
     def get_company(self, company_id: str) -> Company | None: ...
     def get_business(self, business_id: str) -> Business | None: ...
+    def get_legal_entity(self, legal_entity_id: str) -> LegalEntity | None: ...
+    def get_department(self, department_id: str) -> Department | None: ...
+    def get_role(self, role_id: str) -> JobRole | None: ...
+    def get_assignment(self, assignment_id: str) -> Assignment | None: ...
+    def get_identity(self, identity_id: str) -> PrincipalIdentity | None: ...
+    def list_identities(self, *, employee_id: str | None = None) -> tuple[PrincipalIdentity, ...]: ...
     def get_employee(self, employee_id: str) -> Employee | None: ...
     def get_permission_definition(self, permission_id: str) -> PermissionDefinition | None: ...
     def get_scoped_grant(self, grant_id: str) -> ScopedPermissionGrant | None: ...
@@ -571,3 +554,25 @@ class InMemoryRegistryRepository:
 
     def get_provider_usage_overrun_approval(self, artifact_id: str) -> ProviderUsageOverrunApproval | None:
         return self.provider_usage_overrun_approvals.get(artifact_id)
+
+
+    def get_legal_entity(self, legal_entity_id: str) -> LegalEntity | None:
+        return self.legal_entities.get(legal_entity_id)
+
+    def get_department(self, department_id: str) -> Department | None:
+        return self.departments.get(department_id)
+
+    def get_role(self, role_id: str) -> JobRole | None:
+        return self.roles.get(role_id)
+
+    def get_assignment(self, assignment_id: str) -> Assignment | None:
+        return self.assignments.get(assignment_id)
+
+    def get_identity(self, identity_id: str) -> PrincipalIdentity | None:
+        return self.identities.get(identity_id)
+
+    def list_identities(self, *, employee_id: str | None = None) -> tuple[PrincipalIdentity, ...]:
+        values = self.identities.values()
+        if employee_id is not None:
+            values = (item for item in values if item.employee_id == employee_id)
+        return tuple(sorted(values, key=lambda item: item.identity_id))

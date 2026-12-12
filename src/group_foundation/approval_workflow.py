@@ -23,27 +23,22 @@ OWNER_RESERVED_ACTIONS = frozenset({
 class ApprovalWorkflowMixin:
     def _owner_employee_ids(self) -> set[str]:
         """Resolve workforce employees linked to the reserved Owner principal."""
-        return {
-            identity.employee_id
-            for identity in self.repository.identities.values()
-            if identity.identity_id == self.owner_id
-        }
+        return set(self.repository.list_owner_employee_ids(self.owner_id))
 
     def _active_authority_rule(self, action: str, scope_key: str) -> ApprovalAuthorityRule:
         rule = next((
-            item for item in self.repository.authority_rules.values()
-            if item.action == action and item.scope_key == scope_key
-            and AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
+            item for item in self.repository.list_authority_rules(action=action, scope_key=scope_key)
+            if AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
         ), None)
         if rule is None or rule.approver_type != "OWNER_ONLY":
             raise AccessDeniedError("No supported active authority rule covers this request")
-        definition = self.repository.permission_catalog.get(action)
+        definition = self.repository.get_permission_definition(action)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE or not definition.owner_reserved:
             raise InvalidRecordError("Approval request requires an active Owner-reserved permission")
         return rule
 
     def _approval_request(self, request_id: str) -> ApprovalRequest:
-        request = self.repository.approval_requests.get(request_id)
+        request = self.repository.get_approval_request(request_id)
         if request is None:
             raise RecordNotFoundError(f"Approval request not found: {request_id}")
         return request
@@ -51,13 +46,7 @@ class ApprovalWorkflowMixin:
     def _provider_usage_overrun_artifact_for_request(
         self, request_id: str,
     ) -> ProviderUsageOverrunApproval | None:
-        matches = [
-            item for item in self.repository.provider_usage_overrun_approvals.values()
-            if item.approval_request_id == request_id
-        ]
-        if len(matches) > 1:
-            raise InvalidRecordError("An approval request cannot bind multiple usage-overrun artifacts")
-        return matches[0] if matches else None
+        return self.repository.get_provider_usage_overrun_approval_by_request(request_id)
 
     def create_provider_usage_overrun_approval_request(
         self, *, request_id: str, artifact: ProviderUsageOverrunApproval,
@@ -102,17 +91,17 @@ class ApprovalWorkflowMixin:
 
     def _validate_approval_scope(self, scope: Scope) -> str:
         scope_key = self._approval_scope_key(scope)
-        group = self.repository.groups.get(scope.group_id)
+        group = self.repository.get_group(scope.group_id)
         if group is None:
             raise RecordNotFoundError("Approval request Group scope does not exist")
         if scope.company_id is not None:
-            company = self.repository.companies.get(scope.company_id)
+            company = self.repository.get_company(scope.company_id)
             if company is None:
                 raise RecordNotFoundError("Approval request Company scope does not exist")
             if company.group_id != scope.group_id:
                 raise InvalidRecordError("Approval request Company is outside the supplied Group")
         if scope.business_id is not None:
-            business = self.repository.businesses.get(scope.business_id)
+            business = self.repository.get_business(scope.business_id)
             if business is None:
                 raise RecordNotFoundError("Approval request Business scope does not exist")
             if (
@@ -126,7 +115,7 @@ class ApprovalWorkflowMixin:
         self, *, request_id: str, action: str, scope: Scope,
         requester_id: str, preparer_id: str, evidence_refs: tuple[str, ...] = (),
     ) -> ApprovalRequest:
-        if requester_id not in self.repository.employees or preparer_id not in self.repository.employees:
+        if self.repository.get_employee(requester_id) is None or self.repository.get_employee(preparer_id) is None:
             raise AccessDeniedError("Requester and preparer must be registered workforce principals")
         if not isinstance(request_id, str) or not request_id.strip():
             raise InvalidRecordError("A request ID is required")
@@ -157,7 +146,7 @@ class ApprovalWorkflowMixin:
         self, *, request_id: str, action: str, business_id: str,
         requester_id: str, preparer_id: str, evidence_refs: tuple[str, ...] = (),
     ) -> ApprovalRequest:
-        business = self.repository.businesses.get(business_id)
+        business = self.repository.get_business(business_id)
         if business is None:
             raise RecordNotFoundError("Approval request business scope does not exist")
         return self.create_scoped_approval_request(
@@ -173,10 +162,7 @@ class ApprovalWorkflowMixin:
                 # Legacy external references remain opaque and are not promoted
                 # to registered or integrity-verified evidence.
                 continue
-            evidence = next(
-                (item for item in self.repository.evidence_records.values()
-                 if item.evidence_ref == reference), None
-            )
+            evidence = self.repository.get_evidence_record_by_ref(reference)
             if evidence is None:
                 raise RecordNotFoundError("Registered evidence reference does not exist")
             # Check binding and ownership before reading content. This avoids
@@ -202,10 +188,7 @@ class ApprovalWorkflowMixin:
             raise AccessDeniedError("Only the registered requester may attach approval evidence")
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
             raise InvalidRecordError("Evidence can only be attached while the request is Draft")
-        evidence = next(
-            (item for item in self.repository.evidence_records.values()
-             if item.evidence_ref == evidence_ref), None
-        )
+        evidence = self.repository.get_evidence_record_by_ref(evidence_ref)
         if evidence is None:
             raise RecordNotFoundError("Registered evidence reference does not exist")
         if evidence.resource_type != "approval_request" or evidence.resource_id != request_id:
@@ -264,7 +247,7 @@ class ApprovalWorkflowMixin:
         request = self._approval_request(request_id)
         owner_employee_ids = self._owner_employee_ids()
         if (
-            reviewer_id not in self.repository.employees
+            self.repository.get_employee(reviewer_id) is None
             or reviewer_id in {request.requester_id, request.preparer_id, self.owner_id}
             or reviewer_id in owner_employee_ids
         ):
@@ -377,7 +360,7 @@ class ApprovalWorkflowMixin:
             raise AccessDeniedError("Only the configured Owner may revoke a usage-overrun approval")
         if not reason.strip():
             raise InvalidRecordError("Usage-overrun approval revocation requires a reason")
-        artifact = self.repository.provider_usage_overrun_approvals.get(artifact_id)
+        artifact = self.repository.get_provider_usage_overrun_approval(artifact_id)
         if artifact is None:
             raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact_id}")
         request = self._approval_request(artifact.approval_request_id)
@@ -410,27 +393,28 @@ class ApprovalWorkflowMixin:
             raise AccessDeniedError("A valid explicit Owner approval is required")
         if approval.scope_key.startswith("business:"):
             business_id = approval.scope_key.removeprefix("business:")
-            if not business_id or business_id not in self.repository.businesses:
+            if not business_id or self.repository.get_business(business_id) is None:
                 raise RecordNotFoundError("Approval Business scope does not exist")
         elif approval.scope_key.startswith("company:"):
             company_id = approval.scope_key.removeprefix("company:")
-            if not company_id or company_id not in self.repository.companies:
+            if not company_id or self.repository.get_company(company_id) is None:
                 raise RecordNotFoundError("Approval Company scope does not exist")
         elif approval.scope_key.startswith("group:"):
             group_id = approval.scope_key.removeprefix("group:")
-            if not group_id or group_id not in self.repository.groups:
+            if not group_id or self.repository.get_group(group_id) is None:
                 raise RecordNotFoundError("Approval Group scope does not exist")
         else:
             raise InvalidRecordError("Owner approval must identify an exact Group, Company or Business scope")
-        definition = self.repository.permission_catalog.get(approval.action)
+        definition = self.repository.get_permission_definition(approval.action)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             raise InvalidRecordError("Approval action is not an active catalogue permission")
         if not definition.owner_reserved:
             raise InvalidRecordError("Approval action is not classified as Owner-reserved")
         authority_rule = next((
-            rule for rule in self.repository.authority_rules.values()
-            if rule.action == approval.action and rule.scope_key == approval.scope_key
-            and AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
+            rule for rule in self.repository.list_authority_rules(
+                action=approval.action, scope_key=approval.scope_key,
+            )
+            if AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
         ), None)
         if authority_rule is None:
             raise AccessDeniedError("No active Owner-approved authority rule covers this action and business scope")
@@ -446,7 +430,7 @@ class ApprovalWorkflowMixin:
                 raise AccessDeniedError("Authority rule requires recorded preparer and independent reviewer")
             if len({approval.preparer_id, approval.reviewer_id, approval.approver_id}) != 3:
                 raise AccessDeniedError("Preparer, reviewer and final approver must be three distinct principals")
-            if approval.preparer_id not in self.repository.employees or approval.reviewer_id not in self.repository.employees:
+            if self.repository.get_employee(approval.preparer_id) is None or self.repository.get_employee(approval.reviewer_id) is None:
                 raise AccessDeniedError("Preparer and reviewer must be registered workforce principals")
         with self.repository.transaction():
             self.repository.add_approval(approval)

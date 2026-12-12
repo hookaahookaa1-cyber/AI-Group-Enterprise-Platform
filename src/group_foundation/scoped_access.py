@@ -66,15 +66,15 @@ class ScopedAccessMixin:
             AssignmentStatus.PENDING_REVIEW,
             AssignmentStatus.PENDING_APPROVAL,
         }
-        for assignment in self.repository.assignments.values():
+        for assignment in self.repository.list_assignments():
             if assignment.employee_id != actor_id:
                 continue
             if AssignmentStatus(assignment.status) not in active_statuses:
                 continue
-            role = self.repository.roles.get(assignment.role_id)
+            role = self.repository.get_role(assignment.role_id)
             if role is None:
                 continue
-            if role.department_id is not None and role.department_id not in self.repository.departments:
+            if role.department_id is not None and self.repository.get_department(role.department_id) is None:
                 continue
             if self._scope_covers(assignment.scope, scope):
                 return True
@@ -83,14 +83,14 @@ class ScopedAccessMixin:
     def _role_permission_covers_scope(self, actor_id: str, permission: str, scope: Scope) -> bool:
         assigned_roles = {
             assignment.role_id
-            for assignment in self.repository.assignments.values()
+            for assignment in self.repository.list_assignments()
             if assignment.employee_id == actor_id
             and AssignmentStatus(assignment.status) in {
                 AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED,
                 AssignmentStatus.IN_PROGRESS, AssignmentStatus.PENDING_REVIEW,
                 AssignmentStatus.PENDING_APPROVAL,
             }
-            and assignment.role_id in self.repository.roles
+            and self.repository.get_role(assignment.role_id) is not None
             and self._scope_covers(assignment.scope, scope)
         }
         return any(
@@ -98,7 +98,7 @@ class ScopedAccessMixin:
             and mapping.role_id in assigned_roles
             and mapping.permission == permission
             and self._scope_covers(mapping.scope, scope)
-            for mapping in self.repository.role_permissions.values()
+            for mapping in self.repository.list_role_permissions()
         )
 
     def _permission_grant_covers_scope(self, actor_id: str, permission: str, scope: Scope) -> bool:
@@ -107,7 +107,7 @@ class ScopedAccessMixin:
             and grant.subject_id == actor_id
             and grant.permission == permission
             and self._scope_covers(grant.scope, scope)
-            for grant in self.repository.scoped_grants.values()
+            for grant in self.repository.list_scoped_grants()
         )
         legacy_business = (
             scope.business_id is not None
@@ -116,7 +116,7 @@ class ScopedAccessMixin:
                 and grant.subject_id == actor_id
                 and grant.permission == permission
                 and grant.business_id == scope.business_id
-                for grant in self.repository.grants.values()
+                for grant in self.repository.list_permission_grants()
             )
         )
         return scoped or legacy_business

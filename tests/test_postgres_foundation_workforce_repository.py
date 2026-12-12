@@ -12,12 +12,12 @@ except ImportError:  # pragma: no cover
 from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
 from group_foundation.access_control import AccessController
 from group_foundation.errors import (
-    AccessDeniedError, DuplicateRecordError, RecordNotFoundError,
+    AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError,
 )
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Department, Employee,
     Group, IdentityStatus, JobRole, LegalEntity, PermissionDefinition, PermissionStatus, ReportingRelationship,
-    PrincipalIdentity, RolePermissionGrant, Scope,
+    PrincipalIdentity, RolePermissionGrant, Scope, ApprovalRequestStatus, AuthorityRuleStatus,
 )
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_foundation.postgres_identity_stores import (
@@ -26,7 +26,10 @@ from group_foundation.postgres_identity_stores import (
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.registry_service import RegistryService
 from group_foundation.repository import (
-    ApprovalRecord, AuditEvent, ScopedPermissionGrant,
+    ApprovalRecord, AuditEvent, PermissionGrant, ScopedPermissionGrant,
+)
+from group_foundation.workforce_identity import (
+    FoundationActiveWorkforceAssignmentVerifier, IdentityLifecycleService,
 )
 from group_foundation.trusted_identity import ExternalIdentityBinding, IdentitySession
 from group_operating_systems.workforce.agent_models import (
@@ -120,6 +123,95 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         ))
 
 
+
+
+
+    def test_access_permission_and_identity_services_use_postgres_query_ports(self):
+        self.seed_workforce()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        controller.create_permission_definition(
+            permission_id=PERMISSION, description="Read TIA request",
+            owner_reserved=False, actor_id=OWNER,
+        )
+        controller.transition_permission_definition(
+            PERMISSION, target=PermissionStatus.ACTIVE, actor_id=OWNER,
+        )
+        controller.grant_role_permission(RolePermissionGrant(
+            "RPM-READ-PORT", "ROLE-001", PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            OWNER, True,
+        ))
+        grant = PermissionGrant("GRANT-READ-PORT", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True)
+        controller.grant_business_access(grant)
+        controller.require(EMPLOYEE, PERMISSION, "BUS-001")
+        controller.revoke_business_access("GRANT-READ-PORT", OWNER)
+        with self.assertRaises(AccessDeniedError):
+            controller.require(EMPLOYEE, PERMISSION, "BUS-001")
+
+        verifier = FoundationActiveWorkforceAssignmentVerifier(self.repository)
+        requested_scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        self.assertTrue(verifier.has_active_assignment(
+            EMPLOYEE, scope=requested_scope, allowed_role_ids=("ROLE-001",),
+        ))
+        controller.grant_business_access(PermissionGrant(
+            "GRANT-IDENTITY-LIFECYCLE", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True,
+        ))
+        lifecycle = IdentityLifecycleService(self.repository, owner_id=OWNER)
+        lifecycle.transition(
+            "IDENT-001", target=IdentityStatus.SUSPENDED,
+            actor_id=OWNER, reason="Test suspension",
+        )
+        self.assertEqual(IdentityStatus.SUSPENDED, self.repository.get_identity("IDENT-001").status)
+        self.assertFalse(verifier.has_active_assignment(
+            EMPLOYEE, scope=requested_scope, allowed_role_ids=("ROLE-001",),
+        ))
+        self.assertFalse(any(
+            item.active for item in self.repository.list_permission_grants(subject_id=EMPLOYEE)
+        ))
+        self.connection.commit()
+
+    def test_approval_workflow_uses_postgres_request_rule_and_owner_reads(self):
+        self.seed_workforce()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        action = "finance.approve"
+        controller.create_permission_definition(
+            permission_id=action, description="Owner-controlled finance approval",
+            owner_reserved=True, actor_id=OWNER,
+        )
+        controller.transition_permission_definition(
+            action, target=PermissionStatus.ACTIVE, actor_id=OWNER,
+        )
+        controller.create_authority_rule(
+            rule_id="RULE-FINANCE-READ-PORT", action=action,
+            scope_key="business:BUS-001", approver_type="OWNER_ONLY",
+            independent_review_required=True, actor_id=OWNER,
+        )
+        controller.transition_authority_rule(
+            "RULE-FINANCE-READ-PORT", target=AuthorityRuleStatus.ACTIVE, actor_id=OWNER,
+        )
+        request = controller.create_approval_request(
+            request_id="REQ-FINANCE-READ-PORT", action=action, business_id="BUS-001",
+            requester_id=EMPLOYEE, preparer_id=EMPLOYEE,
+        )
+        submitted = controller.submit_approval_request(
+            request.request_id, actor_id=EMPLOYEE,
+        )
+        self.assertEqual(ApprovalRequestStatus.SUBMITTED, submitted.status)
+        self.repository.add_employee(Employee("EMP-OWNER-REVIEW", "Independent Reviewer", "human"))
+        reviewed = controller.review_approval_request(
+            request.request_id, reviewer_id="EMP-OWNER-REVIEW", approved=True,
+        )
+        self.assertEqual(ApprovalRequestStatus.REVIEWED, reviewed.status)
+        approved = controller.decide_approval_request(
+            request.request_id, approver_id=OWNER, approved=True,
+            reason="Owner approved",
+        )
+        self.assertEqual(ApprovalRequestStatus.APPROVED, approved.status)
+        self.assertEqual(ApprovalRequestStatus.APPROVED,
+                         self.repository.get_approval_request(request.request_id).status)
+        approvals = self.repository.list_approvals(scope_key="business:BUS-001")
+        self.assertTrue(any(item.approval_id == f"approval:{request.request_id}" for item in approvals))
+        self.connection.commit()
 
     def test_registry_service_uses_postgres_read_ports_for_all_workforce_preconditions(self):
         registry = RegistryService(self.repository)

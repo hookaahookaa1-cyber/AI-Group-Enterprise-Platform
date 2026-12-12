@@ -56,13 +56,13 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
         return True
 
     def _has_active_assignment(self, employee_id: str, business: Business) -> bool:
-        for assignment in self.repository.assignments.values():
+        for assignment in self.repository.list_assignments(employee_id=employee_id):
             if assignment.employee_id != employee_id:
                 continue
-            role = self.repository.roles.get(assignment.role_id)
+            role = self.repository.get_role(assignment.role_id)
             if role is None:
                 continue
-            if role.department_id is not None and role.department_id not in self.repository.departments:
+            if role.department_id is not None and self.repository.get_department(role.department_id) is None:
                 continue
             if self._assignment_covers_business(assignment, business):
                 return True
@@ -95,33 +95,30 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
 
     def _has_role_permission(self, employee_id: str, permission: str, business: Business) -> bool:
         assigned_roles = {
-            assignment.role_id for assignment in self.repository.assignments.values()
-            if assignment.employee_id == employee_id
-            and self._assignment_covers_business(assignment, business)
-            and assignment.role_id in self.repository.roles
+            assignment.role_id for assignment in self.repository.list_assignments(employee_id=employee_id)
+            if self._assignment_covers_business(assignment, business)
+            and self.repository.get_role(assignment.role_id) is not None
         }
         return any(
             mapping.active and mapping.role_id in assigned_roles
             and mapping.permission == permission
             and self._role_mapping_covers_business(mapping, business)
-            for mapping in self.repository.role_permissions.values()
+            for mapping in self.repository.list_role_permissions()
         )
 
     def grant_business_access(self, grant: PermissionGrant) -> None:
         if not grant.subject_id or not grant.business_id or not grant.approved_by:
             raise InvalidRecordError("Grant subject, business scope and approver are required")
-        definition = self.repository.permission_catalog.get(grant.permission)
+        definition = self.repository.get_permission_definition(grant.permission)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             raise AccessDeniedError("Individual grants require an active permission catalogue entry")
-        business = self.repository.businesses.get(grant.business_id)
+        business = self.repository.get_business(grant.business_id)
         if business is None:
             raise RecordNotFoundError(f"Business not found: {grant.business_id}")
-        if grant.subject_id not in self.repository.employees:
+        if self.repository.get_employee(grant.subject_id) is None:
             raise RecordNotFoundError(f"Employee not found: {grant.subject_id}")
-        subject_identity = next(
-            (item for item in self.repository.identities.values()
-             if item.employee_id == grant.subject_id), None
-        )
+        subject_identities = self.repository.list_identities(employee_id=grant.subject_id)
+        subject_identity = subject_identities[0] if subject_identities else None
         if subject_identity is not None and IdentityStatus(subject_identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Only Active workforce identities may receive access grants")
         if not self._has_active_assignment(grant.subject_id, business):
@@ -148,7 +145,9 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             raise AccessDeniedError("Only the Owner may revoke a business access grant")
         with self.repository.transaction():
             self.repository.revoke_grant(grant_id)
-            grant = self.repository.grants[grant_id]
+            grant = self.repository.get_permission_grant(grant_id)
+            if grant is None:
+                raise RecordNotFoundError(f"Permission grant not found: {grant_id}")
             self.repository.append_audit(AuditEvent(
                 event_id=f"audit:revoke:{grant_id}", actor_id=actor_id,
                 action="access.revoke", resource_type="permission_grant",
@@ -157,7 +156,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             ))
 
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
-        if business_id not in self.repository.businesses:
+        if self.repository.get_business(business_id) is None:
             self._append_denial_audit(AuditEvent(
                 event_id=f"authz-denied:business-not-found:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
@@ -165,7 +164,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
                 outcome="denied", reason="Target business does not exist",
             ))
             raise RecordNotFoundError(f"Business not found: {business_id}")
-        definition = self.repository.permission_catalog.get(permission)
+        definition = self.repository.get_permission_definition(permission)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             self._append_denial_audit(AuditEvent(
                 event_id=f"authz-denied:permission-catalogue:{uuid4().hex}",
@@ -175,7 +174,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
                 reason="Permission is missing from or inactive in the permission catalogue",
             ))
             raise AccessDeniedError("Permission is missing from the active permission catalogue")
-        if actor_id not in self.repository.employees:
+        if self.repository.get_employee(actor_id) is None:
             self._append_denial_audit(AuditEvent(
                 event_id=f"authz-denied:unknown-employee:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
@@ -183,7 +182,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
                 outcome="denied", reason="Actor is not a registered employee",
             ))
             raise AccessDeniedError("Access denied: actor is not a registered employee")
-        if not self._has_active_assignment(actor_id, self.repository.businesses[business_id]):
+        if not self._has_active_assignment(actor_id, self.repository.get_business(business_id)):
             self._append_denial_audit(AuditEvent(
                 event_id=f"authz-denied:assignment:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
@@ -192,7 +191,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             ))
             raise AccessDeniedError("Access denied: no active assignment for this business scope")
 
-        if not self._has_role_permission(actor_id, permission, self.repository.businesses[business_id]):
+        if not self._has_role_permission(actor_id, permission, self.repository.get_business(business_id)):
             self._append_denial_audit(AuditEvent(
                 event_id=f"authz-denied:role-permission:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
@@ -201,10 +200,8 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             ))
             raise AccessDeniedError("Access denied: assigned role is not authorized for this permission")
 
-        actor_identity = next(
-            (item for item in self.repository.identities.values()
-             if item.employee_id == actor_id), None
-        )
+        actor_identities = self.repository.list_identities(employee_id=actor_id)
+        actor_identity = actor_identities[0] if actor_identities else None
         if actor_identity is not None and IdentityStatus(actor_identity.status) != IdentityStatus.ACTIVE:
             identity_status = IdentityStatus(actor_identity.status)
             self._append_denial_audit(AuditEvent(
@@ -218,13 +215,13 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             )
 
         grant = next((
-            item for item in self.repository.grants.values()
-            if item.subject_id == actor_id and item.permission == permission
-            and item.business_id == business_id and item.active
+            item for item in self.repository.list_permission_grants(
+                subject_id=actor_id, permission=permission, business_id=business_id,
+            ) if item.active
         ), None)
         if grant is None:
             self._append_denial_audit(AuditEvent(
-                event_id=f"authz-denied:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
+                event_id=f"authz-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
                 outcome="denied", reason="No active permission grant",
@@ -235,11 +232,11 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             approved = any(
                 item.action == permission and item.scope_key == self.scope_key(business_id)
                 and item.approver_id == self.owner_id and item.approved
-                for item in self.repository.approvals.values()
+                for item in self.repository.list_approvals(scope_key=self.scope_key(business_id))
             )
             if not approved:
                 self._append_denial_audit(AuditEvent(
-                    event_id=f"owner-approval-denied:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
+                    event_id=f"owner-approval-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                     actor_id=actor_id, action=permission, resource_type="business",
                     resource_id=business_id, scope_key=self.scope_key(business_id),
                     outcome="denied", reason="Explicit Owner approval is missing",
@@ -248,7 +245,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
 
         with self.repository.transaction():
             self.repository.append_audit(AuditEvent(
-                event_id=f"authz-allowed:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
+                event_id=f"authz-allowed:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
             ))

@@ -146,3 +146,12 @@ Documentation/source mapping only; no runtime/test code change and no applicatio
 Inventory §19 maps FND-032–035 to current-main source/test blobs and named test scenarios. The evidence records an important semantic distinction: request-boundary authentication audit append rejection can replace the primary authentication denial/error, whereas the scoped-access denial helper preserves DENIED/NOT_FOUND while audit delivery remains best-effort/UNKNOWN. Identity lifecycle tests exercise SQLite append-then-error rollback of status, grants and audit rows. Supporting trusted-identity/session-administration suites cover verified actor derivation, correlation binding, session invalidation, reopen and audit-history limitations.
 
 These suites do not establish D02 typed acknowledgement, stable source identity, exact-event read-back, production sink composition or independent witness. FND-032–035 remain UNKNOWN / NOT_PROVABLE for full producer-to-sink conformance. No runtime/test code or policy disposition changed; no application tests were run.
+
+
+## W1 FND-052–055 exact test witness refinement (12 December 2026)
+
+Inventory §20 links current-main source/test blobs and named tests for Owner audit-history access (FND-052), identity-session revocation (FND-053), Owner-attributed structural registry writes (FND-054), and the four exact shared governance helper callers (FND-055).
+
+Key limits recorded: audit_history.read is an access-attempt record, not proof of result delivery or complete history; session lifecycle tests do not prove typed D02 receipts or stable transition identity; Owner registry append-failure atomicity is explicitly demonstrated for Group only, not the complete eight-resource EC-06 set; governance nested savepoint isolation is tested for all four exact callers in the SQLite reference but does not establish production sink durability or trusted actor provenance.
+
+No rows were marked CONFORMANT and no policy disposition changed. Documentation/source mapping only; no runtime/test code change and no application tests run.

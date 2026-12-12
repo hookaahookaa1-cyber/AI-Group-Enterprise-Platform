@@ -7343,3 +7343,11 @@
 - `ece75022e7ba` refactor(foundation): use provider-neutral reads in permission governance
 
 <!-- activity-event:push:ece75022e7baa7bc320690e2db21f07702cc647b -->
+
+## 2026-12-12T03:15:01.661Z — Push to refs/heads/refactor/foundation-authorization-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f0ebee054890` refactor(foundation): use provider-neutral reads in approval workflow
+
+<!-- activity-event:push:f0ebee05489057e4f0d6da08cb2e7e2fe59b61b2 -->

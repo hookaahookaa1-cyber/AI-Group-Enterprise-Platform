@@ -481,3 +481,12 @@ class PostgreSQLFoundationWorkforceRepository:
         return tuple(
             PrincipalIdentity(row[0],row[1],row[2],IdentityStatus(row[3])) for row in rows
         )
+
+
+    def get_approval_request(self, request_id: str):
+        return self.governance_store.get_approval_request(request_id)
+
+    def list_evidence_records(self, *, resource_type=None, resource_id=None):
+        return self.evidence_governance_store.list_evidence_records(
+            resource_type=resource_type, resource_id=resource_id,
+        )

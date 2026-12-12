@@ -111,6 +111,8 @@ class RegistryRepository(Protocol):
     def get_decision(self, decision_id: str): ...
     def get_policy(self, policy_id: str): ...
     def get_provider_usage_overrun_approval(self, artifact_id: str) -> ProviderUsageOverrunApproval | None: ...
+    def get_approval_request(self, request_id: str) -> ApprovalRequest | None: ...
+    def list_evidence_records(self, *, resource_type: str | None = None, resource_id: str | None = None) -> tuple[EvidenceRecord, ...]: ...
     def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]: ...
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
@@ -576,3 +578,17 @@ class InMemoryRegistryRepository:
         if employee_id is not None:
             values = (item for item in values if item.employee_id == employee_id)
         return tuple(sorted(values, key=lambda item: item.identity_id))
+
+
+    def get_approval_request(self, request_id: str) -> ApprovalRequest | None:
+        return self.approval_requests.get(request_id)
+
+    def list_evidence_records(
+        self, *, resource_type: str | None = None, resource_id: str | None = None,
+    ) -> tuple[EvidenceRecord, ...]:
+        records = self.evidence_records.values()
+        if resource_type is not None:
+            records = (item for item in records if item.resource_type == resource_type)
+        if resource_id is not None:
+            records = (item for item in records if item.resource_id == resource_id)
+        return tuple(sorted(records, key=lambda item: item.evidence_id))

@@ -165,19 +165,20 @@ class EvidenceRegistryService:
         return f"{resource_type.strip()}:{resource_id.strip()}"
 
     def _resource_exists(self, resource_type: str, resource_id: str) -> bool:
-        registries = {
-            "group": self.repository.groups,
-            "company": self.repository.companies,
-            "business": self.repository.businesses,
-            "legal_entity": self.repository.legal_entities,
-            "department": self.repository.departments,
-            "employee": self.repository.employees,
-            "approval_request": self.repository.approval_requests,
-            "decision": self.repository.decisions,
-            "policy": self.repository.policies,
+        getters = {
+            "group": "get_group",
+            "company": "get_company",
+            "business": "get_business",
+            "legal_entity": "get_legal_entity",
+            "department": "get_department",
+            "employee": "get_employee",
+            "approval_request": "get_approval_request",
+            "decision": "get_decision",
+            "policy": "get_policy",
         }
-        registry = registries.get(resource_type)
-        return registry is not None and resource_id in registry
+        getter_name = getters.get(resource_type)
+        getter = getattr(self.repository, getter_name, None) if getter_name else None
+        return callable(getter) and getter(resource_id) is not None
 
     def register(self, *, evidence_id: str, resource_type: str, resource_id: str,
                  filename: str, declared_media_type: str, content: bytes,
@@ -192,11 +193,11 @@ class EvidenceRegistryService:
             raise InvalidRecordError("Evidence content must be non-empty bytes")
         if len(content) > self.max_bytes:
             raise InvalidRecordError("Evidence exceeds the configured size limit")
-        if uploaded_by not in self.repository.employees:
+        if self.repository.get_employee(uploaded_by) is None:
             raise AccessDeniedError("Evidence uploader must be a registered employee")
         if not self._resource_exists(resource_type, resource_id):
             raise RecordNotFoundError("Evidence target resource does not exist or has an unsupported type")
-        if evidence_id in self.repository.evidence_records:
+        if self.repository.get_evidence_record(evidence_id) is not None:
             raise DuplicateRecordError(f"Evidence record already exists: {evidence_id}")
 
         now = datetime.now(timezone.utc).isoformat()
@@ -248,7 +249,7 @@ class EvidenceRegistryService:
         return record
 
     def get(self, evidence_id: str) -> EvidenceRecord:
-        record = self.repository.evidence_records.get(evidence_id)
+        record = self.repository.get_evidence_record(evidence_id)
         if record is None:
             raise RecordNotFoundError(f"Evidence record not found: {evidence_id}")
         return record
@@ -277,9 +278,9 @@ class EvidenceRegistryService:
         )
         registered_keys = {
             record.storage_key
-            for record in self.repository.evidence_records.values()
-            if record.resource_type == resource_type.strip()
-            and record.resource_id == resource_id.strip()
+            for record in self.repository.list_evidence_records(
+                resource_type=resource_type.strip(), resource_id=resource_id.strip(),
+            )
         }
         return tuple(item for item in objects if item.storage_key not in registered_keys)
 

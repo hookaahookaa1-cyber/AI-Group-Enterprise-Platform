@@ -121,11 +121,29 @@ class _SourceVisitor(ast.NodeVisitor):
         self.non_foundation_constructors: list[dict[str, Any]] = []
         self.calls: list[dict[str, Any]] = []
         self.audit_like_calls: list[dict[str, Any]] = []
+        self.audit_like_types: list[dict[str, Any]] = []
+        self.audit_like_ports: list[dict[str, Any]] = []
 
     def _context(self) -> tuple[str, str]:
         return ".".join(self.class_stack), ".".join(self.class_stack + self.callable_stack)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        class_name = node.name
+        base_names = [_dotted_name(base) or ast.unparse(base) for base in node.bases]
+        if "audit" in class_name.lower() or "witness" in class_name.lower():
+            declaration = {
+                "path": self.relative_path,
+                "line": node.lineno,
+                "class_name": class_name,
+                "bases": base_names,
+            }
+            self.audit_like_types.append(declaration)
+            if (
+                "sink" in class_name.lower()
+                or "port" in class_name.lower()
+                or any(base.rsplit(".", 1)[-1] == "Protocol" for base in base_names)
+            ):
+                self.audit_like_ports.append(declaration)
         self.class_stack.append(node.name)
         self.generic_visit(node)
         self.class_stack.pop()
@@ -210,6 +228,8 @@ def build_census(root: str | Path) -> dict[str, Any]:
     non_foundation: list[dict[str, Any]] = []
     all_calls: list[dict[str, Any]] = []
     audit_like_calls: list[dict[str, Any]] = []
+    audit_like_types: list[dict[str, Any]] = []
+    audit_like_ports: list[dict[str, Any]] = []
     parse_errors: list[dict[str, Any]] = []
     helper_contexts: dict[tuple[str, str, str], dict[str, Any]] = {}
 
@@ -239,6 +259,8 @@ def build_census(root: str | Path) -> dict[str, Any]:
         non_foundation.extend(visitor.non_foundation_constructors)
         all_calls.extend(visitor.calls)
         audit_like_calls.extend(visitor.audit_like_calls)
+        audit_like_types.extend(visitor.audit_like_types)
+        audit_like_ports.extend(visitor.audit_like_ports)
 
         for constructor in visitor.foundation_constructors:
             callable_path = constructor["enclosing_callable"]
@@ -264,14 +286,16 @@ def build_census(root: str | Path) -> dict[str, Any]:
         for call in all_calls:
             if call["leaf"] != helper["helper"]:
                 continue
-            if call["path"] == helper["path"] and call["line"] == helper["line"]:
-                continue
-            if helper["enclosing_class"] and call["enclosing_class"] == helper["enclosing_class"]:
-                confidence = "same_class_method_name_candidate"
-            elif not helper["enclosing_class"] and call["call"] == helper["helper"]:
-                confidence = "same_module_function_name_candidate"
+            if helper["enclosing_class"]:
+                if call["enclosing_class"] != helper["enclosing_class"]:
+                    continue
+                if not call["call"].startswith(("self.", "cls.")):
+                    continue
+                confidence = "same_class_receiver_name_candidate"
             else:
-                confidence = "name_only_candidate"
+                if call["path"] != helper["path"] or call["call"] != helper["helper"]:
+                    continue
+                confidence = "same_module_function_name_candidate"
             helper_callers.append({
                 "helper_path": helper["path"],
                 "helper_line": helper["line"],
@@ -287,6 +311,8 @@ def build_census(root: str | Path) -> dict[str, Any]:
     foundation.sort(key=sort_key)
     non_foundation.sort(key=sort_key)
     audit_like_calls.sort(key=sort_key)
+    audit_like_types.sort(key=sort_key)
+    audit_like_ports.sort(key=sort_key)
     helper_callers.sort(key=lambda item: (
         item["helper_path"], item["helper_line"], item["caller_path"],
         item["caller_line"], item["call"],
@@ -308,6 +334,10 @@ def build_census(root: str | Path) -> dict[str, Any]:
         "non_foundation_audit_event_constructors": non_foundation,
         "audit_like_call_candidate_count": len(audit_like_calls),
         "audit_like_call_candidates": audit_like_calls,
+        "audit_like_type_declaration_count": len(audit_like_types),
+        "audit_like_type_declarations": audit_like_types,
+        "audit_like_port_declaration_count": len(audit_like_ports),
+        "audit_like_port_declarations": audit_like_ports,
         "parse_errors": parse_errors,
         "limitations": [
             "Static AST inventory does not prove runtime reachability or production composition.",

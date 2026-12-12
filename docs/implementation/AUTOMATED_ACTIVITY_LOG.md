@@ -13206,3 +13206,11 @@
 - `13431168ade2` docs(governance): clarify EC09 cross-domain decision scope
 
 <!-- activity-event:push:13431168ade241003af6109561aa637b0245d704 -->
+
+## 2026-12-12T20:43:42.027Z — Push to refs/heads/docs/w1-ec09-cross-domain-status-reconcile-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0311a4034173` docs(w1): reconcile superseded D02 and EC09 gate statements
+
+<!-- activity-event:push:0311a4034173875fa22c63c642d680637c9e450f -->

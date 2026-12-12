@@ -25,6 +25,9 @@ from group_foundation.postgres_identity_stores import (
 )
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.registry_service import RegistryService
+from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.workforce_separation_of_duties import SeparationOfDutiesResult
+from group_operating_systems.workforce.foundation_candidate_verification import FoundationCandidateVerificationAdapter
 from group_foundation.application import FoundationApplication
 from group_foundation.postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
 from group_foundation.postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
@@ -232,6 +235,54 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             FoundationApplication(self.repository)
         self.connection.rollback()
+
+
+
+    def test_tia_foundation_candidate_verifier_uses_postgres_read_ports(self):
+        self.seed_workforce()
+        content_store = InMemoryEvidenceContentStore()
+        evidence = EvidenceRegistryService(self.repository, content_store)
+        identity_evidence = evidence.register(
+            evidence_id="EVD-CANDIDATE-IDENTITY", resource_type="employee",
+            resource_id=EMPLOYEE, filename="identity.pdf",
+            declared_media_type="application/pdf", content=b"synthetic identity evidence",
+            uploaded_by=EMPLOYEE,
+        )
+        sod_evidence = evidence.register(
+            evidence_id="EVD-CANDIDATE-SOD", resource_type="employee",
+            resource_id=EMPLOYEE, filename="sod.json",
+            declared_media_type="application/json", content=b"synthetic sod evidence",
+            uploaded_by=EMPLOYEE,
+        )
+        evidence.verify_integrity(identity_evidence.evidence_id, actor_id=EMPLOYEE)
+        evidence.verify_integrity(sod_evidence.evidence_id, actor_id=EMPLOYEE)
+        self.connection.commit()
+
+        class StaticSeparationOfDutiesVerifier:
+            def verify(self, *, employee_id, role_id, scope):
+                return SeparationOfDutiesResult(
+                    clear=True, evidence_ref=sod_evidence.evidence_ref,
+                    policy_ref="policy:sod:test-v1",
+                )
+
+        adapter = FoundationCandidateVerificationAdapter(
+            repository=self.repository,
+            separation_of_duties_verifier=StaticSeparationOfDutiesVerifier(),
+            evidence_integrity_verifier=evidence.check_integrity,
+        )
+        result = adapter.verify(
+            employee_id=EMPLOYEE, role_title="Trade Analyst",
+            scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            evidence_ref=identity_evidence.evidence_ref,
+        )
+        self.assertTrue(result.identity_verified)
+        self.assertTrue(result.active)
+        self.assertTrue(result.role_assignment_active)
+        self.assertEqual("Trade Analyst", result.assigned_role_title)
+        self.assertEqual("ASN-001", result.role_assignment_ref)
+        self.assertTrue(result.separation_of_duties_clear)
+        self.assertEqual("policy:sod:test-v1", result.separation_of_duties_policy_ref)
+        self.connection.commit()
 
     def test_registry_service_uses_postgres_read_ports_for_all_workforce_preconditions(self):
         registry = RegistryService(self.repository)

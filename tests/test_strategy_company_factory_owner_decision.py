@@ -36,7 +36,7 @@ from group_operating_systems.strategy.company_factory_preflight import (
 )
 from group_operating_systems.strategy.company_factory_owner_decision import (
     COMPANY_FACTORY_OWNER_DECISION_ACTION, COMPANY_FACTORY_NEXT_STAGE,
-    CompanyFactoryOwnerDecisionError, CompanyFactorySourceChainReader,
+    CompanyFactoryOwnerDecisionError, CompanyFactoryOwnerDecisionNotFound, CompanyFactorySourceChainReader,
     SQLiteCompanyFactoryOwnerDecisionRepository, CompanyFactoryOwnerDecisionService,
 )
 from tests.test_strategy_company_factory_preflight import ready_assessment_set
@@ -239,6 +239,73 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
                 decision.decision_id, approver_id="EMP-REVIEWER", approved=True,
                 reason="Not Owner",
             )
+
+
+    def test_create_request_persists_exact_foundation_event_tuple(self):
+        decision = self.service.create_request(
+            decision_id="CFOD-AUDIT-EXACT", approval_request_id="APR-CFOD-AUDIT-EXACT",
+            preflight_id="CFP-1", requester_id="EMP-REQUESTER",
+            preparer_id="EMP-PREPARER",
+        )
+        events = self.foundation_repo.list_audit_events(
+            resource_type="company_factory_owner_decision",
+            resource_id=decision.decision_id,
+        )
+        self.assertEqual(1, len(events))
+        event = events[0]
+        self.assertEqual(
+            (
+                f"audit:company-factory-owner-decision:create:{decision.decision_id}",
+                "EMP-REQUESTER", "company_factory.owner_decision.create",
+                "company_factory_owner_decision", decision.decision_id,
+                "business:BUS-1", "draft",
+            ),
+            (event.event_id, event.actor_id, event.action, event.resource_type,
+             event.resource_id, event.scope_key, event.outcome),
+        )
+
+    def test_create_request_append_then_error_rolls_back_decision_and_approval_request(self):
+        original_append = self.foundation_repo.append_audit
+        def append_then_raise(event):
+            original_append(event)
+            raise RuntimeError("simulated acknowledgement loss after append")
+        self.foundation_repo.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "acknowledgement loss"):
+            self.service.create_request(
+                decision_id="CFOD-AUDIT-ROLLBACK",
+                approval_request_id="APR-CFOD-AUDIT-ROLLBACK",
+                preflight_id="CFP-1", requester_id="EMP-REQUESTER",
+                preparer_id="EMP-PREPARER",
+            )
+        self.foundation_repo.append_audit = original_append
+        with self.assertRaises(CompanyFactoryOwnerDecisionNotFound):
+            self.decisions.get("CFOD-AUDIT-ROLLBACK")
+        self.assertNotIn("APR-CFOD-AUDIT-ROLLBACK", self.foundation_repo.approval_requests)
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_factory_owner_decision",
+            resource_id="CFOD-AUDIT-ROLLBACK",
+        ))
+
+
+    def test_create_request_append_rejection_rolls_back_decision_and_approval_request(self):
+        def reject_append(event):
+            raise RuntimeError("simulated Foundation audit append rejection")
+        self.foundation_repo.append_audit = reject_append
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.service.create_request(
+                decision_id="CFOD-AUDIT-REJECT",
+                approval_request_id="APR-CFOD-AUDIT-REJECT",
+                preflight_id="CFP-1", requester_id="EMP-REQUESTER",
+                preparer_id="EMP-PREPARER",
+            )
+        with self.assertRaises(CompanyFactoryOwnerDecisionNotFound):
+            self.decisions.get("CFOD-AUDIT-REJECT")
+        self.assertNotIn("APR-CFOD-AUDIT-REJECT", self.foundation_repo.approval_requests)
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_factory_owner_decision",
+            resource_id="CFOD-AUDIT-REJECT",
+        ))
+
 
 
 if __name__ == "__main__":

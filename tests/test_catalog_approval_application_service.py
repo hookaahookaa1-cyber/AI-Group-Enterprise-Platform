@@ -43,11 +43,13 @@ class FakeFoundationRepository:
     def __init__(self, connection):
         self.connection = connection
         self.fail_audit = False
+        self.reject_audit = False
         self.connection.execute(
             """CREATE TABLE foundation_audit (
                 event_id TEXT PRIMARY KEY, actor_id TEXT NOT NULL,
-                action TEXT NOT NULL, resource_id TEXT NOT NULL,
-                scope_key TEXT NOT NULL, outcome TEXT NOT NULL
+                action TEXT NOT NULL, resource_type TEXT NOT NULL,
+                resource_id TEXT NOT NULL, scope_key TEXT NOT NULL,
+                outcome TEXT NOT NULL
             )"""
         )
 
@@ -57,12 +59,14 @@ class FakeFoundationRepository:
             yield
 
     def append_audit(self, event: AuditEvent):
+        if self.reject_audit:
+            raise RuntimeError("simulated Foundation audit append rejection")
         self.connection.execute(
             """INSERT INTO foundation_audit
-               (event_id, actor_id, action, resource_id, scope_key, outcome)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (event.event_id, event.actor_id, event.action, event.resource_id,
-             event.scope_key, event.outcome),
+               (event_id, actor_id, action, resource_type, resource_id, scope_key, outcome)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (event.event_id, event.actor_id, event.action, event.resource_type,
+             event.resource_id, event.scope_key, event.outcome),
         )
         if self.fail_audit:
             raise RuntimeError("simulated Foundation audit failure")
@@ -354,6 +358,106 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
             event["event_type"] for event in self.service.repository.list_events(case.case_id)
         ])
         self.assertFalse(self.connection.in_transaction)
+
+
+    def test_create_and_full_lifecycle_persist_exact_foundation_mirror_tuples(self):
+        case, version = self.create_case()
+
+        def assert_mirror(action, actor_id, current_case, outcome):
+            rows = self.connection.execute(
+                """SELECT event_id, actor_id, action, resource_type, resource_id,
+                          scope_key, outcome
+                   FROM foundation_audit WHERE action = ? AND resource_id = ?""",
+                (action, current_case.case_id),
+            ).fetchall()
+            self.assertEqual(1, len(rows), (action, current_case.case_id))
+            event_id, actor, saved_action, resource_type, resource_id, scope_key, saved_outcome = rows[0]
+            self.assertTrue(event_id.startswith("audit:catalog-approval:"))
+            self.assertEqual(
+                (
+                    actor_id, action, "catalog_approval_case", current_case.case_id,
+                    "group:GRP-001|company:CO-001|business:BUS-001", outcome,
+                ),
+                (actor, saved_action, resource_type, resource_id, scope_key, saved_outcome),
+            )
+
+        assert_mirror("catalog.approval.case.created", "EMP-PREPARER", case, "created")
+
+        case, version = self.service.submit(
+            context("PREPARER"), case.case_id, expected_version=version,
+        )
+        assert_mirror("catalog.approval.submitted", "EMP-PREPARER", case, case.status.value)
+
+        case, version = self.service.review(
+            context("REVIEWER"), case.case_id, expected_version=version,
+            approved=True, reason="Independent review",
+        )
+        assert_mirror("catalog.approval.reviewed", "EMP-REVIEWER", case, case.status.value)
+
+        case, version = self.service.approve_as_ceo(
+            context("CEO"), case.case_id, expected_version=version,
+            approved=True, reason="CEO approval",
+        )
+        assert_mirror("catalog.approval.ceo_decision", "EMP-CEO", case, case.status.value)
+
+        case, version = self.service.approve_as_department_director(
+            context("DIRECTOR"), case.case_id, expected_version=version,
+            approved=True, reason="Department accountability approval",
+        )
+        assert_mirror("catalog.approval.director_decision", "EMP-DIRECTOR", case, case.status.value)
+
+        domain_events = self.service.repository.list_events(case.case_id)
+        self.assertEqual(
+            ["created", "submitted", "reviewed", "ceo_decision", "director_decision"],
+            [event["event_type"] for event in domain_events],
+        )
+        self.assertEqual(5, len(domain_events))
+        self.assertEqual(5, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit WHERE resource_id = ?",
+            (case.case_id,),
+        ).fetchone()[0])
+
+    def test_create_append_then_error_rolls_back_case_domain_event_and_foundation_mirror(self):
+        self.foundation.repository.fail_audit = True
+        with self.assertRaisesRegex(RuntimeError, "simulated Foundation audit failure"):
+            self.create_case()
+        self.assertEqual(0, self.connection.execute(
+            "SELECT COUNT(*) FROM catalog_approval_cases"
+        ).fetchone()[0])
+        self.assertEqual(0, self.connection.execute(
+            "SELECT COUNT(*) FROM catalog_approval_case_events"
+        ).fetchone()[0])
+        self.assertEqual(0, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit"
+        ).fetchone()[0])
+
+
+
+    def test_create_append_rejection_rolls_back_case_domain_event_and_foundation_mirror(self):
+        self.foundation.repository.reject_audit = True
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.create_case()
+        for table in ("catalog_approval_cases", "catalog_approval_case_events", "foundation_audit"):
+            self.assertEqual(0, self.connection.execute(
+                f"SELECT COUNT(*) FROM {table}"
+            ).fetchone()[0])
+
+    def test_transition_append_rejection_rolls_back_case_version_and_domain_event(self):
+        case, version = self.create_case()
+        self.foundation.repository.reject_audit = True
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.service.submit(context("PREPARER"), case.case_id, expected_version=version)
+        restored, restored_version = self.service.repository.get(case.case_id)
+        self.assertEqual(version, restored_version)
+        self.assertEqual("draft", restored.status.value)
+        self.assertEqual(["created"], [
+            event["event_type"] for event in self.service.repository.list_events(case.case_id)
+        ])
+        self.assertEqual(1, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit WHERE resource_id = ?",
+            (case.case_id,),
+        ).fetchone()[0])
+
 
 
 if __name__ == "__main__":

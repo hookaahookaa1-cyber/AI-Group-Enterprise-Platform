@@ -361,6 +361,27 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             self.assessments.get("FIT-CF-D09-AGENT-E2E"),
             result,
         )
+        audit_events = self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-AGENT-E2E",
+        )
+        self.assertEqual(1, len(audit_events))
+        audit_event = audit_events[0]
+        self.assertEqual(
+            (
+                "audit:company-factory-workforce-fit:FIT-CF-D09-AGENT-E2E",
+                "EMP-006", "company_factory.workforce_fit.assess",
+                "company_workforce_fit_assessment", "FIT-CF-D09-AGENT-E2E",
+                "business:BUS-1", result.status.value,
+                ";".join(result.reason_codes), NOW,
+            ),
+            (
+                audit_event.event_id, audit_event.actor_id, audit_event.action,
+                audit_event.resource_type, audit_event.resource_id,
+                audit_event.scope_key, audit_event.outcome,
+                audit_event.reason, audit_event.occurred_at,
+            ),
+        )
         after = (
             len(self.foundation_repo.employees),
             len(self.foundation_repo.assignments),
@@ -402,6 +423,27 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
         )
         self.assertEqual(result.role_assignment_ref, "ASSIGN-BUSINESS-LEAD-CANDIDATE")
         self.assertEqual(self.assessments.get("FIT-CF-D09-E2E"), result)
+        audit_events = self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-E2E",
+        )
+        self.assertEqual(1, len(audit_events))
+        audit_event = audit_events[0]
+        self.assertEqual(
+            (
+                "audit:company-factory-workforce-fit:FIT-CF-D09-E2E",
+                "EMP-006", "company_factory.workforce_fit.assess",
+                "company_workforce_fit_assessment", "FIT-CF-D09-E2E",
+                "business:BUS-1", result.status.value,
+                ";".join(result.reason_codes), NOW,
+            ),
+            (
+                audit_event.event_id, audit_event.actor_id, audit_event.action,
+                audit_event.resource_type, audit_event.resource_id,
+                audit_event.scope_key, audit_event.outcome,
+                audit_event.reason, audit_event.occurred_at,
+            ),
+        )
         after = (
             len(self.foundation_repo.employees),
             len(self.foundation_repo.assignments),
@@ -409,6 +451,61 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             len(self.foundation_repo.role_permissions),
         )
         self.assertEqual(before, after)
+
+
+    def test_full_company_factory_d09_fit_audit_rejection_rolls_back_assessment(self):
+        original_append = self.foundation_repo.append_audit
+        def reject_append(event):
+            raise RuntimeError("simulated Foundation fit-audit append rejection")
+        self.foundation_repo.append_audit = reject_append
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.assessment_service.assess(
+                assessment_id="FIT-CF-D09-AUDIT-REJECT",
+                preparation_id="CWFP-D09-E2E",
+                role_title="Business Lead",
+                employee_id="EMP-CANDIDATE",
+                candidate_kind=CandidateKind.HUMAN,
+                taxonomy_id="D09-COMPETENCIES",
+                foundation_evidence_ref="evidence://EV-D09-CANDIDATE-IDENTITY",
+                actor_id="EMP-006",
+                created_at=NOW,
+            )
+        self.foundation_repo.append_audit = original_append
+        with self.assertRaises(KeyError):
+            self.assessments.get("FIT-CF-D09-AUDIT-REJECT")
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-AUDIT-REJECT",
+        ))
+
+
+
+    def test_full_company_factory_d09_fit_audit_append_then_error_rolls_back_assessment(self):
+        original_append = self.foundation_repo.append_audit
+        def append_then_raise(event):
+            original_append(event)
+            raise RuntimeError("simulated Foundation fit-audit failure after append")
+        self.foundation_repo.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "failure after append"):
+            self.assessment_service.assess(
+                assessment_id="FIT-CF-D09-AUDIT-APPEND-ERROR",
+                preparation_id="CWFP-D09-E2E",
+                role_title="Business Lead",
+                employee_id="EMP-CANDIDATE",
+                candidate_kind=CandidateKind.HUMAN,
+                taxonomy_id="D09-COMPETENCIES",
+                foundation_evidence_ref="evidence://EV-D09-CANDIDATE-IDENTITY",
+                actor_id="EMP-006",
+                created_at=NOW,
+            )
+        self.foundation_repo.append_audit = original_append
+        with self.assertRaises(KeyError):
+            self.assessments.get("FIT-CF-D09-AUDIT-APPEND-ERROR")
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-AUDIT-APPEND-ERROR",
+        ))
+
 
 
 if __name__ == "__main__":

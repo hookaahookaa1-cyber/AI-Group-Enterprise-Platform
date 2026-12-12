@@ -11,6 +11,7 @@ from group_operating_systems.strategy.company_factory_owner_decision import (
 )
 from group_operating_systems.strategy.company_factory_workforce_preparation import (
     CompanyFactoryWorkforcePreparationError, CompanyFactoryWorkforcePreparationConflict,
+    CompanyFactoryWorkforcePreparationNotFound,
     FoundationD09WorkforcePlanningAuthorizer,
     SQLiteCompanyWorkforcePreparationRepository,
     CompanyFactoryWorkforcePreparationService,
@@ -197,6 +198,66 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
                 actor_id="EMP-006",
             )
         self.assertEqual(len(self.foundation_repo.audit_events), before)
+
+
+    def test_preparation_persists_exact_foundation_event_tuple(self):
+        self._approve_owner_decision()
+        record = self.preparation_service.prepare(
+            preparation_id="CWFP-AUDIT-EXACT",
+            owner_decision_id=self.decision.decision_id, actor_id="EMP-006",
+        )
+        events = self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_preparation", resource_id=record.preparation_id,
+        )
+        self.assertEqual(1, len(events))
+        event = events[0]
+        self.assertEqual(
+            (
+                f"audit:company-factory-workforce-preparation:create:{record.preparation_id}",
+                "EMP-006", "company_factory.workforce_preparation.create",
+                "company_workforce_preparation", record.preparation_id,
+                "business:BUS-1", "draft",
+            ),
+            (event.event_id, event.actor_id, event.action, event.resource_type,
+             event.resource_id, event.scope_key, event.outcome),
+        )
+
+    def test_preparation_append_rejection_rolls_back_preparation(self):
+        self._approve_owner_decision()
+        original_append = self.foundation_repo.append_audit
+        def reject_append(event):
+            raise RuntimeError("simulated Foundation audit append rejection")
+        self.foundation_repo.append_audit = reject_append
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-AUDIT-REJECT",
+                owner_decision_id=self.decision.decision_id, actor_id="EMP-006",
+            )
+        self.foundation_repo.append_audit = original_append
+        with self.assertRaises(CompanyFactoryWorkforcePreparationNotFound):
+            self.preparation_repository.get("CWFP-AUDIT-REJECT")
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_preparation", resource_id="CWFP-AUDIT-REJECT",
+        ))
+
+    def test_preparation_append_then_error_rolls_back_preparation_and_event(self):
+        self._approve_owner_decision()
+        original_append = self.foundation_repo.append_audit
+        def append_then_raise(event):
+            original_append(event)
+            raise RuntimeError("simulated acknowledgement loss after append")
+        self.foundation_repo.append_audit = append_then_raise
+        with self.assertRaisesRegex(RuntimeError, "acknowledgement loss"):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-AUDIT-APPEND-ERROR",
+                owner_decision_id=self.decision.decision_id, actor_id="EMP-006",
+            )
+        self.foundation_repo.append_audit = original_append
+        with self.assertRaises(CompanyFactoryWorkforcePreparationNotFound):
+            self.preparation_repository.get("CWFP-AUDIT-APPEND-ERROR")
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_preparation", resource_id="CWFP-AUDIT-APPEND-ERROR",
+        ))
 
 
 if __name__ == "__main__":

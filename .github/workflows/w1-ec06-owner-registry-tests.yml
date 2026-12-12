@@ -1,0 +1,35 @@
+name: W1 EC-06 Owner Registry Transaction Tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/group_foundation/application.py"
+      - "src/group_foundation/registry_service.py"
+      - "tests/test_strategy_company_provisioning.py"
+      - ".github/workflows/w1-ec06-owner-registry-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: w1-ec06-owner-registry-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ec06-owner-registry-tests:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run EC-06 Owner registry transaction and audit tests
+        run: PYTHONPATH=src:tests python -m unittest -v tests.test_strategy_company_provisioning

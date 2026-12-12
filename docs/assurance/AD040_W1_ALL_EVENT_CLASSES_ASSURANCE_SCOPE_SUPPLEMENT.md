@@ -278,3 +278,73 @@ These open PRs have not been merged by this handoff update. Each must be refresh
 - Phase 6: IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
 - Three mandatory production gates remain OPEN / NOT PROVEN.
 
+
+
+## 15. W1 EC-01–EC-12 integrated evidence handoff refresh — 2026-12-12
+
+**Current review candidate:** PR #1405, branch `tia/w1-producer-sink-inventory-batch-20261212`, head `d9df85a445e6cbe33d78968647a4bf07527f20f5`, base `main` at `298d551de3e6c2eb998dfac44131bd2e618e6170`. The branch compares 103 commits ahead / 0 behind and changes 11 files. PR remains OPEN / unmerged; no submitted reviews or inline review threads were present at the latest check. This is a candidate evidence package, not a W1 acceptance or assurance result.
+
+### 15.1 New consolidated source/test inventory
+
+The branch inventory `docs/implementation/W1_PRODUCER_TO_SINK_CONFORMANCE_INVENTORY_WORKING_2026-12-12.md` now contains:
+
+- **§§29–34:** integrated prior closure ledger, D02 R1–R8 docket and refreshed EC-01/EC-06 source/test findings.
+- **§§35–38:** EC-07 targeted producer tests and reconciliation.
+- **§45:** EC-08 ToolBroker/TIAApplication source/action revalidation.
+- **§46:** EC-09 reconciliation/provider-usage/model-usage outbox separation and test/source mapping.
+- **§47:** EC-10 Group Tool witness intent/receipt/outbox lifecycle and source/test mapping.
+- **§48:** EC-11 Group Tool recovery proof, manifest-pinned read, checkpoint and append-blocked restore assessment; Foundation/Secret recovery remains UNKNOWN / NOT_PROVABLE.
+- **§49:** EC-12 SecretAccessService/TIA gateway/ToolBroker source boundaries and failure ordering.
+- **§50:** consolidated EC-01–EC-12 closure matrix and W1 package-readiness decision.
+
+The independent reviewer must inspect the underlying source, D05 rows, test files and exact workflow runs; section summaries are navigation, not substitutes for primary evidence. All twelve event classes remain PARTIAL / OPEN for producer-to-sink acceptance.
+
+### 15.2 Exact-head regression evidence and limits
+
+The latest completed test evidence at the immediately preceding code-equivalent head `2e10701367e46ef17eab4b9189c185de41d962d4` is:
+
+| Workflow | Result | Run |
+|---|---:|---|
+| FND-039–042 workload authentication | 7 passed | 49002178276 |
+| EC-06 Owner Registry Transaction | 21 passed | 49002178255 |
+| EC-07 Producer-to-Foundation Mirror | 16 passed | 49002178219 |
+| Group Operating Systems Reference Persistence | 399 passed | 49002178243 |
+| Final Enterprise Batch Acceptance | 1,052 passed; 0 failures, 0 errors, 0 skipped | 49002178203 |
+
+The final batch log includes Group Tool witness protocol/chain cases and EC-12 Secret provider plus ToolBroker/gateway integration probes. It does not show the EC-11 recovery-source test module or every separately inventoried EC-10/EC-12 test file. Named-test counts in §§47–49 are inventory counts, not execution claims. The subsequent head `d9df85a445e6cbe33d78968647a4bf07527f20f5` changed documentation only; no workflow was triggered for that docs-only commit. These are repository regression results, not independent assurance, production fault exercises, provider certification or W1 acceptance.
+
+### 15.3 Mandatory independent challenge and cross-domain gates
+
+The reviewer must challenge the complete R1–R8 docket in inventory §15, including stable producer identity; immutable field grammar/versioning; transaction-owner binding; begin/commit ambiguity; restart-safe staged receipt resolution; typed conflict preservation; adapter-specific complete-absence proof; and exhaustive producer/port coverage.
+
+The reviewer must also challenge:
+1. The 77 direct Foundation constructor rows and 11 injected/alternate ports without inferring a configured production sink from a Protocol or test factory.
+2. EC-10 independent witness/anchor durability and authenticated complete committed-history/receipt proof.
+3. EC-11 independent recovery-source custody, anti-rollback, trusted checkpoint bootstrap and the absence of Foundation/Secret recovery coverage.
+4. EC-12 source attribution across TIA-local pre-service, Foundation authorization and SecretAccessService; durable intent/typed receipt and separate exception channel.
+5. D01 operational ownership and failure/incident handling; D04 provenance/minimization and unresolved records lifecycle; D05 finite action boundaries; Architecture/Security technical blockers and production failure-domain separation.
+6. The reserved Owner decisions and prohibition on inferring provider, credential, key custody, retention, restore, permission, deployment or production activation.
+
+### 15.4 Handoff status — no appointment or conclusion
+
+- **AD-040 reviewer:** NOT ASSIGNED / NOT STARTED. This supplement is a prepared evidence index only; it does not appoint a reviewer or issue an assurance report.
+- **D02:** NOT CROSS-DOMAIN ACCEPTED; EC-12 v1.1 remains NOT ACCEPTED.
+- **D01/D04:** conditional only within their recorded remits; not blanket W1 acceptance.
+- **Architecture/Security:** internal reviews remain conditional / REVIEWED-WITH-BLOCKERS; they are not independent assurance.
+- **Production composition and independent durability:** NOT PROVEN.
+- **W1 / Issue #521:** OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED; TIA production integration remains deferred behind W7.
+
+The handoff is suitable for presenting to an independently appointed reviewer for challenge. It is not evidence that such a reviewer has been appointed, has started, or has accepted any finding.
+
+
+## 16. DEC-GROUP-003 governance reconciliation — 12 December 2026
+
+This supplement is reconciled with Owner-approved `DEC-GROUP-003` and `OWNER_LED_VALIDATION_AND_PRODUCTION_FEEDBACK_POLICY.md` (effective 6 December 2026).
+
+For the private internal project, AD-040 external reviewer appointment and an independent assessor/report are **not internal delivery prerequisites**. The assistant conducts documented engineering review, adversarial analysis, test design/execution, integration checks and evidence preparation; the Owner retains final acceptance and reserved authority. This is Owner-led internal verification, not independent certification. No external or independent assurance claim may be made.
+
+Accordingly, §15.3's “mandatory independent challenge” and §15.4's “no appointment or conclusion” are retained as historical handoff wording only and must not be read as a blocker to internal W1 progress. The historical AD-040 scope remains a traceability reference; “NOT ASSIGNED / NOT STARTED” records the historical reviewer appointment status, not an unmet internal delivery dependency.
+
+**Not waived:** exact-scope authorization, cross-company isolation, source/event completeness, UNKNOWN/conflict handling, fault testing, technically independent witness/recovery failure domains, durable recovery, trusted checkpoint custody, backup/restore and operational evidence. A technically independent recovery source or administrative failure domain is not a third-party assessor and remains a technical requirement where applicable.
+
+W1 / Issue #521 remains OPEN / BLOCKING W2. D02 R1–R8 and EC-01–EC-12 remain open/partial as recorded in the current inventory. Owner-led internal verification and the Owner's formal W1 acceptance remain required. No independent assurance conclusion, production readiness, W1 exit or W2 start is claimed.

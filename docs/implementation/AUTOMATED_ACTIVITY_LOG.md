@@ -13313,3 +13313,11 @@
 - `254b1e27cc9b` docs(w1): record bounded FND079 reason minimization decision
 
 <!-- activity-event:push:254b1e27cc9b65a507ebf58986cdc938fd5b9691 -->
+
+## 2026-12-12T20:48:48.924Z — Push to refs/heads/feat/w1-fnd079-model-usage-reason-v1-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `236fbe4df955` docs(w1): align FND079 source row with D04 decision
+
+<!-- activity-event:push:236fbe4df955259303411f9cf34b1d4c3a525179 -->

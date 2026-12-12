@@ -8403,3 +8403,11 @@
 - First line: W1 current-main source/decision reconciliation update on `tia/w1-producer-sink-inventory-batch-20261212`:
 
 <!-- activity-event:comment:7644752195 -->
+
+## 2026-12-12T04:50:57.376Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `66f3ef0417a0` docs(w1): pin current adapter evidence and fault gaps
+
+<!-- activity-event:push:66f3ef0417a05328208a858a447e1990cac7a3e5 -->

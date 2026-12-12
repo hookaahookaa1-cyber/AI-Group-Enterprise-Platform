@@ -288,3 +288,10 @@ This is a test design plan only. No test code was added or run, no runtime chang
 Added service-level tests to the existing Owner-decision and D09 workforce-preparation test modules: exact Foundation event-tuple assertions, plus append rejection and append-then-error rollback coverage for D09 preparation and append-then-error rollback for Owner-decision creation. The checks explicitly distinguish transactional append-then-error rollback from D02 distributed lost-ack/UNKNOWN semantics.
 
 The new tests are committed but not yet executed; no passing result is claimed. D09 workforce-fit and Catalog application-service tests in inventory §34 remain outstanding. No runtime code changed and no conformance status was promoted.
+
+
+## D09 workforce-fit test progress (12 December 2026)
+
+Extended the existing Company Factory-to-D09 E2E tests to assert the exact Foundation mirror tuple for both HUMAN and AI_AGENT fit assessments, including event identity, actor, action, resource, business scope, result status, reason codes and supplied timestamp. Added a HUMAN-path Foundation append-rejection rollback test asserting that neither the immutable assessment nor its audit event remains.
+
+These tests are authored but not executed. Catalog application-service test coverage remains open; no conformance promotion or W1 acceptance is claimed.

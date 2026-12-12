@@ -7258,3 +7258,19 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48923737608:1:success -->
+
+## 2026-12-12T03:13:35.506Z — Push to refs/heads/main: 9 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e971fb6acdd3` feat(foundation): add evidence and approval request read ports
+- `6faf87d75f87` feat(foundation): add PostgreSQL approval request lookup
+- `077e9daea969` feat(foundation): add filtered PostgreSQL evidence listing
+- `cf72721952ec` feat(foundation): expose evidence and approval read ports
+- `ab673213dcbf` refactor(foundation): use repository read ports for evidence service
+- `de4d91311586` test(foundation): exercise evidence registry service on PostgreSQL
+- `306febbe0640` ci(foundation): include evidence read-port service changes
+- `032b317dddf8` test(foundation): use a seeded evidence uploader
+- `2ee981ba1406` Merge pull request #1399 from hookaahookaa1-cyber/refactor/foundation-evidence-service-read-ports
+
+<!-- activity-event:push:2ee981ba140672d3c4907f8d41b99634ca33e0ea -->

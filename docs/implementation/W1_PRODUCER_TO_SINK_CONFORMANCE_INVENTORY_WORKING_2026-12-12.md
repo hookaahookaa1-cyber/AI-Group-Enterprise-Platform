@@ -4185,3 +4185,30 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No runtime/test/schema/API/permission/event-class changes and no tests run in this documentation pass.
 
 **Disposition:** §72 adds bounded Foundation producer patterns and fault-test differentiation. It does not settle retry identity policy for UUID-based transitions, prove every production sink composition, or close D02 R1–R8 / EC-01–EC-12. W1/#521 remains OPEN / BLOCKING W2.
+
+
+
+## Decision/policy governance and registry producer identity — inventory §73
+
+### Decision and policy governance
+- Source: src/group_foundation/governance.py (blob 74f530364dffee027d72f3225966814066502d2e).
+- Decision create, decision transition, policy create and policy transition all call one helper that generates `audit:{uuid4().hex}`. The helper receives action/resource/scope/actor/outcome/reason but no caller operation key or explicit correlation ID.
+- Each mutation and helper append occur inside the same Foundation repository transaction. Resource IDs identify the decision/policy, but are not used in event_id; repeated successful transitions to distinct valid targets are separate semantic transitions, while ambiguous retry of one transition would mint another event ID.
+- Trusted wrappers in FoundationApplication establish caller identity and Owner-only policy boundaries; lower-level DecisionPolicyService methods accept actor strings. Do not conflate the service helper's audit ID behavior with authentication-boundary event identity.
+- tests/test_postgres_foundation_evidence_decision_policy.py (blob fae6da414336252e475984d9056342a1e2623882) proves PostgreSQL read-port lifecycle for decision and policy, status transitions, invalid transition rejection, audit-history filtering and a shared UoW rollback scenario across evidence/decision/policy/audit participants. It does not assert stable event identity on retry or inject a helper append failure for each of the four methods.
+- Existing UoW rollback test is participant-level composition evidence, not an exact producer-specific lost-acknowledgement test.
+
+### Registry creation producers
+- Source: src/group_foundation/registry_service.py (blob f18607ac2a0b011de6d149deced1ea7492acd92a).
+- One helper emits deterministic `registry:create:{resource_type}:{resource_id}` for group, company, business, legal entity, department, employee, role, assignment, principal identity and reporting relationship creation.
+- Every register method wraps record creation and helper append in the repository transaction. The stable ID is resource/action-derived, not a random occurrence ID.
+- tests/test_registry_owner_write_atomicity.py (blob 9fd5dc9fbcfed1447cbd4dd07759ff736ba17393) injects failure in the second Owner-write audit event and proves the Group record plus the first `registry.create.group` event are rolled back. This is the Owner-write composition path, not a parameterized failure matrix over every RegistryService.register_* resource type.
+- Existing documentation for EC-06 identifies the same bounded transaction behavior and cautions that this is not a complete producer/failure matrix.
+
+### Implications and safe follow-up
+- Decision/policy governance is a generic fresh-UUID producer despite stable domain resource IDs; registry creation is deterministic resource/action identity. These are materially different patterns within Foundation.
+- Both are Foundation repository transaction participants, but transaction participation alone does not prove D02 typed append receipt, exact identity read-back, restart reconciliation or retry identity semantics.
+- The decision/policy service helper also carries free-text rationale into AuditEvent.reason; existing D04 minimization/bounded-field constraints remain controlling. No expansion or reclassification is implied.
+- No runtime/test/schema/API/permission/event-class changes; no tests run in this documentation pass.
+
+**Disposition:** §73 adds source-level distinctions and bounded test evidence for governance and registry creation. It does not close D02 R1–R8, does not establish all event class approvals under D05, and does not promote W1. W1/#521 remains OPEN / BLOCKING W2.

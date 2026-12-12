@@ -10812,3 +10812,14 @@
 - `6ea1f34ed0fd` docs(tia): distinguish discovery and website evidence idempotency
 
 <!-- activity-event:push:6ea1f34ed0fd1ab0d8dd4f42a58c14a9149d71e2 -->
+
+## 2026-12-12T18:25:47.867Z — PR #1405 edited: W1: producer-to-Foundation evidence inventory and tests
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6ea1f34ed0fd1ab0d8dd4f42a58c14a9149d71e2
+- Base: main
+- Merged: false
+- Merge commit: cee615a914f3107b780fa33e09436e97587be02d
+
+<!-- activity-event:pull_request:edited:5794163787:6ea1f34ed0fd1ab0d8dd4f42a58c14a9149d71e2 -->

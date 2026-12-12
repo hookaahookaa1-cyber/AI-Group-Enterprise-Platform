@@ -7174,3 +7174,11 @@
 - `077e9daea969` feat(foundation): add filtered PostgreSQL evidence listing
 
 <!-- activity-event:push:077e9daea969ba6c08e833dfb7a63126521be7d2 -->
+
+## 2026-12-12T03:10:46.662Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf72721952ec` feat(foundation): expose evidence and approval read ports
+
+<!-- activity-event:push:cf72721952ec7dc9fa17f31f2ac2aae303f04dbb -->

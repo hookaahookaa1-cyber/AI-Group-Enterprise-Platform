@@ -2652,3 +2652,54 @@ The contract suite separately checks source-namespaced identity, complete canoni
 ### 31.4 Disposition
 
 The exact-head refresh confirms substantial positive reference-adapter tests and four specific unclosed implementation/test gaps (begin-failure absence, caller-UoW exception receipt, staged restart recovery, and staged conflict propagation), plus transaction-owner and adapter-specific completeness constraints. These are not silently converted into implementation authorization: D02 remains NOT CROSS-DOMAIN ACCEPTED; the reference adapter remains non-production; no producer migration is authorized. No row is CONFORMANT. No runtime/test change and no application test run occurred.
+
+
+## 32. EC-06 RegistryService and Owner-write fault coverage — exact-head source/test revalidation (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. This section refines §21/§28 resource-level failure coverage against the exact current source and two directly inspected tests. It does not change the D05 resource boundary or classify any row as conformant.
+
+### 32.1 Exact source heads and source behavior
+
+| Artifact | Current-main blob | Observed role |
+|---|---|---|
+| `src/group_foundation/registry_service.py` | `f18607ac2a0b011de6d149deced1ea7492acd92a` | Ten `register_*` paths and SYSTEM `registry.create.{resource_type}` helper |
+| `src/group_foundation/application.py` | `222590f30a1e7f61f5344c4ec3842dd8cc656ad2` | Owner context gate, shared Owner-write helper, ten wrapper families and nested Company+Business wrapper |
+| `tests/test_registry_owner_write_atomicity.py` | `9fd5dc9fbcfed1447cbd4dd07759ff736ba17393` | Group Owner-event append-failure rollback |
+| `tests/test_reporting_relationship_schema_migrations.py` | `48238ae4f7a310134f30e6f67fa0a9f8a3db96ac` | ReportingRelationship system-event append-failure rollback |
+| `docs/implementation/W1_D05_EC06_REGISTRY_RECORD_CREATION_DECISION.md` | `020774871826048177c8522a04aef0e25e01820b` | D05 bounded EC-06 policy-class decision and conditions |
+
+The current RegistryService helper builds `registry:create:{resource_type}:{resource_id}`, actor `SYSTEM`, action `registry.create.{resource_type}`, resource type/ID, supplied scope key and outcome `created`. Each `register_*` method performs record insertion and this append within `repository.transaction()`. Its ten observed values remain: group, company, business, legal_entity, department, employee, role, assignment, principal_identity and reporting_relationship. This source enumeration must not be confused with the narrower D05 EC-06 set.
+
+The D05 EC-06 included set remains exactly eight: group, company, business, legal_entity, department, employee, role and reporting_relationship. `principal_identity` remains EC-01; `assignment` remains deferred. No wildcard is authorized.
+
+The Owner wrapper helper validates the live trusted context and enrolled Owner principal, then wraps the underlying create call and the separate Owner-attributed `registry.owner_write.{resource_type}` append in a repository transaction. The nested Company+Business helper creates both records and appends separate Owner events under one outer transaction. SYSTEM creation events and Owner-attributed events remain distinct.
+
+### 32.2 Direct fault-test evidence
+
+1. **Group Owner-write path:** `test_failed_owner_audit_rolls_back_registry_record_and_system_event` in `tests/test_registry_owner_write_atomicity.py` (line 43) injects failure only when `registry.owner_write.group` is appended. It asserts the Group record and both the SYSTEM `registry.create.group` and Owner `registry.owner_write.group` events are absent from the repository read model. This is a focused Group Owner-wrapper rollback test, not an eight-resource matrix.
+2. **ReportingRelationship SYSTEM creation path:** `test_reporting_relationship_record_and_audit_rollback_together` in `tests/test_reporting_relationship_schema_migrations.py` (line 189) injects failure for `registry.create.reporting_relationship` and asserts the relationship and its creation audit event are absent. This is a SYSTEM RegistryService path; it does not test the Owner wrapper's separate `registry.owner_write.reporting_relationship` event.
+3. The inspected tests do not directly establish append-then-error, lost acknowledgement, exact read-back, stable source identity, or UNKNOWN handling for either path. No equivalent direct Owner-event fault test was identified in this bounded inspection for the other seven D05-included resource types.
+
+### 32.3 Per-resource Owner-write status
+
+| D05-included resource | Owner wrapper source observed | Direct Owner-event append-failure test in inspected set |
+|---|---|---|
+| group | `create_group_as_owner` | Yes — rollback test above |
+| company | `create_company_as_owner`; also nested Company+Business | Not identified |
+| business | `create_business_as_owner`; also nested Company+Business | Not identified |
+| legal_entity | `create_legal_entity_as_owner` | Not identified |
+| department | `create_department_as_owner` | Not identified |
+| employee | `create_employee_as_owner` | Not identified |
+| role | `create_role_as_owner` | Not identified |
+| reporting_relationship | wrapper exists in current application source | Not identified; existing direct fault test covers SYSTEM creation only |
+
+The nested Company+Business path needs a four-event rollback assertion: Company SYSTEM creation, Business SYSTEM creation, Company Owner-write and Business Owner-write, plus both records. It is not covered by the Group-only Owner wrapper test or the ReportingRelationship SYSTEM test.
+
+### 32.4 Remaining evidence work and disposition
+
+- Add a resource-parameterized Owner-wrapper append-rejection matrix for the eight approved resource types, preserving each resource's own preconditions and exact scope.
+- Add dedicated nested Company+Business failure positions for each of its four event appends and prove both records/all prior events roll back together.
+- Add append-then-error/lost-ack/UNKNOWN and exact-read-back evidence only under an accepted D02 receipt/recovery contract; do not invent local success semantics before D02 acceptance.
+- Keep SYSTEM actor and enrolled Owner employee actor distinct; preserve `principal_identity` in EC-01 and `assignment` as deferred.
+- Existing Group and ReportingRelationship tests are positive bounded evidence, not a complete matrix. D05 conditions for per-resource scope/parent validation, D02, D01/D04, Architecture/Security and AD-040 remain open.
+- No runtime or test changes were made; no application tests were run; no EC-06 row is declared CONFORMANT.

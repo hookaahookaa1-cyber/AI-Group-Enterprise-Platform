@@ -8793,3 +8793,11 @@
 - `5ce0b4d3e5fe` docs(tia): reconcile ec06 registry fault matrix
 
 <!-- activity-event:push:5ce0b4d3e5fedfabcfc306f854b508bbe7e4d5ac -->
+
+## 2026-12-12T15:52:26.911Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d6e098e46a6` docs(tia): correct ec06 source evidence shas
+
+<!-- activity-event:push:5d6e098e46a68ebd716b9dc46e7bb430885bc9c1 -->

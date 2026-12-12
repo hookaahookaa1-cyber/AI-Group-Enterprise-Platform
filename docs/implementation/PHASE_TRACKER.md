@@ -3390,3 +3390,12 @@ This is a design/product approval only. It does not mark any phase or capability
 - Next dependency-safe action: fresh Architecture/Security disposition on D02 append/commit acknowledgement, D04/D01 cross-domain agreement, D05 producer/action/actor/scope/source mapping, reconciliation of #1288 reference-adapter gaps, and then an authoritative producer-to-sink conformance inventory. No producer migration before acceptance.
 
 Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCILIATION_2026-12-12.md` and `TIA_SESSION_HANDOVER.md` §18.
+
+
+## W1 integrated producer evidence — PR #1405 merged (2026-12-12)
+
+- PR [#1405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1405) merged to main as 10e5c9e9acb952d3bf9d946eece1381ebfa4ec57.
+- Exact PR head 79344368a0f43af7d441c569e51c04c56836f372: Final Enterprise Batch passed **1,052 tests, 0 failures, 0 errors, 0 skipped** (run [49013014723](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014723)); Group Operating Systems Reference Persistence, EC-06 Owner Registry, EC-07 Producer Mirror, FND-039–042 Workload Authentication and Project Activity Ledger workflows all succeeded (runs 49013014707, 49013014738, 49013014746, 49013014730 and 49013081985 respectively).
+- The increment adds tests, focused workflows and source/evidence documentation only. It does not change runtime behavior or promote any producer row to CONFORMANT.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. D02 R1–R8, cross-domain agreement, Architecture/Security disposition, independent production durability and the #1288 adapter gaps remain open.
+- This merge is not W1 acceptance and does not authorize W2, producer migration or TIA production integration. See Master Execution Plan §17.120 and TIA execution reconciliation dated 2026-12-12.

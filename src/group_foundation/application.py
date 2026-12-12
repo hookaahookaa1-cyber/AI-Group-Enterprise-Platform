@@ -215,12 +215,10 @@ class FoundationApplication:
             ))
             raise AccessDeniedError("Workload credential was rejected") from exc
         principal = context.principal
-        employee = self.repository.employees.get(principal.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == principal.principal_id
-             and item.employee_id == principal.employee_id), None
-        )
+        employee = self.repository.get_employee(principal.employee_id)
+        identity = self.repository.get_identity(principal.principal_id)
+        if identity is not None and identity.employee_id != principal.employee_id:
+            identity = None
         if (
             employee is None or employee.workforce_type != "virtual"
             or identity is None or identity.principal_type != "virtual_agent"
@@ -490,7 +488,7 @@ class FoundationApplication:
             raise AccessDeniedError("Bulk session revocation requires the authenticated enrolled Owner")
         if not reason.strip():
             raise ValueError("A revocation reason is required")
-        if employee_id not in self.repository.employees:
+        if self.repository.get_employee(employee_id) is None:
             raise RecordNotFoundError("Employee not found")
         revoked_ids: list[str] = []
         from .repository import AuditEvent

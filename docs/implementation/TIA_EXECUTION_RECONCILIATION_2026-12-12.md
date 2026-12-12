@@ -237,3 +237,12 @@ Inventory §29 now consolidates the evidence-index coverage across the 77 direct
 The consolidated gate register keeps D02 NOT CROSS-DOMAIN ACCEPTED; D01 and D04 conditional; D05 finite action/resource/outcome sets controlling; Architecture/Security and AD-040 outstanding; and production composition/witness durability unproven. It explicitly prohibits treating a completed test index as conformance, or treating this evidence inventory as W0/W1 acceptance, producer-migration authorization or production readiness.
 
 No runtime/API/schema/permission/provider/credential/key/retention/export/deployment changes, producer migration, application tests, paid provider use, external outreach, witness bridge or production activation were performed or authorized. W0 remains ACTIVE / NOT CLOSED; W1 / #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+
+## FND-039–042 workload-authentication targeted evidence revalidation (12 December 2026)
+
+Inventory §30 now records the current-main source locations and exact actor/resource/scope/outcome behavior for the four EC-01 workload-authentication rows. It distinguishes the independent workload replay-consumption transaction from the later session-plus-success-audit transaction, and records the active assignment/role/exact-scope checks.
+
+The bounded test review found relevant Foundation authorizer and replay tests, plus an integrated FND-061 ToolBroker event test; none directly asserts the complete persisted Foundation event tuple for each FND-039–042 row or injects append rejection/append-then-error/lost acknowledgement for each workload event. Human authentication success atomicity tests are not treated as workload-specific proof. Current random event IDs and untyped append behavior remain open; known denial and audit-delivery failure must be separately characterized.
+
+No D05 classification changed. FND-039–042 remain WITNESS_REQUIRED and NOT CONFORMANT. No runtime/test changes or application tests were performed. D02/D01/D04, Architecture/Security and AD-040 gates remain open.

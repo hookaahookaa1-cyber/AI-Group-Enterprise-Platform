@@ -618,9 +618,11 @@ class ToolBroker:
                     "Invocation is already outcome_unknown; duplicate reconciliation and audit "
                     "effects were not repeated; operator review is required"
                 ) from invocation_error
-            # Provider adapters may register a trusted post-transition hook.
-            # It runs only after the invocation ledger is durably outcome_unknown;
-            # task payloads never supply provider, policy or reservation metadata.
+            # D01: once this exact invocation has freshly transitioned to UNKNOWN,
+            # reconciliation registration and terminal audit are independent attempts.
+            # Neither bookkeeping failure may suppress the other attempt. Exceptions
+            # are deliberately reduced to bounded status codes; their text/context can
+            # contain provider data and is not copied into general diagnostics.
             register_unknown = getattr(adapter, "record_reconciliation_case", None)
             if callable(register_unknown):
                 try:
@@ -629,18 +631,28 @@ class ToolBroker:
                         idempotency_key=idempotency_key,
                         payload_digest=payload_digest, error=invocation_error,
                     )
-                except Exception as reconciliation_error:
-                    raise ToolBrokerError(
-                        "Provider outcome is unknown and automatic reconciliation-case creation failed; "
-                        "the invocation remains non-replayable and requires operator review"
-                    ) from reconciliation_error
-            outcome = "outcome_unknown"
+                    hook_status = "ACKNOWLEDGED"
+                except Exception:
+                    # A generic exception does not prove that case creation did not commit.
+                    hook_status = "UNRESOLVED"
+            else:
+                hook_status = "NOT_CONFIGURED"
+
             try:
-                await self.audit_sink.record_attempt(**audit_event, outcome=outcome)
-            except Exception as audit_exc:
+                await self.audit_sink.record_attempt(
+                    **audit_event, outcome="outcome_unknown",
+                )
+                audit_status = "ACKNOWLEDGED"
+            except Exception:
+                # The legacy sink has no typed commit receipt or exact read-back.
+                audit_status = "UNRESOLVED"
+
+            if hook_status == "UNRESOLVED" or audit_status == "UNRESOLVED":
                 raise ToolBrokerError(
-                    "Tool invocation failed and its audit record also failed; operator review is required"
-                ) from audit_exc
+                    "Invocation remains outcome_unknown and non-replayable; "
+                    f"reconciliation_hook={hook_status}; terminal_audit={audit_status}; "
+                    "operator review is required"
+                ) from None
             raise
 
         try:

@@ -12,7 +12,7 @@ The utility scans Python files under src/ using the standard-library AST parser.
 2. Enclosing class/callable, source line and exact keyword-expression text.
 3. Callables containing Foundation AuditEvent constructors and statically identifiable caller candidates.
 4. Non-Foundation *AuditEvent constructors separately from the Foundation count.
-5. Audit-like method-call candidates separately from constructor counts.
+5. Audit-like method-call candidates and audit/witness type/port declarations separately from constructor counts.
 6. Parse errors and total scanned files.
 
 A dedicated GitHub Actions workflow runs fixture tests, generates a JSON artifact and publishes a compact count summary.
@@ -23,7 +23,7 @@ A dedicated GitHub Actions workflow runs fixture tests, generates a JSON artifac
 - Caller fan-in uses static name/containing-class evidence and is labelled as a candidate. Dynamic dispatch, decorators, aliases, dependency injection and runtime composition can remain unresolved.
 - Keyword expressions are source text, not evaluated values.
 - Static source presence is not proof of runtime reachability, production composition, D05 policy eligibility, D02 identity/actor/scope/transaction/ack conformance, or witness eligibility.
-- Group Tool witness events, SecretAccessAuditEvent and other non-Foundation sources remain separate from Foundation AuditEvent counts.
+- Group Tool witness events, SecretAccessAuditEvent, TaskOutputAuditSink and other non-Foundation sources/ports remain separate from Foundation AuditEvent counts.
 - No event schema, API, permissions, runtime behavior, source migration, bridge, reconciler, retention rule, provider or production wiring is changed.
 
 ## Next use

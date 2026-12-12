@@ -897,3 +897,16 @@ PR #1397 merged as `ab191d3ddf98af6f6e79dce4836d7fd275e0cffe`.
 - PostgreSQL 17 conformance [48922929694](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922929694): **442 passed**. Final Enterprise Batch Acceptance [48922929676](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922929676): **SUCCESS**. Project Activity Ledger [489229296?](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48922929737): **SUCCESS**.
 
 **Next boundary:** all current RegistryRepository protocol methods have PostgreSQL implementations, but the full FoundationApplication service graph and runtime composition still need to be wired and proven. This does not authorize SQLite migration, cutover, production activation or W1 closure.
+
+
+## 27. RegistryService moved to provider-neutral read ports — PR #1398
+
+PR #1398 merged as `77260fac8de916caf12fd6dd61eab1aa81fea393`.
+
+- Removed mutable in-memory dictionary attributes from the provider-neutral `RegistryRepository` protocol.
+- Added provider-neutral getters for LegalEntity, Department, JobRole, Assignment and PrincipalIdentity, plus deterministic identity listing by employee. Both the in-memory reference adapter and PostgreSQL workforce repository implement these reads.
+- Refactored `RegistryService` registration preconditions to use read methods rather than direct dictionary membership/lookups.
+- PostgreSQL integration test exercises group/company/business, legal entity, department, employee, role, assignment, identity and reporting-relationship registration through `RegistryService`.
+- PostgreSQL 17 conformance [48923338369](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338369): **443 passed**. Final Enterprise Batch Acceptance [48923338379](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338379): **SUCCESS**. Project Activity Ledger [48923338307](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338307): **SUCCESS**.
+
+**Boundary:** this is the first Foundation application-service read-port slice. Evidence, permission governance, approval workflow, identity lifecycle, application facade and TIA workforce candidate verification still contain direct in-memory collection dependencies. No full FoundationApplication composition or runtime cutover is claimed.

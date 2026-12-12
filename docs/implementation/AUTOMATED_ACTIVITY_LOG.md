@@ -6594,3 +6594,11 @@
 - `7cd06b93181e` ci(foundation): run PostgreSQL evidence and governance conformance
 
 <!-- activity-event:push:7cd06b93181e2b244b68ef1875e4ebab23915d19 -->
+
+## 2026-12-12T02:54:47.199Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `022690285c45` refactor(foundation): remove mutable registry assumptions from service
+
+<!-- activity-event:push:022690285c45a78de1078ff9aa1c560d56cc9529 -->

@@ -7510,3 +7510,28 @@
 - Merge commit: a8f43c5413c260ba48f96a1c41fa3fc8f3529693
 
 <!-- activity-event:pull_request:closed:5787187074:5b158267aae2a3eb8630d3c53776e578e3633adf -->
+
+## 2026-12-12T03:21:48.041Z — Push to refs/heads/main: 18 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8d77feed6ae` feat(foundation): add authorization and workforce query ports
+- `a5e82de03119` feat(foundation): add PostgreSQL authorization and workforce reads
+- `ece75022e7ba` refactor(foundation): use provider-neutral reads in permission governance
+- `f0ebee054890` refactor(foundation): use provider-neutral reads in approval workflow
+- `1a079e7e2251` refactor(foundation): remove remaining approval employee map read
+- `4f488f382127` refactor(foundation): use workforce read ports in identity lifecycle verifier
+- `e2e10350df2c` feat(foundation): add scoped grant and role permission read ports
+- `8a62f507c048` feat(foundation): add PostgreSQL scoped and role grant reads
+- `c99a163c7c31` refactor(foundation): use repository query ports for scoped authorization
+- `5b771015d063` feat(foundation): add permission grant and approval query ports
+- `a48faadc4286` feat(foundation): add PostgreSQL permission grant and approval reads
+- `74fda0a318d8` refactor(foundation): use provider-neutral repository reads in access controller
+- `07794f01e8b3` refactor(foundation): remove audit collection length dependency
+- `44c7d504495d` test(foundation): cover PostgreSQL access and approval service read ports
+- `a65f622080fe` test(foundation): simplify approval reviewer setup
+- `58d1bfbc6de4` ci(foundation): include authorization service read-port changes
+- `5b158267aae2` fix(foundation): preserve legacy workforce verifier compatibility
+- `a8f43c5413c2` Merge pull request #1400 from hookaahookaa1-cyber/refactor/foundation-authorization-read-ports
+
+<!-- activity-event:push:a8f43c5413c260ba48f96a1c41fa3fc8f3529693 -->

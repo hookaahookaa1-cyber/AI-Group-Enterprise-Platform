@@ -146,10 +146,8 @@ class PostgreSQLFoundationEvidenceGovernanceStore:
         if row is None:
             return None
         return EvidenceRecord(
-            row["evidence_id"],row["evidence_ref"],row["resource_type"],row["resource_id"],
-            row["filename"],row["declared_media_type"],row["size_bytes"],row["sha256"],
-            row["storage_key"],row["uploaded_by"],EvidenceStatus(row["status"]),
-            row["created_at"],row["verified_at"],row["verification_note"],
+            row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],
+            row[8],row[9],EvidenceStatus(row[10]),row[11],row[12],row[13],
         )
 
     def update_evidence_record(self, record: EvidenceRecord) -> None:
@@ -196,14 +194,12 @@ class PostgreSQLFoundationEvidenceGovernanceStore:
         if row is None:
             return None
         return DecisionRecord(
-            row["decision_id"],row["version"],row["decision_type"],DecisionStatus(row["status"]),
-            row["scope_key"],row["requester_id"],row["preparer_id"],row["content"],row["rationale"],
-            reviewer_id=row["reviewer_id"],approver_id=row["approver_id"],
-            evidence_refs=tuple(x for x in row["evidence_refs"].split("\n") if x),
-            linked_requirement_ids=tuple(x for x in row["linked_requirement_ids"].split("\n") if x),
-            effective_at=row["effective_at"],expires_at=row["expires_at"],review_at=row["review_at"],
-            supersedes_decision_id=row["supersedes_decision_id"],created_at=row["created_at"],
-            updated_at=row["updated_at"],
+            row[0],row[1],row[2],DecisionStatus(row[3]),row[4],row[5],row[6],row[9],row[10],
+            reviewer_id=row[7],approver_id=row[8],
+            evidence_refs=tuple(x for x in row[11].split("\n") if x),
+            linked_requirement_ids=tuple(x for x in row[12].split("\n") if x),
+            effective_at=row[13],expires_at=row[14],review_at=row[15],
+            supersedes_decision_id=row[16],created_at=row[17],updated_at=row[18],
         )
 
     def update_decision(self, record: DecisionRecord) -> None:
@@ -235,11 +231,9 @@ class PostgreSQLFoundationEvidenceGovernanceStore:
         if row is None:
             return None
         return PolicyRecord(
-            row["policy_id"],row["version"],row["title"],PolicyStatus(row["status"]),
-            row["scope_key"],row["owner_id"],row["statement"],row["rationale"],
-            effective_at=row["effective_at"],expires_at=row["expires_at"],review_at=row["review_at"],
-            supersedes_policy_id=row["supersedes_policy_id"],created_at=row["created_at"],
-            updated_at=row["updated_at"],
+            row[0],row[1],row[2],PolicyStatus(row[3]),row[4],row[5],row[6],row[7],
+            effective_at=row[8],expires_at=row[9],review_at=row[10],
+            supersedes_policy_id=row[11],created_at=row[12],updated_at=row[13],
         )
 
     def update_policy(self, record: PolicyRecord) -> None:

@@ -113,6 +113,10 @@ class PostgreSQLFoundationEvidenceDecisionPolicyTests(unittest.TestCase):
             evidence_refs=("d03:EVD-001",), linked_requirement_ids=("REQ-1",),
         )
         self.assertEqual(DecisionStatus.DRAFT, decision.status)
+        submitted = self.service.transition_decision(
+            "DEC-001", target=DecisionStatus.SUBMITTED, actor_id="EMP-PREP",
+        )
+        self.assertEqual(DecisionStatus.SUBMITTED, submitted.status)
         reviewed = self.service.transition_decision(
             "DEC-001", target=DecisionStatus.UNDER_REVIEW, actor_id="EMP-REVIEW",
         )

@@ -79,10 +79,13 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
             PRINCIPAL, EMPLOYEE, principal_type=principal_type, status=identity_status,
         ))
         if assignment:
-            self.repository.add_assignment(Assignment(
-                "ASG-WORKLOAD-AUDIT", EMPLOYEE, ROLE, SCOPE,
-                AssignmentStatus.ASSIGNED,
-            ))
+            self.repository.add_assignment(self._assignment())
+
+    def _assignment(self):
+        return Assignment(
+            "ASG-WORKLOAD-AUDIT", EMPLOYEE, ROLE, SCOPE,
+            AssignmentStatus.ASSIGNED,
+        )
 
     def _app(self, verifier):
         return FoundationApplication(
@@ -215,9 +218,6 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
                     self.assertFalse(any(
                         event.action == action for event in self.repository.audit_events
                     ))
-                    # Each subtest uses a fresh credential ID so the independent
-                    # replay-consumption transaction cannot mask the audit path.
-                    self.app.workload_authentication = self.app.workload_authentication
 
     def test_fnd042_success_append_rejection_rolls_back_session_and_event_after_reopen(self):
         original_append = self.repository.append_audit
@@ -238,10 +238,10 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
 
         self.assertEqual((), self.app.sessions.list_for_employee(EMPLOYEE))
         self.assertEqual((), self._events("identity.workload.authentication.success"))
-        self.repository.close()
         reopened = SQLiteRegistryRepository(self.database)
         try:
-            self.assertEqual((), reopened.identity_session_store.list_for_employee(EMPLOYEE))
+            reopened_app = FoundationApplication(reopened)
+            self.assertEqual((), reopened_app.sessions.list_for_employee(EMPLOYEE))
             self.assertFalse(any(
                 event.action == "identity.workload.authentication.success"
                 for event in reopened.audit_events

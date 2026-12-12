@@ -13241,3 +13241,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5796776861:097b6e12cda7e5d51f9b77f85e71fc72624ee15d -->
+
+## 2026-12-12T20:44:14.590Z — PR #1419 closed: docs(w1): align EC09 census delta with existing decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 097b6e12cda7e5d51f9b77f85e71fc72624ee15d
+- Base: main
+- Merged: true
+- Merge commit: b75f267cb5fb4306b089d5ec9b0d4d0561be00a9
+
+<!-- activity-event:pull_request:closed:5796776861:097b6e12cda7e5d51f9b77f85e71fc72624ee15d -->

@@ -414,6 +414,22 @@ PR #1397 merged as `ab191d3ddf98af6f6e79dce4836d7fd275e0cffe`.
 
 ### Next implementation increment
 
-1. Complete direct/indirect SQLite persistence census and compare all FoundationApplication dependencies with PostgreSQL method coverage.
-2. Compose full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity, including exact same-connection identity, authorization, audit, workforce/capability, task and effect participants.
-3. Run governed TIA task-claim/authorization acceptance through the composed UoW. No data migration/cutover or production activation until reconciliation and W1 Architecture/Security gates pass.
+1. Refactor EvidenceRegistryService, PermissionGovernanceMixin, ApprovalWorkflowMixin and IdentityLifecycleService to consume provider-neutral read ports instead of in-memory collections.
+2. Refactor FoundationApplication and TIA workforce candidate verification, then complete the direct/indirect SQLite persistence census.
+3. Compose full PostgreSQL FoundationApplication and prove same-connection identity, authorization, audit, workforce/capability, task and effect participation. No data migration/cutover or production activation until reconciliation and W1 Architecture/Security gates pass.
+
+
+## 27. RegistryService provider-neutral read-port increment completed — 2026-12-12
+
+PR #1398 merged as `77260fac8de916caf12fd6dd61eab1aa81fea393`.
+
+- Removed dictionary attributes from the RegistryRepository protocol and introduced typed read methods for legal entities, departments, roles, assignments, identities and identity listing by employee.
+- PostgreSQL and in-memory adapters implement the new reads.
+- RegistryService now validates group/company/business, employee, department, role, assignment and identity preconditions through repository methods; its PostgreSQL integration test passes.
+- PostgreSQL conformance **443 passed** (48923338369); Final Enterprise Batch Acceptance **SUCCESS** (48923338379); Project Activity Ledger **SUCCESS** (48923338307).
+
+### Next implementation increment
+
+1. Refactor EvidenceRegistryService, PermissionGovernanceMixin, ApprovalWorkflowMixin and IdentityLifecycleService to use provider-neutral reads.
+2. Refactor FoundationApplication and TIA workforce candidate verification, then complete direct/indirect SQLite census.
+3. Compose full PostgreSQL FoundationApplication and prove exact same-connection identity, authorization, audit, workforce/capability, task and effect participation. No migration/cutover until reconciliation and W1 Architecture/Security gates pass.

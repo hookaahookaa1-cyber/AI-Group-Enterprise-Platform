@@ -35,10 +35,10 @@ def _overrun_migrations():
                 AND COUNT(*) FILTER (WHERE ordinal_position=4 AND column_name='payload_json' AND data_type='text' AND is_nullable='NO')=1
                FROM information_schema.columns
                WHERE table_schema=current_schema() AND table_name='provider_usage_overrun_approvals'""",
-            """SELECT COUNT(*)=4
+            """SELECT COUNT(*)=5
                 AND COUNT(*) FILTER (WHERE contype='p')=1
                 AND COUNT(*) FILTER (WHERE contype='u')=1
-                AND COUNT(*) FILTER (WHERE contype='c')=1
+                AND COUNT(*) FILTER (WHERE contype='c')=2
                 AND COUNT(*) FILTER (WHERE contype='f')=1
                FROM pg_constraint WHERE conrelid=to_regclass('provider_usage_overrun_approvals')""",
             """SELECT COUNT(*)=2 FROM pg_index WHERE indrelid=to_regclass('provider_usage_overrun_approvals')""",

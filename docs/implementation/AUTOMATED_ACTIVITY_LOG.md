@@ -7874,3 +7874,18 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48925519138:1:success -->
+
+## 2026-12-12T03:32:08.438Z — Push to refs/heads/main: 8 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1698137afc14` feat(foundation): add role title query read port
+- `e50047057c8f` feat(foundation): add PostgreSQL role title query
+- `ac66b55ed113` refactor(tia): use Foundation read ports for candidate verification
+- `89142ba9a00b` test(tia): verify Foundation candidate adapter against PostgreSQL
+- `67aad34539d3` ci(tia): include PostgreSQL Foundation candidate adapter tests
+- `6c3fc0ca8b2f` test(tia): bind candidate SoD evidence to exact Foundation policy ref
+- `eee2f4551918` fix(tia): preserve legacy Foundation candidate adapter compatibility
+- `24768d4e2170` Merge pull request #1402 from hookaahookaa1-cyber/feat/tia-postgres-foundation-candidate-verification
+
+<!-- activity-event:push:24768d4e217036d3a61d45458af6d25ff9b723dd -->

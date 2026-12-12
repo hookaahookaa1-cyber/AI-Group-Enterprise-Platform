@@ -3506,6 +3506,6 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 ## W1 FND-079 PostgreSQL model-usage reason increment — implementation in review, 2026-12-12
 
 - Recorded bounded D04-W1-EC09-003 for the FND-079 Foundation reason: deterministic compact JSON schema `tia.model_usage.audit.v1`, existing reference-only allowlist, optional source failure_code, and explicit prohibition of prompts/outputs/tokens/cost/provider payload/details_json/raw exception text.
-- Implemented the reason serializer in `PostgreSQLModelUsageAuditOutboxRelay` and added focused canonicalization/allowlist/worker attribution tests.
+- Implemented the reason serializer in `PostgreSQLModelUsageAuditOutboxRelay`, added an exact four-action runtime allowlist that rejects unmapped event types before append, and added focused canonicalization/allowlist/worker attribution/fail-closed tests.
 - This is reason representation only. D02 source identity/preimage, typed append acknowledgement, complete read-back, transaction/restart recovery and PostgreSQL production conformance remain open; D01 conflict/quarantine and Architecture/Security source review remain open; AD-040 independent assurance remains outstanding.
 - Exact-head CI pending; no test pass is claimed. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

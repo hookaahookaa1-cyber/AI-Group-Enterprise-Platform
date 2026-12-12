@@ -3466,11 +3466,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
 
-## W1 D02 R6 conflict-preserving reference-adapter increment — 2026-12-12
+## W1 D02 R6 conflict-preserving reference-adapter increment — merged 2026-12-12
 
 - Delegated bounded decision: `W1_D02_R6_CONFLICT_PRESERVATION_DECISION_2026-12-12.md`.
-- R6 ACCEPT-WITH-BOUNDS for the in-memory conformance double and SQLite local/reference adapter only.
-- Added explicit `AppendDisposition.CONFLICT`; same source identity with different immutable content is no longer collapsed into ordinary REJECTED.
-- Staged exact read-back `FOUND_CONFLICT` now remains CONFLICT at the receipt boundary. Callers must stop retry/overwrite and surface the integrity conflict; no quarantine workflow is implemented by this increment.
-- Focused and enterprise CI pending exact-head validation; no test pass claimed.
-- R1/R2/R3/R5/R8 remain OPEN/DEFERRED. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+- PR #1412 merged to main as `a223a32bcfb90daf3b0591fa215cc1f22ce244cd`; exact tested head `5e31a2fed645e3a33ed51c0ea3bf1afe175b1792`.
+- R6 ACCEPT-WITH-BOUNDS for the in-memory conformance double and SQLite local/reference adapter only. Added `AppendDisposition.CONFLICT`; direct and staged same-identity/different-content outcomes preserve the integrity-conflict distinction.
+- Exact-head Foundation Audit Contract Tests and Project Activity Ledger succeeded; Final Enterprise Batch run 49022212039 passed **1,052 tests, 0 failures, 0 errors, 0 skipped**.
+- CONFLICT is terminal: callers must stop retry/overwrite and surface the conflict. No quarantine/incident workflow is implemented by this increment.
+- R1/R2/R3/R5/R8 remain OPEN/DEFERRED. R4/R7 remain bounded to SQLite reference semantics. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

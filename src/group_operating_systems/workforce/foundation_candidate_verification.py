@@ -53,10 +53,18 @@ class FoundationCandidateVerificationAdapter:
             "list_roles", "list_identities", "list_assignments",
             "get_evidence_record_by_ref", "get_evidence_record",
         )
-        if repository is None or not all(
+        legacy = (
+            "employees", "groups", "companies", "businesses",
+            "roles", "identities", "assignments", "evidence_records",
+        )
+        has_read_ports = repository is not None and all(
             callable(getattr(repository, name, None)) for name in required
-        ):
-            raise TypeError("A Foundation RegistryRepository with workforce/evidence read ports is required")
+        )
+        has_legacy_collections = repository is not None and all(
+            hasattr(repository, name) for name in legacy
+        )
+        if not has_read_ports and not has_legacy_collections:
+            raise TypeError("A Foundation RegistryRepository with workforce/evidence read access is required")
         if separation_of_duties_verifier is None:
             raise ValueError("An evidence-backed separation-of-duties verifier is mandatory")
         if evidence_integrity_verifier is not None and not callable(evidence_integrity_verifier):
@@ -66,10 +74,44 @@ class FoundationCandidateVerificationAdapter:
         self.separation_of_duties_verifier = separation_of_duties_verifier
         self.evidence_integrity_verifier = evidence_integrity_verifier
 
+    def _get(self, singular: str, plural: str, record_id: str):
+        getter = getattr(self.repository, 'get_' + singular, None)
+        if callable(getter):
+            return getter(record_id)
+        return getattr(self.repository, plural).get(record_id)
+
+    def _list_roles(self, title: str):
+        listing = getattr(self.repository, 'list_roles', None)
+        if callable(listing):
+            return listing(title=title)
+        return tuple(item for item in self.repository.roles.values() if item.title.casefold() == title.casefold())
+
+    def _list_identities(self, employee_id: str):
+        listing = getattr(self.repository, 'list_identities', None)
+        if callable(listing):
+            return listing(employee_id=employee_id)
+        return tuple(item for item in self.repository.identities.values() if item.employee_id == employee_id)
+
+    def _list_assignments(self, employee_id: str, role_id: str):
+        listing = getattr(self.repository, 'list_assignments', None)
+        if callable(listing):
+            return listing(employee_id=employee_id, role_id=role_id)
+        return tuple(item for item in self.repository.assignments.values() if item.employee_id == employee_id and item.role_id == role_id)
+
     def _verified_employee_evidence(self, evidence_ref: str, employee_id: str) -> str:
         if not isinstance(evidence_ref, str) or not evidence_ref.startswith("evidence://"):
             raise WorkforceFitAssessmentError("A persisted Foundation evidence reference is required")
-        record = self.repository.get_evidence_record_by_ref(evidence_ref)
+        getter = getattr(self.repository, "get_evidence_record_by_ref", None)
+        if callable(getter):
+            record = getter(evidence_ref)
+        else:
+            matches = [
+                item for item in self.repository.evidence_records.values()
+                if item.evidence_ref == evidence_ref
+            ]
+            if len(matches) != 1:
+                raise WorkforceFitAssessmentError("Foundation verification evidence is missing or ambiguous")
+            record = matches[0]
         if record is None:
             raise WorkforceFitAssessmentError("Foundation verification evidence is missing or ambiguous")
         if (
@@ -91,22 +133,22 @@ class FoundationCandidateVerificationAdapter:
     ) -> FoundationCandidateVerification:
         if not isinstance(scope, Scope) or not scope.company_id or not scope.business_id:
             raise WorkforceFitAssessmentError("Exact Group/Company/Business scope is required")
-        if self.repository.get_employee(employee_id) is None:
+        if self._get("employee", "employees", employee_id) is None:
             raise WorkforceFitAssessmentError("Foundation employee does not exist")
-        group = self.repository.get_group(scope.group_id)
-        company = self.repository.get_company(scope.company_id)
-        business = self.repository.get_business(scope.business_id)
+        group = self._get("group", "groups", scope.group_id)
+        company = self._get("company", "companies", scope.company_id)
+        business = self._get("business", "businesses", scope.business_id)
         if group is None or company is None or business is None:
             raise WorkforceFitAssessmentError("Foundation candidate scope does not exist")
         if company.group_id != scope.group_id or business.group_id != scope.group_id or business.company_id != scope.company_id:
             raise WorkforceFitAssessmentError("Foundation Group/Company/Business scope is inconsistent")
 
-        role_matches = self.repository.list_roles(title=role_title)
+        role_matches = self._list_roles(role_title)
         if len(role_matches) != 1:
             raise WorkforceFitAssessmentError("Prepared role title must resolve to exactly one Foundation role")
         role = role_matches[0]
 
-        identities = self.repository.list_identities(employee_id=employee_id)
+        identities = self._list_identities(employee_id)
         if len(identities) != 1:
             raise WorkforceFitAssessmentError("Candidate must have exactly one Foundation principal identity")
         identity = identities[0]
@@ -118,9 +160,7 @@ class FoundationCandidateVerificationAdapter:
             employee_id, scope=scope, allowed_role_ids=(role.role_id,),
         )
         exact_assignments = [
-            assignment for assignment in self.repository.list_assignments(
-                employee_id=employee_id, role_id=role.role_id,
-            )
+            assignment for assignment in self._list_assignments(employee_id, role.role_id)
             if AssignmentStatus(assignment.status) in self.ACTIVE_ASSIGNMENT_STATUSES
             and assignment.scope == scope
         ]

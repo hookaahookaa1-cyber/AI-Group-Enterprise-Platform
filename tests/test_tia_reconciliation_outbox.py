@@ -1,4 +1,5 @@
 """Tests for idempotent TIA reconciliation audit outbox delivery."""
+import json
 import unittest
 from dataclasses import replace
 
@@ -531,6 +532,134 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(result.delivered_total, 0)
         self.assertEqual(len(outbox.pending_audit_outbox()), 1)
         self.assertEqual(len(committed.audit_events), 1)
+
+
+    @staticmethod
+    def _provider_usage_fixture():
+        return {
+            "event_id": "provider-usage-v2-test-001",
+            "reservation_id": "reservation-v2-test-001",
+            "group_id": "GRP-001",
+            "company_id": "COMP-TIA",
+            "business_id": "BUS-TIA",
+            "actor_id": "tia.agent.discovery",
+            "task_id": "TASK-V2-001",
+            "correlation_id": "corr-v2-001",
+            "provider_id": "search",
+            "service_id": "company-search",
+            "tool_id": "tia.provider.discovery:search@1",
+            "idempotency_key": "attempt-v2-001",
+            "payload_digest": "a" * 64,
+            "provider_request_id": "opaque-provider-request-token",
+            "provider_receipt_ref": "opaque-provider-receipt-token",
+            "actual_units": "3",
+            "actual_cost": "0.75",
+            "currency": "USD",
+            "outcome": "usage_settled",
+            "created_at": "2026-12-12T12:00:00+00:00",
+            "delivered_at": None,
+        }
+
+    @staticmethod
+    def _provider_usage_store(entry, *, fail_ack_once=False):
+        class UsageOutbox:
+            def __init__(self, row, fail):
+                self.rows = [dict(row)]
+                self.fail_ack_once = fail
+
+            def pending_provider_usage_audit_outbox(self, *, limit=100):
+                return tuple(dict(row) for row in self.rows if row["delivered_at"] is None)[:limit]
+
+            def acknowledge_provider_usage_audit_outbox(self, event_id):
+                if self.fail_ack_once:
+                    self.fail_ack_once = False
+                    raise RuntimeError("simulated acknowledgement interruption")
+                for row in self.rows:
+                    if row["event_id"] == event_id:
+                        row["delivered_at"] = "2026-12-12T12:01:00+00:00"
+                        return
+
+            def provider_usage_audit_outbox_health(self):
+                pending = [row for row in self.rows if row["delivered_at"] is None]
+                delivered = [row for row in self.rows if row["delivered_at"] is not None]
+                oldest = min((row["created_at"] for row in pending), default=None)
+                return (
+                    len(pending), len(delivered),
+                    datetime.fromisoformat(oldest) if oldest else None,
+                )
+
+        return UsageOutbox(entry, fail_ack_once)
+
+    def test_provider_usage_v2_event_uses_receipt_digest_without_raw_provider_tokens(self):
+        entry = self._provider_usage_fixture()
+        event = ReconciliationOutboxRelay._provider_usage_event(entry)
+        reason = json.loads(event.reason)
+
+        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v2")
+        self.assertEqual(reason["source_event_id"], entry["event_id"])
+        self.assertEqual(reason["attempt_id"], entry["idempotency_key"])
+        self.assertEqual(reason["receipt_evidence_digest"],
+                         ReconciliationOutboxRelay._provider_usage_receipt_digest(entry))
+        self.assertEqual(len(reason["receipt_evidence_digest"]), 64)
+        self.assertNotIn(entry["provider_request_id"], event.reason)
+        self.assertNotIn(entry["provider_receipt_ref"], event.reason)
+        self.assertEqual(event.event_id, f"tia-provider-usage-outbox:{entry['event_id']}")
+        self.assertEqual(event.resource_id, entry["reservation_id"])
+        self.assertEqual(event.scope_key, f"business:{entry['business_id']}")
+
+    def test_provider_usage_relay_confirms_exact_legacy_event_without_rewriting_it(self):
+        entry = self._provider_usage_fixture()
+        usage_outbox = self._provider_usage_store(entry)
+        foundation = InMemoryRegistryRepository()
+        legacy_event = ReconciliationOutboxRelay._provider_usage_event_legacy(entry)
+        foundation.append_audit(legacy_event)
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox), 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(foundation.audit_events[0], legacy_event)
+        self.assertEqual(usage_outbox.pending_provider_usage_audit_outbox(), ())
+
+    def test_provider_usage_relay_confirms_v2_after_append_then_ack_interruption(self):
+        entry = self._provider_usage_fixture()
+        usage_outbox = self._provider_usage_store(entry, fail_ack_once=True)
+        foundation = InMemoryRegistryRepository()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "acknowledgement interruption"):
+            relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(usage_outbox.pending_provider_usage_audit_outbox()), 1)
+
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox), 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        reason = json.loads(foundation.audit_events[0].reason)
+        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v2")
+        self.assertNotIn(entry["provider_request_id"], foundation.audit_events[0].reason)
+        self.assertNotIn(entry["provider_receipt_ref"], foundation.audit_events[0].reason)
+        self.assertEqual(usage_outbox.pending_provider_usage_audit_outbox(), ())
+
+    def test_provider_usage_relay_keeps_conflicting_existing_event_pending(self):
+        entry = self._provider_usage_fixture()
+        usage_outbox = self._provider_usage_store(entry)
+        foundation = InMemoryRegistryRepository()
+        legacy_event = ReconciliationOutboxRelay._provider_usage_event_legacy(entry)
+        foundation.append_audit(replace(legacy_event, reason="conflicting immutable content"))
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+
+        result = relay.relay_provider_usage_batch(usage_outbox_store=usage_outbox)
+        self.assertEqual(result.attempted_count, 1)
+        self.assertEqual(result.delivered_count, 0)
+        self.assertEqual(result.failed_event_ids, (entry["event_id"],))
+        self.assertEqual(result.pending_count, 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(usage_outbox.pending_provider_usage_audit_outbox()), 1)
 
 
 if __name__ == "__main__":

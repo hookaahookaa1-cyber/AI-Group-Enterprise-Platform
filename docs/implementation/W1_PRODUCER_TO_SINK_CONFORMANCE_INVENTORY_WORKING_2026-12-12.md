@@ -4120,3 +4120,27 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 ### Disposition
 - CI success is repository regression evidence only. It does not resolve D02 append semantics, prove cross-store atomicity, production TIA composition, complete event coverage, or W1 acceptance.
 - No runtime/test changes in this section; this is a workflow-log evidence extraction. D02 R1–R8 remain OPEN; EC-01–EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.
+
+
+
+## Foundation approval workflow identity and atomicity — inventory §71
+
+### Positive source pattern
+- Re-fetched src/group_foundation/application.py and src/group_foundation/approval_workflow.py at the PR branch.
+- FoundationApplication.create_approval_request_as resolves the trusted employee and delegates to AccessController.create_approval_request.
+- ApprovalWorkflowMixin.create_scoped_approval_request constructs the request, then within one Foundation repository transaction writes the approval request and appends `approval_request.create` with deterministic event ID `audit:approval-request:create:{request_id}`.
+- submit_approval_request validates requester, DRAFT status, active authority rule and evidence gates, then within one Foundation repository transaction updates the request to SUBMITTED and appends `approval_request.submit` with deterministic event ID `audit:approval-request:submit:{request_id}`.
+- The deterministic IDs are transition-specific (create vs submit) and scoped by the stable approval request ID. The repository transaction composes the approval request state and its matching audit append on the Foundation repository boundary. This is a stronger local source pattern than TIAApplication._audit's fresh UUID helper.
+
+### Boundary when invoked by TIA RFQ
+- TIA uses deterministic approval request ID `APR-RFQ-{rfq_id}`; therefore repeated invocation before RFQ status update can find the same Foundation approval resource instead of creating a new approval request.
+- Foundation create and submit are separate Foundation transactions, each with their own deterministic audit event IDs. The subsequent TIA RFQ save and `tia.rfq.submit_for_approval` append occur later, in a separate Foundation repository transaction, and TIA RFQ persistence uses a distinct TIA connection in the inspected fixture.
+- This narrows duplicate approval-request creation risk, but does not make the overall RFQ submission one atomic cross-domain transition. If Foundation submit succeeds and the later TIA save/audit fails, the submitted approval resource and its Foundation create/submit events may remain while the RFQ is not yet READY_FOR_APPROVAL. The inspected tests do not fault-inject or recover this split state.
+- If the RFQ row is already READY_FOR_APPROVAL with an approval reference, the early return bypasses another approval submission and TIA helper audit. The existing test checks returned RFQ equality but not exact audit event delta.
+
+### D02 implications
+- Deterministic Foundation approval workflow event IDs are a bounded example of source-owned transition-specific identity plus same-repository transactional state/audit writes. They are not a typed D02 append receipt, exact event read-back, or proof that all producers must use the same identity preimage.
+- Do not conflate `approval_request.submit` (Foundation workflow event), `tia.rfq.submit_for_approval` (TIA application event), and `tia.rfq.dispatch` (approval action identifier). None proves external supplier delivery.
+- No code/test/schema changes or tests run in this documentation pass.
+
+**Disposition:** This is a positive, bounded Foundation pattern and a sharper RFQ partial-progress model, not W1 closure. D02 R1–R8 remain OPEN; EC-08 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.

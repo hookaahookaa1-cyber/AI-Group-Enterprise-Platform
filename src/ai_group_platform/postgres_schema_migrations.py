@@ -6,6 +6,7 @@ the caller-managed connection. It is not a production migration orchestrator.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from typing import Callable, Sequence
 
@@ -96,11 +97,19 @@ class PostgresSchemaMigrationRunner:
                 "schema migrations cannot apply inside a caller-owned transaction"
             )
 
+    @staticmethod
+    def _row_values(row) -> tuple:
+        """Read row values independently of the caller's psycopg row factory."""
+        if isinstance(row, Mapping):
+            return tuple(row.values())
+        return tuple(row)
+
     def _history_table_exists(self) -> bool:
         row = self._connection.execute(
             "SELECT to_regclass('ai_group_schema_migrations') IS NOT NULL"
         ).fetchone()
-        return bool(row and row[0])
+        values = self._row_values(row) if row is not None else ()
+        return bool(values and values[0])
 
     def _history(self, component: str) -> dict[int, tuple[str, str]]:
         rows = self._connection.execute(
@@ -112,7 +121,10 @@ class PostgresSchemaMigrationRunner:
             """,
             (component,),
         ).fetchall()
-        history = {int(row[0]): (row[1], row[2]) for row in rows}
+        history = {
+            int(values[0]): (values[1], values[2])
+            for values in (self._row_values(row) for row in rows)
+        }
         if tuple(sorted(history)) != tuple(range(1, len(history) + 1)):
             raise SchemaMigrationPlanInvalid(
                 "stored migration history is not contiguous from version 1"
@@ -145,7 +157,8 @@ class PostgresSchemaMigrationRunner:
                 raise SchemaMigrationVerificationError(
                     f"migration {component!r} v{migration.version} verification query failed"
                 ) from exc
-            if len(rows) != 1 or len(rows[0]) != 1 or rows[0][0] not in (1, True):
+            values = self._row_values(rows[0]) if len(rows) == 1 else ()
+            if len(values) != 1 or values[0] not in (1, True):
                 raise SchemaMigrationVerificationError(
                     f"migration {component!r} v{migration.version} ({migration.name}) verification failed"
                 )
@@ -276,21 +289,17 @@ class PostgresSchemaMigrationRunner:
                     try:
                         for condition_query, statement in migration.conditional_statements:
                             rows = self._connection.execute(condition_query).fetchall()
-                            if (
-                                len(rows) != 1 or len(rows[0]) != 1
-                                or rows[0][0] not in (0, 1, False, True)
-                            ):
+                            values = self._row_values(rows[0]) if len(rows) == 1 else ()
+                            if len(values) != 1 or values[0] not in (0, 1, False, True):
                                 raise SchemaMigrationPreconditionError(
                                     f"migration {component!r} v{migration.version} condition must return scalar 0 or 1"
                                 )
-                            if rows[0][0] in (1, True):
+                            if values[0] in (1, True):
                                 self._connection.execute(statement)
                         for query in migration.precondition_queries:
                             rows = self._connection.execute(query).fetchall()
-                            if (
-                                len(rows) != 1 or len(rows[0]) != 1
-                                or rows[0][0] not in (1, True)
-                            ):
+                            values = self._row_values(rows[0]) if len(rows) == 1 else ()
+                            if len(values) != 1 or values[0] not in (1, True):
                                 raise SchemaMigrationPreconditionError(
                                     f"migration {component!r} v{migration.version} ({migration.name}) precondition failed"
                                 )

@@ -33,6 +33,13 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         "invocation_outcome_uncertain": "tia.model_usage.invocation_outcome_uncertain",
     }
 
+    _OUTCOMES = {
+        "reservation_created": "RESERVED",
+        "released_before_invocation": "RELEASED",
+        "invocation_counted": "COUNTED",
+        "invocation_outcome_uncertain": "OUTCOME_UNCERTAIN",
+    }
+
     def __init__(self, connection: Any, repository: Any, actor_resolver: ModelUsageActorResolver) -> None:
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
             raise TypeError("a caller-managed psycopg connection is required")
@@ -186,8 +193,11 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         if row[20] == "DELIVERED":
             return False
         action = self._ACTIONS.get(item.event_type)
-        if action is None:
+        expected_outcome = self._OUTCOMES.get(item.event_type)
+        if action is None or expected_outcome is None:
             raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
+        if item.lifecycle_status != expected_outcome:
+            raise ModelUsageAuditRelayError("model-usage audit action/outcome pair is not approved")
         actor_id = self._freeze_actor(item)
         expected = AuditEvent(
             event_id=item.outbox_id, actor_id=actor_id,

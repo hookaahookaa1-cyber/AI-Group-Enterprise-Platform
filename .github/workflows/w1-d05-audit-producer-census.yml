@@ -46,6 +46,8 @@ jobs:
               f"- Constructor-callable caller candidates: **{report['constructor_callable_caller_candidate_count']}**",
               f"- Separate non-Foundation audit-event constructors: **{report['non_foundation_audit_event_constructor_count']}**",
               f"- Audit-like call candidates: **{report['audit_like_call_candidate_count']}**",
+              f"- Audit-like type declarations: **{report['audit_like_type_declaration_count']}**",
+              f"- Audit-like port declarations: **{report['audit_like_port_declaration_count']}**",
               f"- Python parse errors: **{report['parse_error_count']}**",
               "",
               "Helper fan-in and audit-like calls are static candidates, not proven runtime bindings.",

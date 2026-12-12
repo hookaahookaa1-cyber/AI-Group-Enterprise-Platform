@@ -13006,3 +13006,11 @@
 - `bf29b08a124b` docs(w1): map two EC09 producer rows from AST census
 
 <!-- activity-event:push:bf29b08a124be800f1b809ab681ba04b592ab1a8 -->
+
+## 2026-12-12T20:40:03.785Z — Push to refs/heads/docs/w1-d05-ec09-ast-census-delta-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5db6621d17b9` docs(governance): register bounded D05 AST census row mapping
+
+<!-- activity-event:push:5db6621d17b92171085be465946c1cd16fe80851 -->

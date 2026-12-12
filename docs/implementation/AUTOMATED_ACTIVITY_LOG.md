@@ -10875,3 +10875,11 @@
 - Merge commit: 13e27157ec609b40860399685149eb2f226f42b3
 
 <!-- activity-event:pull_request:edited:5794163787:b330a456fb5f0bd08c74938548722d4961521343 -->
+
+## 2026-12-12T18:29:14.281Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `03f4dd63814c` docs(w1): record exact-head ci and tia test boundary
+
+<!-- activity-event:push:03f4dd63814c9bb096a0efe250914625bbf59d75 -->

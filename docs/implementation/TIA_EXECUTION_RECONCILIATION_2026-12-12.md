@@ -54,6 +54,12 @@ PR #1403 keeps the composed Foundation stores on their explicit positional `tupl
 - No legal/tax conclusion, HS classification, tariff/duty, FX, freight, insurance, Incoterm inclusion or regulatory approval is inferred from incomplete inputs.
 - Owner-reserved decisions, required independent reviews, branch protection, security checks and production gates remain in force.
 
+## W1 execution artifact started — 12 December 2026
+
+A working producer-to-sink inventory is being prepared on the integrated W1 batch branch. It covers the 77 bounded direct Foundation AuditEvent rows and the separate 11 injected audit ports, preserving the exact D05 policy dispositions and recording unproven identity, actor, scope, transaction, sink, acknowledgement, read-back, recovery, test and CI dimensions as UNKNOWN. It remains incomplete and does not declare producer conformance. The 11-port source references are from the 10-Dec bounded review and require current-tip revalidation.
+
+PR #1286 has no submitted Architecture/Security reviews or review threads. The four SQLite reference-adapter gaps therefore remain blocked pending fresh Architecture/Security disposition; no runtime correction is being made ahead of that decision.
+
 ## Next dependency-safe action
 
 Continue the W1 contract gate before any producer migration or W2 start:

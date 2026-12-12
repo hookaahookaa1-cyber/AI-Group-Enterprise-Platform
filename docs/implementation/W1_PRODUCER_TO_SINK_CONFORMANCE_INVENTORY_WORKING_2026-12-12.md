@@ -3845,10 +3845,10 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 | Observed expression class | Rows | FND population | What is established |
 |---|---:|---|---|
 | Fresh UUID expression appears directly in the Foundation event-ID construction | **49** | FND-003–011, 013, 015, 028–033, 035–055, 057, 061–062, 066–073 | The event ID is minted at the event-construction boundary. The expression itself does not show a source-owned durable transition ID or persisted intent available before first append. |
-| Event ID is derived from a domain record/resource identifier | **26** | FND-001–002, 012, 014, 016–027, 034, 056, 058–060, 074–077 | A source record/resource identifier is available to the constructor. The expression alone does not prove that the ID is persisted before append, survives rollback/retry, or is unique for every repeated transition on the same resource. |
-| Event ID is derived from a source outbox identity | **2** | FND-063–065 includes two outbox-backed producers: FND-063 and FND-064 are reconciliation/provider-usage outbox IDs; FND-065 is a persisted model-usage outbox ID. | The relay maps a source outbox event identity to a Foundation event ID. This is the strongest observed source-owned identity boundary in the bounded set; exact retry/restart conformance still depends on source outbox persistence and relay tests. |
+| Event ID is derived from a domain record/resource identifier | **25** | FND-001–002, 012, 014, 016–027, 034, 056, 058–060, 074–077 | A source record/resource identifier is available to the constructor. The expression alone does not prove that the ID is persisted before append, survives rollback/retry, or is unique for every repeated transition on the same resource. |
+| Event ID is derived from a source outbox identity | **3** | FND-063–065: FND-063 is a reconciliation outbox ID, FND-064 a provider-usage outbox ID, and FND-065 a persisted model-usage outbox ID. | The relay maps a source outbox event identity to a Foundation event ID. This is the strongest observed source-owned identity boundary in the bounded set; exact retry/restart conformance still depends on source outbox persistence and relay tests. |
 
-**Count note:** the 28 non-UUID rows comprise 26 domain-record/resource-derived rows plus 2 source-outbox-derived rows. Totals: 49 + 26 + 2 = 77. The FND row ranges above are the D05 schedule identifiers, not additional constructor counts.
+**Count note:** the 28 non-UUID rows comprise 26 domain-record/resource-derived rows plus 2 source-outbox-derived rows. Totals: 49 + 25 + 3 = 77. The FND row ranges above are the D05 schedule identifiers, not additional constructor counts.
 
 ### 62.2 Source-specific observations
 

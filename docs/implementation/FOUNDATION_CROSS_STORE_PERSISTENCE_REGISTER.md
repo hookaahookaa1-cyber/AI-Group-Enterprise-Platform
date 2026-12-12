@@ -852,4 +852,18 @@ PR #1394 merged as `c4142b2ae55806c9122203f5a8ca741da7dfc320`.
 - Same-connection UoW conformance now covers identity binding, identity session, authorization read store, audit, Foundation workforce write repository/read port and Group capability profile store in one transaction. Commit and coordinated rollback were both tested.
 - PostgreSQL 17 conformance [48892699552](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48892699552): **429 passed**. Final Enterprise Batch Acceptance [48892699649](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48892699649): **SUCCESS**. Project Activity Ledger [48892699709](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48892699709): **SUCCESS**.
 
-**Boundary:** this is still a bounded workforce/authorization repository, not the full `RegistryRepository` or `FoundationApplication`. Legal entities, reporting relationships, authority rules, approval requests, evidence/governance records and remaining Foundation services still require PostgreSQL persistence/composition. No SQLite data migration, runtime cutover, W1 acceptance or production readiness is claimed.
+**Boundary:** this is still a bounded workforce/authorization repository, not the full `RegistryRepository` or `FoundationApplication`. Evidence records, decisions, policies, audit listing and remaining Foundation services still require PostgreSQL persistence/composition. No SQLite data migration, runtime cutover, W1 acceptance or production readiness is claimed.
+
+
+## 24. PostgreSQL Foundation legal, reporting and approval-governance records — PR #1395
+
+PR #1395 merged as `109a0b574476d1f4bc8b5434e458dbce7241cb72`.
+
+- Added caller-owned PostgreSQL persistence for `LegalEntity` and `ReportingRelationship`, with parent, duplicate and self-reporting integrity checks.
+- Added `ApprovalAuthorityRule` create/update, Business/Company/Group approval-request create/update, and approval-verification snapshot reads covering request, approval, permission catalogue entry, scoped authority rules and Owner employee identities.
+- Company-scoped approval requests now enforce exact Company/Group linkage through a composite foreign key.
+- Composed the governance store into the bounded PostgreSQL Foundation workforce repository and exported it.
+- Same-connection UoW rollback was tested across governance records, workforce, identity binding/session, capability profile and Foundation audit.
+- PostgreSQL 17 conformance [48921628449](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48921628449): **433 passed**. Final Enterprise Batch Acceptance [48921628360](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48921628360): **SUCCESS**. Project Activity Ledger [48921628446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48921628446): **SUCCESS**.
+
+**Boundary:** this does not implement the full Foundation `RegistryRepository` or `FoundationApplication`. Evidence records, decisions, policies, audit listing and remaining Foundation services remain. No SQLite data migration, runtime cutover, W1 acceptance or production readiness is claimed.

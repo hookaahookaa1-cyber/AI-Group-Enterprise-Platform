@@ -6632,3 +6632,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48922036976:1:success -->
+
+## 2026-12-12T02:56:30.527Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62797d0e2f50` fix(foundation): support tuple rows in audit history queries
+
+<!-- activity-event:push:62797d0e2f508ac40966a1d1387a61563357adfa -->

@@ -13230,3 +13230,14 @@
 - `097b6e12cda7` docs(tia): clarify EC09 source-specific cross-domain status
 
 <!-- activity-event:push:097b6e12cda7e5d51f9b77f85e71fc72624ee15d -->
+
+## 2026-12-12T20:44:09.704Z — PR #1419 opened: docs(w1): align EC09 census delta with existing decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 097b6e12cda7e5d51f9b77f85e71fc72624ee15d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5796776861:097b6e12cda7e5d51f9b77f85e71fc72624ee15d -->

@@ -7206,3 +7206,14 @@
 - `de4d91311586` test(foundation): exercise evidence registry service on PostgreSQL
 
 <!-- activity-event:push:de4d913115861214420612364fa177c83e01ac20 -->
+
+## 2026-12-12T03:11:18.399Z — PR #1399 opened: refactor(foundation): move evidence service to provider-neutral read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 306febbe0640309abf99d0f34cee860275ea0ade
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5787121023:306febbe0640309abf99d0f34cee860275ea0ade -->

@@ -7150,3 +7150,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:refactor/foundation-evidence-service-read-ports:5be736b03a9d991f5b60c0ef9406a7146135f0fe -->
+
+## 2026-12-12T03:10:39.184Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e971fb6acdd3` feat(foundation): add evidence and approval request read ports
+
+<!-- activity-event:push:e971fb6acdd38a1d5fada1fbadf4d86847735191 -->

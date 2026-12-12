@@ -60,6 +60,12 @@ A working producer-to-sink inventory is being prepared on the integrated W1 batc
 
 PR #1286 has no submitted Architecture/Security reviews or review threads. The four SQLite reference-adapter gaps therefore remain blocked pending fresh Architecture/Security disposition; no runtime correction is being made ahead of that decision.
 
+## W1 source-mapping delta — current-main TIAApplication revalidation
+
+Current main `src/tia/application.py` was re-fetched at blob `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5`. It contains 26 `self._audit(...)` call expressions. The 22 exact TIAApplication action values covered by D05-W1-FND062-001 remain bounded to those exact values; the current helper additionally emits `tia.operational_analysis.run` and `tia.operational_analysis.reuse` at line 601. Neither is listed in the D05 decision, so both remain UNKNOWN / NOT_PROVABLE pending exact D05 disposition. The method's `tia.analysis.run` authorization permission does not confer policy classification on its distinct audit action values.
+
+The working inventory now reconciles the bounded D01/D04 EC-class reviews, the separate D04 `tia.tool.invoke` disposition, the unaccepted TIAApplication provenance proposal, and the current Owner-led D02 R1–R8 blockers. It does not treat the earlier five-semantic Architecture/Security planning review as acceptance of PR #1286/#1288 implementation semantics.
+
 ## Next dependency-safe action
 
 Continue the W1 contract gate before any producer migration or W2 start:

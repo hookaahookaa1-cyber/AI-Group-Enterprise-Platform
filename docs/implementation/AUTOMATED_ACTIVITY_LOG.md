@@ -7641,3 +7641,11 @@
 - `eaefe6e66843` refactor(foundation): compose PostgreSQL replay guard with idle connection boundary
 
 <!-- activity-event:push:eaefe6e6684379bbc29f57a9ef4fae4b90e80f86 -->
+
+## 2026-12-12T03:25:04.283Z — Push to refs/heads/refactor/foundation-application-postgres-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `16adf9243315` fix(foundation): defer workload replay store to application composition
+
+<!-- activity-event:push:16adf92433152ecacb6be816ed823b9d2ac93d09 -->

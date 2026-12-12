@@ -490,3 +490,116 @@ class PostgreSQLFoundationWorkforceRepository:
         return self.evidence_governance_store.list_evidence_records(
             resource_type=resource_type, resource_id=resource_id,
         )
+
+
+    def get_authority_rule(self, rule_id: str):
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT rule_id,action,scope_key,approver_type,independent_review_required,status,approved_by
+                   FROM approval_authority_rules WHERE rule_id=%s""",
+                (rule_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        from .models import AuthorityRuleStatus
+        from .models import ApprovalAuthorityRule
+        return ApprovalAuthorityRule(
+            row[0],row[1],row[2],row[3],bool(row[4]),AuthorityRuleStatus(row[5]),row[6],
+        )
+
+    def list_authority_rules(
+        self, *, action: str | None = None, scope_key: str | None = None,
+    ):
+        clauses = []
+        values = []
+        if action is not None:
+            clauses.append("action=%s")
+            values.append(action)
+        if scope_key is not None:
+            clauses.append("scope_key=%s")
+            values.append(scope_key)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT rule_id,action,scope_key,approver_type,independent_review_required,status,approved_by
+                   FROM approval_authority_rules""" + where + " ORDER BY rule_id",
+                tuple(values),
+            ).fetchall()
+        from .models import AuthorityRuleStatus, ApprovalAuthorityRule
+        return tuple(ApprovalAuthorityRule(
+            row[0],row[1],row[2],row[3],bool(row[4]),AuthorityRuleStatus(row[5]),row[6],
+        ) for row in rows)
+
+    def get_role_permission(self, mapping_id: str):
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT mapping_id,role_id,permission,group_id,company_id,business_id,approved_by,active
+                   FROM role_permission_grants WHERE mapping_id=%s""",
+                (mapping_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return RolePermissionGrant(
+            row[0],row[1],row[2],Scope(row[3],row[4],row[5]),row[6],bool(row[7]),
+        )
+
+    def list_assignments(
+        self, *, employee_id: str | None = None, role_id: str | None = None,
+    ) -> tuple[Assignment, ...]:
+        clauses = []
+        values = []
+        if employee_id is not None:
+            clauses.append("employee_id=%s")
+            values.append(employee_id)
+        if role_id is not None:
+            clauses.append("role_id=%s")
+            values.append(role_id)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT assignment_id,employee_id,role_id,group_id,company_id,business_id,status
+                   FROM assignments""" + where + " ORDER BY assignment_id",
+                tuple(values),
+            ).fetchall()
+        return tuple(Assignment(
+            row[0],row[1],row[2],Scope(row[3],row[4],row[5]),AssignmentStatus(row[6]),
+        ) for row in rows)
+
+    def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]:
+        where = " WHERE subject_id=%s" if subject_id is not None else ""
+        params = (subject_id,) if subject_id is not None else ()
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT grant_id,subject_id,permission,business_id,approved_by,active
+                   FROM permission_grants""" + where + " ORDER BY grant_id",
+                params,
+            ).fetchall()
+        return tuple(PermissionGrant(
+            row[0],row[1],row[2],row[3],row[4],bool(row[5]),
+        ) for row in rows)
+
+    def get_evidence_record_by_ref(self, evidence_ref: str):
+        with self._read_transaction():
+            row = self._connection.execute(
+                """SELECT evidence_id,evidence_ref,resource_type,resource_id,filename,
+                          declared_media_type,size_bytes,sha256,storage_key,uploaded_by,
+                          status,created_at,verified_at,verification_note
+                   FROM evidence_records WHERE evidence_ref=%s""",
+                (evidence_ref,),
+            ).fetchone()
+        if row is None:
+            return None
+        from .models import EvidenceStatus
+        from .models import EvidenceRecord
+        return EvidenceRecord(
+            row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],
+            row[8],row[9],EvidenceStatus(row[10]),row[11],row[12],row[13],
+        )
+
+    def get_provider_usage_overrun_approval_by_request(self, request_id: str):
+        row = self._connection.execute(
+            """SELECT payload_json FROM provider_usage_overrun_approvals
+               WHERE approval_request_id=%s""",
+            (request_id,),
+        ).fetchone()
+        return None if row is None else self.provider_usage_overrun_store._decode(row[0])

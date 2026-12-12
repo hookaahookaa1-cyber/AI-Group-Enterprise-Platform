@@ -4339,3 +4339,31 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No behavior-changing fix, event migration, witness mapping, scope resolver or production activation is authorized by this source review.
 
 **Disposition:** §77 is source/decision/test reconciliation only. No runtime/test/schema/API changes and no tests run in this documentation pass. No producer row promoted to CONFORMANT. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## Provider usage-overrun approval artifact lifecycle — inventory §78
+
+### Exact producer boundaries and authority
+- Revalidated current branch `src/group_foundation/approval_workflow.py` (blob `a7372990c0674e15e228c0479c42801a86ba39ed`) against D05 row-level dispositions FND-018, FND-023 and FND-026 and the D05 EC-03 approval decision.
+- FND-018 `provider_usage_overrun_artifact.create` remains FOUNDATION_ONLY. Creation binds one immutable case artifact to the exact approval_request_id, requires PENDING state and executes approval-request creation, artifact persistence and create audit append in a repository transaction. The artifact ID is freshly generated as `foundation-usage-overrun:{uuid4()}`; the audit event ID is deterministic from that generated artifact ID.
+- FND-023 `provider_usage_overrun_artifact.approve` is WITNESS_REQUIRED for future implementation only. It is emitted only from an approved final Owner decision for the exact usage-overrun action and pending artifact. The same repository transaction records the Owner ApprovalRecord, changes the approval request, activates the artifact and appends the artifact-approve event. Event ID is deterministic from artifact ID; actor is the configured Owner.
+- FND-026 `provider_usage_overrun_artifact.revoke` is WITNESS_REQUIRED for future implementation only. It requires the configured Owner, a non-empty reason, an existing approved request for the exact usage-overrun action and an APPROVED artifact. Artifact state update and revoke audit append share one repository transaction. Event ID is deterministic from artifact ID; actor is the configured Owner.
+- The artifact is immutable for case binding and financial terms; only state/revocation metadata can change. It is case-bound evidence supporting an approval, not the approval decision itself. Approval/revocation does not prove provider settlement or any external action.
+
+### Existing test evidence and precise limits
+- `tests/test_foundation_usage_overrun_workflow.py` (blob `875ff469fbd0315a3d0cd8a10d3f5d16cf00f159`) covers Owner-only final activation/revocation, reviewer denial, artifact required before submission, exact verifier behavior, and rollback when artifact persistence fails during final Owner decision.
+- The workflow test closes/reopens SQLite after a successful revoke and confirms REVOKED state persists. This is reopen evidence for artifact state, not exact audit event read-back or append-acknowledgement recovery.
+- The focused workflow test does not inject `append_audit` rejection, append-then-error or lost COMMIT acknowledgement for create, approve or revoke; it does not assert the exact event tuple and same event ID after restart/retry.
+- `tests/test_postgres_foundation_provider_usage_overrun.py` (blob `81ac6abcfbeb5d7fac8febb41fc59ce62549ab60`) covers PostgreSQL artifact CRUD, exact Draft/Business binding, state transition guards, and a manually composed UoW rollback test. That UoW test manually adds an artifact and an AuditEvent then forces rollback; it does not invoke the production `ApprovalWorkflowMixin` create/approve/revoke methods or prove their exact audit append-fault behavior.
+- `tests/test_foundation_usage_overrun_approval.py` covers SQLite round-trip, stale compare-and-set rejection, immutability, expiry and revocation semantics. Those repository/model tests are not producer audit conformance tests.
+
+### D02 identity, acknowledgement and recovery implications
+- Approve/revoke event IDs are deterministic only relative to the artifact ID. The artifact ID itself is randomly minted during create; a retried create request does not receive a caller-supplied stable operation ID or same-event lookup/replay path in the reviewed method.
+- Deterministic event ID construction is not by itself proof of idempotent append semantics, exact content match/conflict handling, typed COMMITTED/REJECTED/UNKNOWN receipt or authoritative read-back after an ambiguous acknowledgement.
+- The create event contains the minimum artifact reference/action/outcome fields in the reviewed constructor; no provider/tool/cost/digest payload is copied into its reason. Approve event carries no free-text rationale; revoke event includes the caller-supplied revocation reason, which remains subject to the controlling D04 minimization decision and must not be assumed witness-eligible.
+- The source uses repository transactions, but the existing PostgreSQL test only proves explicit participant composition/rollback. Exact production composition and adapter behavior for the ApprovalWorkflowMixin path remain to be established.
+- Required follow-up: fault inject append rejection, append-then-error and lost COMMIT acknowledgement separately at create, final Owner approval (both artifact-approve and approval-request-decision appends) and revoke; prove atomic rollback/commit resolution, exact tuple/content read-back, duplicate retry behavior and reopen recovery on the approved adapter; preserve the distinct FOUNDATION_ONLY create and WITNESS_REQUIRED approve/revoke policy rows.
+- No inference that an approval enables settlement, provider activation, external spend or any other guarded action. D05 policy disposition does not authorize a live witness mapping.
+
+**Disposition:** §78 is bounded source/test/D05 reconciliation only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no witness implementation authorized. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

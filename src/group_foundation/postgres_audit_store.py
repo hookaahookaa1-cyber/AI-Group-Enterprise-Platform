@@ -140,3 +140,33 @@ class PostgreSQLFoundationAuditStore:
                     f"Audit event already exists: {event.event_id}"
                 ) from exc
             raise
+
+
+    def list_audit_events(
+        self, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ) -> tuple[AuditEvent, ...]:
+        """Return persisted events using stable chronological ordering and bound filters."""
+        clauses = []
+        values = []
+        for column, value in (
+            ("correlation_id", correlation_id),
+            ("resource_type", resource_type),
+            ("resource_id", resource_id),
+        ):
+            if value is not None:
+                clauses.append(f"{column}=%s")
+                values.append(value)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        rows = self._connection.execute(
+            """SELECT event_id,actor_id,action,resource_type,resource_id,scope_key,
+                      outcome,reason,occurred_at,correlation_id
+               FROM audit_events""" + where + """
+               ORDER BY occurred_at,event_id NULLS FIRST,correlation_id NULLS FIRST,
+                        resource_type,resource_id,action,actor_id,scope_key,outcome,reason""",
+            tuple(values),
+        ).fetchall()
+        return tuple(AuditEvent(
+            row[0], row[1], row[2], row[3], row[4],
+            row[5], row[6], row[7], row[8] or "", row[9],
+        ) for row in rows)

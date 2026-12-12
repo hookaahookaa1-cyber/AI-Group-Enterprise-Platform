@@ -93,20 +93,22 @@ class DecisionPolicyService:
     def __init__(self, repository, owner_id: str = "OWNER") -> None:
         self.repository = repository
         self.owner_id = owner_id
-        # Compatibility for the in-memory reference adapter.
-        if not hasattr(repository, "decisions"):
-            repository.decisions = {}
-        if not hasattr(repository, "policies"):
-            repository.policies = {}
 
     def _validate_scope(self, scope_key: str) -> None:
         try:
             kind, record_id = scope_key.split(":", 1)
         except ValueError as exc:
             raise InvalidRecordError("Scope must be group:<id>, company:<id>, or business:<id>") from exc
-        registries = {"group": self.repository.groups, "company": self.repository.companies,
-                      "business": self.repository.businesses}
-        if kind not in registries or not record_id or record_id not in registries[kind]:
+        if not record_id or kind not in {"group", "company", "business"}:
+            raise RecordNotFoundError(f"Governance scope does not exist: {scope_key}")
+        getter = getattr(self.repository, f"get_{kind}", None)
+        if callable(getter):
+            exists = getter(record_id) is not None
+        else:
+            registries = {"group": self.repository.groups, "company": self.repository.companies,
+                          "business": self.repository.businesses}
+            exists = record_id in registries[kind]
+        if not exists:
             raise RecordNotFoundError(f"Governance scope does not exist: {scope_key}")
 
     def create_decision(self, *, decision_id: str, decision_type: str, scope_key: str,
@@ -117,11 +119,11 @@ class DecisionPolicyService:
         required = (decision_id, decision_type, requester_id, preparer_id, content, rationale)
         if any(not str(value).strip() for value in required):
             raise InvalidRecordError("Decision ID, type, requester, preparer, content and rationale are required")
-        if decision_id in self.repository.decisions:
+        if self._get_decision(decision_id) is not None:
             raise DuplicateRecordError(f"Decision already exists: {decision_id}")
         version = 1
         if supersedes_decision_id:
-            previous = self.repository.decisions.get(supersedes_decision_id)
+            previous = self._get_decision(supersedes_decision_id)
             if previous is None:
                 raise RecordNotFoundError(f"Superseded decision not found: {supersedes_decision_id}")
             if previous.status != DecisionStatus.APPROVED or previous.scope_key != scope_key:
@@ -139,15 +141,26 @@ class DecisionPolicyService:
 
     def _owner_employee_ids(self) -> set[str]:
         """Resolve workforce employees linked to the reserved Owner principal."""
+        resolver = getattr(self.repository, "list_owner_employee_ids", None)
+        if callable(resolver):
+            return set(resolver(self.owner_id))
         return {
             identity.employee_id
             for identity in self.repository.identities.values()
             if identity.identity_id == self.owner_id
         }
 
+    def _get_decision(self, decision_id: str):
+        getter = getattr(self.repository, "get_decision", None)
+        return getter(decision_id) if callable(getter) else self.repository.decisions.get(decision_id)
+
+    def _get_policy(self, policy_id: str):
+        getter = getattr(self.repository, "get_policy", None)
+        return getter(policy_id) if callable(getter) else self.repository.policies.get(policy_id)
+
     def transition_decision(self, decision_id: str, *, target: DecisionStatus | str,
                             actor_id: str, rationale: str = "", reviewer_id: str | None = None) -> DecisionRecord:
-        record = self.repository.decisions.get(decision_id)
+        record = self._get_decision(decision_id)
         if record is None:
             raise RecordNotFoundError(f"Decision not found: {decision_id}")
         target = DecisionStatus(target)
@@ -193,11 +206,11 @@ class DecisionPolicyService:
         self._validate_scope(scope_key)
         if not all(str(v).strip() for v in (policy_id, title, owner_id, statement, rationale)):
             raise InvalidRecordError("Policy ID, title, owner, statement and rationale are required")
-        if policy_id in self.repository.policies:
+        if self._get_policy(policy_id) is not None:
             raise DuplicateRecordError(f"Policy already exists: {policy_id}")
         version = 1
         if supersedes_policy_id:
-            previous = self.repository.policies.get(supersedes_policy_id)
+            previous = self._get_policy(supersedes_policy_id)
             if previous is None:
                 raise RecordNotFoundError(f"Superseded policy not found: {supersedes_policy_id}")
             if previous.status != PolicyStatus.RETIRED or previous.scope_key != scope_key:
@@ -213,7 +226,7 @@ class DecisionPolicyService:
 
     def transition_policy(self, policy_id: str, *, target: PolicyStatus | str,
                           actor_id: str, rationale: str = "") -> PolicyRecord:
-        record = self.repository.policies.get(policy_id)
+        record = self._get_policy(policy_id)
         if record is None:
             raise RecordNotFoundError(f"Policy not found: {policy_id}")
         target = PolicyStatus(target)

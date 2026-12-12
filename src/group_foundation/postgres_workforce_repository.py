@@ -18,6 +18,8 @@ from .models import (
 from .repository import ApprovalRecord, PermissionGrant, ScopedPermissionGrant
 from .postgres_authorization_read_store import PostgreSQLFoundationScopedAuthorizationStore
 from .postgres_governance_store import PostgreSQLFoundationGovernanceStore
+from .postgres_evidence_governance_store import PostgreSQLFoundationEvidenceGovernanceStore
+from .postgres_audit_store import PostgreSQLFoundationAuditStore
 
 
 class PostgreSQLFoundationWorkforceRepository:
@@ -29,6 +31,8 @@ class PostgreSQLFoundationWorkforceRepository:
         self._connection = connection
         self.authorization_store = PostgreSQLFoundationScopedAuthorizationStore(connection)
         self.governance_store = PostgreSQLFoundationGovernanceStore(connection)
+        self.evidence_governance_store = PostgreSQLFoundationEvidenceGovernanceStore(connection)
+        self.audit_store = PostgreSQLFoundationAuditStore(connection)
 
     @property
     def connection(self):
@@ -322,7 +326,12 @@ class PostgreSQLFoundationWorkforceRepository:
         )
 
     def append_audit(self, event) -> None:
-        self.authorization_store.append_audit(event)
+        self.audit_store.append_audit(event)
+
+    def list_audit_events(self, *, correlation_id=None, resource_type=None, resource_id=None):
+        return self.audit_store.list_audit_events(
+            correlation_id=correlation_id, resource_type=resource_type, resource_id=resource_id,
+        )
 
     def add_legal_entity(self, record) -> None:
         self.governance_store.add_legal_entity(record)
@@ -348,3 +357,38 @@ class PostgreSQLFoundationWorkforceRepository:
         return self.governance_store.get_approval_verification_snapshot(
             request_id, action=action, scope_key=scope_key, owner_id=owner_id,
         )
+
+
+    def add_evidence_record(self, record) -> None:
+        self.evidence_governance_store.add_evidence_record(record)
+
+    def get_evidence_record(self, evidence_id: str):
+        return self.evidence_governance_store.get_evidence_record(evidence_id)
+
+    def update_evidence_record(self, record) -> None:
+        self.evidence_governance_store.update_evidence_record(record)
+
+    def add_decision(self, record) -> None:
+        self.evidence_governance_store.add_decision(record)
+
+    def get_decision(self, decision_id: str):
+        return self.evidence_governance_store.get_decision(decision_id)
+
+    def update_decision(self, record) -> None:
+        self.evidence_governance_store.update_decision(record)
+
+    def add_policy(self, record) -> None:
+        self.evidence_governance_store.add_policy(record)
+
+    def get_policy(self, policy_id: str):
+        return self.evidence_governance_store.get_policy(policy_id)
+
+    def update_policy(self, record) -> None:
+        self.evidence_governance_store.update_policy(record)
+
+    def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]:
+        rows = self._connection.execute(
+            "SELECT employee_id FROM principal_identities WHERE identity_id=%s ORDER BY employee_id",
+            (owner_identity_id,),
+        ).fetchall()
+        return frozenset(row[0] for row in rows)

@@ -909,7 +909,7 @@ PR #1398 merged as `77260fac8de916caf12fd6dd61eab1aa81fea393`.
 - PostgreSQL integration test exercises group/company/business, legal entity, department, employee, role, assignment, identity and reporting-relationship registration through `RegistryService`.
 - PostgreSQL 17 conformance [48923338369](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338369): **443 passed**. Final Enterprise Batch Acceptance [48923338379](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338379): **SUCCESS**. Project Activity Ledger [48923338307](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338307): **SUCCESS**.
 
-**Boundary:** this is the first Foundation application-service read-port slice. Permission governance, approval workflow, identity lifecycle, application facade and TIA workforce candidate verification still contain direct in-memory collection dependencies. No full FoundationApplication composition or runtime cutover is claimed.
+**Boundary:** this is the first Foundation application-service read-port slice. FoundationApplication and TIA workforce candidate verification still need PostgreSQL composition/read-port work. No full FoundationApplication composition or runtime cutover is claimed.
 
 
 ## 28. EvidenceRegistryService moved to provider-neutral read ports — PR #1399
@@ -922,3 +922,16 @@ PR #1399 merged as `2ee981ba140672d3c4907f8d41b99634ca33e0ea`.
 - PostgreSQL 17 conformance [48923737664](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923737664): **444 passed**. Final Enterprise Batch Acceptance [48923737608](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923737608): **SUCCESS**. Project Activity Ledger [48923737613](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923737613): **SUCCESS**.
 
 **Boundary:** EvidenceRegistryService no longer depends on in-memory registry collections. Permission governance, approval workflow, identity lifecycle, FoundationApplication and TIA workforce candidate verification still require read-port refactoring. No runtime cutover is claimed.
+
+
+## 29. Authorization, approval and identity services moved to read ports — PR #1400
+
+PR #1400 merged as `a8f43c5413c260ba48f96a1c41fa3fc8f3529693`.
+
+- Added provider-neutral reads for authority rules, role permissions, assignments, permission grants, scoped grants and approval records in PostgreSQL and in-memory repositories.
+- Refactored PermissionGovernanceMixin, ApprovalWorkflowMixin, ScopedAccessMixin, AccessController, IdentityLifecycleService and FoundationActiveWorkforceAssignmentVerifier to use read methods rather than direct in-memory collections.
+- Preserved deny-by-default checks: active assignment and role, exact Group/Company/Business coverage, active permission catalogue, Owner-approved mappings/grants, identity status and separation of duties.
+- Added PostgreSQL integration coverage for permission/role grant creation, access allow/revoke/deny, identity suspension and grant revocation, active assignment verification, and the full Owner approval request → submission → independent review → final decision flow.
+- PostgreSQL 17 conformance [48924526863](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48924526863): **446 passed**. Final Enterprise Batch Acceptance [48924526853](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48924526853): **SUCCESS**. Project Activity Ledger [48924526883](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48924526883): **SUCCESS**.
+
+**Boundary:** the Foundation authorization/workforce service layer is now read-port compatible. FoundationApplication still auto-composes SQLite identity/session/replay stores and contains direct in-memory collection assumptions; the TIA FoundationCandidateVerificationAdapter also needs an explicit PostgreSQL composition path. No cutover is claimed.

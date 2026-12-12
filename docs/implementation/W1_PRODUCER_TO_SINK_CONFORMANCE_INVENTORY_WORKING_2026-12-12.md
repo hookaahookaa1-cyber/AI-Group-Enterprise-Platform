@@ -2357,3 +2357,67 @@ The 11 ports remain separate from the 77 direct Foundation constructor rows and 
 6. No provider credential, paid provider use, spend, contract, settlement authorization, production activation, new action, permission, witness bridge or retention rule is approved by this mapping.
 
 **Disposition:** FND-058–059 and FND-063–065 now have exact test-name/line mapping. This closes the prior inventory's test-index NOT MAPPED label only. It does not close their conformance dimensions or W1 cross-domain contract. No application tests were run in this documentation pass.
+
+
+## 26. FND-066–077 catalog, venture binding and Company Factory — exact test mapping (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. This section replaces the §12 test-index NOT MAPPED label for the bounded FND-066–077 families with exact test names and source limits. It does not change D05 classification. Test evidence for a domain event/repository is not automatically an assertion of the separate Foundation AuditEvent mirror.
+
+### 26.1 Catalog approval — FND-066–069
+
+Source: `src/group_operating_systems/catalog/approval_application.py`, blob `3c44bb503c2c163e1302cc582ec2cc42545e6cdc`; tests: `tests/test_catalog_approval_application.py`, blob `b7846c15457cd6cf453554efca388c8b8c97ae88`.
+
+- **FND-066 — `catalog.approval.case.created`, FOUNDATION_ONLY:** `test_case_and_event_are_persisted_and_reloaded` (line 59) proves the catalog case and its own `created` domain event persist/reload. It does not directly assert the separate Foundation AuditEvent action/actor/scope tuple emitted by the application facade.
+- **FND-067 — `catalog.approval.case.read`, EXCLUDED_WITH_REASON:** the suite has no named direct Foundation audit assertion for the read event. The D05 exclusion is read-only access, not a claim that the action was witnessed.
+- **FND-068 — `catalog.approval.events.read`, EXCLUDED_WITH_REASON:** same distinction; repository domain-event retrieval is not proof of a Foundation read-event assertion. No witness gate is required by D05.
+- **FND-069 — `catalog.approval.{event}`, MIXED:** `test_transition_uses_optimistic_version_and_appends_version_event` (69) proves versioned catalog domain events for `submitted`; `test_case_transition_and_event_roll_back_together` (93) proves transition/domain-event rollback. These are catalog repository events, not a direct assertion of each Foundation mirror action. The bounded D05 set remains WITNESS_REQUIRED for submitted/reviewed/CEO/director decisions, FOUNDATION_ONLY for withdrawn, UNKNOWN for other dynamic values. The unit test shown does not enumerate every D05 action or independently prove its Foundation mirror.
+- **Transaction boundary:** catalog repository owns its case/event writes under the caller connection; application tests also reject caller-owned transactions at constructor boundary (line 34). Do not infer the Foundation mirror append shares the catalog repository transaction solely from the domain-event repository tests.
+- **D05 boundary:** D05-W1-EC03-002 keeps catalog case/event stream distinct from Foundation AuditEvent. This section preserves that distinction.
+
+### 26.2 Venture task binding — FND-070–073
+
+Source: `src/group_operating_systems/strategy/venture_task_binding_application.py`, blob `daa45f3b67f0599a87b8a233b657829741c13f34`; tests: `tests/test_venture_task_binding_application.py`, blob `0a17d0edf7a874f90a412fe2050c6ce8f82234e9`.
+
+- **FND-070 — `venture.task_binding.proposed`, FOUNDATION_ONLY:** `test_create_persists_exact_proposal_and_foundation_audit` (225) directly covers proposal persistence and Foundation audit; `test_create_fails_without_explicit_foundation_grant` (234), `test_create_requires_resolved_preparer_identity` (240) cover authorization/actor prerequisites.
+- **FND-071 — `venture.task_binding.reviewed`, FOUNDATION_ONLY:** `test_review_requires_resolved_independent_reviewer_and_persists` (252), `test_wrong_reviewer_is_denied` (267), `test_dependent_binding_requires_predecessor_review` (275) cover reviewer separation and ordering. `test_audit_failure_rolls_back_proposal_and_review_writes` (296) covers audit failure rollback for proposal/review writes.
+- **FND-072 — `venture.task_binding.read`, EXCLUDED_WITH_REASON:** `test_list_for_plan_requires_read_permission_and_is_audited` (335) proves the list/read access path is permission-gated and audited; no witness gate is required by D05.
+- **FND-073 — `venture.task_binding.list`, EXCLUDED_WITH_REASON:** same read/list test (335) is the direct access-control reference; its assertions must not be promoted to a witness requirement.
+- Additional boundary evidence: `test_constructor_rejects_caller_owned_transaction_without_committing_it` (177), `test_repositories_must_share_foundation_transaction_connection` (347), `test_only_one_review_can_be_recorded_per_binding` (323). These test transaction ownership, shared repository connection and one-review constraint; they do not provide typed D02 receipt, exact event read-back or production sink proof.
+
+### 26.3 Company Factory provisioning — FND-074
+
+D05: WITNESS_REQUIRED. The exact provisioning source and its fault/retry evidence are already mapped in §14 and D05 row-level disposition `D05-W1-FND074-001`. Relevant current-main test family: `tests/test_strategy_company_provisioning.py`, blob `9f8daaa4ee4caeacc846773b4ad8a600064e38ff`, including `test_audit_append_rejection_rolls_back_company_business_and_provisioning` (499), `test_audit_append_then_error_rolls_back_all_provisioning_writes` (529), `test_successful_commit_with_lost_ack_retries_after_blueprint_supersession` (803), and `test_committed_retry_survives_fresh_file_backed_composition` (943). These remain SQLite reference evidence, not independent witness or production adapter acceptance. Do not duplicate or expand the §14 source claims here.
+
+### 26.4 Company Factory workforce fit — FND-075
+
+- **D05 row:** `src/group_operating_systems/workforce/company_factory_fit_service.py:189`; action `company_factory.workforce_fit.assess`; resource `company_workforce_fit_assessment`; Business scope; outcome `result.status.value`; FOUNDATION_ONLY.
+- **Source blob:** `109f110944a35aa6dec5ec5f3374ba97f592edcf`.
+- **Integration tests:** `tests/test_company_factory_d09_full_e2e.py`, blob `ad44fb3427864c448fa44860cd7e9c8c679ed5b0`: `test_full_company_factory_to_d09_ai_agent_fit_keeps_principal_and_evaluation_evidence_separate` (261) and `test_full_company_factory_to_d09_fit_assessment_persists_exact_source_and_policy_chain` (375). They prove fit result, source/policy evidence chain, persistence and no workforce side effects. They do not directly assert the exact Foundation AuditEvent emitted at line 189.
+- No dedicated test directly asserting action, actor, resource, Business scope and status for the Foundation fit-assessment audit event was identified in this bounded search.
+
+### 26.5 Company Factory Owner-decision preparation — FND-076
+
+- **D05 row:** `src/group_operating_systems/strategy/company_factory_owner_decision.py:272`; action `company_factory.owner_decision.create`; resource `company_factory_owner_decision`; Business scope; outcome `draft`; FOUNDATION_ONLY.
+- **Source blob:** `e253ce9152e27d1343473a765b38955c29b98120`.
+- **Tests:** `tests/test_strategy_company_factory_owner_decision.py`, blob `cda56da82331d8571fb51372de2cc27d60b90197`: `test_exact_preflight_requires_independent_review_and_owner_decision` (166), `test_superseded_readiness_blocks_submission` (202), `test_requester_and_preparer_must_be_distinct` (218), `test_non_owner_cannot_make_final_decision` (226).
+- **Important distinction:** the test at line 166 checks the related Foundation `approval_request` audit outcomes `draft/submitted/reviewed/approved`; it does not directly assert the separate `company_factory.owner_decision.create` Foundation event emitted by the service. No exact Foundation event assertion for FND-076 was identified in this bounded test file.
+- D05-W1-EC03-002 classifies this as Owner-decision preparation evidence, not final decision, provisioning, activation or commitment.
+
+### 26.6 Company Factory workforce preparation — FND-077
+
+- **D05 row:** `src/group_operating_systems/strategy/company_factory_workforce_preparation.py:469`; action `company_factory.workforce_preparation.create`; resource `company_workforce_preparation`; Business scope; outcome `draft`; FOUNDATION_ONLY.
+- **Source blob:** `961edcb34d86a9f4e70af660e32d993d37c3ab32`.
+- **Tests:** `tests/test_strategy_company_factory_workforce_preparation.py`, blob `a8427c913b980a78b18ce29eb0f576e906f306a2`: `test_requires_final_owner_approval_before_preparation` (71), `test_d09_preparation_maps_roles_without_workforce_side_effects` (80), `test_preparation_round_trip_preserves_new_demand_and_reads_legacy_records` (123), `test_only_group_scoped_d09_hr_assignment_can_prepare` (156), `test_d09_assignment_without_owner_approved_permission_is_denied` (164), `test_superseded_readiness_blocks_preparation` (173), `test_duplicate_preparation_is_rejected_without_second_audit_write` (187).
+- The duplicate test verifies no second audit write by count; it does not assert the first exact Foundation event's complete action/actor/resource/scope/outcome tuple. The preparation tests establish DRAFT artifact and no workforce assignment/identity/permission/tool activation side effects, not staffing commitment.
+- No dedicated append-rejection/append-then-error rollback or exact-event read-back test for this producer was identified in this bounded test file.
+
+### 26.7 Consolidated gaps
+
+1. FND-066/069 catalog tests directly cover the catalog's own domain-event stream; exact Foundation mirror assertion remains unproven in the named test file. Preserve the EC-03 stream separation.
+2. FND-070/071 venture binding has direct Foundation audit test coverage and selected audit rollback; typed D02 acknowledgement/read-back and production sink acceptance remain open.
+3. FND-072/073 read/list rows remain EXCLUDED_WITH_REASON per D05; access-control audit tests do not create a witness requirement.
+4. FND-074 has the strongest Company Factory transaction/retry fault coverage in this family, but WITNESS_REQUIRED and independent assurance remain open.
+5. FND-075 and FND-076 lack direct exact-event assertions in the inspected test files. FND-077 has a duplicate-write count assertion but not a complete exact-event assertion or append-failure matrix.
+6. Catalog, venture, Owner-decision, workforce-preparation and Company Factory provisioning records/events remain distinct sources. Do not merge catalog domain events, Owner approval request/ApprovalRecord, Owner-decision preparation, workforce preparation, fit assessment or provisioning into one generic "approval" event.
+
+**Disposition:** exact test names mapped for FND-066–077. Direct Foundation event assertion gaps remain explicitly visible for FND-066/069, FND-075/076/077 as described. No D05 classification, permission, producer wiring or conformance status changed. No application tests were run.

@@ -8453,3 +8453,13 @@
 - `8c850eb28921` docs(tia): reconcile EC-02 operational exception gap
 
 <!-- activity-event:push:8c850eb289215b9fd944e52395c00ffb3849f61c -->
+
+## 2026-12-12T15:12:43.040Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7654011728
+- First line: Additional W1 D01/EC-02 source mapping recorded on the integrated batch branch.
+
+<!-- activity-event:comment:7654011728 -->

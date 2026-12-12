@@ -3466,3 +3466,40 @@ The Owner-approved `TIA-DEC-2026-12-10-01` is recorded in `docs/governance/TIA-D
 These are implementation and automated-test results, not production acceptance. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; TIA production integration remains after accepted W7. No live provider, paid service, external outreach, production cutover or deployment is established.
 
 **Next dependency-safe action:** complete the W1 cross-domain contract gate before producer migration: obtain fresh Architecture/Security disposition on D02 append/commit acknowledgement; complete D04/D01 agreement and D05 producer/action/actor/scope/source mapping; reconcile the D02 reference-adapter gaps from #1288; then build the authoritative producer-to-sink conformance inventory. Do not start W2 or migrate producers before the relevant acceptance criteria are met.
+
+
+### 17.120 W1 EC-01 / EC-06 / EC-07 integrated producer evidence merge — 2026-12-12
+
+PR [#1405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1405) was merged to main by squash commit 10e5c9e9acb952d3bf9d946eece1381ebfa4ec57. The merged increment contains the consolidated working producer-to-sink inventory, the exact EC-06 eight-resource Owner registry transaction tests, EC-07 producer-to-Foundation mirror tests, FND-039–042 workload-authentication audit tests, and focused CI workflows. It changes tests and documentation only; no runtime, permission, schema, provider, credential, deployment or production behavior changed.
+
+Exact merged-head 79344368a0f43af7d441c569e51c04c56836f372 validation:
+- Final Enterprise Batch Acceptance: **1,052 passed, 0 failures, 0 errors, 0 skipped** — [run 49013014723](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014723).
+- Group Operating Systems Reference Persistence: succeeded — [run 49013014707](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014707).
+- FND-039–042 Workload Authentication Audit: succeeded — [run 49013014730](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014730).
+- EC-06 Owner Registry Transaction: succeeded — [run 49013014738](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014738).
+- EC-07 Producer-to-Foundation Mirror: succeeded — [run 49013014746](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014746).
+- Project Activity Ledger: succeeded — [run 49013081985](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013081985).
+
+The merged inventory remains a bounded evidence map, not an exhaustive conformance certification. The EC-06 tests use SQLite reference fixtures; positive event tuples and rollback behavior do not prove PostgreSQL/production composition, committed Owner-write lost-ack recovery, typed D02 receipts, independent exact-event read-back, or exhaustive negative scope-confusion coverage. EC-01/EC-07 tests likewise do not prove independent production witness durability or production composition. No producer row is promoted to CONFORMANT solely by these tests.
+
+**Gate disposition unchanged:** W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. D02 R1–R8 remain open; fresh Architecture/Security disposition and D01/D04/D05 cross-domain agreement remain required. The #1288 reference-adapter gaps remain unresolved. No W2 start, producer migration, production witness/anchor, production provider, TIA production integration or deployment is authorized.
+
+**Next dependency-safe action:** complete the remaining source-backed D02 R1–R8 decision/review docket and the authoritative producer-to-sink contract schedule; resolve only those reference-adapter behaviors explicitly accepted by D02 and Architecture/Security; then run the consolidated cross-domain acceptance suite. Keep TIA product development in parallel only on bounded, non-production slices whose D03/D02/domain contracts are already approved.
+
+
+### 17.121 TIA Increment A — exact invocation UNKNOWN transition proof reconciled (2026-12-12)
+
+Source review found that the D01/D02 exactly-one-row UNKNOWN transition increment was already implemented and merged in PR [#1262](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1262), merge commit `102098cbea49d5de221d1b7fc96add448fb41506`, exact head `10ca225d2404331e8a6b6189b6b536e5950b00e6`. `SQLiteTIAToolInvocationLedger.mark_unknown` returns `TRANSITIONED` or `ALREADY_UNKNOWN`, requires one affected row or exact-key read-back, fails closed for missing/conflicting state and lost read-back, and ToolBroker suppresses duplicate hook/audit effects on ALREADY_UNKNOWN. Exact-head Final Enterprise Batch passed 1,017 tests with zero failures/errors/skips (run [48404181324](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48404181324)); focused TIA Broker/Agent Runtime/Reconciliation/Governed Provider workflows also succeeded (54/172/76/72 tests respectively).
+
+This is Increment A only, using the SQLite reference adapter. It does not prove production/PostgreSQL composition, Foundation typed append acknowledgement, stable Foundation event identity, exact Foundation event read-back, independent durability or full-history completeness. D01-W1-A9-001's independent hook and terminal UNKNOWN-audit attempt ordering remains incomplete when the hook fails; duplicate effects are intentionally not repeated on ALREADY_UNKNOWN. Increment B and broader Foundation integration remain blocked on source-specific D04/D05 decisions and the bounded D01/D02 hook/audit failure contract. See `docs/implementation/W1_D01_MARK_UNKNOWN_LEDGER_TRANSITION_IMPLEMENTATION_RECONCILIATION_2026-12-12.md`.
+
+Gate unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+### 17.122 EC-09 provider-usage audit minimization v2 — implementation candidate (2026-12-12)
+
+Within the Owner-confirmed DEC-AUTH-001/DEC-AUTH-002 decision-surrogate delegation, this integrated increment records D04-W1-A9-003, D02-W1-EC09-002, D05-W1-EC09-002, D01-W1-EC09-002 and ARCHSEC-W1-EC09-002 for the bounded provider-usage relay only. New Foundation AuditEvent reason content uses deterministic `tia.provider_usage.audit.v2` JSON and a stable SHA-256 receipt-evidence digest; raw provider_request_id/provider_receipt_ref remain in the source-specific provider-usage outbox and overrun evidence but are no longer copied into new general Foundation audit reasons. Existing Foundation event ID/action/scope/actor/reservation/outcome/correlation/time remain unchanged.
+
+Historical compatibility is explicit: exact pre-v2 legacy events are accepted only when one same-ID, same-resource event exactly equals the legacy serializer; new events use v2; conflicting content, duplicate matches or unavailable read-back leave the source outbox pending. Existing events are never rewritten or duplicated. No new identifier limit, schema migration, retention/export rule, access policy, provider, credential, paid usage or production activation is introduced. The digest is unkeyed and is not a confidentiality or provider-attestation control.
+
+This is an implementation candidate on the integrated documentation/code PR; exact-head CI is pending. It does not close D04 provider-identifier lifecycle, A9 descriptor, Foundation typed append/ack/read-back, production durability, W1/#521 or authorize W2. See `W1_EC09_PROVIDER_USAGE_AUDIT_MINIMIZATION_DECISION_2026-12-12.md`.

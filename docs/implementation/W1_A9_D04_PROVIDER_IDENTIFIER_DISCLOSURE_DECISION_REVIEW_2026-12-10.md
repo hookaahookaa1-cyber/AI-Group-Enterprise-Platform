@@ -121,3 +121,10 @@ A9 implementation remains blocked until the applicable field allowlist and descr
 - W0: **ACTIVE / NOT CLOSED**; W1 remains **OPEN / BLOCKING W2**.
 
 Documentation/recommendation only. No runtime, tests, schema, API, permissions, credentials, provider configuration, spending, retention, export, deployment, production behavior or external action is changed or authorized.
+
+
+## 9. Delegated D04 decision addendum — 2026-12-12
+
+The recommendation in this review is now dispositioned for the bounded **new EC-09 provider-usage Foundation audit copy only** by delegated decision **D04-W1-A9-003 — ACCEPT-WITH-BOUNDS**. Option B is selected: retain exact raw provider request/receipt references in the existing source-specific provider-usage outbox and Business-scoped overrun evidence where exact verification requires them; omit those raw tokens from new general Foundation AuditEvent reason content and carry a deterministic receipt-evidence digest plus the existing source/reservation/attempt linkage. The v2 mapping and exact legacy-v1 retry compatibility are recorded in `W1_EC09_PROVIDER_USAGE_AUDIT_MINIMIZATION_DECISION_2026-12-12.md`.
+
+This decision does **not** select any new identifier limit or grammar; the proposed 256/512/128 ceilings remain unaccepted. It does not decide retention, export, backup/restore, legal hold, deletion, historical-row rewrite or access policy. Existing v1 events remain immutable; exact legacy read-back may acknowledge them without rewriting. The digest is unkeyed and is not a confidentiality or provider-attestation control. D04's broader provider identifier lifecycle remains OPEN / NOT PROVEN.

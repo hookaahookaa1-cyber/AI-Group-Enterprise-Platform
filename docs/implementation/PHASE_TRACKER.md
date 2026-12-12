@@ -3390,3 +3390,30 @@ This is a design/product approval only. It does not mark any phase or capability
 - Next dependency-safe action: fresh Architecture/Security disposition on D02 append/commit acknowledgement, D04/D01 cross-domain agreement, D05 producer/action/actor/scope/source mapping, reconciliation of #1288 reference-adapter gaps, and then an authoritative producer-to-sink conformance inventory. No producer migration before acceptance.
 
 Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCILIATION_2026-12-12.md` and `TIA_SESSION_HANDOVER.md` §18.
+
+
+## W1 integrated producer evidence — PR #1405 merged (2026-12-12)
+
+- PR [#1405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1405) merged to main as 10e5c9e9acb952d3bf9d946eece1381ebfa4ec57.
+- Exact PR head 79344368a0f43af7d441c569e51c04c56836f372: Final Enterprise Batch passed **1,052 tests, 0 failures, 0 errors, 0 skipped** (run [49013014723](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49013014723)); Group Operating Systems Reference Persistence, EC-06 Owner Registry, EC-07 Producer Mirror, FND-039–042 Workload Authentication and Project Activity Ledger workflows all succeeded (runs 49013014707, 49013014738, 49013014746, 49013014730 and 49013081985 respectively).
+- The increment adds tests, focused workflows and source/evidence documentation only. It does not change runtime behavior or promote any producer row to CONFORMANT.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. D02 R1–R8, cross-domain agreement, Architecture/Security disposition, independent production durability and the #1288 adapter gaps remain open.
+- This merge is not W1 acceptance and does not authorize W2, producer migration or TIA production integration. See Master Execution Plan §17.120 and TIA execution reconciliation dated 2026-12-12.
+
+
+## TIA Increment A — exact UNKNOWN transition proof (2026-12-12)
+
+- Already implemented on main by PR [#1262](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1262), merge commit `102098cbea49d5de221d1b7fc96add448fb41506`, exact head `10ca225d2404331e8a6b6189b6b536e5950b00e6`.
+- Exact-head Final Enterprise Batch: **1,017 passed, 0 failures, 0 errors, 0 skipped** ([run 48404181324](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48404181324)); focused TIA Broker, Agent Runtime, Reconciliation and Governed Provider workflows succeeded (54/172/76/72 tests).
+- The implementation proves exact-key `started → outcome_unknown`, exact read-back for same-key ALREADY_UNKNOWN/lost-ack, and suppresses duplicate hook/audit effects. It is SQLite reference evidence only.
+- The independent terminal UNKNOWN audit attempt after a reconciliation-hook failure remains open; Foundation append/ack/read-back, production durability and full D02 acceptance remain open.
+- Gate unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. See Master Execution Plan §17.121 and the implementation reconciliation dated 2026-12-12.
+
+
+## EC-09 provider-usage audit minimization v2 — candidate implementation (2026-12-12)
+
+- D04-W1-A9-003 / D02-W1-EC09-002 / D05-W1-EC09-002 / D01-W1-EC09-002 / ARCHSEC-W1-EC09-002 recorded under the delegated decision-surrogate authority for this bounded relay only.
+- New Foundation provider-usage audit reasons use v2 deterministic JSON and a receipt-evidence digest; raw provider request/receipt tokens remain in the source-specific records and are omitted from new general Foundation copies.
+- Exact pre-v2 legacy events are accepted only by same-ID/resource exact-content read-back; no historical rewrite or duplicate event. Conflicts/read-back failure leave the source outbox pending.
+- No new identifier ceilings, schema, retention/export policy, provider activation, paid use or production behavior. Exact-head CI is pending; no test pass is claimed yet.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. A9 descriptor, D04 lifecycle, Foundation append/ack/read-back and production durability remain open.

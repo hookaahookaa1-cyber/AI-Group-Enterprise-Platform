@@ -3474,3 +3474,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact-head Foundation Audit Contract Tests and Project Activity Ledger succeeded; Final Enterprise Batch run 49022212039 passed **1,052 tests, 0 failures, 0 errors, 0 skipped**.
 - CONFLICT is terminal: callers must stop retry/overwrite and surface the conflict. No quarantine/incident workflow is implemented by this increment.
 - R1/R2/R3/R5/R8 remain OPEN/DEFERRED. R4/R7 remain bounded to SQLite reference semantics. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## TIA P1 country/product research coverage planner — 2026-12-12
+
+- Issue #1413; implementation branch `feat/tia-research-coverage-planner-20261212`.
+- Adds an immutable in-memory plan draft bound to exact TradeRequest ID/version and Group/Company/Business scope.
+- Creates separate country/product selectors for target-market, supplier, origin, buyer, destination and transit roles; exact duplicate pairs are deduplicated without normalizing country aliases or collapsing distinct roles.
+- Coverage remains UNKNOWN and source IDs remain empty until governed D03 coverage evidence exists. No source selection, HS inference, legal-jurisdiction inference, D03 write, persistence, provider call or external research is included.
+- Exact-head focused and enterprise CI pending; no test pass claimed.
+- This TIA-side increment is parallel non-production work only. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

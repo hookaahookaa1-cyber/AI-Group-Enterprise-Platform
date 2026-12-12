@@ -3413,7 +3413,7 @@ This section reconciles the bounded counts already present in the cross-domain g
 | Population | Observed bounded count | What the count means | What it does **not** prove |
 |---|---:|---|---|
 | Direct Foundation producer constructors | **77 / 21 source files** | Exact `AuditEvent(...)` producer constructor expressions in the bounded D05 source schedule; independently structurally revalidated with a quote/comment-aware balanced-delimiter scan. | Exhaustive repository-wide producer census, dynamic helper expansion, production reachability, D02 conformance or row-level D05 approval. Two exact constructor expressions in `sqlite_repository.py` hydrate stored rows and are not new producer events. |
-| TIAApplication helper call expressions | **25** | Calls feeding the shared `TIAApplication._audit` helper. | 25 additional constructors. They are caller expressions into one helper boundary. |
+| TIAApplication helper call expressions | **26** | Calls feeding the shared `TIAApplication._audit` helper; exact source recount in §54 supersedes the earlier 25-call snapshot. | 26 caller expressions, not additional constructors; they feed one helper boundary. |
 | TIAApplication finite policy action values | **22** | Exact action values classified FOUNDATION_ONLY in the bounded D05 policy schedule. | A count of constructors or proof that the helper's callers/actor/scope/transaction paths are exhaustive. |
 | Injected / alternate audit ports | **11** | Distinct interfaces/event models and alternate source boundaries separately inventoried. | Eleven Foundation AuditEvent producers, a universal sink, or an approved cross-stream bridge. |
 | `require_scope` call sites | **43 / 37 source files** | Four direct Foundation access delegations; one Group Tool builder-defined path with only a test caller; 38 injected authorizer Protocol calls without proven concrete Foundation binding. | 43 active Foundation-bound authorization producers. 39/43 do not have established in-repository production Foundation bindings in the reviewed composition. |
@@ -3422,19 +3422,19 @@ This section reconciles the bounded counts already present in the cross-domain g
 ### 53.1 Source-to-sink consequences
 
 1. **Foundation direct producers:** retain the 77-row FND schedule as a bounded constructor ledger. For each row, continue tracing the source transition ID, actor namespace, exact scope, resource/outcome, transaction owner, append result, acknowledgement and exact read-back. Do not claim conformance from constructor presence or a green test.
-2. **TIAApplication:** treat the 25 helper calls as a separate caller-fan-in ledger. Reconcile the 22 finite action values to their call sites and the actual mutation/read boundary; do not duplicate them into the 77 constructor count.
+2. **TIAApplication:** treat the 26 helper calls as a separate caller-fan-in ledger. Reconcile the 22 finite action values to their call sites and the actual mutation/read boundary; do not duplicate them into the 77 constructor count.
 3. **Alternate ports:** preserve each event model and sink separately: Group Tool witnessed events, SecretAccessAuditEvent, TaskOutputAuditSink, provider/model/reconciliation source outboxes and other injected protocols. A protocol declaration or test double is not proof of production composition.
 4. **Authorization calls:** retain the 43 `require_scope` and 10 `AccessController.require` populations as authorization caller evidence, not audit event counts. Resolve each injected caller to a concrete production composition or keep it UNKNOWN / NOT_PROVABLE.
 5. **Dynamic values:** exact fixed action values do not close dynamic `permission`, `governance._audit`, `registry.*`, evidence, catalog, output-review or outbox action templates. Each value set needs source caller/configuration evidence and the relevant D05 disposition.
 
 ### 53.2 Next safe execution slice
 
-- Build a caller-to-mutation-to-audit-to-transaction ledger for the 25 TIAApplication helper calls, keeping reads, mutations and dispatch-named operations distinct.
+- Build a caller-to-mutation-to-audit-to-transaction ledger for the 26 TIAApplication helper calls, keeping reads, mutations and dispatch-named operations distinct.
 - For the 38 injected `require_scope` callers and six injected `AccessController.require` callers, trace only concrete composition evidence; leave unbound Protocols UNKNOWN.
 - Reconcile the 11 alternate ports against their existing EC-07–EC-12 inventories without coercing event models into Foundation.
 - Expand only source-level inventories and characterization evidence until D02/D04/D05/D01 owners disposition the relevant semantics. No runtime changes, producer migration, permission changes, or new acceptance expectations are authorized by this section.
 
-**Disposition:** population boundaries are clearer and cross-count inflation is prevented. The underlying census remains bounded, several caller/composition populations remain unresolved, all EC-01–EC-12 remain PARTIAL / OPEN, R1–R8 remain OPEN, D02 remains NOT CROSS-DOMAIN ACCEPTED, AD-040 remains NOT ASSIGNED / NOT STARTED, and W1 / Issue #521 remains OPEN / BLOCKING W2.
+**Disposition:** population boundaries are clearer and cross-count inflation is prevented. The underlying census remains bounded, several caller/composition populations remain unresolved, all EC-01–EC-12 remain PARTIAL / OPEN, R1–R8 remain OPEN, D02 remains NOT CROSS-DOMAIN ACCEPTED, AD-040 external reviewer appointment is not an internal delivery gate under DEC-GROUP-003; historical scope remains traceability material and no independent assurance claim is made. W1 / Issue #521 remains OPEN / BLOCKING W2.
 
 
 ## 54. TIAApplication helper fan-in — exact source re-count and call-order review

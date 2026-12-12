@@ -12355,3 +12355,11 @@
 - `36a7a0dee499` fix(foundation): preserve audit identity conflicts in append receipts
 
 <!-- activity-event:push:36a7a0dee499fdccb18e776575910fb26fdd0f40 -->
+
+## 2026-12-12T20:25:40.919Z — Push to refs/heads/feat/w1-d02-r6-conflict-disposition-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5d53ca070f6` test(foundation): cover conflict-preserving staged audit resolution
+
+<!-- activity-event:push:a5d53ca070f6aa863f8765630c75dd5ebc9a20fd -->

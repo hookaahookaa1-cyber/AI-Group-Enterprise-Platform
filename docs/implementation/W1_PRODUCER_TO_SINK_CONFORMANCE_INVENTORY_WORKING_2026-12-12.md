@@ -2919,3 +2919,12 @@ Extended the existing SQLite-backed `tests/test_strategy_company_provisioning.py
 The tests intentionally do not include `assignment` (deferred by D05) or `principal_identity` (EC-01), and they do not add update/transfer/merge/delete lifecycle coverage. They are reference SQLite transaction tests, not production-adapter or independent-witness evidence.
 
 **Execution status:** pending the focused `W1 EC-06 Owner Registry Transaction Tests` workflow and the broader persistence/acceptance workflows on the resulting commit. Append-then-error is not described as a distributed lost-ack or uncertain-COMMIT test. D02 acknowledgement/recovery semantics remain gated; no conformance row is promoted and no W1 acceptance is inferred.
+
+
+## 40. EC-06 focused execution result — passed (12 December 2026)
+
+This section supersedes the execution-pending statement at the end of §39. The dedicated GitHub Actions workflow `W1 EC-06 Owner Registry Transaction Tests` completed successfully for code/test head `93e97c98dc429c2920713a56105b4244592d289a` (run [48998737530](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48998737530)). The job completed all steps successfully, including installation and execution of `tests.test_strategy_company_provisioning` with the new EC-06 cases.
+
+At the same tested head, `Group Operating Systems Reference Persistence Tests` (run [48998737406](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48998737406)) and `W1 EC-07 Producer-to-Foundation Mirror Tests` (run [48998737429](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48998737429)) also completed successfully. The Final Enterprise Batch run [48998737430](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48998737430) was cancelled before completion and is being rerun; no result is claimed for that broader suite yet.
+
+These results establish the stated reference SQLite tests only. They do not prove production adapter durability, independent witness custody, distributed lost-ack/uncertain-COMMIT recovery, D02 acceptance or producer conformance. No row is promoted to CONFORMANT and W1 acceptance is not inferred. Subsequent documentation-only commits do not change the tested code/test tree.

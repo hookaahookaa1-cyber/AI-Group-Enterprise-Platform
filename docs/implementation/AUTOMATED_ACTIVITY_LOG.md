@@ -8507,3 +8507,11 @@
 - First line: Additional test-evidence mapping on the W1 batch branch:
 
 <!-- activity-event:comment:7654104481 -->
+
+## 2026-12-12T15:18:07.057Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `adf9a29597bf` docs(tia): reconcile producer test assertion mapping
+
+<!-- activity-event:push:adf9a29597bf8e5ad1ce8ff759455be7ea29a6c0 -->

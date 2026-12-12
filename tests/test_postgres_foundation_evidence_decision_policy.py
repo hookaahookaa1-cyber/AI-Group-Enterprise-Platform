@@ -11,6 +11,7 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
 from group_foundation.errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
+from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
 from group_foundation.governance import (
     DecisionPolicyService, DecisionStatus, PolicyStatus,
 )
@@ -66,6 +67,28 @@ class PostgreSQLFoundationEvidenceDecisionPolicyTests(unittest.TestCase):
             uploaded_by="EMP-PREP", status=EvidenceStatus.STORED_UNVERIFIED,
             created_at=NOW,
         )
+
+
+
+    def test_evidence_registry_service_uses_postgres_read_ports_and_scoped_content(self):
+        self.seed_org()
+        content_store = InMemoryEvidenceContentStore()
+        service = EvidenceRegistryService(self.repository, content_store)
+        record = service.register(
+            evidence_id="EVD-SERVICE-001", resource_type="business",
+            resource_id="BUS-001", filename="proof.pdf",
+            declared_media_type="application/pdf", content=b"synthetic evidence bytes",
+            uploaded_by="EMP-001",
+        )
+        self.connection.commit()
+        self.assertEqual(record, service.get("EVD-SERVICE-001"))
+        self.assertTrue(service.check_integrity("EVD-SERVICE-001"))
+        verified = service.verify_integrity("EVD-SERVICE-001", actor_id="EMP-001")
+        self.assertEqual(EvidenceStatus.INTEGRITY_VERIFIED, verified.status)
+        self.assertEqual((), service.list_orphaned_content_objects(
+            resource_type="business", resource_id="BUS-001",
+        ))
+        self.connection.commit()
 
     def test_evidence_metadata_integrity_and_immutable_identity(self):
         self.seed_org()

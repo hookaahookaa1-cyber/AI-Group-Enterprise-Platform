@@ -1037,5 +1037,164 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
                 restart_connection.close()
 
 
+
+
+    def test_owner_registry_writes_preserve_exact_system_and_owner_event_tuples_for_all_ec06_resources(self):
+        self.repository.add_employee(Employee("EMP-REPORT", "Report Employee"))
+        operations = (
+            ("group", "G-EC06-OWNER", "group:G-EC06-OWNER",
+             lambda: self.foundation.create_group_as_owner(
+                 self.owner_context, "G-EC06-OWNER", "Owner Group",
+             )),
+            ("company", "C-EC06-OWNER", "group:G-1",
+             lambda: self.foundation.create_company_as_owner(
+                 self.owner_context, "C-EC06-OWNER", "G-1", "Owner Company",
+             )),
+            ("business", "B-EC06-OWNER", "business:B-EC06-OWNER",
+             lambda: self.foundation.create_business_as_owner(
+                 self.owner_context, "B-EC06-OWNER", "G-1", "C-1", "Owner Business",
+             )),
+            ("legal_entity", "LE-EC06-OWNER", "company:C-1",
+             lambda: self.foundation.create_legal_entity_as_owner(
+                 self.owner_context, "LE-EC06-OWNER", "C-1",
+                 "Owner Legal Entity", "EG", "evidence://LE-EC06-OWNER",
+             )),
+            ("department", "DEP-EC06-OWNER", "organization:central",
+             lambda: self.foundation.create_department_as_owner(
+                 self.owner_context, "DEP-EC06-OWNER", "Owner Department",
+             )),
+            ("employee", "EMP-EC06-OWNER", "employee:EMP-EC06-OWNER",
+             lambda: self.foundation.create_employee_as_owner(
+                 self.owner_context, "EMP-EC06-OWNER", "Owner Employee",
+             )),
+            ("role", "ROLE-EC06-OWNER", "organization:central",
+             lambda: self.foundation.create_role_as_owner(
+                 self.owner_context, "ROLE-EC06-OWNER", "Owner Role",
+             )),
+            ("reporting_relationship", "RR-EC06-OWNER", "group:G-1",
+             lambda: self.foundation.create_reporting_relationship_as_owner(
+                 self.owner_context, "RR-EC06-OWNER", "EMP-OWNER",
+                 "EMP-REPORT", "G-1",
+             )),
+        )
+        for resource_type, resource_id, scope_key, create in operations:
+            with self.subTest(resource_type=resource_type):
+                create()
+                events = self.repository.list_audit_events(
+                    resource_type=resource_type, resource_id=resource_id,
+                )
+                self.assertEqual(2, len(events))
+                by_action = {event.action: event for event in events}
+                system_event = by_action[f"registry.create.{resource_type}"]
+                owner_event = by_action[f"registry.owner_write.{resource_type}"]
+                self.assertEqual(
+                    ("registry:create:" + resource_type + ":" + resource_id,
+                     "SYSTEM", f"registry.create.{resource_type}",
+                     resource_type, resource_id, scope_key, "created"),
+                    (system_event.event_id, system_event.actor_id, system_event.action,
+                     system_event.resource_type, system_event.resource_id,
+                     system_event.scope_key, system_event.outcome),
+                )
+                self.assertEqual(
+                    ("EMP-OWNER", f"registry.owner_write.{resource_type}",
+                     resource_type, resource_id, scope_key, "created"),
+                    (owner_event.actor_id, owner_event.action,
+                     owner_event.resource_type, owner_event.resource_id,
+                     owner_event.scope_key, owner_event.outcome),
+                )
+                self.assertTrue(owner_event.event_id.startswith(
+                    f"registry:owner-write:{resource_type}:{resource_id}:"
+                ))
+
+    def test_owner_registry_write_append_rejection_and_append_then_error_roll_back_all_ec06_resources(self):
+        self.repository.add_employee(Employee("EMP-REPORT-FAULT", "Report Employee"))
+        operations = (
+            ("group", "G-EC06-FAULT", lambda: self.foundation.create_group_as_owner(
+                self.owner_context, "G-EC06-FAULT", "Fault Group",
+            )),
+            ("company", "C-EC06-FAULT", lambda: self.foundation.create_company_as_owner(
+                self.owner_context, "C-EC06-FAULT", "G-1", "Fault Company",
+            )),
+            ("business", "B-EC06-FAULT", lambda: self.foundation.create_business_as_owner(
+                self.owner_context, "B-EC06-FAULT", "G-1", "C-1", "Fault Business",
+            )),
+            ("legal_entity", "LE-EC06-FAULT", lambda: self.foundation.create_legal_entity_as_owner(
+                self.owner_context, "LE-EC06-FAULT", "C-1", "Fault Legal Entity",
+                "EG", "evidence://LE-EC06-FAULT",
+            )),
+            ("department", "DEP-EC06-FAULT", lambda: self.foundation.create_department_as_owner(
+                self.owner_context, "DEP-EC06-FAULT", "Fault Department",
+            )),
+            ("employee", "EMP-EC06-FAULT", lambda: self.foundation.create_employee_as_owner(
+                self.owner_context, "EMP-EC06-FAULT", "Fault Employee",
+            )),
+            ("role", "ROLE-EC06-FAULT", lambda: self.foundation.create_role_as_owner(
+                self.owner_context, "ROLE-EC06-FAULT", "Fault Role",
+            )),
+            ("reporting_relationship", "RR-EC06-FAULT", lambda: self.foundation.create_reporting_relationship_as_owner(
+                self.owner_context, "RR-EC06-FAULT", "EMP-OWNER",
+                "EMP-REPORT-FAULT", "G-1",
+            )),
+        )
+        resource_maps = {
+            "group": self.repository.groups,
+            "company": self.repository.companies,
+            "business": self.repository.businesses,
+            "legal_entity": self.repository.legal_entities,
+            "department": self.repository.departments,
+            "employee": self.repository.employees,
+            "role": self.repository.roles,
+            "reporting_relationship": self.repository.reporting_relationships,
+        }
+        original_append = self.repository.append_audit
+        for failure_mode in ("reject", "append_then_error"):
+            for resource_type, resource_id, create in operations:
+                with self.subTest(failure_mode=failure_mode, resource_type=resource_type):
+                    def injected_append(event):
+                        if event.action == f"registry.owner_write.{resource_type}":
+                            if failure_mode == "append_then_error":
+                                original_append(event)
+                            raise RuntimeError(f"injected {failure_mode} for {resource_type}")
+                        return original_append(event)
+                    self.repository.append_audit = injected_append
+                    try:
+                        with self.assertRaisesRegex(RuntimeError, f"injected {failure_mode}"):
+                            create()
+                    finally:
+                        self.repository.append_audit = original_append
+                    self.assertNotIn(resource_id, resource_maps[resource_type])
+                    self.assertEqual((), self.repository.list_audit_events(
+                        resource_type=resource_type, resource_id=resource_id,
+                    ))
+
+    def test_compound_company_business_owner_write_rolls_back_both_records_and_all_four_events(self):
+        original_append = self.repository.append_audit
+
+        def append_then_fail_on_business_owner_event(event):
+            if event.action == "registry.owner_write.business":
+                original_append(event)
+                raise RuntimeError("injected compound Business Owner-event acknowledgement loss")
+            return original_append(event)
+
+        self.repository.append_audit = append_then_fail_on_business_owner_event
+        try:
+            with self.assertRaisesRegex(RuntimeError, "acknowledgement loss"):
+                self.foundation.create_company_and_business_as_owner(
+                    self.owner_context, company_id="C-EC06-COMPOUND",
+                    group_id="G-1", company_name="Compound Company",
+                    business_id="B-EC06-COMPOUND", business_name="Compound Business",
+                )
+        finally:
+            self.repository.append_audit = original_append
+        self.assertNotIn("C-EC06-COMPOUND", self.repository.companies)
+        self.assertNotIn("B-EC06-COMPOUND", self.repository.businesses)
+        self.assertEqual((), self.repository.list_audit_events(
+            resource_type="company", resource_id="C-EC06-COMPOUND",
+        ))
+        self.assertEqual((), self.repository.list_audit_events(
+            resource_type="business", resource_id="B-EC06-COMPOUND",
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

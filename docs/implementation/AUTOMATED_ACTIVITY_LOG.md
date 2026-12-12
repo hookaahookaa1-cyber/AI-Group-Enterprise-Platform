@@ -7091,3 +7091,17 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48923338379:1:success -->
+
+## 2026-12-12T03:09:35.581Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `82e1146ca873` refactor(foundation): define provider-neutral registry read methods
+- `d8a8dc112762` feat(foundation): add PostgreSQL registry read methods
+- `35d5fa2dc6a8` refactor(foundation): resolve registry preconditions through read ports
+- `b765e49fdef1` refactor(foundation): remove remaining registry dictionary reads
+- `43bbf99220b4` test(foundation): exercise registry service over PostgreSQL read ports
+- `b00d687b45d0` ci(foundation): include registry read-port service changes
+- `77260fac8de9` Merge pull request #1398 from hookaahookaa1-cyber/refactor/foundation-registry-service-read-ports
+
+<!-- activity-event:push:77260fac8de916caf12fd6dd61eab1aa81fea393 -->

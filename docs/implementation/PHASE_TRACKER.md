@@ -3446,3 +3446,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - D04/D05 bounded to unchanged existing fields and exact event tuple; no policy or identifier expansion. Internal Architecture/Security surrogate challenge is recorded, not independent assurance.
 - Runtime and two focused fault tests committed on tia/w1-a9-independent-unknown-attempts-20261212; exact-head CI pending. No test pass claimed.
 - D02 R1–R8 and four #1288 adapter gaps remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## TIA A9 post-merge validation — 2026-12-12
+
+- PR #1409 merged as 054ed821f874e5ac751f6c9645a6fec396d85571 (exact head 2b17815456f80ed03cac7958e4558666c3a4c4d5).
+- Exact-head Final Enterprise Batch Acceptance Tests, TIA Agent Runtime, TIA Reconciliation, TIA Governed Tool Broker, TIA Governed Provider Integration and Project Activity Ledger all passed.
+- Merge-commit Project Activity Ledger run 49019899075 was queued/in progress at tracker update; verify separately.
+- This validates only the bounded A9 independent-attempt increment. D02 R1–R8 and four PR #1288 adapter gaps remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

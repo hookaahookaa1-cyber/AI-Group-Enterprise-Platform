@@ -33,7 +33,7 @@ Added focused tests for:
 - simultaneous hook and terminal audit exceptions, proving both attempts occur and exception text is not leaked;
 - exact UNKNOWN ledger state and single provider invocation in both scenarios.
 
-Existing ALREADY_UNKNOWN suppression and unproven-transition fail-closed tests remain unchanged. Exact-head CI is required before merge; no test pass is claimed in this decision record.
+Existing ALREADY_UNKNOWN suppression and unproven-transition fail-closed tests remain unchanged. Exact PR-head validation completed successfully before merge: Final Enterprise Batch Acceptance Tests, TIA Agent Runtime, TIA Reconciliation, TIA Governed Tool Broker, TIA Governed Provider Integration and Project Activity Ledger all passed for head 2b17815456f80ed03cac7958e4558666c3a4c4d5. PR #1409 was squash-merged as 054ed821f874e5ac751f6c9645a6fec396d85571. The merge-commit Project Activity Ledger run 49019899075 was still in progress at the time this record was updated.
 
 ## 4. Explicitly unresolved D02 items
 

@@ -36,6 +36,7 @@ on:
       - "src/group_foundation/postgres_authorization_read_store.py"
       - "src/group_foundation/postgres_workforce_repository.py"
       - "src/group_foundation/postgres_governance_store.py"
+      - "src/group_foundation/postgres_evidence_governance_store.py"
       - "src/group_foundation/scoped_access.py"
       - "src/group_foundation/repository.py"
       - "src/group_operating_systems/workforce/postgres_agent_repository.py"
@@ -46,6 +47,7 @@ on:
       - "tests/test_postgres_foundation_workforce_port.py"
       - "tests/test_postgres_foundation_workforce_repository.py"
       - "tests/test_postgres_foundation_governance_store.py"
+      - "tests/test_postgres_foundation_evidence_decision_policy.py"
       - "src/group_foundation/authorization_read_port.py"
       - "src/group_foundation/repository.py"
       - "src/group_foundation/scoped_access.py"
@@ -212,6 +214,7 @@ jobs:
             tests/test_postgres_foundation_workforce_port.py \
             tests/test_postgres_foundation_workforce_repository.py \
             tests/test_postgres_foundation_governance_store.py \
+            tests/test_postgres_foundation_evidence_decision_policy.py \
             tests/test_scoped_access_control.py \
             tests/test_tia_postgres_tool_invocation_ledger.py \
             tests/test_tia_postgres_agent_task_store.py \

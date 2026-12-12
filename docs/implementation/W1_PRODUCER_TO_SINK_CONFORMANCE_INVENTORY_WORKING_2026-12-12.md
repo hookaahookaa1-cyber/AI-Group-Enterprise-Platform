@@ -3490,3 +3490,38 @@ The inspected `tests/test_tia_application.py` has three test methods. The positi
 - Prepare characterization/fault-test proposals for read-then-audit failure, mutation/audit atomicity, RFQ approval split, and retry identity. Do not assert new acceptance behavior until D02/D05/D01 owners disposition the semantics.
 
 **Disposition:** the TIA helper fan-in is now reconciled to 26 syntactic call expressions for the inspected branch source, with 8 post-read/out-of-block sites, 18 lexically transaction-wrapped sites, and focused tests that cover only a small subset. R1 and R8 remain OPEN; no runtime or test code changed; no producer migration or W1 acceptance is inferred.
+
+
+## 55. TIA transaction composition — test wiring and production boundary
+
+The TIA application test fixtures inspected for this reconciliation construct two distinct persistence populations:
+
+- Foundation: `InMemoryRegistryRepository` passed to `FoundationApplication`.
+- TIA domain records: multiple SQLite repositories (trade requests, counterparties, evidence, discovery, verification and other domain repositories) constructed over a separate `sqlite3.connect(":memory:")` connection.
+- `TIAApplication._audit` appends to `foundation.repository`; the TIA domain repositories use the SQLite connection supplied separately to their constructors.
+
+This is directly visible in `tests/test_tia_application.py`, `tests/test_tia_end_to_end.py`, `tests/test_tia_reporting_application.py`, `tests/test_tia_phase5_application.py` and `tests/test_tia_analysis_risk_application.py`. In those fixtures, a `foundation.repository.transaction()` block does not establish one physical SQLite transaction spanning the TIA domain repositories and Foundation audit store: the Foundation repository is in-memory, while TIA state is held on a separate SQLite connection.
+
+The separate TIA SQLite repositories do share their supplied TIA connection in these fixtures. That proves TIA-to-TIA repository sharing in the tested setup; it does not prove atomicity with Foundation audit persistence.
+
+The current composition review also records:
+- `create_app()` can accept an injected `tia_application` and checks that its Foundation object is the same injected Foundation application.
+- The module-level ASGI object is created by `app = create_app()` without a TIA application, so that default app does not register TIA routes.
+- Bounded exact-constructor search found TIAApplication construction in tests only; no non-test in-repository TIAApplication/API composition root was identified. External deployment wiring remains UNKNOWN, not disproven.
+
+### 55.1 Consequences for W1 evidence
+
+1. The 18 lexical transaction-wrapped call expressions in §54 must not be described as cross-store atomic mutation-plus-audit evidence on the strength of the existing test fixtures.
+2. Existing passing TIA tests establish behavior in their tested in-memory Foundation / separate SQLite TIA composition. They do not establish production repository wiring, a shared UoW, atomic commit across both stores, or a durable audit receipt.
+3. The eight read/list call sites remain post-read audit paths. In the inspected fixture, data is read from the TIA SQLite store before the audit append is made to the in-memory Foundation store.
+4. Any future cross-store transaction claim requires a concrete, non-test composition and an explicit transaction protocol that covers both stores; no such production composition is identified by the bounded source review.
+5. Do not create or activate a production composition root as an incidental W1 repair. TIA production integration remains gated by the project sequence and reserved approvals.
+
+### 55.2 Required closure evidence
+
+- Exact non-test composition root and repository/connection wiring, if one exists; otherwise record production composition as UNKNOWN.
+- Per-source mutation transaction ownership, including whether the TIA record store and audit store participate in one transaction or require a separately approved outbox/saga protocol.
+- Fault tests that distinguish source mutation committed / audit failed, audit committed / source mutation failed, and ambiguous acknowledgements; tests must use the actual approved composition rather than an in-memory substitute.
+- Typed append receipt, exact identity read-back and restart/reconciliation proof under the accepted D02 contract.
+
+**Disposition:** current TIA test fixtures do not prove atomicity between TIA domain persistence and Foundation audit persistence; non-test production TIAApplication composition remains NOT IDENTIFIED / UNKNOWN in the bounded review. This strengthens the R3/R4/R8 evidence gap; it does not authorize a composition change. R1–R8 remain OPEN; no runtime or test code changed.

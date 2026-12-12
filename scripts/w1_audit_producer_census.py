@@ -1,0 +1,325 @@
+"""Reproducible static census of Foundation audit constructors and related call paths.
+
+This is source inventory evidence only. It does not prove runtime reachability,
+production composition, policy eligibility, transaction semantics or conformance.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+from pathlib import Path
+from typing import Any
+
+
+AUDIT_LIKE_METHODS = {
+    "append_audit",
+    "record_audit",
+    "record_audit_event",
+    "record_event",
+    "record_research_event",
+    "record_security_event",
+    "write_audit",
+}
+
+
+def _dotted_name(node: ast.AST) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        prefix = _dotted_name(node.value)
+        return f"{prefix}.{node.attr}" if prefix else node.attr
+    return ""
+
+
+def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str, bool]], dict[str, str]]:
+    event_aliases: dict[str, tuple[str, str, bool]] = {}
+    module_aliases: dict[str, str] = {}
+    in_foundation_package = "group_foundation" in path.parts
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            foundation_module = module.startswith("group_foundation") or (
+                node.level > 0 and in_foundation_package
+            )
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if alias.name.endswith("AuditEvent"):
+                    event_aliases[bound] = (module, alias.name, foundation_module and alias.name == "AuditEvent")
+                if alias.name == "models" and module == "group_foundation":
+                    module_aliases[bound] = "group_foundation.models"
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("group_foundation"):
+                    bound = alias.asname or alias.name.split(".")[0]
+                    module_aliases[bound] = alias.name
+
+    return event_aliases, module_aliases
+
+
+def _is_foundation_audit_constructor(
+    func: ast.AST,
+    event_aliases: dict[str, tuple[str, str, bool]],
+    module_aliases: dict[str, str],
+) -> tuple[bool, str]:
+    if isinstance(func, ast.Name):
+        imported = event_aliases.get(func.id)
+        if imported and imported[1] == "AuditEvent" and imported[2]:
+            return True, f"{imported[0]}.AuditEvent".strip(".")
+        return False, ""
+
+    if isinstance(func, ast.Attribute) and func.attr == "AuditEvent":
+        dotted = _dotted_name(func)
+        if dotted.startswith("group_foundation."):
+            return True, dotted
+        root = dotted.split(".", 1)[0]
+        mapped = module_aliases.get(root, "")
+        if mapped.startswith("group_foundation"):
+            suffix = dotted[len(root):].lstrip(".")
+            return True, f"{mapped}.{suffix}".rstrip(".")
+    return False, ""
+
+
+def _is_non_foundation_audit_constructor(
+    func: ast.AST,
+    event_aliases: dict[str, tuple[str, str, bool]],
+) -> tuple[bool, str, str]:
+    if isinstance(func, ast.Name):
+        imported = event_aliases.get(func.id)
+        if imported and imported[1].endswith("AuditEvent") and not imported[2]:
+            return True, imported[1], imported[0]
+        return False, "", ""
+    if isinstance(func, ast.Attribute) and func.attr.endswith("AuditEvent"):
+        return True, func.attr, _dotted_name(func.value)
+    return False, "", ""
+
+
+class _SourceVisitor(ast.NodeVisitor):
+    def __init__(
+        self,
+        *,
+        source: str,
+        relative_path: str,
+        event_aliases: dict[str, tuple[str, str, bool]],
+        module_aliases: dict[str, str],
+    ) -> None:
+        self.source = source
+        self.relative_path = relative_path
+        self.event_aliases = event_aliases
+        self.module_aliases = module_aliases
+        self.class_stack: list[str] = []
+        self.callable_stack: list[str] = []
+        self.foundation_constructors: list[dict[str, Any]] = []
+        self.non_foundation_constructors: list[dict[str, Any]] = []
+        self.calls: list[dict[str, Any]] = []
+        self.audit_like_calls: list[dict[str, Any]] = []
+
+    def _context(self) -> tuple[str, str]:
+        return ".".join(self.class_stack), ".".join(self.class_stack + self.callable_stack)
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        self.class_stack.append(node.name)
+        self.generic_visit(node)
+        self.class_stack.pop()
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        self.callable_stack.append(node.name)
+        self.generic_visit(node)
+        self.callable_stack.pop()
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self.callable_stack.append(node.name)
+        self.generic_visit(node)
+        self.callable_stack.pop()
+
+    def visit_Call(self, node: ast.Call) -> None:
+        class_path, callable_path = self._context()
+        call_name = _dotted_name(node.func)
+        leaf = call_name.rsplit(".", 1)[-1]
+
+        is_foundation, resolved_name = _is_foundation_audit_constructor(
+            node.func, self.event_aliases, self.module_aliases,
+        )
+        if is_foundation:
+            keywords = {
+                keyword.arg: ast.get_source_segment(self.source, keyword.value) or ""
+                for keyword in node.keywords
+                if keyword.arg is not None
+            }
+            self.foundation_constructors.append({
+                "path": self.relative_path,
+                "line": node.lineno,
+                "constructor": resolved_name,
+                "enclosing_class": class_path,
+                "enclosing_callable": callable_path,
+                "keyword_expressions": keywords,
+            })
+        else:
+            is_other, other_name, import_module = _is_non_foundation_audit_constructor(
+                node.func, self.event_aliases,
+            )
+            if is_other:
+                self.non_foundation_constructors.append({
+                    "path": self.relative_path,
+                    "line": node.lineno,
+                    "constructor": other_name,
+                    "import_module": import_module,
+                    "enclosing_class": class_path,
+                    "enclosing_callable": callable_path,
+                })
+
+        if call_name:
+            call_record = {
+                "path": self.relative_path,
+                "line": node.lineno,
+                "call": call_name,
+                "leaf": leaf,
+                "enclosing_class": class_path,
+                "enclosing_callable": callable_path,
+            }
+            self.calls.append(call_record)
+            if not is_foundation and (
+                "audit" in leaf.lower() or leaf in AUDIT_LIKE_METHODS
+            ):
+                self.audit_like_calls.append(call_record)
+
+        self.generic_visit(node)
+
+
+def build_census(root: str | Path) -> dict[str, Any]:
+    source_root = Path(root).resolve()
+    if not source_root.exists() or not source_root.is_dir():
+        raise ValueError("source root must be an existing directory")
+
+    files = sorted(source_root.rglob("*.py"))
+    foundation: list[dict[str, Any]] = []
+    non_foundation: list[dict[str, Any]] = []
+    all_calls: list[dict[str, Any]] = []
+    audit_like_calls: list[dict[str, Any]] = []
+    parse_errors: list[dict[str, Any]] = []
+    helper_contexts: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    for path in files:
+        relative = path.relative_to(source_root).as_posix()
+        try:
+            source = path.read_text(encoding="utf-8")
+            tree = ast.parse(source, filename=relative, type_comments=True)
+        except (OSError, UnicodeError, SyntaxError) as exc:
+            parse_errors.append({
+                "path": relative,
+                "error": type(exc).__name__,
+                "line": getattr(exc, "lineno", None),
+                "message": str(exc),
+            })
+            continue
+
+        event_aliases, module_aliases = _import_maps(tree, path)
+        visitor = _SourceVisitor(
+            source=source,
+            relative_path=relative,
+            event_aliases=event_aliases,
+            module_aliases=module_aliases,
+        )
+        visitor.visit(tree)
+        foundation.extend(visitor.foundation_constructors)
+        non_foundation.extend(visitor.non_foundation_constructors)
+        all_calls.extend(visitor.calls)
+        audit_like_calls.extend(visitor.audit_like_calls)
+
+        for constructor in visitor.foundation_constructors:
+            callable_path = constructor["enclosing_callable"]
+            if not callable_path:
+                continue
+            class_path = constructor["enclosing_class"]
+            helper_name = callable_path.rsplit(".", 1)[-1]
+            key = (relative, class_path, helper_name)
+            helper_contexts[key] = {
+                "path": relative,
+                "line": constructor["line"],
+                "enclosing_class": class_path,
+                "helper": helper_name,
+                "qualified_callable": callable_path,
+            }
+
+    helper_definitions = sorted(
+        helper_contexts.values(),
+        key=lambda item: (item["path"], item["line"], item["qualified_callable"]),
+    )
+    helper_callers: list[dict[str, Any]] = []
+    for helper in helper_definitions:
+        for call in all_calls:
+            if call["leaf"] != helper["helper"]:
+                continue
+            if call["path"] == helper["path"] and call["line"] == helper["line"]:
+                continue
+            if helper["enclosing_class"] and call["enclosing_class"] == helper["enclosing_class"]:
+                confidence = "same_class_method_name_candidate"
+            elif not helper["enclosing_class"] and call["call"] == helper["helper"]:
+                confidence = "same_module_function_name_candidate"
+            else:
+                confidence = "name_only_candidate"
+            helper_callers.append({
+                "helper_path": helper["path"],
+                "helper_line": helper["line"],
+                "helper_callable": helper["qualified_callable"],
+                "caller_path": call["path"],
+                "caller_line": call["line"],
+                "caller_callable": call["enclosing_callable"],
+                "call": call["call"],
+                "match_basis": confidence,
+            })
+
+    sort_key = lambda item: (item.get("path", ""), item.get("line") or 0, item.get("call", ""))
+    foundation.sort(key=sort_key)
+    non_foundation.sort(key=sort_key)
+    audit_like_calls.sort(key=sort_key)
+    helper_callers.sort(key=lambda item: (
+        item["helper_path"], item["helper_line"], item["caller_path"],
+        item["caller_line"], item["call"],
+    ))
+    parse_errors.sort(key=lambda item: (item["path"], item["line"] or 0))
+
+    return {
+        "schema_version": 1,
+        "source_root": str(source_root),
+        "files_scanned": len(files),
+        "parse_error_count": len(parse_errors),
+        "foundation_constructor_count": len(foundation),
+        "foundation_constructors": foundation,
+        "helper_definition_count": len(helper_definitions),
+        "helper_definitions": helper_definitions,
+        "helper_caller_candidate_count": len(helper_callers),
+        "helper_caller_candidates": helper_callers,
+        "non_foundation_audit_event_constructor_count": len(non_foundation),
+        "non_foundation_audit_event_constructors": non_foundation,
+        "audit_like_call_candidate_count": len(audit_like_calls),
+        "audit_like_call_candidates": audit_like_calls,
+        "parse_errors": parse_errors,
+        "limitations": [
+            "Static AST inventory does not prove runtime reachability or production composition.",
+            "Helper fan-in is a candidate map; dynamic dispatch, decorators, aliases and indirect calls may remain unresolved.",
+            "Constructor field expressions are source text, not evaluated runtime values.",
+            "This report does not assign D05 policy eligibility, D02 conformance, witness status or transaction/acknowledgement proof.",
+            "Non-Foundation audit models and ports are reported separately and are not included in the Foundation constructor count.",
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default="src", help="Python source root to scan (default: src)")
+    parser.add_argument("--output", help="Optional JSON output path; stdout is used when omitted")
+    args = parser.parse_args(argv)
+
+    report = build_census(args.root)
+    rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    if args.output:
+        Path(args.output).write_text(rendered, encoding="utf-8")
+    else:
+        print(rendered, end="")
+    return 1 if report["parse_error_count"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

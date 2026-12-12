@@ -7999,3 +7999,14 @@
 - Merge commit: 52fee97ad92688873295371ad0dacf616cd327a4
 
 <!-- activity-event:pull_request:synchronize:5787659015:ab301a7bd750327e6da274c3d5d3974e8568145b -->
+
+## 2026-12-12T04:17:58.911Z — PR #1403 edited: fix(foundation): support mapping rows in PostgreSQL migrations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ab301a7bd750327e6da274c3d5d3974e8568145b
+- Base: main
+- Merged: false
+- Merge commit: fe17c39b17a2f16e41fd7065137bcf6946e2bf4d
+
+<!-- activity-event:pull_request:edited:5787659015:ab301a7bd750327e6da274c3d5d3974e8568145b -->

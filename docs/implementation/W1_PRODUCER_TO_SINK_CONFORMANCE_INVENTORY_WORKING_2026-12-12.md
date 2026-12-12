@@ -4030,3 +4030,32 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 6. Keep list/read events outside mutation-idempotency assumptions.
 
 **Disposition:** §67 narrows the 26-call TIA helper population into source-semantic groups and identifies concrete retry/composition questions. It does not establish stable transition identity, cross-store atomicity, production composition or D02 conformance. No runtime/test code changed and no tests were run in this documentation pass. R1/R3/R8 remain OPEN; D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+
+## Discovery and website evidence idempotency split — inventory §68
+
+### Discovery candidate creation
+- Source: src/tia/discovery/ingestion.py (blob 134e9ea464ab13abbac27028f83f86c1f986b171); src/tia/discovery/sqlite_repository.py (blob ed66b442759aeb0c01d02222e0b0ed8fbdfeabf5).
+- Direct DiscoveryIngestionService.run mints DCR-{uuid4} for every seed before repository insertion. SQLite repository uniqueness is based on Business + request + normalized company name + normalized country, not candidate_id. A duplicate natural identity is detected and returns False; the newly minted candidate ID is not persisted.
+- tests/test_tia_discovery.py (blob 37aa7be104606f5b874cb148a890048f7231950f) explicitly includes test_retry_suppresses_exact_duplicate_candidates, country case/spacing normalization and Unicode name normalization. This proves duplicate candidate suppression by natural key in the SQLite reference repository, not stable candidate_id reuse across runs.
+- Governed provider path differs: tests/test_tia_governed_provider_integration.py (blob 7fcd5bdb66e2d9366b8f641eb86ff4cd227352d3) uses a task idempotency key at the provider boundary and asserts repeated invocation returns idempotent replay without a second provider call. This limits duplicate provider work for that governed path; it does not turn the direct service's random candidate ID into a durable transition ID.
+- Thus discovery has bounded replay protection at two distinct layers: provider task idempotency in governed integration, and natural-key duplicate suppression in the local candidate repository. Neither should be overstated as D02 typed audit receipt or source-event identity conformance.
+
+### Website inspection evidence identity
+- Source: src/tia/website_intelligence/inspection.py (blob 24ed3fd88954292f1f6c50b50c0d705aabc897f3); evidence repository src/tia/evidence/sqlite_repository.py (blob 95e019a726b2fe4e640554355592a24201d93cdd).
+- Governed inspect_with_provider constructs evidence_id_namespace from task.idempotency_key + provider_id + contract_version + counterparty_id + website_url. Each evidence ID is deterministically derived from that namespace, claim_key, final_url and inspected_at. If the evidence ID already exists, the service reads it back and requires exact item equality; mismatch raises WebsiteInspectionError.
+- Direct inspect(adapter) has no namespace by default and uses a fresh uuid4 for each evidence fact. It can accept an explicit evidence_id_namespace, but the inspected TIAApplication.inspect_counterparty_website_as call passes no namespace. Therefore the ordinary TIA facade path is not shown to reuse evidence identity across retries.
+- SQLite evidence table has evidence_id primary key. Exact read-back in the governed idempotent path is a local evidence identity/content check; it is not a Foundation D02 audit read-back receipt and does not prove cross-store atomicity.
+- TIAApplication also emits one audit event per evidence record and a separate website-inspection event. The audit helper independently mints fresh UUIDs on every call; stable evidence IDs do not automatically make those Foundation event IDs stable.
+
+### Test and proof boundaries
+- The discovery test suite has explicit natural-key duplicate suppression assertions; governed provider integration tests assert provider idempotency replay and one provider call. The end-to-end TIA test also asserts one candidate persisted for the tested request.
+- The source/test search identified the governed website provider integration path, but this pass did not execute tests and did not inspect every website-specific test assertion. No broader claim is made.
+- No code changes, no new test expectations and no test execution in this documentation pass.
+
+### Disposition
+- Discovery candidate natural-key suppression is evidenced; stable candidate_id reuse is not.
+- Governed website evidence identity is deterministic and exact-content checked; the direct TIA facade inspection path does not pass the namespace and remains fresh-UUID based.
+- Provider task idempotency, domain candidate/evidence identity and Foundation audit event identity are separate layers. Evidence of one layer must not be used to close another.
+- This narrows the R1/R3 follow-up for TIA discovery and website inspection but does not close either requirement, establish production composition, or promote EC rows. D02 R1–R8 remain OPEN; EC-01–EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.

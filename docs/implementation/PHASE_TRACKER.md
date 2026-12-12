@@ -3454,3 +3454,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact-head Final Enterprise Batch Acceptance Tests, TIA Agent Runtime, TIA Reconciliation, TIA Governed Tool Broker, TIA Governed Provider Integration and Project Activity Ledger all passed.
 - Merge-commit Project Activity Ledger run 49019899075 was queued/in progress at tracker update; verify separately.
 - This validates only the bounded A9 independent-attempt increment. D02 R1–R8 and four PR #1288 adapter gaps remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## TIA D02 SQLite begin-ambiguity increment — 2026-12-12
+
+- Delegated bounded decision: W1_D02_SQLITE_BEGIN_AMBIGUITY_DELEGATED_DECISION_2026-12-12.md.
+- R4 ACCEPT-WITH-BOUNDS for SQLite reference adapter: BEGIN IMMEDIATE failure returns UNKNOWN, not REJECTED.
+- R7 ACCEPT-WITH-BOUNDS only for SQLite local exact read under BEGIN IMMEDIATE; no remote adapter guarantee inferred.
+- R1/R2/R3/R5/R6/R8 remain open/deferred. No source identity, field policy, transaction-owner proof, restart recovery, conflict receipt, or producer conformance accepted.
+- Runtime adds begin fault seam and two focused tests; exact-head CI pending.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

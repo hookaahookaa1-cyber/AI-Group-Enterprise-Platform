@@ -3785,7 +3785,7 @@ Re-fetched the adapter, contract, focused tests and the governing SQLite conform
   - lines 263–268: standalone `BEGIN IMMEDIATE` failure returns REJECTED without exact read-back;
   - lines 298–320: staged resolution requires the process-local transaction map before exact lookup;
   - lines 329–339: FOUND_CONFLICT is mapped to REJECTED; NOT_FOUND_COMPLETE is interpreted against the caller-supplied transaction outcome.
-- `src/group_foundation/audit_contract.py`, blob `[current branch fetch]`: the receipt enum exposes only STAGED / COMMITTED / REJECTED / UNKNOWN; the exact lookup enum separately exposes FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN. The append receipt cannot itself preserve FOUND_CONFLICT as a distinct disposition.
+- `src/group_foundation/audit_contract.py`, blob `0576d4954340b96d5e15b2e4ba009988ff2a6a6d`: the receipt enum exposes only STAGED / COMMITTED / REJECTED / UNKNOWN; the exact lookup enum separately exposes FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN. The append receipt cannot itself preserve FOUND_CONFLICT as a distinct disposition.
 - `tests/test_foundation_audit_adapters.py`, blob `f5352c1fc346fd90b974e9c9a292edd95b914718`: positive coverage includes idempotency, staged commit/rollback, unknown read-back retry, lost commit acknowledgement, forged transaction reference, exact lookup under a concurrent writer, standalone connection reopen and concurrent duplicate append.
 
 ### 60.2 Gap-by-gap assertion recheck

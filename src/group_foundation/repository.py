@@ -124,6 +124,10 @@ class RegistryRepository(Protocol):
     def get_employee(self, employee_id: str) -> Employee | None: ...
     def get_permission_definition(self, permission_id: str) -> PermissionDefinition | None: ...
     def get_scoped_grant(self, grant_id: str) -> ScopedPermissionGrant | None: ...
+    def get_evidence_record(self, evidence_id: str) -> EvidenceRecord | None: ...
+    def get_decision(self, decision_id: str): ...
+    def get_policy(self, policy_id: str): ...
+    def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]: ...
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
     ) -> ScopeAuthorizationSnapshot: ...
@@ -546,3 +550,19 @@ class InMemoryRegistryRepository:
         if record.policy_id not in self.policies:
             raise RecordNotFoundError(f"Policy not found: {record.policy_id}")
         self.policies[record.policy_id] = record
+
+
+    def get_evidence_record(self, evidence_id: str) -> EvidenceRecord | None:
+        return self.evidence_records.get(evidence_id)
+
+    def get_decision(self, decision_id: str):
+        return self.decisions.get(decision_id)
+
+    def get_policy(self, policy_id: str):
+        return self.policies.get(policy_id)
+
+    def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]:
+        return frozenset(
+            identity.employee_id for identity in self.identities.values()
+            if identity.identity_id == owner_identity_id
+        )

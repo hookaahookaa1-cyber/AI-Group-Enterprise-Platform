@@ -7407,3 +7407,11 @@
 - `5b771015d063` feat(foundation): add permission grant and approval query ports
 
 <!-- activity-event:push:5b771015d063f2bea20fc3dfa6814fbb3663ba39 -->
+
+## 2026-12-12T03:16:55.904Z — Push to refs/heads/refactor/foundation-authorization-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74fda0a318d8` refactor(foundation): use provider-neutral repository reads in access controller
+
+<!-- activity-event:push:74fda0a318d815c93f823f09371bbc4d3fa5ac98 -->

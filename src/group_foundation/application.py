@@ -7,6 +7,7 @@ The in-memory adapter is intentionally explicit and development-only.
 from __future__ import annotations
 
 from uuid import uuid4
+import sqlite3
 import hashlib
 import hmac
 import re
@@ -38,6 +39,8 @@ class FoundationApplication:
         workload_expected_audience: str | None = None,
         workload_max_lifetime_seconds: int = 900,
         workload_replay_store: WorkloadCredentialReplayStore | None = None,
+        identity_binding_store: InMemoryIdentityBindingStore | SQLiteIdentityBindingStore | None = None,
+        identity_session_store: InMemoryIdentitySessionStore | SQLiteIdentitySessionStore | None = None,
         evidence_content_store: EvidenceContentStore | None = None,
         evidence_require_encryption_at_rest: bool = False,
         evidence_require_retention_enforcement: bool = False,
@@ -68,28 +71,50 @@ class FoundationApplication:
         )
         self.identity_lifecycle = IdentityLifecycleService(self.repository)
         self.governance = DecisionPolicyService(self.repository)
-        if hasattr(self.repository, "connection"):
-            self.identity_bindings = SQLiteIdentityBindingStore(self.repository.connection)
-            self.sessions = SQLiteIdentitySessionStore(self.repository.connection)
-        else:
-            # Reuse process-local adapters when multiple facades share one repository.
+        repository_connection = getattr(self.repository, "connection", None)
+        sqlite_backed = isinstance(repository_connection, sqlite3.Connection)
+        self.identity_bindings = (
+            identity_binding_store
+            or getattr(self.repository, "identity_binding_store", None)
+        )
+        self.sessions = (
+            identity_session_store
+            or getattr(self.repository, "identity_session_store", None)
+        )
+        if self.identity_bindings is None:
+            if repository_connection is not None and not sqlite_backed:
+                raise ValueError("A non-SQLite Foundation repository must provide or receive an identity binding store")
             self.identity_bindings = getattr(self.repository, "_identity_binding_store", None)
             if self.identity_bindings is None:
-                self.identity_bindings = InMemoryIdentityBindingStore()
+                self.identity_bindings = (
+                    SQLiteIdentityBindingStore(repository_connection)
+                    if sqlite_backed else InMemoryIdentityBindingStore()
+                )
                 setattr(self.repository, "_identity_binding_store", self.identity_bindings)
+        if self.sessions is None:
+            if repository_connection is not None and not sqlite_backed:
+                raise ValueError("A non-SQLite Foundation repository must provide or receive an identity session store")
             self.sessions = getattr(self.repository, "_identity_session_store", None)
             if self.sessions is None:
-                self.sessions = InMemoryIdentitySessionStore()
+                self.sessions = (
+                    SQLiteIdentitySessionStore(repository_connection)
+                    if sqlite_backed else InMemoryIdentitySessionStore()
+                )
                 setattr(self.repository, "_identity_session_store", self.sessions)
         self.workload_authentication = None
-        if workload_replay_store is not None:
-            self.workload_replays = workload_replay_store
-        elif hasattr(self.repository, "connection"):
-            self.workload_replays = SQLiteWorkloadCredentialReplayStore(self.repository.connection)
-        else:
+        self.workload_replays = (
+            workload_replay_store
+            or getattr(self.repository, "workload_replay_store", None)
+        )
+        if self.workload_replays is None:
+            if repository_connection is not None and not sqlite_backed:
+                raise ValueError("A non-SQLite Foundation repository must provide or receive a workload replay store")
             self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
             if self.workload_replays is None:
-                self.workload_replays = InMemoryWorkloadCredentialReplayStore()
+                self.workload_replays = (
+                    SQLiteWorkloadCredentialReplayStore(repository_connection)
+                    if sqlite_backed else InMemoryWorkloadCredentialReplayStore()
+                )
                 setattr(self.repository, "_workload_replay_store", self.workload_replays)
         workload_configured = any((workload_credential_verifier, workload_expected_issuer, workload_expected_audience))
         if workload_configured:

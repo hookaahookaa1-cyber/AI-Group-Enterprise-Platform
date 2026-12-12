@@ -7687,3 +7687,23 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48925027461:1:success -->
+
+## 2026-12-12T03:26:51.593Z — Push to refs/heads/main: 13 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `82d21687dff8` feat(foundation): add company and business list read ports
+- `e0fe7dcc0805` feat(foundation): add PostgreSQL company and business listing
+- `8e6d9c553f47` feat(foundation): compose PostgreSQL identity and workload replay stores
+- `0a4d6a7482fc` refactor(foundation): inject provider-specific identity and replay stores
+- `7fcb2ffeb7c5` refactor(foundation): move application registry reads to repository ports
+- `5029aad58788` refactor(foundation): remove remaining application identity map reads
+- `3d31ff5f4538` refactor(foundation): remove remaining principal identity map access
+- `26f4d4b33c36` refactor(foundation): type injected identity stores by protocols
+- `16adf9243315` fix(foundation): defer workload replay store to application composition
+- `eaefe6e66843` refactor(foundation): compose PostgreSQL replay guard with idle connection boundary
+- `bec68ca6a7d0` test(foundation): cover PostgreSQL FoundationApplication composition
+- `ceef7d6f21ab` ci(foundation): include PostgreSQL application composition tests
+- `0ff2e9fc82f9` Merge pull request #1401 from hookaahookaa1-cyber/refactor/foundation-application-postgres-composition
+
+<!-- activity-event:push:0ff2e9fc82f9ffd229585007c6c02c30cc4c61a8 -->

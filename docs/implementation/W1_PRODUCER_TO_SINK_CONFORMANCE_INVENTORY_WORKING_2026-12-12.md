@@ -1,7 +1,7 @@
 # W1 Producer-to-Sink Conformance Inventory — working baseline
 
 **Date:** 12 December 2026  
-**Repository baseline:** `main` at `cb6671bceb145776c0d245eae36ccc039eb749b2`  
+**Repository baseline at initial inventory pass:** `main` at `cb6671bceb145776c0d245eae36ccc039eb749b2` (superseded by current-main revalidation below; do not treat as current)  
 **Source schedule:** `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` (77 bounded direct `AuditEvent` constructor rows)  
 **Status:** WORKING INVENTORY / INCOMPLETE — NOT AN ACCEPTANCE, CERTIFICATION OR PRODUCER-MIGRATION AUTHORIZATION
 
@@ -1767,3 +1767,33 @@ The bounded D01 and D04 EC-class reviews are usable decisions within their state
 ## 9. Phase and authority status
 
 W0 remains ACTIVE / NOT CLOSED. W1 / Issue #521 remains OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED. This inventory does not authorize TIA production integration, live providers, paid usage, external outreach, Telegram dispatch, deployment or production cutover.
+
+## 10. Current-main delta — operational assessment audit actions (12 December 2026)
+
+**Revalidation basis:** `main` at `298d551de3e6c2eb998dfac44131bd2e618e6170` (branch comparison base observed during this pass). The current `src/tia/application.py` blob remains `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5`.
+
+### Exact source path
+
+- Public application method: `TIAApplication.run_operational_assessment_as` in `src/tia/application.py`.
+- Authorization: `_authorize_business(context, "tia.analysis.run", business_id)`; this is the permission check, not the audit action.
+- Transaction boundary: the method enters `self.foundation.repository.transaction()`, calls `self.operational_assessment.assess(...)`, then emits one Foundation helper audit call before leaving the transaction.
+- Exact conditional audit action:
+  - `tia.operational_analysis.reuse` when `result.reused` is true.
+  - `tia.operational_analysis.run` otherwise.
+- Audit resource: `operational_assessment`; resource reference: `result.record.assessment_id`; scope argument: `business_id`.
+- Service semantics: `OperationalAssessmentService.assess` reuses the latest record when module fingerprints are unchanged; otherwise it creates a new version and reports changed modules. The persisted record includes request ID, exact request scope, version, assessed timestamp, sorted inputs/results and fingerprints.
+- HTTP caller: `POST /api/v1/tia/requests/{request_id}/operational-assessments` in `src/ai_group_api/tia_requests.py`; route converts payload inputs, invokes the application method and returns assessment ID/version/reused/changed modules/results. Route is registered only when the operational-assessment service is configured.
+
+### Test evidence actually found
+
+- `tests/test_tia_operational_assessment_orchestration.py` covers persistence/versioning, unchanged-input reuse, module-local reassessment, history round-trip, and business boundary. It tests the service directly; it does not exercise the Foundation audit helper or assert either audit action.
+- `tests/test_api_tia_requests.py` composes the API/application/service/repository path on a shared in-memory SQLite connection and contains the operational-assessment HTTP route coverage. This is a test composition, not proof of production composition or durable production transaction ownership.
+- The existing `tests/test_tia_application.py` authorization tests cover other TIA helper actions; no operational-assessment audit assertion was identified in the inspected test file.
+
+### Classification and closure
+
+Both exact audit action values remain **UNKNOWN / NOT_PROVABLE** under D05: neither is one of the 22 exact FND-062 values. Do not inherit the `tia.analysis.run` permission classification. The source mapping above narrows the technical evidence gap; it does not create D05 approval, D04 provenance acceptance, D02 transaction acceptance, or producer conformance. Required closure remains an exact D05 disposition (or explicit exclusion from the witness schedule while preserving the Foundation source record), followed by the applicable D04/D02/D01 and Architecture/Security decisions.
+
+### Baseline correction note
+
+The initial inventory header's recorded baseline was stale by the time of this revalidation. The authoritative base for the present branch comparison was `298d551de3e6c2eb998dfac44131bd2e618e6170`; the inventory's original `cb6671b...` value is retained above solely as historical provenance.

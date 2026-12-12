@@ -8074,3 +8074,14 @@
 - `64212762db03` Merge pull request #1403 from hookaahookaa1-cyber/test/foundation-governance-row-factory-regression
 
 <!-- activity-event:push:64212762db03c82da2254ad62c8cd23ddfdf8dae -->
+
+## 2026-12-12T04:20:54.798Z — PR #1403 closed: fix(foundation): support explicit PostgreSQL row factory contracts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 827b0624315d1c338d93fc206ec605530fc8e92f
+- Base: main
+- Merged: true
+- Merge commit: 64212762db03c82da2254ad62c8cd23ddfdf8dae
+
+<!-- activity-event:pull_request:closed:5787659015:827b0624315d1c338d93fc206ec605530fc8e92f -->

@@ -88,3 +88,10 @@ No paid provider usage, provider/model selection, subscription, procurement, spe
 ## 8. Later D05 disposition status reconciliation — 2026-12-05
 
 Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.
+
+
+## 9. Delegated D05 field-policy addendum — 2026-12-12
+
+**Decision:** D05-W1-EC09-002 — ACCEPT-WITH-BOUNDS. The exact EC-09 action allowlist and class boundaries in D05-W1-EC09-001 remain unchanged. For new provider-usage Foundation relay events, the raw provider request ID and receipt reference remain in the source-specific EC-09 outbox/overrun evidence used for exact verification; the general Foundation audit copy carries a deterministic receipt-evidence digest and the source-event/reservation/attempt linkage, not the raw provider tokens. Provider/service/tool identity, task/attempt, payload digest, units/cost/currency, outcome, actor and Business scope remain as justified in the v2 event contract. The digest is not a provider attestation, payment authorization or proof of a business effect.
+
+No new action value, wildcard family, witness eligibility, paid usage, provider selection, spending, settlement approval, retention or export rule is added. See `W1_EC09_PROVIDER_USAGE_AUDIT_MINIMIZATION_DECISION_2026-12-12.md`.

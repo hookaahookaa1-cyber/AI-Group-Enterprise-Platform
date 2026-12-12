@@ -361,6 +361,27 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             self.assessments.get("FIT-CF-D09-AGENT-E2E"),
             result,
         )
+        audit_events = self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-AGENT-E2E",
+        )
+        self.assertEqual(1, len(audit_events))
+        audit_event = audit_events[0]
+        self.assertEqual(
+            (
+                f"audit:company-factory-workforce-fit:{assessment_id}",
+                "EMP-006", "company_factory.workforce_fit.assess",
+                "company_workforce_fit_assessment", "FIT-CF-D09-AGENT-E2E",
+                "business:BUS-1", result.status.value,
+                ";".join(result.reason_codes), NOW,
+            ),
+            (
+                audit_event.event_id, audit_event.actor_id, audit_event.action,
+                audit_event.resource_type, audit_event.resource_id,
+                audit_event.scope_key, audit_event.outcome,
+                audit_event.reason, audit_event.occurred_at,
+            ),
+        )
         after = (
             len(self.foundation_repo.employees),
             len(self.foundation_repo.assignments),
@@ -402,6 +423,27 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
         )
         self.assertEqual(result.role_assignment_ref, "ASSIGN-BUSINESS-LEAD-CANDIDATE")
         self.assertEqual(self.assessments.get("FIT-CF-D09-E2E"), result)
+        audit_events = self.foundation_repo.list_audit_events(
+            resource_type="company_workforce_fit_assessment",
+            resource_id="FIT-CF-D09-E2E",
+        )
+        self.assertEqual(1, len(audit_events))
+        audit_event = audit_events[0]
+        self.assertEqual(
+            (
+                f"audit:company-factory-workforce-fit:{assessment_id}",
+                "EMP-006", "company_factory.workforce_fit.assess",
+                "company_workforce_fit_assessment", "FIT-CF-D09-E2E",
+                "business:BUS-1", result.status.value,
+                ";".join(result.reason_codes), NOW,
+            ),
+            (
+                audit_event.event_id, audit_event.actor_id, audit_event.action,
+                audit_event.resource_type, audit_event.resource_id,
+                audit_event.scope_key, audit_event.outcome,
+                audit_event.reason, audit_event.occurred_at,
+            ),
+        )
         after = (
             len(self.foundation_repo.employees),
             len(self.foundation_repo.assignments),

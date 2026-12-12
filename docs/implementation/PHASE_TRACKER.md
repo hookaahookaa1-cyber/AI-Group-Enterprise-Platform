@@ -3494,3 +3494,10 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Three constructors are read-side reconstruction, leaving 79 producer callsites. The existing 77-row schedule is extended by FND-078 (provider usage v2) and FND-079 (PostgreSQL model usage), mapped to existing EC-09 dispositions in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md` and decision D05-W1-ROW-002.
 - The AST/caller/port inventories are source evidence only; runtime reachability, D02 conformance, D04 metadata approval, witness coverage and independent assurance remain separate.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## W2 entry preflight — prepared only, 2026-12-12
+
+- Added `W2_ENTRY_PREFLIGHT_2026-12-12.md` to preserve the W2 contract scope, existing assets and dependency-safe implementation batches.
+- This is planning only: no W2 implementation, schema, migration, runtime composition, production queue, dashboard publication or assignment is started.
+- W2 remains BLOCKED / NOT ACCEPTED until W1/#521 exit evidence is accepted. W0 remains ACTIVE / NOT CLOSED; W3–W7 remain NOT ACCEPTED.

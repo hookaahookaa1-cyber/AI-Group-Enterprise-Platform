@@ -15,7 +15,12 @@ class W1AuditProducerCensusTests(unittest.TestCase):
 from group_foundation.models import AuditEvent as FoundationEvent
 from group_operating_systems.tools.audit import PreparedGroupToolAuditEvent
 from group_foundation.secrets import SecretAccessAuditEvent
+from typing import Protocol
 import group_foundation.models as foundation_models
+
+class TaskOutputAuditSink(Protocol):
+    def append(self, event):
+        ...
 
 class Service:
     def _audit(self, actor):
@@ -30,6 +35,10 @@ class Service:
         PreparedGroupToolAuditEvent(event_id="tool-1")
         SecretAccessAuditEvent(secret_ref="secret:1")
 
+class Unrelated:
+    def run(self, service):
+        service._audit("employee:2")
+
 def second():
     return foundation_models.AuditEvent(event_id="evt-2")
 """,
@@ -41,6 +50,7 @@ def second():
             self.assertEqual(report["non_foundation_audit_event_constructor_count"], 2)
             self.assertEqual(report["constructor_callable_count"], 2)
             self.assertEqual(report["constructor_callable_caller_candidate_count"], 1)
+            self.assertEqual(report["audit_like_port_declaration_count"], 1)
             self.assertEqual(report["parse_error_count"], 0)
             self.assertEqual(
                 report["foundation_constructors"][0]["keyword_expressions"]["action"],

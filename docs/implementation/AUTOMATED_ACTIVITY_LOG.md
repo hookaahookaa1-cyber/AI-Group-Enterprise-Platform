@@ -6952,3 +6952,22 @@
 - Merge commit: ab191d3ddf98af6f6e79dce4836d7fd275e0cffe
 
 <!-- activity-event:pull_request:closed:5787025159:0d01854a0539621ac1fe2c6b707166cfd97d7c3b -->
+
+## 2026-12-12T03:05:13.790Z — Push to refs/heads/main: 12 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8646486d6059` feat(foundation): add PostgreSQL provider usage overrun approval store
+- `b99d6d027cf8` feat(foundation): complete PostgreSQL permission and overrun repository methods
+- `033467e0c527` feat(foundation): add provider-neutral overrun artifact read contract
+- `b3dbbadcf25e` refactor(foundation): verify overrun artifacts through repository ports
+- `82cd35bb71a6` test(foundation): cover PostgreSQL provider overrun approvals
+- `5fefc56dbdd1` fix(foundation): support PostgreSQL verifier transaction ownership
+- `616fcda794fa` feat(foundation): export PostgreSQL usage overrun store
+- `eb0bdb50f22b` ci(foundation): run PostgreSQL provider overrun conformance
+- `5bb94af1a02a` fix(foundation): verify both overrun artifact check constraints
+- `48d20a152b86` test(foundation): capture unit of work rollback outcome
+- `0d01854a0539` test(foundation): seed overrun unit of work inside transaction
+- `ab191d3ddf98` Merge pull request #1397 from hookaahookaa1-cyber/feat/foundation-postgres-provider-overrun-approval
+
+<!-- activity-event:push:ab191d3ddf98af6f6e79dce4836d7fd275e0cffe -->

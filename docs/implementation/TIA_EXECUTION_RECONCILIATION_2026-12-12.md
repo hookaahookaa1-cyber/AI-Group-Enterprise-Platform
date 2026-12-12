@@ -208,3 +208,14 @@ Inventory §26 adds exact test-name/line mapping for catalog approval, venture t
 FND-076's Owner-decision tests assert related Foundation approval_request outcomes, not the separate company_factory.owner_decision.create event. FND-077's duplicate-preparation test checks no second audit write by count, not the complete first event tuple. FND-075's end-to-end fit tests verify source/policy chain and no workforce side effects, not the exact Foundation audit event.
 
 Documentation/source/test-name mapping only. No runtime/test changes, no application tests run, no D05 change, and no row marked CONFORMANT.
+
+
+## FND-061 / FND-062 ToolBroker and TIAApplication evidence update (12 December 2026)
+
+Inventory §27 adds exact source/test mapping for FND-061 and FND-062.
+
+- FND-061: integrated persisted Foundation event test covers policy-bound READ_ONLY only; role-only actor remains UNKNOWN/NOT_PROVABLE; policy-bound INTERNAL_WRITE/EXTERNAL_SIDE_EFFECT are WITNESS_REQUIRED and fake-sink sequencing tests are not independent witness proof. Typed append receipt, exact event read-back and production sink composition remain open.
+- FND-062: API test asserts both operational-analysis action strings exist in Foundation audit history, but `tia.operational_analysis.run` and `tia.operational_analysis.reuse` are not in the 22 exact D05-approved helper action values. Both remain UNKNOWN/NOT_PROVABLE; do not infer approval from `tia.analysis.run` permission.
+- Both producer paths use random-per-call event IDs and lack typed append acknowledgements in the inspected interfaces.
+
+No runtime/test changes, no application tests run, no policy/action/permission expansion, no witness bridge and no row marked CONFORMANT.

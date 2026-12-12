@@ -262,7 +262,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             def verify(self, *, employee_id, role_id, scope):
                 return SeparationOfDutiesResult(
                     clear=True, evidence_ref=sod_evidence.evidence_ref,
-                    policy_ref="policy:sod:test-v1",
+                    policy_ref="foundation-sod-policy://policy:sod:test-v1",
                 )
 
         adapter = FoundationCandidateVerificationAdapter(
@@ -281,7 +281,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual("Trade Analyst", result.assigned_role_title)
         self.assertEqual("ASN-001", result.role_assignment_ref)
         self.assertTrue(result.separation_of_duties_clear)
-        self.assertEqual("policy:sod:test-v1", result.separation_of_duties_policy_ref)
+        self.assertEqual("foundation-sod-policy://policy:sod:test-v1", result.separation_of_duties_policy_ref)
         self.connection.commit()
 
     def test_registry_service_uses_postgres_read_ports_for_all_workforce_preconditions(self):

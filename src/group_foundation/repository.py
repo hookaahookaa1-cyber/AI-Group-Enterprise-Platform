@@ -124,6 +124,8 @@ class RegistryRepository(Protocol):
     def list_role_permissions(self, *, role_id: str | None = None, permission: str | None = None) -> tuple[RolePermissionGrant, ...]: ...
     def get_provider_usage_overrun_approval_by_request(self, request_id: str) -> ProviderUsageOverrunApproval | None: ...
     def list_evidence_records(self, *, resource_type: str | None = None, resource_id: str | None = None) -> tuple[EvidenceRecord, ...]: ...
+    def list_companies(self, group_id: str) -> tuple[Company, ...]: ...
+    def list_businesses(self, *, group_id: str | None = None, company_id: str | None = None) -> tuple[Business, ...]: ...
     def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]: ...
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
@@ -686,3 +688,20 @@ class InMemoryRegistryRepository:
         if permission is not None:
             values = (item for item in values if item.permission == permission)
         return tuple(sorted(values, key=lambda item: item.mapping_id))
+
+
+    def list_companies(self, group_id: str) -> tuple[Company, ...]:
+        return tuple(sorted(
+            (item for item in self.companies.values() if item.group_id == group_id),
+            key=lambda item: item.company_id,
+        ))
+
+    def list_businesses(
+        self, *, group_id: str | None = None, company_id: str | None = None,
+    ) -> tuple[Business, ...]:
+        values = self.businesses.values()
+        if group_id is not None:
+            values = (item for item in values if item.group_id == group_id)
+        if company_id is not None:
+            values = (item for item in values if item.company_id == company_id)
+        return tuple(sorted(values, key=lambda item: item.business_id))

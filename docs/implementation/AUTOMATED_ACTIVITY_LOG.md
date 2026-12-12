@@ -7593,3 +7593,11 @@
 - `8e6d9c553f47` feat(foundation): compose PostgreSQL identity and workload replay stores
 
 <!-- activity-event:push:8e6d9c553f47d6a46d2ec3c44c3496b731339906 -->
+
+## 2026-12-12T03:23:20.609Z — Push to refs/heads/refactor/foundation-application-postgres-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a4d6a7482fc` refactor(foundation): inject provider-specific identity and replay stores
+
+<!-- activity-event:push:0a4d6a7482fcb643a778cefd997f5d4a14fd63dd -->

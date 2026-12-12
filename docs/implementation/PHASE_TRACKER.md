@@ -3417,3 +3417,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact pre-v2 legacy events are accepted only by same-ID/resource exact-content read-back; no historical rewrite or duplicate event. Conflicts/read-back failure leave the source outbox pending.
 - No new identifier ceilings, schema, retention/export policy, provider activation, paid use or production behavior. Exact-head CI is pending; no test pass is claimed yet.
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. A9 descriptor, D04 lifecycle, Foundation append/ack/read-back and production durability remain open.
+
+
+## W1 EC-09 provider-usage audit minimization v2 — merged (2026-12-12)
+
+- PR [#1406](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1406) merged to main as `c92e6215ad33d8600b23e54120872354abb89b63`; exact validated head: `ab8aee39533a0bc271c727ec6450ad34fbc89dab`.
+- Exact-head Final Enterprise Batch, TIA Agent Runtime, TIA Reconciliation, Governed Provider Integration, Reconciliation Audit Outbox and Project Activity Ledger all succeeded. Merge-commit Project Activity Ledger run 49016507592 succeeded. No aggregate test count is claimed.
+- New provider-usage Foundation audit copies use deterministic v2 JSON and an unkeyed receipt-evidence digest; raw provider request/receipt references remain in the source-specific records and are omitted from new general Foundation audit reasons.
+- Exact legacy v1 events are accepted only by exact same-ID/resource/content read-back; conflicts and ambiguous outcomes remain pending. No historical rewrite, new identifier limit, schema migration, retention/export policy, provider activation or paid usage.
+- **Gate unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. A9 descriptor/hook-audit failure handling, D04 lifecycle, D02 typed append/ack/read-back and production durability remain open.

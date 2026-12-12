@@ -3053,3 +3053,78 @@ No FND-063/FND-064/FND-065 row is promoted to CONFORMANT by this revalidation. E
 - Architecture/Security failure-domain and trust review; AD-040 independent assurance.
 
 No runtime, schema, API, provider, credential, permission, payment, procurement, production, or deployment behavior changed. No test was run in this documentation-only pass. W1 remains OPEN / BLOCKING W2.
+
+
+
+## 47. EC-10 Group Tool execution and witness lifecycle — source/test revalidation (12 December 2026)
+
+**Evidence basis:** the integrated W1 branch `tia/w1-producer-sink-inventory-batch-20261212`; source files and the two governing EC-10 decision/revalidation records were reopened at the branch head. This is a bounded source/test inventory, not a provider assessment, D02 acceptance, complete-history proof, production composition proof or independent assurance.
+
+### 47.1 Bounded policy boundary and separate evidence objects
+
+D05 decision `D05-W1-EC10-001` remains **APPROVE-WITH-CONDITIONS — bounded policy-class boundary only**. Its exact Group Tool outcomes remain `started`, `completed`, `idempotent_replay`, `failed`, and `outcome_unknown`. Its per-event witness lifecycle remains intent `PREPARED`, intent/receipt `COMMITTED`, and local outbox states `PENDING_WITNESS`, `WITNESSED`, `LOCAL_COMMITTED`, `COMPLETED`.
+
+Keep these evidence objects distinct:
+
+1. `PreparedGroupToolAuditEvent` and the local `group-tool-audit/global-v1` append-only hash-chain record.
+2. The minimized independent witness intent and its COMMITTED receipt for that exact event.
+3. Local outbox state transitions that coordinate the two append boundaries.
+4. Local chain verification and the separate `AuditChainAnchor` checkpoint, only where a conforming independent anchor exists.
+5. Witness-history manifests/pages/entries/final receipts, which are a separate completeness-proof family.
+
+None of these is a Foundation `AuditEvent`, TIA `tia.tool.invoke`, provider-usage record, or EC-11 recovery-source record. Correlation does not merge the streams or establish one stream's completeness from another.
+
+### 47.2 Current source path and transaction ordering
+
+| Artifact | Branch blob SHA | Bounded observation |
+|---|---|---|
+| `src/group_operating_systems/tools/audit.py` | `f1c4979277624d51b3f486b5ff0914009285616a` | Immutable payload-free event envelope; canonical minimized witness envelope; SQLite local hash chain and outbox. |
+| `src/group_operating_systems/tools/audit_witness.py` | `7a753cd0be1c9bff63be9b239bf675058e76fde9` | Witness Protocol, test-only in-memory store, Foundation-bound authorization contract, append coordinator and recovery methods. |
+| `src/group_operating_systems/tools/broker.py` | `9b3dca0d41b21dc260ee48d9b0831a397df3a4a0` | GroupToolBroker requires the witnessed audit sink interface; legacy `record_attempt` is not an accepted substitute. |
+| `src/group_operating_systems/tools/foundation_context.py` | `20578eee0258ccf710c76e9a2d5d8a89b7d786af` | Foundation session/context revalidation, exact-scope authorizer and reference composition factory. |
+| `src/group_operating_systems/tools/audit_witness_history.py` | `343a11794b87f92730f6dc4cef4581a22dac8c11` | Separate signed manifest/page/checkpoint history verifier and read-only reader. |
+| `src/group_operating_systems/tools/audit_anchor.py` | `45b1bb938e08f8e0c5807040e40a8e6f217630ef` | Separate anchor Protocol/coordinator; no concrete production anchor provider identified. |
+| `docs/implementation/W1_D05_EC10_GROUP_TOOL_EXECUTION_WITNESS_DECISION.md` | `fe0d50cce369c7c0cfcc3fa8c92a8539df5db305` | Exact D05 bounded outcomes, evidence objects, conditions and non-authorization boundary. |
+| `docs/implementation/W1_D02_EC10_GROUP_TOOL_WITNESS_CURRENT_MAIN_REVALIDATION_2026-12-09.md` | `7ebb22fa9b76e4c716e5855e2e8d62d810818825` | Current-main source revalidation; D02 technical acceptance explicitly not granted. |
+
+The observed append sequence is:
+
+1. Foundation-bound authorizer checks the active context and exact scope before local staging or witness I/O.
+2. `stage_prepared_event` persists the full permitted payload-free local event envelope in the local outbox as `PENDING_WITNESS`.
+3. The coordinator submits only `canonical_envelope()` to the witness. This envelope carries stream/sequence/intent/event identity, scope, hash algorithm/version, previous/event hashes and a digest of the idempotency key; it omits principal/employee/task IDs, raw payload, payload digest and the unhashed idempotency key.
+4. The coordinator validates the returned intent against the exact expected envelope, then advances the local outbox to `WITNESSED`.
+5. It verifies the local chain, appends the exact prepared event, and the local event insert plus `LOCAL_COMMITTED` outbox transition share the SQLite reference adapter's local transaction.
+6. It finalizes the same stable intent ID, validates the exact COMMITTED receipt fields, then advances the local outbox to `COMPLETED`.
+
+The prepared event's sequence/head is optimistic when first created and is rechecked under the local write transaction. The stream is one global `group-tool-audit/global-v1` chain; Group/Company/Business scope remains event data and does not create separate per-Business streams. The local SQLite transaction proves only its own adapter boundary; it does not create a distributed transaction with the witness.
+
+### 47.3 Recovery and failure behavior actually represented in source
+
+- A lost PREPARED or COMMITTED response is resolved by reading the **same** stable intent ID and comparing the exact envelope/event hash and state. A new intent ID is not generated to bypass an unknown outcome.
+- `reconcile_outbox` resumes persisted outbox entries in sequence order after restart. It validates/re-resolves the witness intent, verifies the local chain and exact local event, completes the local append/finalization path, and leaves failures unresolved.
+- `reconcile_prepared` handles witness-side PREPARED intents separately. If the exact local event is absent, it quarantines/fails closed; it does not reconstruct or replay an absent event from the minimized witness envelope.
+- Conflicting intent, stale stream head, invalid receipt, corrupted local chain, missing witness history or unavailable witness blocks progress. A local event with an inconsistent outbox state is not silently accepted.
+- The legacy local SQLite `record_attempt` convenience method is explicitly unwitnessed. The broker's required `record_witnessed_attempt` path and Foundation factory composition are intended to prevent treating that helper as independent witness delivery.
+
+### 47.4 Exact test inventory found — execution not inferred
+
+| Test artifact | Branch blob SHA | Named coverage identified |
+|---|---|---|
+| `tests/test_group_tool_audit_witness.py` | `54a8dd933f75c8feee304f8c2d527111d072645b` | 31 named tests: prepare/finalize lost responses; crash/restart at outbox, witness-prepare and local-commit boundaries; same-intent replay; exact envelope/receipt checks; stale head; concurrency; restart persistence; missing history; quarantine. |
+| `tests/test_group_tool_audit_witness_adversarial.py` | `181ea4c4c2eb553b814faafc3d4e6c8f62dc90c1` | 6 named tests: local backup rollback vs witness high-water, scope mutation, truncated witness head, tampered intent, global-chain scope behavior and witness outage during recovery. |
+| `tests/test_group_tool_audit_chain.py` | `78c37f6a246d4603c85a6683b0cf8b81ee579727` | 7 named tests: chain verification after reopen, event mutation/deletion, legacy backfill, prepared envelope, local transaction rollback and stale prepared event. |
+| `tests/test_foundation_group_tool_audit_adapter.py` | `b13549d970c741809d4a52ee4bbd5a9b0ffc2da4` | 5 named tests: witnessed adapter happy path, Foundation denial before append, coordinator/authorizer binding, factory composition and exact-scope authorization. |
+
+These are 49 identified test methods across four test files. This count is a source inventory only: **no test execution result is claimed in this documentation pass**. The test SQLite witness adapter and in-memory witness store are reference/test implementations, not evidence of production durability or an independent administrative boundary.
+
+### 47.5 Material open conditions and cross-domain boundary
+
+1. **No production witness adapter/provider is selected.** `AuditAppendWitnessStore` remains a Protocol; the in-memory implementation is explicitly a test double. The production/reference factory accepts a caller-supplied witness-store dependency and local audit connection; it does not select, provision or prove a production service, independent database, administrator or failure domain.
+2. **No authenticated complete-history contract is integrated into append.** The runtime append-witness Protocol exposes point reads, head, prepare/finalize and `list_prepared`; it does not expose authenticated enumeration of the full committed history or cryptographic verification of the per-event receipt. Structural receipt-field equality is not signature verification or proof of provider authenticity.
+3. **History proof is separate and not provider-integrated.** `AuditWitnessHistoryReader` and its signed manifest/page/checkpoint models are not wired into `AuditAppendWitnessStore` or `AuditAppendWitnessCoordinator`; no concrete production history provider or trusted-key bootstrap is established. A signed format alone does not prove completeness, immutable snapshot behavior, key provenance or independent administration.
+4. **Anchor remains separate and unimplemented as a production service.** `AuditAnchorStore` is a Protocol. A local valid hash chain or current anchor alone does not prove complete independently retained history.
+5. **EC-11 is not a substitute.** `audit_recovery_source.py` and the Independent Audit Recovery-Source Contract concern retained event metadata and restore/recovery proof. Their existence does not establish an EC-10 witness provider, authenticated witness history, or a production recovery source.
+6. **Production authorization/composition remains unproven.** The factory's injected Foundation authorizer and caller-supplied ports do not prove production session source, permission provisioning, least-privilege recovery operations, trusted key custody, scheduler/worker composition or deployed runtime wiring.
+7. **Required fault/operational acceptance remains open.** D05 calls for evidence around every outbox crash boundary, concurrent writers, stale heads, conflicting intents, witness outage, local backup rollback, exact receipt validation, and safe unknown-outcome/replay handling. Existing deterministic reference tests are positive evidence, but do not satisfy provider/production and cross-domain gates.
+
+**Disposition:** EC-10 remains bounded policy-approved-with-conditions only; D02 technical acceptance remains NOT GRANTED. No EC-10 producer row is declared CONFORMANT. No witness/anchor provider, key, credential, permission, retention period, recovery source, restore/replay authorization, schema/API migration, production deployment or activation is approved. D01 operational handling, D02 protocol/provider/receipt/history integration, D04 records lifecycle advice, Architecture/Security failure-domain and trust review, and AD-040 independent assurance remain outstanding. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.

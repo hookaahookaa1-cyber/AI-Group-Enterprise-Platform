@@ -170,6 +170,22 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             relay.relay_one(item.outbox_id)
         self.assertEqual(len(relay.pending()), 1)
 
+    def test_unknown_event_type_is_not_appended_or_acknowledged(self):
+        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
+
+        item = self.relay.pending()[0]
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "UPDATE tia_model_usage_audit_outbox SET event_type=%s WHERE outbox_id=%s",
+                ("unreviewed_event", item.outbox_id),
+            )
+        self.connection.commit()
+
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "unsupported model-usage audit event type"):
+            self.relay.relay_one(item.outbox_id)
+        self.assertEqual(self.repository.audit_events, ())
+        self.assertEqual(len(self.relay.pending()), 1)
+
     def test_reason_is_versioned_canonical_json_and_excludes_unapproved_payload(self):
         item = self.relay.pending()[0]
         reason = self.relay._reason(item)

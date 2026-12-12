@@ -113,3 +113,9 @@ These refinements narrow test discovery gaps only. They do not upgrade producer 
 Inventory §15 now consolidates the eight open D02 semantic questions against the Owner-led current-main review and the current adapter/contract/test blobs. It distinguishes evidence already present in the reference adapter tests from the unresolved semantics: stable source identity, D04 immutable-field bounds, authenticated transaction-owner binding, begin ambiguity, staged-receipt restart recovery, conflict preservation, adapter-specific exact absence, and exhaustive producer/port mapping.
 
 D02 remains NOT CROSS-DOMAIN ACCEPTED. The earlier conditional Architecture/Security review is not treated as approval for the four SQLite corrections. No runtime changes, producer migration or tests were executed. Continue only non-semantic evidence and docket work until required decisions are recorded.
+
+## Eleven injected/alternate audit ports mapped (12 December 2026)
+
+Inventory §16 now records current-main source blob SHAs, exact injected-port call sites, test composition paths and bounded D05 treatment for all 11 ports. The dispositions remain unchanged: TaskOutputAuditSink is included only for its five existing EC-07 actions; Workload Exchange is deferred as a candidate EC-01 source; Task Creation, Task Transition, Handoff, Operations Read and Evaluation Run are not included in EC-07; four talent/workforce profile and matching ports remain unclassified.
+
+This is a separate population from the 77 direct Foundation AuditEvent constructors. Test paths do not establish production wiring. Exact sink connection, source identity, actor/scope provenance, typed acknowledgement, read-back/recovery and witness receipt remain unknown per port. The Workload Exchange audit-after-credential-issue failure ordering is explicitly retained as a source-specific risk.

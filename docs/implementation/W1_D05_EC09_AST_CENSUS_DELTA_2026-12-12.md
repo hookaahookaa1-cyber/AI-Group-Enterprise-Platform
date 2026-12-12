@@ -54,7 +54,7 @@ This is the v2 builder used by the append-or-confirm path; the legacy builder re
 - **Action:** `tia.model_usage.{item.event_type}`, limited to the four EC-09 values: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
 - **Resource/scope/outcome:** `tia_model_usage`; reservation ID; exact `business:{item.business_id}`; source `item.lifecycle_status`.
 - **D05 disposition:** **WITNESS_REQUIRED** for `invocation_counted` and `invocation_outcome_uncertain`; **FOUNDATION_ONLY** for `reservation_created` and `released_before_invocation`; **UNKNOWN** for every other value.
-- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. This source-specific PostgreSQL model-usage reason does not have a corresponding D04-W1-EC09-002, D02, D01 or Architecture/Security acceptance in the inspected records; those reviews remain required. D05 mapping alone does not prove append/confirmation/acknowledgement behavior.
+- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. The source-specific reason representation is now covered by D04-W1-EC09-003 (canonical JSON and existing-field allowlist only). D02 source identity/preimage/typed acknowledgement/read-back/recovery, D01 UNKNOWN/conflict/quarantine, and Architecture/Security source review remain required. D05 mapping and D04 reason approval do not prove append/confirmation/acknowledgement behavior.
 
 ## 3. Conditions that remain open
 

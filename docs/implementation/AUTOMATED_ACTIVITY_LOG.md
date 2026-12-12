@@ -12363,3 +12363,11 @@
 - `a5d53ca070f6` test(foundation): cover conflict-preserving staged audit resolution
 
 <!-- activity-event:push:a5d53ca070f6aa863f8765630c75dd5ebc9a20fd -->
+
+## 2026-12-12T20:25:50.114Z — Push to refs/heads/feat/w1-d02-r6-conflict-disposition-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04709377dda2` test(foundation): assert explicit conflict for SQLite duplicate identity
+
+<!-- activity-event:push:04709377dda258bfba1c72eb271c830e9cf78e56 -->

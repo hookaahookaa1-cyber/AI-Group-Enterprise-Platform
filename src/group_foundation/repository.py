@@ -112,6 +112,13 @@ class RegistryRepository(Protocol):
     def get_policy(self, policy_id: str): ...
     def get_provider_usage_overrun_approval(self, artifact_id: str) -> ProviderUsageOverrunApproval | None: ...
     def get_approval_request(self, request_id: str) -> ApprovalRequest | None: ...
+    def get_evidence_record_by_ref(self, evidence_ref: str) -> EvidenceRecord | None: ...
+    def get_authority_rule(self, rule_id: str) -> ApprovalAuthorityRule | None: ...
+    def list_authority_rules(self, *, action: str | None = None, scope_key: str | None = None) -> tuple[ApprovalAuthorityRule, ...]: ...
+    def get_role_permission(self, mapping_id: str) -> RolePermissionGrant | None: ...
+    def list_assignments(self, *, employee_id: str | None = None, role_id: str | None = None) -> tuple[Assignment, ...]: ...
+    def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]: ...
+    def get_provider_usage_overrun_approval_by_request(self, request_id: str) -> ProviderUsageOverrunApproval | None: ...
     def list_evidence_records(self, *, resource_type: str | None = None, resource_id: str | None = None) -> tuple[EvidenceRecord, ...]: ...
     def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]: ...
     def get_scope_authorization_snapshot(
@@ -592,3 +599,49 @@ class InMemoryRegistryRepository:
         if resource_id is not None:
             records = (item for item in records if item.resource_id == resource_id)
         return tuple(sorted(records, key=lambda item: item.evidence_id))
+
+
+    def get_evidence_record_by_ref(self, evidence_ref: str) -> EvidenceRecord | None:
+        return next((item for item in self.evidence_records.values()
+                     if item.evidence_ref == evidence_ref), None)
+
+    def get_authority_rule(self, rule_id: str) -> ApprovalAuthorityRule | None:
+        return self.authority_rules.get(rule_id)
+
+    def list_authority_rules(
+        self, *, action: str | None = None, scope_key: str | None = None,
+    ) -> tuple[ApprovalAuthorityRule, ...]:
+        values = self.authority_rules.values()
+        if action is not None:
+            values = (item for item in values if item.action == action)
+        if scope_key is not None:
+            values = (item for item in values if item.scope_key == scope_key)
+        return tuple(sorted(values, key=lambda item: item.rule_id))
+
+    def get_role_permission(self, mapping_id: str) -> RolePermissionGrant | None:
+        return self.role_permissions.get(mapping_id)
+
+    def list_assignments(
+        self, *, employee_id: str | None = None, role_id: str | None = None,
+    ) -> tuple[Assignment, ...]:
+        values = self.assignments.values()
+        if employee_id is not None:
+            values = (item for item in values if item.employee_id == employee_id)
+        if role_id is not None:
+            values = (item for item in values if item.role_id == role_id)
+        return tuple(sorted(values, key=lambda item: item.assignment_id))
+
+    def list_permission_grants(self, *, subject_id: str | None = None) -> tuple[PermissionGrant, ...]:
+        values = self.grants.values()
+        if subject_id is not None:
+            values = (item for item in values if item.subject_id == subject_id)
+        return tuple(sorted(values, key=lambda item: item.grant_id))
+
+    def get_provider_usage_overrun_approval_by_request(
+        self, request_id: str,
+    ) -> ProviderUsageOverrunApproval | None:
+        matches = [item for item in self.provider_usage_overrun_approvals.values()
+                   if item.approval_request_id == request_id]
+        if len(matches) > 1:
+            raise ValueError("Approval request cannot bind multiple provider usage-overrun artifacts")
+        return matches[0] if matches else None

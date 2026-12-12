@@ -7274,3 +7274,14 @@
 - `2ee981ba1406` Merge pull request #1399 from hookaahookaa1-cyber/refactor/foundation-evidence-service-read-ports
 
 <!-- activity-event:push:2ee981ba140672d3c4907f8d41b99634ca33e0ea -->
+
+## 2026-12-12T03:13:35.855Z — PR #1399 closed: refactor(foundation): move evidence service to provider-neutral read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 032b317dddf8a9c3133e2dfc08d667de3aad7a5b
+- Base: main
+- Merged: true
+- Merge commit: 2ee981ba140672d3c4907f8d41b99634ca33e0ea
+
+<!-- activity-event:pull_request:closed:5787121023:032b317dddf8a9c3133e2dfc08d667de3aad7a5b -->

@@ -8463,3 +8463,11 @@
 - First line: Additional W1 D01/EC-02 source mapping recorded on the integrated batch branch.
 
 <!-- activity-event:comment:7654011728 -->
+
+## 2026-12-12T15:16:40.540Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37fb6306e27c` docs(tia): map all 77 producer rows to current source files
+
+<!-- activity-event:push:37fb6306e27c38009249ea349e4cbf71c33f5438 -->

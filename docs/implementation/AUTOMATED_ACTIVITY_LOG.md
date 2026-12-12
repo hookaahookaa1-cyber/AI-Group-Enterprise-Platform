@@ -8697,3 +8697,11 @@
 - First line: W1 inventory §§21–22 added from current-main source/test review.
 
 <!-- activity-event:comment:7654597216 -->
+
+## 2026-12-12T15:43:34.122Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `afa293238d73` docs(tia): map injected audit port ordering and recovery
+
+<!-- activity-event:push:afa293238d73540dd69f9649d9d146c48df23bca -->

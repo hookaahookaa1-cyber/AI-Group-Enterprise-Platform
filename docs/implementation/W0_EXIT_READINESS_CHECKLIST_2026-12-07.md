@@ -87,3 +87,49 @@ See [TIA Source Freshness and Offer Validity Working Matrix](../governance/TIA_S
 The current-main review found: legal due-obligations and invoice lists use fixed 500-row limits without pagination/completeness markers; budget reporting fails closed when 500 finance-control records are returned; tax-rule listing is exact-scope/jurisdiction/entity/period filtered but has no declared limit/page contract; ledger trial balance aggregates matching journals without a page/snapshot contract. Tested facades authorize before audit and propagate audit-sink exceptions, but this is not proof of durable production acknowledgement. General authorized list facades for legal entities/contracts and several finance resources were not established by the inspected service surface. Exact details and test names are in W0 §6.132.
 
 **Disposition:** source review complete for named paths; pagination/snapshot, >500 handling, completeness signalling, tax/legal read failure coverage, and concrete durable audit composition remain OPEN. No code, schema, API, permission or production behavior changed.
+
+
+---
+
+## Live continuation addendum — 9 December 2026
+
+**Refresh baseline:** `main` at `0043846c1bb23e1a18e224abe69f4065e238d4d2`. This addendum supplements the historical 7 December assessment above; it does not supersede the controlling W0–W7 tracker or claim phase acceptance.
+
+### Newly reconciled W0 evidence
+
+- The current source register now includes §§6.136–6.138: bounded TIA reference-model/service/repository/authorization/test crosswalk; AD-065 research source/test mapping; and AD-066 Company Factory source-to-test crosswalk.
+- PRs #1036 and #1037 established the AD catalogue/crosswalk integrity and mapped the D01–D09 Enterprise Batch test runner. This proves catalogue and test-runner coverage, not per-AD operational acceptance.
+- PRs #1058–#1066 add current-main evidence for AD-065 and AD-067–AD-073. Their dispositions remain capability-specific: partial foundations, designed-only or not assessable where the detailed source/specification or dedicated lifecycle is absent. A passing generic departmental batch is not evidence that every AD is implemented.
+- PR #1051's bounded D05/D06 read-path review remains the source baseline. PRs #1052 and #1055 address bounded legal/invoice overflow and tax read authorization/audit-failure tests; they do not establish pagination, stable snapshots, tax completeness, ledger completeness or durable independent audit acknowledgement.
+- PR #1258 now records a delegated D05/D06 domain contract for COMPLETE / INCOMPLETE / UNKNOWN results, keyset pagination, snapshot consistency and aggregate-read completeness. It is Draft/open, documentation-only, and pending review. It selects no page size, cursor lifetime, API/schema or runtime behavior.
+
+### W1 dependencies now visible to W0
+
+- PR #1257 records D02's internal design disposition for stable event identity, immutable equality, three-state append acknowledgement, exact-event read-back and transaction ownership. It is Draft/open and requires fresh Architecture/Security review; it is not cross-domain acceptance or implementation authority.
+- PR #1249 revalidates the generic Foundation append boundary on current main. PRs #1250, #1252 and #1253 remain Draft/open; D04 and D01 inputs are bounded and have not yet been reconciled into an accepted generic contract.
+- PR #1067 remains Draft/open and owns the Master Execution Plan and Phase Tracker paths. Do not edit those paths outside its existing ownership/review flow.
+
+### Remaining W0 exit evidence — unchanged/open
+
+1. Per-AD implementation/test/exact-head CI and operational evidence (or explicit source-backed not-implemented/not-applicable disposition) for AD-001..AD-073.
+2. D05/D06 read pagination, snapshot/high-water and completeness implementation/tests under the reviewed contract; tax list and ledger aggregate remain specific gaps.
+3. Source-specific freshness and offer-expiry policy/enforcement; D03/D05/D06 and EMP-001 decisions remain required.
+4. DEC-GROUP-004 dedicated Group Intelligence principal, exact-purpose cross-company read path, evidence access, complete enumeration and durable audit — dependent on accepted W1 controls.
+5. Third-party inventory read-only observation contract and acceptance matrix; no inventory authority or Group-owned stock is implied.
+6. TIA-wide record/field classification, audience/transfer, jurisdiction, retention/legal-hold basis and enforcement.
+7. Complete-enough audit producer/consumer/event-class/source/sink/acknowledgement/recovery census.
+8. Formal W0 exit review and required Owner acceptance.
+
+**Phase status:** W0 remains ACTIVE / NOT CLOSED. W1 / Issue #521 remains OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED. TIA production integration remains after accepted W7. This addendum is a status reconciliation only; it closes no workstream and authorizes no runtime, permission, provider, external action, deployment or production change.
+
+### D02 technical review of D05/D06 read-completeness contract — 9 December 2026
+
+D02 recorded an internal technical review on PR #1258 with disposition **ACCEPT-WITH-CONDITIONS for adapter/implementation planning only** (review comment #7565132143). The review accepts the domain semantics but requires the future adapter—not the caller—to establish snapshot/completeness; continuation binding to exact source, scope, normalized predicate, sort/version, snapshot and unique ordering key; explicit per-source consistency capabilities; aggregate reads under one snapshot; separation of read-operation completion from audit-history completeness; and preservation of existing fail-closed 500-row paths until tested replacement. It requires source capability, concurrent-write, page-boundary, empty/terminal, stale/invalid cursor, restart, aggregate, exact-scope and W1 audit-fault evidence.
+
+This is an internal D02 review only. It is not Architecture/Security acceptance, W1 durable-audit acceptance, AD-040 assurance or implementation authorization. The D05/D06 read-path workstream therefore remains OPEN pending the required reviews, implementation and exact-head tests.
+
+### TIA source freshness / offer-validity policy increment — 9 December 2026
+
+- PR #1261 records a delegated internal policy baseline grounded in the current TIA source models/services and DEC-TIA-DATA-001. It separates source publication/observation/collection/assessment, quote time, supplier-stated validity and analysis time; distinguishes EXPIRED_OFFER from VALIDITY_UNSPECIFIED; and defines conservative UNKNOWN/CONFLICTING/recheck behavior without inventing a universal TTL or numeric age threshold.
+- D02's bounded review on PR #1261 is **ACCEPT-WITH-CONDITIONS for contract/test planning only** (comment #7565290967). Conditions include canonical timestamp parsing before expiry evaluation; separate freshness dimensions; policy/state preservation in analysis snapshots; service-level handling of expired/unspecified-validity offers; no implicit external contact; source-specific hierarchy; and accepted W1 audit semantics.
+- This is a policy/technical planning increment only. D03 source appraisal, D05 jurisdiction/statutory rules, D06 financial-input rules, EMP-001/Owner commercial exception boundaries, D02 contract/implementation and exact-head tests remain open. No enum, schema, API, permission, evaluator, external contact or runtime behavior is authorized. W0 freshness/offer-expiry exit evidence remains OPEN.

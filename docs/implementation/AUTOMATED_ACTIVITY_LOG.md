@@ -9001,3 +9001,11 @@
 - `8f58eb7b0409` test(w1): assert typed D09 assessment absence after rollback
 
 <!-- activity-event:push:8f58eb7b0409856b6561c780d2dffd33c0f4fcd4 -->
+
+## 2026-12-12T16:23:26.960Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27e8e327415b` test(w1): align Catalog domain event names with policy
+
+<!-- activity-event:push:27e8e327415baf1b71773e141aad1e257ec87e30 -->

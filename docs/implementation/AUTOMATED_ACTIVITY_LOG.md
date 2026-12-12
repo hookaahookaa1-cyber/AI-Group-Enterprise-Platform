@@ -7198,3 +7198,11 @@
 - `306febbe0640` ci(foundation): include evidence read-port service changes
 
 <!-- activity-event:push:306febbe0640309abf99d0f34cee860275ea0ade -->
+
+## 2026-12-12T03:11:09.143Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de4d91311586` test(foundation): exercise evidence registry service on PostgreSQL
+
+<!-- activity-event:push:de4d913115861214420612364fa177c83e01ac20 -->

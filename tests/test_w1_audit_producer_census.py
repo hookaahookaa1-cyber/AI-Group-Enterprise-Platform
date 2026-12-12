@@ -39,8 +39,8 @@ def second():
             self.assertEqual(report["files_scanned"], 1)
             self.assertEqual(report["foundation_constructor_count"], 2)
             self.assertEqual(report["non_foundation_audit_event_constructor_count"], 2)
-            self.assertEqual(report["helper_definition_count"], 1)
-            self.assertEqual(report["helper_caller_candidate_count"], 1)
+            self.assertEqual(report["constructor_callable_count"], 2)
+            self.assertEqual(report["constructor_callable_caller_candidate_count"], 1)
             self.assertEqual(report["parse_error_count"], 0)
             self.assertEqual(
                 report["foundation_constructors"][0]["keyword_expressions"]["action"],

@@ -54,6 +54,12 @@ PR #1403 keeps the composed Foundation stores on their explicit positional `tupl
 - No legal/tax conclusion, HS classification, tariff/duty, FX, freight, insurance, Incoterm inclusion or regulatory approval is inferred from incomplete inputs.
 - Owner-reserved decisions, required independent reviews, branch protection, security checks and production gates remain in force.
 
+## W1 execution artifact started — 12 December 2026
+
+A working 77-row producer-to-sink inventory has been added at [`W1_PRODUCER_TO_SINK_CONFORMANCE_INVENTORY_WORKING_2026-12-12.md`](W1_PRODUCER_TO_SINK_CONFORMANCE_INVENTORY_WORKING_2026-12-12.md). It preserves the D05 row expressions and records actor, scope, transaction, sink, acknowledgement, exact read-back, recovery and test/CI dimensions as UNKNOWN where evidence is not yet established. It is explicitly incomplete and does not declare any producer conformant.
+
+The consolidated D02 proposal PR #1286 currently has no submitted review or review threads. The four SQLite reference-adapter gaps remain unchanged; implementation is held until fresh Architecture/Security disposition settles the semantics.
+
 ## Next dependency-safe action
 
 Continue the W1 contract gate before any producer migration or W2 start:

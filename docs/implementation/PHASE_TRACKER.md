@@ -3501,3 +3501,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Added `W2_ENTRY_PREFLIGHT_2026-12-12.md` to preserve the W2 contract scope, existing assets and dependency-safe implementation batches.
 - This is planning only: no W2 implementation, schema, migration, runtime composition, production queue, dashboard publication or assignment is started.
 - W2 remains BLOCKED / NOT ACCEPTED until W1/#521 exit evidence is accepted. W0 remains ACTIVE / NOT CLOSED; W3–W7 remain NOT ACCEPTED.
+
+
+## W1 FND-079 PostgreSQL model-usage reason increment — implementation in review, 2026-12-12
+
+- Recorded bounded D04-W1-EC09-003 for the FND-079 Foundation reason: deterministic compact JSON schema `tia.model_usage.audit.v1`, existing reference-only allowlist, optional source failure_code, and explicit prohibition of prompts/outputs/tokens/cost/provider payload/details_json/raw exception text.
+- Implemented the reason serializer in `PostgreSQLModelUsageAuditOutboxRelay` and added focused canonicalization/allowlist/worker attribution tests.
+- This is reason representation only. D02 source identity/preimage, typed append acknowledgement, complete read-back, transaction/restart recovery and PostgreSQL production conformance remain open; D01 conflict/quarantine and Architecture/Security source review remain open; AD-040 independent assurance remains outstanding.
+- Exact-head CI pending; no test pass is claimed. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

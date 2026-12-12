@@ -6781,3 +6781,11 @@
 - `b99d6d027cf8` feat(foundation): complete PostgreSQL permission and overrun repository methods
 
 <!-- activity-event:push:b99d6d027cf8ef1ec3433700afb2b7806e1d4324 -->
+
+## 2026-12-12T03:00:01.156Z — Push to refs/heads/feat/foundation-postgres-provider-overrun-approval: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `033467e0c527` feat(foundation): add provider-neutral overrun artifact read contract
+
+<!-- activity-event:push:033467e0c527f50c7c768b7f4fd5d95500c9ad6d -->

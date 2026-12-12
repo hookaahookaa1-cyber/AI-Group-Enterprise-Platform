@@ -143,3 +143,10 @@ This recommendation does not claim global exception sanitization. Logging, traci
 - W0: **ACTIVE / NOT CLOSED**; W1 remains **OPEN / BLOCKING W2**.
 
 This is a documentation-only technical recommendation. It changes no runtime, tests, schema, API, permissions, credentials, provider configuration, spending, retention, export, deployment, production behavior or external action. No application tests were run.
+
+
+## 9. Delegated D02 EC-09 relay-mapping decision addendum — 2026-12-12
+
+**Decision:** D02-W1-EC09-002 — ACCEPT-WITH-BOUNDS. The provider-usage Foundation relay now uses a versioned deterministic JSON reason (`tia.provider_usage.audit.v2`) with a stable receipt-evidence digest; the Foundation event ID, exact EC-09 action, actor, Business scope, reservation resource, outcome, correlation and timestamp remain unchanged. On duplicate/ambiguous append, the relay accepts only one exact same-ID event whose immutable content matches either the new v2 mapping or the exact pre-v2 legacy mapping reconstructed from the same source row. Conflicts, duplicate matches and unavailable read-back leave the source outbox pending. Existing legacy events are never rewritten or duplicated.
+
+This decision is limited to the EC-09 provider-usage relay. It does not accept the A9 provider-failure descriptor, change the legacy ToolBroker Foundation sink, introduce typed append receipts/completeness tokens, migrate other producer classes, or establish production durability. The A9 descriptor and independent hook/audit failure handling remain OPEN / NOT ACCEPTED pending D04/D02 source-boundary decisions and tests. See `W1_EC09_PROVIDER_USAGE_AUDIT_MINIMIZATION_DECISION_2026-12-12.md`.

@@ -8489,3 +8489,11 @@
 - First line: W1 source mapping continuation recorded in the integrated batch branch.
 
 <!-- activity-event:comment:7654085260 -->
+
+## 2026-12-12T15:17:49.654Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2ead58965a9a` docs(tia): map exact producer-family test assertions
+
+<!-- activity-event:push:2ead58965a9a8a4f9c0a77c04087beda3b23267f -->

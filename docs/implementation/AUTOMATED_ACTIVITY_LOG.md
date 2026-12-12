@@ -7477,3 +7477,14 @@
 - `5b158267aae2` fix(foundation): preserve legacy workforce verifier compatibility
 
 <!-- activity-event:push:5b158267aae2a3eb8630d3c53776e578e3633adf -->
+
+## 2026-12-12T03:20:35.689Z — PR #1400 synchronize: refactor(foundation): move authorization and identity services to read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5b158267aae2a3eb8630d3c53776e578e3633adf
+- Base: main
+- Merged: false
+- Merge commit: 484089541b3c35ccd23b264616fe4606cdc77a5a
+
+<!-- activity-event:pull_request:synchronize:5787187074:5b158267aae2a3eb8630d3c53776e578e3633adf -->

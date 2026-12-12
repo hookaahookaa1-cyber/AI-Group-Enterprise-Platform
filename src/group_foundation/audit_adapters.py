@@ -204,6 +204,10 @@ class SQLiteFoundationAuditAppendAdapter:
         )
         return True, True
 
+    def _begin(self) -> None:
+        """Isolated seam for deterministic transaction-begin fault injection."""
+        self._connection.execute("BEGIN IMMEDIATE")
+
     def _commit(self) -> None:
         """Isolated seam for deterministic lost-ack fault injection in tests."""
         self._connection.commit()
@@ -261,10 +265,12 @@ class SQLiteFoundationAuditAppendAdapter:
             raise ValueError("transaction_ref is valid only inside an active caller transaction")
 
         try:
-            self._connection.execute("BEGIN IMMEDIATE")
+            self._begin()
         except sqlite3.Error:
+            # Failure to acquire this attempt's transaction does not prove that
+            # an earlier attempt with the same identity did not commit.
             return FoundationAuditAppendReceipt.for_envelope(
-                envelope, AppendDisposition.REJECTED,
+                envelope, AppendDisposition.UNKNOWN,
             )
 
         try:

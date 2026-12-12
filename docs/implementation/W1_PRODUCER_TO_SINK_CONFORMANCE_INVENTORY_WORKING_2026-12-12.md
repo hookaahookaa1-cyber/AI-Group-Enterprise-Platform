@@ -3708,3 +3708,66 @@ Accordingly, an audit exception after successful reservation is a possible sourc
 | Human / Agent Match | Reservation precedes success audit; repository reservation tests | Atomic reserve-plus-audit semantics and audit-fault characterization |
 
 No code/test/schema/API/permission/event-class changes were made. No injected port is reclassified as a Foundation AuditEvent producer. No production composition, cross-stream bridge, durable receipt, restart reconciliation, or phase acceptance is inferred. D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 remains NOT ASSIGNED / NOT STARTED; W1 / Issue #521 remains OPEN / BLOCKING W2.
+
+
+## 59. Remaining three injected audit ports — lifecycle and profile-service assertion review — 12 December 2026
+
+This section completes the assertion-level pass for the three ports not expanded in §58. It is source/test characterization only.
+
+### 59.1 Task Lifecycle / Task Transition
+
+Inspected:
+- `src/group_operating_systems/tasks/lifecycle_application.py`
+- `tests/test_task_lifecycle_application_service.py`
+
+The service checks that task and execution-contract repositories share a connection. It also checks the assignee verifier's exposed connection when one is available; that does not validate the audit sink's connection. A transition runs inside the injected transaction context, performs the required output/approval checks, may resolve or release assignee capacity, saves the task, then calls `record_task_transition`.
+
+The focused test suite asserts trusted-context and Foundation denial, expected-version enforcement, evidence-backed review/completion gates, pending/final approval verification, assignment eligibility, and successful event actor/task-version fields. It also includes `test_audit_failure_rolls_back_lifecycle_transition`, which asserts that a failing fake sink leaves the task at its original Draft status/version.
+
+The rollback assertion proves the task repository state rolls back in the test's SQLite composition. It does not prove that every assignee-verifier side effect is part of the same physical transaction, that an injected production audit sink is enlisted, or that a typed Foundation receipt is durable/readable after restart. In particular, assignment resolution and capacity release are delegated side effects; the exact transaction relationship depends on the concrete verifier composition, not solely on the task/contract connection check.
+
+**Disposition:** Task Transition remains outside the approved EC-07 action boundary. No additional transition action or event class is inferred.
+
+### 59.2 Human Talent Profile
+
+Inspected:
+- `src/group_operating_systems/hr/service.py`
+- `tests/test_human_talent_registry.py`
+
+Create, update, current-profile read and historical-version read each call `record_profile_event` within the service's injected transaction context, after the corresponding repository operation. The service receives a transaction-context factory and a repository, but does not verify that the injected audit sink shares the repository connection.
+
+The focused tests assert profile read metadata and omission of competency details from the audit event; create/update/version preservation; and the exact action sequence `profile_created`, `profile_updated`, `profile_version_read`, `profile_read`. The denial test establishes that an unauthorized read is rejected. The reviewed tests do not inject audit failure for create/update/read/version-read and do not prove rollback, sink enlistment, typed receipt, durable Foundation mapping or restart read-back.
+
+**Disposition:** TalentProfileAuditSink remains UNCLASSIFIED / D05 DECISION REQUIRED. D04 purpose/minimization review remains required. Human talent profile events are not equated with Agent Capability profile events.
+
+### 59.3 Agent Capability Profile
+
+Inspected:
+- `src/group_operating_systems/workforce/agent_service.py`
+- `tests/test_agent_capability_registry.py`
+
+Create, update and current-profile read call `record_agent_profile_event` inside the injected transaction context after the repository operation. The service validates employee/principal binding and records a documented purpose. As with the human profile service, the source does not verify that the injected audit sink shares the repository connection.
+
+The focused tests assert actor permission selection, read action metadata, and the exact create/update/read action sequence: `agent_capability_profile_created`, `agent_capability_profile_updated`, `agent_capability_profile_read`. They exercise unauthorized-read denial. The reviewed tests do not inject audit failure across these operations and do not establish sink enlistment, durable typed receipt, Foundation stream mapping or restart read-back.
+
+**Disposition:** AgentCapabilityProfileAuditSink remains UNCLASSIFIED / D05 DECISION REQUIRED. D04 purpose/minimization review remains required. Agent capability data remains distinct from human talent data.
+
+### 59.4 Completion of the eleven-port assertion pass
+
+Sections §58–§59 now cover the eleven previously inventoried injected ports at source-order/test-assertion level. This closes an inventory task only; it does not close any W1 event-class or D02 requirement.
+
+| Port | Focused audit-fault evidence | Current boundary |
+|---|---|---|
+| Task Creation | Failing fake rolls back task and contract | Outside EC-07; production sink UNKNOWN |
+| Task Transition | Failing fake rolls back task state | Outside EC-07; delegated capacity side effects and production sink composition not fully proved |
+| Task Output | Submit/review rollback; replay preserves prior output | Five exact D05 EC-07 actions only; sink durability/composition UNKNOWN |
+| Handoff | Success and transition assertions; no complete audit-fault matrix established in reviewed tests | Outside EC-07 |
+| Operations Read | Denial prevents read/audit; no sink-failure/restart proof | Outside EC-07 |
+| Evaluation Run | Successful completion/replay assertions; no start/completion failure matrix | Outside EC-07 |
+| Workload Exchange | Success/replay/registration tests; no post-issuance audit-failure probe | Deferred EC-01 candidate |
+| Human Talent Profile | No injected audit-failure rollback test identified in reviewed file | UNCLASSIFIED / D05 decision required |
+| Agent Capability Profile | No injected audit-failure rollback test identified in reviewed file | UNCLASSIFIED / D05 decision required |
+| Human Talent Match | Reservation precedes success audit; no reserve-plus-audit fault test | UNCLASSIFIED / D05 decision required |
+| Agent Capability Match | Slot reservation precedes success audit; no reserve-plus-audit fault test | UNCLASSIFIED / D05 decision required |
+
+No code/test/schema/API/permission/event-class changes were made. No production sink, cross-stream bridge, typed durable receipt, restart reconciliation or W1 acceptance is inferred. D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 remains NOT ASSIGNED / NOT STARTED; W1 / Issue #521 remains OPEN / BLOCKING W2.

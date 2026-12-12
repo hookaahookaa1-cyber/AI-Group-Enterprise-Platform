@@ -43,6 +43,7 @@ on:
       - "src/group_foundation/registry_service.py"
       - "src/group_foundation/evidence.py"
       - "src/group_foundation/workforce_identity.py"
+      - "src/group_foundation/application.py"
       - "src/group_foundation/approval_workflow.py"
       - "src/group_foundation/permission_governance.py"
       - "src/group_operating_systems/workforce/postgres_agent_repository.py"

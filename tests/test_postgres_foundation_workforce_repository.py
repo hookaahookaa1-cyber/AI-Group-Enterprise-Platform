@@ -197,9 +197,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             request.request_id, actor_id=EMPLOYEE,
         )
         self.assertEqual(ApprovalRequestStatus.SUBMITTED, submitted.status)
-        reviewed = controller.review_approval_request(
-            request.request_id, reviewer_id="EMP-OWNER-REVIEW", approved=True,
-        ) if False else None
         self.repository.add_employee(Employee("EMP-OWNER-REVIEW", "Independent Reviewer", "human"))
         reviewed = controller.review_approval_request(
             request.request_id, reviewer_id="EMP-OWNER-REVIEW", approved=True,

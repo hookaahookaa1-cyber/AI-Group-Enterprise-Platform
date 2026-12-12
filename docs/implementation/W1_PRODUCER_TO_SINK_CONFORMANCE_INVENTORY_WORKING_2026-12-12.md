@@ -1811,3 +1811,52 @@ The initial inventory header's recorded baseline was stale by the time of this r
 **Operational conclusion:** preserve the authorization outcome as DENIED/NOT_FOUND; track denial-event delivery separately as UNKNOWN / NOT_PROVEN. The fixed local diagnostic is best-effort only and is not an incident, alert, acknowledgement or on-call signal.
 
 **Decision boundary:** D01 Option A (trusted exact-scope incident/notification creation) is recommended in the gap-review document for design review only, NOT ACCEPTED. It requires D01/D02/D05/D04 and Architecture/Security decisions, trusted source identity, exact permission and scope rules, same-identity conflict behavior, transaction/recovery tests. No implementation or new event schema is authorized by this mapping.
+## 12. FND-001–FND-077 current-main source/line revalidation (12 December 2026)
+
+**Baseline:** `main` = `298d551de3e6c2eb998dfac44131bd2e618e6170`. D05 row schedule blob: `c66cfc08307fe747ab5e73073178adce2156b6b3`. The 77 rows resolve to 21 source files. Current line numbers below are the actual `AuditEvent(...)` constructor positions observed in each current-main file (FND-062 is the TIAApplication helper constructor); they may differ from historical D05 line references.
+
+| D05 rows | Current source file | Current-main blob SHA | Constructor line(s), in row order |
+|---|---|---|---|
+| FND-001–011 | `src/group_foundation/access_control.py` | `67bdb1cce24642e6f7e2071e45376afb3b902f13` | 136, 151, 160, 169, 178, 186, 195, 207, 223, 238, 247 |
+| FND-012–017 | `src/group_foundation/permission_governance.py` | `8a7d16a323c36a2923b17438442196d9e66d37ff` | 57, 87, 109, 142, 187, 205 |
+| FND-018–027 | `src/group_foundation/approval_workflow.py` | `a7372990c0674e15e228c0479c42801a86ba39ed` | 71, 137, 211, 236, 274, 319, 326, 348, 379, 437 |
+| FND-028–031 | `src/group_foundation/scoped_access.py` | `65e91f792ca0666064f9faedc876c2edf404b035` | 150, 241, 269, 288 |
+| FND-032–033 | `src/group_foundation/request_boundary.py` | `c2849cd7aa149527340b4f8b699201f785835a39` | 86, 99 |
+| FND-034–035 | `src/group_foundation/workforce_identity.py` | `14253c06b6bb19da29ac8a148b111705a7d58a28` | 69, 76 |
+| FND-036–054 | `src/group_foundation/application.py` | `222590f30a1e7f61f5344c4ec3842dd8cc656ad2` | 161, 176, 200, 220, 239, 263, 282, 379, 438, 458, 477, 510, 535, 575, 583, 612, 968, 1023, 1042 |
+| FND-055 | `src/group_foundation/governance.py` | `74f530364dffee027d72f3225966814066502d2e` | 253 (shared `_audit` helper constructor; D05 caller set remains bounded to four exact callers) |
+| FND-056–057 | `src/group_foundation/evidence.py` | `7e6378694d65ee288cbf1e8949860f31e508e572` | 231, 324 |
+| FND-058–059 | `src/group_foundation/sod_policy_registry.py` | `f060886ad868a4b08a355a0d12f81fb5ef4e158b` | 141, 210 |
+| FND-060 | `src/group_foundation/registry_service.py` | `f18607ac2a0b011de6d149deced1ea7492acd92a` | 18 (shared helper; only D05-bounded resource set applies) |
+| FND-061 | `src/tia/agents/audit_sink.py` | `e9c66bb7acf0f890dd1426b55e566ae38d01b50e` | 71 |
+| FND-062 | `src/tia/application.py` | `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5` | 107 (helper constructor); 26 `_audit` call expressions are helper fan-in, not additional constructors |
+| FND-063–064 | `src/tia/agents/reconciliation_outbox.py` | `7220b6e62d7280fcc42f24f9e54b898191a4f30a` | 53, 142 |
+| FND-065 | `src/tia/agents/model_usage_audit.py` | `a6f13df53bcc372b21ebbf36ccc104c6a2763a85` | 220 |
+| FND-066–069 | `src/group_operating_systems/catalog/approval_application.py` | `3c44bb503c2c163e1302cc582ec2cc42545e6cdc` | 422, 476, 488, 540 |
+| FND-070–073 | `src/group_operating_systems/strategy/venture_task_binding_application.py` | `daa45f3b67f0599a87b8a233b657829741c13f34` | 342, 397, 415, 432 |
+| FND-074 | `src/group_operating_systems/strategy/company_provisioning.py` | `d50b3d5de8879b21477eff49d9228bf5c8f3b9e3` | 415 |
+| FND-075 | `src/group_operating_systems/workforce/company_factory_fit_service.py` | `109f110944a35aa6dec5ec5f3374ba97f592edcf` | 189 |
+| FND-076 | `src/group_operating_systems/strategy/company_factory_owner_decision.py` | `e253ce9152e27d1343473a765b38955c29b98120` | 272 |
+| FND-077 | `src/group_operating_systems/strategy/company_factory_workforce_preparation.py` | `961edcb34d86a9f4e70af660e32d993d37c3ab32` | 469 |
+
+**Count reconciliation:** ordered constructor positions sum to 77 rows across 21 files. This confirms the bounded source-location census at this `main` SHA; it does not prove that no alternate producer, dynamic constructor or uninspected composition exists outside the D05 schedule.
+
+## 13. Test-suite mapping — evidence pointers, not row-level conformance
+
+These are current-main test files identified as relevant source-family evidence. File-level association does not prove every row is asserted, nor production composition, typed acknowledgement, exact-event read-back, restart recovery or independent witness receipt.
+
+| Source family / D05 rows | Relevant test files identified | Coverage boundary |
+|---|---|---|
+| AccessController and scoped access (FND-001–011, FND-028–031) | `tests/test_scoped_access_control.py`; `tests/test_postgres_foundation_workforce_repository.py`; `tests/test_operations_tool_adapters.py` | Positive grant/revoke, scoped authorization, representative denial append failure and transactional adapter cases; not a complete row-level witness map. |
+| Permission/role governance (FND-012–017) | `tests/test_role_permission_registry.py`; `tests/test_decision_policy_governance.py` | Relevant registry/governance tests located; exact per-row append-failure and read-back assertions need line-level confirmation. |
+| Approval workflow (FND-018–027) | `tests/test_approval_workflow.py`; `tests/test_postgres_foundation_workforce_repository.py` | Positive approval/workflow evidence; no inference that each transition has D02 receipt/recovery probes. |
+| Request boundary and identity lifecycle (FND-032–050) | `tests/test_request_boundary.py`; `tests/test_trusted_identity.py`; `tests/test_identity_lifecycle.py`; `tests/test_session_administration_atomicity.py` | Authentication/session/identity families found; identity namespace, external identity, session transaction and exact event recovery remain separate questions. |
+| Evidence and audit-history helper (FND-051–052, FND-056–057) | `tests/test_evidence_registry.py`; `tests/test_session_administration_atomicity.py` | Evidence lifecycle and audit-history read tests found; EC-05 exclusions remain exclusions from this witness schedule, not from native controls. |
+| Workforce SoD and governance (FND-053–055, FND-058–060) | `tests/test_foundation_sod_policy_registry.py`; `tests/test_foundation_sod_sqlite_integration.py`; `tests/test_decision_policy_governance.py`; `tests/test_foundation.py`; `tests/test_registry_owner_write_atomicity.py`; `tests/test_sqlite_persistence.py` | SoD/decision-policy/registry families identified; shared helper dynamic resource sets and exact caller completeness remain bounded by separate D05 reviews. |
+| TIA tool invocation (FND-061) | `tests/test_tia_foundation_audit_sink.py`; `tests/test_tia_foundation_authorizer.py` | Direct sink tests exist; no integrated ToolBroker→concrete sink test identified for append rejection, append-then-error, outer rollback and lost acknowledgement. |
+| TIA application audit (FND-062) | `tests/test_tia_application.py`; `tests/test_tia_operational_assessment_orchestration.py`; `tests/test_api_tia_requests.py` | 26 helper calls fan into one constructor. Two operational-assessment actions remain UNKNOWN / NOT_PROVABLE and are not proven by the service orchestration tests. |
+| Provider reconciliation/model usage (FND-063–065) | `tests/test_tia_postgres_model_usage_audit.py` plus provider usage/reconciliation test families | Model-usage relay coverage identified; exact test path/assertion map for both reconciliation outboxes remains NOT MAPPED. |
+| Catalog approval and venture task binding (FND-066–073) | Relevant source modules confirmed; matching test paths not reliably identified in this bounded search | **NOT MAPPED** — search absence is not proof of absent tests. |
+| Company Factory (FND-074–077) | `tests/test_strategy_company_provisioning.py`; additional exact row-level tests NOT MAPPED | Provisioning suite identified; workforce fit, Owner decision and workforce preparation assertions need explicit mapping. |
+
+**Next closure pass:** inspect exact assertions and caller composition for NOT MAPPED families; add row-level test names/line ranges and classify each test as direct producer, service, adapter, persistence, recovery or integration evidence. No row is upgraded to CONFORMANT by this index.

@@ -271,3 +271,13 @@ No runtime/test changes, no application tests, no D05 boundary change, and no co
 Inventory §33 now separates domain-artifact/domain-event tests from Foundation AuditEvent mirror evidence. The inspected Owner-decision lifecycle test verifies approval-request audit outcomes but does not assert the distinct `company_factory.owner_decision.create` event. Workforce-preparation tests verify draft artifact/round-trip/no activation and duplicate no-second-audit-count, but not the exact create tuple or append-failure rollback. The D09 fit E2E test verifies the persisted fit/provenance and no workforce side effects, but not the Foundation fit-event tuple. Catalog tests are repository-level only; they do not instantiate the application service or fault-inject the Foundation mirror append.
 
 The next bounded test package is exact Foundation tuple assertions plus append-rejection/append-then-error rollback for the three Company Factory/D09 services and Catalog create/transition service paths. Lost-ack/UNKNOWN handling remains gated by D02. No source/runtime/test changes, no application tests, and no conformance promotion. D02 remains NOT CROSS-DOMAIN ACCEPTED; Architecture/Security and AD-040 remain outstanding.
+
+
+
+## EC-07 service-level test implementation matrix (12 December 2026)
+
+Inventory §34 converts the §33 bounded gaps into exact implementation-ready assertions for four paths: Company Factory Owner-decision create, D09 workforce-preparation create, D09 workforce-fit assess, and Catalog approval create/transition. It records each expected Foundation event identity/action/resource/actor/scope/outcome and the rollback assertions required for append rejection and append-then-error.
+
+The matrix keeps separate evidence streams separate: approval-request lifecycle vs Owner-decision create mirror; preparation/fit artifacts vs Foundation mirrors; Catalog's versioned domain-event stream vs Foundation AuditEvent. It also preserves Catalog's per-call UUID event identity and canonical scope-key format, and treats read audit actions as access-attempt records rather than history completeness.
+
+This is a test design plan only. No test code was added or run, no runtime changes were made, no D05 set was expanded, no D02 lost-ack semantics were inferred, and no row was promoted to CONFORMANT. D02 remains NOT CROSS-DOMAIN ACCEPTED; W1/#521 remains OPEN / BLOCKING W2.

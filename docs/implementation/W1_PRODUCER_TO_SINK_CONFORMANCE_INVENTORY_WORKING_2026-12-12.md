@@ -1934,3 +1934,37 @@ Keep the four adapter corrections and all producer migration blocked until the a
 - TaskOutput is included only for the five exact D05 actions above; its production sink/ack remains UNKNOWN. Other ports keep their existing deferred/not-included/unclassified dispositions.
 
 **Count reconciliation:** 11 injected/alternate ports remain separate from 77 direct Foundation constructors. Their test-path mapping is now explicit; concrete sink composition, source identity, typed acknowledgement, read-back/recovery and independent witness behavior remain open per port.
+
+
+## 17. EC-02 scoped authorization — exact denial/allow evidence and operational handoff boundary (12 December 2026)
+
+**Current-main evidence baseline:** `main` at `298d551de3e6c2eb998dfac44131bd2e618e6170`. Source/test references below were re-fetched from that exact baseline during this pass.
+
+| Evidence item | Current-main reference | Established fact | Limit / open proof |
+|---|---|---|---|
+| Shared producer | `src/group_foundation/scoped_access.py` — `65e91f792ca0666064f9faedc876c2edf404b035` | `require_scope` emits FND-028 denial through `_append_denial_audit` and FND-029 allowed event through direct `append_audit`; denial helper preserves the primary denial if append or logger handling fails. | Denial delivery is best-effort; allowed append failure propagates. Neither path has typed receipt or same-event resolution. |
+| Legacy Business producer | `src/group_foundation/access_control.py` — `67bdb1cce24642e6f7e2071e45376afb3b902f13` | Observed legacy Business denial branches use the inherited denial helper; allowed event append remains direct. | Raw compatibility actor input is not itself trusted identity proof; caller-specific identity binding remains required. |
+| Focused test file | `tests/test_scoped_access_control.py` — `52aece8261fb99987c4311f58c9670e13f14dfd5` | Named tests: `test_denial_audit_append_failure_preserves_scoped_access_denial_and_emits_safe_diagnostic`; `test_missing_scope_audit_append_failure_preserves_record_not_found`; `test_legacy_business_denial_audit_append_failure_preserves_record_not_found`; `test_logging_failure_does_not_replace_primary_scoped_denial`. | Representative paths only. These tests do not establish durable event delivery, typed acknowledgement or production adapter behavior. |
+| Scoped grant/revoke fault probes | Same test file | `test_sqlite_scoped_grant_audit_rejection_rolls_back_grant`, `test_sqlite_scoped_grant_append_then_error_rolls_back_grant_and_audit`, `test_sqlite_scoped_revoke_audit_rejection_rolls_back_revocation`, and `test_sqlite_scoped_revoke_append_then_error_rolls_back_revocation_and_audit` exercise mutation/audit rollback in the SQLite reference repository. | These concern grant/revoke mutation transactions, not FND-028/029 authorization evaluation delivery; not production adapter or independent witness proof. |
+| D02 authorization characterization | `docs/implementation/W1_D02_EC02_AUTHORIZATION_APPEND_IDENTITY_CURRENT_MAIN_REVALIDATION_2026-12-10.md` — `9d5e22569bf4f7ed26149e1a2609c86619db57e4` | Scoped IDs are fresh UUIDs; legacy IDs include random and `len(audit_events)` forms. Correlation is not event identity. The stored AuditEvent scope is one-level most-specific `scope_key`, not the complete typed Group/Company/Business tuple. | No persisted source transition identity, idempotent retry identity, typed append receipt or exact event-ID read-back. |
+| D01 operational-channel review | `docs/implementation/W1_D01_EC02_DENIAL_AUDIT_OPERATIONAL_CHANNEL_GAP_REVIEW_2026-12-10.md` — `9d770b81ded9dc80c4daf5ec356ab5c0812e32b2` | Trusted `IncidentApplicationService` has no create/open method; trusted `InternalNotificationService` has no create method. Low-level registry/inbox writes bypass trusted context/scope controls; SLA incident handler is source-specific and is not a generic exception channel. | Option A (extend trusted application boundaries) is a design-review recommendation only, NOT ACCEPTED. No incident/notification channel is authorized by this mapping. |
+
+### Exact residual tests and semantics
+
+The bounded current-main review did not identify:
+1. A legacy Business `AccessController.require` append-failure test where the Business exists and the primary result is `AccessDeniedError` (the existing legacy fault test exercises missing Business / `RecordNotFoundError`).
+2. An allowed-path append-failure test for either `require` or `require_scope`.
+3. Append-then-error, lost-commit-acknowledgement or exact same-event read-back tests for these authorization producers.
+4. Stable event-identity, duplicate retry, process-restart or concurrent duplicate tests for these authorization producers.
+5. Branch-by-branch exact event-tuple assertions for all eight scoped denial conditions and the allowed event.
+
+These are test-discovery findings, not a mandate to add tests or change runtime semantics before D02 acceptance. The current implementation asymmetry must remain explicit: a failed denial append preserves DENIED/NOT_FOUND while delivery remains UNKNOWN / NOT_PROVEN; an allowed append failure propagates and its commit state may be UNKNOWN.
+
+### Scope and actor provenance constraints
+
+- `require_scope` receives a typed Foundation `Scope`, validates hierarchy, and derives the most-specific resource and single-level `scope_key`. The AuditEvent does not preserve the full typed tuple or historical parent-child proof.
+- `actor_id` is the exact method argument. A Foundation trusted-context wrapper may resolve it to an employee ID, but a raw compatibility actor, principal ID, worker ID and employee ID must not be conflated.
+- Dynamic `permission` is copied to `AuditEvent.action`; the D05 row remains UNKNOWN until exact reachable caller values, active catalogue membership and approved bounded field grammar/length are established.
+- FND-028 and FND-029 remain UNKNOWN / NOT_PROVABLE. No producer conformance, witness mapping, D01 operational closure or D02 acceptance is inferred.
+
+**Execution boundary:** source/test/documentation mapping only. No runtime code, tests, schema, permission, API, incident/notification service, provider, credential, key, retention, export or deployment change was made; no application tests were run in this pass.

@@ -721,3 +721,15 @@ class PostgreSQLFoundationWorkforceRepository:
                 tuple(values),
             ).fetchall()
         return tuple(Business(*row) for row in rows)
+
+
+    def list_roles(self, *, title: str | None = None) -> tuple[JobRole, ...]:
+        query = "SELECT role_id,title,department_id FROM job_roles"
+        params: tuple = ()
+        if title is not None:
+            query += " WHERE lower(title)=lower(%s)"
+            params = (title,)
+        query += " ORDER BY role_id"
+        with self._read_transaction():
+            rows = self._connection.execute(query,params).fetchall()
+        return tuple(JobRole(*row) for row in rows)

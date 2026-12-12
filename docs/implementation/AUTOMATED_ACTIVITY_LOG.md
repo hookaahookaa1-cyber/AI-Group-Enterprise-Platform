@@ -13260,3 +13260,13 @@
 - `b75f267cb5fb` docs(w1): align EC09 census delta with existing decisions
 
 <!-- activity-event:push:b75f267cb5fb4306b089d5ec9b0d4d0561be00a9 -->
+
+## 2026-12-12T20:44:24.792Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7659519037
+- First line: ## EC-09 cross-domain scope correction — PR #1419 merged
+
+<!-- activity-event:comment:7659519037 -->

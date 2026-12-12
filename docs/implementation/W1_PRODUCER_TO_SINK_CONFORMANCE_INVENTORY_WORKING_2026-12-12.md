@@ -2895,3 +2895,14 @@ Extended `tests/test_catalog_approval_application_service.py` (the existing focu
 The existing service fixture's `fail_audit` path inserts the Foundation mirror and then raises, so it specifically exercises transaction rollback after the append side effect. Existing transition append-then-error coverage remains in place.
 
 **Execution status:** authored only; not run. No Catalog application-service test pass is claimed. The fake Foundation fixture is test-only and does not establish production composition or independent witness durability. No D05 action set expansion or D02 recovery semantics are implied.
+
+
+## 38. EC-07 append-rejection symmetry completion — authored, execution pending (12 December 2026)
+
+Added the missing pre-append rejection cases to complement the existing append-then-error cases:
+
+- Owner-decision create: Foundation append rejection now asserts rollback/absence of the immutable decision, scoped approval request and audit mirror.
+- D09 workforce fit: added append-then-error rollback alongside the existing append-rejection case; both assert absence of the immutable assessment and Foundation mirror.
+- Catalog application service: the test-only Foundation fixture now supports rejection before insert. Added create and submit-transition rejection tests asserting rollback of the case/domain event and preservation of the prior transition snapshot. Existing create and transition append-then-error cases remain.
+
+Together with §§35–37, the service-level test package now has positive exact-event assertions and both failure shapes across the Owner-decision, D09 preparation, D09 fit and Catalog paths. This remains authored test code only. No test execution or pass is claimed; no runtime changes or conformance promotions are made.

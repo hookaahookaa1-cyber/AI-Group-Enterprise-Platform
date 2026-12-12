@@ -13198,3 +13198,11 @@
 - `9139d2861690` docs(w1): align EC09 row status with existing cross-domain decisions
 
 <!-- activity-event:push:9139d286169005ed91db4bf022e69da40f04ff80 -->
+
+## 2026-12-12T20:43:24.342Z — Push to refs/heads/docs/w1-ec09-cross-domain-status-reconcile-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `13431168ade2` docs(governance): clarify EC09 cross-domain decision scope
+
+<!-- activity-event:push:13431168ade241003af6109561aa637b0245d704 -->

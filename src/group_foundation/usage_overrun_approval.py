@@ -173,7 +173,12 @@ class FoundationProviderUsageOverrunApprovalVerifier:
         connection = getattr(self._repository, "connection", None)
         owns_transaction = False
         try:
-            owns_transaction = connection is not None and not connection.in_transaction
+            if connection is not None:
+                info = getattr(connection, "info", None)
+                if info is not None and hasattr(info, "transaction_status"):
+                    owns_transaction = info.transaction_status == 0
+                else:
+                    owns_transaction = not bool(connection.in_transaction)
             if owns_transaction:
                 connection.execute("BEGIN")
             valid = self._verify_snapshot(artifact_id, expected=expected, now=now)
@@ -181,8 +186,15 @@ class FoundationProviderUsageOverrunApprovalVerifier:
                 connection.execute("COMMIT")
             return valid
         except Exception:
-            if owns_transaction and connection.in_transaction:
-                connection.execute("ROLLBACK")
+            if owns_transaction:
+                info = getattr(connection, "info", None)
+                active = (
+                    info.transaction_status != 0
+                    if info is not None and hasattr(info, "transaction_status")
+                    else bool(getattr(connection, "in_transaction", False))
+                )
+                if active:
+                    connection.execute("ROLLBACK")
             return False
 
     def _verify_snapshot(

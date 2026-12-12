@@ -7844,3 +7844,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48925387222:1:failure -->
+
+## 2026-12-12T03:30:53.896Z — Push to refs/heads/feat/tia-postgres-foundation-candidate-verification: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eee2f4551918` fix(tia): preserve legacy Foundation candidate adapter compatibility
+
+<!-- activity-event:push:eee2f4551918c6f8b0538243fc3b33d9af834616 -->

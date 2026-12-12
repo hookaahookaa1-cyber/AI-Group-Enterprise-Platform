@@ -465,3 +465,20 @@ PR #1400 merged as `a8f43c5413c260ba48f96a1c41fa3fc8f3529693`.
 1. Refactor remaining FoundationApplication collection reads and inject PostgreSQL identity binding/session/workload-replay stores rather than selecting SQLite based only on a generic connection.
 2. Implement PostgreSQL FoundationCandidateVerificationAdapter over the provider-neutral workforce/identity/assignment ports and complete direct/indirect SQLite census.
 3. Compose full PostgreSQL FoundationApplication and prove exact same-connection identity, authorization, audit, workforce/capability, task and effect participation. No cutover until reconciliation and W1 Architecture/Security gates pass.
+
+
+## 30. FoundationApplication PostgreSQL identity/replay composition completed — 2026-12-12
+
+PR #1401 merged as `0ff2e9fc82f9ffd229585007c6c02c30cc4c61a8`.
+
+- FoundationApplication registry reads now use repository ports; Company/Business listing exists in PostgreSQL and in-memory adapters.
+- PostgreSQL identity-binding and identity-session stores are composed from the PostgreSQL Foundation repository.
+- PostgreSQL workload replay store is created at the application composition boundary only when the connection is idle; the application commits its own replay-table bootstrap and rejects active caller transactions.
+- SQLite selection is based on sqlite3 connection type; no generic psycopg connection is passed into SQLite adapters.
+- PostgreSQL conformance **448 passed** (48925027240); Final Enterprise Batch Acceptance **SUCCESS** (48925027461); Project Activity Ledger **SUCCESS** (48925027221).
+
+### Next implementation increment
+
+1. Implement PostgreSQL FoundationCandidateVerificationAdapter over provider-neutral workforce/identity/assignment reads and test candidate plus separation-of-duties outcomes.
+2. Complete direct/indirect SQLite census across Foundation/TIA: connection identity, transaction ownership and cross-store audit event classes.
+3. Run full FoundationApplication acceptance over PostgreSQL with exact same-connection identity, authorization, audit, workforce/capability, task and effect participants. No migration/cutover until reconciliation and W1 Architecture/Security gates pass.

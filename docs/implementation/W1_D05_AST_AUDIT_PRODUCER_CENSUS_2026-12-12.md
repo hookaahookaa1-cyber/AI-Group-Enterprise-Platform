@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12  
 **Issue:** #1415  
-**Status:** implementation candidate; exact-head CI pending.
+**Status:** merged and validated; current-main AST census artifact retained by workflow run #49023289248.
 
 ## Scope
 
@@ -16,6 +16,29 @@ The utility scans Python files under src/ using the standard-library AST parser.
 6. Parse errors and total scanned files.
 
 A dedicated GitHub Actions workflow runs fixture tests, generates a JSON artifact and publishes a compact count summary.
+
+## Exact-head result — 12 December 2026
+
+PR #1416 merged to main as `f650f8cbaf33b77e38939e578681c84de1cbbf02`. Exact-head W1 D05 AST Census run `49023289248` passed four fixture tests and generated artifact `16637424086` at tested head `e9d153c95682af348c9d736fcd935950a277321e`. Final Enterprise Batch run `49023289264` passed **1,052 tests, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run `49023289259` succeeded.
+
+| Measure | Result |
+|---|---:|
+| Python source files scanned | 411 |
+| Python parse errors | 0 |
+| Direct Foundation AuditEvent constructor expressions | 82 |
+| Constructor-containing callables | 66 |
+| Same-class/same-module caller candidates | 92 |
+| Direct non-Foundation *AuditEvent constructor expressions | 1 |
+| Audit-like method-call candidates | 560 |
+| Audit/witness type declarations | 61 |
+| Audit-like port declarations | 24 |
+
+Reconciliation:
+- Three constructor expressions are read-side reconstruction, not producer writes: `sqlite_repository.py:673` (`_load_records`), `sqlite_repository.py:1202` (`list_audit_events`) and `postgres_audit_store.py:169` (`list_audit_events`).
+- Excluding those leaves **79 producer callsites**: the existing 77-row schedule plus two additional EC-09 source rows.
+- FND-078 is `ReconciliationOutboxRelay._provider_usage_event` at `tia/agents/reconciliation_outbox.py:220`; FND-079 is `PostgreSQLModelUsageAuditOutboxRelay.relay_one` at `tia/agents/postgres_model_usage_audit.py:171`.
+- Their bounded D05 mappings reuse the existing EC-09 finite action/outcome decisions only. The versioned addendum is `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md`; decision-register entry D05-W1-ROW-002 records the source-row mapping.
+- The JSON artifact is retained by GitHub Actions for 14 days. Re-run the workflow to produce a fresh census after source changes.
 
 ## Interpretation rules
 

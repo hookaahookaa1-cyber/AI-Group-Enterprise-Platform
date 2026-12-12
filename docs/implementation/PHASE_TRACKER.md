@@ -3486,11 +3486,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - This TIA-side increment is parallel non-production work only. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
 
-## W1 D05 AST audit producer census — 2026-12-12
+## W1 D05 AST audit producer census — merged 2026-12-12
 
-- Issue #1415; implementation branch `feat/w1-d05-ast-producer-census-20261212`.
-- Added a standard-library AST scanner for Foundation AuditEvent constructors, imported aliases, qualified references, helper-definition/caller candidates, separate non-Foundation AuditEvent models, audit-like call candidates and parse errors.
-- Added fixture tests and a GitHub Actions workflow that generates a JSON artifact plus count summary on PR/main.
-- Static helper/call matching is explicitly candidate-only; no runtime reachability, D05 policy eligibility, D02 conformance or witness status is inferred.
-- Exact-head CI and generated census pending; no counts or test pass claimed yet.
+- Issue #1415 closed by PR #1416, merged to main as `f650f8cbaf33b77e38939e578681c84de1cbbf02`; exact tested head `e9d153c95682af348c9d736fcd935950a277321e`.
+- Exact-head W1 D05 AST Census run 49023289248: 4 fixture tests passed; 411 Python files scanned; 0 parse errors; artifact 16637424086. Final Enterprise Batch run 49023289264: **1,052 passed, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run 49023289259 succeeded.
+- Census: 82 direct Foundation AuditEvent constructor expressions; 66 constructor-containing callables; 92 same-class/same-module caller candidates; 560 audit-like calls; 61 audit/witness type declarations; 24 audit-like port declarations.
+- Three constructors are read-side reconstruction, leaving 79 producer callsites. The existing 77-row schedule is extended by FND-078 (provider usage v2) and FND-079 (PostgreSQL model usage), mapped to existing EC-09 dispositions in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md` and decision D05-W1-ROW-002.
+- The AST/caller/port inventories are source evidence only; runtime reachability, D02 conformance, D04 metadata approval, witness coverage and independent assurance remain separate.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

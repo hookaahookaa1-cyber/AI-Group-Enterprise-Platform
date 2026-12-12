@@ -361,3 +361,26 @@ The first focused workflow run `48999572134` failed four subtests in the FND-039
 After correcting the test fixture to use an unassigned role for FND-041, the dedicated `W1 FND-039-042 Workload Authentication Audit Tests` workflow passed at code/test commit `deb673a5a6c2b0fb05ba2575d0bad7b6f2f0e361`: **7 tests, 0 failures, 0 errors** (run `48999748171`). This includes the complete FND-039–041 append-rejection/append-then-error matrix, all four exact event tuple assertions, and both FND-042 session/event rollback-after-reopen tests.
 
 At the same code/test commit, Group Operating Systems Reference Persistence Tests passed (run `48999748077`) and EC-06 Owner Registry Transaction Tests passed (run `48999748084`). EC-07 focused run `48999748136` and Final Enterprise Batch run `48999748113` were cancelled during later documentation commits; no pass is claimed for those specific runs. The last successful EC-07 run and 1,052-test enterprise batch remain the runs at earlier code/test commit `93e97c98` (runs `48998737429` and `48998737430`). The FND-039–041 audit-append exception behavior remains a documented gap, not changed by this test-only work. No producer row is promoted; W1/#521 remains OPEN / BLOCKING W2, and D02/Architecture-Security/AD-040 gates remain outstanding.
+
+
+## W1 D05 AST census and EC-09 source-row reconciliation — 12 December 2026
+
+PR #1416 merged to main as `f650f8cbaf33b77e38939e578681c84de1cbbf02`. Exact-head W1 D05 AST Census run #49023289248 passed four fixture tests and generated artifact #16637424086. It scanned 411 Python source files with zero parse errors: 82 direct Foundation AuditEvent constructor expressions, 66 constructor-containing callables, 92 same-class/same-module caller candidates, 560 audit-like call candidates, 61 audit/witness type declarations and 24 audit-like port declarations. Final Enterprise Batch run #49023289264 passed 1,052 tests with zero failures/errors/skips; Project Activity Ledger #49023289259 succeeded.
+
+Three AST constructors are read-side reconstruction, not producers: SQLite `_load_records` at `group_foundation/sqlite_repository.py:673`, SQLite `list_audit_events` at `:1202`, and PostgreSQL `list_audit_events` at `group_foundation/postgres_audit_store.py:169`. The producer count is therefore 79: the existing 77-row D05 schedule plus two additional EC-09 callsites.
+
+The D05 temporary decision-surrogate mapped:
+- FND-078 — `ReconciliationOutboxRelay._provider_usage_event` at `tia/agents/reconciliation_outbox.py:220`, reusing the exact provider-usage mixed disposition in D05-W1-EC09-001.
+- FND-079 — `PostgreSQLModelUsageAuditOutboxRelay.relay_one` at `tia/agents/postgres_model_usage_audit.py:171`, reusing the exact model-usage mixed disposition in D05-W1-EC09-001.
+
+The source-row-only disposition is D05-W1-ROW-002, registered in `DECISION_REGISTER.md` and detailed in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md`. It adds no new event class or action value. D02 identity/actor/scope/transaction/ack/recovery, D04 reason preimage/minimization, D01 UNKNOWN/conflict/quarantine, Architecture/Security and AD-040 independent assurance remain open. The AST caller/port inventory does not prove runtime reachability or production composition.
+
+## TIA P1 research coverage planner — merged 12 December 2026
+
+PR #1414 merged as `33645f82cec07028a1924eaed8312022e2da48c8`; exact-head D03 integration contract tests passed 36, TIA PostgreSQL persistence conformance passed 450, and Final Enterprise Batch passed 1,052 tests. The planner is pure/in-memory and binds exact request version/scope while preserving separate target-market, supplier, origin, buyer, destination and transit countries. Coverage remains UNKNOWN; no source selection, D03 write, provider call, external research or production composition is included.
+
+## D02 bounded reference-adapter increments — merged 12 December 2026
+
+PR #1411 maps failed standalone SQLite BEGIN IMMEDIATE to UNKNOWN; PR #1412 adds explicit CONFLICT for same-identity/different-content results. The latter passed the exact-head Final Enterprise Batch (1,052 passed, 0 failures/errors/skips). R4/R7 remain SQLite-reference-only; R6 remains in-memory/SQLite-reference-only. No D02 cross-domain acceptance or production conformance is implied.
+
+**Phase status remains unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. These increments do not authorize W2, production TIA, provider activation, paid use, external outreach, Telegram dispatch or deployment.

@@ -1,0 +1,74 @@
+# W1 D05 AST census delta — EC-09 source-row mapping
+
+**Date:** 2026-12-12  
+**Authority:** Owner instruction in the TIA project conversation authorizing temporary department-function decision-surrogate operation, read with DEC-AUTH-001/002, DEC-W1-001 and TIA-DEC-2026-12-10-01.  
+**Capacity:** temporary D05 functional surrogate for exact source-row mapping only; this is an internal decision, not independent assurance.  
+**Evidence:** PR #1416 merged as `f650f8cbaf33b77e38939e578681c84de1cbbf02`; exact-head AST Census run `49023289248`, head `e9d153c95682af348c9d736fcd935950a277321e`; artifact `16637424086`.
+
+## 1. Census result and count reconciliation
+
+The repository-wide AST workflow scanned **411 Python files** under `src/`, reported **0 parse errors**, and found:
+
+| Measure | Count |
+|---|---:|
+| Direct Foundation `AuditEvent` constructor expressions | 82 |
+| Constructor-containing callables | 66 |
+| Same-class/same-module caller candidates | 92 |
+| Direct non-Foundation `*AuditEvent` constructor expressions | 1 |
+| Audit-like method-call candidates | 560 |
+| Audit/witness type declarations | 61 |
+| Audit-like port declarations | 24 |
+
+Three constructor expressions are read-model reconstruction, not producers, and are excluded from the producer schedule:
+
+- `src/group_foundation/sqlite_repository.py:673` — `SQLiteRegistryRepository._load_records`.
+- `src/group_foundation/sqlite_repository.py:1202` — `SQLiteRegistryRepository.list_audit_events`.
+- `src/group_foundation/postgres_audit_store.py:169` — `PostgreSQLFoundationAuditStore.list_audit_events`.
+
+This leaves **79 producer callsites**: the existing 77-row D05 schedule plus the two additional EC-09 callsites below. The 82 AST count must not be described as 82 producers. The 92 caller links and 560 audit-like calls are static candidates, not proven runtime bindings. The 24 port declarations are a separate inventory, not a D05 policy disposition.
+
+## 2. Bounded D05 disposition
+
+**D05-W1-ROW-002 — APPROVE-WITH-CONDITIONS, source-row mapping only.**
+
+The two additional producer callsites are mapped to the existing D05-W1-EC09-001 event-class decision. No new event class, action value, resource family, permission, witness service or production capability is approved.
+
+### FND-078 — provider usage v2 Foundation event builder
+
+- **Source:** `src/tia/agents/reconciliation_outbox.py:220`, `ReconciliationOutboxRelay._provider_usage_event`.
+- **Event identity:** `tia-provider-usage-outbox:{entry['event_id']}`.
+- **Actor:** `entry["actor_id"]`.
+- **Action:** finite `usage_actions` map only: `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation`.
+- **Resource/scope/outcome:** `tia_provider_usage`; reservation ID; exact `business:{entry['business_id']}`; source `entry["outcome"]`.
+- **D05 disposition:** **WITNESS_REQUIRED** for `settled`; **FOUNDATION_ONLY** for `reservation_recorded` and `released_before_invocation`; **UNKNOWN** for every other value.
+- **Reason boundary:** v2 JSON contains schema/version, source event ID, task/provider/service/tool/attempt references, payload digest, receipt-evidence digest, actual units/cost and currency. D05 mapping does not constitute D04 approval of this exact reason preimage or its metadata fields.
+
+This is the v2 builder used by the append-or-confirm path; the legacy builder remains a compatibility reconstruction and is not counted as a third producer row.
+
+### FND-079 — PostgreSQL model-usage relay
+
+- **Source:** `src/tia/agents/postgres_model_usage_audit.py:171`, `PostgreSQLModelUsageAuditOutboxRelay.relay_one`.
+- **Event identity:** `item.outbox_id`.
+- **Actor:** frozen `actor_id` resolved from the exact workload role/scope or worker/task-attempt binding.
+- **Action:** `tia.model_usage.{item.event_type}`, limited to the four EC-09 values: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+- **Resource/scope/outcome:** `tia_model_usage`; reservation ID; exact `business:{item.business_id}`; source `item.lifecycle_status`.
+- **D05 disposition:** **WITNESS_REQUIRED** for `invocation_counted` and `invocation_outcome_uncertain`; **FOUNDATION_ONLY** for `reservation_created` and `released_before_invocation`; **UNKNOWN** for every other value.
+- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. D05 mapping does not constitute D04 approval of the exact PostgreSQL reason preimage or D02 proof of its append/confirmation/acknowledgement behavior.
+
+## 3. Conditions that remain open
+
+This decision adds only the two source-row mappings to existing EC-09 policy. It does not establish:
+
+1. **D02:** stable source identity and immutable preimage; exact authenticated actor and opaque scope binding; transaction-owner proof; append/confirm behavior; typed acknowledgement; conflicting/incomplete-read handling; restart recovery; PostgreSQL production conformance.
+2. **D04:** approval of the exact provider-usage v2 and PostgreSQL model-usage reason fields, digests, bounds and records minimization.
+3. **D01:** fail-closed UNKNOWN/conflict handling, exception ownership, quarantine/incident workflow and recovery procedure.
+4. **Architecture/Security and AD-040:** independent trust-boundary, failure-domain, durability and assurance evidence.
+5. **D05:** reconciliation of any remaining UNKNOWN/NOT_PROVABLE rows and separate non-Foundation sources/ports, including Group Tool and SecretAccessAuditEvent. Static AST presence does not prove runtime reachability or production composition.
+
+WITNESS_REQUIRED is a policy requirement, not evidence that a witness/anchor is live. FOUNDATION_ONLY is not production acceptance. The one direct non-Foundation `*AuditEvent` constructor and 24 audit-like port declarations remain separate from the Foundation producer schedule.
+
+## 4. Phase and non-authorization
+
+The 79-row producer mapping is now the bounded D05 source-row inventory for the scanned `src/` tree. It does **not** close D05 implementation coverage, D02, D01, D04, Architecture/Security, AD-040, W0 or W1. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+No producer migration, production witness/anchor activation, provider selection, paid use, spending, credentials, external outreach, dispatch, schema/API/permission expansion, deployment or phase transition is authorized or claimed.

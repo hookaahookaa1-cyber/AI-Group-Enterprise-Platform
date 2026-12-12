@@ -347,3 +347,19 @@ Unchanged gates: W0 is ACTIVE / NOT CLOSED; W1/#521 is OPEN / BLOCKING W2; W2–
 Next dependency-safe action is the W1 contract gate, not a new TIA production slice: obtain fresh Architecture/Security disposition on D02 append/commit acknowledgement; complete D04/D01 agreement and D05 producer/action/actor/scope/source mapping; reconcile the D02 reference-adapter gaps from #1288; then build the authoritative producer-to-sink conformance inventory. Do not migrate producers or start W2 before the required cross-domain acceptance.
 
 See the current reconciliation document for exact PRs, merge SHA, CI runs, boundaries and next actions.
+
+
+## 19. Integrated execution update — 12 December 2026
+
+Canonical continuation remains `docs/implementation/TIA_EXECUTION_RECONCILIATION_2026-12-12.md`. Latest verified repository increments:
+
+- PR #1411 merged the bounded SQLite begin-ambiguity fix: a failed standalone `BEGIN IMMEDIATE` reports UNKNOWN, not REJECTED.
+- PR #1412 merged bounded R6 conflict preservation: same source identity with different immutable content returns `AppendDisposition.CONFLICT`; exact-head Enterprise Batch passed 1,052 tests.
+- PR #1414 merged the TIA in-memory research coverage planner. It preserves request ID/version and exact Group/Company/Business scope, keeps target-market/supplier/origin/buyer/destination/transit roles separate, and leaves coverage UNKNOWN until governed D03 metadata exists. Issue #1413 is closed.
+- PR #1416 merged the reproducible W1 D05 AST producer census. Exact-head run #49023289248 scanned 411 Python files with 0 parse errors: 82 Foundation AuditEvent constructor expressions, 66 constructor-containing callables, 92 same-class/same-module caller candidates, 560 audit-like calls, 61 audit/witness type declarations and 24 audit-like port declarations. Three are read-side reconstruction calls; 79 producer callsites remain. Two additional EC-09 rows FND-078/FND-079 are mapped in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md` under decision D05-W1-ROW-002. Exact-head Enterprise Batch #49023289264 passed 1,052 tests.
+
+D02 reference-adapter dispositions now accepted with bounds: R4/R7 only for SQLite local/reference semantics; R6 only for the in-memory and SQLite reference adapters. R1/R2/R3/R5/R8 remain OPEN/DEFERRED. D05 mapping now covers 79 producer callsites, but remaining UNKNOWN rows, non-Foundation ports and source-to-sink/runtime conformance remain open. D04 reason minimization, D01 conflict/quarantine handling, Architecture/Security and AD-040 independent assurance remain outstanding.
+
+TIA progress remains non-production: WP1–WP5 and D03 read/link contracts are merged; the P1 planner is an in-memory draft only. No D03 write/link creation, production composition, live/paid provider, external outreach, Telegram dispatch or deployment is established.
+
+**Phase gates unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. Do not start W2 or migrate producers before the required cross-domain and Owner gate acceptance.

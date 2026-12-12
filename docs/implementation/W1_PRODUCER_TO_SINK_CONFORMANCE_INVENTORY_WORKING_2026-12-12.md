@@ -2612,3 +2612,43 @@ The following gates remain cumulative. A local test or one producer's successful
 6. Keep FND-039–042 WITNESS_REQUIRED. D02 cross-domain acceptance, D01 operational handling, D04 minimization/provenance, Architecture/Security review and AD-040 independent assurance remain prerequisites.
 
 **Disposition:** source behavior and relevant neighboring tests are now mapped more precisely; direct exact-event and workload-specific append-fault evidence remains NOT MAPPED / OPEN. No row is CONFORMANT. No runtime/test changes or application tests were performed.
+
+
+## 31. D02 SQLite reference-adapter test inventory — current-main exact-head refresh (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. This section refreshes the test index for the already documented D02 R1–R8 docket; it does not accept the proposal or authorize a runtime correction.
+
+### 31.1 Exact source and test heads
+
+| Artifact | Current-main blob | Bounded role |
+|---|---|---|
+| `src/group_foundation/audit_contract.py` | `0576d4954340b96d5e15b2e4ba009988ff2a6a6d` | V1 immutable envelope, append receipt and exact-lookup value objects |
+| `src/group_foundation/audit_adapters.py` | `0edd3b406f2d3957500d134bee7847644c6185cc` | In-memory and SQLite reference adapters |
+| `tests/test_foundation_audit_contract.py` | `2c49cce87fbd9066d2122d0d6693436b6b861bee` | Value-object invariants |
+| `tests/test_foundation_audit_adapters.py` | `f5352c1fc346fd90b974e9c9a292edd95b914718` | Adapter behavior, transactions, exact lookup, lost-ack and concurrency |
+| `docs/implementation/W1_D02_SQLITE_FOUNDATION_AUDIT_REFERENCE_ADAPTER_CONFORMANCE_REVIEW_2026-12-10.md` | `e99ee9fc6d555c014a86a463e9a1925178edeb24` | Existing bounded technical review; its stated evidence baseline predates the current-main SHA above |
+
+### 31.2 Positive tests actually present
+
+The adapter suite contains the following named tests (line numbers are from the exact blob above):
+
+- Identity and idempotency: `test_standalone_append_commits_and_exact_readback_matches` (101), `test_same_identity_same_content_is_idempotent` (110), `test_same_identity_different_content_is_rejected_without_overwrite` (120), `test_exact_absence_is_authoritative` (129).
+- Caller-owned UoW: `test_caller_owned_transaction_returns_staged_until_commit` (141), `test_outer_rollback_resolves_staged_receipt_as_rejected` (157), `test_staged_resolution_waits_until_transaction_ends` (188), `test_staged_resolution_rejects_invalid_owner_outcome` (201), `test_staged_receipt_cannot_be_resolved_by_another_transaction_reference` (300).
+- Ambiguity and recovery: `test_exact_readback_resolves_unknown_commit_acknowledgement` (170), `test_unknown_exact_readback_preserves_receipt_for_safe_retry` (210), `test_owner_commit_claim_without_exact_event_remains_unknown` (237), `test_rollback_claim_conflicting_with_visible_staged_event_remains_unknown` (310), `test_lost_outer_commit_ack_is_resolved_by_exact_readback` (407).
+- Concurrency and persistence: `test_exact_absence_is_unknown_while_another_writer_is_uncommitted` (246), `test_event_survives_connection_reopen` (319), `test_concurrent_same_identity_appends_resolve_to_one_event` (336).
+- Shared UoW composition: `test_outer_unit_of_work_resolves_staged_append_as_committed` (380), `test_outer_unit_of_work_rollback_resolves_staged_append_as_rejected` (394), `test_registry_and_foundation_append_commit_in_one_shared_uow` (444), `test_shared_uow_rollback_refreshes_registry_cache_and_rejects_audit` (462).
+
+The contract suite separately checks source-namespaced identity, complete canonical immutable equality, schema-version validation, provenance ordering/uniqueness, staged receipt transaction reference requirements, resolved receipt shape, and preservation of the full stored envelope for `FOUND_CONFLICT`.
+
+### 31.3 Remaining gaps confirmed by source/test comparison
+
+1. **Begin failure / prior durable identity:** source returns `REJECTED` when standalone `BEGIN IMMEDIATE` raises; no named test establishes authoritative exact absence in that failure path when the same identity may already be durable. Existing exact-absence and lock tests cover different paths.
+2. **Caller-UoW append exception:** an SQLite error in `_insert_or_compare` while a caller transaction is active returns `UNKNOWN` without the caller's `transaction_ref` and without registering the identity in `_staged_by_transaction`. No named test covers receipt recovery for this branch.
+3. **Adapter restart after staged append:** `_staged_by_transaction` is process-local. `test_event_survives_connection_reopen` covers a standalone committed event, not resolution of a persisted STAGED receipt using a newly constructed adapter.
+4. **Conflict propagation:** the contract lookup preserves `FOUND_CONFLICT`, but SQLite `resolve_staged` maps that result to append `REJECTED`. Existing `test_same_identity_different_content_is_rejected_without_overwrite` and contract-level conflict test do not assert conflict preservation through staged resolution.
+5. **Transaction ownership:** tests reject missing/orphan/forged references and exercise intended shared-UoW wiring. The string `transaction_ref` is nevertheless not itself a cryptographic or object-capability proof of the transaction owner; composition remains a caller/UoW contract.
+6. **Adapter-specific absence proof:** SQLite locking semantics are bounded to this local reference adapter. The shared enum alone does not prove complete absence for any future remote, replicated or partitioned adapter.
+
+### 31.4 Disposition
+
+The exact-head refresh confirms substantial positive reference-adapter tests and four specific unclosed implementation/test gaps (begin-failure absence, caller-UoW exception receipt, staged restart recovery, and staged conflict propagation), plus transaction-owner and adapter-specific completeness constraints. These are not silently converted into implementation authorization: D02 remains NOT CROSS-DOMAIN ACCEPTED; the reference adapter remains non-production; no producer migration is authorized. No row is CONFORMANT. No runtime/test change and no application test run occurred.

@@ -3964,3 +3964,30 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 4. No event ID algorithm, deterministic preimage, correlation-to-identity mapping, schema, producer migration or expected-result test was introduced. Those require the source-specific D05/D02 semantic disposition.
 
 **Disposition:** This closes only a bounded call-path characterization slice of the 49 UUID-expression candidates. It does not close R1 or R8, does not promote any producer to CONFORMANT, and does not establish production composition. D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2. Documentation-only; no runtime/test code changed and no tests were run.
+
+
+
+## Scoped grant UUID candidates — existing atomicity tests and identity gap refinement — inventory §66
+
+### Source/test revalidation
+- Current branch source: src/group_foundation/scoped_access.py, blob 65e91f792ca0666064f9faedc876c2edf404b035. Both grant_scoped_permission and revoke_scoped_permission enter repository.transaction(); each mutates the scoped grant and appends its Foundation AuditEvent inside that transaction. event_id remains independently generated from uuid4; grant_id is present as source identity and is included in the reason, not used as the event ID.
+- Current branch test: tests/test_scoped_access_control.py, blob 52aece8261fb99987c4311f58c9670e13f14dfd5.
+- Four exact SQLite fault tests exist:
+  1. test_sqlite_scoped_grant_audit_rejection_rolls_back_grant
+  2. test_sqlite_scoped_grant_append_then_error_rolls_back_grant_and_audit
+  3. test_sqlite_scoped_revoke_audit_rejection_rolls_back_revocation
+  4. test_sqlite_scoped_revoke_append_then_error_rolls_back_revocation_and_audit
+- Each closes and reopens the SQLite repository to assert durable state. Grant rejection/append-then-error leaves no grant and no audit row; revoke rejection/append-then-error preserves the active grant and leaves no audit row.
+
+### Corrected interpretation of the historical EC-02 note
+- W1_EC02_SCOPED_GRANT_REVOKE_AUDIT_FAILURE_RECONCILIATION_2026-12-10.md records the earlier pre-fix state and, in its later implementation follow-up, explicitly says PR #1386 merged as d2bcf026793a284dd9d7dd795edb2169a90d8dd3 and enclosed scoped grant/revoke plus audit append in repository.transaction().
+- Therefore the earlier paragraphs in that note describing mutation-before-audit without a transaction are historical baseline, not current-branch behavior. The four current tests provide SQLite reference-adapter evidence for rollback on append rejection and on an exception injected after append but before transaction exit.
+- The injected append-then-error test is not a real lost COMMIT acknowledgement: the exception occurs inside the still-open Unit-of-Work and the outer transaction rolls back. Do not claim it proves resolution of an actually committed transaction whose acknowledgement was lost.
+
+### Remaining R1/D02 identity question
+- Transactional rollback closes the previously described local mutation-plus-audit atomicity gap for this scoped-grant path on the tested SQLite repository.
+- It does not make the generated event ID stable across a caller retry after a completed successful operation, does not return a typed append receipt, and does not provide exact event-ID read-back/restart reconciliation.
+- grant_id is caller-supplied and persisted as the scoped-grant primary identity. It can distinguish the grant resource, but grant creation and revocation are different semantic transitions; simply using grant_id as both event IDs would collide or conflate lifecycle events. Whether a transition-specific durable operation ID is required, and how the caller reuses it after an ambiguous outcome, remains a D05/D02 contract question.
+- No behavior change, deterministic ID scheme, retry policy or new test expectation was introduced. The source/test review is documentation-only; tests were inspected but not executed in this pass.
+
+**Disposition:** Scoped-grant state+audit transaction participation is evidenced for the SQLite reference adapter; R1 identity reuse and D02 receipt/read-back/restart semantics remain OPEN. No producer row is promoted to CONFORMANT; W1/#521 remains OPEN / BLOCKING W2.

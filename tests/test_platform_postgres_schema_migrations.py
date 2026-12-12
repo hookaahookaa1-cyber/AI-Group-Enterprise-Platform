@@ -85,6 +85,36 @@ class PostgresSchemaMigrationRunnerTests(unittest.TestCase):
         with psycopg.connect(DSN) as admin:
             admin.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
 
+    def test_dict_row_factory_supported_for_apply_repeat_and_verify(self):
+        with psycopg.connect(DSN, row_factory=psycopg.rows.dict_row) as connection:
+            connection.execute(f'SET search_path TO "{self.schema}"')
+            connection.commit()
+            migration = SchemaMigration(
+                1,
+                "dict_row_factory",
+                ("CREATE TABLE dict_row_records (value TEXT NOT NULL)",),
+                conditional_statements=(
+                    ("SELECT TRUE AS should_create", "CREATE TABLE dict_row_conditional (id INTEGER)"),
+                ),
+                precondition_queries=("SELECT TRUE AS precondition_ok",),
+                verification_queries=(
+                    "SELECT to_regclass('dict_row_records') IS NOT NULL AS verified",
+                ),
+            )
+            runner = PostgresSchemaMigrationRunner(connection)
+            applied = runner.apply("tia.dict_rows", (migration,), now=NOW)
+            repeated = runner.apply("tia.dict_rows", (migration,), now=NOW)
+            verified = runner.verify("tia.dict_rows", (migration,))
+
+            self.assertEqual(applied.applied_versions, (1,))
+            self.assertEqual(repeated.applied_versions, ())
+            self.assertEqual(verified.current_version, 1)
+            history = connection.execute(
+                "SELECT component, version FROM ai_group_schema_migrations WHERE component = %s",
+                ("tia.dict_rows",),
+            ).fetchone()
+            self.assertEqual(history, {"component": "tia.dict_rows", "version": 1})
+
     def test_runner_implements_provider_neutral_port(self):
         from ai_group_platform.schema_migrations import SchemaMigrationRunnerPort
         self.assertIsInstance(PostgresSchemaMigrationRunner(self.db), SchemaMigrationRunnerPort)

@@ -6602,3 +6602,11 @@
 - `022690285c45` refactor(foundation): remove mutable registry assumptions from service
 
 <!-- activity-event:push:022690285c45a78de1078ff9aa1c560d56cc9529 -->
+
+## 2026-12-12T02:54:52.455Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2ad49784403f` feat(foundation): extend registry contract for governance reads
+
+<!-- activity-event:push:2ad49784403f00e73ddac41923e6435a706313a7 -->

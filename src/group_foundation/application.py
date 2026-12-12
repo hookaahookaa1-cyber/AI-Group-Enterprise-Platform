@@ -156,12 +156,10 @@ class FoundationApplication:
             ))
             raise
         principal = context.principal
-        employee = self.repository.employees.get(principal.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == principal.principal_id
-             and item.employee_id == principal.employee_id), None
-        )
+        employee = self.repository.get_employee(principal.employee_id)
+        identity = self.repository.get_identity(principal.principal_id)
+        if identity is not None and identity.employee_id != principal.employee_id:
+            identity = None
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             from .repository import AuditEvent
             self._append_audit_in_transaction(AuditEvent(
@@ -249,7 +247,7 @@ class FoundationApplication:
             and item.scope.group_id == scope.group_id
             and (item.scope.company_id is None or item.scope.company_id == scope.company_id)
             and (item.scope.business_id is None or item.scope.business_id == scope.business_id)
-            for item in self.repository.assignments.values()
+            for item in self.repository.list_assignments(employee_id=principal.employee_id)
         )
         if not assigned:
             from .repository import AuditEvent
@@ -312,12 +310,10 @@ class FoundationApplication:
             or not binding.active
         ):
             raise AuthenticationError("Session identity binding is inactive or inconsistent")
-        employee = self.repository.employees.get(session.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == session.principal_id
-             and item.employee_id == session.employee_id), None
-        )
+        employee = self.repository.get_employee(session.employee_id)
+        identity = self.repository.get_identity(session.principal_id)
+        if identity is not None and identity.employee_id != session.employee_id:
+            identity = None
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AuthenticationError("Session workforce identity is not Active")
         context = TrustedRequestContext(
@@ -466,7 +462,7 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Session inventory requires the authenticated enrolled Owner")
-        if employee_id not in self.repository.employees:
+        if self.repository.get_employee(employee_id) is None:
             raise RecordNotFoundError("Employee not found")
         sessions = self.sessions.list_for_employee(employee_id)
         from .repository import AuditEvent
@@ -521,11 +517,9 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Only an already enrolled Owner may bind external identities")
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == binding.principal_id
-             and item.employee_id == binding.employee_id), None
-        )
+        identity = self.repository.get_identity(binding.principal_id)
+        if identity is not None and identity.employee_id != binding.employee_id:
+            identity = None
         if identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Target must be an existing Active workforce identity")
         with self.repository.transaction():
@@ -704,7 +698,7 @@ class FoundationApplication:
         """Return one business only after authorization from the trusted principal."""
         employee_id = self._trusted_employee_id(context)
         self.access.require(employee_id, permission, business_id)
-        return self.repository.businesses[business_id]
+        return self.repository.get_business(business_id)
 
     def list_businesses_as(
         self, context: TrustedRequestContext, *,
@@ -715,11 +709,7 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if group_id is None and company_id is None:
             raise ValueError("At least one explicit group_id or company_id filter is required")
-        candidates = (
-            business for business in self.repository.businesses.values()
-            if (group_id is None or business.group_id == group_id)
-            and (company_id is None or business.company_id == company_id)
-        )
+        candidates = self.repository.list_businesses(group_id=group_id, company_id=company_id)
         visible = []
         for business in candidates:
             try:
@@ -741,8 +731,8 @@ class FoundationApplication:
         )
         visible_company_ids = {business.company_id for business in visible_businesses}
         return tuple(
-            company for company in self.repository.companies.values()
-            if company.group_id == group_id and company.company_id in visible_company_ids
+            company for company in self.repository.list_companies(group_id)
+            if company.company_id in visible_company_ids
         )
 
     def create_approval_request_as(
@@ -841,7 +831,7 @@ class FoundationApplication:
         target: str, rationale: str = "",
     ):
         employee_id = self._trusted_employee_id(context)
-        record = self.repository.decisions.get(decision_id)
+        record = self.repository.get_decision(decision_id)
         if record is None:
             raise RecordNotFoundError(f"Decision not found: {decision_id}")
         if context.principal.principal_id == self.governance.owner_id:
@@ -998,7 +988,7 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Identity lifecycle changes require the authenticated enrolled Owner")
-        identity = self.repository.identities.get(identity_id)
+        identity = self.repository.get_identity(identity_id)
         if identity is None:
             raise RecordNotFoundError(f"Identity not found: {identity_id}")
         target_status = IdentityStatus(target)
@@ -1200,30 +1190,23 @@ class FoundationApplication:
         return record
 
     def list_companies(self, group_id: str) -> tuple[Company, ...]:
-        if group_id not in self.repository.groups:
+        if self.repository.get_group(group_id) is None:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Group not found: {group_id}")
-        return tuple(
-            company for company in self.repository.companies.values()
-            if company.group_id == group_id
-        )
+        return self.repository.list_companies(group_id)
 
     def list_businesses(
         self, *, group_id: str | None = None, company_id: str | None = None
     ) -> tuple[Business, ...]:
         if group_id is None and company_id is None:
             raise ValueError("At least one explicit group_id or company_id filter is required")
-        if company_id is not None and company_id not in self.repository.companies:
+        if company_id is not None and self.repository.get_company(company_id) is None:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Company not found: {company_id}")
-        if group_id is not None and group_id not in self.repository.groups:
+        if group_id is not None and self.repository.get_group(group_id) is None:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Group not found: {group_id}")
-        return tuple(
-            business for business in self.repository.businesses.values()
-            if (group_id is None or business.group_id == group_id)
-            and (company_id is None or business.company_id == company_id)
-        )
+        return self.repository.list_businesses(group_id=group_id, company_id=company_id)
 
     def create_department(self, department_id: str, name: str) -> Department:
         record = Department(department_id, name)

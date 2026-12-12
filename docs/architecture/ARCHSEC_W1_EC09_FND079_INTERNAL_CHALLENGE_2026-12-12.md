@@ -11,7 +11,7 @@
 **REVIEWED-WITH-CONDITIONS — bounded source-level controls only.**
 
 The reviewed increment:
-- maps only the four D05 EC-09 event types to exact Foundation actions;
+- maps only the four D05 EC-09 event types to exact Foundation actions and enforces the matching lifecycle outcome (RESERVED, RELEASED, COUNTED or OUTCOME_UNCERTAIN);
 - enforces the matching lifecycle outcome for each event type before actor resolution or Foundation append;
 - freezes the authenticated actor ID in the source outbox before external append, using exact Group/Company/Business scope and, for worker-bound records, exact worker/role/task-attempt binding;
 - emits a deterministic compact JSON reason under `tia.model_usage.audit.v1` with the D04-approved existing-field allowlist;
@@ -21,7 +21,7 @@ The reviewed increment:
 
 | Threat / failure | Observed control | Remaining condition |
 |---|---|---|
-| Unmapped or corrupted event type | Exact four-value action map; unsupported values fail closed before actor resolution/append | D05 mapping remains source-row-specific; other producers and non-Foundation ports are not covered |
+| Unmapped or corrupted event type | Exact four action/outcome pairs; unsupported values and mismatches fail closed before actor resolution/append | D05 mapping remains source-row-specific; other producers and non-Foundation ports are not covered |
 | Action/outcome mismatch | Exact event-type-to-lifecycle-state pair validation | Source row mutation/preimage protection is not proven |
 | Wrong or role-only actor | Actor resolver uses exact scope; worker rows require worker resolver and task attempt; actor is frozen before append | D02 R2 actor/source binding and full producer provenance remain open |
 | Cross-Business attribution | Audit scope key is derived from Business ID; resolver receives exact Group/Company/Business scope | D02 R1/R2 and cross-domain negative-scope proof are not closed by this increment |

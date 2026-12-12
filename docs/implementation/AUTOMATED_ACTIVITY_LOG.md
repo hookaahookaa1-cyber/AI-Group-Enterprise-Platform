@@ -7367,3 +7367,11 @@
 - `4f488f382127` refactor(foundation): use workforce read ports in identity lifecycle verifier
 
 <!-- activity-event:push:4f488f3821274f6ce1e9719b87c38b18e82b8f3b -->
+
+## 2026-12-12T03:16:07.073Z — Push to refs/heads/refactor/foundation-authorization-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e2e10350df2c` feat(foundation): add scoped grant and role permission read ports
+
+<!-- activity-event:push:e2e10350df2cef60a2a861cc6623c2763fc4f5d7 -->

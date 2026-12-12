@@ -2935,3 +2935,19 @@ These results establish the stated reference SQLite tests only. They do not prov
 This section supersedes the pending broad-suite note in §40. The Final Enterprise Batch Acceptance workflow completed successfully on its third attempt at the same code/test commit `93e97c98dc429c2920713a56105b4244592d289a`: **1,052 tests passed, 0 failures, 0 errors, 0 skipped** (run [48998737430](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48998737430), attempt 3). The first two attempts were cancelled while later commits were being pushed; the successful third attempt ran after the code/test branch updates were complete.
 
 Together with §40, the exact tested code/test commit has successful focused EC-06, EC-07, Group Operating Systems Reference Persistence, and Final Enterprise Batch workflows. Later inventory/reconciliation commits are documentation-only; they do not change the tested code/test tree. This is repository test evidence, not D02 acceptance, production adapter proof, independent witness durability, production readiness or W1 acceptance. No producer row is promoted to CONFORMANT.
+
+
+## 42. FND-039–042 workload authentication Foundation event tests — authored, execution pending (12 December 2026)
+
+Added `tests/test_workload_authentication_audit.py` and the focused workflow `.github/workflows/w1-fnd039-042-workload-auth-tests.yml`. The new SQLite reference-adapter tests directly exercise `FoundationApplication.authenticate_virtual_agent()` and assert the exact persisted Foundation tuple for each source row:
+
+- FND-039: verifier/replay failure; SYSTEM actor, `workload_credential` / `credential_attempt`, `identity:workload`, `denied`.
+- FND-040: non-virtual/inactive registered principal denial; SYSTEM actor, `workload_identity` / resolved principal ID, employee scope, `denied`.
+- FND-041: missing active role + exact-scope assignment; employee actor, `workload_identity` / principal ID, requested Business scope, `denied`.
+- FND-042: successful workload authentication; employee actor, `workload_identity` / principal ID, employee scope, `authenticated`, with the bounded session read back.
+
+The suite also characterizes append rejection and append-then-error for FND-039–041, and verifies FND-042 session plus success-event rollback after reopen for both append rejection and append-then-error. The failure tests intentionally expose the current behavior: an audit append exception propagates instead of the intended public `AccessDeniedError`; the tests do not change that contract. This requires D02/D01/Architecture-Security disposition before any semantic fix. Credential IDs are unique per case so the independent replay-consumption transaction does not mask the intended branch.
+
+**Transaction boundary preserved:** replay consumption commits in its own SQLite adapter transaction before Foundation resolves the principal/assignment. FND-042 session creation and success event share the later Foundation repository transaction. These tests do not claim atomicity across those two boundaries, distributed lost-ack resolution, production persistence, independent witness custody or conformance.
+
+**Execution status:** pending a successful focused workflow run. No result is inferred from the earlier EC-06/EC-07 batch. FND-039–042 remain `WITNESS_REQUIRED`; no producer row is promoted and W1 acceptance is not inferred.

@@ -246,3 +246,12 @@ Inventory §30 now records the current-main source locations and exact actor/res
 The bounded test review found relevant Foundation authorizer and replay tests, plus an integrated FND-061 ToolBroker event test; none directly asserts the complete persisted Foundation event tuple for each FND-039–042 row or injects append rejection/append-then-error/lost acknowledgement for each workload event. Human authentication success atomicity tests are not treated as workload-specific proof. Current random event IDs and untyped append behavior remain open; known denial and audit-delivery failure must be separately characterized.
 
 No D05 classification changed. FND-039–042 remain WITNESS_REQUIRED and NOT CONFORMANT. No runtime/test changes or application tests were performed. D02/D01/D04, Architecture/Security and AD-040 gates remain open.
+
+
+## D02 reference-adapter exact-head test refresh (12 December 2026)
+
+Inventory §31 now refreshes the D02 SQLite reference-adapter evidence against current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. It records exact source/test blob SHAs and the positive named test families for identity/idempotency, caller-owned UoW, exact read-back, lost acknowledgement, concurrency and shared-UoW composition.
+
+The source/test comparison preserves four unclosed adapter paths: (1) standalone `BEGIN IMMEDIATE` failure returns REJECTED without proving exact identity absence; (2) caller-owned append error returns UNKNOWN without retaining transaction_ref or staged identity registration; (3) staged receipt resolution depends on process-local state and has no adapter-restart proof; and (4) staged FOUND_CONFLICT is collapsed into REJECTED. Transaction-reference ownership and remote/replicated NOT_FOUND_COMPLETE evidence remain contract constraints, not solved by the SQLite reference tests.
+
+This is an exact-head test-index refresh, not a D02 acceptance or runtime change. D02 remains NOT CROSS-DOMAIN ACCEPTED; no producer migration, no CONFORMANT row, and no application tests were performed. The next permissible implementation step is to obtain the required Architecture/Security and cross-domain disposition for the four adapter semantics before changing runtime behavior.

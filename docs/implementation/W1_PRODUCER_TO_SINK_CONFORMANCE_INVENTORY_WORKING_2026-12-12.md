@@ -3204,3 +3204,80 @@ This is source/test inventory only. **No test execution result is claimed in thi
 7. **No restore authority.** No restore, replay, append unblocking, epoch reset, provider, credential, trust root, retention rule, schema/API activation, deployment or production recovery is authorized.
 
 **Disposition:** EC-11 remains bounded policy approval / Group Tool reference proof models only; production recovery is NOT PROVEN and D02 technical acceptance is NOT GRANTED. No Foundation or Secret recovery coverage is promoted. No EC-11 row is declared CONFORMANT. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.
+
+
+## 49. EC-12 Secret Access & Credential Material Lifecycle Audit — source/test revalidation (12 December 2026)
+
+**Evidence basis:** W1 batch branch `tia/w1-producer-sink-inventory-batch-20261212`; D05 decision, D02 v1.1 reconciliation draft, D02 current-main revalidation, Architecture/Security review, SecretAccessService, TIA gateway, ToolBroker and three focused test files reopened at the branch head. This is a bounded source/test mapping, not acceptance of the D02 contract, a durable audit implementation, provider assessment, production-readiness decision or independent assurance.
+
+### 49.1 Policy and source-of-record boundary
+
+D05 decision `D05-W1-EC12-001` **APPROVES EC-12 as a standalone policy event class**: Secret Access & Credential Material Lifecycle Audit. It is not subsumed into the generic access/permission-change class. The class covers attempts/outcomes for secret staging/write, activation, retrieval/read, version listing, retirement, authorization denial, not-found, provider failure, audit-evidence failure and uncertain outcome.
+
+The source that made the decision remains authoritative:
+
+1. TIA-local gateway/application denials belong to the TIA gateway/application audit source.
+2. Foundation authorization denials belong to the Foundation authorization/audit source.
+3. Only requests that reach `SecretAccessService` belong to the separate `SecretAccessAuditEvent` source.
+4. One logical attempt crossing multiple sources may be correlated by a trusted correlation/causation reference; source records must not be merged or double-counted.
+5. Do not fabricate a SecretAccessAuditEvent for a pre-service rejection, and do not treat its absence as proof that no request occurred. Incomplete mapping remains UNKNOWN / NOT_PROVABLE.
+
+The exact current event model remains a distinct metadata-only `SecretAccessAuditEvent(actor_id, secret_id, scope_key, action, outcome, version_id, occurred_at)` and `SecretAuditPort.record(event) -> None`. It is not Foundation `AuditEvent`, Group Tool `PreparedGroupToolAuditEvent`, or TIA ToolBroker invocation evidence.
+
+### 49.2 Current source path and failure ordering
+
+| Artifact | Branch blob SHA | Bounded observation |
+|---|---|---|
+| `src/group_foundation/secrets.py` | `95530d21de77a9b40e9d72a4262631b78adc24a2` | SecretAccessAuditEvent/SecretAuditPort, in-memory reference store/policy/audit adapters and SecretAccessService ordering. |
+| `src/tia/agents/secret_gateway.py` | `68fd84b53cf0758541dffdbd0371d1630e971d13` | Exact Business alias mapping, task/role capability checks, fresh Foundation authorization and second Secret policy gate. |
+| `src/tia/agents/tool_broker.py` | `3cf8f1d422fc27115fd5a6146c36df7f95be40b6` | Distinguishes pre-provider `ToolAdapterNotStarted` from post-entry uncertain adapter outcomes; invocation ledger and separate TIA audit stream. |
+| `docs/implementation/W1_D05_EC12_SECRET_AUDIT_DECISION.md` | `b81f5c350bebb28b7f3d0d5fc2af8a9acf383265` | Standalone EC-12 policy boundary, source attribution, minimum metadata and mandatory independent durable anchor before production use. |
+| `docs/implementation/W1_D02_EC12_TIA_SECRET_GATEWAY_CURRENT_MAIN_REVALIDATION_2026-12-10.md` | `9c43700654d68dabc6dcb140b1bb915ee379c0f5` | Reconciles current ToolBroker/gateway/service behavior; supersedes stale pre-service and exception-context descriptions. |
+| `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` | `a3d603cc331a9e1512954082a5346b5f1fb0347a` | D02 v1.1 review-reconciliation draft, not an accepted cross-department contract. |
+| `docs/architecture/ARCHSEC_W1_EC12_TECHNICAL_REVIEW.md` | `ac9e09550a32105d13d9d68fa6f1fd37efc44019` | Architecture/Security review with material closure conditions; does not authorize implementation. |
+
+**SecretAccessService observed ordering:**
+
+- `_authorize` checks exact scope and explicit policy. On denial, `_record_denial` attempts a metadata event, catches audit append failure, logs only a fixed failure code and exception type, suppresses logger-handler failure, then preserves `AccessDeniedError`. This preserves the denial but is only best-effort local diagnostics, not durable denial delivery or the separate operational exception/alert channel required by D01.
+- `put_version`, `activate_version` and `retire_version` authorize, mutate the store, then append the terminal Secret event. If append fails, the store mutation may already be persisted while the caller receives an exception. There is no stable operation ID, durable intent receipt, provider status lookup or same-identity resolution API in the current SecretAccessService/SecretAuditPort.
+- `retrieve_jit` and `list_versions` read/list from the store before appending the `allowed` event. If that append fails, the service does not return the material/list result, but the internal read/list already occurred. The outer gateway's normalized denial and ToolBroker's `not_executed_before_provider` describe the external adapter boundary, not proof that the Secret store read did not happen.
+- A `RecordNotFoundError` path attempts to append `not_found` then re-raises; if that append fails, the append exception may replace the original not-found result. Other provider/storage failures are not uniformly normalized into a SecretAccessAuditEvent outcome.
+- The event currently has no event ID, stream ID, sequence, schema version, correlation ID or causation ID; `record` returns no typed COMMITTED/REJECTED/UNKNOWN receipt. The included SecretStore, policy and audit adapters are in-memory references for tests/development, not production persistence.
+
+**TIA ToolBroker → gateway ordering:**
+
+- Pre-start checks include lease/fence, registration, task capability/effect class, idempotency/payload, approval, adapter presence and first Foundation authorization. Some local rejections occur before an invocation-ledger row or TIA audit event exists. Their EC-12 attempt mapping remains an open A1 question; do not manufacture a Secret event for them.
+- After `started` and invocation claim, the gateway checks validated context, task and role capability, exact Business scope, registered alias for that Business and a second fresh Foundation authorization.
+- A second Foundation/gateway rejection after `started` is `TIASecretAccessDenied`, a `ToolAdapterNotStarted` subtype. The current broker records `not_executed_before_provider`; this is not the generic post-entry `outcome_unknown` branch. This corrects the older pre-service map's stale characterization.
+- If SecretAccessService policy denies, the Secret stream records its denial attempt and ToolBroker records its own terminal invocation state. These remain separate records for one logical attempt.
+- The twelve integration probes also characterize a terminal TIA audit append/lost-ack case after adapter entry: the invocation ledger may already be `completed`; a same-key retry returns the cached result and records an idempotent replay without a second adapter call. This avoids repeating the provider effect but does not prove exact read-back of the original terminal audit event; the audit-delivery dimension can remain UNKNOWN.
+
+### 49.3 Exact focused test inventory identified — execution not inferred
+
+| Test artifact | Branch blob SHA | Named coverage identified |
+|---|---|---|
+| `tests/test_secret_provider.py` | `824a426183d73807e202ba2c5f19f40fdd02d9f6` | 12 tests: denial and logging failure; allowed-read append failure; write/activate/retire mutation surviving later append failure; JIT retrieval, rotation, scope isolation, minimization and version-list permission. |
+| `tests/test_tia_foundation_secret_gateway.py` | `a3e722f8f256a806890a90dcef9f943648814d0b` | 7 tests: fresh Foundation check, denial before store read, unknown alias, cross-Business rejection, task capability, second deny-by-default policy and material/audit redaction. |
+| `tests/test_tia_ec12_broker_gateway_integration_probes.py` | `55dcb94cc8d0eaa9a18f03585ecd39d635061782` | 12 end-to-end probes: pre-start Foundation denial; second Foundation denial after start; Secret policy denial; local alias denial; TIA terminal ack loss; Secret denial append failure; exception-context suppression; successful dual-stream retrieval; adapter failure after retrieval; started-event failure; and terminal TIA ack loss after adapter entry. |
+
+The bounded inventory identifies 31 named tests across these three files. **No test execution result is claimed in this documentation-only pass.** In-memory stores and fake sinks do not establish production durability, durable intent, independent witness/anchor, provider idempotency/status or an operational exception channel.
+
+### 49.4 D02 v1.1 contract and review status
+
+The D02 contract proposes a versioned Secret event envelope with stable event/stream/sequence/schema identity, trusted actor and exact scope, operation ID, source outcome and correlation/causation; a typed append result (`COMMITTED`, `REJECTED`, `UNKNOWN`); separate operation and audit outcomes; durable intent before sensitive mutations; stable-identity provider status/idempotency resolution; and a read-only snapshot-pinned enumeration contract.
+
+The contract also specifies F-01–F-05 fault/conformance cases and A1–A10 reconciliation findings. Its status remains **review-reconciliation draft / NOT ACCEPTED**. The Architecture/Security review is **REVIEWED-WITH-BLOCKERS**, not an accepted cross-department contract. D01 is **ACCEPT-WITH-CONDITIONS for F-01/F-02 operational handling only**; D04 is **ACCEPT-WITH-CONDITIONS within its records remit only**. AD-040 independent assurance remains outstanding.
+
+The open A1–A10 items include: complete TIA-local pre-service denial mapping; trusted actor/role/assignment and exact scope; durable intent/provider idempotency/status and terminal proof; separate denial exception channel; normalized provider failure/UNKNOWN semantics; safe caller-facing wrapper state; governed historical-read and access-history proof; common-mode failure-domain threat model; field-level redaction across all paths; and Foundation denial-preservation/exception evidence.
+
+### 49.5 Material blockers and disposition
+
+1. No durable Secret audit-intent API or typed append acknowledgement exists. Mutation-after-effect ordering remains unsafe to reinterpret; no runtime semantic fix is made before D02/Architecture-Security disposition.
+2. No stable event/operation identity, stream sequence, exact read-back or snapshot-pinned complete enumeration is implemented in the current Secret model.
+3. Provider/storage failure and not-found append-failure semantics are not complete across every operation; post-effect ambiguity must remain UNKNOWN and must not trigger blind retry.
+4. Denial preservation exists for SecretAccessService, but its logger is not the independent D01 exception channel. The D01 operational record does not certify alert delivery, ownership or a separate failure domain.
+5. TIA pre-start local rejection coverage remains unresolved; first Foundation denial is a separate Foundation source; second Foundation/gateway denial after start is currently known `not_executed_before_provider`; SecretAccessService events begin only at that service boundary.
+6. No production secret provider, durable audit adapter, independent durable anchor, trust root/key custody or exception-channel provider is selected or proven. D05 requires an independent durable audit anchor before production use of secret-material operations.
+7. D04 classification/ownership, historical-read authorization, retention/legal hold/deletion/export remain open. Architecture/Security and AD-040 evidence remain required.
+
+**Disposition:** EC-12 is policy-approved as a standalone bounded class, but D02 v1.1 remains NOT ACCEPTED and production Secret audit durability is NOT PROVEN. No EC-12 row is declared CONFORMANT. No runtime/schema/API/provider/permission/credential/key/retention/alert/restore/deployment change is authorized by this revalidation. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.

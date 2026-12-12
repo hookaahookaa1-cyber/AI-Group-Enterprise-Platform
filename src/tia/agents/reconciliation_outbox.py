@@ -261,8 +261,7 @@ class ReconciliationOutboxRelay:
         entries = pending(limit=limit)
         delivered = 0
         for entry in entries:
-            event = self._provider_usage_event(entry)
-            self._append_or_confirm(event)
+            self._append_or_confirm_provider_usage_event(entry)
             acknowledge(entry["event_id"])
             delivered += 1
         return delivered

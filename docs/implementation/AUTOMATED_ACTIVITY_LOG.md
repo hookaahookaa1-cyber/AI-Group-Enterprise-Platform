@@ -12563,3 +12563,11 @@
 - `33645f82cec0` feat(tia): add deterministic country/product research coverage planner
 
 <!-- activity-event:push:33645f82cec07028a1924eaed8312022e2da48c8 -->
+
+## 2026-12-12T20:30:52.449Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25a02d0664d3` docs(tia): record merged research coverage planner evidence
+
+<!-- activity-event:push:25a02d0664d37ab8e2de910d78fd41faef575643 -->

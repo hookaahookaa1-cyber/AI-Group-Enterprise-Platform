@@ -8567,3 +8567,11 @@
 - First line: Completed the separate 11-port source/test index in inventory §16. Each injected port now has current-main source blob SHA, observed call sites, test composition paths and the existing bounded D05 disposition.
 
 <!-- activity-event:comment:7654144369 -->
+
+## 2026-12-12T15:30:09.214Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e88e677d0b74` docs(w1): map EC-02 scoped authorization evidence
+
+<!-- activity-event:push:e88e677d0b74838a1caac229aa3c488c13b5a1b7 -->

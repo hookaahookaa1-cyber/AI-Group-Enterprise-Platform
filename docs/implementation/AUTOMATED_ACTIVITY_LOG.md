@@ -8062,3 +8062,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48930096134:1:success -->
+
+## 2026-12-12T04:20:49.606Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ace47a3df2f` test(foundation): guard mapping row factory in PostgreSQL tests
+- `7794898e475d` fix(foundation): support mapping rows in PostgreSQL migrations
+- `ab301a7bd750` test(foundation): cover mapping row factory in migration runner
+- `827b0624315d` test(foundation): preserve tuple rows for composed PostgreSQL stores
+- `64212762db03` Merge pull request #1403 from hookaahookaa1-cyber/test/foundation-governance-row-factory-regression
+
+<!-- activity-event:push:64212762db03c82da2254ad62c8cd23ddfdf8dae -->

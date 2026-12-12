@@ -4144,3 +4144,44 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No code/test/schema changes or tests run in this documentation pass.
 
 **Disposition:** This is a positive, bounded Foundation pattern and a sharper RFQ partial-progress model, not W1 closure. D02 R1–R8 remain OPEN; EC-08 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.
+
+
+
+## Foundation governance, identity lifecycle, evidence and SoD event identity — inventory §72
+
+### Permission governance
+- Source: src/group_foundation/permission_governance.py (blob 8a7d16a323c36a2923b17438442196d9e66d37ff).
+- Authority-rule creation uses deterministic `audit:authority-rule:create:{rule_id}`; transition uses `audit:authority-rule:{rule_id}:{target}:{uuid4}`, so repeat of the same target transition mints a new event identity.
+- Permission-definition creation uses deterministic `audit:permission-catalog:create:{permission_id}`; activation/retirement uses `audit:permission-catalog:{permission_id}:{target}:{uuid4}`.
+- Role-permission grant uses mapping_id-based deterministic identity; revoke uses mapping_id-based deterministic identity. Create and revoke are separate event namespaces.
+- Inspected writes and their audit append are inside the Foundation repository transaction. Existing tests/test_permission_catalogue.py (blob 3b95a091822e396acaa82be9e85f01bd65b4dc2c) verifies activation/retirement and effective access outcomes, but the focused file does not demonstrate retry-stable transition identity or append-fault/reopen recovery for these methods.
+- Distinction: the grant/revoke event identity is stable per mapping resource and action namespace; authority/permission status transitions include a fresh UUID and therefore are not stable across invocation retry.
+
+### Workforce identity lifecycle
+- Source: src/group_foundation/workforce_identity.py (blob 14253c06b6bb19da29ac8a148b111705a7d58a28).
+- Identity transition changes principal identity status in one repository transaction. For SUSPENDED/REVOKED it also revokes each active employee permission grant and appends one deterministic grant-revocation event per grant: `audit:identity:{identity_id}:{target}:grant:{grant_id}`; then appends a lifecycle event with fresh UUID: `audit:identity:{identity_id}:{target}:{uuid4}`.
+- This is a multi-event semantic operation: identity status + zero or more grant revocations + one lifecycle summary. Grant-specific event IDs are deterministic for a given identity/target/grant; the lifecycle summary is not stable across retry.
+- tests/test_postgres_foundation_workforce_repository.py (blob 80986ee3a267230e444f9ca9a8b7ade2cfb898e0) verifies PostgreSQL query-port composition, successful identity suspension, effective grant revocation and shared-UoW rollback across identity/session/capability/audit participants. It does not inject failure specifically after IdentityLifecycleService has appended one or more grant events and before the lifecycle summary/commit, nor prove retry identity.
+- No proof here of all production composition variants or adapter-specific lost-COMMIT acknowledgement behavior.
+
+### Evidence integrity check
+- Source: src/group_foundation/evidence.py (blob 7e6378694d65ee288cbf1e8949860f31e508e572).
+- Evidence registration uses deterministic `audit:evidence:register:{evidence_id}` while external object storage uses a fresh storage key. Source explicitly recognizes object storage and registry metadata have separate commit boundaries and performs compensation on registration failure.
+- Integrity verification updates the evidence record and appends `evidence.integrity_check` with fresh UUID per check invocation inside repository transaction. Rechecking the same evidence is a new occurrence; no caller-supplied check operation ID is accepted.
+- tests/test_approval_evidence_linkage.py (blob 8752b075424ec2a6d2f5865a92b158253be90b4d) covers evidence registration/verification, tampering detection and downstream approval denial. It does not establish stable event identity across repeated integrity checks or an append-failure/restart proof for the integrity event.
+- The object storage/registry split is separate from D02 append receipt semantics; deterministic registration audit identity does not prove object-store atomicity.
+
+### Separation-of-Duties policy registry
+- Source: src/group_foundation/sod_policy_registry.py (blob f060886ad868a4b08a355a0d12f81fb5ef4e158b); tests/test_foundation_sod_sqlite_integration.py (blob ac22e4cca0cd6db154bb55f8d4a65723df542465); tests/test_foundation_sod_policy_registry.py (blob 2992ec0bf295cabcbe2f2b66b8cb84711418db05).
+- Draft event ID is deterministic by policy_id/version; approval event ID is deterministic by policy_id/version. Both repository methods explicitly require the policy repository and Foundation repository to share the same SQLite connection and write policy state + audit inside the same Foundation repository transaction.
+- Focused integration tests inject append-then-raise after the audit append for both draft and approval. They assert policy insert/status and audit event rollback, close/reopen the SQLite repository, and verify absence persists after reopen.
+- This is a strong bounded local atomicity + deterministic identity example. It is not proof of true lost COMMIT acknowledgement, D02 typed receipts/read-back, or PostgreSQL implementation equivalence. The exception is raised before transaction exit, so rollback is observed rather than an already-committed transaction with lost acknowledgement.
+
+### Cross-cutting classification
+- Deterministic resource/action-derived event IDs are present for permission create, role grant/revoke, identity grant revocation, evidence register and SoD draft/approval.
+- Fresh UUID transition IDs remain for authority-rule transition, permission-catalogue transition, identity lifecycle summary and evidence integrity-check occurrence.
+- A semantic operation may emit multiple audit events (identity lifecycle). The stable per-grant event IDs do not make the lifecycle summary stable; do not infer one event ID per whole operation.
+- The SoD tests provide actual append-then-error rollback/reopen evidence; the other reviewed suites mainly prove successful business outcomes, not injected audit-fault recovery.
+- No runtime/test/schema/API/permission/event-class changes and no tests run in this documentation pass.
+
+**Disposition:** §72 adds bounded Foundation producer patterns and fault-test differentiation. It does not settle retry identity policy for UUID-based transitions, prove every production sink composition, or close D02 R1–R8 / EC-01–EC-12. W1/#521 remains OPEN / BLOCKING W2.

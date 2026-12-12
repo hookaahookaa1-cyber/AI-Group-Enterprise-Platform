@@ -59,7 +59,7 @@ def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str
         isinstance(node, ast.ClassDef) and node.name == "AuditEvent"
         for node in tree.body
     ):
-        event_aliases.setdefault("AuditEvent", (str(path), "AuditEvent", True))
+        event_aliases.setdefault("AuditEvent", ("", "AuditEvent", True))
 
     return event_aliases, module_aliases
 

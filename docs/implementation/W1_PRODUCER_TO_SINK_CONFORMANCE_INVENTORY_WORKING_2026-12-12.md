@@ -3128,3 +3128,79 @@ These are 49 identified test methods across four test files. This count is a sou
 7. **Required fault/operational acceptance remains open.** D05 calls for evidence around every outbox crash boundary, concurrent writers, stale heads, conflicting intents, witness outage, local backup rollback, exact receipt validation, and safe unknown-outcome/replay handling. Existing deterministic reference tests are positive evidence, but do not satisfy provider/production and cross-domain gates.
 
 **Disposition:** EC-10 remains bounded policy-approved-with-conditions only; D02 technical acceptance remains NOT GRANTED. No EC-10 producer row is declared CONFORMANT. No witness/anchor provider, key, credential, permission, retention period, recovery source, restore/replay authorization, schema/API migration, production deployment or activation is approved. D01 operational handling, D02 protocol/provider/receipt/history integration, D04 records lifecycle advice, Architecture/Security failure-domain and trust review, and AD-040 independent assurance remain outstanding. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.
+
+
+## 48. EC-11 Recovery, Reconciliation & Evidence-Completeness Proof — source/test revalidation (12 December 2026)
+
+**Evidence basis:** branch `tia/w1-producer-sink-inventory-batch-20261212`; D05 decision, D02 current-main revalidation, recovery source/reader, coverage matrix and test file reopened at this branch. This is a bounded reference-model review, not a concrete source-provider assessment, D02 technical acceptance, production recovery capability, restore authorization or independent assurance.
+
+### 48.1 Bounded D05 proof family and source coverage
+
+D05 decision `D05-W1-EC11-001` remains **APPROVE-WITH-CONDITIONS — bounded recovery-proof evidence boundary only**. EC-11 is a proof/evidence family, not a Foundation AuditEvent action family. Its bounded evidence types are:
+
+- Group Tool `RecoveryRecord` preserving the complete permitted payload-free `PreparedGroupToolAuditEvent` envelope and source/witness provenance.
+- Signed `RecoveryManifest` and manifest-pinned `RecoveryRecordPage` enumeration.
+- Signed `RecoveryWriteReceipt` and stable-identity write-outcome resolution.
+- Signed monotonic `RecoveryCheckpoint` and separately verified epoch-transition lineage.
+- `VerifiedRecovery`, recovery-versus-witness reconciliation result, and read-only `RecoveryRestoreAssessment`.
+
+The reference resolution values remain exactly `DURABLE_ACKNOWLEDGED`, `RECEIPT_REQUIRED`, `RETRY_SAME_IDENTITY`, `OUTCOME_UNKNOWN`, and `QUARANTINED`. Restore classifications remain `VERIFIED_MATCH`, `WITNESS_RECOVERY_MISMATCH`, `RECOVERY_WITNESS_CONFLICT`, `LOCAL_DUPLICATE`, `LOCAL_SCOPE_MISMATCH`, `LOCAL_HISTORY_GAP`, `LOCAL_BEHIND_TRUSTED_HIGH_WATER`, `LOCAL_AHEAD_OF_TRUSTED_HIGH_WATER`, and `LOCAL_RECOVERY_CONFLICT`. These are proof/diagnostic states, not permissions.
+
+| Source stream | Current bounded mapping | Status |
+|---|---|---|
+| Group Tool `PreparedGroupToolAuditEvent` | Recovery record, signed package/manifest, write receipt, checkpoint, reader/verifier and reconciliation/restore reference models | Reference proof only; no independent production source |
+| Foundation `AuditEvent` | No Foundation recovery adapter or complete enumeration mapping established | UNKNOWN / NOT_PROVABLE |
+| Secret `SecretAccessAuditEvent` | No Secret recovery adapter or complete enumeration mapping established | UNKNOWN / NOT_PROVABLE |
+
+No absence from a Group Tool package may be interpreted as loss or completeness evidence for Foundation or Secret streams. No cross-stream bridge is approved. EC-10 witness evidence remains a separate source: recovery records retain complete event metadata, while witness/anchor evidence addresses ordering, monotonicity and divergence/rollback.
+
+### 48.2 Source and reader implementation boundary
+
+| Artifact | Branch blob SHA | Bounded observation |
+|---|---|---|
+| `src/group_operating_systems/tools/audit_recovery_source.py` | `9c01daa5e992e851e6f5f12772bfc099f4840016` | Provider-neutral `AuditRecoverySource` Protocol; Group Tool RecoveryRecord/Manifest/Page/WriteReceipt/Checkpoint/Package models; signature verification, reconciliation, restore assessment and write-resolution reference logic. |
+| `src/group_operating_systems/tools/audit_recovery_reader.py` | `98b6960f1c9dec870b89dda2235227cd6a5e7f55` | Read-only manifest-pinned page loader with page/page-count bounds, cursor/terminal checks and package verification. |
+| `tests/test_group_tool_audit_recovery_source.py` | `2298e2429a22ce57f74b916bdba8c9c193e2f9f8` | Deterministic fake source plus signed proof, pagination, write ambiguity, checkpoint, reconciliation and restore classification tests. |
+| `docs/implementation/W1_D05_EC11_RECOVERY_RECONCILIATION_COMPLETENESS_DECISION.md` | `33b01badce25cb03d16566a25add779b1e9db441` | D05 boundary, finite states, conditions and non-authorization. |
+| `docs/implementation/W1_D02_EC11_RECOVERY_PROOF_CURRENT_MAIN_REVALIDATION_2026-12-09.md` | `25e5d869d36e8b53fc21e7e355f469b530743e6a` | Source revalidation; D02 technical acceptance explicitly NOT GRANTED. |
+| `docs/implementation/W1_1A_RECOVERY_SOURCE_COVERAGE_MATRIX.md` | `870ed9590ad9322e3503eb36db68816a37d7050d` | Distinct Foundation/Group Tool/Secret models and current source-coverage boundary. |
+
+The `AuditRecoverySource` Protocol declares `put_recovery_record`, exact record read, event-ID read, manifest-pinned ordered listing, manifest read and bounded package export. This is an interface only. The inspected test module's `DeterministicRecoverySourceFake` is explicitly test-only; no concrete independently administered durable adapter was identified.
+
+The recovery record binds source ID, Group/Company/Business scope, stream/epoch/sequence, event identity, previous/current hash, canonicalization profile and the complete permitted serialized event envelope. Optional witness provenance (intent ID, receipt digest, protocol version and witness signing-key ID) is all-or-none. It is provenance binding, not authentication of the witness receipt. Payloads, provider bodies, credentials, secrets, aliases and confidential source documents remain excluded.
+
+### 48.3 Verification, write-resolution and restore behavior
+
+- **Package verification:** the signed manifest binds source/scope/stream/epoch, trusted starting checkpoint, sequence range/count, terminal hash, ordered record root and signing-key ID. Verification checks signature/key ID, checkpoint binding, scope, identity uniqueness, canonical record content, contiguous sequence, previous-hash continuity, terminal head and ordered root.
+- **Read-only loader:** `load_and_verify_recovery_package` requests one exact manifest ID, pins each page to that manifest/source/stream/epoch/cursor, bounds page size/count, requires advancing cursors and a terminal page reaching the signed manifest head, then invokes cryptographic package verification. These checks verify the supplied package; they cannot make an incomplete, mutable, unavailable or malicious provider complete or durable.
+- **Write receipt:** signed `RecoveryWriteReceipt` binds exact record digest, source/scope/stream/epoch/sequence/event identity and `DURABLE` assertion. The signature authenticates the source's assertion under the supplied key; it does not prove physical persistence, independent administration or that the key was independently trusted/retained.
+- **Unknown write:** deterministic idempotency identity is derived from the immutable recovery record. Exact FOUND without a valid receipt remains `RECEIPT_REQUIRED`; authoritative NOT_FOUND permits retry only with the same identity and record; unavailable lookup remains `OUTCOME_UNKNOWN`; conflicting content, changed key or invalid/contradictory receipt is `QUARANTINED`. A valid receipt can resolve the exact write assertion but does not unblock append.
+- **Checkpoint lineage:** signed monotonic checkpoint binds manifest/root and terminal sequence/hash to the prior checkpoint. New epoch requires separately verified transition lineage; rollback, skipped epochs and checkpoint substitution fail closed.
+- **Witness reconciliation:** `reconcile_recovery_with_witness` requires both the recovery package and witness history to have been separately verified before cross-checking scope, sequence, event/intent identity and hash/receipt provenance. It does not itself supply either source or make either source independently durable.
+- **Restore assessment:** `assess_restore_state` is diagnostic only. Every result retains `append_blocked=true` and requires a separate authorized restore decision, including `VERIFIED_MATCH`. It does not restore, replay, reset epoch, lower a trusted checkpoint or release the append gate.
+
+### 48.4 Exact test inventory identified — execution not inferred
+
+The current branch test file contains **56 named test methods**. The inspected groups cover:
+
+1. Signed write-receipt binding, tampering, replay resistance and exact key-ID matching.
+2. Recovery-to-witness reconciliation, mixed-manifest rejection, event conflicts, high-water mismatch and required receipt provenance.
+3. Restore-state classifications: verified match remains blocked, stale/behind local backup, local-ahead history, sequence gap, hash conflict, witness/recovery skew and duplicate identity.
+4. Stable write idempotency, authoritative NOT_FOUND same-identity retry, unavailable lookup UNKNOWN, exact FOUND receipt requirement, lost response, changed key, conflicting content and invalid/contradictory receipts.
+5. Manifest-pinned pagination, no expansion after later append, signed monotonic checkpoint, rollback/epoch-transition checks.
+6. Complete package verification: gaps, missing/reordered/duplicate records, envelope/scope tampering, signature/key/checkpoint failures and canonical serialization.
+7. Read-only loader behavior: exact manifest binding, non-advancing cursor and incomplete terminal-page rejection.
+
+This is source/test inventory only. **No test execution result is claimed in this documentation pass.** Deterministic fake storage, supplied test signing keys and test checkpoints do not establish production provider durability, independent key custody, anti-rollback storage, actual backup/restore or independent administration.
+
+### 48.5 Material open conditions and cross-domain boundary
+
+1. **No concrete independent recovery source.** `AuditRecoverySource` remains a Protocol; no production adapter, independently administered store, backup/restore domain or separate administrator boundary is identified.
+2. **Provider completeness/durability remain external obligations.** Manifest-pinned reader logic cannot prove immutable snapshot enforcement, authenticated terminal completeness, write/read durability, independent read-back or provider anti-tamper behavior without a conforming provider.
+3. **Trusted key/checkpoint bootstrap is not established.** Recovery manifest, receipt and checkpoint keys require separately governed resolution, custody, rotation, revocation and historical verification. Witness and recovery signing keys are not interchangeable by assumption.
+4. **EC-10 dependency remains open.** Recovery/witness reconciliation cannot proceed as a trusted completeness result until EC-10 provides independently verified complete witness history and authenticated receipt provenance. The separate history reader does not close the append-witness Protocol gap.
+5. **Foundation and Secret coverage remain UNKNOWN / NOT_PROVABLE.** A separate source map, approved mapping and complete enumeration contract are required for each. No inferred bridge or absence-as-loss claim.
+6. **D01/D04/Architecture-Security/AD-040 remain open.** Quarantine/UNKNOWN ownership, incident escalation, restore decision separation, retention/legal hold/deletion/export, failure-domain/anti-rollback/key review and independent assurance are not satisfied by the reference code/tests.
+7. **No restore authority.** No restore, replay, append unblocking, epoch reset, provider, credential, trust root, retention rule, schema/API activation, deployment or production recovery is authorized.
+
+**Disposition:** EC-11 remains bounded policy approval / Group Tool reference proof models only; production recovery is NOT PROVEN and D02 technical acceptance is NOT GRANTED. No Foundation or Secret recovery coverage is promoted. No EC-11 row is declared CONFORMANT. W1 / Issue #521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED.

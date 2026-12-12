@@ -1905,3 +1905,32 @@ Existing adapter tests cover normal append/readback, same-identity idempotency/c
 ### Execution rule
 
 Keep the four adapter corrections and all producer migration blocked until the applicable D02/D04/D05/D01 and Architecture/Security dispositions are recorded. Continue source/test mapping, design questions and evidence collection that do not change runtime semantics. No D02 answer is inferred from the merged PR #1286/#1288, earlier conditional review, or this docket.
+
+## 16. Eleven injected/alternate audit ports — current-main source and test index (12 December 2026)
+
+**Separate population:** these 11 Protocol ports are not included in the 77 direct Foundation constructor count and are not automatically Foundation AuditEvent producers. Source evidence is cross-checked against `W1_D02_11_AUDIT_PORTS_CURRENT_MAIN_REVALIDATION_2026-12-10.md` blob `8670b033146babf511162d499af2947166ab6075`. Exact policy boundaries from that review are retained; no event-class expansion is made.
+
+| Port | Current-main source blob SHA / observed call sites | D05 treatment in bounded review | Test composition paths found |
+|---|---|---|---|
+| WorkloadExchangeAuditSink | `src/group_foundation/cloud_run_workload_identity.py` — `0a5120bf9f726c5257b26eb48a3d0546d1c41aab`; 94, 98 | DEFERRED; candidate EC-01 only, not included | `tests/test_cloud_run_workload_identity.py`; `tests/test_cloud_run_workload_credential_contract.py` |
+| TaskCreationAuditSink | `src/group_operating_systems/tasks/application.py` — `2d652033d4912df49e74ef11fde19a5a1aaccc5f`; 140 | NOT INCLUDED in EC-07 | `tests/test_task_creation_application_service.py`; `tests/test_d01_integrated_task_cycle.py`; `tests/test_venture_approved_draft_task_creation.py` |
+| TaskTransitionAuditSink | `src/group_operating_systems/tasks/lifecycle_application.py` — `9dc9acd6febd6756287374d23ed0a5564cf0b6d2`; 275 | NOT INCLUDED in EC-07 | `tests/test_task_lifecycle_application_service.py`; `tests/test_human_talent_registry.py`; `tests/test_agent_capability_registry.py`; `tests/test_d01_integrated_task_cycle.py` |
+| TaskOutputAuditSink | `src/group_operating_systems/tasks/outputs.py` — `d2ce3a7be6ea0c9bbd4fd0f6a40927333c324dc7`; 459, 488, 523, 595 | INCLUDED only for the five existing EC-07 actions: `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted`, `output.review.rejected` | `tests/test_task_output_application_service.py`; `tests/test_d01_integrated_task_cycle.py` |
+| HandoffAuditSink | `src/group_operating_systems/tasks/handoffs.py` — `b1860c57960071768e44302a75c53e3751382bb0`; 636, 747 | NOT INCLUDED in EC-07 | `tests/test_task_handoff_workflow.py`; `tests/test_d01_integrated_task_cycle.py` |
+| OperationsReadAuditSink | `src/group_operating_systems/operations/query_service.py` — `649ada575315dbc04788b035af626cb7d03544d3`; 131 | NOT INCLUDED in EC-07 | `tests/test_operations_query_service.py` |
+| EvaluationRunAuditSink | `src/group_operating_systems/evaluation/runner.py` — `25151f43578f9f6078c297d8c17547d5caec88f0`; 369, 380, 458 | NOT INCLUDED in EC-07 | `tests/test_department_evaluation_runner.py`; `tests/test_d01_all_suite_evaluation_acceptance.py` |
+| TalentProfileAuditSink | `src/group_operating_systems/hr/service.py` — `826d8015e238a22014f975dfd3c834bb3babfc3`; 117, 148, 173, 199 | UNCLASSIFIED | `tests/test_human_talent_registry.py` |
+| AgentCapabilityProfileAuditSink | `src/group_operating_systems/workforce/agent_service.py` — `9855622383a8646723cc5b56a3fe67db87760f4c`; 108, 137, 162 | UNCLASSIFIED | `tests/test_agent_capability_registry.py` |
+| TalentMatchAuditSink | `src/group_operating_systems/hr/matching.py` — `d25d1ab68b7f24687e6a97e4f40eefa3eff056f4`; 281, 301, 313 | UNCLASSIFIED | `tests/test_human_talent_registry.py` |
+| AgentCapabilityMatchAuditSink | `src/group_operating_systems/workforce/agent_matching.py` — `e6b437e1056f9a3888fe41c74c9a9d0814cf7f9d`; 217, 237, 250 | UNCLASSIFIED | `tests/test_agent_capability_registry.py` |
+
+### Cross-port evidence boundary
+
+- The test paths above prove only that test compositions exist; they do not prove production construction or hosted dependency injection. The bounded exact constructor searches returned test compositions only. Record production wiring as **UNKNOWN / NOT IDENTIFIED BY BOUNDED SEARCH**, not globally absent.
+- Actor fields are not interchangeable: principal, employee, workload subject, role and agent employee identities require source-specific trusted mapping.
+- Scope shapes differ: some ports carry typed Group/Company/Business Scope; Workload Exchange has no scope argument in its audit port; HR profile ports carry Group ID only; EvaluationRunAuditSink has no scope field in the inspected call.
+- Several services use a shared transaction for domain repositories but do not verify that the injected audit sink shares that connection. Interface injection alone is not transaction atomicity evidence.
+- Workload Exchange has a specific failure-order risk: the broad exception handler includes the successful `issued` audit call and can attempt a second `denied` event after credential issuance if that append raises. Do not treat the second event as proof the credential was not issued.
+- TaskOutput is included only for the five exact D05 actions above; its production sink/ack remains UNKNOWN. Other ports keep their existing deferred/not-included/unclassified dispositions.
+
+**Count reconciliation:** 11 injected/alternate ports remain separate from 77 direct Foundation constructors. Their test-path mapping is now explicit; concrete sink composition, source identity, typed acknowledgement, read-back/recovery and independent witness behavior remain open per port.

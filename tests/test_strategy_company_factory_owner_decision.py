@@ -36,7 +36,7 @@ from group_operating_systems.strategy.company_factory_preflight import (
 )
 from group_operating_systems.strategy.company_factory_owner_decision import (
     COMPANY_FACTORY_OWNER_DECISION_ACTION, COMPANY_FACTORY_NEXT_STAGE,
-    CompanyFactoryOwnerDecisionError, CompanyFactorySourceChainReader,
+    CompanyFactoryOwnerDecisionError, CompanyFactoryOwnerDecisionNotFound, CompanyFactorySourceChainReader,
     SQLiteCompanyFactoryOwnerDecisionRepository, CompanyFactoryOwnerDecisionService,
 )
 from tests.test_strategy_company_factory_preflight import ready_assessment_set
@@ -278,7 +278,7 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
                 preparer_id="EMP-PREPARER",
             )
         self.foundation_repo.append_audit = original_append
-        with self.assertRaises(Exception):
+        with self.assertRaises(CompanyFactoryOwnerDecisionNotFound):
             self.decisions.get("CFOD-AUDIT-ROLLBACK")
         self.assertNotIn("APR-CFOD-AUDIT-ROLLBACK", self.foundation_repo.approval_requests)
         self.assertEqual((), self.foundation_repo.list_audit_events(

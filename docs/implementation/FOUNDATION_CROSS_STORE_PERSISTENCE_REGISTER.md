@@ -909,4 +909,16 @@ PR #1398 merged as `77260fac8de916caf12fd6dd61eab1aa81fea393`.
 - PostgreSQL integration test exercises group/company/business, legal entity, department, employee, role, assignment, identity and reporting-relationship registration through `RegistryService`.
 - PostgreSQL 17 conformance [48923338369](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338369): **443 passed**. Final Enterprise Batch Acceptance [48923338379](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338379): **SUCCESS**. Project Activity Ledger [48923338307](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923338307): **SUCCESS**.
 
-**Boundary:** this is the first Foundation application-service read-port slice. Evidence, permission governance, approval workflow, identity lifecycle, application facade and TIA workforce candidate verification still contain direct in-memory collection dependencies. No full FoundationApplication composition or runtime cutover is claimed.
+**Boundary:** this is the first Foundation application-service read-port slice. Permission governance, approval workflow, identity lifecycle, application facade and TIA workforce candidate verification still contain direct in-memory collection dependencies. No full FoundationApplication composition or runtime cutover is claimed.
+
+
+## 28. EvidenceRegistryService moved to provider-neutral read ports — PR #1399
+
+PR #1399 merged as `2ee981ba140672d3c4907f8d41b99634ca33e0ea`.
+
+- Added provider-neutral approval-request lookup and filtered evidence-record listing to the RegistryRepository contract and both reference/PostgreSQL adapters.
+- Refactored EvidenceRegistryService resource existence, uploader, duplicate, get and orphan-discovery checks to use repository reads instead of in-memory dictionaries.
+- PostgreSQL integration exercised evidence registration, metadata read-back, byte-integrity check, verification status update and scoped orphan discovery using the in-memory content-store fixture. This verifies repository composition only; the content store remains an injected separate port.
+- PostgreSQL 17 conformance [48923737664](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923737664): **444 passed**. Final Enterprise Batch Acceptance [48923737608](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923737608): **SUCCESS**. Project Activity Ledger [48923737613](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48923737613): **SUCCESS**.
+
+**Boundary:** EvidenceRegistryService no longer depends on in-memory registry collections. Permission governance, approval workflow, identity lifecycle, FoundationApplication and TIA workforce candidate verification still require read-port refactoring. No runtime cutover is claimed.

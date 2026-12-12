@@ -8531,3 +8531,13 @@
 - `1e6f3ce7f7d9` docs(tia): reconcile D02 R1-R8 decision docket
 
 <!-- activity-event:push:1e6f3ce7f7d9f8129227fe9f675d3ff0b0618cf8 -->
+
+## 2026-12-12T15:18:59.417Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7654120865
+- First line: D02 decision preparation continued on the W1 batch branch. Inventory §15 now consolidates R1–R8 from the Owner-led current-main D02 review with exact questions and minimum proof required: (R1) stable source identity/persistence; (R2) immuta
+
+<!-- activity-event:comment:7654120865 -->

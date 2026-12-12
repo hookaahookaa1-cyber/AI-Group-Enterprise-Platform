@@ -107,6 +107,34 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             ExactEventDisposition.FOUND_MATCH,
         )
 
+    def test_begin_failure_is_unknown_even_when_exact_event_is_already_durable(self):
+        self.adapter.append(self.event)
+
+        class BeginFailureAdapter(SQLiteFoundationAuditAppendAdapter):
+            def _begin(self):
+                raise sqlite3.OperationalError("database is locked")
+
+        adapter = BeginFailureAdapter(self.connection)
+        receipt = adapter.append(self.event)
+        self.assertEqual(receipt.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(
+            adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.FOUND_MATCH,
+        )
+
+    def test_begin_failure_without_exact_absence_proof_is_unknown(self):
+        class BeginFailureAdapter(SQLiteFoundationAuditAppendAdapter):
+            def _begin(self):
+                raise sqlite3.OperationalError("database is locked")
+
+        adapter = BeginFailureAdapter(self.connection)
+        receipt = adapter.append(self.event)
+        self.assertEqual(receipt.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(
+            adapter.read_exact(self.event).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
     def test_same_identity_same_content_is_idempotent(self):
         first = self.adapter.append(self.event)
         second = self.adapter.append(self.event)

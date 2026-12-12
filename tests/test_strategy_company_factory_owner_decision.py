@@ -287,5 +287,26 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
         ))
 
 
+    def test_create_request_append_rejection_rolls_back_decision_and_approval_request(self):
+        def reject_append(event):
+            raise RuntimeError("simulated Foundation audit append rejection")
+        self.foundation_repo.append_audit = reject_append
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.service.create_request(
+                decision_id="CFOD-AUDIT-REJECT",
+                approval_request_id="APR-CFOD-AUDIT-REJECT",
+                preflight_id="CFP-1", requester_id="EMP-REQUESTER",
+                preparer_id="EMP-PREPARER",
+            )
+        with self.assertRaises(CompanyFactoryOwnerDecisionNotFound):
+            self.decisions.get("CFOD-AUDIT-REJECT")
+        self.assertNotIn("APR-CFOD-AUDIT-REJECT", self.foundation_repo.approval_requests)
+        self.assertEqual((), self.foundation_repo.list_audit_events(
+            resource_type="company_factory_owner_decision",
+            resource_id="CFOD-AUDIT-REJECT",
+        ))
+
+
+
 if __name__ == "__main__":
     unittest.main()

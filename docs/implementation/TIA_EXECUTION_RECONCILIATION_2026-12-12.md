@@ -155,3 +155,12 @@ Inventory §20 links current-main source/test blobs and named tests for Owner au
 Key limits recorded: audit_history.read is an access-attempt record, not proof of result delivery or complete history; session lifecycle tests do not prove typed D02 receipts or stable transition identity; Owner registry append-failure atomicity is explicitly demonstrated for Group only, not the complete eight-resource EC-06 set; governance nested savepoint isolation is tested for all four exact callers in the SQLite reference but does not establish production sink durability or trusted actor provenance.
 
 No rows were marked CONFORMANT and no policy disposition changed. Documentation/source mapping only; no runtime/test code change and no application tests run.
+
+
+## EC-06 and EC-05 source/test reconciliation (12 December 2026)
+
+Inventory §§21–22 now map all eight D05-approved EC-06 Owner wrapper scope expressions and distinguish SYSTEM `registry.create.*` events from employee-attributed `registry.owner_write.*` events. The focused append-failure atomicity witness remains Group-only; the Company+Business wrapper emits two SYSTEM and two Owner events in one reference transaction, but no per-position fault/lost-ack matrix was identified. Assignment remains deferred; PrincipalIdentity remains EC-01.
+
+EC-05 source/test mapping records the content-first, metadata/audit-second registration sequence and compensating delete; exact-scope authorization is absent from the trusted registration facade and is characterized by an existing test as current behavior only. Evidence tests cover selected compensation, append rejection, append-then-error rollback, SQLite reopen and integrity-state rollback. They do not prove production object-store/SQLite atomicity, typed D02 receipt/recovery or exact-scope authorization. Metadata/integrity access remains uploader-or-Owner, not an established exact organizational-scope permission model.
+
+No permission or policy inferred, no runtime/test changes, no application tests run, and no CONFORMANT row added.

@@ -2527,3 +2527,45 @@ D05: WITNESS_REQUIRED. The exact provisioning source and its fault/retry evidenc
 8. Typed D02 acknowledgement/read-back, D01 operational handling, D04 minimization/provenance, Architecture/Security and AD-040 independent assurance remain prerequisites.
 
 **Disposition:** FND-060 now has a resource-by-resource bounded evidence matrix, but only Group Owner-wrapper failure and ReportingRelationship system-event failure have exact dedicated append-failure rollback tests identified. The other six resource types do not have equivalent dedicated fault coverage in this inspection. No row marked CONFORMANT and no runtime/test change made.
+
+
+## 29. Integrated W1 evidence closure ledger — current bounded disposition (12 December 2026)
+
+**Purpose:** consolidate the evidence-index progress in §§12–28 into one operational closure ledger. This section is a navigation and gate-control aid; it does not replace the exact D05 source rows, producer-specific evidence, Architecture/Security decisions or required independent assurance.
+
+### 29.1 Evidence-index coverage
+
+| Evidence family | Inventory location | Current bounded result | Remaining closure condition |
+|---|---|---|---|
+| Direct Foundation AuditEvent population (77 D05 rows) | §§4, 12–15 and producer-family sections below | Source rows remain distinct; exact policy dispositions are preserved. Test/source mapping has been refined for the families explicitly listed below. | Complete row-by-row source, actor, scope, transaction, sink, receipt, read-back/recovery and exact-head test evidence for every applicable row. Do not infer that a family-level section closes an unmentioned row. |
+| EC-02 scoped access and authorization | §§17–18 | FND-028/FND-029 and permission-governance evidence are mapped with explicit denial-preservation and rollback limits. Dynamic/caller-supplied permission values remain unproven. | D02 complete denial and allowed-path semantics; stable identity, exact scope, append-fault/read-back/restart/concurrency evidence; D01 operational channel decision. |
+| EC-01 identity, authentication and sessions | §§19, 24; cross-reference §22 for FND-051/056/057 | FND-032–035 and FND-036–050 have bounded source/test mapping. FND-039–042 still lack direct persisted-row assertions in the bounded test search. | Complete workload principal/employee/worker/assignment actor binding, pre-service denial enumeration, append rejection/lost-ack/recovery, and exact event tuple evidence. Keep permission revocation in EC-02. |
+| EC-05 evidence records and metadata | §22 | Content-first registration, metadata/audit transaction, compensating delete and selected integrity tests are mapped. | Exact-scope authorization, object-store/SQLite atomicity and ambiguous-delete recovery, typed receipt/read-back, minimization and production composition. |
+| EC-06 registry resources | §§21, 28 | Eight approved resource types are mapped; assignment remains deferred and principal_identity remains EC-01. Dedicated append-failure rollback coverage is uneven and Group/ReportingRelationship-specific. | Eight-resource exact tuple and fault matrix; four-event Company+Business rollback; lost-ack/stable identity; parent/scope parity across SQLite/PostgreSQL. |
+| EC-07 and injected/alternate ports | §§16, 23 | Eleven ports are kept separate from the 77 direct constructors. Only the five existing Task Output actions are included in EC-07; other dispositions are unchanged. | Per-port source identity, actor/scope, transaction ownership, typed receipt, read-back/recovery and production composition; Workload Exchange issue-before-audit risk remains open. |
+| EC-03 / EC-04 governance and approval families | §§18, 20, 25–26 | Approval, DecisionRecord, catalog domain events, SoD policy, venture binding, Company Factory preparation and provisioning are kept as distinct records/streams. | Exact Foundation mirror assertions where missing; role separation and exact package/version/scope; D02 receipt/recovery and applicable witness evidence. |
+| EC-09 reconciliation and usage streams | §25 | FND-063, FND-064 and FND-065 have separate outbox/relay and test mappings, including bounded retry/read-back behavior. | Production relay scheduling/composition and independent witness durability; preserve each stream's event identity, actor and state machine. |
+| TIA-specific producers | §27 | FND-061 ToolBroker and FND-062 TIAApplication source/action/test evidence is mapped. Two dynamic operational-analysis actions remain UNKNOWN / NOT_PROVABLE. | Typed append receipt, stable source identity, exact Foundation read-back, production sink composition; role-only ToolBroker actor remains unresolved; do not expand D05 actions or permissions by inference. |
+| Catalog, Venture and Company Factory | §26 | FND-066–077 test mapping is refined; FND-066/069, FND-075/076/077 have the exact Foundation-event assertion gaps stated in §26. Read/list exclusions remain unchanged. | Direct event tuple and fault tests where absent; retain catalog-domain-event / Foundation-mirror and preparation / decision / provisioning distinctions. |
+
+### 29.2 Cross-cutting closure gates
+
+The following gates remain cumulative. A local test or one producer's successful reference transaction cannot waive another gate.
+
+1. **D02 — NOT CROSS-DOMAIN ACCEPTED.** The eight semantic questions and adapter/contract gaps in §15 remain open. In particular: begin ambiguity and exact-identity absence proof; caller-owned transaction/staged receipt resolution; persisted staged-receipt recovery after adapter restart; conflict preservation; transaction-owner/UoW binding; and exact producer/port coverage.
+2. **D01 — operational handling remains conditional.** Incident and notification creation/dispatch authority is not inferred from a recommendation or from low-level persistence. UNKNOWN, conflict and incomplete history must remain unresolved/fail-closed under the approved operational procedure.
+3. **D04 — records/provenance/minimization remain conditional.** Proposals are not accepted policy. No generic retention, legal-hold, deletion, export, historical-read or severity/retry/RTO/RPO rule is inferred.
+4. **D05 — exact finite action/resource/outcome sets remain controlling.** No wildcard, dynamic action expansion, permission rename or action equivalence is inferred. UNKNOWN / NOT_PROVABLE remains a hold.
+5. **Architecture/Security review and AD-040 independent assurance remain outstanding.** Reference SQLite/in-memory/PostgreSQL tests are bounded engineering evidence, not independent witness custody or production assurance.
+6. **Production composition is not established by test composition.** No test factory, dependency-injection fixture or source-level Protocol proves production sink, relay, credential-provider or worker lifecycle wiring.
+7. **No row is declared CONFORMANT by this inventory.** A completed test index is not producer-to-sink acceptance.
+
+### 29.3 Package-level disposition and prohibited inferences
+
+- The inventory and reconciliation are evidence-index documents, not an implementation approval, producer migration authorization, W0/W1 acceptance or production-readiness declaration.
+- No runtime/API/schema/permission/provider/credential/key/retention/export/deployment change is authorized by these sections.
+- No paid provider use, spend, contract, settlement, external outreach, Telegram dispatch, witness bridge, cutover or production activation is authorized.
+- W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+- No application tests were run for this documentation update.
+
+**Next evidence work:** close the remaining exact-row and source/actor/scope/transaction mappings without changing semantics; then assemble the package-level acceptance matrix and a single batched test plan. Any gate requiring an Owner, Architecture/Security, D01/D02/D04/D05 or AD-040 decision stays explicitly blocked while independent evidence work continues.

@@ -51,10 +51,10 @@ This is the v2 builder used by the append-or-confirm path; the legacy builder re
 - **Source:** `src/tia/agents/postgres_model_usage_audit.py:171`, `PostgreSQLModelUsageAuditOutboxRelay.relay_one`.
 - **Event identity:** `item.outbox_id`.
 - **Actor:** frozen `actor_id` resolved from the exact workload role/scope or worker/task-attempt binding.
-- **Action:** `tia.model_usage.{item.event_type}`, limited to the four EC-09 values: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+- **Action/outcome:** exact runtime pairs only: `reservation_created` → `tia.model_usage.reservation_created` / `RESERVED`; `released_before_invocation` → `tia.model_usage.released_before_invocation` / `RELEASED`; `invocation_counted` → `tia.model_usage.invocation_counted` / `COUNTED`; `invocation_outcome_uncertain` → `tia.model_usage.invocation_outcome_uncertain` / `OUTCOME_UNCERTAIN`. Unmapped event types and mismatched lifecycle outcomes fail closed before actor resolution or Foundation append.
 - **Resource/scope/outcome:** `tia_model_usage`; reservation ID; exact `business:{item.business_id}`; source `item.lifecycle_status`.
 - **D05 disposition:** **WITNESS_REQUIRED** for `invocation_counted` and `invocation_outcome_uncertain`; **FOUNDATION_ONLY** for `reservation_created` and `released_before_invocation`; **UNKNOWN** for every other value.
-- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. This source-specific PostgreSQL model-usage reason does not have a corresponding D04-W1-EC09-002, D02, D01 or Architecture/Security acceptance in the inspected records; those reviews remain required. D05 mapping alone does not prove append/confirmation/acknowledgement behavior.
+- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. The source-specific reason representation is now covered by D04-W1-EC09-003 (canonical JSON and existing-field allowlist only). D02 source identity/preimage/typed acknowledgement/read-back/recovery, D01 UNKNOWN/conflict/quarantine, and Architecture/Security source review remain required. D05 mapping and D04 reason approval do not prove append/confirmation/acknowledgement behavior.
 
 ## 3. Conditions that remain open
 
@@ -63,13 +63,13 @@ This decision adds only the two source-row mappings to existing EC-09 policy. It
 1. **D02:** global R1/R2/R3/R5 (stable identity/preimage, exact actor/scope, transaction-owner proof and restart recovery), typed append/read-back completeness and PostgreSQL production conformance remain open. FND-078 has the bounded D02-W1-EC09-002 provider-usage relay decision; FND-079 still needs source-specific D02 review and acknowledgement proof.
 2. **D04:** FND-078 provider-usage v2 reason is covered by D04-W1-A9-003. FND-079 PostgreSQL model-usage reason fields/digests/bounds still need a source-specific D04 decision; global provider identifier lifecycle and records/retention/export questions remain open.
 3. **D01:** FND-078 provider-usage ambiguity/pending/no-blind-replay behavior is covered by D01-W1-EC09-002. General Foundation CONFLICT/UNKNOWN quarantine and recovery, and FND-079 PostgreSQL relay exception handling, remain open.
-4. **Architecture/Security and AD-040:** FND-078 has ARCHSEC-W1-EC09-002 bounded review. FND-079 source-specific trust/failure-domain review and AD-040 independent assurance for W1 remain open.
+4. **Architecture/Security and assurance:** FND-078 has ARCHSEC-W1-EC09-002 bounded review. FND-079 has an internal source-level challenge in ARCHSEC-W1-EC09-003; it is not independent certification and leaves the listed D02/D01 technical conditions open. Under DEC-GROUP-003, an external AD-040 reviewer/report is not an internal delivery prerequisite; Owner-led verification and formal W1 acceptance remain required. Technical independent witness/recovery failure domains remain open.
 5. **D05:** reconciliation of any remaining UNKNOWN/NOT_PROVABLE rows and separate non-Foundation sources/ports, including Group Tool and SecretAccessAuditEvent. Static AST presence does not prove runtime reachability or production composition.
 
 WITNESS_REQUIRED is a policy requirement, not evidence that a witness/anchor is live. FOUNDATION_ONLY is not production acceptance. The one direct non-Foundation `*AuditEvent` constructor and 24 audit-like port declarations remain separate from the Foundation producer schedule.
 
 ## 4. Phase and non-authorization
 
-The 79-row producer mapping is now the bounded D05 source-row inventory for the scanned `src/` tree. It does **not** close D05 implementation coverage, D02, D01, D04, Architecture/Security, AD-040, W0 or W1. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+The 79-row producer mapping is now the bounded D05 source-row inventory for the scanned `src/` tree. It does **not** close D05 implementation coverage, D02, D01, D04, Architecture/Security cross-class coverage, W0 or W1. AD-040 external reviewer appointment is not an internal gate under DEC-GROUP-003. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
 
 No producer migration, production witness/anchor activation, provider selection, paid use, spending, credentials, external outreach, dispatch, schema/API/permission expansion, deployment or phase transition is authorized or claimed.

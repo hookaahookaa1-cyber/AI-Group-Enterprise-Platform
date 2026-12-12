@@ -6,6 +6,7 @@ The source ACK is written only after an immutable Foundation event is confirmed.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 from typing import Any
 
 from group_foundation.models import Scope
@@ -24,6 +25,20 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         "provider_id,model_id,task_id,correlation_id,idempotency_key,actor_role_id,target_id,"
         "contract_version,lifecycle_status,failure_code,foundation_actor_id,worker_id,task_attempt_id"
     )
+
+    _ACTIONS = {
+        "reservation_created": "tia.model_usage.reservation_created",
+        "released_before_invocation": "tia.model_usage.released_before_invocation",
+        "invocation_counted": "tia.model_usage.invocation_counted",
+        "invocation_outcome_uncertain": "tia.model_usage.invocation_outcome_uncertain",
+    }
+
+    _OUTCOMES = {
+        "reservation_created": "RESERVED",
+        "released_before_invocation": "RELEASED",
+        "invocation_counted": "COUNTED",
+        "invocation_outcome_uncertain": "OUTCOME_UNCERTAIN",
+    }
 
     def __init__(self, connection: Any, repository: Any, actor_resolver: ModelUsageActorResolver) -> None:
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
@@ -68,18 +83,28 @@ class PostgreSQLModelUsageAuditOutboxRelay:
 
     @staticmethod
     def _reason(item: ModelUsageOutboxRecord) -> str:
-        # Explicit allowlist: no prompts, outputs, tokens, costs or provider payload.
-        fields = (
-            ("provider_id", item.provider_id), ("model_id", item.model_id),
-            ("target_id", item.target_id), ("contract_version", item.contract_version),
-            ("task_id", item.task_id), ("reservation_id", item.reservation_id),
-            ("idempotency_key", item.idempotency_key), ("actor_role_id", item.actor_role_id),
-            ("worker_id", item.worker_id or ""), ("task_attempt_id", item.task_attempt_id or ""),
-            ("lifecycle_status", item.lifecycle_status),
-        )
+        """Return the bounded, deterministic FND-079 reason representation.
+
+        The allowlist is intentionally reference-only: no prompts, model outputs,
+        token counts, costs, provider payload, exception text or details_json.
+        """
+        reason = {
+            "schema": "tia.model_usage.audit.v1",
+            "provider_id": item.provider_id,
+            "model_id": item.model_id,
+            "target_id": item.target_id,
+            "contract_version": item.contract_version,
+            "task_id": item.task_id,
+            "reservation_id": item.reservation_id,
+            "idempotency_key": item.idempotency_key,
+            "actor_role_id": item.actor_role_id,
+            "worker_id": item.worker_id or "",
+            "task_attempt_id": item.task_attempt_id or "",
+            "lifecycle_status": item.lifecycle_status,
+        }
         if item.failure_code:
-            fields += (("failure_code", item.failure_code),)
-        return ";".join(f"{key}={value}" for key, value in fields)
+            reason["failure_code"] = item.failure_code
+        return json.dumps(reason, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
     @staticmethod
     def _same_event(existing: AuditEvent, expected: AuditEvent) -> bool:
@@ -167,10 +192,16 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         item = self._record(row[:20])
         if row[20] == "DELIVERED":
             return False
+        action = self._ACTIONS.get(item.event_type)
+        expected_outcome = self._OUTCOMES.get(item.event_type)
+        if action is None or expected_outcome is None:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
+        if item.lifecycle_status != expected_outcome:
+            raise ModelUsageAuditRelayError("model-usage audit action/outcome pair is not approved")
         actor_id = self._freeze_actor(item)
         expected = AuditEvent(
             event_id=item.outbox_id, actor_id=actor_id,
-            action=f"tia.model_usage.{item.event_type}",
+            action=action,
             resource_type="tia_model_usage", resource_id=item.reservation_id,
             scope_key=self._scope_key(item), outcome=item.lifecycle_status,
             reason=self._reason(item), occurred_at=item.event_time.isoformat(),

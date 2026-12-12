@@ -3492,7 +3492,7 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact-head W1 D05 AST Census run 49023289248: 4 fixture tests passed; 411 Python files scanned; 0 parse errors; artifact 16637424086. Final Enterprise Batch run 49023289264: **1,052 passed, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run 49023289259 succeeded.
 - Census: 82 direct Foundation AuditEvent constructor expressions; 66 constructor-containing callables; 92 same-class/same-module caller candidates; 560 audit-like calls; 61 audit/witness type declarations; 24 audit-like port declarations.
 - Three constructors are read-side reconstruction, leaving 79 producer callsites. The existing 77-row schedule is extended by FND-078 (provider usage v2) and FND-079 (PostgreSQL model usage), mapped to existing EC-09 dispositions in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md` and decision D05-W1-ROW-002.
-- The AST/caller/port inventories are source evidence only. FND-078 provider-usage v2 has bounded D01/D02/D04/D05/ARCHSEC decisions; FND-079 PostgreSQL model-usage still needs source-specific D01/D02/D04/Architecture-Security review. General D02 R1/R2/R3/R5, remaining D05 UNKNOWN rows, witness coverage and AD-040 independent assurance remain open.
+- The AST/caller/port inventories are source evidence only. FND-078 provider-usage v2 has bounded D01/D02/D04/D05/ARCHSEC decisions; FND-079 now has bounded D04 reason approval and an internal source-level Architecture/Security challenge, while D01 and D02 source-specific conditions remain open. General D02 R1/R2/R3/R5, remaining D05 UNKNOWN rows, witness coverage and Owner-led W1 acceptance remain open. External AD-040 reviewer/report is not an internal delivery prerequisite under DEC-GROUP-003.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
 
@@ -3501,3 +3501,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Added `W2_ENTRY_PREFLIGHT_2026-12-12.md` to preserve the W2 contract scope, existing assets and dependency-safe implementation batches.
 - This is planning only: no W2 implementation, schema, migration, runtime composition, production queue, dashboard publication or assignment is started.
 - W2 remains BLOCKED / NOT ACCEPTED until W1/#521 exit evidence is accepted. W0 remains ACTIVE / NOT CLOSED; W3–W7 remain NOT ACCEPTED.
+
+
+## W1 FND-079 PostgreSQL model-usage reason increment — implementation in review, 2026-12-12
+
+- Recorded bounded D04-W1-EC09-003 for the FND-079 Foundation reason: deterministic compact JSON schema `tia.model_usage.audit.v1`, existing reference-only allowlist, optional source failure_code, and explicit prohibition of prompts/outputs/tokens/cost/provider payload/details_json/raw exception text.
+- Implemented the reason serializer in `PostgreSQLModelUsageAuditOutboxRelay`, added an exact four-action runtime allowlist that rejects unmapped event types before append, and added focused canonicalization/allowlist/worker attribution/fail-closed tests.
+- This increment adds canonical reason representation and exact action/outcome fail-closed checks. D02 source identity/preimage, typed append acknowledgement, complete read-back, transaction/restart recovery and PostgreSQL production conformance remain open; D01 durable conflict/quarantine remains open. Internal Architecture/Security challenge is recorded in ARCHSEC-W1-EC09-003. Under DEC-GROUP-003, external AD-040 review is not an internal prerequisite; Owner-led verification and formal W1 acceptance remain required.
+- Exact-head CI pending; no test pass is claimed. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

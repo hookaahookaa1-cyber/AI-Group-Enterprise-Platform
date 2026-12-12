@@ -7625,3 +7625,11 @@
 - `3d31ff5f4538` refactor(foundation): remove remaining principal identity map access
 
 <!-- activity-event:push:3d31ff5f453877091790d87169018a3f8af8768b -->
+
+## 2026-12-12T03:24:30.250Z — Push to refs/heads/refactor/foundation-application-postgres-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26f4d4b33c36` refactor(foundation): type injected identity stores by protocols
+
+<!-- activity-event:push:26f4d4b33c3612db260f4011cc6d8206c475996b -->

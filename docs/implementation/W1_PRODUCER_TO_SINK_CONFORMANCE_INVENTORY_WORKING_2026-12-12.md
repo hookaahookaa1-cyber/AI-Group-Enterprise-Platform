@@ -3525,3 +3525,43 @@ The current composition review also records:
 - Typed append receipt, exact identity read-back and restart/reconciliation proof under the accepted D02 contract.
 
 **Disposition:** current TIA test fixtures do not prove atomicity between TIA domain persistence and Foundation audit persistence; non-test production TIAApplication composition remains NOT IDENTIFIED / UNKNOWN in the bounded review. This strengthens the R3/R4/R8 evidence gap; it does not authorize a composition change. R1–R8 remain OPEN; no runtime or test code changed.
+
+
+## 56. Revalidation of the 11 injected audit-port composition searches — 12 December 2026
+
+This section refreshes the exact service-constructor search for the 11 ports previously inventoried in `W1_D02_11_AUDIT_PORTS_CURRENT_MAIN_REVALIDATION_2026-12-10.md`. The search was run against the repository code-search index using each exact constructor expression. Results below are bounded search evidence, not proof that no factory, alias, reflection, dependency container, external launcher or hosted wiring exists.
+
+| Port / service | Exact constructor search result | Test/composition evidence surfaced | Current production disposition |
+|---|---|---|---|
+| WorkloadExchangeAuditSink / `CloudRunWorkloadCredentialExchange` | Two test files only | `tests/test_cloud_run_workload_identity.py`; `tests/test_cloud_run_workload_credential_contract.py`; both inject fake audit implementations | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN |
+| TaskCreationAuditSink / `TaskCreationApplicationService` | Three test files only | `tests/test_task_creation_application_service.py`; `tests/test_d01_integrated_task_cycle.py`; `tests/test_venture_approved_draft_task_creation.py`; test audit objects are injected | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN |
+| TaskTransitionAuditSink / `TaskLifecycleApplicationService` | Four test files only | `tests/test_human_talent_registry.py`; `tests/test_agent_capability_registry.py`; `tests/test_d01_integrated_task_cycle.py`; `tests/test_task_lifecycle_application_service.py` | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN |
+| TaskOutputAuditSink / `TaskOutputApplicationService` | Two test files plus prior inventory-document matches | `tests/test_task_output_application_service.py`; `tests/test_d01_integrated_task_cycle.py`; tests inject local audit fakes | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN; exact five EC-07 actions remain D05-bounded |
+| HandoffAuditSink / `TaskHandoffApplicationService` | Two test files only | `tests/test_task_handoff_workflow.py`; `tests/test_d01_integrated_task_cycle.py`; test audit objects are injected | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN |
+| OperationsReadAuditSink / `OperationsQueryApplicationService` | One test file plus prior inventory-document match | `tests/test_operations_query_service.py`; test Audit fake is injected | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN |
+| EvaluationRunAuditSink / `DepartmentEvaluationRunner` | Two test files | `tests/test_department_evaluation_runner.py`; `tests/test_d01_all_suite_evaluation_acceptance.py`; test runner composition | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN |
+| TalentProfileAuditSink / `HumanTalentProfileService` | One test file | `tests/test_human_talent_registry.py`; ProfileAudit fake is injected | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN; port remains UNCLASSIFIED |
+| AgentCapabilityProfileAuditSink / `AgentCapabilityProfileService` | One test file | `tests/test_agent_capability_registry.py`; ProfileAudit fake is injected | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN; port remains UNCLASSIFIED |
+| TalentMatchAuditSink / `HumanTalentAssigneeVerifier` | One test file | `tests/test_human_talent_registry.py`; verifier composed in test with local audit implementation | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN; port remains UNCLASSIFIED |
+| AgentCapabilityMatchAuditSink / `AgentCapabilityAssigneeVerifier` | One test file | `tests/test_agent_capability_registry.py`; verifier composed in test with local audit implementation | NO NON-TEST COMPOSITION IDENTIFIED BY THIS SEARCH / UNKNOWN; port remains UNCLASSIFIED |
+
+### 56.1 What this search establishes — and does not establish
+
+1. The exact-name constructor searches surfaced test compositions only for all eleven services; they did not surface a non-test in-repository constructor call for any of the eleven.
+2. The tests demonstrate local service wiring and behavior with injected fakes/test sinks. They do not establish a concrete production sink, authoritative stream, source-stable event identity, typed append receipt, durable acknowledgement or restart read-back.
+3. For Task Creation, Task Transition, Task Output and Handoff, service-level shared transaction contexts and repository-connection checks do not prove that the injected audit sink participates in the same physical transaction.
+4. For Operations Read and Evaluation Run, audit ordering remains consequential: read audit follows result assembly; evaluation start/completion audit brackets execution and run persistence without a declared shared transaction/typed receipt.
+5. For Talent Match and Agent Capability Match, successful audit calls follow capacity/slot reservation in the inspected verifier paths; no explicit transaction context joins reservation and audit delivery. A sink exception therefore remains a source-side effect ambiguity requiring D01/D02 treatment.
+6. For Workload Exchange, the earlier source review remains material: the broad exception path includes the post-issuance `issued` append and can attempt a contradictory `denied` audit after a credential may already have been issued. This is a characterization finding, not an authorized behavior change.
+7. These search results do not prove global absence of production wiring. External deployment composition and unindexed factories remain UNKNOWN.
+
+### 56.2 Dispositions preserved
+
+- WorkloadExchangeAuditSink remains deferred as a candidate EC-01 source; no inclusion is inferred.
+- TaskCreationAuditSink, TaskTransitionAuditSink, HandoffAuditSink, OperationsReadAuditSink and EvaluationRunAuditSink remain outside the approved EC-07 action boundary.
+- TaskOutputAuditSink remains included only for the five exact EC-07 actions already recorded in D05; its production sink and durable acknowledgement remain UNKNOWN / NOT_PROVABLE.
+- TalentProfileAuditSink, AgentCapabilityProfileAuditSink, TalentMatchAuditSink and AgentCapabilityMatchAuditSink remain UNCLASSIFIED / D05 DECISION REQUIRED.
+- No injected Protocol is counted as a Foundation AuditEvent producer, no event models are unified, and no cross-stream bridge is inferred.
+- D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 remains NOT ASSIGNED / NOT STARTED; W1 / Issue #521 remains OPEN / BLOCKING W2.
+
+**Method and execution boundary:** exact constructor-name repository searches and review of the already identified source/test paths only. No application test suite was rerun for this section. No runtime, schema, API, permission, producer, sink, provider, credential, retention, external action, production composition or phase-acceptance behavior was changed or authorized.

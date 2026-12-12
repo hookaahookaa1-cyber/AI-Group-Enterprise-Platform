@@ -20,6 +20,7 @@ from .postgres_authorization_read_store import PostgreSQLFoundationScopedAuthori
 from .postgres_governance_store import PostgreSQLFoundationGovernanceStore
 from .postgres_evidence_governance_store import PostgreSQLFoundationEvidenceGovernanceStore
 from .postgres_audit_store import PostgreSQLFoundationAuditStore
+from .postgres_provider_usage_overrun_store import PostgreSQLProviderUsageOverrunApprovalStore
 
 
 class PostgreSQLFoundationWorkforceRepository:
@@ -33,6 +34,7 @@ class PostgreSQLFoundationWorkforceRepository:
         self.governance_store = PostgreSQLFoundationGovernanceStore(connection)
         self.evidence_governance_store = PostgreSQLFoundationEvidenceGovernanceStore(connection)
         self.audit_store = PostgreSQLFoundationAuditStore(connection)
+        self.provider_usage_overrun_store = PostgreSQLProviderUsageOverrunApprovalStore(connection)
 
     @property
     def connection(self):
@@ -392,3 +394,26 @@ class PostgreSQLFoundationWorkforceRepository:
             (owner_identity_id,),
         ).fetchall()
         return frozenset(row[0] for row in rows)
+
+
+    def update_permission_definition(self, definition: PermissionDefinition) -> None:
+        if not isinstance(definition, PermissionDefinition):
+            raise TypeError("definition must be a PermissionDefinition")
+        status = definition.status.value if isinstance(definition.status, PermissionStatus) else str(definition.status)
+        self._execute_update(
+            """UPDATE permission_catalog
+               SET description=%s,owner_reserved=%s,status=%s,approved_by=%s
+               WHERE permission_id=%s""",
+            (definition.description,definition.owner_reserved,status,
+             definition.approved_by,definition.permission_id),
+            definition.permission_id,
+        )
+
+    def add_provider_usage_overrun_approval(self, artifact) -> None:
+        self.provider_usage_overrun_store.add(artifact)
+
+    def get_provider_usage_overrun_approval(self, artifact_id: str):
+        return self.provider_usage_overrun_store.get(artifact_id)
+
+    def update_provider_usage_overrun_approval(self, artifact) -> None:
+        self.provider_usage_overrun_store.update(artifact)

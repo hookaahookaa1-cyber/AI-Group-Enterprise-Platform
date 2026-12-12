@@ -7972,3 +7972,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48929523102:1:success -->
+
+## 2026-12-12T04:17:42.922Z — Push to refs/heads/test/foundation-governance-row-factory-regression: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7794898e475d` fix(foundation): support mapping rows in PostgreSQL migrations
+
+<!-- activity-event:push:7794898e475d2c346f9de958a1ab62e25ee4b431 -->

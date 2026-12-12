@@ -1,0 +1,64 @@
+name: W1 D05 AST Audit Producer Census
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**/*.py"
+      - "scripts/w1_audit_producer_census.py"
+      - "tests/test_w1_audit_producer_census.py"
+      - ".github/workflows/w1-d05-audit-producer-census.yml"
+  pull_request:
+    paths:
+      - "src/**/*.py"
+      - "scripts/w1_audit_producer_census.py"
+      - "tests/test_w1_audit_producer_census.py"
+      - ".github/workflows/w1-d05-audit-producer-census.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test census utility
+        run: python -m unittest discover -s tests -p "test_w1_audit_producer_census.py"
+      - name: Generate source census
+        run: python scripts/w1_audit_producer_census.py --root src --output w1-audit-producer-census.json
+      - name: Publish census summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("w1-audit-producer-census.json").read_text(encoding="utf-8"))
+          lines = [
+              "# W1 D05 AST producer census",
+              "",
+              f"- Source files scanned: **{report['files_scanned']}**",
+              f"- Foundation AuditEvent constructors: **{report['foundation_constructor_count']}**",
+              f"- Constructor-containing callables: **{report['constructor_callable_count']}**",
+              f"- Constructor-callable caller candidates: **{report['constructor_callable_caller_candidate_count']}**",
+              f"- Separate non-Foundation audit-event constructors: **{report['non_foundation_audit_event_constructor_count']}**",
+              f"- Audit-like call candidates: **{report['audit_like_call_candidate_count']}**",
+              f"- Audit-like type declarations: **{report['audit_like_type_declaration_count']}**",
+              f"- Audit-like port declarations: **{report['audit_like_port_declaration_count']}**",
+              f"- Python parse errors: **{report['parse_error_count']}**",
+              "",
+              "Helper fan-in and audit-like calls are static candidates, not proven runtime bindings.",
+              "This census does not establish D05 policy eligibility, D02 conformance, production reachability, or witness status.",
+          ]
+          with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a", encoding="utf-8") as stream:
+              stream.write("\n".join(lines) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w1-d05-ast-audit-producer-census
+          path: w1-audit-producer-census.json
+          if-no-files-found: error
+          retention-days: 14

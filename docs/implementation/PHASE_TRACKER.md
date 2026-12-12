@@ -3484,3 +3484,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Coverage remains UNKNOWN and source IDs remain empty until governed D03 coverage evidence exists. No source selection, HS inference, legal-jurisdiction inference, D03 write, persistence, provider call or external research is included.
 - Exact-head D03 Research Integration Contract Tests run 49022496211: 36 tests passed; TIA PostgreSQL Persistence Conformance run 49022496059: 450 passed; Final Enterprise Batch run 49022496072: 1,052 passed, 0 failures, 0 errors, 0 skipped; Project Activity Ledger run 49022496008 succeeded.
 - This TIA-side increment is parallel non-production work only. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## W1 D05 AST audit producer census — 2026-12-12
+
+- Issue #1415; implementation branch `feat/w1-d05-ast-producer-census-20261212`.
+- Added a standard-library AST scanner for Foundation AuditEvent constructors, imported aliases, qualified references, helper-definition/caller candidates, separate non-Foundation AuditEvent models, audit-like call candidates and parse errors.
+- Added fixture tests and a GitHub Actions workflow that generates a JSON artifact plus count summary on PR/main.
+- Static helper/call matching is explicitly candidate-only; no runtime reachability, D05 policy eligibility, D02 conformance or witness status is inferred.
+- Exact-head CI and generated census pending; no counts or test pass claimed yet.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

@@ -125,6 +125,7 @@ class RegistryRepository(Protocol):
     def get_provider_usage_overrun_approval_by_request(self, request_id: str) -> ProviderUsageOverrunApproval | None: ...
     def list_evidence_records(self, *, resource_type: str | None = None, resource_id: str | None = None) -> tuple[EvidenceRecord, ...]: ...
     def list_companies(self, group_id: str) -> tuple[Company, ...]: ...
+    def list_roles(self, *, title: str | None = None) -> tuple[JobRole, ...]: ...
     def list_businesses(self, *, group_id: str | None = None, company_id: str | None = None) -> tuple[Business, ...]: ...
     def list_owner_employee_ids(self, owner_identity_id: str) -> frozenset[str]: ...
     def get_scope_authorization_snapshot(
@@ -705,3 +706,11 @@ class InMemoryRegistryRepository:
         if company_id is not None:
             values = (item for item in values if item.company_id == company_id)
         return tuple(sorted(values, key=lambda item: item.business_id))
+
+
+    def list_roles(self, *, title: str | None = None) -> tuple[JobRole, ...]:
+        values = self.roles.values()
+        if title is not None:
+            normalized = title.casefold()
+            values = (item for item in values if item.title.casefold() == normalized)
+        return tuple(sorted(values, key=lambda item: item.role_id))

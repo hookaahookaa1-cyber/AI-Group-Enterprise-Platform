@@ -1797,3 +1797,17 @@ Both exact audit action values remain **UNKNOWN / NOT_PROVABLE** under D05: neit
 ### Baseline correction note
 
 The initial inventory header's recorded baseline was stale by the time of this revalidation. The authoritative base for the present branch comparison was `298d551de3e6c2eb998dfac44131bd2e618e6170`; the inventory's original `cb6671b...` value is retained above solely as historical provenance.
+## 11. D01 EC-02 denial append failure — operational-channel source mapping (12 December 2026)
+
+**Current-main source:** `src/group_foundation/scoped_access.py` blob `65e91f792ca0666064f9faedc876c2edf404b035`; `tests/test_scoped_access_control.py` blob `52aece8261fb99987c4311f58c9670e13f14dfd5`.
+
+- `ScopedAccessMixin.require_scope` routes observed denial branches through `_audit_scope_denial` and `_append_denial_audit` before raising the original `AccessDeniedError` or `RecordNotFoundError`.
+- `_append_denial_audit` wraps append in the repository transaction, catches append exceptions, logs only a fixed message, `failure_code=authorization_denial_audit_append_failed` and exception type, and suppresses logger-handler exceptions.
+- `AccessController` inherits the same mixin; its observed legacy Business authorization denial/missing-target branches use the same helper. The current behavior preserves the caller-visible denial when audit append or local diagnostic logging fails.
+- Focused tests include `test_denial_audit_append_failure_preserves_scoped_access_denial_and_emits_safe_diagnostic`, `test_missing_scope_audit_append_failure_preserves_record_not_found`, `test_legacy_business_denial_audit_append_failure_preserves_record_not_found`, and `test_logging_failure_does_not_replace_primary_scoped_denial`. These prove representative denial preservation and safe local diagnostic fields, not durable exception handling.
+- The helper does not create an incident, internal notification or independent witness record. The D01 EC-02 gap review records no trusted incident-create method in `IncidentApplicationService`, no trusted notification-create method in `InternalNotificationService`, and prohibits bypassing those application boundaries via low-level inbox/incident writes.
+- The existing SLA incident handler is source-specific and is not a generic authorization/audit-failure channel. No generic exception event or queue may be inferred.
+
+**Operational conclusion:** preserve the authorization outcome as DENIED/NOT_FOUND; track denial-event delivery separately as UNKNOWN / NOT_PROVEN. The fixed local diagnostic is best-effort only and is not an incident, alert, acknowledgement or on-call signal.
+
+**Decision boundary:** D01 Option A (trusted exact-scope incident/notification creation) is recommended in the gap-review document for design review only, NOT ACCEPTED. It requires D01/D02/D05/D04 and Architecture/Security decisions, trusted source identity, exact permission and scope rules, same-identity conflict behavior, transaction/recovery tests. No implementation or new event schema is authorized by this mapping.

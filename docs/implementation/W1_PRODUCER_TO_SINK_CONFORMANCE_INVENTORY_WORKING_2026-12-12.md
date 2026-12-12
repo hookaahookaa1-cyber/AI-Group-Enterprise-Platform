@@ -2906,3 +2906,16 @@ Added the missing pre-append rejection cases to complement the existing append-t
 - Catalog application service: the test-only Foundation fixture now supports rejection before insert. Added create and submit-transition rejection tests asserting rollback of the case/domain event and preservation of the prior transition snapshot. Existing create and transition append-then-error cases remain.
 
 Together with §§35–37, the service-level test package has positive exact-event assertions and both failure shapes across the Owner-decision, D09 preparation, D09 fit and Catalog paths. All four affected test modules passed in the focused GitHub Actions workflow for head commit `55eef0147cb4066a4c7a306b8485803ab9aa25cd`. This records test evidence only; no runtime changes or conformance promotions are made.
+
+
+## 39. EC-06 Owner registry event and transaction-fault tests — authored, execution pending (12 December 2026)
+
+Extended the existing SQLite-backed `tests/test_strategy_company_provisioning.py` fixture, which uses a trusted Owner request context and the same Foundation SQLite repository/connection, with three bounded tests:
+
+- Positive tuple coverage for the eight D05-approved resource types: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, and `reporting_relationship`. Each case independently asserts the deterministic `registry.create.{resource_type}` event with actor `SYSTEM` and the distinct `registry.owner_write.{resource_type}` event with the enrolled Owner employee ID, exact resource identity, source-derived scope key and `created` outcome.
+- Append rejection and append-then-error fault injection for each of the same eight Owner wrappers. The injected fault is scoped to the Owner event so the test exercises rollback of the earlier SYSTEM event and registry mutation as well. The assertions check that the record is absent from the SQLite repository read model and that no event remains for that exact resource.
+- Compound `create_company_and_business_as_owner()` failure after the Business Owner event has been appended. The test asserts that both records and all Company/Business audit events are rolled back.
+
+The tests intentionally do not include `assignment` (deferred by D05) or `principal_identity` (EC-01), and they do not add update/transfer/merge/delete lifecycle coverage. They are reference SQLite transaction tests, not production-adapter or independent-witness evidence.
+
+**Execution status:** pending the focused `W1 EC-06 Owner Registry Transaction Tests` workflow and the broader persistence/acceptance workflows on the resulting commit. Append-then-error is not described as a distributed lost-ack or uncertain-COMMIT test. D02 acknowledgement/recovery semantics remain gated; no conformance row is promoted and no W1 acceptance is inferred.

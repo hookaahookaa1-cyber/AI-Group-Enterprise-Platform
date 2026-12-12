@@ -4312,3 +4312,30 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - Required bounded follow-up: exact event tuple and fault matrix for workforce auth denial, workload principal/assignment denial, external bind, binding deactivate/reactivate and each linked session revoke; prove behavior after adapter reopen and after commit acknowledgement loss; enumerate unrecorded session validation/authorization denials against D05; establish the concrete approved repository/store composition. Behavior-changing fixes remain blocked pending D02 + Architecture/Security semantic disposition.
 
 **Disposition:** §76 records source ordering, identity references and existing SQLite test limits only. No runtime/test/schema/API changes, no tests run in this documentation pass, no producer row promoted to CONFORMANT, and no new D05 eligibility inferred. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.
+
+
+
+## Request-boundary denial and workforce identity lifecycle — inventory §77
+
+### FND-032 / FND-033 request boundary
+- Reconciled `src/group_foundation/request_boundary.py`, D05-W1-EC01-002 and the current-main FND-033 append-failure revalidation.
+- FND-032 missing/blank credential emits the separate `identity.authentication.failure` event with SYSTEM actor, generic credential-attempt resource, identity scope and fresh UUID. It is not FND-033.
+- FND-033 `request.authentication_boundary.denied` applies only to two characterized paths: immediate trusted-context validation after successful authentication, and `require_context` revalidation of an existing AuthenticatedRequest. D05 has closed only this exact row-level classification as EC-01 / WITNESS_REQUIRED for future implementation; the runtime/technical controls remain open.
+- The FND-033 tuple remains SYSTEM / `authenticated_request` / correlation ID as resource ID / opaque `identity` scope / denied / fixed generic reason. The event ID is freshly randomized. AuditEvent correlation is inherited from the active correlation context; correlation is not event identity.
+- Path A ordering is session revocation plus its separate `identity_session.revoke_boundary_validation_failure` append, followed by FND-033 append. If the revocation step fails, FND-033 is not attempted; if FND-033 append fails, it replaces the known denial. Path B directly appends FND-033 with no local transaction, catch, typed receipt or exact read-back; append failure likewise replaces the denial.
+- Existing `tests/test_request_boundary.py` covers positive correlation and event behavior, immediate session revocation, and rejection of a revoked session. The focused file has no append rejection, append-then-error, lost-COMMIT-ack or exact same-event read-back test for either path. Separate tests explicitly show missing-credential and verifier-failure append rejection replaces the known denial/authentication exception.
+- Preserve the D05 exact boundary. Invalid envelope/correlation syntax, missing credentials, credential verifier failure and unrelated application denials are not silently added to FND-033.
+
+### FND-034 / FND-035 workforce identity lifecycle
+- `IdentityLifecycleService.transition` requires the configured Owner actor, validates the status transition and reason, then updates the principal identity inside one repository transaction.
+- Suspension/revocation also revokes each active permission grant for the employee and appends one deterministic `access.revoke.identity_lifecycle` event per grant (EC-02), then appends a separate `identity.lifecycle.transition` event (EC-01) with a fresh UUID. Preserve the distinction and the shared transaction boundary; do not merge or double-count the two policy classes.
+- The source-level transaction groups identity state, linked grant revocations and both event families. Existing PostgreSQL shared-UoW coverage `test_identity_session_workforce_capability_authorization_and_audit_share_one_uow` manually composes workforce, binding, session, capability and audit participants and proves commit/rollback across that explicit UoW. It does not invoke `IdentityLifecycleService.transition` itself or prove its producer-specific event identity/fault matrix.
+- No focused lifecycle-service test was identified in the reviewed search that injects append rejection, append-then-error or lost COMMIT acknowledgement at each linked grant event and the final identity transition event. The fresh UUID lifecycle summary remains unstable across caller retry; deterministic grant event IDs are tied to grant + target status, not a generic transition receipt.
+
+### D02 / D05 disposition
+- FND-033 D05 policy classification is CLOSED only for the exact action and two call paths; its D02 stable identity, typed acknowledgement, same-event resolution, denial preservation and fault coverage remain OPEN.
+- FND-032 remains a distinct authentication-failure producer; FND-034 remains EC-02 permission revocation; FND-035 remains EC-01 identity lifecycle. Their exact finite policy boundaries must remain unchanged.
+- Required follow-up: fault-test both FND-033 paths and the preceding session-revoke step; test IdentityLifecycleService at every linked grant append and final summary append; prove rollback/reopen and true lost-COMMIT-ack resolution; preserve opaque identity scope and D04 minimization; enumerate other callers/outcomes against D05.
+- No behavior-changing fix, event migration, witness mapping, scope resolver or production activation is authorized by this source review.
+
+**Disposition:** §77 is source/decision/test reconciliation only. No runtime/test/schema/API changes and no tests run in this documentation pass. No producer row promoted to CONFORMANT. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

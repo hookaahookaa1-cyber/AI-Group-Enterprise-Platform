@@ -3503,3 +3503,22 @@ Within the Owner-confirmed DEC-AUTH-001/DEC-AUTH-002 decision-surrogate delegati
 Historical compatibility is explicit: exact pre-v2 legacy events are accepted only when one same-ID, same-resource event exactly equals the legacy serializer; new events use v2; conflicting content, duplicate matches or unavailable read-back leave the source outbox pending. Existing events are never rewritten or duplicated. No new identifier limit, schema migration, retention/export rule, access policy, provider, credential, paid usage or production activation is introduced. The digest is unkeyed and is not a confidentiality or provider-attestation control.
 
 This is an implementation candidate on the integrated documentation/code PR; exact-head CI is pending. It does not close D04 provider-identifier lifecycle, A9 descriptor, Foundation typed append/ack/read-back, production durability, W1/#521 or authorize W2. See `W1_EC09_PROVIDER_USAGE_AUDIT_MINIMIZATION_DECISION_2026-12-12.md`.
+
+
+### 17.123 W1 EC-09 provider-usage audit minimization v2 — merged and exact-head validated (2026-12-12)
+
+PR [#1406](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1406) was squash-merged to main as `c92e6215ad33d8600b23e54120872354abb89b63`. The exact PR head was `ab8aee39533a0bc271c727ec6450ad34fbc89dab`; the merge used that expected head after confirming the PR was open, non-draft, cleanly mergeable, and had no submitted reviews or inline review threads.
+
+Exact-head workflows all completed successfully:
+- Final Enterprise Batch Acceptance — run [49016007658](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016007658); the job completed all listed enterprise regression steps successfully.
+- TIA Agent Runtime — run [49016007742](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016007742).
+- TIA Reconciliation — run [49016007709](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016007709).
+- TIA Governed Provider Integration — run [49016007634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016007634).
+- TIA Reconciliation Audit Outbox — run [49016008086](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016008086).
+- Project Activity Ledger — run [49016020886](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016020886).
+
+The merge commit's Project Activity Ledger workflow also succeeded (run [49016507592](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49016507592)). No aggregate test count is asserted for PR #1406 because the workflow output available here does not expose one.
+
+The increment is limited to the EC-09 provider-usage Foundation relay and its regression tests/documentation. New v2 audit reasons omit raw provider request/receipt tokens while retaining a deterministic unkeyed receipt-evidence digest and existing event identity/scope/accounting linkage. Exact legacy v1 events may be acknowledged only by same-ID/resource exact-content read-back; conflicts or ambiguity remain pending. No schema migration, new identifier ceiling, retention/export policy, provider activation, paid usage, deployment or production behavior is introduced.
+
+**Gate unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. D04 provider-identifier lifecycle, A9 descriptor and independent hook/audit failure handling, D02 typed append/commit acknowledgement and exact read-back, and production durability remain open. PR #1406 does not authorize W1 acceptance or W2.

@@ -12487,3 +12487,11 @@
 - `c1ad51ed9ef6` docs(tia): record bounded research coverage planner
 
 <!-- activity-event:push:c1ad51ed9ef65345529c4ebf86ecf1102a913ab3 -->
+
+## 2026-12-12T20:28:49.690Z — Push to refs/heads/feat/tia-research-coverage-planner-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3368351f523` feat(tia): export research coverage planner
+
+<!-- activity-event:push:b3368351f5238aca949b7d2fd2ee3e02a322774d -->

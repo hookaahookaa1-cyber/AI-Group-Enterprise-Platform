@@ -7792,3 +7792,14 @@
 - `67aad34539d3` ci(tia): include PostgreSQL Foundation candidate adapter tests
 
 <!-- activity-event:push:67aad34539d301b0fda5948536a7fcc20d3bd5f1 -->
+
+## 2026-12-12T03:28:27.201Z — PR #1402 opened: feat(tia): verify Foundation workforce candidates through PostgreSQL read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67aad34539d301b0fda5948536a7fcc20d3bd5f1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5787273377:67aad34539d301b0fda5948536a7fcc20d3bd5f1 -->

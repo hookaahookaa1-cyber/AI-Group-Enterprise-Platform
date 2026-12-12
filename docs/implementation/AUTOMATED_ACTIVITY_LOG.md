@@ -8849,3 +8849,11 @@
 - `721fec7cef2f` docs(w1): reconcile D02 adapter evidence refresh
 
 <!-- activity-event:push:721fec7cef2f88ea2adacc8ccfc85343f45909ba -->
+
+## 2026-12-12T16:12:34.206Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4bd0ea356391` docs(w1): revalidate EC-06 registry fault coverage
+
+<!-- activity-event:push:4bd0ea3563918bdf71ed922ae90e115d60283e1e -->

@@ -408,12 +408,10 @@ class FoundationApplication:
             or not binding.active
         ):
             raise AccessDeniedError("External identity binding is inactive or no longer matches")
-        employee = self.repository.employees.get(principal.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == principal.principal_id
-             and item.employee_id == principal.employee_id), None
-        )
+        employee = self.repository.get_employee(principal.employee_id)
+        identity = self.repository.get_identity(principal.principal_id)
+        if identity is not None and identity.employee_id != principal.employee_id:
+            identity = None
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Workforce identity is not Active")
         return principal.employee_id

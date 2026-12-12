@@ -6711,3 +6711,23 @@
 - Merge commit: e21aee9efffab72ff49d9321e652adc457bfea16
 
 <!-- activity-event:pull_request:closed:5786965060:e08ad37832508eae7fecd24b56f99766f7e01ec6 -->
+
+## 2026-12-12T02:58:37.135Z — Push to refs/heads/main: 13 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dae220b0617f` feat(foundation): add PostgreSQL evidence decision and policy store
+- `fd3662cd526f` feat(foundation): add PostgreSQL audit history queries
+- `865994baea52` feat(foundation): compose PostgreSQL evidence decisions policies and audit queries
+- `1bb6f5c04929` refactor(foundation): use provider-neutral governance repository reads
+- `dfe5406de1ad` test(foundation): cover PostgreSQL evidence decision policy and audit reads
+- `c89639e6f91b` feat(foundation): export PostgreSQL evidence governance store
+- `7cd06b93181e` ci(foundation): run PostgreSQL evidence and governance conformance
+- `022690285c45` refactor(foundation): remove mutable registry assumptions from service
+- `2ad49784403f` feat(foundation): extend registry contract for governance reads
+- `c3b02a95c567` fix(foundation): support caller-owned tuple row factories
+- `62797d0e2f50` fix(foundation): support tuple rows in audit history queries
+- `e08ad3783250` test(foundation): follow decision lifecycle transition sequence
+- `e21aee9efffa` Merge pull request #1396 from hookaahookaa1-cyber/feat/foundation-postgres-evidence-decision-policy
+
+<!-- activity-event:push:e21aee9efffab72ff49d9321e652adc457bfea16 -->

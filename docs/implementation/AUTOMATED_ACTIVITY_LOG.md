@@ -6678,3 +6678,14 @@
 - `e08ad3783250` test(foundation): follow decision lifecycle transition sequence
 
 <!-- activity-event:push:e08ad37832508eae7fecd24b56f99766f7e01ec6 -->
+
+## 2026-12-12T02:57:39.890Z — PR #1396 synchronize: feat(foundation): persist evidence decisions policies and audit history in PostgreSQL
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e08ad37832508eae7fecd24b56f99766f7e01ec6
+- Base: main
+- Merged: false
+- Merge commit: 55ba990ff675f8c9c4dd197467196be08364aad6
+
+<!-- activity-event:pull_request:synchronize:5786965060:e08ad37832508eae7fecd24b56f99766f7e01ec6 -->

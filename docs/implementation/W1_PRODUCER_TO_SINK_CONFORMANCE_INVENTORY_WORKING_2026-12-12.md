@@ -2268,3 +2268,92 @@ The 11 ports remain separate from the 77 direct Foundation constructor rows and 
 - FND-066–077 retain the row-level tests and gaps already recorded in §14; FND-076 and FND-077 still lack direct assertions for their respective Foundation event fields.
 
 **Disposition:** test-name mapping expanded for FND-036–050. FND-039–042 and FND-058–059 remain direct-test mapping gaps. No D05 disposition, permission, producer wiring, runtime code, or conformance status changed. No application tests were run.
+
+
+## 25. FND-058–059 SoD and FND-063–065 EC-09 — exact test and relay mapping (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. Source blob SHAs below are current-main values. This section closes the previous NOT MAPPED test-name index for FND-058–059 and FND-063–065; it does not upgrade any row to CONFORMANT or alter D05 disposition.
+
+### 25.1 FND-058 — SoD policy draft
+
+- **D05 row:** `src/group_foundation/sod_policy_registry.py:141`; action `foundation.sod_policy.create_draft`; resource `foundation_sod_policy`; Group scope `group:{policy.group_id}`; outcome `draft`; FOUNDATION_ONLY.
+- **Source blob:** `f060886ad868a4b08a355a0d12f81fb5ef4e158b`.
+- **Direct test:** `tests/test_foundation_sod_policy_registry.py` blob `2992ec0bf295cabcbe2f2b66b8cb84711418db05`:
+  - `test_draft_requires_exact_foundation_owner_approval_before_activation` (line 72) proves draft state and that draft cannot be returned as latest approved.
+  - `test_newer_draft_blocks_fallback_to_older_approved_policy` (line 110) proves latest-version semantics prevent fallback to older approved policy.
+  - `test_duplicate_policy_version_is_rejected` (line 125) proves duplicate version rejection.
+  - `test_policy_and_foundation_must_share_connection_for_approval` (line 134) tests the shared-connection guard on approval; the draft path has the corresponding source guard.
+- **SQLite integration/fault tests:** `tests/test_foundation_sod_sqlite_integration.py` blob `ac22e4cca0cd6db154bb55f8d4a65723df542465`:
+  - `test_real_sqlite_owner_approval_policy_and_candidate_adapter_integrate_read_only` (155) establishes integrated read-only candidate verification after policy setup.
+  - `test_sod_policy_draft_append_then_error_rolls_back_insert_and_audit_after_reopen` (185) exercises append-then-error and confirms policy row/audit absent after reopen.
+- **Limit:** these are reference SQLite and integrated application tests. They do not establish independent witness delivery, typed D02 append receipt, exact-event history completeness or production composition.
+
+### 25.2 FND-059 — SoD policy approval
+
+- **D05 row:** `src/group_foundation/sod_policy_registry.py:210`; action `foundation.sod_policy.approve`; resource `foundation_sod_policy`; Group scope `group:{current.policy.group_id}`; outcome `approved`; WITNESS_REQUIRED.
+- **Source blob:** `f060886ad868a4b08a355a0d12f81fb5ef4e158b`.
+- **Direct tests:** `tests/test_foundation_sod_policy_registry.py`:
+  - `test_draft_requires_exact_foundation_owner_approval_before_activation` (72) verifies the policy cannot become active until exact Foundation Owner approval is verified and then checks the approval action in the audit event.
+  - `test_unapproved_or_stale_foundation_request_cannot_activate_policy` (93) verifies stale/non-approved Foundation request state leaves the policy in draft.
+  - `test_newer_draft_blocks_fallback_to_older_approved_policy` (110) verifies latest version is authoritative.
+- **SQLite integration/fault tests:** `tests/test_foundation_sod_sqlite_integration.py`:
+  - `test_real_sqlite_owner_approval_policy_and_candidate_adapter_integrate_read_only` (155) integrates Owner-approved policy and candidate adapter.
+  - `test_sod_policy_approval_append_then_error_rolls_back_status_and_audit_after_reopen` (226) exercises audit append-then-error, status rollback and post-reopen persistence.
+- **Limit:** FND-059's D05 WITNESS_REQUIRED classification is not satisfied merely by these tests. They exercise Foundation audit append in the same SQLite transaction; they do not prove a separate independent witness/anchor, production witness adapter, or cross-domain acceptance. The test fixture's integrity verifier is a supplied callable in the unit suite; the integration test uses the Foundation evidence verifier. Preserve that distinction.
+
+### 25.3 FND-063 — provider reconciliation terminal outbox
+
+- **D05 row:** `src/tia/agents/reconciliation_outbox.py:53`; action mapping `tia.provider_reconciliation.{entry['action'].lower()}`; resource `tia_provider_reconciliation`; Business scope derived from `business_id`; outcome from source row. D05: WITNESS_REQUIRED for `settle_confirmed_result` and `owner_approved_usage_overrun`; FOUNDATION_ONLY for `release_confirmed_not_executed`; UNKNOWN otherwise.
+- **Source blob:** `7220b6e62d7280fcc42f24f9e54b898191a4f30a`.
+- **Source transaction:** `SQLiteTIAReconciliationStore` coordinates invocation, usage reservation, reconciliation case and terminal audit-outbox insertion through one caller-managed SQLite connection. The terminal outbox event is part of the coordinated resolution transaction. The relay constructs deterministic Foundation event ID `tia-reconciliation-outbox:{event_id}`, preserves case/business/actor role/evidence digest and correlation, appends, and on ordinary append exception queries the exact resource and requires exactly one event equal to the intended immutable event before acknowledgement.
+- **Exact tests:** `tests/test_tia_reconciliation_outbox.py` blob `55ed31e07651e939ffcea96afc352b57a297597d`:
+  - `test_relay_appends_payload_free_event_and_acknowledges` (63).
+  - `test_retry_after_anchor_append_before_ack_is_idempotent` (81).
+  - `test_reconciliation_batch_propagates_cancellation_and_keeps_event_pending` (98).
+  - `test_reconciliation_batch_isolates_failed_event_and_reports_oldest_pending` (114).
+  - `test_cancellation_after_foundation_append_keeps_reconciliation_event_pending_for_retry` (222).
+  - `test_reconciliation_append_committed_then_response_lost_is_confirmed_before_ack` (433).
+  - `test_reconciliation_append_and_readback_unknown_outcome_stays_pending` (466).
+  - `test_duplicate_same_id_foundation_readback_is_ambiguous_and_not_acknowledged` (506).
+- **Limit:** these tests exercise the reference outbox/relay and test Foundation repository. They do not prove an independently durable production Foundation anchor, production scheduler/worker, witness delivery, or every terminal transition/overrun caller composition. The separate injected `ReconciliationAuditSink` Protocol calls for inspect/pre-decision/failure outcomes are not silently counted as these terminal outbox events.
+
+### 25.4 FND-064 — provider usage reservation/settlement/release outbox
+
+- **D05 row:** `src/tia/agents/reconciliation_outbox.py:142`; finite action map from provider usage outbox outcome; resource `tia_provider_usage`; Business scope `business:{business_id}`. D05: WITNESS_REQUIRED for `settled`; FOUNDATION_ONLY for `reservation_recorded` and `released_before_invocation`; UNKNOWN otherwise.
+- **Source blob:** `7220b6e62d7280fcc42f24f9e54b898191a4f30a`; underlying source guard is `src/ai_group_platform/usage.py` (provider usage guard, separate from model usage).
+- **Source transaction:** provider usage reservation/settlement/release state and its payload-free audit outbox row are committed in the same source SQLite transaction. Relay requires reservation, Group/Company/Business, actor, task/correlation, provider/service/tool, idempotency and payload digest, provider request/receipt reference, actual units/cost/currency and outcome. It maps only the three exact approved outcomes, appends deterministic Foundation event ID `tia-provider-usage-outbox:{event_id}`, confirms exact event after ordinary append error, then acknowledges source row.
+- **Exact tests:** `tests/test_tia_reconciliation_outbox.py`:
+  - `test_provider_usage_batch_isolates_failed_event_and_retries_without_duplicate` (156).
+  - `test_settlement_and_usage_audit_outbox_are_atomic_and_relayable` (239).
+  - `test_foundation_append_failure_keeps_settled_usage_event_pending` (304).
+  - `test_pre_invocation_release_relays_distinct_lifecycle_audit_events` (360).
+  - `test_provider_usage_outbox_health_is_payload_free_and_counts_pending_age` (385).
+  - `test_invalid_settlement_audit_event_rolls_back_usage_settlement` (392).
+  - `test_conflicting_existing_event_is_not_acknowledged` (419).
+  - `tests/test_platform_usage.py` blob `2cfaf0d0efd92c6766de362304174870cf428f44`: `test_usage_audit_outbox_acknowledgement_owns_and_commits_transaction` (307), `test_usage_audit_outbox_acknowledgement_rejects_caller_transaction` (328), `test_usage_audit_outbox_acknowledgement_rolls_back_on_update_failure` (351).
+- **Limit:** test relay and SQLite guard evidence is not a provider's independent attestation, payment authorization, live paid-use approval or proof of production relay scheduling. Provider receipt authenticity and exact provider trust profile remain separately gated.
+
+### 25.5 FND-065 — model usage lifecycle outbox
+
+- **D05 row:** `src/tia/agents/model_usage_audit.py:220`; action `tia.model_usage.{item.event_type}`; resource `tia_model_usage`; Business scope from the model usage item's exact scope; outcome from lifecycle status. D05: WITNESS_REQUIRED for `invocation_counted` and `invocation_outcome_uncertain`; FOUNDATION_ONLY for `reservation_created` and `released_before_invocation`; UNKNOWN otherwise.
+- **Source:** model usage state/event/outbox is separate from provider usage and provider reconciliation. `SQLiteModelUsageGuard` writes lifecycle state and payload-free outbox in the same transaction. `SQLiteModelUsageAuditOutboxRelay` resolves source role/worker to a Foundation actor, persists the mapping, appends deterministic Foundation event, and acknowledges only after exact append/confirmation.
+- **Tests:** `tests/test_tia_model_usage_audit.py` blob `5e8ef9561812fa1637deec1a050f3f242758eb14`:
+  - `test_reservation_and_payload_free_outbox_are_committed_together` (66), `test_outbox_insert_failure_rolls_back_reservation_and_lifecycle_event` (90).
+  - `test_worker_bound_outbox_uses_exact_worker_actor_resolver` (102), `test_actor_identity_must_resolve_for_exact_role_and_business_scope` (505).
+  - `test_foundation_append_then_transport_error_is_confirmed_without_duplicate` (133), `test_foundation_unavailable_leaves_outbox_pending` (146), `test_incomplete_foundation_read_does_not_acknowledge_existing_event` (153), `test_ambiguous_duplicate_foundation_read_is_not_acknowledged` (204), `test_conflicting_existing_foundation_event_id_is_not_acknowledged` (256).
+  - `test_ack_failure_replays_by_confirming_existing_foundation_event` (290), `test_sqlite_foundation_append_is_committed_before_outbox_ack` (320), `test_sqlite_foundation_commit_cancellation_rolls_back_and_keeps_source_pending` (337), `test_outbox_and_foundation_delivery_survive_database_restart` (385).
+  - `test_sqlite_foundation_commit_then_lost_response_is_confirmed_before_ack` (520), `test_foundation_read_exception_fails_closed_before_append` (625), `test_commit_then_lost_response_and_verification_read_failure_stays_pending_until_retry` (661), `test_source_ack_commit_then_lost_response_is_confirmed_on_retry` (728), `test_source_ack_commit_failure_rolls_back_and_retry_confirms_foundation_event` (794), `test_relay_batch_isolates_failures_and_retries_only_pending_rows` (860).
+  - `tests/test_tia_model_usage_governance.py` blob `5a78fd546b66c6b36c72e360dd0dbd11199bb3cf`: worker/task-attempt identity persistence (62), Business scope/quota (88), unknown outcome semantics (103), exact pre-invocation release identity (115), duplicate attempt rejection (129), cross-scope/provider/model rejection (143), database reopen (163), concurrent quota reservation (192).
+  - `tests/test_tia_postgres_model_usage_audit.py` blob `3c7eb3e8229fa8b51baa046aacd51f57ce52e3ce`: append-then-transport-error confirmation (104), Foundation unavailable leaves source pending (114), lost source acknowledgement re-confirms without duplicate (122), conflict/ambiguity never acknowledged (153), worker identity (172).
+- **Limit:** model-usage relay has the strongest inspected lost-ack/restart and actor-resolution test set among these three families, including a Postgres relay test module. This still does not identify a production resolver/scheduler or prove independent witness durability, production backup/restore, or Architecture/Security acceptance.
+
+### 25.6 Cross-family distinctions and acceptance boundary
+
+1. FND-063 reconciliation terminal rows, FND-064 provider usage rows and FND-065 model usage rows are three distinct source evidence streams. Do not merge their source IDs, actor semantics, scope, state machines or delivery receipts.
+2. Reconciliation and provider-usage relay share `ReconciliationOutboxRelay` but use separate source-store interfaces, resource types, event IDs, action mapping and acknowledgement methods. Model usage uses a separate relay and explicit role/worker actor resolver.
+3. The inspected relays append then acknowledge; after ordinary append exception they use exact event-ID/content read-back. Conflicting, duplicate-ambiguous or incomplete reads remain unacknowledged. Batch methods isolate ordinary per-row exceptions; cancellation semantics are separately tested in the reconciliation/provider relay and model-usage paths.
+4. Source outbox atomicity and relay retry tests are not equivalent to independent witness inclusion. D05 WITNESS_REQUIRED rows remain blocked on applicable D02/D04/D01 and Architecture/Security requirements, including stable actor binding, exact action/outcome, witness receipt and independent failure-domain evidence.
+5. Production relay scheduling/composition was not established by these bounded source/test inspections. Do not infer it from test runtime factories, PostgreSQL adapter tests or an operations contract.
+6. No provider credential, paid provider use, spend, contract, settlement authorization, production activation, new action, permission, witness bridge or retention rule is approved by this mapping.
+
+**Disposition:** FND-058–059 and FND-063–065 now have exact test-name/line mapping. This closes the prior inventory's test-index NOT MAPPED label only. It does not close their conformance dimensions or W1 cross-domain contract. No application tests were run in this documentation pass.

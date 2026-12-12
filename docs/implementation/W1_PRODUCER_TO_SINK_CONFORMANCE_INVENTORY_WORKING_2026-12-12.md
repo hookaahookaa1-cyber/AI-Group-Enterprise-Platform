@@ -2951,3 +2951,10 @@ The suite also characterizes append rejection and append-then-error for FND-039�
 **Transaction boundary preserved:** replay consumption commits in its own SQLite adapter transaction before Foundation resolves the principal/assignment. FND-042 session creation and success event share the later Foundation repository transaction. These tests do not claim atomicity across those two boundaries, distributed lost-ack resolution, production persistence, independent witness custody or conformance.
 
 **Execution status:** pending a successful focused workflow run. No result is inferred from the earlier EC-06/EC-07 batch. FND-039–042 remain `WITNESS_REQUIRED`; no producer row is promoted and W1 acceptance is not inferred.
+
+
+## 43. FND-039–042 first focused CI attempt and test-fixture correction (12 December 2026)
+
+The first `W1 FND-039-042 Workload Authentication Audit Tests` run [48999572134](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48999572134) failed in four subtests within the combined FND-039–041 fault matrix. The cause was test-fixture setup: clearing the in-memory assignment map did not delete the already persisted SQLite assignment row, and reinserting the same assignment ID raised `DuplicateRecordError` before the intended authentication branch. The four direct event-tuple tests and both FND-042 rollback/reopen tests passed in that run.
+
+Corrected the fixture on subsequent test commit `deb673a5a6c2b0fb05ba2575d0bad7b6f2f0e361`: FND-041 now requests a distinct unassigned role, while the persisted assignment remains unchanged; FND-039 and FND-040 keep their respective intended pre-assignment branches. The corrected commit has not yet produced a new focused workflow run in the available Actions results. **Status remains execution pending / not yet validated.** Do not count the first run as a pass or infer a pass from the prior EC-06/EC-07 enterprise batch. No runtime code changed.

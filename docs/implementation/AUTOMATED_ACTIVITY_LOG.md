@@ -6851,3 +6851,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48922616779:1:success -->
+
+## 2026-12-12T03:02:29.665Z — Push to refs/heads/feat/foundation-postgres-provider-overrun-approval: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5bb94af1a02a` fix(foundation): verify both overrun artifact check constraints
+
+<!-- activity-event:push:5bb94af1a02a958626d587034518e06cae24276f -->

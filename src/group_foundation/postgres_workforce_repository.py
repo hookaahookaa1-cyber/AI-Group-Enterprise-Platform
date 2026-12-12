@@ -22,7 +22,6 @@ from .postgres_evidence_governance_store import PostgreSQLFoundationEvidenceGove
 from .postgres_audit_store import PostgreSQLFoundationAuditStore
 from .postgres_provider_usage_overrun_store import PostgreSQLProviderUsageOverrunApprovalStore
 from .postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
-from .postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
 
 
 class PostgreSQLFoundationWorkforceRepository:
@@ -39,7 +38,7 @@ class PostgreSQLFoundationWorkforceRepository:
         self.provider_usage_overrun_store = PostgreSQLProviderUsageOverrunApprovalStore(connection)
         self.identity_binding_store = PostgreSQLIdentityBindingStore(connection)
         self.identity_session_store = PostgreSQLIdentitySessionStore(connection)
-        self.workload_replay_store = PostgreSQLWorkloadCredentialReplayStore(connection)
+        self.workload_replay_store = None
 
     @property
     def connection(self):

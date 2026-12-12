@@ -3315,7 +3315,7 @@ The open A1–A10 items include: complete TIA-local pre-service denial mapping; 
 | **D04 records** | **ACCEPT-WITH-CONDITIONS within its records remit**; not blanket records acceptance. | Source-specific provenance/minimization/ownership; historical-read controls; retention/legal-hold/deletion/export and other reserved records decisions. No values or permissions inferred. |
 | **D05 policy boundary** | EC-01–EC-12 finite policy dispositions remain controlling; source-port hold remains in force. | No wildcard or inferred action/resource/outcome expansion. Any new source/class or changed boundary requires the relevant D05 decision. Workforce/talent profile/matching ports remain unclassified. |
 | **Architecture/Security** | Bounded internal reviews exist across EC-01–EC-12, but applicable reviews remain conditional / REVIEWED-WITH-BLOCKERS. | Resolve cross-stream, transaction, identity, trust, durability, failure-domain and production-composition blockers; obtain formal disposition rather than treating internal review as independent approval. |
-| **AD-040** | **NOT ASSIGNED / NOT STARTED.** Handoff and scope supplement are evidence indexes only. | A genuinely independent reviewer, separate from policy authors, implementers and operators, must inspect the exact source/CI evidence and issue an assurance report. |
+| **AD-040** | External reviewer appointment is **NOT an internal delivery gate** under Owner-approved DEC-GROUP-003. Historical AD-040 scope remains traceability material; no independent assurance/certification is claimed. | Continue documented Owner-led internal source review, adversarial analysis, test execution and integration checks; Owner retains final acceptance. Technical failure-domain separation and durable recovery evidence remain mandatory. |
 | **Production composition and independent durability** | **NOT PROVEN.** Reference SQLite/in-memory/fake adapters and CI workflows are not production providers. | Approved production-boundary design plus evidence for provider wiring, trusted identity/key custody, independent witness/recovery/exception failure domains, backup/restore and operational ownership. |
 | **Owner-reserved decisions** | Not granted by technical delegation or this evidence inventory. | Any provider/paid service, credentials, key custody, material permission, retention/restore, external commitment, production deployment/cutover or launch requires its applicable authority. |
 
@@ -3342,7 +3342,7 @@ The next dependency-safe execution sequence is:
 2. Reconcile each D02 R1–R8 question to exact source paths, failing/positive tests, decision owner and required disposition; retain unresolved semantics as blockers rather than changing runtime behavior.
 3. Build one exact producer/port coverage ledger from the 77 direct Foundation constructors and 11 injected/alternate ports, explicitly marking source identity, actor, scope, transaction/UoW, sink, acknowledgement, read-back/recovery, production binding and exact-head test evidence.
 4. Complete only safe, policy-preserving test gaps whose expected behavior is already approved. Do not alter ambiguous transaction, audit-failure, UNKNOWN, retry, restore or permission semantics before the applicable D02/D01/D04/Architecture-Security disposition.
-5. Prepare the consolidated evidence handoff for the applicable cross-domain reviewers and AD-040 independent reviewer; continue any non-dependent source/test work while review is pending.
+5. Complete the consolidated Owner-led internal cross-domain review and evidence challenge; retain AD-040 as historical scope/reference only. Continue non-dependent source/test work, then obtain the Owner's formal W1 acceptance.
 6. Re-run the full required package/integration/security/regression suite on the final candidate head, reconcile all findings, then seek the formal W1 acceptance decision. Only after accepted W1 may W2 begin.
 
 **Non-authorization:** no producer migration, W2 start, production provider, credential/key, permission expansion, retention value, external outreach, paid use, restore/replay, deployment, cutover or TIA production activation is authorized. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
@@ -3380,11 +3380,11 @@ The next dependency-safe execution sequence is:
 | **D04** | R2 and records/provenance portions of R8 | Field purpose/classification, minimization, canonical bounds and historical-record boundaries within its remit; no inference beyond accepted conditions. |
 | **D02 + Architecture/Security** | R1–R7 and cross-stream boundaries in R8 | Versioned append/ack/read-back/transaction/restart/conflict/absence contract; explicit cross-domain acceptance rather than an internal challenge being treated as approval. |
 | **D01** | Operational consequence of R4–R7 and R8 | UNKNOWN handling, reconciliation/exception ownership and bounded operational channel; no blanket approval inferred. |
-| **AD-040 independent assurance** | Evidence review across R1–R8 | Independent reviewer must be appointed and issue a report; this matrix is only a handoff aid and does not assign the reviewer. |
+| **AD-040 historical assurance scope** | Traceability reference across R1–R8; external reviewer appointment waived as an internal gate by DEC-GROUP-003 | No independent assurance claim. The assistant performs documented internal verification; Owner retains final acceptance. Technical controls and independent technical failure domains are not waived. |
 
 ### 51.4 W1 closure consequence
 
-R1–R8 are now traceable to concrete source boundaries, existing test boundaries, decision owners, safe-versus-blocked work and closure evidence. **This is progress in review readiness, not closure of the eight requirements.** All R1–R8 remain OPEN; D02 remains NOT CROSS-DOMAIN ACCEPTED; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 remains NOT ASSIGNED / NOT STARTED; W1 / Issue #521 remains OPEN / BLOCKING W2. No producer migration, W2 start, production activation or other reserved action is authorized by this section.
+R1–R8 are now traceable to concrete source boundaries, existing test boundaries, decision owners, safe-versus-blocked work and closure evidence. **This is progress in review readiness, not closure of the eight requirements.** All R1–R8 remain OPEN; D02 remains NOT CROSS-DOMAIN ACCEPTED; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 external reviewer appointment is not an internal delivery gate under DEC-GROUP-003; no independent assurance claim is made. W1 / Issue #521 remains OPEN / BLOCKING W2. No producer migration, W2 start, production activation or other reserved action is authorized by this section.
 
 
 ## 52. R1 source-identity spot-check — TIA application and model-usage examples
@@ -3810,4 +3810,27 @@ Accordingly:
 - The current source/test findings are evidence for the bounded Architecture/Security and Owner decision, not acceptance of D02.
 - A future implementation increment must be separately authorized and must not infer cross-store atomicity or production durability from this SQLite reference adapter.
 
-**Disposition unchanged:** D02 R1–R8 OPEN; EC-01–EC-12 PARTIAL / OPEN; W1 / Issue #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. AD-040 remains NOT ASSIGNED / NOT STARTED under the current internal Owner-led model; this does not waive W1 acceptance evidence.
+**Disposition unchanged:** D02 R1–R8 OPEN; EC-01–EC-12 PARTIAL / OPEN; W1 / Issue #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. AD-040 external reviewer appointment is waived as an internal delivery gate under DEC-GROUP-003; historical scope remains traceability material and no independent assurance claim is made. This does not waive W1 acceptance evidence.
+
+
+## 61. DEC-GROUP-003 reconciliation — AD-040 is not an internal delivery gate — 12 December 2026
+
+The current W1 inventory and assurance supplement are reconciled with the Owner-approved `DEC-GROUP-003` and `OWNER_LED_VALIDATION_AND_PRODUCTION_FEEDBACK_POLICY.md` (effective 6 December 2026).
+
+### 61.1 Governing rule
+
+For this private internal project:
+- External assessment, a third-party assessor, independent human reviewer, separate assurance agent, and AD-040 reviewer appointment are **not prerequisites to internal W0–W7 progress**.
+- The assistant performs documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation.
+- The Owner retains final acceptance and all reserved authority.
+- No independent assurance, external certification or third-party approval claim may be made from the assistant's own review.
+
+### 61.2 What is not waived
+
+DEC-GROUP-003 does not waive technical controls or evidence. Exact-scope authorization, cross-company isolation, source provenance, complete-enumeration semantics, UNKNOWN/conflict handling, fault testing, durable recovery, technically independent failure domains, backup/restore, operational runbooks and actual production evidence remain required at their applicable gates. A technically independent recovery store or separate administrative failure domain is not an external assessor and is not waived.
+
+### 61.3 Effect on this inventory
+
+This section supersedes any current-status wording in §§50–60 that treats AD-040 reviewer assignment or an independent assurance report as a prerequisite to W1 internal progress or acceptance. Historical AD-040 handoff/scope documents remain traceability references only. The status “NOT ASSIGNED / NOT STARTED” describes the historical reviewer appointment; it is not a blocker under DEC-GROUP-003.
+
+The substantive gates remain unchanged: D02 R1–R8 OPEN; EC-01–EC-12 PARTIAL / OPEN; production composition and technical independent durability NOT PROVEN; W1 / Issue #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. Owner-led internal verification and the Owner's formal W1 acceptance remain required. No runtime, schema, permission, provider, credential, key, retention, restore, deployment or production change is authorized by this clarification.

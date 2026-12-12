@@ -7926,3 +7926,11 @@
 - First line: ## TIA FoundationCandidateVerificationAdapter PostgreSQL integration completed
 
 <!-- activity-event:comment:7643489368 -->
+
+## 2026-12-12T04:13:18.821Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a84ae3925127` test(foundation): use mapping rows in PostgreSQL governance tests
+
+<!-- activity-event:push:a84ae39251276ce75ba4e4109acd7dc1720cc3ca -->

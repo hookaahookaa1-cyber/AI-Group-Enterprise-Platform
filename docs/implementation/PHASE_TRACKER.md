@@ -3399,3 +3399,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - The increment adds tests, focused workflows and source/evidence documentation only. It does not change runtime behavior or promote any producer row to CONFORMANT.
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED. D02 R1–R8, cross-domain agreement, Architecture/Security disposition, independent production durability and the #1288 adapter gaps remain open.
 - This merge is not W1 acceptance and does not authorize W2, producer migration or TIA production integration. See Master Execution Plan §17.120 and TIA execution reconciliation dated 2026-12-12.
+
+
+## TIA Increment A — exact UNKNOWN transition proof (2026-12-12)
+
+- Already implemented on main by PR [#1262](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1262), merge commit `102098cbea49d5de221d1b7fc96add448fb41506`, exact head `10ca225d2404331e8a6b6189b6b536e5950b00e6`.
+- Exact-head Final Enterprise Batch: **1,017 passed, 0 failures, 0 errors, 0 skipped** ([run 48404181324](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48404181324)); focused TIA Broker, Agent Runtime, Reconciliation and Governed Provider workflows succeeded (54/172/76/72 tests).
+- The implementation proves exact-key `started → outcome_unknown`, exact read-back for same-key ALREADY_UNKNOWN/lost-ack, and suppresses duplicate hook/audit effects. It is SQLite reference evidence only.
+- The independent terminal UNKNOWN audit attempt after a reconciliation-hook failure remains open; Foundation append/ack/read-back, production durability and full D02 acceptance remain open.
+- Gate unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. See Master Execution Plan §17.121 and the implementation reconciliation dated 2026-12-12.

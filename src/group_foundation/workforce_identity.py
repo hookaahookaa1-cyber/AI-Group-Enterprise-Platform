@@ -37,7 +37,7 @@ class IdentityLifecycleService:
                    actor_id: str, reason: str = "") -> PrincipalIdentity:
         if actor_id != self.owner_id:
             raise AccessDeniedError("Identity lifecycle changes require explicit Owner authority")
-        identity = self.repository.identities.get(identity_id)
+        identity = self.repository.get_identity(identity_id)
         if identity is None:
             raise RecordNotFoundError(f"Identity not found: {identity_id}")
         target = IdentityStatus(target)
@@ -52,7 +52,7 @@ class IdentityLifecycleService:
         with self.repository.transaction():
             self.repository.update_identity(updated)
             if target in {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED}:
-                for grant in tuple(self.repository.grants.values()):
+                for grant in self.repository.list_permission_grants(subject_id=identity.employee_id):
                     if grant.subject_id == identity.employee_id and grant.active:
                         self.repository.revoke_grant(grant.grant_id)
                         self.repository.append_audit(AuditEvent(
@@ -88,11 +88,12 @@ class FoundationActiveWorkforceAssignmentVerifier:
     })
 
     def __init__(self, repository) -> None:
-        if repository is None or not all(hasattr(repository, name) for name in (
-            "employees", "identities", "assignments", "roles", "groups",
-            "companies", "businesses",
-        )):
-            raise TypeError("A Foundation RegistryRepository is required")
+        required = (
+            "get_employee", "get_identity", "list_identities", "get_group",
+            "get_company", "get_business", "list_assignments", "get_role",
+        )
+        if repository is None or not all(callable(getattr(repository, name, None)) for name in required):
+            raise TypeError("A Foundation RegistryRepository with workforce read ports is required")
         self.repository = repository
 
     @staticmethod
@@ -117,27 +118,26 @@ class FoundationActiveWorkforceAssignmentVerifier:
         if any(not isinstance(role_id, str) or not role_id.strip() for role_id in allowed_role_ids):
             return False
         repository = self.repository
-        if employee_id not in repository.employees or scope.group_id not in repository.groups:
+        if repository.get_employee(employee_id) is None or repository.get_group(scope.group_id) is None:
             return False
         if scope.company_id is not None:
-            company = repository.companies.get(scope.company_id)
+            company = repository.get_company(scope.company_id)
             if company is None or company.group_id != scope.group_id:
                 return False
-        business = repository.businesses.get(scope.business_id)
+        business = repository.get_business(scope.business_id)
         if business is None or business.group_id != scope.group_id:
             return False
         if scope.company_id is not None and business.company_id != scope.company_id:
             return False
-        identities = [item for item in repository.identities.values()
-                      if item.employee_id == employee_id]
+        identities = repository.list_identities(employee_id=employee_id)
         if len(identities) != 1 or IdentityStatus(identities[0].status) != IdentityStatus.ACTIVE:
             return False
-        for assignment in repository.assignments.values():
+        for assignment in repository.list_assignments(employee_id=employee_id):
             if assignment.employee_id != employee_id:
                 continue
             if AssignmentStatus(assignment.status) not in self.ACTIVE_ASSIGNMENT_STATUSES:
                 continue
-            if assignment.role_id not in allowed_role_ids or assignment.role_id not in repository.roles:
+            if assignment.role_id not in allowed_role_ids or repository.get_role(assignment.role_id) is None:
                 continue
             if self._assignment_covers(assignment.scope, scope):
                 return True

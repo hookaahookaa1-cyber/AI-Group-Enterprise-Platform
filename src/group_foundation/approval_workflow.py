@@ -247,7 +247,7 @@ class ApprovalWorkflowMixin:
         request = self._approval_request(request_id)
         owner_employee_ids = self._owner_employee_ids()
         if (
-            reviewer_id not in self.repository.employees
+            self.repository.get_employee(reviewer_id) is None
             or reviewer_id in {request.requester_id, request.preparer_id, self.owner_id}
             or reviewer_id in owner_employee_ids
         ):

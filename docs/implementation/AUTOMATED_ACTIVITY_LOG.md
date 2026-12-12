@@ -12371,3 +12371,11 @@
 - `04709377dda2` test(foundation): assert explicit conflict for SQLite duplicate identity
 
 <!-- activity-event:push:04709377dda258bfba1c72eb271c830e9cf78e56 -->
+
+## 2026-12-12T20:26:01.834Z — Push to refs/heads/feat/w1-d02-r6-conflict-disposition-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `421cb58cf987` docs(w1): record bounded D02 conflict preservation decision
+
+<!-- activity-event:push:421cb58cf9875ec46410bdeae505a25142eff2ff -->

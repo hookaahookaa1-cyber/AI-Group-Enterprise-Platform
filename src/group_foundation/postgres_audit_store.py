@@ -167,7 +167,6 @@ class PostgreSQLFoundationAuditStore:
             tuple(values),
         ).fetchall()
         return tuple(AuditEvent(
-            row["event_id"], row["actor_id"], row["action"], row["resource_type"],
-            row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
-            row["occurred_at"] or "", row["correlation_id"],
+            row[0], row[1], row[2], row[3], row[4],
+            row[5], row[6], row[7], row[8] or "", row[9],
         ) for row in rows)

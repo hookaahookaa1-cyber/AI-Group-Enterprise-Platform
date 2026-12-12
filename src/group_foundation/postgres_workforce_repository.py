@@ -21,6 +21,7 @@ from .postgres_governance_store import PostgreSQLFoundationGovernanceStore
 from .postgres_evidence_governance_store import PostgreSQLFoundationEvidenceGovernanceStore
 from .postgres_audit_store import PostgreSQLFoundationAuditStore
 from .postgres_provider_usage_overrun_store import PostgreSQLProviderUsageOverrunApprovalStore
+from .postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
 
 
 class PostgreSQLFoundationWorkforceRepository:
@@ -35,6 +36,9 @@ class PostgreSQLFoundationWorkforceRepository:
         self.evidence_governance_store = PostgreSQLFoundationEvidenceGovernanceStore(connection)
         self.audit_store = PostgreSQLFoundationAuditStore(connection)
         self.provider_usage_overrun_store = PostgreSQLProviderUsageOverrunApprovalStore(connection)
+        self.identity_binding_store = PostgreSQLIdentityBindingStore(connection)
+        self.identity_session_store = PostgreSQLIdentitySessionStore(connection)
+        self.workload_replay_store = None
 
     @property
     def connection(self):
@@ -687,3 +691,33 @@ class PostgreSQLFoundationWorkforceRepository:
         return tuple(RolePermissionGrant(
             row[0],row[1],row[2],Scope(row[3],row[4],row[5]),row[6],bool(row[7]),
         ) for row in rows)
+
+
+    def list_companies(self, group_id: str) -> tuple[Company, ...]:
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT company_id,group_id,name,operating_status
+                   FROM companies WHERE group_id=%s ORDER BY company_id""",
+                (group_id,),
+            ).fetchall()
+        return tuple(Company(*row) for row in rows)
+
+    def list_businesses(
+        self, *, group_id: str | None = None, company_id: str | None = None,
+    ) -> tuple[Business, ...]:
+        clauses = []
+        values = []
+        if group_id is not None:
+            clauses.append("group_id=%s")
+            values.append(group_id)
+        if company_id is not None:
+            clauses.append("company_id=%s")
+            values.append(company_id)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT business_id,group_id,company_id,name,operating_status
+                   FROM businesses""" + where + " ORDER BY business_id",
+                tuple(values),
+            ).fetchall()
+        return tuple(Business(*row) for row in rows)

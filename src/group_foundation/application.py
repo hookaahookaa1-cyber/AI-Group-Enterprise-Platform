@@ -7,6 +7,7 @@ The in-memory adapter is intentionally explicit and development-only.
 from __future__ import annotations
 
 from uuid import uuid4
+import sqlite3
 import hashlib
 import hmac
 import re
@@ -23,6 +24,7 @@ from .models import IdentityStatus
 from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
+    IdentityBindingStore, IdentitySessionStore,
     IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
     InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, InMemoryWorkloadCredentialReplayStore, SQLiteWorkloadCredentialReplayStore, WorkloadCredentialReplayStore, TrustedRequestContext, TrustedPrincipal, WorkloadIdentityBoundary,
 )
@@ -38,6 +40,8 @@ class FoundationApplication:
         workload_expected_audience: str | None = None,
         workload_max_lifetime_seconds: int = 900,
         workload_replay_store: WorkloadCredentialReplayStore | None = None,
+        identity_binding_store: IdentityBindingStore | None = None,
+        identity_session_store: IdentitySessionStore | None = None,
         evidence_content_store: EvidenceContentStore | None = None,
         evidence_require_encryption_at_rest: bool = False,
         evidence_require_retention_enforcement: bool = False,
@@ -68,29 +72,61 @@ class FoundationApplication:
         )
         self.identity_lifecycle = IdentityLifecycleService(self.repository)
         self.governance = DecisionPolicyService(self.repository)
-        if hasattr(self.repository, "connection"):
-            self.identity_bindings = SQLiteIdentityBindingStore(self.repository.connection)
-            self.sessions = SQLiteIdentitySessionStore(self.repository.connection)
-        else:
-            # Reuse process-local adapters when multiple facades share one repository.
+        repository_connection = getattr(self.repository, "connection", None)
+        sqlite_backed = isinstance(repository_connection, sqlite3.Connection)
+        self.identity_bindings = (
+            identity_binding_store
+            or getattr(self.repository, "identity_binding_store", None)
+        )
+        self.sessions = (
+            identity_session_store
+            or getattr(self.repository, "identity_session_store", None)
+        )
+        if self.identity_bindings is None:
+            if repository_connection is not None and not sqlite_backed:
+                raise ValueError("A non-SQLite Foundation repository must provide or receive an identity binding store")
             self.identity_bindings = getattr(self.repository, "_identity_binding_store", None)
             if self.identity_bindings is None:
-                self.identity_bindings = InMemoryIdentityBindingStore()
+                self.identity_bindings = (
+                    SQLiteIdentityBindingStore(repository_connection)
+                    if sqlite_backed else InMemoryIdentityBindingStore()
+                )
                 setattr(self.repository, "_identity_binding_store", self.identity_bindings)
+        if self.sessions is None:
+            if repository_connection is not None and not sqlite_backed:
+                raise ValueError("A non-SQLite Foundation repository must provide or receive an identity session store")
             self.sessions = getattr(self.repository, "_identity_session_store", None)
             if self.sessions is None:
-                self.sessions = InMemoryIdentitySessionStore()
+                self.sessions = (
+                    SQLiteIdentitySessionStore(repository_connection)
+                    if sqlite_backed else InMemoryIdentitySessionStore()
+                )
                 setattr(self.repository, "_identity_session_store", self.sessions)
         self.workload_authentication = None
-        if workload_replay_store is not None:
-            self.workload_replays = workload_replay_store
-        elif hasattr(self.repository, "connection"):
-            self.workload_replays = SQLiteWorkloadCredentialReplayStore(self.repository.connection)
-        else:
-            self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
-            if self.workload_replays is None:
-                self.workload_replays = InMemoryWorkloadCredentialReplayStore()
-                setattr(self.repository, "_workload_replay_store", self.workload_replays)
+        self.workload_replays = (
+            workload_replay_store
+            or getattr(self.repository, "workload_replay_store", None)
+        )
+        if self.workload_replays is None:
+            if sqlite_backed:
+                self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
+                if self.workload_replays is None:
+                    self.workload_replays = SQLiteWorkloadCredentialReplayStore(repository_connection)
+                    setattr(self.repository, "_workload_replay_store", self.workload_replays)
+            elif repository_connection is not None and hasattr(repository_connection, "info"):
+                if repository_connection.info.transaction_status != 0:
+                    raise ValueError("PostgreSQL Foundation application composition requires an idle connection")
+                from .postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
+                self.workload_replays = PostgreSQLWorkloadCredentialReplayStore(repository_connection)
+                # The application owns this one-time schema initialization boundary.
+                repository_connection.commit()
+            elif repository_connection is not None:
+                raise ValueError("A non-SQLite Foundation repository must provide a workload replay store")
+            else:
+                self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
+                if self.workload_replays is None:
+                    self.workload_replays = InMemoryWorkloadCredentialReplayStore()
+                    setattr(self.repository, "_workload_replay_store", self.workload_replays)
         workload_configured = any((workload_credential_verifier, workload_expected_issuer, workload_expected_audience))
         if workload_configured:
             if workload_credential_verifier is None or not workload_expected_issuer or not workload_expected_audience:
@@ -131,12 +167,10 @@ class FoundationApplication:
             ))
             raise
         principal = context.principal
-        employee = self.repository.employees.get(principal.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == principal.principal_id
-             and item.employee_id == principal.employee_id), None
-        )
+        employee = self.repository.get_employee(principal.employee_id)
+        identity = self.repository.get_identity(principal.principal_id)
+        if identity is not None and identity.employee_id != principal.employee_id:
+            identity = None
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             from .repository import AuditEvent
             self._append_audit_in_transaction(AuditEvent(
@@ -192,12 +226,10 @@ class FoundationApplication:
             ))
             raise AccessDeniedError("Workload credential was rejected") from exc
         principal = context.principal
-        employee = self.repository.employees.get(principal.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == principal.principal_id
-             and item.employee_id == principal.employee_id), None
-        )
+        employee = self.repository.get_employee(principal.employee_id)
+        identity = self.repository.get_identity(principal.principal_id)
+        if identity is not None and identity.employee_id != principal.employee_id:
+            identity = None
         if (
             employee is None or employee.workforce_type != "virtual"
             or identity is None or identity.principal_type != "virtual_agent"
@@ -224,7 +256,7 @@ class FoundationApplication:
             and item.scope.group_id == scope.group_id
             and (item.scope.company_id is None or item.scope.company_id == scope.company_id)
             and (item.scope.business_id is None or item.scope.business_id == scope.business_id)
-            for item in self.repository.assignments.values()
+            for item in self.repository.list_assignments(employee_id=principal.employee_id)
         )
         if not assigned:
             from .repository import AuditEvent
@@ -287,12 +319,10 @@ class FoundationApplication:
             or not binding.active
         ):
             raise AuthenticationError("Session identity binding is inactive or inconsistent")
-        employee = self.repository.employees.get(session.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == session.principal_id
-             and item.employee_id == session.employee_id), None
-        )
+        employee = self.repository.get_employee(session.employee_id)
+        identity = self.repository.get_identity(session.principal_id)
+        if identity is not None and identity.employee_id != session.employee_id:
+            identity = None
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AuthenticationError("Session workforce identity is not Active")
         context = TrustedRequestContext(
@@ -389,12 +419,10 @@ class FoundationApplication:
             or not binding.active
         ):
             raise AccessDeniedError("External identity binding is inactive or no longer matches")
-        employee = self.repository.employees.get(principal.employee_id)
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == principal.principal_id
-             and item.employee_id == principal.employee_id), None
-        )
+        employee = self.repository.get_employee(principal.employee_id)
+        identity = self.repository.get_identity(principal.principal_id)
+        if identity is not None and identity.employee_id != principal.employee_id:
+            identity = None
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Workforce identity is not Active")
         return principal.employee_id
@@ -441,7 +469,7 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Session inventory requires the authenticated enrolled Owner")
-        if employee_id not in self.repository.employees:
+        if self.repository.get_employee(employee_id) is None:
             raise RecordNotFoundError("Employee not found")
         sessions = self.sessions.list_for_employee(employee_id)
         from .repository import AuditEvent
@@ -469,7 +497,7 @@ class FoundationApplication:
             raise AccessDeniedError("Bulk session revocation requires the authenticated enrolled Owner")
         if not reason.strip():
             raise ValueError("A revocation reason is required")
-        if employee_id not in self.repository.employees:
+        if self.repository.get_employee(employee_id) is None:
             raise RecordNotFoundError("Employee not found")
         revoked_ids: list[str] = []
         from .repository import AuditEvent
@@ -496,11 +524,9 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Only an already enrolled Owner may bind external identities")
-        identity = next(
-            (item for item in self.repository.identities.values()
-             if item.identity_id == binding.principal_id
-             and item.employee_id == binding.employee_id), None
-        )
+        identity = self.repository.get_identity(binding.principal_id)
+        if identity is not None and identity.employee_id != binding.employee_id:
+            identity = None
         if identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Target must be an existing Active workforce identity")
         with self.repository.transaction():
@@ -679,7 +705,7 @@ class FoundationApplication:
         """Return one business only after authorization from the trusted principal."""
         employee_id = self._trusted_employee_id(context)
         self.access.require(employee_id, permission, business_id)
-        return self.repository.businesses[business_id]
+        return self.repository.get_business(business_id)
 
     def list_businesses_as(
         self, context: TrustedRequestContext, *,
@@ -690,11 +716,7 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if group_id is None and company_id is None:
             raise ValueError("At least one explicit group_id or company_id filter is required")
-        candidates = (
-            business for business in self.repository.businesses.values()
-            if (group_id is None or business.group_id == group_id)
-            and (company_id is None or business.company_id == company_id)
-        )
+        candidates = self.repository.list_businesses(group_id=group_id, company_id=company_id)
         visible = []
         for business in candidates:
             try:
@@ -716,8 +738,8 @@ class FoundationApplication:
         )
         visible_company_ids = {business.company_id for business in visible_businesses}
         return tuple(
-            company for company in self.repository.companies.values()
-            if company.group_id == group_id and company.company_id in visible_company_ids
+            company for company in self.repository.list_companies(group_id)
+            if company.company_id in visible_company_ids
         )
 
     def create_approval_request_as(
@@ -816,7 +838,7 @@ class FoundationApplication:
         target: str, rationale: str = "",
     ):
         employee_id = self._trusted_employee_id(context)
-        record = self.repository.decisions.get(decision_id)
+        record = self.repository.get_decision(decision_id)
         if record is None:
             raise RecordNotFoundError(f"Decision not found: {decision_id}")
         if context.principal.principal_id == self.governance.owner_id:
@@ -973,7 +995,7 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Identity lifecycle changes require the authenticated enrolled Owner")
-        identity = self.repository.identities.get(identity_id)
+        identity = self.repository.get_identity(identity_id)
         if identity is None:
             raise RecordNotFoundError(f"Identity not found: {identity_id}")
         target_status = IdentityStatus(target)
@@ -1175,30 +1197,23 @@ class FoundationApplication:
         return record
 
     def list_companies(self, group_id: str) -> tuple[Company, ...]:
-        if group_id not in self.repository.groups:
+        if self.repository.get_group(group_id) is None:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Group not found: {group_id}")
-        return tuple(
-            company for company in self.repository.companies.values()
-            if company.group_id == group_id
-        )
+        return self.repository.list_companies(group_id)
 
     def list_businesses(
         self, *, group_id: str | None = None, company_id: str | None = None
     ) -> tuple[Business, ...]:
         if group_id is None and company_id is None:
             raise ValueError("At least one explicit group_id or company_id filter is required")
-        if company_id is not None and company_id not in self.repository.companies:
+        if company_id is not None and self.repository.get_company(company_id) is None:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Company not found: {company_id}")
-        if group_id is not None and group_id not in self.repository.groups:
+        if group_id is not None and self.repository.get_group(group_id) is None:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Group not found: {group_id}")
-        return tuple(
-            business for business in self.repository.businesses.values()
-            if (group_id is None or business.group_id == group_id)
-            and (company_id is None or business.company_id == company_id)
-        )
+        return self.repository.list_businesses(group_id=group_id, company_id=company_id)
 
     def create_department(self, department_id: str, name: str) -> Department:
         record = Department(department_id, name)

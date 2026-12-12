@@ -25,6 +25,9 @@ from group_foundation.postgres_identity_stores import (
 )
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.registry_service import RegistryService
+from group_foundation.application import FoundationApplication
+from group_foundation.postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
+from group_foundation.postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
 from group_foundation.repository import (
     ApprovalRecord, AuditEvent, PermissionGrant, ScopedPermissionGrant,
 )
@@ -212,6 +215,23 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         approvals = self.repository.list_approvals(scope_key="business:BUS-001")
         self.assertTrue(any(item.approval_id == f"approval:{request.request_id}" for item in approvals))
         self.connection.commit()
+
+
+
+    def test_foundation_application_composes_postgres_identity_and_replay_participants(self):
+        app = FoundationApplication(self.repository)
+        self.assertIsInstance(app.identity_bindings, PostgreSQLIdentityBindingStore)
+        self.assertIsInstance(app.sessions, PostgreSQLIdentitySessionStore)
+        self.assertIsInstance(app.workload_replays, PostgreSQLWorkloadCredentialReplayStore)
+        self.assertIs(app.identity_bindings, self.repository.identity_binding_store)
+        self.assertIs(app.sessions, self.repository.identity_session_store)
+        self.assertEqual(0, self.connection.info.transaction_status)
+
+    def test_foundation_application_rejects_postgres_composition_inside_caller_transaction(self):
+        self.connection.execute("BEGIN")
+        with self.assertRaises(ValueError):
+            FoundationApplication(self.repository)
+        self.connection.rollback()
 
     def test_registry_service_uses_postgres_read_ports_for_all_workforce_preconditions(self):
         registry = RegistryService(self.repository)

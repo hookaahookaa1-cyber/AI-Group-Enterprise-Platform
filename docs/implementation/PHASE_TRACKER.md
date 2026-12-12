@@ -3461,7 +3461,7 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Delegated bounded decision: W1_D02_SQLITE_BEGIN_AMBIGUITY_DELEGATED_DECISION_2026-12-12.md.
 - R4 ACCEPT-WITH-BOUNDS for SQLite reference adapter: BEGIN IMMEDIATE failure returns UNKNOWN, not REJECTED.
 - R7 ACCEPT-WITH-BOUNDS only for SQLite local exact read under BEGIN IMMEDIATE; no remote adapter guarantee inferred.
-- R1/R2/R3/R5/R6/R8 remain open/deferred. No source identity, field policy, transaction-owner proof, restart recovery, conflict receipt, or producer conformance accepted.
+- R1/R2/R3/R5/R8 remain open/deferred. R6 is separately ACCEPT-WITH-BOUNDS only for the in-memory and SQLite reference adapters; no source identity, field policy, transaction-owner proof, restart recovery, or producer conformance is accepted.
 - Runtime adds begin fault seam and two focused tests; exact-head CI pending.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
@@ -3492,7 +3492,7 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact-head W1 D05 AST Census run 49023289248: 4 fixture tests passed; 411 Python files scanned; 0 parse errors; artifact 16637424086. Final Enterprise Batch run 49023289264: **1,052 passed, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run 49023289259 succeeded.
 - Census: 82 direct Foundation AuditEvent constructor expressions; 66 constructor-containing callables; 92 same-class/same-module caller candidates; 560 audit-like calls; 61 audit/witness type declarations; 24 audit-like port declarations.
 - Three constructors are read-side reconstruction, leaving 79 producer callsites. The existing 77-row schedule is extended by FND-078 (provider usage v2) and FND-079 (PostgreSQL model usage), mapped to existing EC-09 dispositions in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md` and decision D05-W1-ROW-002.
-- The AST/caller/port inventories are source evidence only; runtime reachability, D02 conformance, D04 metadata approval, witness coverage and independent assurance remain separate.
+- The AST/caller/port inventories are source evidence only. FND-078 provider-usage v2 has bounded D01/D02/D04/D05/ARCHSEC decisions; FND-079 PostgreSQL model-usage still needs source-specific D01/D02/D04/Architecture-Security review. General D02 R1/R2/R3/R5, remaining D05 UNKNOWN rows, witness coverage and AD-040 independent assurance remain open.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
 

@@ -7375,3 +7375,11 @@
 - `e2e10350df2c` feat(foundation): add scoped grant and role permission read ports
 
 <!-- activity-event:push:e2e10350df2cef60a2a861cc6623c2763fc4f5d7 -->
+
+## 2026-12-12T03:16:10.237Z — Push to refs/heads/refactor/foundation-authorization-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a62f507c048` feat(foundation): add PostgreSQL scoped and role grant reads
+
+<!-- activity-event:push:8a62f507c048c70ca049d889bc42ffb410899199 -->

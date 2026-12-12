@@ -3522,3 +3522,10 @@ The merge commit's Project Activity Ledger workflow also succeeded (run [4901650
 The increment is limited to the EC-09 provider-usage Foundation relay and its regression tests/documentation. New v2 audit reasons omit raw provider request/receipt tokens while retaining a deterministic unkeyed receipt-evidence digest and existing event identity/scope/accounting linkage. Exact legacy v1 events may be acknowledged only by same-ID/resource exact-content read-back; conflicts or ambiguity remain pending. No schema migration, new identifier ceiling, retention/export policy, provider activation, paid usage, deployment or production behavior is introduced.
 
 **Gate unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. D04 provider-identifier lifecycle, A9 descriptor and independent hook/audit failure handling, D02 typed append/commit acknowledgement and exact read-back, and production durability remain open. PR #1406 does not authorize W1 acceptance or W2.
+
+
+### 17.124 W1 A9 independent UNKNOWN attempts — implementation gate prepared (2026-12-12)
+
+Added `W1_D01_D02_A9_INDEPENDENT_ATTEMPT_IMPLEMENTATION_GATE_2026-12-12.md` as a source-backed implementation gate. It records the current ToolBroker short-circuit (hook failure prevents terminal UNKNOWN audit), the required independent attempt ordering, closed hook-result and typed Foundation append/commit receipt requirements, deterministic terminal event identity, D04 receipt-field boundary, D05 exact policy boundary, Architecture/Security challenge, and the integrated fault/restart acceptance matrix.
+
+This is a design/decision docket only. No runtime or test code changed. Runtime implementation remains blocked on the recorded D01/D02/D04/D05 and Architecture/Security dispositions. The four separately documented D02 reference-adapter semantics remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

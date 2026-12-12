@@ -7190,3 +7190,11 @@
 - `ab673213dcbf` refactor(foundation): use repository read ports for evidence service
 
 <!-- activity-event:push:ab673213dcbfb87040a0cb4c9b8dd7d5b9354c15 -->
+
+## 2026-12-12T03:11:09.277Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `306febbe0640` ci(foundation): include evidence read-port service changes
+
+<!-- activity-event:push:306febbe0640309abf99d0f34cee860275ea0ade -->

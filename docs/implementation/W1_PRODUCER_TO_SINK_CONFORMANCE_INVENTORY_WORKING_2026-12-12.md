@@ -3991,3 +3991,42 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No behavior change, deterministic ID scheme, retry policy or new test expectation was introduced. The source/test review is documentation-only; tests were inspected but not executed in this pass.
 
 **Disposition:** Scoped-grant state+audit transaction participation is evidenced for the SQLite reference adapter; R1 identity reuse and D02 receipt/read-back/restart semantics remain OPEN. No producer row is promoted to CONFORMANT; W1/#521 remains OPEN / BLOCKING W2.
+
+
+
+## TIAApplication UUID audit call-site semantic classification — inventory §67
+
+### Exact source reviewed
+- src/tia/application.py, current branch blob re-fetched during this pass. _audit constructs event_id=f"tia-audit:{uuid4().hex}" on every helper invocation; no caller parameter exists for a source transition ID or operation/idempotency key.
+- The helper appends the legacy Foundation AuditEvent to foundation.repository. The inspected TIA test fixture uses a Foundation in-memory repository and a separate TIA SQLite connection; lexical Foundation transaction blocks do not establish one physical transaction across both stores (see §55).
+- tests/test_tia_application.py currently contains three test methods. The positive assertion covers trade-request create/read action presence; the other two cover forged-context rejection and cross-Business read denial. It does not assert event identity behavior, all 26 helper call expressions, retry/restart semantics, or audit failure across each operation.
+
+### Semantic groups and retry implications
+| TIA operation family | Source identity available before/at audit | Ordering/transaction observation | Identity conclusion |
+|---|---|---|---|
+| Trade request create/transition | request_id; transition also has expected_version and occurred_at | TIA write then Foundation audit inside Foundation repository transaction; separate TIA connection in inspected fixture | request_id identifies resource; expected_version/target may describe a transition but no persisted operation key is passed to audit. Same request can have multiple legitimate transitions. |
+| Counterparty create/read and evidence add/list | counterparty_id or evidence_id | Create/add are wrapped in Foundation transaction; reads/list complete before audit | Object ID is not an occurrence ID. Repeated reads are distinct access occurrences; retry semantics differ from create/add. |
+| Discovery run/candidate decision | request_id, candidate_id; accepted candidate creates deterministic CP- prefixed candidate ID | Discovery run and candidate status/counterparty writes execute under Foundation transaction context, but TIA store is physically separate in fixture. Candidate decision uses expected DISCOVERED status and returns early for already accepted/rejected states. | Candidate status supplies some idempotent outcome behavior, not stable audit event identity. Accept emits two audit rows (counterparty create + candidate decision); each helper call mints a separate UUID. |
+| Website inspection | counterparty_id and each returned evidence_id | Inspection service executes, then one audit per evidence record in a loop plus one inspection event, inside Foundation transaction context | One invocation can emit variable number of event IDs. Retrying may repeat inspection/evidence work; no operation ID or stable event identity is passed. |
+| Verification record/list | check_id returned by record; counterparty_id for list | Record mutation and audit within Foundation transaction context; list read completes before audit | check_id identifies the created check, not an explicit retry key; list is a read occurrence. |
+| RFQ create/read/submit | rfq_id; deterministic approval_id APR-RFQ-{rfq_id} | Create is wrapped in Foundation transaction context. Submit creates/submits Foundation approval request before later RFQ save + audit transaction. Already-ready RFQ returns early. | approval_id is a deterministic linked resource key, not a D02 audit receipt or source operation identity. Split ordering means approval creation/submission and RFQ save/audit are not proven atomic. |
+| Offer receive/list | offer_id | Receive + audit in Foundation transaction context; list completes before audit | offer_id is resource identity; repeated receive/replay semantics depend on intake repository, not event_id. Read occurrence remains distinct. |
+| Commercial analysis / risk review / operational assessment / report | analysis_id, review_id, assessment_id, report_id returned by service | Service result creation and audit are wrapped in Foundation transaction context. Operational assessment selects reuse vs run action from result.reused. | Returned record IDs identify results. Operational reuse is a distinct semantic outcome; event UUID is freshly minted for both run/reuse and no caller operation key is supplied. |
+| Research/D03 reads | request/project/link IDs plus caller correlation_id | D03 calls are delegated through separate read port; these methods do not call TIA _audit directly in inspected source | Do not count delegated D03 read audit as a TIA _audit event or infer D03 audit completeness from TIA helper inventory. |
+
+### Material distinctions
+- The 26 helper expressions are syntactic call sites, not 26 unique event classes or guaranteed one event per request. Website inspection emits inside a loop; discovery acceptance emits two events; operational assessment chooses one of two actions at one call site.
+- Resource IDs, deterministic linked IDs, expected versions and correlation IDs are useful source context but none is presently supplied to _audit as a durable transition identity. The helper itself always mints a new UUID.
+- Foundation transaction participation is only one side of the fixture composition; TIA domain writes use a separate SQLite connection. No atomic cross-store claim is supported.
+- The RFQ submit flow is particularly important: approval request creation/submission occurs before RFQ lifecycle save/audit. Existing deterministic approval ID supports lookup/reconciliation of the linked approval resource, but does not prove a single atomic transition or audit identity reuse.
+- Reads (get/list) should be treated as access occurrences, not mutations. They happen after the read result is assembled and therefore do not prove snapshot-consistent read evidence or complete-history semantics.
+
+### Safe follow-up priority
+1. RFQ submit: trace idempotent replay across approval request state, RFQ version/status and audit append failure. Keep as a composition/ordering gap; no redesign authorized.
+2. Discovery candidate acceptance: verify durable retry behavior across counterparty creation, candidate status transition and the two distinct audit events.
+3. Website inspection: characterize whether evidence IDs are deterministic across adapter retries and whether a repeated inspection can create duplicate evidence; do not collapse per-evidence and inspection-level events.
+4. Trade request transition and verification record: establish whether callers have a durable operation ID distinct from resource ID/version.
+5. Offer intake, analysis, risk, assessment and report: trace each service's own idempotency/replay contract before selecting audit transition identity.
+6. Keep list/read events outside mutation-idempotency assumptions.
+
+**Disposition:** §67 narrows the 26-call TIA helper population into source-semantic groups and identifies concrete retry/composition questions. It does not establish stable transition identity, cross-store atomicity, production composition or D02 conformance. No runtime/test code changed and no tests were run in this documentation pass. R1/R3/R8 remain OPEN; D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.

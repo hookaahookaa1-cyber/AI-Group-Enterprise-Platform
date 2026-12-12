@@ -7182,3 +7182,11 @@
 - `cf72721952ec` feat(foundation): expose evidence and approval read ports
 
 <!-- activity-event:push:cf72721952ec7dc9fa17f31f2ac2aae303f04dbb -->
+
+## 2026-12-12T03:10:58.879Z — Push to refs/heads/refactor/foundation-evidence-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab673213dcbf` refactor(foundation): use repository read ports for evidence service
+
+<!-- activity-event:push:ab673213dcbfb87040a0cb4c9b8dd7d5b9354c15 -->

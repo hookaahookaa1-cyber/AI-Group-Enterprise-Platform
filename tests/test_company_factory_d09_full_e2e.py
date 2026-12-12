@@ -471,7 +471,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
                 created_at=NOW,
             )
         self.foundation_repo.append_audit = original_append
-        with self.assertRaises(Exception):
+        with self.assertRaises(KeyError):
             self.assessments.get("FIT-CF-D09-AUDIT-REJECT")
         self.assertEqual((), self.foundation_repo.list_audit_events(
             resource_type="company_workforce_fit_assessment",

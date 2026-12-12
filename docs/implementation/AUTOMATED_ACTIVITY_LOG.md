@@ -6731,3 +6731,11 @@
 - `e21aee9efffa` Merge pull request #1396 from hookaahookaa1-cyber/feat/foundation-postgres-evidence-decision-policy
 
 <!-- activity-event:push:e21aee9efffab72ff49d9321e652adc457bfea16 -->
+
+## 2026-12-12T02:58:54.780Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `266dab06b13f` docs(foundation): record PostgreSQL evidence and governance stores
+
+<!-- activity-event:push:266dab06b13fd8b6da1359427fd8c34c3763fb79 -->

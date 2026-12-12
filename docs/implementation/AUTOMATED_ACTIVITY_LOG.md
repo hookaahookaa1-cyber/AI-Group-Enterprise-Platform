@@ -8687,3 +8687,13 @@
 - `680722b6cd62` docs(w1): reconcile ec05 and ec06 evidence mapping
 
 <!-- activity-event:push:680722b6cd62b9ee3584c96add338e1865af1961 -->
+
+## 2026-12-12T15:39:05.565Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7654597216
+- First line: W1 inventory §§21–22 added from current-main source/test review.
+
+<!-- activity-event:comment:7654597216 -->

@@ -6610,3 +6610,14 @@
 - `2ad49784403f` feat(foundation): extend registry contract for governance reads
 
 <!-- activity-event:push:2ad49784403f00e73ddac41923e6435a706313a7 -->
+
+## 2026-12-12T02:55:09.833Z — PR #1396 opened: feat(foundation): persist evidence decisions policies and audit history in PostgreSQL
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2ad49784403f00e73ddac41923e6435a706313a7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5786965060:2ad49784403f00e73ddac41923e6435a706313a7 -->

@@ -6586,3 +6586,11 @@
 - `c89639e6f91b` feat(foundation): export PostgreSQL evidence governance store
 
 <!-- activity-event:push:c89639e6f91b289077b33540715bb711407266ed -->
+
+## 2026-12-12T02:54:37.627Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7cd06b93181e` ci(foundation): run PostgreSQL evidence and governance conformance
+
+<!-- activity-event:push:7cd06b93181e2b244b68ef1875e4ebab23915d19 -->

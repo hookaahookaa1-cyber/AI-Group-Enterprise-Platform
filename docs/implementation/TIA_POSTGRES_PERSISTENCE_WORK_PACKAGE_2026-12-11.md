@@ -397,6 +397,23 @@ PR #1396 merged as `e21aee9efffab72ff49d9321e652adc457bfea16`.
 
 ### Next implementation increment
 
-1. Implement remaining RegistryRepository methods: permission catalogue update and ProviderUsageOverrunApproval create/update/read.
-2. Complete direct/indirect SQLite persistence census and compose full PostgreSQL Foundation RegistryRepository/Application with provider-neutral contract parity.
-3. Execute governed TIA task-claim and authorization acceptance through the same UoW. No migration/cutover or production activation until data reconciliation, complete SQLite census and W1 Architecture/Security gates pass.
+1. Complete the direct/indirect SQLite persistence census and compare every FoundationApplication dependency with the PostgreSQL RegistryRepository method surface.
+2. Compose the full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity, including exact same-connection identity, authorization, audit, capability/workforce, task and effect participants.
+3. Execute governed TIA task-claim and authorization acceptance through the composed UoW. No migration/cutover or production activation until data reconciliation, complete SQLite census and W1 Architecture/Security gates pass.
+
+
+## 26. Current PostgreSQL RegistryRepository method coverage completed — 2026-12-12
+
+PR #1397 merged as `ab191d3ddf98af6f6e79dce4836d7fd275e0cffe`.
+
+- Added PostgreSQL ProviderUsageOverrunApproval create/read/update, with exact Business/Group/Company binding, Draft-request attachment, immutable financial/binding fields, row locking and compare-and-swap state transitions.
+- Approval activation re-reads the exact approved request, independent reviewer, matching approval record, active Owner-reserved permission and active OWNER_ONLY rule. Revocation requires validated timestamp and reason.
+- ProviderUsageOverrunApprovalVerifier now uses provider-neutral artifact/business read methods and supports psycopg transaction ownership without changing SQLite behavior.
+- Implemented permission catalogue update, closing the last missing method in the current RegistryRepository protocol.
+- PostgreSQL 17 conformance **442 passed** (48922929694); Final Enterprise Batch Acceptance **SUCCESS** (48922929676); Project Activity Ledger completed successfully.
+
+### Next implementation increment
+
+1. Complete direct/indirect SQLite persistence census and compare all FoundationApplication dependencies with PostgreSQL method coverage.
+2. Compose full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity, including exact same-connection identity, authorization, audit, workforce/capability, task and effect participants.
+3. Run governed TIA task-claim/authorization acceptance through the composed UoW. No data migration/cutover or production activation until reconciliation and W1 Architecture/Security gates pass.

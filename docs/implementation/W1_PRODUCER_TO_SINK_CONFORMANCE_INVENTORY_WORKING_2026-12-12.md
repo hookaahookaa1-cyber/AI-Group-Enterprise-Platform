@@ -3771,3 +3771,43 @@ Sections §58–§59 now cover the eleven previously inventoried injected ports 
 | Agent Capability Match | Slot reservation precedes success audit; no reserve-plus-audit fault test | UNCLASSIFIED / D05 decision required |
 
 No code/test/schema/API/permission/event-class changes were made. No production sink, cross-stream bridge, typed durable receipt, restart reconciliation or W1 acceptance is inferred. D02 R1–R8 remain OPEN; EC-01–EC-12 remain PARTIAL / OPEN; AD-040 remains NOT ASSIGNED / NOT STARTED; W1 / Issue #521 remains OPEN / BLOCKING W2.
+
+
+## 60. D02 SQLite adapter — current-branch source/test gap revalidation — 12 December 2026
+
+Re-fetched the adapter, contract, focused tests and the governing SQLite conformance review from this branch. This is a current-branch revalidation of the previously recorded D02 findings, not a new semantic decision. No runtime or test code was changed and no tests were executed in this step.
+
+### 60.1 Exact current source anchors
+
+- `src/group_foundation/audit_adapters.py`, blob `0edd3b406f2d3957500d134bee7847644c6185cc`:
+  - lines 223–233: caller-owned transaction append catches `sqlite3.Error` and returns UNKNOWN without a `transaction_ref`;
+  - lines 254–258: staged identities are registered in the process-local map only after successful insert/compare;
+  - lines 263–268: standalone `BEGIN IMMEDIATE` failure returns REJECTED without exact read-back;
+  - lines 298–320: staged resolution requires the process-local transaction map before exact lookup;
+  - lines 329–339: FOUND_CONFLICT is mapped to REJECTED; NOT_FOUND_COMPLETE is interpreted against the caller-supplied transaction outcome.
+- `src/group_foundation/audit_contract.py`, blob `[current branch fetch]`: the receipt enum exposes only STAGED / COMMITTED / REJECTED / UNKNOWN; the exact lookup enum separately exposes FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN. The append receipt cannot itself preserve FOUND_CONFLICT as a distinct disposition.
+- `tests/test_foundation_audit_adapters.py`, blob `f5352c1fc346fd90b974e9c9a292edd95b914718`: positive coverage includes idempotency, staged commit/rollback, unknown read-back retry, lost commit acknowledgement, forged transaction reference, exact lookup under a concurrent writer, standalone connection reopen and concurrent duplicate append.
+
+### 60.2 Gap-by-gap assertion recheck
+
+| D02 concern | Existing focused assertion | Missing assertion / behavior still open |
+|---|---|---|
+| R4 — begin/availability failure classification | Existing tests cover exact lookup UNKNOWN while another writer holds an uncommitted write; standalone event survival after reopen | No test forces standalone `BEGIN IMMEDIATE` to fail while the same identity already exists durably. Source returns REJECTED before exact lookup. |
+| R5 — caller-owned append failure receipt | Existing tests cover successful STAGED append and later commit/rollback/lost-ack resolution | No test injects `_insert_or_compare` read/insert failure inside an active caller transaction and verifies that UNKNOWN remains resolvable with the owning transaction reference. Source currently omits that reference and staged registration. |
+| R6 — restart recovery | Existing test reopens a connection and reads a standalone COMMITTED event | No test persists a STAGED receipt, recreates the adapter, then resolves it after the outer transaction outcome. Source currently requires process-local staged-map membership. |
+| R7 — conflict preservation | Existing test verifies same-identity/different-content standalone append is rejected and exact read reports FOUND_CONFLICT | No test exercises staged resolution against FOUND_CONFLICT and requires the conflict to survive as a typed integrity result. Source collapses it to REJECTED. |
+| R8 — transaction ownership / exact absence boundary | Existing UoW tests register adapter and registry on the same connection and pass the UoW transaction reference; forged/missing reference tests reject unregistered references | No proof that the string intrinsically binds to the actual transaction owner; no generic proof token for NOT_FOUND_COMPLETE. These require contract/composition semantics, not merely another happy-path assertion. |
+
+The code-level findings remain consistent with the detailed conformance review already in this repository. The test suite's positive coverage is substantial; the missing rows above are specific boundary/fault assertions, not a claim that all adapter tests are inadequate.
+
+### 60.3 Decision and execution boundary
+
+The Owner-led Architecture/Security record accepts the five D02 semantic invariants for continued contract drafting and implementation planning only. It does not authorize generic Foundation runtime/API/schema implementation. The current SQLite review likewise requires D02 decisions on UNKNOWN versus REJECTED, caller-owned receipt recovery, restart resolution, conflict/quarantine signaling, transaction-owner binding and adapter-specific exact absence before a conformance claim.
+
+Accordingly:
+- No adapter behavior, receipt enum, protocol, schema, API, transaction identity, quarantine workflow or production wiring is changed here.
+- No new fault tests are added while their expected semantics and result types remain undecided.
+- The current source/test findings are evidence for the bounded Architecture/Security and Owner decision, not acceptance of D02.
+- A future implementation increment must be separately authorized and must not infer cross-store atomicity or production durability from this SQLite reference adapter.
+
+**Disposition unchanged:** D02 R1–R8 OPEN; EC-01–EC-12 PARTIAL / OPEN; W1 / Issue #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. AD-040 remains NOT ASSIGNED / NOT STARTED under the current internal Owner-led model; this does not waive W1 acceptance evidence.

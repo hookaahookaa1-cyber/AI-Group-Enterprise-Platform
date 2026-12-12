@@ -6477,3 +6477,19 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:48921628360:1:success -->
+
+## 2026-12-12T02:51:58.764Z — Push to refs/heads/main: 9 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c27b5f17ff55` feat(foundation): add PostgreSQL governance records store
+- `a13a1a3201cb` fix(foundation): enforce exact company group on scoped approval requests
+- `de88774a38d8` feat(foundation): compose PostgreSQL governance store
+- `e232f76edb2d` feat(foundation): export PostgreSQL governance store
+- `0a5d37acdb86` test(foundation): add PostgreSQL governance store conformance
+- `05473b9a04cf` test(foundation): use explicit governance model imports
+- `9742817b8974` fix(foundation): preserve reporting relationship uniqueness semantics
+- `ea5c1d620118` ci(foundation): test PostgreSQL governance records
+- `109a0b574476` Merge pull request #1395 from hookaahookaa1-cyber/feat/foundation-postgres-governance-store
+
+<!-- activity-event:push:109a0b574476d1f4bc8b5434e458dbce7241cb72 -->

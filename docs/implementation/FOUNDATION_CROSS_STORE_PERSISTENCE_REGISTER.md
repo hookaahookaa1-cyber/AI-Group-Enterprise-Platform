@@ -949,3 +949,17 @@ PR #1401 merged as `0ff2e9fc82f9ffd229585007c6c02c30cc4c61a8`.
 - PostgreSQL conformance [48925027240](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925027240): **448 passed**. Final Enterprise Batch Acceptance [48925027461](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925027461): **SUCCESS**. Project Activity Ledger [48925027221](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925027221): **SUCCESS**.
 
 **Boundary:** FoundationApplication now selects the PostgreSQL identity/session/replay participants and its registry reads no longer require in-memory collections. The TIA FoundationCandidateVerificationAdapter still needs a PostgreSQL read-port implementation; full application workflow acceptance, data migration, runtime cutover, W1 acceptance and production readiness remain unclaimed.
+
+
+## 31. TIA FoundationCandidateVerificationAdapter PostgreSQL read-port integration — PR #1402
+
+PR #1402 merged as `24768d4e217036d3a61d45458af6d25ff9b723dd`.
+
+- Added provider-neutral role-title query in Foundation RegistryRepository and PostgreSQL/in-memory implementations.
+- Refactored TIA FoundationCandidateVerificationAdapter to use repository reads for employee, exact Group/Company/Business, role title, principal identities, assignments and evidence references. It no longer requires direct collection attributes on the PostgreSQL path.
+- Preserved unique role-title resolution, exactly one principal identity, exact Company/Business assignment equality, active assignment statuses, employee-scoped integrity-verified evidence and live read-only evidence integrity recheck.
+- Mandatory independent Separation-of-Duties verifier remains injected; the adapter does not synthesize SoD decisions or policy refs.
+- Legacy in-memory fixture compatibility is retained for existing acceptance tests.
+- PostgreSQL 17 conformance [48925519144](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925519144): **449 passed**. Final Enterprise Batch Acceptance [48925519138](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925519138): **SUCCESS**. Project Activity Ledger [48925519276](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48925519276): **SUCCESS**.
+
+**Boundary:** the candidate-verification adapter is now PostgreSQL-read compatible, but full TIA Agent Runtime composition and exact shared UoW acceptance across Foundation authorization, capability, task leases and tool/model effect ledgers remain. No data migration, runtime cutover or production activation is claimed.

@@ -7822,3 +7822,14 @@
 - `6c3fc0ca8b2f` test(tia): bind candidate SoD evidence to exact Foundation policy ref
 
 <!-- activity-event:push:6c3fc0ca8b2ff9375812a51f1a745842a8a98ff7 -->
+
+## 2026-12-12T03:29:46.137Z — PR #1402 synchronize: feat(tia): verify Foundation workforce candidates through PostgreSQL read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6c3fc0ca8b2ff9375812a51f1a745842a8a98ff7
+- Base: main
+- Merged: false
+- Merge commit: 216e780540b193632667e6b2faf96e3edfeddf3a
+
+<!-- activity-event:pull_request:synchronize:5787273377:6c3fc0ca8b2ff9375812a51f1a745842a8a98ff7 -->

@@ -373,7 +373,7 @@ The D05 temporary decision-surrogate mapped:
 - FND-078 — `ReconciliationOutboxRelay._provider_usage_event` at `tia/agents/reconciliation_outbox.py:220`, reusing the exact provider-usage mixed disposition in D05-W1-EC09-001.
 - FND-079 — `PostgreSQLModelUsageAuditOutboxRelay.relay_one` at `tia/agents/postgres_model_usage_audit.py:171`, reusing the exact model-usage mixed disposition in D05-W1-EC09-001.
 
-The source-row-only disposition is D05-W1-ROW-002, registered in `DECISION_REGISTER.md` and detailed in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md`. It adds no new event class or action value. D02 identity/actor/scope/transaction/ack/recovery, D04 reason preimage/minimization, D01 UNKNOWN/conflict/quarantine, Architecture/Security and AD-040 independent assurance remain open. The AST caller/port inventory does not prove runtime reachability or production composition.
+The source-row-only disposition is D05-W1-ROW-002, registered in `DECISION_REGISTER.md` and detailed in `W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md`. It adds no new event class or action value. FND-078 provider-usage v2 has bounded D01-W1-EC09-002, D02-W1-EC09-002, D04-W1-A9-003, D05-W1-EC09-002 and ARCHSEC-W1-EC09-002 decisions. FND-079 PostgreSQL model-usage still needs source-specific D01/D02/D04/Architecture-Security review. Global D02 R1/R2/R3/R5, general UNKNOWN/conflict/quarantine/recovery, remaining D05 UNKNOWN rows and AD-040 independent assurance remain open. The AST caller/port inventory does not prove runtime reachability or production composition.
 
 ## TIA P1 research coverage planner — merged 12 December 2026
 

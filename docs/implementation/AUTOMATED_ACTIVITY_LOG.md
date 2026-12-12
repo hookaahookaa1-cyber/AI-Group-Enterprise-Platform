@@ -7665,3 +7665,14 @@
 - `ceef7d6f21ab` ci(foundation): include PostgreSQL application composition tests
 
 <!-- activity-event:push:ceef7d6f21ab16843880c180292550601079cdad -->
+
+## 2026-12-12T03:25:45.216Z — PR #1401 opened: refactor(foundation): compose FoundationApplication with PostgreSQL stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ceef7d6f21ab16843880c180292550601079cdad
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5787249508:ceef7d6f21ab16843880c180292550601079cdad -->

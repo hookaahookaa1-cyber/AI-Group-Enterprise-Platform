@@ -302,3 +302,10 @@ These tests are authored but not executed. Catalog application-service test cove
 Extended the focused Catalog application-service test fixture to persist `resource_type` in its test Foundation audit table and assert the exact Foundation mirror tuple for create, submit, independent review, CEO decision and Department Director decision. The same lifecycle test separately checks the five Catalog domain-event types and five Foundation mirror rows. Added create append-then-error rollback assertions across the case, Catalog domain event and Foundation mirror.
 
 These are authored tests only and have not been executed. The fake Foundation fixture is not production-composition evidence. Existing transition append-then-error rollback coverage remains. D02 remains NOT CROSS-DOMAIN ACCEPTED; no conformance promotion or W1 acceptance is claimed.
+
+
+## EC-07 append-rejection symmetry progress (12 December 2026)
+
+Completed the authored test matrix's missing failure-shape cases: Owner-decision create append rejection; D09 fit append-then-error rollback; Catalog create and submit-transition append rejection. Catalog's test-only Foundation fixture now models both rejection-before-insert and append-then-error. Assertions preserve prior Catalog case version/domain events and ensure no false Foundation mirror is recorded on rejection.
+
+All new tests remain execution-pending. No runtime code changed, no conformance row promoted, and no W1 acceptance inferred.

@@ -49,11 +49,14 @@ class FoundationCandidateVerificationAdapter:
         evidence_integrity_verifier: Callable[[str], bool] | None = None,
     ):
         required = (
-            "employees", "identities", "assignments", "roles",
-            "groups", "companies", "businesses", "evidence_records",
+            "get_employee", "get_group", "get_company", "get_business",
+            "list_roles", "list_identities", "list_assignments",
+            "get_evidence_record_by_ref", "get_evidence_record",
         )
-        if repository is None or not all(hasattr(repository, name) for name in required):
-            raise TypeError("A Foundation RegistryRepository is required")
+        if repository is None or not all(
+            callable(getattr(repository, name, None)) for name in required
+        ):
+            raise TypeError("A Foundation RegistryRepository with workforce/evidence read ports is required")
         if separation_of_duties_verifier is None:
             raise ValueError("An evidence-backed separation-of-duties verifier is mandatory")
         if evidence_integrity_verifier is not None and not callable(evidence_integrity_verifier):
@@ -66,13 +69,9 @@ class FoundationCandidateVerificationAdapter:
     def _verified_employee_evidence(self, evidence_ref: str, employee_id: str) -> str:
         if not isinstance(evidence_ref, str) or not evidence_ref.startswith("evidence://"):
             raise WorkforceFitAssessmentError("A persisted Foundation evidence reference is required")
-        matches = [
-            record for record in self.repository.evidence_records.values()
-            if record.evidence_ref == evidence_ref
-        ]
-        if len(matches) != 1:
+        record = self.repository.get_evidence_record_by_ref(evidence_ref)
+        if record is None:
             raise WorkforceFitAssessmentError("Foundation verification evidence is missing or ambiguous")
-        record = matches[0]
         if (
             record.status != EvidenceStatus.INTEGRITY_VERIFIED
             or record.resource_type != "employee"
@@ -92,31 +91,22 @@ class FoundationCandidateVerificationAdapter:
     ) -> FoundationCandidateVerification:
         if not isinstance(scope, Scope) or not scope.company_id or not scope.business_id:
             raise WorkforceFitAssessmentError("Exact Group/Company/Business scope is required")
-        if employee_id not in self.repository.employees:
+        if self.repository.get_employee(employee_id) is None:
             raise WorkforceFitAssessmentError("Foundation employee does not exist")
-        if (
-            scope.group_id not in self.repository.groups
-            or scope.company_id not in self.repository.companies
-            or scope.business_id not in self.repository.businesses
-        ):
+        group = self.repository.get_group(scope.group_id)
+        company = self.repository.get_company(scope.company_id)
+        business = self.repository.get_business(scope.business_id)
+        if group is None or company is None or business is None:
             raise WorkforceFitAssessmentError("Foundation candidate scope does not exist")
-        company = self.repository.companies[scope.company_id]
-        business = self.repository.businesses[scope.business_id]
         if company.group_id != scope.group_id or business.group_id != scope.group_id or business.company_id != scope.company_id:
             raise WorkforceFitAssessmentError("Foundation Group/Company/Business scope is inconsistent")
 
-        role_matches = [
-            role for role in self.repository.roles.values()
-            if role.title.casefold() == role_title.casefold()
-        ]
+        role_matches = self.repository.list_roles(title=role_title)
         if len(role_matches) != 1:
             raise WorkforceFitAssessmentError("Prepared role title must resolve to exactly one Foundation role")
         role = role_matches[0]
 
-        identities = [
-            identity for identity in self.repository.identities.values()
-            if identity.employee_id == employee_id
-        ]
+        identities = self.repository.list_identities(employee_id=employee_id)
         if len(identities) != 1:
             raise WorkforceFitAssessmentError("Candidate must have exactly one Foundation principal identity")
         identity = identities[0]
@@ -128,10 +118,10 @@ class FoundationCandidateVerificationAdapter:
             employee_id, scope=scope, allowed_role_ids=(role.role_id,),
         )
         exact_assignments = [
-            assignment for assignment in self.repository.assignments.values()
-            if assignment.employee_id == employee_id
-            and assignment.role_id == role.role_id
-            and AssignmentStatus(assignment.status) in self.ACTIVE_ASSIGNMENT_STATUSES
+            assignment for assignment in self.repository.list_assignments(
+                employee_id=employee_id, role_id=role.role_id,
+            )
+            if AssignmentStatus(assignment.status) in self.ACTIVE_ASSIGNMENT_STATUSES
             and assignment.scope == scope
         ]
         assignment_active = verifier_ok and len(exact_assignments) == 1 and identity_active

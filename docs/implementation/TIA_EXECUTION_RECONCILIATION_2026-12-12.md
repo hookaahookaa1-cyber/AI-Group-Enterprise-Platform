@@ -164,3 +164,14 @@ Inventory §§21–22 now map all eight D05-approved EC-06 Owner wrapper scope e
 EC-05 source/test mapping records the content-first, metadata/audit-second registration sequence and compensating delete; exact-scope authorization is absent from the trusted registration facade and is characterized by an existing test as current behavior only. Evidence tests cover selected compensation, append rejection, append-then-error rollback, SQLite reopen and integrity-state rollback. They do not prove production object-store/SQLite atomicity, typed D02 receipt/recovery or exact-scope authorization. Metadata/integrity access remains uploader-or-Owner, not an established exact organizational-scope permission model.
 
 No permission or policy inferred, no runtime/test changes, no application tests run, and no CONFORMANT row added.
+
+
+## W1 injected-port ordering and acknowledgement revalidation (12 December 2026)
+
+Inventory §23 now revalidates the 11 injected/alternate audit ports against current main `298d551de3e6c2eb998dfac44131bd2e618e6170`, recording each source blob, business-write/audit ordering, service transaction relationship, and missing typed acknowledgement/read-back/restart recovery. It preserves the separate 77-row Foundation constructor population and the exact existing D05 boundaries.
+
+The source-backed findings include: Workload Exchange can issue before the `issued` audit append and then attempt a misleading `denied` append on the same exception path; Task Creation/Transition/Output/Handoff/Profile services wrap repository and audit calls in a transaction context without verifying the injected audit sink shares that connection; Operations Read audits after result assembly; Evaluation Run audits start before execution and completion after run-record creation with independent repository/sink dependencies; and Talent/Agent matching audits successful capacity reservation only after the reservation side effect, without an explicit transaction joining reservation and audit.
+
+All 11 Protocol interfaces return no typed append receipt. The bounded production-composition search found no non-test constructor composition, which is recorded as production wiring UNKNOWN rather than global absence. D05 dispositions are unchanged: five exact Task Output actions only; Workload Exchange deferred; Task Creation/Transition/Handoff/Operations/Evaluation excluded from EC-07; four talent/workforce ports unclassified.
+
+Documentation/source mapping only. No runtime/test changes, no application tests run, no policy expansion, no producer migration and no CONFORMANT status. W1/#521 remains OPEN / BLOCKING W2.

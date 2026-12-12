@@ -7447,3 +7447,14 @@
 - `58d1bfbc6de4` ci(foundation): include authorization service read-port changes
 
 <!-- activity-event:push:58d1bfbc6de409a5b4213c0591b6fb4e3f70fc5d -->
+
+## 2026-12-12T03:18:49.772Z — PR #1400 opened: refactor(foundation): move authorization and identity services to read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 58d1bfbc6de409a5b4213c0591b6fb4e3f70fc5d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5787187074:58d1bfbc6de409a5b4213c0591b6fb4e3f70fc5d -->

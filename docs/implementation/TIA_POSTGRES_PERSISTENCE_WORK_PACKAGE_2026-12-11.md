@@ -410,7 +410,7 @@ PR #1397 merged as `ab191d3ddf98af6f6e79dce4836d7fd275e0cffe`.
 - Approval activation re-reads the exact approved request, independent reviewer, matching approval record, active Owner-reserved permission and active OWNER_ONLY rule. Revocation requires validated timestamp and reason.
 - ProviderUsageOverrunApprovalVerifier now uses provider-neutral artifact/business read methods and supports psycopg transaction ownership without changing SQLite behavior.
 - Implemented permission catalogue update, closing the last missing method in the current RegistryRepository protocol.
-- PostgreSQL 17 conformance **442 passed** (48922929694); Final Enterprise Batch Acceptance **SUCCESS** (48922929676); Project Activity Ledger completed successfully.
+- PostgreSQL 17 conformance **442 passed** (48922929694); Final Enterprise Batch Acceptance **SUCCESS** (48922929676); Project Activity Ledger **SUCCESS** (48922929737).
 
 ### Next implementation increment
 

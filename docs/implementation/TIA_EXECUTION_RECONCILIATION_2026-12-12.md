@@ -130,3 +130,12 @@ The D02 characterization confirms fresh/random or length-derived event IDs, corr
 The D01 operational-channel review confirms no trusted incident-create or notification-create method is currently exposed. Its Option A recommendation remains design-review proposal only; no low-level persistence bypass, new queue/event/API or runtime handoff was introduced.
 
 Documentation/source mapping only. No runtime or test changes and no application tests were run. D02/D01/D04/D05 and Architecture/Security gates remain open; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## W1 permission governance and approval workflow evidence refinement (12 December 2026)
+
+Inventory §18 now maps FND-012–017 and FND-018–027 source constructor sites to current-main test files, blob SHAs, named scenarios and test start lines. Permission governance tests establish representative denial-event fields and SQLite grant/revoke rollback on append rejection and append-then-error. Approval workflow tests establish ordered draft/submitted/reviewed/approved outcomes, scoped approval persistence, role separation, and create/submit/review/withdraw/final-decision rollback behavior across SQLite reopen.
+
+These are bounded reference-repository test witnesses, not D02 producer conformance. Exact per-row action/actor/scope assertions, typed append receipt, stable source identity, exact-event recovery, production sink composition and independent witness remain open. No row was marked CONFORMANT and no policy disposition changed.
+
+Documentation/source mapping only; no runtime/test code change and no application tests run.

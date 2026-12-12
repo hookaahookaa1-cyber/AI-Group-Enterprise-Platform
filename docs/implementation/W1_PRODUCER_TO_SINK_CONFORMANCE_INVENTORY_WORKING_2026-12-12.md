@@ -2479,3 +2479,51 @@ D05: WITNESS_REQUIRED. The exact provisioning source and its fault/retry evidenc
 2. FND-062's existing API test checks both operational-analysis action strings are present but the two exact actions remain outside the 22-value D05 approved set. Their policy disposition is UNKNOWN / NOT_PROVABLE, not FOUNDATION_ONLY.
 3. The FND-061 and FND-062 source event IDs are random-per-call. Neither source helper/sink provides a stable semantic-transition ID or typed append receipt in the inspected interface.
 4. This mapping is evidence indexing only. No action/permission, actor schema, sink contract, witness bridge, provider, runtime behavior, deployment or production authority is changed. No application tests were run.
+
+
+## 28. FND-060 EC-06 registry creation — resource-by-resource source and fault-test matrix (12 December 2026)
+
+**Evidence baseline:** current `main` `298d551de3e6c2eb998dfac44131bd2e618e6170`. D05 decision `D05-W1-EC06-001` is a bounded policy-class approval only. The eight included resources are Group, Company, Business, LegalEntity, Department, Employee, Role and ReportingRelationship. `assignment` remains deferred; `principal_identity` remains EC-01. Ten observed source values must not be confused with eight approved EC-06 values.
+
+### 28.1 Shared source contract
+
+- `src/group_foundation/registry_service.py`, blob `f18607ac2a0b011de6d149deced1ea7492acd92a`, `_record_registry_creation` line 17 creates deterministic event ID `registry:create:{resource_type}:{resource_id}`, actor `SYSTEM`, action `registry.create.{resource_type}`, resource type/ID, scope key, outcome `created`. It calls `append_audit` within each registration method's repository transaction.
+- `src/group_foundation/application.py` Owner wrapper, source blob to be revalidated at current main: `_create_registry_record_as_owner` wraps registry registration and a second Owner-attributed event in one outer transaction. The system creation event and Owner event are distinct records and must not be merged.
+- Owner event uses random `registry:owner-write:{resource_type}:{resource_id}:{uuid4()}`, enrolled Owner employee ID, action `registry.owner_write.{resource_type}`, same resource identity/scope, outcome `created`.
+- Direct registry source uses SYSTEM actor; do not infer a human initiator. Owner wrappers require authenticated enrolled Owner before opening the write transaction.
+- The source interface's append return is not a typed COMMITTED/REJECTED/UNKNOWN receipt. Deterministic system event ID does not by itself provide an adapter-independent exact read-back or complete-history proof.
+
+### 28.2 Eight approved EC-06 resource rows
+
+| Resource / exact actions | Source scope and parent checks | Exact inspected test evidence | Fault/ack disposition |
+|---|---|---|---|
+| Group — `registry.create.group`, `registry.owner_write.group` | `group:{group_id}`; nonblank ID/name | `tests/test_registry_owner_write_atomicity.py` blob `9fd5dc9fbcfed1447cbd4dd07759ff736ba17393`, `test_failed_owner_audit_rolls_back_registry_record_and_system_event` (48) | Direct Owner-event failure rolls back Group row plus system event and Owner event. Only resource with this exact Owner-wrapper fault test. |
+| Company — `registry.create.company`, `registry.owner_write.company` | `group:{group_id}`; nonblank ID/name; referenced Group exists | `tests/test_phase1_acceptance_scenario.py` blob `4b9d8f6b4b3b4b17d36f1f6e4f2e8f6f` (broad baseline; see below) and `tests/test_postgres_foundation_workforce_repository.py` (creation/read-port setup only) | No dedicated Company Owner-event append rejection/append-then-error/lost-ack test identified. |
+| Business — `registry.create.business`, `registry.owner_write.business` | `business:{business_id}`; referenced Company exists and Company.group_id equals Business.group_id | Same phase-one acceptance scenario checks Group/Company/Business actions and reopen for Business A | No dedicated Business Owner-event fault/lost-ack matrix identified. |
+| LegalEntity — `registry.create.legal_entity`, `registry.owner_write.legal_entity` | `company:{company_id}`; Company exists; registered name, jurisdiction and evidence reference required | `tests/test_foundation.py` blob `8ef7bca190c7d3dea5e8fad59538d6fc70d52901`, `test_legal_entity_requires_evidence_reference` (66) covers validation only; PostgreSQL workforce repository setup creates a legal entity | No dedicated successful exact Foundation event assertion or Owner-event fault/lost-ack test identified. |
+| Department — `registry.create.department`, `registry.owner_write.department` | `organization:central`; nonblank ID/name | `tests/test_phase1_acceptance_scenario.py` seeds approved central organization and asserts department count 9; this is aggregate setup, not an exact per-record event tuple assertion | No dedicated Department Owner-event fault/lost-ack test identified. |
+| Employee — `registry.create.employee`, `registry.owner_write.employee` | `employee:{employee_id}`; nonblank ID/name | Phase-one scenario asserts aggregate employee count; `tests/test_registry_owner_write_atomicity.py` uses an Owner employee fixture but does not exercise employee creation as Owner | No dedicated Employee Owner-event fault/lost-ack test identified. |
+| Role — `registry.create.role`, `registry.owner_write.role` | `department:{department_id}` when set, else `organization:central`; referenced Department must exist when supplied | Phase-one scenario seeds roles and tests authorization consequences, not exact Role event tuple | No dedicated Role Owner-event fault/lost-ack test identified. |
+| ReportingRelationship — `registry.create.reporting_relationship`, `registry.owner_write.reporting_relationship` | `group:{group_id}`; Manager and Report employees and Group exist; manager != report; database uniqueness and foreign keys | `tests/test_reporting_relationship_schema_migrations.py` blob `48238ae4f7a310134f30e6f67fa0a9f8a3db96ac`, `test_reporting_relationship_record_and_audit_rollback_together` (189) | Direct system-event append failure rolls back record and event. Owner wrapper's separate Owner-event failure is not tested for this resource. |
+
+**Source-derived validation distinctions:** Company validates Group existence; Business validates Company existence and exact Group match; LegalEntity validates Company and non-empty registration evidence reference; Department has central-organization scope; Employee has employee self-scope; Role validates optional Department; ReportingRelationship validates both employees and Group plus no self-reporting. The tests above do not provide equal per-resource coverage of these conditions or event fields.
+
+### 28.3 Supporting tests and their exact limits
+
+- `tests/test_phase1_acceptance_scenario.py` current-main blob must be treated as the exact fetched blob; it exercises a SQLite acceptance scenario, asserts `registry.create.group/company/business` actions exist, and after database reopen confirms a Business creation event for `BUS-A`. It does not enumerate complete actor/resource/scope/outcome tuples for all eight resources or fault-inject their Owner wrappers.
+- `tests/test_registry_application.py` blob `5cac7d0588064c95cf08f2946f66660b91abe508` tests Business isolation/access, not EC-06 creation event conformance.
+- `tests/test_reporting_relationship_schema_migrations.py` also tests reporting schema constraints/migration fail-closed behavior (lines 58–178); those are schema/record integrity tests, not the complete EC-06 audit producer matrix.
+- `tests/test_postgres_foundation_workforce_repository.py` contains a RegistryService read-port integration test and creates representative registry records. It does not constitute the full eight-resource append-fault matrix or production audit-anchor acceptance.
+
+### 28.4 Outstanding FND-060 fault and acceptance matrix
+
+1. Add exact event assertions per approved resource: action, SYSTEM actor, resource type/ID, scope key, outcome and deterministic source event ID; separately assert Owner employee actor and Owner action where Owner wrappers are invoked.
+2. Fault-inject both append rejection and append-then-error for the system event and Owner event for all eight approved resources.
+3. Cover nested `create_company_and_business_as_owner` failures at each of its two system appends and two Owner appends; verify neither record nor any of four events partially commits.
+4. Verify lost commit acknowledgement and retry against exact stable event identity without duplicate or false absence; preserve UNKNOWN where exact resolution is unavailable.
+5. Test every parent/scope validation and prove scope/resource binding across SQLite and PostgreSQL adapters; do not infer PostgreSQL parity from SQLite-only tests.
+6. Distinguish non-Owner/internal RegistryService call paths and their SYSTEM actor provenance from Owner wrappers. No higher-level human initiator is established by SYSTEM.
+7. Keep assignment and principal_identity out of EC-06 acceptance; their policy classes remain deferred/EC-01 respectively.
+8. Typed D02 acknowledgement/read-back, D01 operational handling, D04 minimization/provenance, Architecture/Security and AD-040 independent assurance remain prerequisites.
+
+**Disposition:** FND-060 now has a resource-by-resource bounded evidence matrix, but only Group Owner-wrapper failure and ReportingRelationship system-event failure have exact dedicated append-failure rollback tests identified. The other six resource types do not have equivalent dedicated fault coverage in this inspection. No row marked CONFORMANT and no runtime/test change made.

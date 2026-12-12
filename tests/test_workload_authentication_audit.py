@@ -180,11 +180,13 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
     def test_fnd039_to_fnd041_append_rejection_and_append_then_error_are_characterized(self):
         cases = (
             ("FND-039", "identity.workload.authentication.failure",
-             lambda: StubWorkloadVerifier(error=ValueError("invalid signature"))),
+             lambda credential_id: StubWorkloadVerifier(
+                 credential_id=credential_id, error=ValueError("invalid signature"),
+             )),
             ("FND-040", "identity.workload.authentication.denied",
-             lambda: StubWorkloadVerifier()),
+             lambda credential_id: StubWorkloadVerifier(credential_id=credential_id)),
             ("FND-041", "identity.workload.assignment.denied",
-             lambda: StubWorkloadVerifier()),
+             lambda credential_id: StubWorkloadVerifier(credential_id=credential_id)),
         )
         for failure_mode in ("reject", "append_then_error"):
             for case_id, action, verifier_factory in cases:
@@ -203,7 +205,7 @@ class WorkloadAuthenticationFoundationAuditTests(unittest.TestCase):
                         self.repository.add_assignment(self._assignment())
                         self.repository.assignments.clear()
 
-                    self.app = self._app(verifier_factory())
+                    self.app = self._app(verifier_factory(f"{case_id}-{failure_mode}"))
                     original_append = self.repository.append_audit
 
                     def injected_append(event):

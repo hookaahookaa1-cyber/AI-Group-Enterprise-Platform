@@ -16,7 +16,7 @@ from group_foundation.errors import (
 )
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Department, Employee,
-    Group, IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
+    Group, IdentityStatus, JobRole, LegalEntity, PermissionDefinition, PermissionStatus, ReportingRelationship,
     PrincipalIdentity, RolePermissionGrant, Scope,
 )
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
@@ -24,6 +24,7 @@ from group_foundation.postgres_identity_stores import (
     PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore,
 )
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+from group_foundation.registry_service import RegistryService
 from group_foundation.repository import (
     ApprovalRecord, AuditEvent, ScopedPermissionGrant,
 )
@@ -116,6 +117,41 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "SGR-001", EMPLOYEE, PERMISSION,
             Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
             OWNER, True,
+        ))
+
+
+
+    def test_registry_service_uses_postgres_read_ports_for_all_workforce_preconditions(self):
+        registry = RegistryService(self.repository)
+        registry.register_group(Group("GRP-READ", "Read Port Group"))
+        registry.register_company(Company("CO-READ", "GRP-READ", "Read Port Company", "active"))
+        registry.register_business(Business("BUS-READ", "GRP-READ", "CO-READ", "Read Port Business", "active"))
+        registry.register_legal_entity(LegalEntity(
+            "LE-READ", "CO-READ", "Read Port Legal Entity", "Egypt", "D03-REG-READ",
+        ))
+        registry.register_department(Department("DEP-READ", "Read Port Department"))
+        registry.register_employee(Employee("EMP-READ-MGR", "Read Port Manager", "human"))
+        registry.register_employee(Employee("EMP-READ-REPORT", "Read Port Report", "virtual"))
+        registry.register_role(JobRole("ROLE-READ", "Read Port Analyst", "DEP-READ"))
+        registry.register_assignment(Assignment(
+            "ASN-READ", "EMP-READ-REPORT", "ROLE-READ",
+            Scope("GRP-READ", "CO-READ", "BUS-READ"), AssignmentStatus.ACCEPTED,
+        ))
+        registry.register_identity(PrincipalIdentity(
+            "IDENT-READ", "EMP-READ-REPORT", "virtual_agent", IdentityStatus.ACTIVE,
+        ))
+        registry.register_reporting_relationship(ReportingRelationship(
+            "REL-READ", "EMP-READ-MGR", "EMP-READ-REPORT", "GRP-READ",
+        ))
+        self.connection.commit()
+
+        self.assertEqual("Read Port Legal Entity", self.repository.get_legal_entity("LE-READ").registered_name)
+        self.assertEqual("Read Port Department", self.repository.get_department("DEP-READ").name)
+        self.assertEqual("Read Port Analyst", self.repository.get_role("ROLE-READ").title)
+        self.assertEqual("ASN-READ", self.repository.get_assignment("ASN-READ").assignment_id)
+        self.assertEqual("IDENT-READ", self.repository.get_identity("IDENT-READ").identity_id)
+        self.assertEqual(("IDENT-READ",), tuple(
+            item.identity_id for item in self.repository.list_identities(employee_id="EMP-READ-REPORT")
         ))
 
     def test_workforce_and_authorization_write_methods_round_trip(self):

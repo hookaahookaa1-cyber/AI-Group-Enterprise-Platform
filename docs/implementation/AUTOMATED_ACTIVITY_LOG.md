@@ -9196,3 +9196,11 @@
 - `a27a20623fed` test(w1): add focused EC-06 owner registry transaction workflow
 
 <!-- activity-event:push:a27a20623fed5333f30d694c8a54171b1cce7e3a -->
+
+## 2026-12-12T16:38:08.427Z — Push to refs/heads/tia/w1-producer-sink-inventory-batch-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93e97c98dc42` test(w1): extend EC-06 owner registry audit fault matrix
+
+<!-- activity-event:push:93e97c98dc429c2920713a56105b4244592d289a -->

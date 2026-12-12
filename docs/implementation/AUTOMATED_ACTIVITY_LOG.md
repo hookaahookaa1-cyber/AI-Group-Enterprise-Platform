@@ -6562,3 +6562,11 @@
 - `865994baea52` feat(foundation): compose PostgreSQL evidence decisions policies and audit queries
 
 <!-- activity-event:push:865994baea5238f84b2d304f8968b4ad6414e9c9 -->
+
+## 2026-12-12T02:54:00.369Z — Push to refs/heads/feat/foundation-postgres-evidence-decision-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1bb6f5c04929` refactor(foundation): use provider-neutral governance repository reads
+
+<!-- activity-event:push:1bb6f5c049290784c5417f4c98611a4f183f3b55 -->

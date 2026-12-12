@@ -365,3 +365,20 @@ PR #1394 merged as `c4142b2ae55806c9122203f5a8ca741da7dfc320`.
 1. Complete remaining PostgreSQL Foundation persistence: LegalEntity, ReportingRelationship, AuthorityRule, ApprovalRequest, evidence/governance and remaining RegistryRepository records.
 2. Compose the full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity.
 3. Run full governed TIA task claim and authorization acceptance on the same UoW. No data migration/cutover or production activation until reconciliation, full SQLite census and W1 Architecture/Security gates pass.
+
+
+## 24. PostgreSQL Foundation governance records completed — 2026-12-12
+
+PR #1395 merged as `109a0b574476d1f4bc8b5434e458dbce7241cb72`.
+
+- Legal entities and reporting relationships persisted with PostgreSQL constraints.
+- Authority rules and Business/Company/Group approval requests support create/update; verification snapshot reads request, approval, permission, authority rules and Owner identity together.
+- Company-scoped approval requests enforce Company/Group exact-scope integrity.
+- Same-connection UoW rollback spans governance, workforce, identity/session, capability and audit participants.
+- PostgreSQL 17 conformance **433 passed** (48921628449); Final Enterprise Batch Acceptance **SUCCESS** (48921628360); Project Activity Ledger **SUCCESS** (48921628446).
+
+### Next implementation increment
+
+1. Complete PostgreSQL EvidenceRecord lifecycle, Decision and Policy records, and audit listing.
+2. Compose the full PostgreSQL Foundation RegistryRepository/Application and prove provider-neutral contract parity.
+3. Run full governed TIA task-claim and authorization acceptance on the same UoW. No migration/cutover or production activation until data reconciliation, full SQLite census and W1 Architecture/Security gates pass.

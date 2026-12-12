@@ -209,6 +209,7 @@ class PostgreSQLFoundationProviderUsageOverrunTests(unittest.TestCase):
                 "audit": self.repository.audit_store,
             },
         )
+        outcome = None
         with self.assertRaises(RuntimeError):
             with uow.transaction() as outcome:
                 self.repository.add_approval_request(self.request())

@@ -78,12 +78,12 @@ class PostgreSQLFoundationEvidenceDecisionPolicyTests(unittest.TestCase):
             evidence_id="EVD-SERVICE-001", resource_type="business",
             resource_id="BUS-001", filename="proof.pdf",
             declared_media_type="application/pdf", content=b"synthetic evidence bytes",
-            uploaded_by="EMP-001",
+            uploaded_by="EMP-PREP",
         )
         self.connection.commit()
         self.assertEqual(record, service.get("EVD-SERVICE-001"))
         self.assertTrue(service.check_integrity("EVD-SERVICE-001"))
-        verified = service.verify_integrity("EVD-SERVICE-001", actor_id="EMP-001")
+        verified = service.verify_integrity("EVD-SERVICE-001", actor_id="EMP-PREP")
         self.assertEqual(EvidenceStatus.INTEGRITY_VERIFIED, verified.status)
         self.assertEqual((), service.list_orphaned_content_objects(
             resource_type="business", resource_id="BUS-001",

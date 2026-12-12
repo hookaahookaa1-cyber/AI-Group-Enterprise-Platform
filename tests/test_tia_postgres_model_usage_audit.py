@@ -1,4 +1,5 @@
 """PostgreSQL source-outbox delivery and Foundation append-or-confirm tests."""
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -169,6 +170,42 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             relay.relay_one(item.outbox_id)
         self.assertEqual(len(relay.pending()), 1)
 
+    def test_reason_is_versioned_canonical_json_and_excludes_unapproved_payload(self):
+        item = self.relay.pending()[0]
+        reason = self.relay._reason(item)
+        decoded = json.loads(reason)
+
+        self.assertEqual(reason, json.dumps(
+            decoded, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        ))
+        self.assertEqual(decoded["schema"], "tia.model_usage.audit.v1")
+        self.assertEqual(decoded["provider_id"], item.provider_id)
+        self.assertEqual(decoded["model_id"], item.model_id)
+        self.assertEqual(decoded["reservation_id"], item.reservation_id)
+        self.assertEqual(decoded["idempotency_key"], item.idempotency_key)
+        self.assertEqual(decoded["lifecycle_status"], item.lifecycle_status)
+        self.assertNotIn("prompt", reason.lower())
+        self.assertNotIn("output", reason.lower())
+        self.assertNotIn("token", reason.lower())
+        self.assertNotIn("cost", reason.lower())
+        self.assertNotIn("details_json", decoded)
+        self.assertNotIn("failure_code", decoded)
+
+    def test_reason_includes_only_bounded_failure_code_when_present(self):
+        from dataclasses import replace
+
+        item = replace(self.relay.pending()[0], failure_code="PROVIDER_TIMEOUT")
+        decoded = json.loads(self.relay._reason(item))
+        self.assertEqual(decoded["failure_code"], "PROVIDER_TIMEOUT")
+        self.assertEqual(
+            set(decoded),
+            {
+                "schema", "provider_id", "model_id", "target_id", "contract_version",
+                "task_id", "reservation_id", "idempotency_key", "actor_role_id",
+                "worker_id", "task_attempt_id", "lifecycle_status", "failure_code",
+            },
+        )
+
     def test_worker_bound_event_uses_exact_worker_identity(self):
         now = datetime.now(timezone.utc)
         guard = PostgreSQLModelUsageGuard(self.connection)
@@ -184,8 +221,10 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertTrue(self.relay.relay_one(item.outbox_id))
         event = next(x for x in self.repository.audit_events if x.event_id == item.outbox_id)
         self.assertEqual(event.actor_id, "EMP-1")
-        self.assertIn("worker_id=EMP-1", event.reason)
-        self.assertIn("task_attempt_id=claim-1", event.reason)
+        reason = json.loads(event.reason)
+        self.assertEqual(reason["schema"], "tia.model_usage.audit.v1")
+        self.assertEqual(reason["worker_id"], "EMP-1")
+        self.assertEqual(reason["task_attempt_id"], "claim-1")
 
 
 if __name__ == "__main__":

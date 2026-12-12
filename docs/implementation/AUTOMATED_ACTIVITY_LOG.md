@@ -7335,3 +7335,11 @@
 - `a5e82de03119` feat(foundation): add PostgreSQL authorization and workforce reads
 
 <!-- activity-event:push:a5e82de031198a74dd8313b9c47b88ec1ecdf189 -->
+
+## 2026-12-12T03:14:46.016Z — Push to refs/heads/refactor/foundation-authorization-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ece75022e7ba` refactor(foundation): use provider-neutral reads in permission governance
+
+<!-- activity-event:push:ece75022e7baa7bc320690e2db21f07702cc647b -->

@@ -7285,3 +7285,11 @@
 - Merge commit: 2ee981ba140672d3c4907f8d41b99634ca33e0ea
 
 <!-- activity-event:pull_request:closed:5787121023:032b317dddf8a9c3133e2dfc08d667de3aad7a5b -->
+
+## 2026-12-12T03:13:57.916Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7da1f71b0a75` docs(foundation): record evidence service read-port migration
+
+<!-- activity-event:push:7da1f71b0a753233d4cd1175bc0319d9f718e6a3 -->

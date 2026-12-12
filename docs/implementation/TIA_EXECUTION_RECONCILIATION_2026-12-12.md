@@ -101,3 +101,9 @@ Revalidated the complete bounded D05 direct-constructor schedule against current
 Test-family evidence pointers and explicit NOT MAPPED boundaries are recorded in inventory §13. This is not a row-level conformance claim: multiple families still lack exact test-name/assertion mapping, and none of this establishes typed append acknowledgement, exact-event read-back, complete history, restart recovery, production composition or independent witness receipt. The 11 injected/alternate audit ports remain a separate population.
 
 No runtime code, tests, policy classifications or producer behavior changed. No application test suite was run in this source-mapping pass.
+
+## Test assertion mapping refinement (12 December 2026)
+
+Reopened the previously unmapped current-main test suites for Catalog Approval, Venture Task Binding and Company Factory workforce services. Exact file SHAs and test names/assertion boundaries are recorded in inventory §14. Catalog Approval and Venture Task Binding now have named audit/rollback test evidence; Company Factory workforce fit has service-level audit-presence evidence. FND-076 and FND-077 still lack direct assertions for their exact Foundation audit action/actor/scope fields in the inspected suites. Company Factory provisioning retains stronger SQLite transaction evidence, but no production adapter or D02 typed-ack acceptance is inferred.
+
+These refinements narrow test discovery gaps only. They do not upgrade producer conformance or close D02/D04/D05/Architecture-Security conditions. No runtime/test code changed and no application tests were run in this pass.

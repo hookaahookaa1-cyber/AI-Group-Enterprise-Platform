@@ -335,3 +335,16 @@ The reviewer must also challenge:
 - **W1 / Issue #521:** OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED; TIA production integration remains deferred behind W7.
 
 The handoff is suitable for presenting to an independently appointed reviewer for challenge. It is not evidence that such a reviewer has been appointed, has started, or has accepted any finding.
+
+
+## 16. DEC-GROUP-003 governance reconciliation — 12 December 2026
+
+This supplement is reconciled with Owner-approved `DEC-GROUP-003` and `OWNER_LED_VALIDATION_AND_PRODUCTION_FEEDBACK_POLICY.md` (effective 6 December 2026).
+
+For the private internal project, AD-040 external reviewer appointment and an independent assessor/report are **not internal delivery prerequisites**. The assistant conducts documented engineering review, adversarial analysis, test design/execution, integration checks and evidence preparation; the Owner retains final acceptance and reserved authority. This is Owner-led internal verification, not independent certification. No external or independent assurance claim may be made.
+
+Accordingly, §15.3's “mandatory independent challenge” and §15.4's “no appointment or conclusion” are retained as historical handoff wording only and must not be read as a blocker to internal W1 progress. The historical AD-040 scope remains a traceability reference; “NOT ASSIGNED / NOT STARTED” records the historical reviewer appointment status, not an unmet internal delivery dependency.
+
+**Not waived:** exact-scope authorization, cross-company isolation, source/event completeness, UNKNOWN/conflict handling, fault testing, technically independent witness/recovery failure domains, durable recovery, trusted checkpoint custody, backup/restore and operational evidence. A technically independent recovery source or administrative failure domain is not a third-party assessor and remains a technical requirement where applicable.
+
+W1 / Issue #521 remains OPEN / BLOCKING W2. D02 R1–R8 and EC-01–EC-12 remain open/partial as recorded in the current inventory. Owner-led internal verification and the Owner's formal W1 acceptance remain required. No independent assurance conclusion, production readiness, W1 exit or W2 start is claimed.

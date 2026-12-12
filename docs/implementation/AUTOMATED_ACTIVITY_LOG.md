@@ -6739,3 +6739,11 @@
 - `266dab06b13f` docs(foundation): record PostgreSQL evidence and governance stores
 
 <!-- activity-event:push:266dab06b13fd8b6da1359427fd8c34c3763fb79 -->
+
+## 2026-12-12T02:58:58.018Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fea8c36806e7` docs(tia): record evidence decision and policy PostgreSQL rollout
+
+<!-- activity-event:push:fea8c36806e70248e71c1eee7cecab02886c4dd4 -->

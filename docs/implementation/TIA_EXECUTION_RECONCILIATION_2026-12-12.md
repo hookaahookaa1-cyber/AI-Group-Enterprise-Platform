@@ -175,3 +175,12 @@ The source-backed findings include: Workload Exchange can issue before the `issu
 All 11 Protocol interfaces return no typed append receipt. The bounded production-composition search found no non-test constructor composition, which is recorded as production wiring UNKNOWN rather than global absence. D05 dispositions are unchanged: five exact Task Output actions only; Workload Exchange deferred; Task Creation/Transition/Handoff/Operations/Evaluation excluded from EC-07; four talent/workforce ports unclassified.
 
 Documentation/source mapping only. No runtime/test changes, no application tests run, no policy expansion, no producer migration and no CONFORMANT status. W1/#521 remains OPEN / BLOCKING W2.
+
+
+## FND-036–050 identity/session test mapping (12 December 2026)
+
+Inventory §24 adds exact test names and line references for human authentication, session revocation/inventory, external identity binding/deactivation and request-boundary behavior. It explicitly leaves FND-039–042 (workload authentication failure/denial/assignment denial/success) without a direct persisted-row assertion in the bounded test search; TIA authorizer mocks are not treated as Foundation event proof. It also distinguishes authentication append-rejection behavior from session mutation rollback and request-boundary denial ordering.
+
+FND-051/FND-056/FND-057 remain cross-referenced to §22; FND-052–055 to §20; FND-060 to §21. FND-058–059 still need exact SoD test mapping; FND-063–065 need separate reconciliation/provider/model outbox-to-relay mapping; FND-066–077 retain §14's exact test findings and gaps.
+
+Documentation/source/test-name mapping only. No runtime/test changes, no application tests run, no D05 or policy change, and no CONFORMANT status.

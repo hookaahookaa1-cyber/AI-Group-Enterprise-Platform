@@ -3464,3 +3464,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - R1/R2/R3/R5/R6/R8 remain open/deferred. No source identity, field policy, transaction-owner proof, restart recovery, conflict receipt, or producer conformance accepted.
 - Runtime adds begin fault seam and two focused tests; exact-head CI pending.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## W1 D02 R6 conflict-preserving reference-adapter increment — 2026-12-12
+
+- Delegated bounded decision: `W1_D02_R6_CONFLICT_PRESERVATION_DECISION_2026-12-12.md`.
+- R6 ACCEPT-WITH-BOUNDS for the in-memory conformance double and SQLite local/reference adapter only.
+- Added explicit `AppendDisposition.CONFLICT`; same source identity with different immutable content is no longer collapsed into ordinary REJECTED.
+- Staged exact read-back `FOUND_CONFLICT` now remains CONFLICT at the receipt boundary. Callers must stop retry/overwrite and surface the integrity conflict; no quarantine workflow is implemented by this increment.
+- Focused and enterprise CI pending exact-head validation; no test pass claimed.
+- R1/R2/R3/R5/R8 remain OPEN/DEFERRED. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

@@ -19,6 +19,7 @@ class AppendDisposition(StrEnum):
     STAGED = "STAGED"
     COMMITTED = "COMMITTED"
     REJECTED = "REJECTED"
+    CONFLICT = "CONFLICT"
     UNKNOWN = "UNKNOWN"
 
 

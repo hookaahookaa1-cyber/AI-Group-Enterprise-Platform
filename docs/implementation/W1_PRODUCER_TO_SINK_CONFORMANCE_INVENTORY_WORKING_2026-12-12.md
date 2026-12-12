@@ -2862,7 +2862,7 @@ Required application-service tests:
 Implement service fixtures and successful exact-tuple assertions first, then append-rejection and append-then-error rollback scenarios as one EC-07 test package. Keep Catalog create/transition tests separate from repository-only tests. Do not add a lost-ack, UNKNOWN, retry or restart assertion until the accepted D02 receipt/recovery contract specifies the expected result. No D05 action/resource/outcome expansion is proposed. No runtime or test change, application test run, conformance promotion or W1 acceptance is claimed by this test plan.
 
 
-## 35. EC-07 Owner-decision and D09 preparation audit tests — authored, execution pending (12 December 2026)
+## 35. EC-07 Owner-decision and D09 preparation audit tests — executed (12 December 2026)
 
 Two existing service test modules now contain new tests against the current service implementations:
 
@@ -2871,19 +2871,19 @@ Two existing service test modules now contain new tests against the current serv
 
 The assertions cover event ID, actor, action, resource type/ID, business scope and outcome. The injected append-then-error case deliberately exercises the shared SQLite transaction rollback path. It is not characterized as a distributed lost-ack or D02 UNKNOWN/recovery test.
 
-**Execution status:** test code has been committed to the working branch but has not yet been executed in a Python test environment. These tests are authored, not passed. D09 fit and Catalog application-service test cases from §34 remain unimplemented. No runtime code changed, no conformance row promoted, and no W1 acceptance inferred.
+**Execution status:** the focused GitHub Actions workflow `W1 EC-07 Producer-to-Foundation Mirror Tests` completed successfully for head commit `55eef0147cb4066a4c7a306b8485803ab9aa25cd`; the Owner-decision and D09 preparation test modules both passed. D09 fit and Catalog coverage are recorded in §§36–38 and were included in the same successful workflow. No runtime code changed, no conformance row promoted, and no W1 acceptance inferred.
 
 
-## 36. D09 workforce-fit Foundation mirror tests — authored, execution pending (12 December 2026)
+## 36. D09 workforce-fit Foundation mirror tests — executed (12 December 2026)
 
 The full Company Factory-to-D09 E2E test module now asserts the exact Foundation event tuple for both HUMAN and AI_AGENT fit-assessment paths. Each assertion checks deterministic event ID, actor, action, resource type/ID, business scope, status-derived outcome, semicolon-joined reason codes and supplied `created_at`.
 
 A further test injects Foundation audit append rejection on the HUMAN path and asserts the immutable assessment snapshot and matching Foundation event are both absent after rollback.
 
-These test assertions have been added to the existing end-to-end fixture; they have not been executed. Append rejection is a same-transaction failure case, not a D02 lost-ack/recovery claim. Catalog application-service tests remain outstanding.
+These test assertions were executed successfully in the focused GitHub Actions workflow for head commit `55eef0147cb4066a4c7a306b8485803ab9aa25cd`. Append rejection and append-then-error are same-transaction failure cases, not D02 lost-ack/recovery claims. Catalog application-service tests are recorded in §§37–38 and passed in the same workflow.
 
 
-## 37. EC-07 Catalog application-service mirror assertions — authored, execution pending (12 December 2026)
+## 37. EC-07 Catalog application-service mirror assertions — executed (12 December 2026)
 
 Extended `tests/test_catalog_approval_application_service.py` (the existing focused application-service fixture, not the repository-only test module):
 
@@ -2894,10 +2894,10 @@ Extended `tests/test_catalog_approval_application_service.py` (the existing focu
 
 The existing service fixture's `fail_audit` path inserts the Foundation mirror and then raises, so it specifically exercises transaction rollback after the append side effect. Existing transition append-then-error coverage remains in place.
 
-**Execution status:** authored only; not run. No Catalog application-service test pass is claimed. The fake Foundation fixture is test-only and does not establish production composition or independent witness durability. No D05 action set expansion or D02 recovery semantics are implied.
+**Execution status:** the Catalog application-service test module passed in the focused GitHub Actions workflow for head commit `55eef0147cb4066a4c7a306b8485803ab9aa25cd`. The fake Foundation fixture is test-only and does not establish production composition or independent witness durability. No D05 action set expansion or D02 recovery semantics are implied.
 
 
-## 38. EC-07 append-rejection symmetry completion — authored, execution pending (12 December 2026)
+## 38. EC-07 append-rejection symmetry completion — executed (12 December 2026)
 
 Added the missing pre-append rejection cases to complement the existing append-then-error cases:
 
@@ -2905,4 +2905,4 @@ Added the missing pre-append rejection cases to complement the existing append-t
 - D09 workforce fit: added append-then-error rollback alongside the existing append-rejection case; both assert absence of the immutable assessment and Foundation mirror.
 - Catalog application service: the test-only Foundation fixture now supports rejection before insert. Added create and submit-transition rejection tests asserting rollback of the case/domain event and preservation of the prior transition snapshot. Existing create and transition append-then-error cases remain.
 
-Together with §§35–37, the service-level test package now has positive exact-event assertions and both failure shapes across the Owner-decision, D09 preparation, D09 fit and Catalog paths. This remains authored test code only. No test execution or pass is claimed; no runtime changes or conformance promotions are made.
+Together with §§35–37, the service-level test package has positive exact-event assertions and both failure shapes across the Owner-decision, D09 preparation, D09 fit and Catalog paths. All four affected test modules passed in the focused GitHub Actions workflow for head commit `55eef0147cb4066a4c7a306b8485803ab9aa25cd`. This records test evidence only; no runtime changes or conformance promotions are made.

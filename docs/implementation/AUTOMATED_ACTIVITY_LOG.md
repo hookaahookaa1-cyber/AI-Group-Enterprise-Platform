@@ -13214,3 +13214,11 @@
 - `0311a4034173` docs(w1): reconcile superseded D02 and EC09 gate statements
 
 <!-- activity-event:push:0311a4034173875fa22c63c642d680637c9e450f -->
+
+## 2026-12-12T20:43:58.976Z — Push to refs/heads/docs/w1-ec09-cross-domain-status-reconcile-20261212: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d480bf7ba1c6` docs(project): clarify EC09 cross-domain handover
+
+<!-- activity-event:push:d480bf7ba1c627be9c8ea1b7843c5a01fb0f1798 -->

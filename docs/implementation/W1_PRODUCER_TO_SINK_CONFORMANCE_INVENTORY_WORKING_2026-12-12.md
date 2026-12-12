@@ -4092,3 +4092,31 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No runtime/test/schema/API/permission/event-class changes; no tests were run in this documentation pass.
 
 **Disposition:** §69 deepens the existing EC-08 and R1/R3/R8 characterization. It does not close RFQ/offer/analysis/risk producer conformance, D02 R1–R8, EC-01–EC-12 or W1. W1/#521 remains OPEN / BLOCKING W2; no outbound RFQ dispatch or external contact is authorized or evidenced.
+
+
+
+## Exact-head CI and TIA execution boundary — inventory §70
+
+### Head and workflow results
+- Documentation head: b330a456fb5f0bd08c74938548722d4961521343.
+- All six visible pull_request workflow runs for this exact head completed successfully:
+  - Project Activity Ledger: 49010113728.
+  - EC-06 Owner Registry Transaction Tests: 49010113719.
+  - Group Operating Systems Reference Persistence Tests: 49010113782.
+  - Final Enterprise Batch Acceptance Tests: 49010113766.
+  - EC-07 Producer-to-Foundation Mirror Tests: 49010113740.
+  - FND-039–042 Workload Authentication Audit Tests: 49010113752.
+- Final Enterprise job 150746961713 log explicitly reports 1,052 tests, 0 failures, 0 errors, 0 skipped; 125 acceptance modules; and the line “TIA tests are excluded. This batch validates D01-D09 and shared enterprise foundations.”
+
+### TIA-specific tests visible inside the Final Enterprise workflow
+- The same job has separately named earlier steps:
+  - TIA counterparty schema migration/repository tests: 20 tests, OK.
+  - Authenticated TIA request API acceptance tests: 17 tests, OK.
+  - A 317-test shared Foundation regression group includes tests.test_tia_application among its modules; this is not the complete TIA application/service suite.
+- Other steps include Foundation audit contract/adapters/UoW (58 tests), TIA D03 integration (11), authorized research/TIA D03 application integration (25), plus multiple EC-12 characterization and Foundation migration groups.
+- The final 1,052-test one-shot suite explicitly excludes TIA tests. The separately named TIA steps are genuine TIA-related CI evidence but do not execute the focused RFQ/offer-intake/commercial-analysis/risk-review test modules inspected in §69 (no such step appears in this job log).
+- Do not report “all TIA tests passed” or use the 1,052 count as a TIA test count. Correct statement: exact-head workflows passed; selected TIA counterparty/API/application-related test groups ran successfully; focused RFQ/offer/analysis/risk tests were not shown as executed by this workflow.
+
+### Disposition
+- CI success is repository regression evidence only. It does not resolve D02 append semantics, prove cross-store atomicity, production TIA composition, complete event coverage, or W1 acceptance.
+- No runtime/test changes in this section; this is a workflow-log evidence extraction. D02 R1–R8 remain OPEN; EC-01–EC-12 PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.

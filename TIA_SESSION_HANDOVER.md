@@ -329,3 +329,21 @@ The Foundation-gated workforce assignment adapter now constrains the resolved ro
 **Acceptance evidence:** GitHub Actions run #1231 passed: **566 tests, 0 failures, 0 errors, 0 skipped**.
 
 This is assignment eligibility hardening only. It does not auto-select or assign an agent, dispatch work, execute prompts/tools, grant Foundation permissions or activate production composition. Actual assignment still requires the separately configured lifecycle permission (for example `group.task.assign`), an exact-scope active Foundation role, and the relevant human or AI capability/competency/capacity evidence. Production workforce identity, grants, profile population/evaluation and runtime remain Phase 6 acceptance gaps.
+
+## 18. Current TIA continuation — 12 December 2026
+
+Canonical current checkpoint: `docs/implementation/TIA_EXECUTION_RECONCILIATION_2026-12-12.md`.
+
+The Owner-approved decision `TIA-DEC-2026-12-10-01` is now recorded in `docs/governance/TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md`. It adopts Integrated Work Packages, preserves the seven operational analyses as independent modules, defines the three Pilot acceptance archetypes, and delegates routine technical/programming execution within the stated governance and Owner-reserved boundaries.
+
+Verified delivery state:
+- TIA WP1–WP5 are merged (#1317–#1321): Request & Configuration; Operational Analysis Engine; Orchestration & Commercial Reporting; Integration & Operational Acceptance; Automated CI Workflow.
+- D03 integration contracts/immutable links, D03 scoped authorized reads and the approved D02/D03 contract record are merged (#1323–#1325).
+- TIA PostgreSQL persistence/transaction foundation issue #1329 is closed; TIA Foundation candidate-verification PostgreSQL read-port integration #1402 is merged.
+- PR #1403 is merged at `64212762db03c82da2254ad62c8cd23ddfdf8dae`. It makes the migration runner row-factory agnostic while retaining tuple-row semantics for the composed Foundation stores. Exact PR-head PostgreSQL conformance passed 450 tests; Final Enterprise Batch passed.
+
+Unchanged gates: W0 is ACTIVE / NOT CLOSED; W1/#521 is OPEN / BLOCKING W2; W2–W7 are NOT ACCEPTED. No production TIA composition, live provider, paid provider, external outreach, Telegram dispatch or production deployment is established. Do not interpret merged reference/integration tests as production acceptance.
+
+Next dependency-safe action is the W1 contract gate, not a new TIA production slice: obtain fresh Architecture/Security disposition on D02 append/commit acknowledgement; complete D04/D01 agreement and D05 producer/action/actor/scope/source mapping; reconcile the D02 reference-adapter gaps from #1288; then build the authoritative producer-to-sink conformance inventory. Do not migrate producers or start W2 before the required cross-domain acceptance.
+
+See the current reconciliation document for exact PRs, merge SHA, CI runs, boundaries and next actions.

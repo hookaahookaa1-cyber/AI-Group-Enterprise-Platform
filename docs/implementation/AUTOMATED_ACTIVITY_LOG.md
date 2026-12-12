@@ -7601,3 +7601,11 @@
 - `0a4d6a7482fc` refactor(foundation): inject provider-specific identity and replay stores
 
 <!-- activity-event:push:0a4d6a7482fcb643a778cefd997f5d4a14fd63dd -->
+
+## 2026-12-12T03:23:41.169Z — Push to refs/heads/refactor/foundation-application-postgres-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7fcb2ffeb7c5` refactor(foundation): move application registry reads to repository ports
+
+<!-- activity-event:push:7fcb2ffeb7c5cdc9eea57f3732fcc68bf27c0b4e -->

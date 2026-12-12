@@ -43,6 +43,7 @@ class FakeFoundationRepository:
     def __init__(self, connection):
         self.connection = connection
         self.fail_audit = False
+        self.reject_audit = False
         self.connection.execute(
             """CREATE TABLE foundation_audit (
                 event_id TEXT PRIMARY KEY, actor_id TEXT NOT NULL,
@@ -58,6 +59,8 @@ class FakeFoundationRepository:
             yield
 
     def append_audit(self, event: AuditEvent):
+        if self.reject_audit:
+            raise RuntimeError("simulated Foundation audit append rejection")
         self.connection.execute(
             """INSERT INTO foundation_audit
                (event_id, actor_id, action, resource_type, resource_id, scope_key, outcome)
@@ -426,6 +429,33 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
         ).fetchone()[0])
         self.assertEqual(0, self.connection.execute(
             "SELECT COUNT(*) FROM foundation_audit"
+        ).fetchone()[0])
+
+
+
+    def test_create_append_rejection_rolls_back_case_domain_event_and_foundation_mirror(self):
+        self.foundation.repository.reject_audit = True
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.create_case()
+        for table in ("catalog_approval_cases", "catalog_approval_case_events", "foundation_audit"):
+            self.assertEqual(0, self.connection.execute(
+                f"SELECT COUNT(*) FROM {table}"
+            ).fetchone()[0])
+
+    def test_transition_append_rejection_rolls_back_case_version_and_domain_event(self):
+        case, version = self.create_case()
+        self.foundation.repository.reject_audit = True
+        with self.assertRaisesRegex(RuntimeError, "append rejection"):
+            self.service.submit(context("PREPARER"), case.case_id, expected_version=version)
+        restored, restored_version = self.service.repository.get(case.case_id)
+        self.assertEqual(version, restored_version)
+        self.assertEqual("draft", restored.status.value)
+        self.assertEqual(["created"], [
+            event["event_type"] for event in self.service.repository.list_events(case.case_id)
+        ])
+        self.assertEqual(1, self.connection.execute(
+            "SELECT COUNT(*) FROM foundation_audit WHERE resource_id = ?",
+            (case.case_id,),
         ).fetchone()[0])
 
 

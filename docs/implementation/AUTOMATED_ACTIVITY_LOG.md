@@ -7852,3 +7852,14 @@
 - `eee2f4551918` fix(tia): preserve legacy Foundation candidate adapter compatibility
 
 <!-- activity-event:push:eee2f4551918c6f8b0538243fc3b33d9af834616 -->
+
+## 2026-12-12T03:30:56.630Z — PR #1402 synchronize: feat(tia): verify Foundation workforce candidates through PostgreSQL read ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eee2f4551918c6f8b0538243fc3b33d9af834616
+- Base: main
+- Merged: false
+- Merge commit: fc51429c48c7be552ab36f08a41d905f35a5ef9a
+
+<!-- activity-event:pull_request:synchronize:5787273377:eee2f4551918c6f8b0538243fc3b33d9af834616 -->

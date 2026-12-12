@@ -32,7 +32,7 @@ Do not add prompts, model inputs or outputs, generated content, token counts, co
 
 ## Implementation evidence
 
-The PostgreSQL relay now serializes the reason with `json.dumps(ensure_ascii=False, sort_keys=True, separators=(",", ":"))`. Focused tests assert canonical serialization, the exact allowlist, optional failure-code inclusion, absence of content/payload fields and worker/task-attempt attribution in the versioned representation.
+The PostgreSQL relay now serializes the reason with `json.dumps(ensure_ascii=False, sort_keys=True, separators=(",", ":"))` and rejects event types outside the four exact EC-09 actions before actor resolution or Foundation append. Focused tests assert canonical serialization, the exact allowlist, optional failure-code inclusion, absence of content/payload fields, worker/task-attempt attribution and fail-closed behavior for an unmapped action.
 
 ## Explicitly not accepted
 

@@ -4212,3 +4212,38 @@ A bounded source pass re-opened the 21 files named by the 77-row D05 schedule ag
 - No runtime/test/schema/API/permission/event-class changes; no tests run in this documentation pass.
 
 **Disposition:** §73 adds source-level distinctions and bounded test evidence for governance and registry creation. It does not close D02 R1–R8, does not establish all event class approvals under D05, and does not promote W1. W1/#521 remains OPEN / BLOCKING W2.
+
+
+
+## Authorization decisions, scoped grants and request-boundary audit behavior — inventory §74
+
+### AccessController business authorization
+- Source: src/group_foundation/access_control.py (blob 67bdb1cce24642e6f7e2071e45376afb3b902f13).
+- Business permission grant uses deterministic `audit:{grant_id}`; revoke uses deterministic `audit:revoke:{grant_id}`. Each mutation and audit append is in the Foundation repository transaction.
+- `require(actor_id, permission, business_id)` emits authorization-evaluation events, not downstream business mutation events. In the current branch source, every inspected denial constructor (missing Business, inactive/missing permission, unknown employee, missing assignment, role-permission, inactive identity, missing grant and missing Owner approval) uses a fresh UUID expression. The allowed constructor also uses a fresh UUID.
+- This current-branch source differs from the 2026-12-10 current-main characterization document, which described length-derived IDs for selected branches. That older characterization is not copied forward as current-branch fact; exact source blob above controls this inventory row.
+- Denial branches use inherited `_append_denial_audit`: append failure is suppressed after a fixed safe diagnostic, preserving the original AccessDeniedError/RecordNotFoundError. Allowed append is direct inside a repository transaction; an append exception propagates and transaction outcome remains subject to the legacy `append_audit -> None` contract.
+- `tests/test_foundation.py` (blob 8ef7bca190c7d3dea5e8fad59538d6fc70d52901) covers ordinary allow/deny and grant/revoke behavior, but does not provide a focused AccessController Business allowed-path append-failure / exact read-back / retry-identity matrix.
+
+### ScopedAccessMixin and scoped permission grant
+- Source: src/group_foundation/scoped_access.py (blob 65e91f792ca0666064f9faedc876c2edf404b035).
+- Scope authorization allowed/denied events use fresh UUID IDs. The denial helper is best-effort and preserves the primary denial; allowed append is direct and propagates failure.
+- Scoped grant create/revoke currently use fresh UUID event IDs (`scoped-grant-created:{uuid4}`, `scoped-grant-revoked:{uuid4}`) even though the durable grant_id is available. Grant mutation and audit append share the repository transaction.
+- `tests/test_scoped_access_control.py` (blob 52aece8261fb99987c4311f58c9670e13f14dfd5) contains selected denial-append-failure tests and SQLite grant/revoke rejection + append-then-error rollback/reopen tests. Those tests prove local mutation/audit rollback for the scoped grant cases; they do not prove D02 typed receipts, a committed transaction with lost COMMIT acknowledgement, or stable event ID across caller retry.
+- The same test file explicitly checks that denial append failure preserves AccessDeniedError/RecordNotFoundError and emits a payload-safe diagnostic. It does not make that diagnostic a durable incident/alert channel.
+
+### RequestAuthenticationGuard boundary events
+- Source: src/group_foundation/request_boundary.py (blob c2849cd7aa149527340b4f8b699201f785835a39).
+- The request correlation ID is generated or accepted at authentication entry, validated, and bound via `correlation_context` before credential validation. Authentication-failure and request-boundary-denial event IDs are separately generated fresh UUIDs; the event's correlation is inherited from ambient context, not used as event identity.
+- Missing credential, malformed claims, post-authentication context validation failure and later request-context denial have distinct event actions/paths. A post-authentication context failure may first revoke the newly created session, then append the boundary-denial event; these are separate events and not one atomic semantic transition in this source.
+- The boundary helper calls `repository.append_audit` directly without the scoped best-effort denial wrapper or a local transaction. The focused `tests/test_request_boundary.py` (blob 772629dd87de4ca748a4ee85f941dd110154cfe0) explicitly names `test_missing_credential_audit_append_rejection_replaces_known_denial` and `test_verifier_failure_audit_append_rejection_replaces_authentication_error`: append failure propagates and replaces the intended caller-visible denial/authentication error. Other tests verify correlation linkage and that credential material is not copied into audit evidence.
+- Thus request-boundary denial append behavior is materially different from AccessController/ScopedAccessMixin denial handling. Do not generalize the best-effort preservation result across all Foundation authorization/authentication producers.
+
+### Cross-cutting D02 implications
+- Keep business mutations, scoped grant/revoke mutations, authorization evaluations, and authentication/request-boundary denials as separate producer semantics.
+- Correlation linkage is not source-event idempotency. Current UUID-per-evaluation and UUID-per-boundary-event behavior does not establish stable retry identity.
+- Legacy append returns no typed receipt; direct append exceptions may be ambiguous if the write committed before response loss. Best-effort suppression means denial persistence can be unconfirmed; direct propagation means the primary caller error may be replaced.
+- The request-boundary producer's direct append/failure ordering needs explicit D02 treatment alongside EC-01 identity/session revocation and EC-02 authorization. No new D05 event/action eligibility is inferred.
+- No runtime/test/schema/API/permission/event-class changes; no tests run in this documentation pass.
+
+**Disposition:** §74 records current-branch source behavior and the exact fault-test split. It does not authorize changing denial propagation, event identity, transaction handling or boundary semantics. D02 R1–R8 and W1/#521 remain OPEN / BLOCKING W2.

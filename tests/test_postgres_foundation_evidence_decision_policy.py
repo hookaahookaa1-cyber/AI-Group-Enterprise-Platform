@@ -31,7 +31,7 @@ OWNER = "OWNER-IDENTITY"
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLFoundationEvidenceDecisionPolicyTests(unittest.TestCase):
     def setUp(self):
-        self.connection = psycopg.connect(DSN)
+        self.connection = psycopg.connect(DSN, row_factory=psycopg.rows.dict_row)
         self.schema = "foundation_evidence_governance_" + uuid4().hex
         self.connection.execute(f'CREATE SCHEMA "{self.schema}"')
         self.connection.execute(f'SET search_path TO "{self.schema}"')

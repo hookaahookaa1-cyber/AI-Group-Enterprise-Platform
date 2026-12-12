@@ -26,6 +26,13 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         "contract_version,lifecycle_status,failure_code,foundation_actor_id,worker_id,task_attempt_id"
     )
 
+    _ACTIONS = {
+        "reservation_created": "tia.model_usage.reservation_created",
+        "released_before_invocation": "tia.model_usage.released_before_invocation",
+        "invocation_counted": "tia.model_usage.invocation_counted",
+        "invocation_outcome_uncertain": "tia.model_usage.invocation_outcome_uncertain",
+    }
+
     def __init__(self, connection: Any, repository: Any, actor_resolver: ModelUsageActorResolver) -> None:
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
             raise TypeError("a caller-managed psycopg connection is required")
@@ -178,10 +185,13 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         item = self._record(row[:20])
         if row[20] == "DELIVERED":
             return False
+        action = self._ACTIONS.get(item.event_type)
+        if action is None:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         actor_id = self._freeze_actor(item)
         expected = AuditEvent(
             event_id=item.outbox_id, actor_id=actor_id,
-            action=f"tia.model_usage.{item.event_type}",
+            action=action,
             resource_type="tia_model_usage", resource_id=item.reservation_id,
             scope_key=self._scope_key(item), outcome=item.lifecycle_status,
             reason=self._reason(item), occurred_at=item.event_time.isoformat(),

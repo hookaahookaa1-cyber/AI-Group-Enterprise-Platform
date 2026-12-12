@@ -93,11 +93,6 @@ class DecisionPolicyService:
     def __init__(self, repository, owner_id: str = "OWNER") -> None:
         self.repository = repository
         self.owner_id = owner_id
-        # Compatibility for the in-memory reference adapter.
-        if not hasattr(repository, "decisions"):
-            repository.decisions = {}
-        if not hasattr(repository, "policies"):
-            repository.policies = {}
 
     def _validate_scope(self, scope_key: str) -> None:
         try:

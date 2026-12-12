@@ -48,7 +48,7 @@ class InMemoryFoundationAuditAppendAdapter:
             ):
                 disposition = AppendDisposition.COMMITTED
             else:
-                disposition = AppendDisposition.REJECTED
+                disposition = AppendDisposition.CONFLICT
             return FoundationAuditAppendReceipt.for_envelope(envelope, disposition)
 
     def read_exact(
@@ -237,7 +237,7 @@ class SQLiteFoundationAuditAppendAdapter:
                 )
             if not matched:
                 return FoundationAuditAppendReceipt.for_envelope(
-                    envelope, AppendDisposition.REJECTED,
+                    envelope, AppendDisposition.CONFLICT,
                 )
             if not inserted:
                 # An exact event already durable before this transaction is not
@@ -278,7 +278,7 @@ class SQLiteFoundationAuditAppendAdapter:
             if not matched:
                 self._rollback()
                 return FoundationAuditAppendReceipt.for_envelope(
-                    envelope, AppendDisposition.REJECTED,
+                    envelope, AppendDisposition.CONFLICT,
                 )
             self._commit()
             return FoundationAuditAppendReceipt.for_envelope(
@@ -337,7 +337,7 @@ class SQLiteFoundationAuditAppendAdapter:
                 return receipt.resolve(AppendDisposition.UNKNOWN)
             resolved = receipt.resolve(AppendDisposition.COMMITTED)
         elif lookup.disposition == ExactEventDisposition.FOUND_CONFLICT:
-            resolved = receipt.resolve(AppendDisposition.REJECTED)
+            resolved = receipt.resolve(AppendDisposition.CONFLICT)
         elif lookup.disposition == ExactEventDisposition.NOT_FOUND_COMPLETE:
             if transaction_outcome == AppendDisposition.COMMITTED:
                 return receipt.resolve(AppendDisposition.UNKNOWN)

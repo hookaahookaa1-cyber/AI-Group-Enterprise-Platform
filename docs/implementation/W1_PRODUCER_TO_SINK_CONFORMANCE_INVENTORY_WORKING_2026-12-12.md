@@ -3435,3 +3435,58 @@ This section reconciles the bounded counts already present in the cross-domain g
 - Expand only source-level inventories and characterization evidence until D02/D04/D05/D01 owners disposition the relevant semantics. No runtime changes, producer migration, permission changes, or new acceptance expectations are authorized by this section.
 
 **Disposition:** population boundaries are clearer and cross-count inflation is prevented. The underlying census remains bounded, several caller/composition populations remain unresolved, all EC-01–EC-12 remain PARTIAL / OPEN, R1–R8 remain OPEN, D02 remains NOT CROSS-DOMAIN ACCEPTED, AD-040 remains NOT ASSIGNED / NOT STARTED, and W1 / Issue #521 remains OPEN / BLOCKING W2.
+
+
+## 54. TIAApplication helper fan-in — exact source re-count and call-order review
+
+**Inspected source:** `src/tia/application.py` on this branch (file blob `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5`). A direct scan of the current source finds **26 syntactic `self._audit(...)` call expressions**, not 25. The previously recorded 25-call count in §53 / the 10 December gate is therefore stale for this branch snapshot and must not be repeated as the current count. The 22-action policy-value statement is a different population and is not validated by counting call expressions.
+
+### 54.1 Reconciled 26 call expressions
+
+| Source line(s) | Application operation / audit action | Observed call ordering | Lexical Foundation transaction at append site |
+|---:|---|---|---|
+| 124 | Create trade request — `tia.request.create` | Persist TIA request, then audit | Yes |
+| 132, 140, 164 | List/get trade requests and discovery candidates — `tia.request.list`, `tia.request.read`, `tia.discovery.candidates.list` | Read/filter records, then audit | No |
+| 183 | Transition trade request — `tia.request.transition` | Save versioned transition, then audit | Yes |
+| 269 | Create counterparty — `tia.counterparty.create` | Create record, then audit | Yes |
+| 277, 293 | Get counterparty / list evidence — `tia.counterparty.read`, `tia.evidence.list` | Read/filter records, then audit | No |
+| 311 | Add evidence — `tia.evidence.add` | Add evidence, then audit | Yes |
+| 322 | Run discovery — `tia.discovery.run` | Invoke discovery service/adapter, then audit | Yes |
+| 363 | Reject discovery candidate — `tia.discovery.run` | Update candidate status, then audit | Yes |
+| 384, 388 | Accept discovery candidate — `tia.counterparty.create`, `tia.discovery.run` | Create counterparty and update candidate, then append two audit events | Yes, shared lexical block |
+| 404, 405 | Website inspection — `tia.evidence.add.website_inspection` (inside record loop) and `tia.website.inspect` | Inspect and iterate returned evidence, append one event per evidence record, then append inspection event | Yes |
+| 429 | Record verification — `tia.verification.record` | Persist verification, then audit | Yes |
+| 441 | List verification checks — `tia.verification.list` | Read records, then audit | No |
+| 461 | Create RFQ — `tia.rfq.create` | Create RFQ, then audit | Yes |
+| 471 | Read RFQ — `tia.rfq.read` | Read RFQ, then audit | No |
+| 518 | Submit RFQ for approval — `tia.rfq.submit_for_approval` | Foundation approval request create/submit occurs earlier; RFQ transition is saved and audited afterward | Yes for RFQ save + audit; earlier approval operations are separate calls/boundaries |
+| 530 | Receive offer — `tia.offer.receive` | Invoke offer-intake service, then audit | Yes |
+| 543 | List offers — `tia.offer.read` | Read offers, then audit | No |
+| 562 | Analyze offers — `tia.analysis.run` | Run commercial analysis, then audit | Yes |
+| 584 | Record offer risk review — `tia.risk.review` | Persist risk review, then audit | Yes |
+| 599 | Run/reuse operational assessment — conditional `tia.operational_analysis.run` or `tia.operational_analysis.reuse` | Run assessment, then audit | Yes |
+| 622 | Generate report — `tia.report.generate` | Generate report, then audit | Yes |
+
+**Count reconciliation:** 26 source expressions = 18 append sites lexically inside a `FoundationRepository.transaction()` block + 8 append sites outside such a block. The website-inspection evidence append at line 404 is one source expression inside a loop and may execute more than once per method invocation. The operational-assessment call at line 599 selects between two action strings; it remains one source expression.
+
+### 54.2 Source facts and unresolved transaction boundaries
+
+1. `TIAApplication._audit` creates a fresh `tia-audit:{uuid4().hex}` event ID for each helper invocation, writes actor/action/resource/business scope and appends through `foundation.repository.append_audit`. The helper signature accepts no source-transition ID or explicit correlation ID.
+2. Eight read/list call sites append only after obtaining/filtering the returned records and are outside the visible Foundation transaction block. This documents post-read audit ordering; it does not prove a durable read receipt or complete-history acknowledgement.
+3. Eighteen call expressions are lexically inside a Foundation repository transaction. This does **not** by itself prove that each TIA domain repository/service shares the same physical connection/UoW or that the audit append and source mutation have one atomic commit. That must be proven from concrete repository construction and transaction ownership.
+4. `submit_rfq_for_approval_as` creates/submits the linked Foundation approval request before entering the later RFQ save/audit transaction. Do not represent the approval request, RFQ transition and helper audit as one atomic source transaction without additional evidence.
+5. Discovery and website inspection invoke service/adapter work inside the lexical Foundation transaction. The nature, reversibility and external side effects of those adapters require separate source/composition inspection; do not infer rollback of effects outside the Foundation connection.
+6. The source uses different authorization permission strings and audit action strings in several paths (for example, request-read authorization versus request-list audit). Preserve both values in the caller ledger; do not normalize them into one action.
+
+### 54.3 Test coverage reconciliation
+
+The inspected `tests/test_tia_application.py` has three test methods. The positive test `test_actor_is_derived_from_trusted_context_and_audited` creates a trade request, reads it back, and asserts that `tia.request.create` and `tia.request.read` appear. The other two tests cover forged-context rejection before TIA write and cross-Business read denial. This is useful focused authorization evidence, but it does not exercise all 26 helper call expressions, their transaction-sharing assumptions, post-read audit failures, retry identity, adapter side effects, or the RFQ split boundary.
+
+### 54.4 Safe follow-up
+
+- Reconcile the stale 25-call inventory entry to the observed 26 source expressions and separately validate the exact policy-action value set against D05's approved finite dispositions.
+- Inspect TIA repository/service constructors and test fixtures to prove or disprove shared-connection participation for each of the 18 lexical transaction sites.
+- Add a method-by-method call ledger for all 26 expressions, distinguishing reads, state changes, adapter calls, and multiple audit events emitted by one operation.
+- Prepare characterization/fault-test proposals for read-then-audit failure, mutation/audit atomicity, RFQ approval split, and retry identity. Do not assert new acceptance behavior until D02/D05/D01 owners disposition the semantics.
+
+**Disposition:** the TIA helper fan-in is now reconciled to 26 syntactic call expressions for the inspected branch source, with 8 post-read/out-of-block sites, 18 lexically transaction-wrapped sites, and focused tests that cover only a small subset. R1 and R8 remain OPEN; no runtime or test code changed; no producer migration or W1 acceptance is inferred.

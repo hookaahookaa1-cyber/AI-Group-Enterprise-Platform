@@ -119,3 +119,14 @@ D02 remains NOT CROSS-DOMAIN ACCEPTED. The earlier conditional Architecture/Secu
 Inventory §16 now records current-main source blob SHAs, exact injected-port call sites, test composition paths and bounded D05 treatment for all 11 ports. The dispositions remain unchanged: TaskOutputAuditSink is included only for its five existing EC-07 actions; Workload Exchange is deferred as a candidate EC-01 source; Task Creation, Task Transition, Handoff, Operations Read and Evaluation Run are not included in EC-07; four talent/workforce profile and matching ports remain unclassified.
 
 This is a separate population from the 77 direct Foundation AuditEvent constructors. Test paths do not establish production wiring. Exact sink connection, source identity, actor/scope provenance, typed acknowledgement, read-back/recovery and witness receipt remain unknown per port. The Workload Exchange audit-after-credential-issue failure ordering is explicitly retained as a source-specific risk.
+
+
+## W1 EC-02 scoped authorization evidence refinement (12 December 2026)
+
+Inventory §17 now records exact current-main source/test blob SHAs and named focused tests for FND-028/FND-029 and the related legacy Business authorization path. It distinguishes representative denial-preservation tests and SQLite grant/revoke rollback probes from missing allowed-path append-failure, append-then-error/read-back, stable identity/restart/concurrency and branch-complete event-tuple evidence.
+
+The D02 characterization confirms fresh/random or length-derived event IDs, correlation distinct from event identity, and loss of the complete typed Group/Company/Business tuple in the legacy one-level AuditEvent scope field. Dynamic permission values remain caller/catalogue dependent and unproven. FND-028/FND-029 remain UNKNOWN / NOT_PROVABLE.
+
+The D01 operational-channel review confirms no trusted incident-create or notification-create method is currently exposed. Its Option A recommendation remains design-review proposal only; no low-level persistence bypass, new queue/event/API or runtime handoff was introduced.
+
+Documentation/source mapping only. No runtime or test changes and no application tests were run. D02/D01/D04/D05 and Architecture/Security gates remain open; W1/#521 remains OPEN / BLOCKING W2.

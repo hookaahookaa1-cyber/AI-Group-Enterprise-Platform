@@ -41,7 +41,8 @@ The two additional producer callsites are mapped to the existing D05-W1-EC09-001
 - **Action:** finite `usage_actions` map only: `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation`.
 - **Resource/scope/outcome:** `tia_provider_usage`; reservation ID; exact `business:{entry['business_id']}`; source `entry["outcome"]`.
 - **D05 disposition:** **WITNESS_REQUIRED** for `settled`; **FOUNDATION_ONLY** for `reservation_recorded` and `released_before_invocation`; **UNKNOWN** for every other value.
-- **Reason boundary:** v2 JSON contains schema/version, source event ID, task/provider/service/tool/attempt references, payload digest, receipt-evidence digest, actual units/cost and currency. D05 mapping does not constitute D04 approval of this exact reason preimage or its metadata fields.
+- **Reason boundary:** v2 JSON contains schema/version, source event ID, task/provider/service/tool/attempt references, payload digest, receipt-evidence digest, actual units/cost and currency. The exact bounded provider-usage v2 reason is covered by D04-W1-A9-003; this does not approve the separate PostgreSQL model-usage reason in FND-079.
+- **Existing cross-domain decisions:** D04-W1-A9-003, D02-W1-EC09-002, D05-W1-EC09-002, D01-W1-EC09-002 and ARCHSEC-W1-EC09-002 are each ACCEPT-WITH-BOUNDS for the provider-usage v2 relay only. They do not close the A9 provider-failure descriptor/independent terminal UNKNOWN attempt or global D02 R1/R2/R3/R5.
 
 This is the v2 builder used by the append-or-confirm path; the legacy builder remains a compatibility reconstruction and is not counted as a third producer row.
 
@@ -53,16 +54,16 @@ This is the v2 builder used by the append-or-confirm path; the legacy builder re
 - **Action:** `tia.model_usage.{item.event_type}`, limited to the four EC-09 values: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
 - **Resource/scope/outcome:** `tia_model_usage`; reservation ID; exact `business:{item.business_id}`; source `item.lifecycle_status`.
 - **D05 disposition:** **WITNESS_REQUIRED** for `invocation_counted` and `invocation_outcome_uncertain`; **FOUNDATION_ONLY** for `reservation_created` and `released_before_invocation`; **UNKNOWN** for every other value.
-- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. D05 mapping does not constitute D04 approval of the exact PostgreSQL reason preimage or D02 proof of its append/confirmation/acknowledgement behavior.
+- **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. This source-specific PostgreSQL model-usage reason does not have a corresponding D04-W1-EC09-002, D02, D01 or Architecture/Security acceptance in the inspected records; those reviews remain required. D05 mapping alone does not prove append/confirmation/acknowledgement behavior.
 
 ## 3. Conditions that remain open
 
 This decision adds only the two source-row mappings to existing EC-09 policy. It does not establish:
 
-1. **D02:** stable source identity and immutable preimage; exact authenticated actor and opaque scope binding; transaction-owner proof; append/confirm behavior; typed acknowledgement; conflicting/incomplete-read handling; restart recovery; PostgreSQL production conformance.
-2. **D04:** approval of the exact provider-usage v2 and PostgreSQL model-usage reason fields, digests, bounds and records minimization.
-3. **D01:** fail-closed UNKNOWN/conflict handling, exception ownership, quarantine/incident workflow and recovery procedure.
-4. **Architecture/Security and AD-040:** independent trust-boundary, failure-domain, durability and assurance evidence.
+1. **D02:** global R1/R2/R3/R5 (stable identity/preimage, exact actor/scope, transaction-owner proof and restart recovery), typed append/read-back completeness and PostgreSQL production conformance remain open. FND-078 has the bounded D02-W1-EC09-002 provider-usage relay decision; FND-079 still needs source-specific D02 review and acknowledgement proof.
+2. **D04:** FND-078 provider-usage v2 reason is covered by D04-W1-A9-003. FND-079 PostgreSQL model-usage reason fields/digests/bounds still need a source-specific D04 decision; global provider identifier lifecycle and records/retention/export questions remain open.
+3. **D01:** FND-078 provider-usage ambiguity/pending/no-blind-replay behavior is covered by D01-W1-EC09-002. General Foundation CONFLICT/UNKNOWN quarantine and recovery, and FND-079 PostgreSQL relay exception handling, remain open.
+4. **Architecture/Security and AD-040:** FND-078 has ARCHSEC-W1-EC09-002 bounded review. FND-079 source-specific trust/failure-domain review and AD-040 independent assurance for W1 remain open.
 5. **D05:** reconciliation of any remaining UNKNOWN/NOT_PROVABLE rows and separate non-Foundation sources/ports, including Group Tool and SecretAccessAuditEvent. Static AST presence does not prove runtime reachability or production composition.
 
 WITNESS_REQUIRED is a policy requirement, not evidence that a witness/anchor is live. FOUNDATION_ONLY is not production acceptance. The one direct non-Foundation `*AuditEvent` constructor and 24 audit-like port declarations remain separate from the Foundation producer schedule.

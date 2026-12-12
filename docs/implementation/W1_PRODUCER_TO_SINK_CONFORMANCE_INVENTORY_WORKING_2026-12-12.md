@@ -2967,3 +2967,40 @@ This section supersedes the pending status in §§42–43. The corrected FND-039
 At the same code/test commit, Group Operating Systems Reference Persistence Tests passed (run [48999748077](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48999748077)) and EC-06 Owner Registry Transaction Tests passed (run [48999748084](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48999748084)). EC-07 focused workflow run [48999748136](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48999748136) and Final Enterprise Batch run [48999748113](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/48999748113) were cancelled while subsequent documentation commits were being pushed; no result is claimed for those runs. The earlier EC-07 pass and 1,052-test Final Enterprise Batch pass at `93e97c9` remain the last successful results for those workflows.
 
 The FND-039–041 tests characterize current behavior where an audit append exception propagates instead of the intended public `AccessDeniedError`; no runtime semantics were changed. The tests establish SQLite reference behavior only, not production durability, independent witness custody, cross-boundary replay/session atomicity, D02 acceptance or producer conformance. FND-039–042 remain `WITNESS_REQUIRED`; no W1 acceptance is inferred.
+
+## 45. EC-08 ToolBroker and TIAApplication source-path revalidation (12 December 2026)
+
+**Revalidation basis:** branch `tia/w1-producer-sink-inventory-batch-20261212`; source files reopened at this branch head. This is a bounded source/test-path review, not a complete dynamic caller census or conformance decision.
+
+### FND-061 — ToolBroker to Foundation sink
+
+**Source:** `src/tia/agents/tool_broker.py` blob `3cf8f1d422fc27115fd5a6146c36df7f95be40b6`; `src/tia/agents/audit_sink.py` blob `e9c66bb7acf0f890dd1426b55e566ae38d01b50e`.
+
+- The broker constructs one metadata dictionary from the execution context: `actor_id=context.worker_id or context.role.role_id`, attempt ID, task ID, correlation ID, exact Scope, tool ID, idempotency key, optional approval reference and payload digest.
+- The sink emits only Foundation action `tia.tool.invoke`, resource type `tia_tool_invocation`, resource ID equal to task ID, and one scope key selected Business → Company → Group. It calls the injected repository's legacy `append_audit(AuditEvent)` and generates a fresh random `tia-audit:{uuid4()}` event ID for each call.
+- The sink currently duplicates `task_id` in `reason` although it is already the typed `resource_id`. This remains contrary to the bounded D04 EC-08 minimization direction. The sink also serializes idempotency key, payload digest and approval reference without a demonstrated D02 necessity/typed acknowledgement contract. No raw payload or secret bytes are intentionally included.
+- The broker writes `started` only after invocation-ledger claim; adapter entry follows only after `started` append returns. The successful adapter path completes the ledger before appending `completed`. Post-entry exceptions transition the ledger to `outcome_unknown`, invoke an optional reconciliation hook, then append the terminal UNKNOWN event. These are distinct operation/ledger/audit steps; none of the event outcomes is a typed Foundation append acknowledgement.
+- Early capability-authorizer failure occurs before the broker's `started` event. Foundation authentication/assignment/scope denial evidence belongs to the Foundation authorization boundary; do not fabricate a ToolBroker denial event for that branch.
+- The D05 FND-061 disposition is mixed: policy-bound worker READ_ONLY is FOUNDATION_ONLY; policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT are WITNESS_REQUIRED subject to their stated controls; the role-only path (role ID as event actor) remains UNKNOWN / NOT_PROVABLE for attributable-actor closure. Do not interpret a role label as an employee/principal identity or imply that this disposition authorizes external adapter activation.
+
+### FND-061 test evidence and remaining gap
+
+- `tests/test_tia_foundation_audit_sink.py` directly checks the sink's action, actor, resource, Business scope, outcome, metadata exclusion and SQLite reopen persistence.
+- `tests/test_tia_tool_broker.py` contains a policy-bound worker test checking that the fake audit port receives the authenticated worker ID and attempt ID.
+- `tests/test_tia_foundation_authorizer.py` separately exercises Foundation workload authorization and policy-bound worker identity.
+- These tests do not compose a real `ToolBroker` → `FoundationRegistryToolAuditSink` → Foundation SQLite repository path. In particular, the inspected set does not prove the persisted event's actor/attempt/scope tuple from one integrated invocation, nor append rejection, append-then-error, caller-owned outer rollback, exact-event read-back, stable retry identity or restart recovery across that integrated path.
+- The separate unit tests must not be combined rhetorically into an integrated persisted-event test. A focused integration/fault suite remains a useful future evidence item, but stable identity, typed append outcomes and UNKNOWN/read-back semantics are D02-gated; do not change runtime behavior or claim conformance before the cross-domain contract is accepted.
+
+### FND-062 — TIAApplication helper fan-in
+
+**Source:** `src/tia/application.py` helper constructor row FND-062; current branch reopens the D05 decision `W1_D05_FND062_TIA_APPLICATION_HELPER_ACTION_DISPOSITION_2026-12-10.md`.
+
+- The helper's five supplemental exact actions are `tia.request.list`, `tia.discovery.candidates.list`, `tia.request.transition`, `tia.evidence.list` and `tia.verification.list`. Together with the 17 previously approved exact values, D05 FOUNDATION_ONLY covers 22 exact action values only; it is not a wildcard `tia.*` authorization.
+- The five helper calls use the authenticated Foundation-authorized employee actor, Business scope key, source-specific resource type/ID and fixed `completed` outcome. Four are read/list observations whose audit append occurs after data has been read/assembled. `tia.request.transition` appends within the Foundation repository transaction with the version-checked transition.
+- Read-after-access failure/lost acknowledgement, random event identity, lack of typed append acknowledgement, and exact transition connection/rollback proof remain D02 concerns. The D05 decision does not decide whether a read result is withheld after append failure.
+- `tia.rfq.dispatch` remains the EC-03 ApprovalRequest action and is not evidence of outbound dispatch. FND-061 `tia.tool.invoke` is a separate ToolBroker producer. EC-09 provider/model usage, EC-05 evidence registry/history, EC-10 Group Tool witness and EC-12 SecretAccessAuditEvent remain separate streams.
+
+### EC-08 closure status
+
+No EC-08 row is promoted to CONFORMANT by this pass. The bounded D05 action/actor dispositions are recorded as policy decisions only. FND-061's integrated concrete-sink test gap and D02 identity/acknowledgement/read-back/recovery gaps remain open; FND-062's source-specific read-after-access and transaction proof remain open. D04's accepted ToolBroker minimization objective remains conditional and is not silently implemented here. No runtime code, schema, API, permissions, production composition or producer migration changed.
+

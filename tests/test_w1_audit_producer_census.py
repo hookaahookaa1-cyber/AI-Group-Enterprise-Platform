@@ -22,6 +22,9 @@ class TaskOutputAuditSink(Protocol):
     def append(self, event):
         ...
 
+class AuditReconciliationReport:
+    pass
+
 class Service:
     def _audit(self, actor):
         return FoundationEvent(
@@ -51,6 +54,10 @@ def second():
             self.assertEqual(report["constructor_callable_count"], 2)
             self.assertEqual(report["constructor_callable_caller_candidate_count"], 1)
             self.assertEqual(report["audit_like_port_declaration_count"], 1)
+            self.assertNotIn(
+                "AuditReconciliationReport",
+                {item["class_name"] for item in report["audit_like_port_declarations"]},
+            )
             self.assertEqual(report["parse_error_count"], 0)
             self.assertEqual(
                 report["foundation_constructors"][0]["keyword_expressions"]["action"],

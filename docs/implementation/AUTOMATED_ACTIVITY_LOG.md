@@ -7061,3 +7061,11 @@
 - `43bbf99220b4` test(foundation): exercise registry service over PostgreSQL read ports
 
 <!-- activity-event:push:43bbf99220b4a7c817ac59198e7a8c5817d4eee5 -->
+
+## 2026-12-12T03:08:20.100Z — Push to refs/heads/refactor/foundation-registry-service-read-ports: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b00d687b45d0` ci(foundation): include registry read-port service changes
+
+<!-- activity-event:push:b00d687b45d039821bfe879255076235b5b00f24 -->

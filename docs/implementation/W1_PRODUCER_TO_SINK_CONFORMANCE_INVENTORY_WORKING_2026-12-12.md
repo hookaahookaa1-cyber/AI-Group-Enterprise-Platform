@@ -27,7 +27,7 @@ This is not yet the authoritative completed inventory: the source/call-site cens
 | Population | Current bounded evidence | Inventory treatment |
 |---|---|---|
 | Direct Foundation AuditEvent constructors | 77 rows in the D05 schedule | Enumerated below as FND-001–FND-077; per-row technical proof remains incomplete |
-| TIAApplication helper calls | 25 call expressions; 22 exact action values classified FOUNDATION_ONLY under the bounded D05 decision | Caller fan-in to FND-062; not 25 additional constructors; unlisted/dynamic values remain UNKNOWN |
+| TIAApplication helper calls | Current-main source `src/tia/application.py` blob `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5`: 26 `_audit` call expressions; 22 exact action values covered by D05 FND-062; 2 additional dynamic action alternatives remain UNKNOWN | Caller fan-in to FND-062; not additional constructors; unlisted/dynamic values remain UNKNOWN |
 | Injected/alternate audit ports | 11 ports/interfaces identified in the cross-domain status note | Separate population; not interchangeable with Foundation AuditEvent and not expanded into invented constructor rows here |
 | Wrapper/helper caller fan-in | Authorization wrappers, API routes, TIA agent and other callers | Must be linked to the owning producer row; not counted as a new sink or event constructor |
 
@@ -1321,7 +1321,7 @@ For each row, the D05 schedule is authoritative only for the exact source expres
 **D05 source row (verbatim):**
 
 ```text
-| FND-062 | src/tia/application.py:89 | EC-08 | action | resource_type | f"business:{business_id}" | "completed" | MIXED — FOUNDATION_ONLY for the 22 exact TIAApplication._audit actions enumerated in D05-W1-EC08-001 and D05-W1-FND062-001; UNKNOWN for any unlisted helper values | Research/intake/evidence/analysis remain low-friction; dispatch action does not prove external send/delivery. |
+| FND-062 | src/tia/application.py:89 | EC-08 | action | resource_type | f"business:{business_id}" | "completed" | MIXED — FOUNDATION_ONLY for the 22 exact TIAApplication._audit actions enumerated in D05-W1-EC08-001 and D05-W1-FND062-001; UNKNOWN for any unlisted helper values | Current-main source adds `tia.operational_analysis.run` / `tia.operational_analysis.reuse` at line 601; neither appears in the 22-action D05 list and both remain UNKNOWN / NOT_PROVABLE pending exact disposition. `tia.rfq.submit` is the authorization permission key; `tia.rfq.dispatch` is EC-03 ApprovalRequest action, not a TIAApplication audit event. |
 ```
 
 | Conformance dimension | Current evidence status |
@@ -1692,13 +1692,46 @@ A row may be changed from UNKNOWN only when its evidence bundle identifies:
 - named positive, negative, fault, concurrency and recovery tests;
 - exact commit SHA and successful required CI runs for the tested head.
 
-## 7. Cross-domain blockers — no implicit approval
+## 7. Cross-domain decision coverage — bounded approvals only
 
-- **D02:** PR #1257 records a delegated internal contract decision; PR #1286's consolidated proposal has no submitted Architecture/Security review or review threads. Its semantics are not cross-domain accepted. The four adapter gaps from PR #1288 remain open: begin failure without exact absence proof, caller-transaction append error identity/staging, staged receipt restart recovery, and preservation of FOUND_CONFLICT.
-- **D01:** the merged bounded ToolBroker sequencing disposition does not settle generic UNKNOWN/quarantine/incident/recovery ownership for all source classes. The wider operational state model remains a draft.
-- **D04:** the bounded EC-08 ToolBroker minimization disposition does not establish a Group-wide field allowlist, identifier bounds, retention/export/legal-hold rules or acceptance for other producer classes. The TIA application provenance proposal remains a proposal.
-- **D05:** the 77-row schedule is a bounded policy disposition, not exhaustive technical conformance. Exact actor, scope, source identity, callsite reachability and source-to-sink evidence remain incomplete.
-- **AD-040:** independent assurance is not assigned/started in the reviewed D01 draft; no independent certification is claimed.
+| Domain / evidence | Actual disposition and exact scope | What remains open for W1 |
+|---|---|---|
+| D01 EC-01–EC-04 | `D01-W1-EC01-EC04-001`: ACCEPT-WITH-CONDITIONS for operational handling objectives only | No accepted generic D01 state model, trusted incident/notification creation, runtime state machine, severity/retry/retention thresholds or production runbook |
+| D01 EC-05–EC-11 | `D01-W1-EC05-EC11-001`: ACCEPT-WITH-CONDITIONS for operational handling objectives only | Concrete source/sink/ack mapping, exact fault evidence, actual exception channel and AD-040 challenge remain conditions |
+| D01 EC-12 | `D01-W1-EC12-001`: ACCEPT-WITH-CONDITIONS for F-01/F-02 only | Does not cover all EC-12 paths; trusted exception creation/alert delivery remains unimplemented |
+| D04 EC-01–EC-04 | `D04-W1-EC01-EC04-001`: ACCEPT-WITH-CONDITIONS for records/provenance/minimization objectives | Sensitivity, record ownership, retention, legal hold, deletion, historical-read/export and access-review policy remain open |
+| D04 EC-05–EC-11 | `D04-W1-EC05-EC11-001`: ACCEPT-WITH-CONDITIONS for records/provenance objectives | Lifecycle policy values/permissions, complete source mapping, sink durability, history completeness and recovery independence remain open |
+| D04 EC-12 | `D04-W1-EC12-001`: bounded records/knowledge remit only | No retention, legal hold, deletion or historical-read permission approval |
+| D04 EC-08 ToolBroker | `D04-W1-EC08-002`: ACCEPT-WITH-CONDITIONS for the single `tia.tool.invoke` Foundation source record | Does not define the 22 TIAApplication actions, universal immutable fields, event identity preimage, general bounds or lifecycle rules |
+| D04 EC-08 TIAApplication | `D04_W1_EC08_TIA_COMMERCIAL_APPLICATION_AUDIT_PROVENANCE_PROPOSAL_2026-12-09.md`: PROPOSAL / NOT ACCEPTED | Field-by-field source provenance, read-after-access, transaction/external-effect separation and minimization have not received a bounded D04 decision for this producer |
+| D05 EC-08 TIAApplication | `D05-W1-EC08-001` plus `D05-W1-FND062-001`: 22 exact TIAApplication action values have FOUNDATION_ONLY policy disposition | Does not approve any unlisted/dynamic value; no technical conformance, typed ack or sink acceptance |
+| D05 FND-061 ToolBroker | Exact actor/effect branches only; role-only `role_id` remains UNKNOWN / NOT_PROVABLE | No generic actor equivalence, typed non-human actor schema or live witness mapping |
+| Architecture/Security D02 | `ARCHSEC-W1-D02-001` review of five design semantics accepts them for continued planning with conditions; later Owner-led current-main challenge of PR #1286 + #1288 records D02 NOT CROSS-DOMAIN ACCEPTED | R1–R8 remain open, including source identity, field allowlist, transaction-owner binding, begin ambiguity, restart recovery, conflict preservation, exact absence proof and source/stream isolation |
+| Architecture/Security cross-class | `ARCHSEC-W1-CROSS-CLASS-ENVELOPE-001`: REVIEWED-WITH-BLOCKERS | Source coverage, actor/scope binding, denial preservation, durable append, complete history, trusted incident creation, records lifecycle, independent failure domains remain open |
+| AD-040 | NOT ASSIGNED / NOT STARTED in the reviewed D01 draft and cross-class review | No independent assurance or certification claimed |
+
+### 7.1 Current-main TIAApplication action delta
+
+The current-main file `src/tia/application.py` was re-fetched at blob `ff3bbe5f870c07faa3b79c81bc772ad79c3574f5` (624 lines). It contains 26 `self._audit(...)` call expressions. The 22 exact TIAApplication action values covered by D05 FND-062 remain the only values with the bounded FOUNDATION_ONLY policy disposition.
+
+The current source additionally emits a conditional action expression at line 601:
+
+- `tia.operational_analysis.run`
+- `tia.operational_analysis.reuse`
+
+Neither exact value is listed in D05-W1-EC08-001 or D05-W1-FND062-001. They are therefore UNKNOWN / NOT_PROVABLE for D05 policy classification and must not inherit approval from `tia.analysis.run`. The authorization permission checked by the method is `tia.analysis.run`, but the audit action is the separate `tia.operational_analysis.*` value. The audit records an `operational_assessment` resource and its assessment ID. Keep those facts distinct.
+
+Other nearby strings are also separate: `tia.rfq.submit` is an authorization permission key; `tia.rfq.dispatch` is the EC-03 ApprovalRequest action; neither is the TIAApplication Foundation audit action `tia.rfq.submit_for_approval`. `tia.tool.invoke` is the separate ToolBroker Foundation producer, not a TIAApplication helper action.
+
+**Required closure:** D05 must issue an exact disposition for the two operational-assessment action values (or explicitly exclude them from the witness schedule while retaining their Foundation source record). Until then, keep them UNKNOWN. No wildcard or semantic inheritance is permitted.
+
+### 7.2 D02 status reconciliation
+
+The 9-Dec Architecture/Security review of the five D02 semantics accepted the design direction for continued planning only. It did not accept the later consolidated PR #1286 plus PR #1288 adapter findings. The 10-Dec Owner-led current-main challenge explicitly records D02 as NOT CROSS-DOMAIN ACCEPTED and lists R1–R8 as OPEN. Therefore the existence of the earlier five-semantic review must not be represented as approval to implement the four SQLite corrections. The adapter findings remain the exact worklist; implementation remains held pending the applicable D02/D04/D05/D01 and Architecture/Security disposition.
+
+### 7.3 D01/D04 status reconciliation
+
+The bounded D01 and D04 EC-class reviews are usable decisions within their stated remits. They do not accept the consolidated D01 draft as a generic operational state machine and do not accept the TIAApplication D04 provenance proposal. Preserve the source-specific D04 ToolBroker decision separately from the TIAApplication proposal. No retention, legal hold, deletion, export, historical-read permission, severity, paging, retry-count, RTO or RPO value is inferred.
 
 ## 8. Next integrated W1 work sequence
 

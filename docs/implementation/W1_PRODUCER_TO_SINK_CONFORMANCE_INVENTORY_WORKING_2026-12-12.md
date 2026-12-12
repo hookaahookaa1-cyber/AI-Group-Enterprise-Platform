@@ -1,0 +1,1714 @@
+# W1 Producer-to-Sink Conformance Inventory — working baseline
+
+**Date:** 12 December 2026  
+**Repository baseline:** `main` at `cb6671bceb145776c0d245eae36ccc039eb749b2`  
+**Source schedule:** `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` (77 bounded direct `AuditEvent` constructor rows)  
+**Status:** WORKING INVENTORY / INCOMPLETE — NOT AN ACCEPTANCE, CERTIFICATION OR PRODUCER-MIGRATION AUTHORIZATION
+
+## 1. Purpose and use
+
+This document turns the existing D05 row-level policy schedule into a traceable producer-to-sink conformance worklist. It deliberately preserves the exact D05 source rows and records missing conformance evidence as UNKNOWN rather than inferring it from an event class, action name, scope string, merged test, or a different producer.
+
+This is not yet the authoritative completed inventory: the source/call-site census is bounded, actor/scope/transaction/sink/read-back/recovery evidence has not been mapped for every row, and the 11 injected/alternate audit ports remain a separate inventory population. No producer is declared conformant by this document.
+
+## 2. Governing constraints
+
+1. Keep Foundation `AuditEvent`, Group Tool witness, `SecretAccessAuditEvent`, Task Output audit, TIA source outboxes and relay copies as distinct source/sink paths. Never count a relay copy as a new business event or treat one sink's acknowledgement as another sink's receipt.
+2. Preserve D05's exact action/resource/outcome finite sets. Unlisted dynamic values remain UNKNOWN; no wildcard expansion.
+3. Treat actor identity and actor kind as separate facts. Do not equate employee, principal, worker, role, service or credential identifiers without an approved trusted mapping.
+4. Treat `scope_key` / `scope_ref` as opaque source values. No delimiter parsing, prefix matching, mutable-current-state ancestry inference or scope widening.
+5. Separate operation outcome, source append outcome, Foundation relay outcome, witness receipt, recovery/history completeness, incident creation and notification delivery.
+6. UNKNOWN, FOUND_CONFLICT, incomplete history or contradictory evidence is a hold/quarantine condition; no blind retry, replacement identity or replay.
+7. SQLite and in-memory adapters are reference/test evidence only. They do not prove production durability, independent witness custody, production adapter conformance or W0/W1 acceptance.
+8. No runtime/API/schema/permission/provider/credential/key/retention/export/deployment change or producer migration is authorized by this inventory.
+
+## 3. Inventory populations — do not combine counts
+
+| Population | Current bounded evidence | Inventory treatment |
+|---|---|---|
+| Direct Foundation AuditEvent constructors | 77 rows in the D05 schedule | Enumerated below as FND-001–FND-077; per-row technical proof remains incomplete |
+| TIAApplication helper calls | 25 call expressions; 22 exact action values classified FOUNDATION_ONLY under the bounded D05 decision | Caller fan-in to FND-062; not 25 additional constructors; unlisted/dynamic values remain UNKNOWN |
+| Injected/alternate audit ports | 11 ports/interfaces identified in the cross-domain status note | Separate population; not interchangeable with Foundation AuditEvent and not expanded into invented constructor rows here |
+| Wrapper/helper caller fan-in | Authorization wrappers, API routes, TIA agent and other callers | Must be linked to the owning producer row; not counted as a new sink or event constructor |
+
+## 4. Per-row source inventory and conformance gaps
+
+For each row, the D05 schedule is authoritative only for the exact source expression and bounded policy disposition shown. The additional dimensions are intentionally marked UNKNOWN until supported by source code, reachable caller tests, contract evidence and exact-head CI.
+
+### FND-001
+
+**D05 source row (verbatim):**
+
+```text
+| FND-001 | src/group_foundation/access_control.py:139 | EC-02 | "access.grant" | "permission_grant" | self.scope_key(grant.business_id) | "approved" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-002
+
+**D05 source row (verbatim):**
+
+```text
+| FND-002 | src/group_foundation/access_control.py:152 | EC-02 | "access.revoke" | "permission_grant" | self.scope_key(grant.business_id) | "completed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-003
+
+**D05 source row (verbatim):**
+
+```text
+| FND-003 | src/group_foundation/access_control.py:161 | EC-02 | permission | "business" | f"business:{business_id}" | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-004
+
+**D05 source row (verbatim):**
+
+```text
+| FND-004 | src/group_foundation/access_control.py:170 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-005
+
+**D05 source row (verbatim):**
+
+```text
+| FND-005 | src/group_foundation/access_control.py:179 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-006
+
+**D05 source row (verbatim):**
+
+```text
+| FND-006 | src/group_foundation/access_control.py:187 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-007
+
+**D05 source row (verbatim):**
+
+```text
+| FND-007 | src/group_foundation/access_control.py:196 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-008
+
+**D05 source row (verbatim):**
+
+```text
+| FND-008 | src/group_foundation/access_control.py:210 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-009
+
+**D05 source row (verbatim):**
+
+```text
+| FND-009 | src/group_foundation/access_control.py:226 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-010
+
+**D05 source row (verbatim):**
+
+```text
+| FND-010 | src/group_foundation/access_control.py:241 | EC-02 | permission | "business" | self.scope_key(business_id) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-011
+
+**D05 source row (verbatim):**
+
+```text
+| FND-011 | src/group_foundation/access_control.py:249 | EC-02 | permission | "business" | self.scope_key(business_id) | "allowed" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-012
+
+**D05 source row (verbatim):**
+
+```text
+| FND-012 | src/group_foundation/permission_governance.py:57 | EC-02 | "authority_rule.create" | "approval_authority_rule" | scope_key | "draft" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-013
+
+**D05 source row (verbatim):**
+
+```text
+| FND-013 | src/group_foundation/permission_governance.py:87 | EC-02 | "authority_rule.transition" | "approval_authority_rule" | current.scope_key | target.value | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-014
+
+**D05 source row (verbatim):**
+
+```text
+| FND-014 | src/group_foundation/permission_governance.py:109 | EC-04 | "permission_catalog.create" | "permission_definition" | "governance:permission_catalog" | "draft" | WITNESS_REQUIRED | Permission-catalogue/control configuration change; exact scope/version and independent witness evidence gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-015
+
+**D05 source row (verbatim):**
+
+```text
+| FND-015 | src/group_foundation/permission_governance.py:142 | EC-04 | "permission_catalog.transition" | "permission_definition" | "governance:permission_catalog" | target.value | WITNESS_REQUIRED | Permission-catalogue/control configuration change; exact scope/version and independent witness evidence gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-016
+
+**D05 source row (verbatim):**
+
+```text
+| FND-016 | src/group_foundation/permission_governance.py:187 | EC-02 | "role_permission.grant" | "role_permission" | (f"business:{mapping.scope.business_id}" if mapping.scope.business_id | "approved" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-017
+
+**D05 source row (verbatim):**
+
+```text
+| FND-017 | src/group_foundation/permission_governance.py:203 | EC-02 | "role_permission.revoke" | "role_permission" | f"group:{mapping.scope.group_id}" | "revoked" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-018
+
+**D05 source row (verbatim):**
+
+```text
+| FND-018 | src/group_foundation/approval_workflow.py:82 | EC-03 | "provider_usage_overrun_artifact.create" | "provider_usage_overrun_approval" | request.scope_key | "pending" | FOUNDATION_ONLY | Pending artifact creation is preparatory, not approval or spend authorization. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-019
+
+**D05 source row (verbatim):**
+
+```text
+| FND-019 | src/group_foundation/approval_workflow.py:148 | EC-03 | "approval_request.create" | "approval_request" | scope_key | "draft" | FOUNDATION_ONLY | Draft/evidence attachment/withdrawal; retain native Foundation history without adding witness friction. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-020
+
+**D05 source row (verbatim):**
+
+```text
+| FND-020 | src/group_foundation/approval_workflow.py:228 | EC-03 | "approval_request.evidence.attach" | "approval_request" | request.scope_key | "attached" | FOUNDATION_ONLY | Draft/evidence attachment/withdrawal; retain native Foundation history without adding witness friction. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-021
+
+**D05 source row (verbatim):**
+
+```text
+| FND-021 | src/group_foundation/approval_workflow.py:253 | EC-03 | "approval_request.submit" | "approval_request" | request.scope_key | "submitted" | WITNESS_REQUIRED | Governed review/final decision or exceptional usage approval/revocation; this does not authorize the underlying external action. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-022
+
+**D05 source row (verbatim):**
+
+```text
+| FND-022 | src/group_foundation/approval_workflow.py:291 | EC-03 | "approval_request.review" | "approval_request" | request.scope_key | target.value | WITNESS_REQUIRED | Governed review/final decision or exceptional usage approval/revocation; this does not authorize the underlying external action. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-023
+
+**D05 source row (verbatim):**
+
+```text
+| FND-023 | src/group_foundation/approval_workflow.py:336 | EC-03 | "provider_usage_overrun_artifact.approve" | "provider_usage_overrun_approval" | request.scope_key | "approved" | WITNESS_REQUIRED | Governed review/final decision or exceptional usage approval/revocation; this does not authorize the underlying external action. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-024
+
+**D05 source row (verbatim):**
+
+```text
+| FND-024 | src/group_foundation/approval_workflow.py:343 | EC-03 | "approval_request.final_decision" | "approval_request" | request.scope_key | target.value | WITNESS_REQUIRED | Governed review/final decision or exceptional usage approval/revocation; this does not authorize the underlying external action. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-025
+
+**D05 source row (verbatim):**
+
+```text
+| FND-025 | src/group_foundation/approval_workflow.py:365 | EC-03 | "approval_request.withdraw" | "approval_request" | request.scope_key | "withdrawn" | FOUNDATION_ONLY | Draft/evidence attachment/withdrawal; retain native Foundation history without adding witness friction. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-026
+
+**D05 source row (verbatim):**
+
+```text
+| FND-026 | src/group_foundation/approval_workflow.py:396 | EC-03 | "provider_usage_overrun_artifact.revoke" | "provider_usage_overrun_approval" | request.scope_key | "revoked" | WITNESS_REQUIRED | Governed review/final decision or exceptional usage approval/revocation; this does not authorize the underlying external action. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-027
+
+**D05 source row (verbatim):**
+
+```text
+| FND-027 | src/group_foundation/approval_workflow.py:453 | EC-03 | "approval.record" | "approval" | approval.scope_key | "approved" | WITNESS_REQUIRED | Governed review/final decision or exceptional usage approval/revocation; this does not authorize the underlying external action. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-028
+
+**D05 source row (verbatim):**
+
+```text
+| FND-028 | src/group_foundation/scoped_access.py:145 | EC-02 | permission | resource_type | self.scope_key_for(scope) | "denied" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-029
+
+**D05 source row (verbatim):**
+
+```text
+| FND-029 | src/group_foundation/scoped_access.py:198 | EC-02 | permission | resource_type | self.scope_key_for(scope) | "allowed" | UNKNOWN / NOT_PROVABLE | Caller/catalogue-supplied permission value; finite active catalogue and all reachable callers are unproven. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-030
+
+**D05 source row (verbatim):**
+
+```text
+| FND-030 | src/group_foundation/scoped_access.py:225 | EC-02 | "permission.grant" | resource_type | self.scope_key_for(scope) | "allowed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-031
+
+**D05 source row (verbatim):**
+
+```text
+| FND-031 | src/group_foundation/scoped_access.py:243 | EC-02 | "permission.revoke" | resource_type | self.scope_key_for(grant.scope) | "allowed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-032
+
+**D05 source row (verbatim):**
+
+```text
+| FND-032 | src/group_foundation/request_boundary.py:86 | EC-01 | "identity.authentication.failure" | "authentication_attempt" | "identity" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-033
+
+**D05 source row (verbatim):**
+
+```text
+| FND-033 | src/group_foundation/request_boundary.py:99 | EC-01 | "request.authentication_boundary.denied" | "authenticated_request" | "identity" | "denied" | WITNESS_REQUIRED | D05-W1-EC01-002 classifies this exact trusted request-context/session revalidation denial under EC-01; D02 append/identity semantics, D04 field minimization, exact opaque-scope resolution, Architecture/Security and AD-040 remain gating conditions. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-034
+
+**D05 source row (verbatim):**
+
+```text
+| FND-034 | src/group_foundation/workforce_identity.py:58 | EC-02 | "access.revoke.identity_lifecycle" | "permission_grant" | f"business:{grant.business_id}" | "completed" | WITNESS_REQUIRED | Access/permission/authority change; exact source actor/scope/transaction and metadata-linkage contract still gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-035
+
+**D05 source row (verbatim):**
+
+```text
+| FND-035 | src/group_foundation/workforce_identity.py:65 | EC-01 | "identity.lifecycle.transition" | "principal_identity" | f"employee:{identity.employee_id}" | target.value | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-036
+
+**D05 source row (verbatim):**
+
+```text
+| FND-036 | src/group_foundation/application.py:125 | EC-01 | "identity.authentication.failure" | "authentication_attempt" | "identity" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-037
+
+**D05 source row (verbatim):**
+
+```text
+| FND-037 | src/group_foundation/application.py:142 | EC-01 | "identity.authentication.denied" | "principal_identity" | f"employee:{principal.employee_id}" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-038
+
+**D05 source row (verbatim):**
+
+```text
+| FND-038 | src/group_foundation/application.py:166 | EC-01 | "identity.authentication.success" | "identity_session" | f"employee:{principal.employee_id}" | "authenticated" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-039
+
+**D05 source row (verbatim):**
+
+```text
+| FND-039 | src/group_foundation/application.py:186 | EC-01 | "identity.workload.authentication.failure" | "workload_credential" | "identity:workload" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-040
+
+**D05 source row (verbatim):**
+
+```text
+| FND-040 | src/group_foundation/application.py:207 | EC-01 | "identity.workload.authentication.denied" | "workload_identity" | f"employee:{principal.employee_id}" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-041
+
+**D05 source row (verbatim):**
+
+```text
+| FND-041 | src/group_foundation/application.py:231 | EC-01 | "identity.workload.assignment.denied" | "workload_identity" | f"business:{scope.business_id}" | "denied" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-042
+
+**D05 source row (verbatim):**
+
+```text
+| FND-042 | src/group_foundation/application.py:250 | EC-01 | "identity.workload.authentication.success" | "workload_identity" | f"employee:{principal.employee_id}" | "authenticated" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-043
+
+**D05 source row (verbatim):**
+
+```text
+| FND-043 | src/group_foundation/application.py:349 | EC-01 | "identity_session.revoke_boundary_validation_failure" | "identity_session" | f"employee:{context.principal.employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-044
+
+**D05 source row (verbatim):**
+
+```text
+| FND-044 | src/group_foundation/application.py:410 | EC-01 | "identity_session.revoke_self" | "identity_session" | f"employee:{employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-045
+
+**D05 source row (verbatim):**
+
+```text
+| FND-045 | src/group_foundation/application.py:430 | EC-01 | "identity_session.revoke_admin" | "identity_session" | f"employee:{session.employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-046
+
+**D05 source row (verbatim):**
+
+```text
+| FND-046 | src/group_foundation/application.py:449 | EC-01 | "identity_session.inventory" | "employee" | f"employee:{employee_id}" | "read" | FOUNDATION_ONLY | Read-only inventory; preserve native access history without witness gating. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-047
+
+**D05 source row (verbatim):**
+
+```text
+| FND-047 | src/group_foundation/application.py:482 | EC-01 | "identity_session.revoke_employee" | "identity_session" | f"employee:{employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-048
+
+**D05 source row (verbatim):**
+
+```text
+| FND-048 | src/group_foundation/application.py:509 | EC-01 | "external_identity.bind" | "external_identity_binding" | f"employee:{binding.employee_id}" | "active" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-049
+
+**D05 source row (verbatim):**
+
+```text
+| FND-049 | src/group_foundation/application.py:549 | EC-01 | "identity_session.revoke_external_identity" | "identity_session" | f"employee:{binding.employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-050
+
+**D05 source row (verbatim):**
+
+```text
+| FND-050 | src/group_foundation/application.py:557 | EC-01 | "external_identity.state" | "external_identity_binding" | f"employee:{binding.employee_id}" | "active" if active else "inactive" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-051
+
+**D05 source row (verbatim):**
+
+```text
+| FND-051 | src/group_foundation/application.py:586 | EC-05 | f"evidence.{action}" | "evidence" | scope_key | outcome | EXCLUDED_WITH_REASON | Evidence resource lifecycle uses a resource-reference scope; excluded from this organizational-scope witness schedule, not from native evidence controls. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-052
+
+**D05 source row (verbatim):**
+
+```text
+| FND-052 | src/group_foundation/application.py:946 | EC-05 | "audit_history.read" | "audit_history" | "governance:audit" | "allowed" if is_owner else "denied" | EXCLUDED_WITH_REASON | Owner-only read observation; no export/download permission or witness requirement inferred. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-053
+
+**D05 source row (verbatim):**
+
+```text
+| FND-053 | src/group_foundation/application.py:1001 | EC-01 | "identity_session.revoke_lifecycle" | "identity_session" | f"employee:{identity.employee_id}" | "revoked" | WITNESS_REQUIRED | Authentication, identity binding/lifecycle or session revocation is a trust-boundary event; identity scope is not organizational scope and exact mapping gates implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-054
+
+**D05 source row (verbatim):**
+
+```text
+| FND-054 | src/group_foundation/application.py:1020 | EC-06 (principal_identity→EC-01; assignment deferred) | f"registry.owner_write.{resource_type}" | resource_type | scope_key | "created" | MIXED — WITNESS_REQUIRED for Group/Company/Business/LegalEntity/Department/Employee/Role/ReportingRelationship; UNKNOWN for assignment and EC-01 principal_identity | Only eight structural resources are approved in EC-06. Exact dynamic value set and opaque scope binding remain gates. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-055
+
+**D05 source row (verbatim):**
+
+```text
+| FND-055 | src/group_foundation/governance.py:240 | EC-03 / EC-04 | {decision.create, decision.transition, policy.create, policy.transition} | {decision, policy} | scope_key validated on create; persisted record scope on transition | created / target.value | MIXED — FOUNDATION_ONLY for decision.create and policy.create; decision.transition WITNESS_REQUIRED for submitted/under_review/approved/rejected/deferred/superseded and FOUNDATION_ONLY for withdrawn; policy.transition WITNESS_REQUIRED for active/inactive/retired | Exact four callers and finite outcome sets are source-verified under D05-W1-FND055-001; D02 actor/principal, authorization, append/ack, stable identity, correlation and D04 rationale conditions remain open. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-056
+
+**D05 source row (verbatim):**
+
+```text
+| FND-056 | src/group_foundation/evidence.py:230 | EC-05 | "evidence.register" | "evidence" | scope_key | "stored_unverified" | EXCLUDED_WITH_REASON | Evidence resource lifecycle uses a resource-reference scope; excluded from this organizational-scope witness schedule, not from native evidence controls. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-057
+
+**D05 source row (verbatim):**
+
+```text
+| FND-057 | src/group_foundation/evidence.py:323 | EC-05 | "evidence.integrity_check" | "evidence" | scope_key | updated.status.value | EXCLUDED_WITH_REASON | Evidence resource lifecycle uses a resource-reference scope; excluded from this organizational-scope witness schedule, not from native evidence controls. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-058
+
+**D05 source row (verbatim):**
+
+```text
+| FND-058 | src/group_foundation/sod_policy_registry.py:141 | EC-04 | "foundation.sod_policy.create_draft" | "foundation_sod_policy" | f"group:{policy.group_id}" | "draft" | FOUNDATION_ONLY | Draft creation is preparatory; preserve Foundation source record. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-059
+
+**D05 source row (verbatim):**
+
+```text
+| FND-059 | src/group_foundation/sod_policy_registry.py:210 | EC-04 | "foundation.sod_policy.approve" | "foundation_sod_policy" | f"group:{current.policy.group_id}" | "approved" | WITNESS_REQUIRED | Approved SoD policy changes control enforcement; exact group scope and Owner attribution gate implementation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-060
+
+**D05 source row (verbatim):**
+
+```text
+| FND-060 | src/group_foundation/registry_service.py:18 | EC-06 (principal_identity→EC-01; assignment deferred) | f"registry.create.{resource_type}" | resource_type | scope_key | "created" | MIXED — FOUNDATION_ONLY for eight approved resources; UNKNOWN for assignment and EC-01 principal_identity | System-level creation remains Foundation-only in this schedule; no wildcard resource type. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-061
+
+**D05 source row (verbatim):**
+
+```text
+| FND-061 | src/tia/agents/audit_sink.py:71 | EC-08 | "tia.tool.invoke" | "tia_tool_invocation" | scope_key | outcome | MIXED — FOUNDATION_ONLY for policy-bound READ_ONLY; WITNESS_REQUIRED for policy-bound INTERNAL_WRITE / EXTERNAL_SIDE_EFFECT; UNKNOWN / NOT_PROVABLE for role-only actor form across all effect classes | D05-W1-FND061-001; policy-bound worker actor is employee-bound in the integrated reference test, while role-only role_id is not accepted for attributable-actor closure; D02 must bind actor kind/effect class and preserve role/worker distinction. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-062
+
+**D05 source row (verbatim):**
+
+```text
+| FND-062 | src/tia/application.py:89 | EC-08 | action | resource_type | f"business:{business_id}" | "completed" | MIXED — FOUNDATION_ONLY for the 22 exact TIAApplication._audit actions enumerated in D05-W1-EC08-001 and D05-W1-FND062-001; UNKNOWN for any unlisted helper values | Research/intake/evidence/analysis remain low-friction; dispatch action does not prove external send/delivery. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-063
+
+**D05 source row (verbatim):**
+
+```text
+| FND-063 | src/tia/agents/reconciliation_outbox.py:53 | EC-09 | f"tia.provider_reconciliation.{entry['action'].lower()}" | ReconciliationOutboxRelay.RESOURCE_TYPE | scope_key | entry["outcome"] | MIXED — WITNESS_REQUIRED for settle_confirmed_result/owner_approved_usage_overrun; FOUNDATION_ONLY for release_confirmed_not_executed; UNKNOWN otherwise | Finite reconciliation lifecycle; policy eligibility only, no paid provider use or spend authorization. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-064
+
+**D05 source row (verbatim):**
+
+```text
+| FND-064 | src/tia/agents/reconciliation_outbox.py:142 | EC-09 | action | "tia_provider_usage" | f"business:{entry['business_id']}" | entry["outcome"] | MIXED — WITNESS_REQUIRED for settled; FOUNDATION_ONLY for reservation_recorded/released_before_invocation; UNKNOWN otherwise | Finite provider usage lifecycle; no paid provider or spending authorization. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-065
+
+**D05 source row (verbatim):**
+
+```text
+| FND-065 | src/tia/agents/model_usage_audit.py:220 | EC-09 | f"tia.model_usage.{item.event_type}" | "tia_model_usage" | self._scope_key(item) | item.lifecycle_status | MIXED — WITNESS_REQUIRED for invocation_counted/invocation_outcome_uncertain; FOUNDATION_ONLY for reservation_created/released_before_invocation; UNKNOWN otherwise | Actual/uncertain invocation accounting is material; no provider spend is authorized. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-066
+
+**D05 source row (verbatim):**
+
+```text
+| FND-066 | src/group_operating_systems/catalog/approval_application.py:422 | EC-03 | "catalog.approval.case.created" | "catalog_approval_case" | self._scope_key(scope) | "created" | FOUNDATION_ONLY | Case creation is preparatory, not final decision or activation. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-067
+
+**D05 source row (verbatim):**
+
+```text
+| FND-067 | src/group_operating_systems/catalog/approval_application.py:476 | EC-03 | "catalog.approval.case.read" | "catalog_approval_case" | self._scope_key(case.scope) | "read" | EXCLUDED_WITH_REASON | Read-only case/event access; no witness friction. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-068
+
+**D05 source row (verbatim):**
+
+```text
+| FND-068 | src/group_operating_systems/catalog/approval_application.py:488 | EC-03 | "catalog.approval.events.read" | "catalog_approval_case" | self._scope_key(case.scope) | "read" | EXCLUDED_WITH_REASON | Read-only case/event access; no witness friction. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-069
+
+**D05 source row (verbatim):**
+
+```text
+| FND-069 | src/group_operating_systems/catalog/approval_application.py:540 | EC-03 | f"catalog.approval.{event}" | "catalog_approval_case" | self._scope_key(case.scope) | updated.status.value | MIXED — WITNESS_REQUIRED for submitted/reviewed/ceo_decision/director_decision; FOUNDATION_ONLY for withdrawn; UNKNOWN otherwise | Exact catalog state-event values only; read events remain excluded. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-070
+
+**D05 source row (verbatim):**
+
+```text
+| FND-070 | src/group_operating_systems/strategy/venture_task_binding_application.py:342 | EC-07 | "venture.task_binding.proposed" | "venture_task_binding" | self._scope_key(plan.scope) | "proposed" | FOUNDATION_ONLY | Internal planning/task-binding proposal or review; no external/financial commitment evidenced. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-071
+
+**D05 source row (verbatim):**
+
+```text
+| FND-071 | src/group_operating_systems/strategy/venture_task_binding_application.py:397 | EC-07 | "venture.task_binding.reviewed" | "venture_task_binding" | self._scope_key(proposal.scope) | review.outcome.value | FOUNDATION_ONLY | Internal planning/task-binding proposal or review; no external/financial commitment evidenced. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-072
+
+**D05 source row (verbatim):**
+
+```text
+| FND-072 | src/group_operating_systems/strategy/venture_task_binding_application.py:415 | EC-07 | "venture.task_binding.read" | "venture_task_binding" | self._scope_key(proposal.scope) | "read" | EXCLUDED_WITH_REASON | Read/list observation; no witness gate. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-073
+
+**D05 source row (verbatim):**
+
+```text
+| FND-073 | src/group_operating_systems/strategy/venture_task_binding_application.py:432 | EC-07 | "venture.task_binding.list" | "venture_evaluation_plan" | self._scope_key(plan.scope) | "read" | EXCLUDED_WITH_REASON | Read/list observation; no witness gate. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-074
+
+**D05 source row (verbatim):**
+
+```text
+| FND-074 | src/group_operating_systems/strategy/company_provisioning.py:389 | EC-07 | "company_factory.provision" | "company_provisioning" | scope_key | record.status.value | WITNESS_REQUIRED | D05-W1-FND074-001: exact Owner-approved Company Factory provisioning creates Company/Business plus provisioning record and emits registered_planned; no legal formation or launch inference. SQLite reference successful-COMMIT/lost-ack retry is covered; D02 typed acknowledgement/read-back, D04 reason minimization, independent assurance and production conformance remain open. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-075
+
+**D05 source row (verbatim):**
+
+```text
+| FND-075 | src/group_operating_systems/workforce/company_factory_fit_service.py:189 | EC-07 | "company_factory.workforce_fit.assess" | "company_workforce_fit_assessment" | f"business:{preparation.business_id}" | result.status.value | FOUNDATION_ONLY | Assessment output, not provisioning or legal commitment. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-076
+
+**D05 source row (verbatim):**
+
+```text
+| FND-076 | src/group_operating_systems/strategy/company_factory_owner_decision.py:272 | EC-03 | "company_factory.owner_decision.create" | "company_factory_owner_decision" | f"business:{scope.business_id}" | "draft" | FOUNDATION_ONLY | Draft Owner-decision preparation artifact, not final decision or commitment. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+### FND-077
+
+**D05 source row (verbatim):**
+
+```text
+| FND-077 | src/group_operating_systems/strategy/company_factory_workforce_preparation.py:469 | EC-07 | "company_factory.workforce_preparation.create" | "company_workforce_preparation" | f"business:{decision.business_id}" | "draft" | FOUNDATION_ONLY | Workforce-preparation artifact, not a final staffing commitment. |
+```
+
+| Conformance dimension | Current evidence status |
+|---|---|
+| Producer/action/resource/policy disposition | See verbatim D05 row above; bounded policy classification only |
+| Stable source event / transition identity | UNKNOWN — not established by this row schedule |
+| Actor kind and authenticated identity namespace | UNKNOWN — requires source/context/caller proof |
+| Exact scope provenance and historical ancestry | UNKNOWN — row expression is not a trusted scope-resolution proof |
+| Transaction owner and atomicity boundary | UNKNOWN — requires call-path and same-connection/UoW evidence |
+| Sink identity and source-vs-relay separation | UNKNOWN — must be traced to concrete repository/port and kept distinct from witness/outbox copies |
+| Typed append acknowledgement | UNKNOWN — no row-level acknowledgement evidence recorded here |
+| Exact-event read-back / completeness proof | UNKNOWN — no row-level read-back evidence recorded here |
+| Retry, restart, quarantine and recovery behavior | UNKNOWN — requires D01/D02 source-specific evidence |
+| Named tests and exact-head CI | NOT MAPPED — must be linked before row can be marked conformant |
+
+
+## 5. Separate 11-port inventory — source-specific and not Foundation constructors
+
+The last bounded source revalidation is `W1_D02_11_AUDIT_PORTS_CURRENT_MAIN_REVALIDATION_2026-12-10.md`, whose stated baseline was main `c1f600b7395b7627f51aa24aff2141ef8be03b29`. It predates the current 12-Dec main tip. The paths/line references below are therefore a traceable prior review baseline, not a claim that every port was re-read at the 12-Dec tip. Revalidate exact SHAs/call sites before row closure.
+
+| Port | Source path / observed call sites at 10-Dec review | D05 disposition at that review | Key sink/transaction/identity gap |
+|---|---|---|---|
+| WorkloadExchangeAuditSink | `src/group_foundation/cloud_run_workload_identity.py:94,98` | DEFERRED — candidate EC-01 only | No event ID, correlation, exact org scope, stream/version or typed ack; issue may succeed before audit failure; no concrete sink/composition established |
+| TaskCreationAuditSink | `src/group_operating_systems/tasks/application.py:140` | NOT INCLUDED in EC-07 | Shared transaction covers task/contracts, not proven to include injected sink; concrete sink/stream not identified |
+| TaskTransitionAuditSink | `src/group_operating_systems/tasks/lifecycle_application.py:275` | NOT INCLUDED in EC-07 | Transaction covers task/contract/capacity operations; sink connection is not verified |
+| TaskOutputAuditSink | `src/group_operating_systems/tasks/outputs.py:459,488,523,595` | INCLUDED only for five exact EC-07 actions: `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted`, `output.review.rejected` | Port remains injected; no concrete durable sink/composition or typed acknowledgement established |
+| HandoffAuditSink | `src/group_operating_systems/tasks/handoffs.py:636,747` | NOT INCLUDED in EC-07 | Shared handoff/task transaction does not prove sink connection; no concrete sink/stream identified |
+| OperationsReadAuditSink | `src/group_operating_systems/operations/query_service.py:131` | NOT INCLUDED in EC-07 | Called after query result assembly; no typed receipt or concrete sink backing established |
+| EvaluationRunAuditSink | `src/group_operating_systems/evaluation/runner.py:369,380,458` | NOT INCLUDED in EC-07 | Start/completion around execution; run repository and audit sink are independent injected dependencies; no exact scope field observed |
+| TalentProfileAuditSink | `src/group_operating_systems/hr/service.py:117,148,173,199` | UNCLASSIFIED | Employee/talent data purpose/minimization and D05 class unresolved; sink connection not verified |
+| AgentCapabilityProfileAuditSink | `src/group_operating_systems/workforce/agent_service.py:108,137,162` | UNCLASSIFIED | Agent workforce profile is distinct from human talent profile; D05/D04 class and purpose unresolved |
+| TalentMatchAuditSink | `src/group_operating_systems/hr/matching.py:281,301,313` | UNCLASSIFIED | Capacity reservation ordering, source transaction and sink are not established |
+| AgentCapabilityMatchAuditSink | `src/group_operating_systems/workforce/agent_matching.py:217,237,250` | UNCLASSIFIED | Concurrency reservation ordering, source transaction and sink are not established |
+
+The 10-Dec review reports that bounded constructor searches found test compositions only for the reviewed service constructors; this does not prove absence of alternate factories, reflection, external launch configuration or hosted wiring. It also confirms that no one of these ports is approved for a Foundation-to-Group-Tool witness bridge.
+
+### 5.1 Per-port closure rule
+
+Each of the eleven ports requires its own exact record of source event/action/outcome, actor namespace, scope shape, call order, source transaction, sink composition, acknowledgement, read-back/recovery and tests. A shared interface name or shared transaction context does not establish sink participation. The four workforce/talent ports remain unclassified; do not assign them to EC-06/EC-07 by inference. The five Task Output actions remain the only exact D05 inclusion in this eleven-port population, and even those are not implementation-conformant until a concrete durable sink and its acknowledgement are proven.
+
+## 6. Acceptance evidence required to close an inventory row
+
+A row may be changed from UNKNOWN only when its evidence bundle identifies:
+
+- exact source file, symbol, call site and reachable caller boundary;
+- immutable source identity and event-class/action/resource/outcome semantics;
+- authenticated actor kind and identity namespace, including spoofing/role-only negative cases;
+- exact scope value and authoritative versioned mapping where canonical ancestry is required;
+- actual transaction owner, connection identity and commit/rollback boundary;
+- concrete sink and typed acknowledgement, without conflating source, relay and witness;
+- exact same-identity read-back with same-content, conflicting-content, complete-absence and unavailable outcomes;
+- source-specific retry/no-replay, restart, quarantine and D01 operator handoff;
+- named positive, negative, fault, concurrency and recovery tests;
+- exact commit SHA and successful required CI runs for the tested head.
+
+## 7. Cross-domain blockers — no implicit approval
+
+- **D02:** PR #1257 records a delegated internal contract decision; PR #1286's consolidated proposal has no submitted Architecture/Security review or review threads. Its semantics are not cross-domain accepted. The four adapter gaps from PR #1288 remain open: begin failure without exact absence proof, caller-transaction append error identity/staging, staged receipt restart recovery, and preservation of FOUND_CONFLICT.
+- **D01:** the merged bounded ToolBroker sequencing disposition does not settle generic UNKNOWN/quarantine/incident/recovery ownership for all source classes. The wider operational state model remains a draft.
+- **D04:** the bounded EC-08 ToolBroker minimization disposition does not establish a Group-wide field allowlist, identifier bounds, retention/export/legal-hold rules or acceptance for other producer classes. The TIA application provenance proposal remains a proposal.
+- **D05:** the 77-row schedule is a bounded policy disposition, not exhaustive technical conformance. Exact actor, scope, source identity, callsite reachability and source-to-sink evidence remain incomplete.
+- **AD-040:** independent assurance is not assigned/started in the reviewed D01 draft; no independent certification is claimed.
+
+## 8. Next integrated W1 work sequence
+
+1. Obtain fresh Architecture/Security disposition on the exact PR #1286 proposal together with PR #1288's concrete adapter findings.
+2. Complete D01/D04 cross-domain decisions at the correct scope; do not widen existing conditional decisions.
+3. Complete D05 source/callsite/actor/scope/source mapping and expand the 11 alternate-port population without collapsing distinct event models.
+4. After the contract semantics are accepted, implement the four SQLite reference-adapter corrections and their focused fault/restart tests as one coherent adapter conformance batch.
+5. Run the integrated Foundation audit contract, TIA source-path and enterprise acceptance suites once the batch is complete; attach exact-head evidence and unresolved defects.
+6. Migrate no producer and do not start W2 until all applicable W1 criteria and independent gates are accepted.
+
+## 9. Phase and authority status
+
+W0 remains ACTIVE / NOT CLOSED. W1 / Issue #521 remains OPEN / BLOCKING W2. W2–W7 remain NOT ACCEPTED. This inventory does not authorize TIA production integration, live providers, paid usage, external outreach, Telegram dispatch, deployment or production cutover.

@@ -20252,3 +20252,11 @@
 - `3400704d346e` docs(d04): clarify coverage read scope-key minimization
 
 <!-- activity-event:push:3400704d346e462ee309d1b207c56388678c8d24 -->
+
+## 2026-12-13T16:09:50.304Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4712e3951738` docs(d02): bind coverage read fingerprint and scope key
+
+<!-- activity-event:push:4712e3951738b137817de210d5d56476b9be108b -->

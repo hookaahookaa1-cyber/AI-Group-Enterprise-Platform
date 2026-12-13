@@ -1,5 +1,6 @@
 """Tests for the bounded, non-selecting TIA/D03 coverage evidence projection."""
 import unittest
+from decimal import Decimal
 
 from group_foundation.models import Scope
 from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest

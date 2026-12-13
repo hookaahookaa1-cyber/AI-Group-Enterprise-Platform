@@ -1251,7 +1251,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             except Exception:
                 lookup = None
             if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_EXACT:
-                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ALREADY_COMMITTED_INSERTED")
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ALREADY_COMMITTED")
             if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
             return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "LOOKUP_UNAVAILABLE")

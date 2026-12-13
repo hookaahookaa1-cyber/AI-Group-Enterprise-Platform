@@ -22373,3 +22373,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/ai-group-model-specific-pools-cooldown-20261213:2dd8fdfcc64dc9344166308609c8833c21b589b1 -->
+
+## 2026-12-13T20:29:12.136Z — Push to refs/heads/feat/ai-group-model-specific-pools-cooldown-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `887946e71dce` feat(ai): add per-model admission pools and cooldown
+
+<!-- activity-event:push:887946e71dce756dece42e705cb7e10f4f93bb7e -->

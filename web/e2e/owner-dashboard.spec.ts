@@ -120,3 +120,52 @@ test("refreshes data without leaving the dashboard", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Model overview" })).toBeVisible();
   await expect(page.getByText("Evaluation runs")).toBeVisible();
 });
+test("loads read-only TIA research coverage without selecting sources", async ({ page }) => {
+  const coverage = {
+    request_id: "REQ-001",
+    request_version: 3,
+    scope: { group_id: "GRP-1", company_id: "CMP-1", business_id: "BUS-001" },
+    outcome: "unknown",
+    read_complete: true,
+    is_blocked: true,
+    blocking_gaps: ["Coverage matching authority is not approved."],
+    gap_codes: ["TAXONOMY_NOT_APPROVED"],
+    selected_source_ids: [],
+    requirements: [{
+      geography_role: "supplier",
+      country: "Peru",
+      product: "Crude Fish Oil",
+      coverage_state: "unknown",
+      source_ids: [],
+    }],
+    source_coverage: [],
+  };
+  await page.route("**/api/v1/tia/requests/REQ-001/research-coverage?business_id=BUS-001", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(coverage) }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "TIA research coverage" }).click();
+  await expect(page.getByRole("heading", { name: "TIA research coverage" })).toBeVisible();
+  await page.getByLabel("Trade request ID").fill("REQ-001");
+  await page.getByLabel("Business ID").fill("BUS-001");
+  await page.getByRole("button", { name: "Load coverage" }).click();
+
+  await expect(page.getByText("REQ-001 · v3")).toBeVisible();
+  await expect(page.getByText("Peru", { exact: true })).toBeVisible();
+  await expect(page.getByText("Coverage matching authority is not approved.")).toBeVisible();
+  await expect(page.getByText("No approved source-coverage assertions were returned. This is not evidence of NO_MATCH.")).toBeVisible();
+  await expect(page.getByText("None", { exact: true }).last()).toBeVisible();
+});
+
+test("keeps TIA research coverage unavailable when D03 fails closed", async ({ page }) => {
+  await page.route("**/api/v1/tia/requests/REQ-OUTAGE/research-coverage?business_id=BUS-001", route =>
+    route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "unavailable" }) }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "TIA research coverage" }).click();
+  await page.getByLabel("Trade request ID").fill("REQ-OUTAGE");
+  await page.getByLabel("Business ID").fill("BUS-001");
+  await page.getByRole("button", { name: "Load coverage" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("No partial coverage data was returned.");
+});

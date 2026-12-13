@@ -76,10 +76,8 @@ class InMemoryFoundationAuditAppendAdapter:
         *,
         transaction_outcome: AppendDisposition,
     ) -> FoundationAuditAppendReceipt:
-        if receipt.disposition not in {AppendDisposition.STAGED, AppendDisposition.UNKNOWN}:
-            raise ValueError("only a transaction-bound unresolved receipt can be resolved")
-        if receipt.transaction_ref is None:
-            raise ValueError("unresolved receipt must retain its transaction reference")
+        if receipt.disposition != AppendDisposition.STAGED:
+            raise ValueError("only a STAGED receipt can be resolved")
         if transaction_outcome not in {
             AppendDisposition.COMMITTED, AppendDisposition.REJECTED,
             AppendDisposition.UNKNOWN,
@@ -314,8 +312,10 @@ class SQLiteFoundationAuditAppendAdapter:
         *,
         transaction_outcome: AppendDisposition,
     ) -> FoundationAuditAppendReceipt:
-        if receipt.disposition != AppendDisposition.STAGED:
-            raise ValueError("only a STAGED receipt can be resolved")
+        if receipt.disposition not in {AppendDisposition.STAGED, AppendDisposition.UNKNOWN}:
+            raise ValueError("only a transaction-bound unresolved receipt can be resolved")
+        if receipt.transaction_ref is None:
+            raise ValueError("unresolved receipt must retain its transaction reference")
         if transaction_outcome not in {
             AppendDisposition.COMMITTED, AppendDisposition.REJECTED,
             AppendDisposition.UNKNOWN,
@@ -329,7 +329,7 @@ class SQLiteFoundationAuditAppendAdapter:
             return receipt.resolve(AppendDisposition.UNKNOWN)
         # Same-process bookkeeping detects a mismatched local transaction
         # reference. After process/adapter restart that map is intentionally
-        # absent; the persisted receipt plus the outer owner's outcome and an
+        # absent; the serialized receipt plus the outer owner's outcome and an
         # authoritative exact read-back are sufficient to reconcile the event.
         local_owners = [
             ref for ref, identities in self._staged_by_transaction.items()

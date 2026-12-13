@@ -21071,3 +21071,11 @@
 - `9515a595267c` fix(tia): tighten coverage assessment scope invariants
 
 <!-- activity-event:push:9515a595267cd97201de081aed12ab23e5c7d5a4 -->
+
+## 2026-12-13T16:32:03.721Z — Push to refs/heads/feat/tia-d03-batch-d-coverage-evidence-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0729f976a6be` test(tia): use exact decimal request quantity fixture
+
+<!-- activity-event:push:0729f976a6be97e4380a0ab01c779082ff02bd0a -->

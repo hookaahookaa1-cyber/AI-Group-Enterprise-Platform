@@ -21726,3 +21726,11 @@
 - Merge commit: 380dcc30f10a8cab19fcc2dadb9c6af2a2283572
 
 <!-- activity-event:pull_request:synchronize:5807628583:f9b4fa69da72c7e2d63a7aaa8799aee5323bf39c -->
+
+## 2026-12-13T17:34:13.427Z — Push to refs/heads/feat/tia-d03-coverage-assessment-facade-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e7e5ceb29d8` test(tia): reject research assessment scope drift before D03 access
+
+<!-- activity-event:push:2e7e5ceb29d8b00e258721430020e2fa250a38f2 -->

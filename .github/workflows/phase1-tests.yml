@@ -61,7 +61,7 @@ jobs:
       - name: Run Group Foundation audit contract tests
         run: PYTHONPATH=src:tests python -m unittest -v tests.test_foundation_audit_contract tests.test_foundation_audit_adapters tests.test_platform_unit_of_work tests.test_ec02_authorization_audit_envelope
       - name: Run TIA-D03 research integration contract tests
-        run: PYTHONPATH=src:tests python -m unittest tests.test_tia_d03_research_integration_contracts
+        run: PYTHONPATH=src:tests python -m unittest tests.test_tia_d03_research_integration_contracts tests.test_tia_research_coverage_evidence_reader
       - name: Run D03 authorized research read contract tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration
       - name: Run the one-shot D01-D09 enterprise acceptance suite

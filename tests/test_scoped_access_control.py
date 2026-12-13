@@ -8,7 +8,7 @@ from group_foundation.access_control import AccessController
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole,
-    PermissionDefinition, PermissionStatus, RolePermissionGrant, Scope,
+    IdentityStatus, PermissionDefinition, PermissionStatus, PrincipalIdentity, RolePermissionGrant, Scope,
 )
 from group_foundation.repository import (
     ApprovalRecord, InMemoryRegistryRepository, ScopedPermissionGrant,
@@ -76,6 +76,117 @@ class ScopedAccessControlTests(unittest.TestCase):
         self.assertFalse(snapshot.scope_exists)
         self.assertEqual(("SGR-001",), tuple(item.grant_id for item in snapshot.scoped_grants))
         self.assertEqual((), snapshot.legacy_grants)
+
+    def test_all_scoped_authorization_branches_emit_exact_event_tuples(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        def assert_event(actor_id, permission, outcome, reason):
+            event = repository.audit_events[-1]
+            self.assertTrue(event.event_id.startswith(
+                "scope-authz-allowed:" if outcome == "allowed" else "scope-authz-denied:"
+            ))
+            self.assertEqual(event.actor_id, actor_id)
+            self.assertEqual(event.action, permission)
+            self.assertEqual(event.resource_type, "business")
+            self.assertEqual(event.resource_id, "BUS-001")
+            self.assertEqual(event.scope_key, "business:BUS-001")
+            self.assertEqual(event.outcome, outcome)
+            self.assertEqual(event.reason, reason)
+
+        with self.assertRaisesRegex(Exception, "not found"):
+            access.require_scope(
+                EMPLOYEE, PERMISSION,
+                Scope("GRP-001", company_id="CO-001", business_id="BUS-MISSING"),
+            )
+        assert_event(
+            EMPLOYEE, PERMISSION, "denied",
+            "Requested Group/Company/Business scope does not exist or is inconsistent",
+        )
+
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, "missing.permission", scope)
+        assert_event(
+            EMPLOYEE, "missing.permission", "denied",
+            "Permission is missing from or inactive in the permission catalogue",
+        )
+
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope("EMP-UNKNOWN", PERMISSION, scope)
+        assert_event(
+            "EMP-UNKNOWN", PERMISSION, "denied", "Actor is not a registered employee",
+        )
+
+        repository.add_employee(Employee("EMP-NO-ASG", "No Assignment"))
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope("EMP-NO-ASG", PERMISSION, scope)
+        assert_event(
+            "EMP-NO-ASG", PERMISSION, "denied",
+            "No active role assignment covers the requested scope",
+        )
+
+        access.create_permission_definition(
+            permission_id="test.unmapped", description="No role mapping",
+            owner_reserved=False, actor_id=OWNER,
+        )
+        access.transition_permission_definition(
+            "test.unmapped", target="active", actor_id=OWNER,
+        )
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, "test.unmapped", scope)
+        assert_event(
+            EMPLOYEE, "test.unmapped", "denied",
+            "No active Owner-approved role-permission mapping covers this action and scope",
+        )
+
+        repository.add_identity(PrincipalIdentity(
+            "ID-EMP-001", EMPLOYEE, status=IdentityStatus.SUSPENDED,
+        ))
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, PERMISSION, scope)
+        assert_event(
+            EMPLOYEE, PERMISSION, "denied",
+            "Actor workforce identity is not Active",
+        )
+
+        repository.add_employee(Employee("EMP-NO-GRANT", "No Grant"))
+        repository.add_assignment(Assignment(
+            "ASN-NO-GRANT", "EMP-NO-GRANT", "ROLE-001", Scope("GRP-001"),
+            AssignmentStatus.ACCEPTED,
+        ))
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope("EMP-NO-GRANT", PERMISSION, scope)
+        assert_event(
+            "EMP-NO-GRANT", PERMISSION, "denied",
+            "No active permission grant covers the requested scope",
+        )
+
+        access.create_permission_definition(
+            permission_id="finance.commit", description="Owner reserved",
+            owner_reserved=True, actor_id=OWNER,
+        )
+        access.transition_permission_definition(
+            "finance.commit", target="active", actor_id=OWNER,
+        )
+        repository.add_role_permission(RolePermissionGrant(
+            "RPM-FINANCE", "ROLE-001", "finance.commit", Scope("GRP-001"), OWNER, True,
+        ))
+        repository.add_scoped_grant(ScopedPermissionGrant(
+            "SGR-FINANCE", EMPLOYEE, "finance.commit", Scope("GRP-001"), OWNER, True,
+        ))
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, "finance.commit", scope)
+        assert_event(
+            EMPLOYEE, "finance.commit", "denied",
+            "Owner-reserved permission requires exact-scope Owner approval",
+        )
+
+        repository.update_identity(PrincipalIdentity(
+            "ID-EMP-001", EMPLOYEE, status=IdentityStatus.ACTIVE,
+        ))
+        access.require_scope(EMPLOYEE, PERMISSION, scope)
+        assert_event(EMPLOYEE, PERMISSION, "allowed", "")
 
     def test_group_wide_assignment_and_grant_authorize_group_scope(self):
         repository = seeded_repository()

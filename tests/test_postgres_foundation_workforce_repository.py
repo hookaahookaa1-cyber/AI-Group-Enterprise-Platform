@@ -150,7 +150,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         with self.repository.transaction():
             direct_receipt = self.audit_store.append_audit_once(event)
             self.assertIs(direct_receipt.status, AuditAppendStatus.UNKNOWN)
-            receipt = self.repository.append_audit_once(event)
+            receipt = self.repository.append_audit_once_staged(event)
             self.assertIs(receipt.status, AuditAppendStatus.STAGED)
             self.assertEqual(receipt.schema, "tia.foundation.audit-append.v1")
             self.assertEqual(receipt.event_id, event.event_id)
@@ -176,8 +176,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
 
         with self.repository.transaction():
-            controller.require(EMPLOYEE, PERMISSION, "BUS-001")
-            controller.require_scope(EMPLOYEE, PERMISSION, scope)
+            controller.require(EMPLOYEE, PERMISSION, "BUS-001", allow_staged=True)
+            controller.require_scope(EMPLOYEE, PERMISSION, scope, allow_staged=True)
             self.repository.add_department(Department("DEP-STAGED", "Staged Operation"))
             staged = [
                 event for event in self.repository.list_audit_events()
@@ -203,8 +203,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "force UoW rollback"):
             with self.repository.transaction():
-                controller.require(EMPLOYEE, PERMISSION, "BUS-001")
-                controller.require_scope(EMPLOYEE, PERMISSION, scope)
+                controller.require(EMPLOYEE, PERMISSION, "BUS-001", allow_staged=True)
+                controller.require_scope(EMPLOYEE, PERMISSION, scope, allow_staged=True)
                 self.repository.add_department(Department("DEP-ROLLBACK", "Rollback Operation"))
                 raise RuntimeError("force UoW rollback")
 
@@ -214,6 +214,28 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         ]
         self.assertEqual(committed, [])
         self.assertIsNone(self.repository.get_department("DEP-ROLLBACK"))
+
+    def test_allowed_scoped_authorization_requires_explicit_staged_opt_in(self):
+        self.seed_workforce()
+        self.seed_permission()
+        self.repository.add_grant(PermissionGrant(
+            "GRANT-UOW-DEFAULT", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True,
+        ))
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            with self.repository.transaction():
+                controller.require(EMPLOYEE, PERMISSION, "BUS-001")
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            with self.repository.transaction():
+                controller.require_scope(EMPLOYEE, PERMISSION, scope)
+
+        allowed = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(allowed, [])
 
     def test_denied_scoped_authorization_does_not_claim_staged_audit_durability(self):
         self.seed_workforce()

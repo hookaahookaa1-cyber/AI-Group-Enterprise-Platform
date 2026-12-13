@@ -17300,3 +17300,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5799724955:ee9067d15ae885757441f795f9aeaa8ee5a655d4 -->
+
+## 2026-12-13T02:13:50.161Z — PR #1438 closed: docs(w1): decide FND-074 durable intent and all-record recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee9067d15ae885757441f795f9aeaa8ee5a655d4
+- Base: main
+- Merged: true
+- Merge commit: 811f491be4c75b29ae52e20a023d7c3a91b5771b
+
+<!-- activity-event:pull_request:closed:5799724955:ee9067d15ae885757441f795f9aeaa8ee5a655d4 -->

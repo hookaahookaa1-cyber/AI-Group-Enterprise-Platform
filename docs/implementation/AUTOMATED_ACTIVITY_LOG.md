@@ -23275,3 +23275,11 @@
 - `951b8c394645` feat(tia): add postgres discovery candidate destination adapter
 
 <!-- activity-event:push:951b8c394645f83702f5183e9879054bfa6fec0e -->
+
+## 2026-12-13T23:54:10.462Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3fc7fe2f9e7` feat(tia): export postgres discovery candidate adapter
+
+<!-- activity-event:push:c3fc7fe2f9e77ab43c219ccaed5b66d7a0af501e -->

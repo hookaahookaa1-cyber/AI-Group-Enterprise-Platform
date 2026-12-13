@@ -3685,3 +3685,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 
 - PR #1457 merged as `3451cfb46c48dca5c9b9ff39887442cf9f0c7ac4`; exact-head Enterprise Batch and Append Event checks succeeded.
 - Canonical D05 and phase records now reflect PR #1456's eight scoped denial branches plus allowed-path event tuple matrix. D01 denied-event durability, D02 identity/read-back/recovery, complete caller composition and production catalogue proof remain OPEN. The 11 D05 rows remain UNKNOWN / NOT_PROVABLE.
+
+
+## TIA D03 Batch-C implementation design prepared — 2026-12-13
+
+- Prepared `TIA_D03_COVERAGE_BATCH_C_IMPLEMENTATION_DESIGN_2026-12-13.md` and internal Architecture/Security challenge `ARCHSEC_TIA_D03_COVERAGE_BATCH_C_DESIGN_CHALLENGE_2026-12-13.md` against current D03 code.
+- Current D03 persistence is a generic SQLite JSON record table; no D03 PostgreSQL repository or research migration runner was found. Proposed extension is reference-only and must preserve exact source-version, scope and evidence binding.
+- Read-only coverage query can reuse existing `research.read` permission and D03 complete-page contract. Assertion lifecycle writes are blocked until D05 audit-action disposition, D02 same-transaction/typed-ack proof and D03 permission binding are decided.
+- No code/schema/runtime change, new permission, taxonomy, source activation, TIA persistent write, live provider or production composition is authorized. Separate technical acceptance remains required.

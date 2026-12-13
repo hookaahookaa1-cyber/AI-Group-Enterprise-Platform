@@ -167,13 +167,13 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             f"{DISCOVERY_CANDIDATE_OUTPUT_CONTRACT}"
         )
 
-    def _claim(self, task, worker_id, attempt_id, generation, payload, key, *, scope=None, ledger=None):
+    def _claim(self, task, worker_id, attempt_id, generation, payload, key, *, scope=None, ledger=None, store=None):
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
         digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
         (ledger or self.ledger).claim_fenced(
             task_id=task.task_id, scope=scope or task.scope, tool_ref=self._tool_ref(),
             idempotency_key=key, payload_digest=digest, allow_completed_replay=False,
-            lease_validator=self.store, fencing_generation=generation,
+            lease_validator=store or self.store, fencing_generation=generation,
             worker_id=worker_id, attempt_id=attempt_id,
         )
 
@@ -290,7 +290,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             request_repository=request_repo, candidate_repository=candidate_repo,
         )
         payload = self._payload(request)
-        self._claim(task, worker, attempt, generation, payload, "candidate-pg-ack-loss", ledger=ledger)
+        self._claim(task, worker, attempt, generation, payload, "candidate-pg-ack-loss", ledger=ledger, store=store)
         proxy.lose_next_commit = True
         with self.assertRaisesRegex(OSError, "lost commit acknowledgement"):
             __import__("asyncio").run(

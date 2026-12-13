@@ -22260,3 +22260,14 @@
 - `675e97d8fccb` feat(tia-ui): add read-only research coverage dashboard
 
 <!-- activity-event:push:675e97d8fccb988c875ee25683de2c03eee70964 -->
+
+## 2026-12-13T19:38:17.499Z — PR #1480 closed: feat(tia-ui): add read-only research coverage to Owner Dashboard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad185995e3fc4c3227b9167a24f31e77ad2491ff
+- Base: main
+- Merged: true
+- Merge commit: 675e97d8fccb988c875ee25683de2c03eee70964
+
+<!-- activity-event:pull_request:closed:5808889389:ad185995e3fc4c3227b9167a24f31e77ad2491ff -->

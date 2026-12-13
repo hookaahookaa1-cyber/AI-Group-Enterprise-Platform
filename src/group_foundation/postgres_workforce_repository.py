@@ -27,6 +27,10 @@ from .postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQL
 class PostgreSQLFoundationWorkforceRepository:
     """Write participant for canonical organization/workforce/authorization records."""
 
+    # Authorization audit may stage only in the same connection transaction as
+    # the protected Workforce write; the outer caller owns commit/rollback.
+    audit_append_staged_is_atomic = True
+
     def __init__(self, connection: Any) -> None:
         if not callable(getattr(connection, "execute", None)) or not hasattr(connection, "info"):
             raise TypeError("a caller-managed psycopg connection is required")
@@ -334,9 +338,15 @@ class PostgreSQLFoundationWorkforceRepository:
     def append_audit(self, event) -> None:
         self.audit_store.append_audit(event)
 
+    def lookup_audit_event(self, expected):
+        """Use the active outer UoW for exact read-back when one is already open."""
+        if self._connection.info.transaction_status != 0:
+            return self.audit_store._lookup_audit_event_in_current_transaction(expected)
+        return self.audit_store.lookup_audit_event(expected)
+
     def append_audit_once(self, event):
-        """Delegate synchronous evaluation append to the shared Foundation audit adapter."""
-        return self.audit_store.append_audit_once(event)
+        """Allow a typed STAGED receipt only within this exact-connection UoW."""
+        return self.audit_store.append_audit_once(event, allow_staged=True)
 
     def list_audit_events(self, *, correlation_id=None, resource_type=None, resource_id=None):
         return self.audit_store.list_audit_events(

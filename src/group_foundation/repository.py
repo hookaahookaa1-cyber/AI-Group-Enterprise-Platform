@@ -97,6 +97,7 @@ class AuditEvent:
 
 class AuditAppendStatus(str, Enum):
     COMMITTED = "COMMITTED"
+    STAGED = "STAGED"
     REJECTED = "REJECTED"
     UNKNOWN = "UNKNOWN"
     CONFLICT = "CONFLICT"

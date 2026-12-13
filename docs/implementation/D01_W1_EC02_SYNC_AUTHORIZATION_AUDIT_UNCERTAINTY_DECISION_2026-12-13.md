@@ -12,3 +12,9 @@ For synchronous read-only authorization evaluations:
 - No durable quarantine/outbox or incident record is added for these synchronous evaluation events.
 
 This is an interim safety posture, not full D01 acceptance. Durable visibility, reconciliation and incident handling for denied-event audit gaps remain OPEN. It does not apply to mutating producers or outbox-backed audit relays, which require their own durable hold/quarantine semantics.
+
+
+
+## Amendment — allowed-path staged receipt in the atomic PostgreSQL authorization UoW (13 December 2026)
+
+D01-W1-EC02-003 permits an allowed synchronous authorization evaluation to accept a `STAGED` receipt only from the explicitly marked PostgreSQL Foundation Workforce or Scoped Authorization adapter when the protected operation uses the same connection and outer transaction. The protected operation and audit event commit or roll back together. Denial/not-found paths do not accept STAGED; the primary denial/not-found remains in force, and durable visibility of a denial event remains OPEN if the caller transaction rolls back. No automatic retry, new-ID replay, durable quarantine or incident delivery is added.

@@ -194,18 +194,59 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
         )
         self.assertFalse(after.scope_exists)
 
-    def test_allowed_authorization_fails_closed_inside_caller_owned_transaction(self):
+    def test_allowed_authorization_stages_audit_inside_caller_transaction_and_commits_with_operation(self):
         controller = AccessController(self.store, owner_id=OWNER)
-        before = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
-        with self.assertRaises(AuditAppendNotConfirmedError):
+        with self.connection.transaction():
+            controller.require_scope(
+                EMPLOYEE, PERMISSION,
+                Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            )
+            self.connection.execute(
+                "INSERT INTO departments(department_id,name) VALUES ('DEP-STAGED','Staged Operation')"
+            )
+        audit_count = self.connection.execute(
+            "SELECT COUNT(*) FROM audit_events WHERE action=%s AND outcome='allowed'",
+            (PERMISSION,),
+        ).fetchone()[0]
+        department_count = self.connection.execute(
+            "SELECT COUNT(*) FROM departments WHERE department_id='DEP-STAGED'"
+        ).fetchone()[0]
+        self.assertEqual(audit_count, 1)
+        self.assertEqual(department_count, 1)
+
+    def test_allowed_authorization_and_audit_roll_back_together(self):
+        controller = AccessController(self.store, owner_id=OWNER)
+        with self.assertRaisesRegex(RuntimeError, "force caller rollback"):
             with self.connection.transaction():
                 controller.require_scope(
                     EMPLOYEE, PERMISSION,
                     Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
                 )
+                self.connection.execute(
+                    "INSERT INTO departments(department_id,name) VALUES ('DEP-ROLLBACK','Rollback Operation')"
+                )
+                raise RuntimeError("force caller rollback")
+        audit_count = self.connection.execute(
+            "SELECT COUNT(*) FROM audit_events WHERE action=%s AND outcome='allowed'",
+            (PERMISSION,),
+        ).fetchone()[0]
+        department_count = self.connection.execute(
+            "SELECT COUNT(*) FROM departments WHERE department_id='DEP-ROLLBACK'"
+        ).fetchone()[0]
+        self.assertEqual(audit_count, 0)
+        self.assertEqual(department_count, 0)
+
+    def test_denied_authorization_does_not_accept_staged_audit_receipt(self):
+        controller = AccessController(self.store, owner_id=OWNER)
+        before = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
+        with self.assertRaises(AccessDeniedError):
+            with self.connection.transaction():
+                controller.require_scope(
+                    "EMP-MISSING", PERMISSION,
+                    Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                )
         after = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
         self.assertEqual(before, after)
-        self.connection.commit()
 
     def test_composite_foreign_keys_reject_company_group_scope_mismatch(self):
         with self.assertRaises(psycopg.errors.ForeignKeyViolation):

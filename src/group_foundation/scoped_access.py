@@ -26,6 +26,7 @@ _AUDIT_APPEND_RESULT_CODES = frozenset({
     "LOOKUP_UNAVAILABLE",
     "ACK_LOSS_CONFIRMED",
     "COMMIT_OUTCOME_UNKNOWN",
+    "STAGED_IN_CALLER_UNIT_OF_WORK",
 })
 _COMMITTED_AUDIT_APPEND_RESULT_CODES = frozenset({
     "COMMITTED_INSERTED", "ALREADY_COMMITTED", "ACK_LOSS_CONFIRMED",
@@ -145,8 +146,10 @@ class ScopedAccessMixin:
         with self.repository.transaction():
             self.repository.append_audit(event)
 
-    def _append_authorization_audit(self, event: AuditEvent) -> tuple[bool, str]:
-        """Append one synchronous evaluation event and validate its typed receipt."""
+    def _append_authorization_audit(
+        self, event: AuditEvent, *, allow_staged: bool = False,
+    ) -> tuple[bool, str]:
+        """Validate a Foundation receipt; STAGED is limited to approved atomic UoW adapters."""
         try:
             receipt = self.repository.append_audit_once(event)
         except Exception as exc:
@@ -161,14 +164,33 @@ class ScopedAccessMixin:
             or not isinstance(receipt.status, AuditAppendStatus)
             or not isinstance(receipt.result_code, str)
             or receipt.result_code not in _AUDIT_APPEND_RESULT_CODES
-            or receipt.transaction_ref is not None
+            or (
+                receipt.transaction_ref is not None
+                and (
+                    not isinstance(receipt.transaction_ref, str)
+                    or not receipt.transaction_ref.strip()
+                )
+            )
         ):
             return False, "InvalidReceipt"
 
         if receipt.status is AuditAppendStatus.COMMITTED:
-            if receipt.result_code in _COMMITTED_AUDIT_APPEND_RESULT_CODES:
+            if (
+                receipt.result_code in _COMMITTED_AUDIT_APPEND_RESULT_CODES
+                and receipt.transaction_ref is None
+            ):
                 return True, ""
             return False, "InvalidReceipt"
+
+        if (
+            allow_staged
+            and getattr(self.repository, "audit_append_staged_is_atomic", False) is True
+            and receipt.status is AuditAppendStatus.STAGED
+            and receipt.result_code == "STAGED_IN_CALLER_UNIT_OF_WORK"
+            and isinstance(receipt.transaction_ref, str)
+            and bool(receipt.transaction_ref.strip())
+        ):
+            return True, ""
         return False, "UnconfirmedReceipt"
 
     def _append_denial_audit(self, event: AuditEvent) -> None:
@@ -291,7 +313,7 @@ class ScopedAccessMixin:
             resource_id=resource_id, scope_key=self.scope_key_for(scope),
             outcome="allowed",
         )
-        confirmed, _failure_type = self._append_authorization_audit(event)
+        confirmed, _failure_type = self._append_authorization_audit(event, allow_staged=True)
         if not confirmed:
             raise AuditAppendNotConfirmedError(
                 "Authorization audit append was not confirmed"

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from group_foundation.access_control import AccessController
-from group_foundation.errors import AccessDeniedError
+from group_foundation.errors import AccessDeniedError, RecordNotFoundError
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole,
     IdentityStatus, PermissionDefinition, PermissionStatus, PrincipalIdentity, RolePermissionGrant, Scope,
@@ -82,7 +82,7 @@ class ScopedAccessControlTests(unittest.TestCase):
         access = AccessController(repository, owner_id=OWNER)
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
 
-        def assert_event(actor_id, permission, outcome, reason):
+        def assert_event(actor_id, permission, outcome, reason, business_id="BUS-001"):
             event = repository.audit_events[-1]
             self.assertTrue(event.event_id.startswith(
                 "scope-authz-allowed:" if outcome == "allowed" else "scope-authz-denied:"
@@ -90,12 +90,12 @@ class ScopedAccessControlTests(unittest.TestCase):
             self.assertEqual(event.actor_id, actor_id)
             self.assertEqual(event.action, permission)
             self.assertEqual(event.resource_type, "business")
-            self.assertEqual(event.resource_id, "BUS-001")
-            self.assertEqual(event.scope_key, "business:BUS-001")
+            self.assertEqual(event.resource_id, business_id)
+            self.assertEqual(event.scope_key, f"business:{business_id}")
             self.assertEqual(event.outcome, outcome)
             self.assertEqual(event.reason, reason)
 
-        with self.assertRaisesRegex(Exception, "not found"):
+        with self.assertRaises(RecordNotFoundError):
             access.require_scope(
                 EMPLOYEE, PERMISSION,
                 Scope("GRP-001", company_id="CO-001", business_id="BUS-MISSING"),
@@ -103,6 +103,7 @@ class ScopedAccessControlTests(unittest.TestCase):
         assert_event(
             EMPLOYEE, PERMISSION, "denied",
             "Requested Group/Company/Business scope does not exist or is inconsistent",
+            business_id="BUS-MISSING",
         )
 
         with self.assertRaises(AccessDeniedError):
@@ -159,9 +160,12 @@ class ScopedAccessControlTests(unittest.TestCase):
             access.require_scope("EMP-NO-GRANT", PERMISSION, scope)
         assert_event(
             "EMP-NO-GRANT", PERMISSION, "denied",
-            "No active permission grant covers the requested scope",
+            "No active subject permission grant covers this scope",
         )
 
+        repository.update_identity(PrincipalIdentity(
+            "ID-EMP-001", EMPLOYEE, status=IdentityStatus.ACTIVE,
+        ))
         access.create_permission_definition(
             permission_id="finance.commit", description="Owner reserved",
             owner_reserved=True, actor_id=OWNER,
@@ -179,12 +183,9 @@ class ScopedAccessControlTests(unittest.TestCase):
             access.require_scope(EMPLOYEE, "finance.commit", scope)
         assert_event(
             EMPLOYEE, "finance.commit", "denied",
-            "Owner-reserved permission requires exact-scope Owner approval",
+            "Explicit Owner approval is missing",
         )
 
-        repository.update_identity(PrincipalIdentity(
-            "ID-EMP-001", EMPLOYEE, status=IdentityStatus.ACTIVE,
-        ))
         access.require_scope(EMPLOYEE, PERMISSION, scope)
         assert_event(EMPLOYEE, PERMISSION, "allowed", "")
 

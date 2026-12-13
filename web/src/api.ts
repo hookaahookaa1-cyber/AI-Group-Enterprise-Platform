@@ -26,13 +26,36 @@ export type RecommendationReport = {
   recommendation: ModelRecommendation | null; comparisons: ModelRecommendation[];
   confidence: "high" | "medium" | "low"; limitations: string[];
 };
+export type TIAResearchCoverageAssertion = {
+  assertion_id: string; assertion_version: number; dimension: string;
+  coverage_disposition: string; claim_label: string; evidence_refs: string[];
+  freshness_state: string; status: string; canonical_ref: string | null;
+  taxonomy_id: string | null; taxonomy_version: string | null;
+  coverage_period_start: string | null; coverage_period_end: string | null;
+  limitations: string;
+};
+export type TIAResearchCoverageResponse = {
+  request_id: string; request_version: number;
+  scope: { group_id: string; company_id: string; business_id: string };
+  outcome: string; read_complete: boolean; is_blocked: boolean;
+  blocking_gaps: string[]; gap_codes: string[]; selected_source_ids: string[];
+  requirements: {
+    geography_role: string; country: string; product: string;
+    coverage_state: string; source_ids: string[];
+  }[];
+  source_coverage: {
+    source_id: string; source_version: number; trust_tier: string;
+    permitted_use: string; assertions: TIAResearchCoverageAssertion[];
+  }[];
+};
 
-async function get<T>(path: string): Promise<T> {
+async function get<T>(path: string, statusMessages: Partial<Record<number, string>> = {}): Promise<T> {
   const response = await fetch(path, {
     method: "GET", credentials: "same-origin", cache: "no-store",
     headers: { Accept: "application/json" },
   });
   if (!response.ok) {
+    if (statusMessages[response.status]) throw new Error(statusMessages[response.status]);
     if (response.status === 401) throw new Error("Sign in with the authorized Owner account to view this page.");
     if (response.status === 403) throw new Error("Owner permission is required for model management.");
     if (response.status === 404) throw new Error("The model management service is not available in this environment.");
@@ -46,4 +69,14 @@ export const api = {
   evaluations: () => get<{ items: Evaluation[] }>("/api/v1/ai/model-evaluations"),
   recommendations: (datasetVersion: string) =>
     get<RecommendationReport>(`/api/v1/ai/model-recommendations?dataset_version=${encodeURIComponent(datasetVersion)}`),
+  researchCoverage: (requestId: string, businessId: string) =>
+    get<TIAResearchCoverageResponse>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-coverage?business_id=${encodeURIComponent(businessId)}`,
+      {
+        401: "Sign in with an authorized Owner session to view TIA research coverage.",
+        403: "The current session is not authorized to read this TIA request or Business scope.",
+        404: "The TIA research-coverage API is not mounted in this environment.",
+        503: "D03 Research is unavailable or the exact-scope read could not be completed. No partial coverage data was returned.",
+      },
+    ),
 };

@@ -3568,3 +3568,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - FND-003–011 and FND-028–029 remain 11 UNKNOWN / NOT_PROVABLE D05 rows. Syntax validation does not prove external caller completeness, active catalogue membership, injected Foundation composition, actor/scope provenance or D02 append/read-back/restart semantics.
 - Detailed reconciliation: `W1_D05_EC02_PERMISSION_BOUNDARY_RECONCILIATION_2026-12-13.md`; source characterization and row-level D05 notes updated.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## EC-02 synchronous authorization audit append contract — decisions recorded 2026-12-13
+
+- D02-W1-EC02-003 accepts Foundation typed `append_audit_once` for synchronous FND-003–011/FND-028–029 evaluation events. Allowed decisions require exact event ID, canonical content fingerprint, receipt schema/result code and COMMITTED status.
+- D01-W1-EC02-002 defines an interim posture: unconfirmed allowed-event append blocks the protected operation; denials/not-found remain primary; no automatic retry/new-ID replay or durable quarantine is claimed. Durable denied-event gap visibility remains OPEN.
+- ARCHSEC-W1-EC02-002 records internal challenge conditions. FND-030/031 mutating grant/revoke producers are explicitly excluded.
+- Next implementation: shared append receipt verifier, typed append integration in AccessController/ScopedAccessMixin, allowed-path fail-closed tests and denial preservation under append/logger failure. D05 rows remain UNKNOWN until caller/catalogue/composition proof.

@@ -151,7 +151,16 @@ class ScopedAccessMixin:
     ) -> tuple[bool, str]:
         """Validate a Foundation receipt; STAGED is limited to approved atomic UoW adapters."""
         try:
-            receipt = self.repository.append_audit_once(event)
+            if (
+                allow_staged
+                and getattr(self.repository, "audit_append_staged_is_atomic", False) is True
+            ):
+                append_staged = getattr(self.repository, "append_audit_once_staged", None)
+                if not callable(append_staged):
+                    return False, "StagedAppendUnsupported"
+                receipt = append_staged(event)
+            else:
+                receipt = self.repository.append_audit_once(event)
         except Exception as exc:
             return False, type(exc).__name__
 
@@ -221,7 +230,9 @@ class ScopedAccessMixin:
             outcome="denied", reason=reason,
         ))
 
-    def require_scope(self, actor_id: str, permission: str, scope: Scope) -> None:
+    def require_scope(
+        self, actor_id: str, permission: str, scope: Scope, *, allow_staged: bool = False,
+    ) -> None:
         if not isinstance(scope, Scope):
             raise TypeError("scope must be a Foundation Scope")
         if not is_valid_permission_id(permission):
@@ -313,7 +324,7 @@ class ScopedAccessMixin:
             resource_id=resource_id, scope_key=self.scope_key_for(scope),
             outcome="allowed",
         )
-        confirmed, _failure_type = self._append_authorization_audit(event, allow_staged=True)
+        confirmed, _failure_type = self._append_authorization_audit(event, allow_staged=allow_staged)
         if not confirmed:
             raise AuditAppendNotConfirmedError(
                 "Authorization audit append was not confirmed"

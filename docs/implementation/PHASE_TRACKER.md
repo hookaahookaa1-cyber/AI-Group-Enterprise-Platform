@@ -3539,3 +3539,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact-head checks all passed: Foundation Audit Contract #49044353791; TIA Agent Runtime #49044353703; PostgreSQL Persistence Conformance #49044353832; Final Enterprise Batch #49044353805; D05 AST Census #49044353792; Append Event #49044353815 and #49044348541.
 - Full evidence and limitations: `W1_FND079_D02_D01_RUNTIME_IMPLEMENTATION_RECONCILIATION_2026-12-13.md`. Quarantined rows remain held pending a separately approved read-only reconciliation/release design. Migration 0016 is committed but not applied to production.
 - This closes only the bounded FND-079 D01/D02 slice. Global D02 R1/R2/R3/R5, remaining D05 UNKNOWN/non-Foundation producer coverage and cross-producer conformance remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## EC-02 permission identifier input boundary — decisions recorded 2026-12-13
+
+- D04-W1-EC02-002 adopts a 128 UTF-8-byte maximum and lowercase ASCII segmented permission-ID grammar, allowing dot/colon namespace separators and underscore within segments. No normalization or truncation.
+- D02-W1-EC02-001 requires validation before FND-003–011/FND-028–029 AuditEvent construction and at catalogue/role/grant governance boundaries. Invalid input is a bounded validation error with no authorization audit event. FND-005–011 event IDs become opaque UUID references rather than interpolating actor/permission/Business IDs.
+- ARCHSEC-W1-EC02-001 records internal design conditions. No SQL schema migration is selected; exact legacy permission_catalog baseline and absence of an authoritative production catalogue remain constraints.
+- This does not close the 11 D05 UNKNOWN rows: dynamic caller completeness, active catalogue membership, actor/scope provenance and concrete production composition remain unproven. D02 append/ack/read-back/restart semantics remain open for these producer families.
+- Next increment: shared validator implementation, service-boundary enforcement, opaque event-ID replacement and focused positive/negative tests. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

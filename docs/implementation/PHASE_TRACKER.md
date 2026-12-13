@@ -3543,7 +3543,7 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 
 ## EC-02 permission identifier input boundary — decisions recorded 2026-12-13
 
-- D04-W1-EC02-002 adopts a 128 UTF-8-byte maximum and lowercase ASCII segmented permission-ID grammar, allowing dot/colon namespace separators and underscore within segments. No normalization or truncation.
+- D04-W1-EC02-002 adopts a 128 UTF-8-byte maximum and case-preserving ASCII alphanumeric segments with hyphen/underscore, allowing dot/colon namespace separators; preserves provider action `provider_usage:AI-01:classification`. No normalization or truncation.
 - D02-W1-EC02-001 requires validation before FND-003–011/FND-028–029 AuditEvent construction and at catalogue/role/grant governance boundaries. Invalid input is a bounded validation error with no authorization audit event. FND-005–011 event IDs become opaque UUID references rather than interpolating actor/permission/Business IDs.
 - ARCHSEC-W1-EC02-001 records internal design conditions. No SQL schema migration is selected; exact legacy permission_catalog baseline and absence of an authoritative production catalogue remain constraints.
 - This does not close the 11 D05 UNKNOWN rows: dynamic caller completeness, active catalogue membership, actor/scope provenance and concrete production composition remain unproven. D02 append/ack/read-back/restart semantics remain open for these producer families.

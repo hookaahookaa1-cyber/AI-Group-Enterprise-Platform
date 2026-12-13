@@ -3,15 +3,24 @@
 from __future__ import annotations
 
 from .models import ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus
+from .permission_ids import is_valid_permission_id, is_valid_permission_segment
 from .repository import RegistryRepository
 
 
 def provider_usage_approval_action(provider_id: str, service_id: str) -> str:
     """Return the exact action string required for a provider/service approval."""
     for name, value in (("provider_id", provider_id), ("service_id", service_id)):
-        if not isinstance(value, str) or not value.strip() or len(value) > 128:
-            raise ValueError(f"{name} must be non-empty text <=128 characters")
-    return f"provider_usage:{provider_id}:{service_id}"
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or not is_valid_permission_segment(value)
+            or len(value.encode("utf-8")) > 128
+        ):
+            raise ValueError(f"{name} must be one valid ASCII permission segment")
+    action = f"provider_usage:{provider_id}:{service_id}"
+    if not is_valid_permission_id(action):
+        raise ValueError("provider/service permission identifier exceeds the accepted bound")
+    return action
 
 
 class FoundationProviderUsageApprovalVerifier:

@@ -10,18 +10,18 @@
 Adopt one bounded permission identifier grammar for the Foundation permission catalogue and the dynamic permission inputs used by `AccessController.require` and `ScopedAccessMixin.require_scope`.
 
 - Maximum length: **128 UTF-8 bytes**.
-- Character set: lowercase ASCII letters, digits and underscore inside segments.
-- Segment start: lowercase ASCII letter.
+- Character set: ASCII letters (case-preserving), digits, underscore and hyphen inside segments.
+- Segment start: ASCII alphanumeric character.
 - Namespace separators: dot (`.`) or colon (`:`) between segments.
-- A single segment is permitted; when separators are used, every segment must be non-empty and begin with a lowercase ASCII letter.
-- No leading/trailing separator, repeated separator, whitespace, uppercase, Unicode, control character, slash, backslash, or other punctuation.
-- No trimming, case folding, Unicode normalization, aliasing or truncation. Invalid input is rejected as supplied.
+- A single segment is permitted; when separators are used, every segment must be non-empty and begin with an ASCII alphanumeric character.
+- No leading/trailing separator, repeated separator, whitespace, Unicode, control character, slash, backslash, or punctuation outside the permitted segment/separator set.
+- No trimming, case folding, Unicode normalization, aliasing or truncation; valid uppercase characters and hyphens are preserved exactly. Invalid input is rejected as supplied.
 
 Equivalent full-match expression:
 
-`^[a-z][a-z0-9_]*(?:[.:][a-z][a-z0-9_]*)*$`
+`^[A-Za-z0-9][A-Za-z0-9_-]*(?:[.:][A-Za-z0-9][A-Za-z0-9_-]*)*$`
 
-The grammar preserves the exact in-repository identifier forms evidenced in the reviewed sources and fixtures, including `business:read`, `finance.commit`, `company.factory.post_preflight_decide`, `incident:manage`, `platform.schedule.audit.read` and the `tia.*` permission family. It is a syntactic bound, not a catalogue of approved permissions.
+The provider-usage action builder must validate provider and service identifiers as individual segments before composing the colon-delimited action, preventing ambiguous separator collisions. The grammar preserves the exact in-repository identifier forms evidenced in the reviewed sources and fixtures, including `business:read`, `finance.commit`, `company.factory.post_preflight_decide`, `incident:manage`, `platform.schedule.audit.read` and the `tia.*` permission family, and the existing provider action `provider_usage:AI-01:classification`. It is a syntactic bound, not a catalogue of approved permissions.
 
 ## 2. Records and minimization purpose
 

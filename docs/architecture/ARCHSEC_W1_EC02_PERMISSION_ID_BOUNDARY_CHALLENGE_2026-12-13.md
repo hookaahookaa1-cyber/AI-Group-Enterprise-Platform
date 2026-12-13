@@ -20,7 +20,7 @@ The 128-byte cap is an application contract bound, not evidence of a database co
 5. Replace FND-005–011 event IDs that interpolate actor/permission/Business values with opaque generated IDs. Preserve exact validated permission in action and exact scope/resource fields.
 6. Do not change D05 class membership, exact allowed action policy, permission grants, Owner-reserved classification or live catalogue state.
 7. No database DDL change in this increment; if later required, perform a read-only legacy-data preflight and separate migration decision.
-8. Add positive/negative tests for exact known identifiers, 128/129-byte boundary, uppercase, Unicode, whitespace, repeated/leading/trailing separators, and no audit append on malformed input.
+8. Add positive/negative tests for exact known identifiers, 128/129-byte boundary, case-preserving mixed-case examples, Unicode, whitespace, repeated/leading/trailing separators, and no audit append on malformed input.
 
 ## 3. Residual gaps
 

@@ -14,6 +14,7 @@ from .registry_service import RegistryService
 from .approval_workflow import ApprovalWorkflowMixin
 from .permission_governance import PermissionGovernanceMixin
 from .scoped_access import ScopedAccessMixin
+from .permission_ids import is_valid_permission_id
 
 OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
@@ -107,6 +108,8 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
         )
 
     def grant_business_access(self, grant: PermissionGrant) -> None:
+        if not is_valid_permission_id(grant.permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         if not grant.subject_id or not grant.business_id or not grant.approved_by:
             raise InvalidRecordError("Grant subject, business scope and approver are required")
         definition = self.repository.get_permission_definition(grant.permission)
@@ -156,6 +159,8 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             ))
 
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
+        if not is_valid_permission_id(permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         if self.repository.get_business(business_id) is None:
             self._append_denial_audit(AuditEvent(
                 event_id=f"authz-denied:business-not-found:{uuid4().hex}",
@@ -176,7 +181,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             raise AccessDeniedError("Permission is missing from the active permission catalogue")
         if self.repository.get_employee(actor_id) is None:
             self._append_denial_audit(AuditEvent(
-                event_id=f"authz-denied:unknown-employee:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                event_id=f"authz-denied:unknown-employee:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
                 outcome="denied", reason="Actor is not a registered employee",
@@ -184,7 +189,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             raise AccessDeniedError("Access denied: actor is not a registered employee")
         if not self._has_active_assignment(actor_id, self.repository.get_business(business_id)):
             self._append_denial_audit(AuditEvent(
-                event_id=f"authz-denied:assignment:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                event_id=f"authz-denied:assignment:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
                 outcome="denied", reason="No active role assignment covers this business scope",
@@ -193,7 +198,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
 
         if not self._has_role_permission(actor_id, permission, self.repository.get_business(business_id)):
             self._append_denial_audit(AuditEvent(
-                event_id=f"authz-denied:role-permission:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                event_id=f"authz-denied:role-permission:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
                 outcome="denied", reason="No active Owner-approved role-permission mapping covers this action",
@@ -205,7 +210,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
         if actor_identity is not None and IdentityStatus(actor_identity.status) != IdentityStatus.ACTIVE:
             identity_status = IdentityStatus(actor_identity.status)
             self._append_denial_audit(AuditEvent(
-                event_id=f"identity-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                event_id=f"identity-denied:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
                 outcome="denied", reason=f"Identity status is {identity_status.value}",
@@ -221,7 +226,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
         ), None)
         if grant is None:
             self._append_denial_audit(AuditEvent(
-                event_id=f"authz-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                event_id=f"authz-denied:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
                 outcome="denied", reason="No active permission grant",
@@ -236,7 +241,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             )
             if not approved:
                 self._append_denial_audit(AuditEvent(
-                    event_id=f"owner-approval-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                    event_id=f"owner-approval-denied:{uuid4().hex}",
                     actor_id=actor_id, action=permission, resource_type="business",
                     resource_id=business_id, scope_key=self.scope_key(business_id),
                     outcome="denied", reason="Explicit Owner approval is missing",
@@ -245,7 +250,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
 
         with self.repository.transaction():
             self.repository.append_audit(AuditEvent(
-                event_id=f"authz-allowed:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                event_id=f"authz-allowed:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
             ))

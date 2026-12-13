@@ -81,6 +81,19 @@ class FoundationAuditContractTests(unittest.TestCase):
                 envelope(), AppendDisposition.STAGED,
             )
 
+    def test_unknown_append_receipt_may_retain_transaction_owner_reference(self):
+        event = envelope()
+        receipt = FoundationAuditAppendReceipt.for_envelope(
+            event, AppendDisposition.UNKNOWN, transaction_ref="uow:uncertain",
+        )
+        self.assertEqual(receipt.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(receipt.transaction_ref, "uow:uncertain")
+        still_unknown = receipt.resolve(AppendDisposition.UNKNOWN)
+        self.assertEqual(still_unknown.transaction_ref, "uow:uncertain")
+        resolved = receipt.resolve(AppendDisposition.REJECTED)
+        self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
+        self.assertIsNone(resolved.transaction_ref)
+
     def test_append_receipt_binds_exact_immutable_content(self):
         event = envelope()
         receipt = FoundationAuditAppendReceipt.for_envelope(
@@ -99,7 +112,7 @@ class FoundationAuditContractTests(unittest.TestCase):
         self.assertEqual(committed.immutable_content, staged.immutable_content)
         self.assertIsNone(committed.transaction_ref)
         self.assertEqual(committed.disposition, AppendDisposition.COMMITTED)
-        with self.assertRaisesRegex(ValueError, "only a STAGED"):
+        with self.assertRaisesRegex(ValueError, "transaction-bound unresolved"):
             committed.resolve(AppendDisposition.REJECTED)
         with self.assertRaisesRegex(ValueError, "cannot be resolved to STAGED"):
             staged.resolve(AppendDisposition.STAGED)

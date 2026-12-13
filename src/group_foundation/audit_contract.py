@@ -124,9 +124,11 @@ class FoundationAuditAppendReceipt:
             raise ValueError("disposition must be an AppendDisposition")
         if not isinstance(self.immutable_content, str) or not self.immutable_content:
             raise ValueError("immutable_content must bind the complete canonical event content")
-        if self.disposition == AppendDisposition.STAGED:
+        if self.disposition == AppendDisposition.STAGED or (
+            self.disposition == AppendDisposition.UNKNOWN and self.transaction_ref is not None
+        ):
             if not isinstance(self.transaction_ref, str) or not self.transaction_ref.strip():
-                raise ValueError("STAGED receipt must identify its owning transaction")
+                raise ValueError("unresolved receipt must identify its owning transaction")
         elif self.transaction_ref is not None:
             raise ValueError("resolved receipts must not retain a staged transaction reference")
 
@@ -146,15 +148,16 @@ class FoundationAuditAppendReceipt:
         )
 
     def resolve(self, disposition: AppendDisposition) -> "FoundationAuditAppendReceipt":
-        """Resolve a staged receipt after its owning transaction has finished."""
-        if self.disposition != AppendDisposition.STAGED:
-            raise ValueError("only a STAGED receipt can be resolved by its transaction owner")
+        """Resolve a transaction-bound STAGED/UNKNOWN receipt after its owner finishes."""
+        if self.disposition not in {AppendDisposition.STAGED, AppendDisposition.UNKNOWN} or self.transaction_ref is None:
+            raise ValueError("only a transaction-bound unresolved receipt can be resolved by its transaction owner")
         if disposition == AppendDisposition.STAGED:
             raise ValueError("a staged receipt cannot be resolved to STAGED")
         return FoundationAuditAppendReceipt(
             identity=self.identity,
             disposition=disposition,
             immutable_content=self.immutable_content,
+            transaction_ref=self.transaction_ref if disposition == AppendDisposition.UNKNOWN else None,
         )
 
 

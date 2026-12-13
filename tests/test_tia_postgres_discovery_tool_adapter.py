@@ -79,6 +79,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             "db/migrations/tia/0013_create_tia_agent_tasks.sql",
         ):
             cls.connection.execute(Path(migration_path).read_text())
+        cls.connection.commit()
         PostgresSchemaMigrationRunner(cls.connection).apply(
             "tia.discovery", DISCOVERY_POSTGRES_MIGRATIONS,
         )

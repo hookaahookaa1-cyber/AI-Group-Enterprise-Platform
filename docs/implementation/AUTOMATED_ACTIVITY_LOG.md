@@ -21127,3 +21127,11 @@
 - `ed8f2ad32f5c` docs(architecture): decide immutable W2 execution artifact ownership
 
 <!-- activity-event:push:ed8f2ad32f5c853e20ebe182574e502579678c14 -->
+
+## 2026-12-13T16:33:25.198Z — Push to refs/heads/feat/tia-d03-batch-d-coverage-evidence-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffadb8f9b137` fix(tia): reject duplicate approved source identities
+
+<!-- activity-event:push:ffadb8f9b1374419c7dc8a4af3219bbccf6d49e6 -->

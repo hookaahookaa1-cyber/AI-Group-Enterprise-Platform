@@ -3559,3 +3559,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Exact-head checks passed: Foundation Audit Contract #49045542125; Final Enterprise Batch #49045542115; D05 AST Census #49045542150; PostgreSQL Persistence Conformance #49045542157; Append Event #49045542153 and #49045535998.
 - Full evidence and limitations: `W1_EC02_PERMISSION_ID_RUNTIME_IMPLEMENTATION_RECONCILIATION_2026-12-13.md`.
 - This is syntax/minimization hardening only. FND-003–011 and FND-028–029 remain D05 UNKNOWN pending exact caller/composition/catalogue proof; global D02 R1/R2/R3/R5 and remaining D05 producer coverage remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## EC-02 D05 permission-boundary reconciliation — 13 December 2026
+
+- PR #1427 implemented the D04/D02 permission-ID grammar and audit minimization boundary; exact-head Foundation Audit Contract, Enterprise Batch, D05 Census, PostgreSQL Conformance and Append Event checks passed.
+- The bounded input syntax/event-ID minimization sub-gap is closed. Existing provider action `provider_usage:AI-01:classification` remains valid under the case-preserving ASCII grammar.
+- FND-003–011 and FND-028–029 remain 11 UNKNOWN / NOT_PROVABLE D05 rows. Syntax validation does not prove external caller completeness, active catalogue membership, injected Foundation composition, actor/scope provenance or D02 append/read-back/restart semantics.
+- Detailed reconciliation: `W1_D05_EC02_PERMISSION_BOUNDARY_RECONCILIATION_2026-12-13.md`; source characterization and row-level D05 notes updated.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

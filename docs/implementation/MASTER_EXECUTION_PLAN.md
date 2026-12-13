@@ -3699,3 +3699,20 @@ Exact-head validation:
 This is an API capability in the opt-in TIA application composition, not evidence of production API deployment or live D03 production integration. No D03 write, taxonomy/freshness authority, MATCH/PARTIAL/NO_MATCH inference, source selection, TIA persistence, external provider, paid use, outreach, migration, production activation or deployment was added.
 
 Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE. Continue bounded TIA work and W1 evidence closure in parallel; Owner-reserved failure-domain and trusted system identity gates remain unresolved.
+
+
+## Live execution checkpoint — TIA D03 Batch-D3 Owner Dashboard — 13 December 2026
+
+PR #1480 merged to main as `675e97d8fccb988c875ee25683de2c03eee70964`; exact tested PR head was `ad185995e3fc4c3227b9167a24f31e77ad2491ff`.
+
+Added a read-only TIA research-coverage view to the React/TypeScript Owner Dashboard. The page accepts an exact Trade Request ID and Business ID and calls the authenticated same-origin `GET /api/v1/tia/requests/{request_id}/research-coverage?business_id=...` endpoint. It displays request version, exact Group/Company/Business scope, geography/product requirements, source-version-bound approved D03 assertions, evidence references, freshness labels, limitations and blocking gaps. It preserves UNKNOWN, explicitly shows no source selection, and does not infer NO_MATCH from absent assertions. The UI handles 401/403/404/503 without exposing partial coverage on a failed D03 read.
+
+Exact-head checks all succeeded:
+- Owner Dashboard Web Build — run #49154353616.
+- Owner Dashboard Playwright E2E — run #49154353513.
+- Final Enterprise Batch Acceptance Tests — run #49154353839.
+- Project Activity Ledger — run #49154353593.
+
+This is a UI/client increment only. It does not add backend routes, change Foundation permissions, create TIA/D03 records, select sources, activate providers, use paid services, send outreach, change schemas, deploy or establish production composition. The existing TIA API remains opt-in and non-production.
+
+Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. The 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, durable denial-gap visibility, trusted system identity and Owner-approved independent failure-domain topology remain open.

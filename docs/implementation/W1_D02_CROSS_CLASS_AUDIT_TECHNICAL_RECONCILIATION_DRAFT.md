@@ -170,3 +170,8 @@ D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is 
 ### EC-05 D03 coverage read source contract — 2026-12-13
 
 D02-TIA-D03-C-001 accepts a source-specific typed append contract for `research.source.coverage.read`: one UUID event ID per read, exact query fingerprint, exact outcome, canonical Business scope key derived after full typed Scope validation, no retry/replay, and exact COMMITTED receipt from Foundation `append_audit_once` before a COMPLETE page can return items. This is limited to the new D03 read action; existing D03 write/read sinks are not globally accepted. See `D02_TIA_D03_COVERAGE_READ_TYPED_AUDIT_APPEND_DECISION_2026-12-13.md`.
+
+
+### D01 denial-gap typed Operations receipt — 2026-12-13
+
+D02-W1-EC02-006 accepts a provider-neutral typed receipt contract keyed by original `source_event_id` and exact D02 `source_fingerprint`. Same tuple is idempotent; same ID/different fingerprint or scope is CONFLICT. Durable success requires a separate Owner-approved failure domain and explicit durability attestation; the current shared SQLite connection or second connection to the same file is not accepted. No STAGED receipt, automatic retry, replacement event ID or authorization replay. The original DENIED/NOT_FOUND remains primary. See `D02_W1_EC02_DENIAL_GAP_IDENTITY_AND_TYPED_RECEIPT_DECISION_2026-12-13.md`.

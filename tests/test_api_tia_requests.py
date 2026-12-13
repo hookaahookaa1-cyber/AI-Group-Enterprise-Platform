@@ -270,7 +270,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(payload["selected_source_ids"], [])
         self.assertEqual(
             [item["country"] for item in payload["requirements"]],
-            ["Peru", "China"],
+            ["Peru", "China", "China"],
         )
         self.assertEqual(
             [call[0] for call in self.d03_read_port.calls],

@@ -12,7 +12,7 @@ except ImportError:  # pragma: no cover
 from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
 from group_foundation.access_control import AccessController
 from group_foundation.errors import (
-    AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError,
+    AccessDeniedError, AuditAppendNotConfirmedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError,
 )
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Department, Employee,

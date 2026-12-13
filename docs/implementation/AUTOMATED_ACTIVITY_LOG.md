@@ -22042,3 +22042,14 @@
 - `d3eaccf52bfa` docs(w2): include immutable artifact owner in W2-A batch plan
 
 <!-- activity-event:push:d3eaccf52bfa8da320bd7db0af8aa5b98a3edde7 -->
+
+## 2026-12-13T17:41:19.676Z — PR #1478 opened: docs(w2): reconcile preflight with immutable execution artifacts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d3eaccf52bfa8da320bd7db0af8aa5b98a3edde7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5807708746:d3eaccf52bfa8da320bd7db0af8aa5b98a3edde7 -->

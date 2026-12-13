@@ -259,7 +259,7 @@ class ResearchCoverageAssertion:
     assertion_version: int
     scope: Scope
     dimension: ResearchCoverageDimension
-    disposition: ResearchCoverageDisposition
+    coverage_disposition: ResearchCoverageDisposition
     claim_label: str
     evidence_refs: tuple[str, ...]
     freshness_state: ResearchCoverageFreshness

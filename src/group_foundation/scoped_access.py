@@ -159,6 +159,7 @@ class ScopedAccessMixin:
             or receipt.event_id != event.event_id
             or receipt.content_sha256 != expected_fingerprint
             or not isinstance(receipt.status, AuditAppendStatus)
+            or not isinstance(receipt.result_code, str)
             or receipt.result_code not in _AUDIT_APPEND_RESULT_CODES
             or receipt.transaction_ref is not None
         ):

@@ -23088,3 +23088,14 @@
 - Merge commit: b109035f77c4ba2fc65de263516f067f2028610e
 
 <!-- activity-event:pull_request:synchronize:5811418852:2be19d52e23d1844b28924d9269f733ac4cb9cc7 -->
+
+## 2026-12-13T23:45:50.923Z — PR #1486 edited: docs(tia): identify governed PostgreSQL Discovery write-path prerequisite
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2be19d52e23d1844b28924d9269f733ac4cb9cc7
+- Base: main
+- Merged: false
+- Merge commit: 64934fb0c721a7b2d02b0ed1bb4c322a157bbb2b
+
+<!-- activity-event:pull_request:edited:5811418852:2be19d52e23d1844b28924d9269f733ac4cb9cc7 -->

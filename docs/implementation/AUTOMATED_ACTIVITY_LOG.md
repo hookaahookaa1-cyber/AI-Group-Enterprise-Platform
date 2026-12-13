@@ -18182,3 +18182,14 @@
 - `3343651be496` fix(w1): require explicit opt-in for PostgreSQL staged authorization receipts (#1447)
 
 <!-- activity-event:push:3343651be496429def47db88f6b7d3f377adc4a7 -->
+
+## 2026-12-13T02:47:50.286Z — PR #1447 closed: fix(w1): require explicit opt-in for PostgreSQL staged authorization receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ced52015797733fa8cdd525d45710af527f1039
+- Base: main
+- Merged: true
+- Merge commit: 3343651be496429def47db88f6b7d3f377adc4a7
+
+<!-- activity-event:pull_request:closed:5799977189:7ced52015797733fa8cdd525d45710af527f1039 -->

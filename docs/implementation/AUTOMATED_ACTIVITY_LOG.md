@@ -20148,3 +20148,11 @@
 - `c077480bed09` refactor(tia): align coverage disposition field name
 
 <!-- activity-event:push:c077480bed0926d020e088bc06b8dc279156830d -->
+
+## 2026-12-13T16:04:30.006Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b4a4d548f137` fix(tia): harden D03 coverage read source refs and cursors
+
+<!-- activity-event:push:b4a4d548f1374c9b1b0e0406ce97d1adfc5b45d6 -->

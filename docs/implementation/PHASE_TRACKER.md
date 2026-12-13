@@ -3672,3 +3672,10 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - One regression matrix exercises all nine source branches: Business not found, missing/inactive permission, unknown employee, missing assignment, missing role-permission mapping, inactive workforce identity, missing permission grant, missing Owner approval for Owner-reserved permission, and allowed authorization.
 - Each branch asserts the event-ID family, actor, exact permission action, Business resource type/ID, Business scope key, outcome and fixed reason. The test resets the identity to ACTIVE between the inactive-identity and missing-grant cases so the latter branch is reached independently.
 - This closes a bounded branch event-tuple test gap only. Complete caller population, active production catalogue, runtime composition, D02 typed append/read-back/retry/restart and D05 row disposition remain open. FND-003–011 remain UNKNOWN/NOT_PROVABLE.
+
+
+## FND-028/029 scoped authorization event tuple matrix — merged 2026-12-13
+
+- PR #1456 merged as `4c07fa56b1952a3b9f5299de62fddfc4d747d877`; exact-head Enterprise Batch and Append Event checks succeeded.
+- The new matrix exercises all eight source denial conditions plus the allowed path and asserts event-ID family, actor, exact action, resource type/ID, exact Business scope key, outcome and fixed reason. Covered denials: nonexistent/inconsistent scope, missing/inactive permission, unknown employee, missing assignment, missing role-permission mapping, inactive workforce identity, missing scoped grant and missing exact-scope Owner approval.
+- This closes the bounded shared-producer branch tuple test gap only. It does not close D01 durable denial visibility, complete callers, active production catalogue, D02 stable identity/typed read-back/lost-ack/restart or the 11 D05 UNKNOWN rows.

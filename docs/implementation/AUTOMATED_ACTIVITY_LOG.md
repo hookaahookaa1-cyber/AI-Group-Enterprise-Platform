@@ -20116,3 +20116,11 @@
 - `96f22b5e1555` feat(tia): map D03 coverage assertions through the application adapter
 
 <!-- activity-event:push:96f22b5e1555800d08d3f091cd5c70a15e76ce30 -->
+
+## 2026-12-13T16:03:58.259Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3fad3a94589d` refactor(tia): align coverage disposition field name
+
+<!-- activity-event:push:3fad3a94589d0f58905c5ca0afc6d493b2cd0efc -->

@@ -16090,3 +16090,14 @@
 - `6a455f749174` feat(foundation): add staged append receipt to scoped authorization adapter
 
 <!-- activity-event:push:6a455f749174e16c68c0b5cbd6e79558587c17d0 -->
+
+## 2026-12-13T00:46:48.674Z — PR #1431 synchronize: feat(w1): require typed append for synchronous authorization evaluations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6a455f749174e16c68c0b5cbd6e79558587c17d0
+- Base: main
+- Merged: false
+- Merge commit: 6e168768fbb6cc750172fd487efe21f3ad5c4fd3
+
+<!-- activity-event:pull_request:synchronize:5798942282:6a455f749174e16c68c0b5cbd6e79558587c17d0 -->

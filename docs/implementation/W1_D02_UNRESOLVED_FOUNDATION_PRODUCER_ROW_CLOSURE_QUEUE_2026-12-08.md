@@ -254,9 +254,10 @@ The next bounded design artifact is `W1_D02_FND074_TRANSACTION_BOUND_TYPED_APPEN
 The existing `FoundationAuditAppendPort` SQLite reference review also identifies unresolved generic adapter gaps: begin failure must not become REJECTED without absence proof; append error inside a caller transaction must preserve a resolvable transaction reference; staged resolution must survive adapter restart; and FOUND_CONFLICT must not collapse into REJECTED. The current adapter uses a separate reference table and is not yet a drop-in transaction-bound implementation for the legacy `audit_events` table.
 
 **Next dependency-safe execution order:**
-1. D04-W1-FND074-001, D01-W1-FND074-001 and ARCHSEC-W1-FND074-001 now record the bounded field, UNKNOWN and internal design dispositions; they do not authorize producer integration.
-2. Correct and test the SQLite reference append adapter's identified contract gaps, while keeping it explicitly reference-only.
-3. Integrate a typed receipt into the existing Company Factory/Foundation transaction without creating a second audit system of record; require exact event-ID lookup against the same authoritative audit table.
-4. Add actual process-kill/restart and commit-ambiguity tests; keep any witness-required completion separate until a governed bridge and independent failure-domain evidence exist.
+1. D04-W1-FND074-001, D01-W1-FND074-001 and ARCHSEC-W1-FND074-001 record the bounded field, UNKNOWN and internal design dispositions.
+2. PR #1436 corrected the bounded SQLite reference adapter gaps 3.2/3.3; its exact-head Foundation Contract tests (66) and Final Enterprise Batch (1,053, zero failures/errors/skips) passed. This does not prove OS process restart or production adapter conformance.
+3. Conduct the post-correction Architecture/Security re-review of transaction-owner semantics and the same-system-of-record adapter boundary.
+4. Integrate a typed receipt into the existing Company Factory/Foundation transaction without creating a second audit system of record; require exact event-ID lookup against the same authoritative audit table.
+5. Add actual process-kill/restart and commit-ambiguity tests; keep any witness-required completion separate until a governed bridge and independent failure-domain evidence exist.
 
 FND-033 remains the next source-specific request-boundary follow-through after FND-074; FND-055 and FND-061 remain partial/open. No generic producer migration is authorized by this queue update.

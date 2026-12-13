@@ -22838,3 +22838,14 @@
 - `bba08e0bda4e` feat(ai): add per-model Gemini pools and cooldown
 
 <!-- activity-event:push:bba08e0bda4e51d09faf21cb663a20f91dd95864 -->
+
+## 2026-12-13T22:54:14.439Z — PR #1482 closed: feat(ai): add per-model Gemini pools and cooldown
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a160a36bfbc6068e78c08c4e43dc9db8a44421ff
+- Base: main
+- Merged: true
+- Merge commit: bba08e0bda4e51d09faf21cb663a20f91dd95864
+
+<!-- activity-event:pull_request:closed:5809410821:a160a36bfbc6068e78c08c4e43dc9db8a44421ff -->

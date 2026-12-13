@@ -48,7 +48,9 @@ def _is_valid_coverage_read_event(event: AuditEvent) -> bool:
         return False
     if not _bounded_text(event.scope_key, 137) or not event.scope_key.startswith("business:"):
         return False
-    if event.outcome not in {"complete", "incomplete", "denied", "not_found", "unknown"}:
+    if not isinstance(event.outcome, str) or event.outcome not in {
+        "complete", "incomplete", "denied", "not_found", "unknown",
+    }:
         return False
     if event.reason != "":
         return False
@@ -77,7 +79,11 @@ class ResearchCoverageAuditSink:
     def record_coverage_read(
         self, *, trusted, scope, query_fingerprint: str, outcome: str, correlation_id: str,
     ) -> bool:
-        if not getattr(scope, "business_id", None):
+        if not (
+            getattr(scope, "group_id", None)
+            and getattr(scope, "company_id", None)
+            and getattr(scope, "business_id", None)
+        ):
             return False
         event = AuditEvent(
             event_id=f"research-coverage-read:{uuid4().hex}",

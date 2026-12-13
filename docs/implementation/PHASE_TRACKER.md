@@ -3751,3 +3751,11 @@ D05-W1-EC02-002, D04-W1-EC02-004 and D02-W1-EC02-006 accept the system-only capa
 - TIA remains a parallel NON-PRODUCTION track. Continue only bounded, contract-approved increments with exact-head evidence. No provider activation, paid use, external outreach, production integration or deployment is authorized.
 
 **Next dependency-safe work:** complete W1 producer/composition proof and source-to-sink evidence; resolve the Owner-reserved independent failure-domain and identity gates; keep W2-A contract conflicts in preflight until W1 exit is accepted; continue TIA bounded product development without crossing W1/W7 production gates.
+
+
+## Live execution checkpoint — 13 December 2026 (after PR #1470)
+
+- PR #1470 merged as `0906ac87bbc794ed67bed752f09d3af1d0eab3fc`: TIA D03 Batch-D0 read-only descriptive coverage evidence projection. It reads approved D03 source/coverage references through the application-service adapter, enforces exact Scope/source-version and pinned-page invariants, discards partial coverage reads, and keeps all requirements UNKNOWN with no source selection. Ten focused tests were added; 58 D03 integration tests passed; Final Enterprise Batch passed 1,054 tests (0 failures/errors/skips); TIA PostgreSQL conformance, W1 D05 AST census and Project Activity Ledger passed on the exact PR head.
+- PR #1468 provider review remains a candidate assessment only: Supabase PostgreSQL is suitable for isolated conformance through existing generic psycopg adapters; Railway is technically viable for FastAPI/workers but is not selected. ADR-003 Cloud Run initial runtime remains unchanged.
+- W2-A delegated pre-freeze design decisions are recorded in `W2_A_DELEGATED_PRE_FREEZE_DECISIONS_2026-12-13.md`: TaskRecord is the WorkItem SoR; TaskExecutionEnvelope is an immutable creation snapshot; ExecutionRun owns actual human/agent/service attempt and fencing; ExecutionResult references TaskOutputRecord or TIA AgentTaskResult by exact typed reference/digest without copying payload; EventEnvelope v2 uses Foundation Scope while v1 remains legacy Business-only.
+- These are design decisions only. No W2 runtime/schema/migration/queue/dashboard/live assignment is started. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED.

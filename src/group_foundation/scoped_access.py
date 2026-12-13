@@ -123,9 +123,11 @@ class ScopedAccessMixin:
         )
         return scoped or legacy_business
 
-    def _append_authorization_audit_once(self, event: AuditEvent) -> None:
-        """Require a Foundation-owned typed append receipt for authorization evaluation."""
-        append_audit_once_confirmed(self.repository, event)
+    def _append_authorization_audit_once(
+        self, event: AuditEvent, *, allow_staged: bool = False,
+    ) -> None:
+        """Require a Foundation-owned receipt, or an atomic UoW stage when explicitly allowed."""
+        append_audit_once_confirmed(self.repository, event, allow_staged=allow_staged)
 
     def _append_denial_audit(self, event: AuditEvent) -> None:
         """Best-effort diagnostic only; audit failure must never replace a denial."""
@@ -246,7 +248,7 @@ class ScopedAccessMixin:
             actor_id=actor_id, action=permission, resource_type=resource_type,
             resource_id=resource_id, scope_key=self.scope_key_for(scope),
             outcome="allowed",
-        ))
+        ), allow_staged=True)
 
     def grant_scoped_permission(
         self, *, grant_id: str, subject_id: str, permission: str,

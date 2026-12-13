@@ -385,3 +385,10 @@ D05-W1-FND062-002 classifies the exact actions `tia.operational_analysis.run` an
 D03 Batch-C source-coverage design and Architecture/Security challenge are REVIEWED-WITH-CONDITIONS for planning only. Before any implementation PR, resolve the exact D03 permission/audit action, migration/transaction/typed append contract, source-version/evidence/scope binding, reviewer separation and pinned complete-page read. TIA remains a read-only D03 consumer and NON-PRODUCTION.
 
 The W1 D05 EC-02 matrix PR #1460 is merged as `81c9cdedf4f47b6b1618f48adef66601d45a29f4`; exact-head Final Enterprise Batch passed 1,054 tests and Project Activity Ledger succeeded. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R1/R2/R8 and D01 durable denial-gap visibility remain open. W0 ACTIVE / NOT CLOSED; W1 blocks W2.
+
+
+## W1 EC-02 source envelope implementation — 2026-12-13
+
+D04-W1-EC02-003 and D02-W1-EC02-005 approve the source-specific ten-field event envelope and one-event-ID/no-retry semantics for synchronous authorization. The implementation adds validation before any adapter append, with tests for malformed metadata, exact byte limits, branch IDs, resource/scope matching, and preservation of the original denial or fail-closed allowed path. Architecture/Security internal challenge is REVIEWED-WITH-CONDITIONS for this bounded source only.
+
+R8 is bounded only for direct FoundationApplication-bound paths and explicit Foundation SQLite/PostgreSQL sinks. Six injected AccessController callers and 38 injected require_scope bindings remain unproven. Global R1/R2/R8 remain open; D01 durable denied-event gap visibility remains open. All 11 D05 rows remain UNKNOWN / NOT_PROVABLE. Exact-head CI pending; no test pass claimed. W0 active; W1 blocks W2.

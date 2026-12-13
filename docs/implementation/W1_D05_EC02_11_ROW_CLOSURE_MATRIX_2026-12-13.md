@@ -118,3 +118,17 @@ Recommended bounded design for D01/D02/Architecture-Security review:
 This document does not: close any of the 11 D05 rows; close global D02 R1/R2/R8; implement a durable denial-gap store/outbox; approve a witness bridge or resolver; establish production permission-catalogue contents or production composition; select a provider/database/KMS/monitoring service; change permissions, schemas, retention or credentials; accept W0/W1/W2; or authorize production activation.
 
 **Current gate:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. TIA bounded product development remains parallel and NON-PRODUCTION.
+
+
+## 9. D02/D04 source-specific event-envelope amendment — 2026-12-13
+
+The following source-specific decisions and implementation are now recorded in the current EC-02 envelope package:
+
+- D04-W1-EC02-003 approves the exact ten-field immutable envelope and UTF-8 bounds for actor/resource/correlation identifiers, fixed branch+UUID event IDs, exact permission grammar, derived resource/scope key, fixed outcome/reason vocabulary and UTC timestamp. It is limited to EC-02 authorization events.
+- D02-W1-EC02-005 accepts R1 with bounds for one event ID per synchronous authorization evaluation and a strict no-retry/no-replay rule; the same event object and immutable fingerprint are passed to the typed append verifier. This does not provide durable same-event recovery across process restart; D01 gap reconciliation remains open.
+- D02-W1-EC02-005 accepts R2 with bounds for this source class, enforced before any adapter call by the EC-02 validator. Invalid metadata is not sent to SQLite, PostgreSQL, in-memory or injected adapters; invalid allowed events fail closed and invalid denied events preserve the primary denial.
+- R8 is accepted with bounds only for the direct FoundationApplication-bound path and the exact Foundation SQLite/PostgreSQL sink adapters described in the D02 decision. Six injected AccessController callers and 38 injected require_scope authorizer bindings remain unproven; external ingress and production composition remain unknown. R8 therefore remains OPEN for the 11 D05 rows and globally.
+
+**Supersession:** Section 4's prior statement that all three requirements were open is refined: R1/R2 now have bounded EC-02 source decisions, while R8 has a bounded direct-path map. All three remain OPEN globally; none of these decisions promotes a D05 row or closes W1.
+
+Implementation source: `src/group_foundation/scoped_access.py::_is_valid_authorization_audit_event`. Regression coverage: `tests/test_ec02_authorization_audit_envelope.py` and the invalid-metadata caller-outcome tests in `tests/test_scoped_access_control.py`. Exact-head CI is pending; no test pass is claimed yet.

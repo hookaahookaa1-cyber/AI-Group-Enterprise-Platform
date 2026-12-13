@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 
 from group_foundation.access_control import AccessController
-from group_foundation.errors import AccessDeniedError, RecordNotFoundError
+from group_foundation.correlation import correlation_context
+from group_foundation.errors import AccessDeniedError, AuditAppendNotConfirmedError, RecordNotFoundError
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole,
     IdentityStatus, PermissionDefinition, PermissionStatus, PrincipalIdentity, RolePermissionGrant, Scope,
@@ -348,6 +349,34 @@ class ScopedAccessControlTests(unittest.TestCase):
         with self.assertLogs("group_foundation.scoped_access", level="ERROR"):
             with self.assertRaises(RecordNotFoundError):
                 access.require(EMPLOYEE, PERMISSION, "MISSING-BUSINESS")
+
+    def test_invalid_authorization_audit_metadata_fails_closed_for_allowed_scoped_access(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with correlation_context("C" * 129):
+            with self.assertRaises(AuditAppendNotConfirmedError):
+                access.require_scope(EMPLOYEE, PERMISSION, scope)
+
+        self.assertFalse(any(
+            event.outcome == "allowed" for event in repository.audit_events
+        ))
+
+    def test_invalid_authorization_audit_metadata_preserves_primary_denial(self):
+        repository = seeded_repository()
+        repository.role_permissions.clear()
+        access = AccessController(repository, owner_id=OWNER)
+
+        with correlation_context("C" * 129):
+            with self.assertLogs("group_foundation.scoped_access", level="ERROR") as captured:
+                with self.assertRaises(AccessDeniedError):
+                    access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+
+        self.assertEqual(repository.audit_events, [])
+        self.assertEqual(captured.records[0].failure_type, "InvalidEvent")
+        self.assertNotIn("EMP-001", captured.output[0])
+        self.assertNotIn("GRP-001", captured.output[0])
 
     def test_logging_failure_does_not_replace_primary_scoped_denial(self):
         from unittest.mock import patch

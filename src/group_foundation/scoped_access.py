@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import logging
+import re
+import unicodedata
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from .errors import AccessDeniedError, AuditAppendNotConfirmedError, InvalidRecordError, RecordNotFoundError
@@ -31,6 +34,91 @@ _AUDIT_APPEND_RESULT_CODES = frozenset({
 _COMMITTED_AUDIT_APPEND_RESULT_CODES = frozenset({
     "COMMITTED_INSERTED", "ALREADY_COMMITTED", "ACK_LOSS_CONFIRMED",
 })
+
+_AUTHORIZATION_EVENT_ID = re.compile(
+    r"(?:authz-denied(?::(?:business-not-found|permission-catalogue|unknown-employee|assignment|role-permission))?"
+    r"|identity-denied|owner-approval-denied|authz-allowed"
+    r"|scope-authz-(?:allowed|denied)):[0-9a-f]{32}"
+)
+_AUTHORIZATION_RESOURCE_TYPES = frozenset({"business", "company", "group"})
+_AUTHORIZATION_DENIAL_REASONS = frozenset({
+    "Target business does not exist",
+    "Permission is missing from or inactive in the permission catalogue",
+    "Actor is not a registered employee",
+    "No active role assignment covers this business scope",
+    "No active Owner-approved role-permission mapping covers this action",
+    "No active permission grant",
+    "Explicit Owner approval is missing",
+    "Requested Group/Company/Business scope does not exist or is inconsistent",
+    "No active role assignment covers the requested scope",
+    "No Owner-approved role-permission mapping covers this action and scope",
+    "No active subject permission grant covers this scope",
+    "Workforce identity is not Active",
+    "Identity status is planned",
+    "Identity status is provisioned",
+    "Identity status is suspended",
+    "Identity status is revoked",
+})
+
+
+def _bounded_authorization_text(
+    value: object, maximum_utf8_bytes: int, *, allow_empty: bool = False,
+) -> bool:
+    if not isinstance(value, str) or value != value.strip():
+        return False
+    try:
+        encoded = value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    if (not encoded and not allow_empty) or len(encoded) > maximum_utf8_bytes:
+        return False
+    return all(unicodedata.category(character) != "Cc" for character in value)
+
+
+def _is_valid_authorization_audit_event(event: AuditEvent) -> bool:
+    """Validate the exact EC-02 envelope before any repository adapter is called."""
+    if not isinstance(event, AuditEvent):
+        return False
+    if not _bounded_authorization_text(event.actor_id, 128):
+        return False
+    if not _bounded_authorization_text(event.resource_id, 128):
+        return False
+    if not _bounded_authorization_text(event.event_id, 128):
+        return False
+    if not _AUTHORIZATION_EVENT_ID.fullmatch(event.event_id):
+        return False
+    if not is_valid_permission_id(event.action):
+        return False
+    if (
+        not isinstance(event.resource_type, str)
+        or event.resource_type not in _AUTHORIZATION_RESOURCE_TYPES
+    ):
+        return False
+    if event.scope_key != f"{event.resource_type}:{event.resource_id}":
+        return False
+    if not _bounded_authorization_text(event.scope_key, 137):
+        return False
+    if not isinstance(event.outcome, str) or event.outcome not in {"allowed", "denied"}:
+        return False
+    if event.outcome == "allowed":
+        if event.reason != "":
+            return False
+    elif (
+        not _bounded_authorization_text(event.reason, 128)
+        or event.reason not in _AUTHORIZATION_DENIAL_REASONS
+    ):
+        return False
+    if not _bounded_authorization_text(event.occurred_at, 64):
+        return False
+    try:
+        occurred_at = datetime.fromisoformat(event.occurred_at.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
+    if occurred_at.tzinfo is None or occurred_at.utcoffset() != timezone.utc.utcoffset(occurred_at):
+        return False
+    if not _bounded_authorization_text(event.correlation_id, 128):
+        return False
+    return True
 
 
 class ScopedAccessMixin:
@@ -149,7 +237,13 @@ class ScopedAccessMixin:
     def _append_authorization_audit(
         self, event: AuditEvent, *, allow_staged: bool = False,
     ) -> tuple[bool, str]:
-        """Validate a Foundation receipt; STAGED is limited to approved atomic UoW adapters."""
+        """Validate the EC-02 envelope and Foundation receipt before accepting an audit append."""
+        try:
+            valid_event = _is_valid_authorization_audit_event(event)
+        except Exception:
+            valid_event = False
+        if not valid_event:
+            return False, "InvalidEvent"
         try:
             if (
                 allow_staged

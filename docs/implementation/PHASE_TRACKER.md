@@ -3703,3 +3703,8 @@ The detailed row-level caller/actor/permission/scope/destination/evidence matrix
 ## Parallel TIA checkpoint — 2026-12-13
 
 D05-W1-FND062-002 classifies only `tia.operational_analysis.run` and `tia.operational_analysis.reuse` as EC-08 FOUNDATION_ONLY, bringing the bounded exact TIAApplication helper set to 24 values. D03 Batch-C source-coverage design and internal Architecture/Security challenge are complete for planning only; implementation remains gated by separate technical acceptance of D03 permission/audit actions, exact transaction/typed append acknowledgement, immutable source-version/evidence/scope binding, reviewer separation and complete-page semantics. TIA remains non-production and read-only against D03. This parallel progress does not change W0/W1/W2–W7 gate status.
+
+
+## D02/D04 EC-02 source envelope implementation checkpoint — 2026-12-13
+
+D04-W1-EC02-003 and D02-W1-EC02-005 approve a bounded ten-field EC-02 authorization envelope and single-attempt/no-retry identity semantics. An EC-02-only validator now runs before adapter append; invalid allowed events fail closed and invalid denied events preserve the original denial. R8 is bounded only for direct FoundationApplication paths and explicit SQLite/PostgreSQL Foundation adapters; six injected AccessController callers and 38 injected require_scope bindings remain unproven. Global D02 R1/R2/R8 remain open; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility remains open. Exact-head CI pending.

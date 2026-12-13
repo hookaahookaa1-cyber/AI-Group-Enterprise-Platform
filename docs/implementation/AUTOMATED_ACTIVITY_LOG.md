@@ -22252,3 +22252,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49154353839:1:success -->
+
+## 2026-12-13T19:38:17.786Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `675e97d8fccb` feat(tia-ui): add read-only research coverage dashboard
+
+<!-- activity-event:push:675e97d8fccb988c875ee25683de2c03eee70964 -->

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, Candidate, Evaluation, RecommendationReport } from "./api";
+import TIAResearchCoverage from "./TIAResearchCoverage";
 
-type Tab = "overview" | "catalog" | "evaluations";
+type Tab = "overview" | "catalog" | "evaluations" | "tia-research";
 const percent = (value: string) => `${(Number(value) * 100).toFixed(1)}%`;
 const money = (value: string) => `$${Number(value).toFixed(4)}`;
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : "Not verified";
@@ -53,18 +54,19 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark">AG</span><div><b>AI GROUP</b><small>OWNER CONSOLE</small></div></div>
       <div className="nav-label">MANAGEMENT</div>
-      {(["overview", "catalog", "evaluations"] as Tab[]).map(item =>
+      {(["overview", "catalog", "evaluations", "tia-research"] as Tab[]).map(item =>
         <button key={item} className={tab === item ? "nav active" : "nav"} onClick={() => { setTab(item); setFilter(""); }}>
-          <span>{item === "overview" ? "◫" : item === "catalog" ? "◇" : "▤"}</span>
-          {item === "overview" ? "Overview" : item === "catalog" ? "Model catalogue" : "Evaluation history"}
+          <span>{item === "overview" ? "◫" : item === "catalog" ? "◇" : item === "evaluations" ? "▤" : "⌕"}</span>
+          {item === "overview" ? "Overview" : item === "catalog" ? "Model catalogue" : item === "evaluations" ? "Evaluation history" : "TIA research coverage"}
         </button>)}
       <div className="sidebar-foot"><span className="status-dot" /> Read-only research view</div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><span className="eyebrow">AI GROUP / MODEL INTELLIGENCE</span><h1>{tab === "overview" ? "Model overview" : tab === "catalog" ? "Model catalogue" : "Evaluation history"}</h1></div>
-        <button className="refresh" onClick={() => void refresh()} disabled={loading}>↻ <span>{loading ? "Refreshing" : "Refresh data"}</span></button>
+      <header className="topbar"><div><span className="eyebrow">{tab === "tia-research" ? "AI GROUP / TRADE INTELLIGENCE" : "AI GROUP / MODEL INTELLIGENCE"}</span><h1>{tab === "overview" ? "Model overview" : tab === "catalog" ? "Model catalogue" : tab === "evaluations" ? "Evaluation history" : "TIA research coverage"}</h1></div>
+        {tab !== "tia-research" && <button className="refresh" onClick={() => void refresh()} disabled={loading}>↻ <span>{loading ? "Refreshing" : "Refresh data"}</span></button>}
       </header>
-      <div className="notice"><b>Governance boundary</b><span>This workspace displays research and evaluation records only. Recommendations are advisory; they do not activate providers, change routing, or authorize spending.</span></div>
+      <div className="notice"><b>Governance boundary</b><span>{tab === "tia-research" ? "Read-only D03 coverage evidence for an exact TIA request and Business scope. UNKNOWN remains UNKNOWN; this view does not select sources or authorize commercial action." : "This workspace displays research and evaluation records only. Recommendations are advisory; they do not activate providers, change routing, or authorize spending."}</span></div>
+      {tab === "tia-research" ? <TIAResearchCoverage /> : <>
       {error && <div className="error" role="alert"><b>Data unavailable</b><span>{error}</span><button onClick={() => void refresh()}>Try again</button></div>}
       {loading && <div className="loading">Loading authorized model data…</div>}
       {!loading && !error && <>
@@ -96,6 +98,7 @@ export default function App() {
         </section>}
         {tab === "catalog" && <section><div className="toolbar"><div><h2>Candidate registry</h2><p>Unknown facts remain explicitly unverified.</p></div><input aria-label="Filter candidates" placeholder="Filter provider or model…" value={filter} onChange={e => setFilter(e.target.value)} /></div><CandidateTable items={visibleCandidates} /></section>}
         {tab === "evaluations" && <section><div className="toolbar"><div><h2>Archived benchmark reports</h2><p>Compare accuracy, evidence discipline, latency and estimated cost.</p></div><input aria-label="Filter evaluations" placeholder="Filter provider, model, dataset…" value={filter} onChange={e => setFilter(e.target.value)} /></div><EvaluationTable items={visibleEvaluations} /></section>}
+      </>}
       </>}
       <footer>AI Group · Owner Dashboard <span>Research data only · No provider activation</span></footer>
     </main>

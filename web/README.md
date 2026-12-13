@@ -8,7 +8,7 @@ This is a read-only React/TypeScript interface for the model catalogue and archi
 - Start the Vite development server with `npm run dev`.
 - Build with `npm run build`; run unit tests with `npm test`.
 
-The UI calls same-origin `/api/v1/ai/model-candidates` and `/api/v1/ai/model-evaluations` endpoints using the browser's existing session cookies. It does not collect credentials or store tokens. The API must be mounted with the verified-Owner services and Foundation authentication. A 401/403/404 response is shown as an explicit unavailable state.
+The UI calls same-origin `/api/v1/ai/model-candidates` and `/api/v1/ai/model-evaluations` endpoints using the browser's existing session cookies. It also provides a read-only TIA research-coverage view backed by the authenticated `/api/v1/tia/requests/{request_id}/research-coverage` endpoint. The TIA view requires a request ID and Business ID, preserves the exact-scope read boundary, displays UNKNOWN and blocking gaps without promoting them, and never selects sources or writes records. If the opt-in TIA application/API is not mounted, the UI shows an explicit unavailable state. The UI does not collect credentials or store tokens. The API must be mounted with the verified-Owner services and Foundation authentication. A 401/403/404 response is shown as an explicit unavailable state.
 
 This view is informational only: it does not approve candidates, change routes, activate providers, or authorize spend. No production hosting or deployment is configured by this package.
 
@@ -19,7 +19,7 @@ Playwright is the primary browser E2E tool for the Owner Dashboard.
 - Run the browser suite with `npm run test:e2e`.
 - Playwright configuration: `playwright.config.ts`.
 - Dashboard browser specs and deterministic API fixtures: `e2e/owner-dashboard.spec.ts`.
-- The suite currently covers the real React/Vite Dashboard UI in Chromium: overview rendering, catalogue navigation/filtering, and refresh interaction.
+- The suite covers the real React/Vite Dashboard UI in Chromium: overview rendering, catalogue navigation/filtering, refresh interaction, TIA research-coverage rendering, and fail-closed D03 unavailability.
 - The tests intercept the model-candidates, model-evaluations, and model-recommendations API requests with local fixtures. They do not contact Telegram, a live backend, or a real database.
 - CI workflow: `.github/workflows/owner-dashboard-playwright.yml`; it runs the TypeScript/Vite build and Playwright E2E suite.
 - The current Playwright webServer starts Vite's development server. Build validation is a separate CI step; the suite does not yet smoke-test the built production bundle.

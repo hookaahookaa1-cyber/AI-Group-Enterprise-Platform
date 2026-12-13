@@ -3698,3 +3698,8 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 ## W1 EC-02 11-row source-to-sink checkpoint — 2026-12-13
 
 The detailed row-level caller/actor/permission/scope/destination/evidence matrix is recorded in `docs/implementation/W1_D05_EC02_11_ROW_CLOSURE_MATRIX_2026-12-13.md`. PRs #1450, #1452, #1454 and #1456 close bounded branch/test sub-gaps only. All 11 D05 rows FND-003–011 and FND-028–029 remain UNKNOWN / NOT_PROVABLE pending complete caller/composition, authoritative active permission-catalogue and actor/scope evidence. D02 R1/R2/R8 remain OPEN globally. D01 durable denied-event gap handling remains OPEN; the original denial is preserved, but no durable gap record/outbox is yet established. No W1 or W2 gate status changes.
+
+
+## Parallel TIA checkpoint — 2026-12-13
+
+D05-W1-FND062-002 classifies only `tia.operational_analysis.run` and `tia.operational_analysis.reuse` as EC-08 FOUNDATION_ONLY, bringing the bounded exact TIAApplication helper set to 24 values. D03 Batch-C source-coverage design and internal Architecture/Security challenge are complete for planning only; implementation remains gated by separate technical acceptance of D03 permission/audit actions, exact transaction/typed append acknowledgement, immutable source-version/evidence/scope binding, reviewer separation and complete-page semantics. TIA remains non-production and read-only against D03. This parallel progress does not change W0/W1/W2–W7 gate status.

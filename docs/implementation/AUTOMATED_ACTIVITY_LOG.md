@@ -20164,3 +20164,11 @@
 - `526ebce3b3c1` fix(tia): validate typed coverage audit scope and outcome
 
 <!-- activity-event:push:526ebce3b3c147a61c52dd08d7e59b198e1e59a7 -->
+
+## 2026-12-13T16:05:44.584Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d650892cbd25` fix(tia): align coverage_disposition contract across layers
+
+<!-- activity-event:push:d650892cbd25e7d4ce1ffdc3fba291aea9e0006a -->

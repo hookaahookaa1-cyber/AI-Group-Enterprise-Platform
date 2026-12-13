@@ -336,12 +336,12 @@ class SQLiteFoundationAuditAppendAdapter:
             if receipt.identity in identities
         ]
         if local_owners and transaction_ref not in local_owners:
-            return receipt
+            return receipt.resolve(AppendDisposition.UNKNOWN)
         staged_identities = self._staged_by_transaction.get(transaction_ref)
 
         expected = self._decode_envelope(receipt.immutable_content)
         if expected.identity != receipt.identity:
-            return receipt
+            return receipt.resolve(AppendDisposition.UNKNOWN)
         lookup = self.read_exact(expected)
         # Keep the staged receipt registered whenever reconciliation remains
         # ambiguous. A later exact read-back may succeed after a transient
@@ -349,16 +349,16 @@ class SQLiteFoundationAuditAppendAdapter:
         # make that safe retry impossible.
         if lookup.disposition == ExactEventDisposition.FOUND_MATCH:
             if transaction_outcome == AppendDisposition.REJECTED:
-                return receipt
+                return receipt.resolve(AppendDisposition.UNKNOWN)
             resolved = receipt.resolve(AppendDisposition.COMMITTED)
         elif lookup.disposition == ExactEventDisposition.FOUND_CONFLICT:
             resolved = receipt.resolve(AppendDisposition.CONFLICT)
         elif lookup.disposition == ExactEventDisposition.NOT_FOUND_COMPLETE:
             if transaction_outcome == AppendDisposition.COMMITTED:
-                return receipt
+                return receipt.resolve(AppendDisposition.UNKNOWN)
             resolved = receipt.resolve(AppendDisposition.REJECTED)
         else:
-            return receipt
+            return receipt.resolve(AppendDisposition.UNKNOWN)
 
         if staged_identities is not None and receipt.identity in staged_identities:
             staged_identities[receipt.identity] -= 1

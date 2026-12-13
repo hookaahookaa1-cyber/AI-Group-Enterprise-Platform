@@ -12,10 +12,10 @@
 | Event class | EC-05 — Evidence, Records & Audit-History Access |
 | Audit action | `research.source.coverage.read` |
 | Resource type | `research_source_coverage_collection` |
-| Resource ID | Exact 64-character lowercase SHA-256 query fingerprint for source ID, source version, typed Scope, approved-status filter and page size. |
+| Resource ID | Exact 64-character lowercase SHA-256 query fingerprint over the sorted source ID/version set, typed Scope, approved-status filter and page size. |
 | Permission | Existing `research.read`; no new permission ID. |
 | Actor | Employee ID from a verified `TrustedRequestContext`; never a role name, raw caller string or virtual-agent label. |
-| Scope | Exact typed Group + Company + Business Scope for this TIA D03 read. |
+| Scope | Exact typed Group + Company + Business Scope is validated by the service. The AuditEvent stores only the canonical most-specific Business key `business:{business_id}`; Group/Company IDs are not copied into the event. |
 | Outcomes | `complete`, `incomplete`, `denied`, `not_found`, `unknown`. |
 | Witness | FOUNDATION_ONLY — no separate witness event for this read-only metadata access. |
 

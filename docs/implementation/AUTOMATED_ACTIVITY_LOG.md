@@ -17793,3 +17793,11 @@
 - `98e9b9956fdb` test(w1): cover scoped authorization UoW staging
 
 <!-- activity-event:push:98e9b9956fdb83384acdde81bca7f86613f151a2 -->
+
+## 2026-12-13T02:37:27.675Z — Push to refs/heads/feat/w1-ec02-atomic-uow-staged-receipt-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0277d4be5037` test(w1): reject staged receipts from non-atomic adapters
+
+<!-- activity-event:push:0277d4be5037c8f4cbdcff450fc8b2b0db32a243 -->

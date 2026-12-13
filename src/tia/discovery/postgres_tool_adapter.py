@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from group_foundation.models import Scope
 from tia.agents.tool_broker import (
-    ToolCallResult, ToolEffect, ToolLeaseFenceRejected, ToolSpec,
+    ToolCallResult, ToolLeaseFenceRejected,
 )
 from tia.companies.models import CounterpartyRole
 from tia.requests.models import TradeRequestStatus
@@ -25,7 +25,6 @@ from .tool_adapter import (
     DISCOVERY_CANDIDATE_OUTPUT_CONTRACT,
     DISCOVERY_CANDIDATE_TOOL_ID,
     _validate_http_reference,
-    discovery_candidate_tool_spec,
 )
 
 

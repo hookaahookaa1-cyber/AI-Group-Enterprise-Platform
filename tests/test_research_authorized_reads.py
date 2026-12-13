@@ -24,7 +24,7 @@ from group_operating_systems.research.coverage_audit import ResearchCoverageAudi
 from group_foundation.repository import (
     AuditAppendReceipt, AuditAppendStatus, audit_event_content_sha256,
 )
-from group_operating_systems.research.repository import ResearchRecordConflict
+from group_operating_systems.research.repository import ResearchRecordConflict, ResearchRecordNotFound
 
 
 def actor(employee="EMP-READER"):
@@ -321,7 +321,10 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         freshness_state=ResearchCoverageFreshness.FRESH,
         evidence_id="EVD-COV-1",
     ):
-        source = self.add_approved_source(source_id)
+        try:
+            source = self.repo.get("source", source_id)
+        except ResearchRecordNotFound:
+            source = self.add_approved_source(source_id)
         self.add_verified_coverage_evidence(source_id, evidence_id)
         draft = ResearchCoverageAssertion(
             assertion_id=assertion_id, source_id=source_id,

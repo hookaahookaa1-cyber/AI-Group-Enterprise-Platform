@@ -159,3 +159,8 @@ Minimum tests:
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2.
 
 Documentation/source review only. No runtime, API, schema, permissions, incident/notification behavior, credentials, provider, key, retention, export, deployment or external action is changed or authorized.
+
+
+## 10. Current-main decision supersession — 2026-12-13
+
+D01-W1-EC02-004 now selects Option A as the logical design direction, extended for Group/Company/Business and SYSTEM_UNRESOLVED_TARGET scope. The original source event ID and D02 fingerprint are the only idempotency/reconciliation identity; no retry, replacement event or authorization replay is allowed. The original denial remains primary. The current same-connection SQLite incident/outbox and Business-only trusted APIs are insufficient; a separately verified failure domain, trusted system/source identity, D05/D04 approval and Owner-reserved production topology remain open. See `D01_W1_EC02_DENIAL_GAP_OPERATIONAL_DESIGN_DECISION_2026-12-13.md`. The design is accepted with conditions only; no runtime implementation or durable channel is claimed.

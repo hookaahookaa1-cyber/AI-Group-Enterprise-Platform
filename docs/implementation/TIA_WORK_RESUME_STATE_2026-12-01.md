@@ -2130,3 +2130,11 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - Code: EC-02-only validator in `src/group_foundation/scoped_access.py`, before adapter invocation. Tests: `tests/test_ec02_authorization_audit_envelope.py` and two caller-outcome tests in `tests/test_scoped_access_control.py`.
 - Exact-head CI pending. No test pass claimed. No schema, permission, provider or production change.
 - D01 durable denial-gap visibility remains open; original denial is preserved. W0 active; W1/#521 blocks W2.
+
+
+## D01 denied-event gap design checkpoint — 2026-12-13
+
+- D01-W1-EC02-004 selects Option A (extend the existing trusted incident/application boundaries) as the logical design, including Group/Company/Business and SYSTEM_UNRESOLVED_TARGET scope for FND-003.
+- The gap record references the original source event ID and D02 fingerprint; it is not a replacement AuditEvent. Same identity/same content is idempotent; same identity/different content is conflict; reconciliation is read-only; no blind retry or authorization replay; original DENIED/NOT_FOUND remains unchanged.
+- Current incident/outbox shares the Foundation SQLite connection; Business-only scope and low-level create methods are not sufficient. Trusted create APIs, system-scope authorization, independent failure domain, D05/D04 decisions and Owner production topology remain open.
+- ARCHSEC-W1-EC02-005 reviewed the design with conditions. No runtime implementation or durable channel is claimed. D01 gap visibility remains OPEN; W1 blocks W2.

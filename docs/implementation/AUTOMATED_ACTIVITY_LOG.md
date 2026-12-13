@@ -18079,3 +18079,11 @@
 - `05c9e5038f7e` docs(w1): reconcile explicit staged authorization opt-in
 
 <!-- activity-event:push:05c9e5038f7ed1d1b8373bb3859e5508a2d0cc72 -->
+
+## 2026-12-13T02:44:49.082Z — Push to refs/heads/fix/w1-explicit-staged-auth-opt-in-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37d5274ad15a` docs(w1): preserve TIA default fail-closed staged boundary
+
+<!-- activity-event:push:37d5274ad15ad4f19319bd08d73303e4e19ab47f -->

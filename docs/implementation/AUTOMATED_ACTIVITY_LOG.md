@@ -21341,3 +21341,11 @@
 - `b2bb5a7bcb60` docs(phase): record bounded TIA and W2 pre-freeze checkpoint
 
 <!-- activity-event:push:b2bb5a7bcb60a916f303e8478674601e0f6ab2a8 -->
+
+## 2026-12-13T16:36:27.197Z — Push to refs/heads/docs/w2-a-pre-freeze-decisions-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c2aa09cf6615` docs(w2): link delegated pre-freeze decisions
+
+<!-- activity-event:push:c2aa09cf6615fe47025ea93e92c1f781467ed46a -->

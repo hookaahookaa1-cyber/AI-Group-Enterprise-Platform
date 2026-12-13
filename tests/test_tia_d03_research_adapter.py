@@ -6,13 +6,14 @@ from group_foundation.models import Scope
 from group_operating_systems.research.models import (
     ResearchReadOutcome as D03ReadOutcome, ResearchReadPage as D03ReadPage,
     ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus,
+    ResearchCoverageDimension, ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
 from tia.research_integration.d03_adapter import (
     D03ResearchAdapterError, D03ResearchApplicationServiceAdapter,
 )
 from tia.research_integration.contracts import (
     ResearchReadOutcome, D03EvidenceStatus, ResearchSourceMetadata,
-    ResearchProjectReference, ResearchEvidenceReference,
+    ResearchProjectReference, ResearchEvidenceReference, ResearchCoverageAssertionReference,
 )
 
 
@@ -35,6 +36,21 @@ class FakeD03ApplicationService:
             permitted_use="public research",
         )
         return self._page((source,))
+
+    def list_approved_source_coverage(self, context, **kwargs):
+        self.calls.append(("coverage", context, kwargs))
+        assertion = SimpleNamespace(
+            assertion_id="COV-1", source_id="SRC-1", source_version=3,
+            assertion_version=1, scope=self.scope,
+            dimension=ResearchCoverageDimension.GEOGRAPHY,
+            coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
+            claim_label="Verified geography coverage", evidence_refs=("EVD-1",),
+            freshness_state=ResearchCoverageFreshness.UNKNOWN,
+            status=ResearchStatus.APPROVED, version=3,
+            canonical_ref=None, taxonomy_id=None, taxonomy_version=None,
+            coverage_period_start=None, coverage_period_end=None, limitations="",
+        )
+        return self._page((assertion,))
 
     def read_active_project(self, context, project_id, **kwargs):
         self.calls.append(("project", context, project_id, kwargs))
@@ -75,6 +91,21 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].coverage, {})
         self.assertEqual(page.items[0].status, "approved")
         self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA source selection")
+
+    def test_approved_source_coverage_is_mapped_as_typed_read_reference(self):
+        page = self.adapter.list_approved_source_coverage(
+            self.context, scope=self.scope, source_refs=(("SRC-1", 3),),
+            purpose="TIA coverage evaluation", correlation_id="corr-coverage",
+            page_size=25,
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertIsInstance(page.items[0], ResearchCoverageAssertionReference)
+        self.assertEqual(page.items[0].assertion_id, "COV-1")
+        self.assertEqual(page.items[0].source_version, 3)
+        self.assertEqual(page.items[0].coverage_disposition, "supported")
+        self.assertEqual(page.items[0].scope, self.scope)
+        self.assertEqual(self.service.calls[-1][0], "coverage")
+        self.assertEqual(self.service.calls[-1][2]["source_refs"], (("SRC-1", 3),))
 
     def test_active_project_reference_preserves_exact_version(self):
         page = self.adapter.read_active_project(

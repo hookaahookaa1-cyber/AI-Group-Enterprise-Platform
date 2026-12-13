@@ -2138,3 +2138,12 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - The gap record references the original source event ID and D02 fingerprint; it is not a replacement AuditEvent. Same identity/same content is idempotent; same identity/different content is conflict; reconciliation is read-only; no blind retry or authorization replay; original DENIED/NOT_FOUND remains unchanged.
 - Current incident/outbox shares the Foundation SQLite connection; Business-only scope and low-level create methods are not sufficient. Trusted create APIs, system-scope authorization, independent failure domain, D05/D04 decisions and Owner production topology remain open.
 - ARCHSEC-W1-EC02-005 reviewed the design with conditions. No runtime implementation or durable channel is claimed. D01 gap visibility remains OPEN; W1 blocks W2.
+
+
+## AI Group W2-A preflight progress — 2026-12-13
+
+- Added `docs/implementation/W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md` and refreshed `W2_ENTRY_PREFLIGHT_2026-12-12.md` from current main.
+- Recommendation: TaskRecord remains the single WorkItem system of record; attached TaskExecutionEnvelope is an immutable creation-time requirements snapshot; ExecutionRun and ExecutionResult are new child records only after W1 acceptance.
+- Keep TIA AgentTaskEnvelope/Result, TaskOutputRecord, Assignment, Review/Approval, Handoff and EventEnvelope distinct and linked. ExecutionRun/ExecutionResult currently have proposed JSON schemas only, no runtime models.
+- Current contract conflicts identified: TaskExecutionEnvelope duplicates status/assignee/output/attempt fields despite immutable attach/get repository; proposed ExecutionResult duplicates output payload already owned by TaskOutputRecord/TIA AgentTaskResult; EventEnvelope requires Business ID and does not cover Group-only/Company scope.
+- This is preflight/design only. W0 active; W1/#521 open and blocks W2; no W2 code/schema/migration/runtime/queue/dashboard/live assignment.

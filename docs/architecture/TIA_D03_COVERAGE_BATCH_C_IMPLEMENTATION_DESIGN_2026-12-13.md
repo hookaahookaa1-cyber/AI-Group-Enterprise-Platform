@@ -104,3 +104,8 @@ No new permission, audit action, D03 write method or schema change is authorized
 ## 8. Separate technical acceptance required
 
 This design is ready for a Batch-C technical challenge, not implementation. A later implementation PR must be separately accepted after D03/D02 review, D05 audit-action disposition, Architecture/Security challenge, exact transaction/audit composition proof and test plan. W1 remains OPEN / BLOCKING W2. No W1/W7 or production gate changes.
+
+
+## 8. Batch-C implementation amendment — 2026-12-13
+
+D05-W1-EC05-002 classifies the exact read action `research.source.coverage.read` / `research_source_coverage_collection` as FOUNDATION_ONLY using existing `research.read` permission. D04-TIA-D03-C-001 approves the bounded assertion metadata and audit-event allowlist; free-text purpose and source/claim/evidence payloads are not persisted in the AuditEvent. D02-TIA-D03-C-001 requires a dedicated typed Foundation `append_audit_once` sink and exact COMMITTED receipt before a COMPLETE page can return items. The implementation adds a read-only `list_approved_source_coverage` operation over exact source/version pairs and a TIA typed reference adapter. It does not add assertion lifecycle writes, taxonomy/freshness authority, source selection, TIA persistence or external research. Without approved taxonomy/freshness, no MATCH/NO_MATCH is emitted.

@@ -43,6 +43,19 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         "invocation_outcome_uncertain": "OUTCOME_UNCERTAIN",
     }
 
+    _LOOKUP_RESULT_CODES = {
+        "EXACT_MATCH", "PRIMARY_UNIQUE_INDEX_NOT_FOUND", "UNIQUE_INDEX_NOT_FOUND",
+        "REFERENCE_NOT_FOUND_COMPLETE", "CALLER_TRANSACTION_ACTIVE",
+        "READ_REPLICA_NOT_AUTHORITATIVE", "LOOKUP_UNAVAILABLE",
+        "EVENT_ID_CONTENT_CONFLICT", "INVALID_LOOKUP_REQUEST",
+    }
+    _APPEND_RESULT_CODES = {
+        "COMMITTED_INSERTED", "ALREADY_COMMITTED", "PREWRITE_VALIDATION_REJECTED",
+        "CALLER_TRANSACTION_ACTIVE", "EVENT_ID_CONTENT_CONFLICT",
+        "COMMIT_OUTCOME_UNKNOWN", "LOOKUP_UNAVAILABLE",
+        "NOT_AUTHORITATIVE_PRIMARY", "ACK_LOSS_CONFIRMED",
+    }
+
     def __init__(self, connection: Any, repository: Any, actor_resolver: ModelUsageActorResolver) -> None:
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
             raise TypeError("a caller-managed psycopg connection is required")
@@ -249,6 +262,9 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             correlation_id=item.correlation_id,
         )
         lookup = self._confirm_existing(expected)
+        if lookup.result_code not in self._LOOKUP_RESULT_CODES:
+            self._quarantine(outbox_id, "FOUNDATION_READBACK_INCOMPLETE")
+            raise ModelUsageAuditRelayError("Foundation lookup returned an unapproved result code")
         if lookup.event_id != expected.event_id:
             self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
             raise ModelUsageAuditRelayError("Foundation lookup receipt does not bind the expected event ID")
@@ -270,6 +286,7 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             expected_fingerprint = audit_event_content_sha256(expected)
             if (
                 receipt.schema != "tia.foundation.audit-append.v1"
+                or receipt.result_code not in self._APPEND_RESULT_CODES
                 or receipt.event_id != expected.event_id
                 or receipt.content_sha256 != expected_fingerprint
             ):

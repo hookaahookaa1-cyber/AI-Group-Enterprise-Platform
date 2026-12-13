@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -71,7 +72,7 @@ def _bounded_authorization_text(
         return False
     if (not encoded and not allow_empty) or len(encoded) > maximum_utf8_bytes:
         return False
-    return all(ord(character) >= 32 and ord(character) != 127 for character in value)
+    return all(unicodedata.category(character) != "Cc" for character in value)
 
 
 def _is_valid_authorization_audit_event(event: AuditEvent) -> bool:

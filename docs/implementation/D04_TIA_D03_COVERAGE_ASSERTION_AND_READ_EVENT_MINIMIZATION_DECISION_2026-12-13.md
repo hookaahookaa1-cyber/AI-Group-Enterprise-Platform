@@ -33,7 +33,7 @@ The EC-05 read event may contain only:
 - exact action `research.source.coverage.read`;
 - exact resource type `research_source_coverage_collection`;
 - the 64-character query fingerprint as resource ID;
-- exact typed Scope key;
+- canonical Business scope key derived from the fully validated typed Group/Company/Business Scope;
 - one of the approved outcome values;
 - UTC occurred-at time;
 - opaque correlation ID.

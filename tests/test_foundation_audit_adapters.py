@@ -382,7 +382,7 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             receipt, transaction_outcome=AppendDisposition.COMMITTED,
         )
         self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
-        self.assertEqual(resolved.transaction_ref, staged.transaction_ref)
+        self.assertEqual(resolved.transaction_ref, receipt.transaction_ref)
 
     def test_malformed_transaction_bound_receipt_remains_unknown(self):
         malformed = FoundationAuditAppendReceipt(

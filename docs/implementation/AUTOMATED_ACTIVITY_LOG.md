@@ -23307,3 +23307,11 @@
 - `f2b62d2c09d5` test(tia): align ack-loss fixture connection identity
 
 <!-- activity-event:push:f2b62d2c09d5e535770614d873f684819fb97110 -->
+
+## 2026-12-13T23:56:10.230Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fef722543bc` chore(tia): trim postgres discovery adapter imports
+
+<!-- activity-event:push:1fef722543bce07b31d933cd6596f55d1298e685 -->

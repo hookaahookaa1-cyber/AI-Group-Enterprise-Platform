@@ -287,6 +287,27 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertIn("TAXONOMY_AUTHORITY_NOT_APPROVED", payload["gap_codes"])
         self.assertIn("FRESHNESS_PROFILE_NOT_APPROVED", payload["gap_codes"])
 
+    def test_research_coverage_endpoint_fails_closed_when_d03_is_unavailable(self):
+        created = self.client.post(
+            "/api/v1/tia/requests", headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                "title": "Research coverage unavailable",
+                "trade_type": "export",
+                "product": {"product_name": "Egyptian Coal"},
+                "supplier_countries": ["Egypt"],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        self.tia.research_read_port = None
+        response = self.client.get(
+            f"/api/v1/tia/requests/{created.json()['request_id']}/research-coverage",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "tia_research_integration_unavailable")
+        self.assertEqual(self.d03_read_port.calls, [])
+
     def test_operational_readiness_does_not_block_the_three_pilot_intake_archetypes(self):
         scenarios = (
             {

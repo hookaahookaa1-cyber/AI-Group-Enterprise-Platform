@@ -16941,3 +16941,11 @@
 - `22e6b9c96df8` fix(w1): retain owner reference on unresolved receipt
 
 <!-- activity-event:push:22e6b9c96df8cfac76754b46377f122ee5e6eb26 -->
+
+## 2026-12-13T02:05:44.867Z — Push to refs/heads/fix/w1-foundation-audit-staged-restart-receipt-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce97ac47f10c` fix(w1): keep uncertain staged receipts resolvable
+
+<!-- activity-event:push:ce97ac47f10cfbbd832daeb03a163902ea25b0a2 -->

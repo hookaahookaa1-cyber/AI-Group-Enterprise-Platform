@@ -18895,3 +18895,14 @@
 - `a7041ed5fafe` test(w1): correct scoped denial matrix branch expectations
 
 <!-- activity-event:push:a7041ed5fafe0bfe93ad2c8a745bce4279adb3a4 -->
+
+## 2026-12-13T14:01:01.926Z — PR #1456 synchronize: test(w1): cover FND-028–029 scoped authorization event matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a7041ed5fafe0bfe93ad2c8a745bce4279adb3a4
+- Base: main
+- Merged: false
+- Merge commit: 37262d2450cbf464fa48a5ed7a6e693bc43dfc9c
+
+<!-- activity-event:pull_request:synchronize:5805505845:a7041ed5fafe0bfe93ad2c8a745bce4279adb3a4 -->

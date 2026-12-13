@@ -573,7 +573,7 @@ class InMemoryRegistryRepository:
         if not matches:
             return AuditEventLookupResult(
                 AuditEventLookupStatus.NOT_FOUND_COMPLETE, expected.event_id,
-                result_code="REFERENCE_LOOKUP_ABSENT",
+                result_code="REFERENCE_NOT_FOUND_COMPLETE",
             )
         if len(matches) != 1 or any(
             getattr(matches[0], key) != getattr(expected, key)
@@ -602,14 +602,14 @@ class InMemoryRegistryRepository:
             return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event.event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
         try:
             self.append_audit(event)
-            return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "COMMITTED_REFERENCE")
+            return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "COMMITTED_INSERTED")
         except Exception:
             current = self.lookup_audit_event(event)
             if current.status is AuditEventLookupStatus.FOUND_EXACT:
-                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "ACK_LOSS_CONFIRMED_REFERENCE")
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "ACK_LOSS_CONFIRMED")
             if current.status is AuditEventLookupStatus.FOUND_CONFLICT:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event.event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
-            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event.event_id, fingerprint, "APPEND_OUTCOME_UNKNOWN")
+            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event.event_id, fingerprint, "COMMIT_OUTCOME_UNKNOWN")
 
     def list_audit_events(
         self, *, correlation_id: str | None = None,

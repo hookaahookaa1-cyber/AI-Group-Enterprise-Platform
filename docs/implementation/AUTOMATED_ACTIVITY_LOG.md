@@ -23283,3 +23283,11 @@
 - `c3fc7fe2f9e7` feat(tia): export postgres discovery candidate adapter
 
 <!-- activity-event:push:c3fc7fe2f9e77ab43c219ccaed5b66d7a0af501e -->
+
+## 2026-12-13T23:54:17.276Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e9f9dbfb6ef` test(tia): cover locked postgres business request reads
+
+<!-- activity-event:push:0e9f9dbfb6ef8fa5d8caada770505de4ac009ce3 -->

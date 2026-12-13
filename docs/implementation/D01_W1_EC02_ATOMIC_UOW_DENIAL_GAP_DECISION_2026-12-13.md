@@ -12,3 +12,8 @@ For authorization evaluations inside the explicitly composed PostgreSQL Foundati
 - No automatic retry, new-ID replay, durable quarantine or incident ticket is added.
 
 This is not full D01 acceptance. Durable denied-event gap detection and reconciliation remain OPEN.
+
+
+## Implementation guard — denial and TIA defaults
+
+The explicit `allow_staged=True` opt-in is available only to a call site that has source-proven same-connection protected-write atomicity. It defaults to false. Denial/not-found paths do not opt in and continue to use the normal confirmed-append path; if an outer transaction is active, the audit attempt remains UNKNOWN and durable denial visibility remains OPEN. TIAApplication's injected authorization calls also retain the default false until a separate exact source-to-sink and same-UoW review proves the protected TIA operation shares that Foundation connection.

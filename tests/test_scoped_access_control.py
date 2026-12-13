@@ -314,6 +314,21 @@ class ScopedAccessControlTests(unittest.TestCase):
             ))
         return repository
 
+    def test_sqlite_allowed_authorization_inside_caller_transaction_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            repository = self._sqlite_business_scope_repository(path, include_grant=True)
+            access = AccessController(repository, owner_id=OWNER)
+            with repository.transaction():
+                with self.assertRaises(AuditAppendNotConfirmedError):
+                    access.require_scope(
+                        EMPLOYEE, PERMISSION,
+                        Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                    )
+            self.assertFalse(repository.connection.in_transaction)
+            self.assertEqual(repository.audit_events, [])
+            repository.close()
+
     def test_sqlite_scoped_grant_audit_rejection_rolls_back_grant(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "foundation.sqlite"

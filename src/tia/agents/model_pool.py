@@ -81,11 +81,16 @@ class ModelPoolConfig:
     def __post_init__(self) -> None:
         if not isinstance(self.key, ModelPoolKey):
             raise ValueError("key must be a ModelPoolKey")
-        if isinstance(self.max_concurrent_requests, bool) or self.max_concurrent_requests < 1:
-            raise ValueError("max_concurrent_requests must be a positive integer")
-        if not isinstance(self.max_concurrent_requests, int):
+        if isinstance(self.max_concurrent_requests, bool) or not isinstance(self.max_concurrent_requests, int):
             raise ValueError("max_concurrent_requests must be an integer")
-        if self.base_cooldown_seconds <= 0 or self.max_cooldown_seconds < self.base_cooldown_seconds:
+        if self.max_concurrent_requests < 1:
+            raise ValueError("max_concurrent_requests must be a positive integer")
+        if (
+            isinstance(self.base_cooldown_seconds, bool)
+            or isinstance(self.max_cooldown_seconds, bool)
+            or self.base_cooldown_seconds <= 0
+            or self.max_cooldown_seconds < self.base_cooldown_seconds
+        ):
             raise ValueError("cooldown bounds must be positive and max >= base")
 
 

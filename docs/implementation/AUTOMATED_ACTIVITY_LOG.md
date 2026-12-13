@@ -15570,3 +15570,11 @@
 - `b31150b49957` test(foundation): enforce typed append on authorization allow paths
 
 <!-- activity-event:push:b31150b4995794b0a8896b229344262bb01b44a8 -->
+
+## 2026-12-13T00:36:22.117Z — Push to refs/heads/feat/w1-ec02-sync-auth-typed-append-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df4a633dcff1` test(foundation): fail closed on caller-owned authorization transaction
+
+<!-- activity-event:push:df4a633dcff103aacdc08870b4b6333a2a734669 -->

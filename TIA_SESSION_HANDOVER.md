@@ -402,3 +402,8 @@ D01-W1-EC02-004 selects Option A as the logical operational design: extend the e
 ## AI Group W2-A preflight — 2026-12-13
 
 W2-A contract freeze has been source-reconciled in `docs/implementation/W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md`. Recommended model: TaskRecord is the single WorkItem system of record; attached TaskExecutionEnvelope is an immutable creation-time contract snapshot; ExecutionRun and ExecutionResult become new child records after W1 acceptance. TIA AgentTaskEnvelope/Result, TaskOutputRecord, Assignment, Review/Approval, Handoff and EventEnvelope remain separate linked contracts. The proposed ExecutionRun/ExecutionResult JSON schemas have no runtime models. Open contract issues: duplicated mutable fields in TaskExecutionEnvelope, output payload duplication in ExecutionResult, and Business-only EventEnvelope scope. W2 remains BLOCKED / NOT ACCEPTED; preflight only, no implementation.
+
+
+## TIA D03 Batch-C reference slice — 2026-12-13
+
+D05/D04/D02 decisions and ARCHSEC challenge now bound the D03 read-only coverage action. The technical acceptance allows only a source-version-bound ResearchCoverageAssertion read, typed Foundation audit append with exact COMMITTED receipt, and TIA adapter reference mapping. No assertion lifecycle write, taxonomy/freshness authority, source selection, TIA persistence, external research, PostgreSQL or production integration. Code branch: `feat/tia-d03-coverage-read-reference-20261213`. Exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger required. W0 active; W1 blocks W2.

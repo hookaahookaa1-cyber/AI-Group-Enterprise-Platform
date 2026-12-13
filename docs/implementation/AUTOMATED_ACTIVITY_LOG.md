@@ -21135,3 +21135,14 @@
 - `ffadb8f9b137` fix(tia): reject duplicate approved source identities
 
 <!-- activity-event:push:ffadb8f9b1374419c7dc8a4af3219bbccf6d49e6 -->
+
+## 2026-12-13T16:33:34.980Z — PR #1470 opened: feat(tia): add read-only D03 coverage evidence projection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ffadb8f9b1374419c7dc8a4af3219bbccf6d49e6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5807032006:ffadb8f9b1374419c7dc8a4af3219bbccf6d49e6 -->

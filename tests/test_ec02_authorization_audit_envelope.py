@@ -39,6 +39,43 @@ class AuthorizationAuditEnvelopeTests(unittest.TestCase):
             replace(event, reason="access allowed")
         ))
 
+    def test_each_fixed_ec02_event_id_prefix_is_accepted(self):
+        prefixes = (
+            "authz-denied:business-not-found:",
+            "authz-denied:permission-catalogue:",
+            "authz-denied:unknown-employee:",
+            "authz-denied:assignment:",
+            "authz-denied:role-permission:",
+            "authz-denied:",
+            "identity-denied:",
+            "owner-approval-denied:",
+            "authz-allowed:",
+            "scope-authz-denied:",
+            "scope-authz-allowed:",
+        )
+        for prefix in prefixes:
+            with self.subTest(prefix=prefix):
+                event = self.make_denied_event(
+                    event_id=f"{prefix}{'f' * 32}",
+                    outcome="allowed" if prefix.endswith("allowed:") else "denied",
+                    reason="" if prefix.endswith("allowed:") else "Actor is not a registered employee",
+                )
+                self.assertTrue(_is_valid_authorization_audit_event(event))
+
+    def test_group_company_and_business_scope_keys_are_supported(self):
+        for resource_type, resource_id in (
+            ("group", "GRP-001"),
+            ("company", "CO-001"),
+            ("business", "BUS-001"),
+        ):
+            with self.subTest(resource_type=resource_type):
+                event = self.make_denied_event(
+                    resource_type=resource_type,
+                    resource_id=resource_id,
+                    scope_key=f"{resource_type}:{resource_id}",
+                )
+                self.assertTrue(_is_valid_authorization_audit_event(event))
+
     def test_identifier_and_scope_fields_accept_exact_utf8_byte_limits(self):
         resource_id = "R" * 128
         event = self.make_denied_event(
@@ -78,6 +115,7 @@ class AuthorizationAuditEnvelopeTests(unittest.TestCase):
             self.make_denied_event(reason="database exception: private data"),
             self.make_denied_event(outcome="pending"),
             self.make_denied_event(occurred_at="2026-12-13T15:00:00"),
+            self.make_denied_event(occurred_at="2026-12-13T15:00:00+02:00"),
             self.make_denied_event(correlation_id="C" * 129),
             self.make_denied_event(actor_id=" EMP-001"),
             self.make_denied_event(actor_id="EMP-001\u0085"),

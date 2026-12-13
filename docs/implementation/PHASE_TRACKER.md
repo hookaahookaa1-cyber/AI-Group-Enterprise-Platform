@@ -3509,3 +3509,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Implemented the reason serializer in `PostgreSQLModelUsageAuditOutboxRelay`, added an exact four-action runtime allowlist that rejects unmapped event types before append, and added focused canonicalization/allowlist/worker attribution/fail-closed tests.
 - This increment adds canonical reason representation and exact action/outcome fail-closed checks. D02 source identity/preimage, typed append acknowledgement, complete read-back, transaction/restart recovery and PostgreSQL production conformance remain open; D01 durable conflict/quarantine remains open. Internal Architecture/Security challenge is recorded in ARCHSEC-W1-EC09-003. Under DEC-GROUP-003, external AD-040 review is not an internal prerequisite; Owner-led verification and formal W1 acceptance remain required.
 - Exact-head CI pending; no test pass is claimed. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## FND-079 D02/D01 source-specific contract continuation — 13 December 2026
+
+- PR #1421 merged to main as `dd7193b924b8cf00c9bea569b2e593f3e85fd334`; exact-head Enterprise Batch and both Append Event workflow runs passed. The source review confirms the generic resource-filtered Foundation list API cannot prove absence; empty/incomplete read-back remains UNKNOWN.
+- D01-W1-EC09-003 records a bounded operational hold/quarantine disposition for FND-079 only: preserve the same outbox/event identity and Business/reservation scope, stop ordinary retry for UNKNOWN/conflict, do not replay the model invocation, and require a separately approved read-only reconciliation before release. Runtime/schema changes are not yet authorized by D01 alone.
+- ARCHSEC-W1-EC09-004 challenges the proposed D02 transaction-owner append-once receipt, exact primary-key read-back and restart recovery design, plus the durable hold-state boundary. It is an internal design challenge, not independent certification.
+- Next implementation gate: record the FND-079-specific D02 contract (outermost transaction ownership; typed COMMITTED/REJECTED/UNKNOWN/CONFLICT; exact event-ID read; immutable-field comparison; source ACK only after COMMITTED; same-ID recovery). Then implement bounded durable hold state and the adapter/relay contract in one integrated code/test batch.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. No production activation, provider/paid usage, external outreach, deployment or phase transition.

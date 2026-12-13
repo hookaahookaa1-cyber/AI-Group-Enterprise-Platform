@@ -51,3 +51,8 @@ This is not a durable source outbox. It does not prove delivery if the process d
 This decision does not accept FND-030/031 scoped grant/revoke append semantics; does not close global D02 R1/R2/R3/R5; does not establish cross-producer conformance, independent witness durability, restart recovery, production composition, active permission catalogue membership, or D05 row eligibility.
 
 FND-003–011 and FND-028–029 remain D05 UNKNOWN / NOT_PROVABLE until exact caller, catalogue, actor/scope and composition evidence is complete. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## Amendment — atomic Workforce UoW staged receipt (13 December 2026)
+
+D02-W1-EC02-004 amends the allowed-path receipt rule: `STAGED` may be accepted only from the explicit atomic `PostgreSQLFoundationWorkforceRepository` UoW, with matching schema/event ID/content fingerprint, result code `STAGED_IN_CALLER_UNIT_OF_WORK`, non-empty transaction reference and the protected operation in the same UoW. The outer UoW owns commit/rollback. Generic caller-owned transactions and all other adapters remain UNKNOWN. Denial/not-found branches do not accept STAGED because the propagated denial may roll back the UoW and the audit row.

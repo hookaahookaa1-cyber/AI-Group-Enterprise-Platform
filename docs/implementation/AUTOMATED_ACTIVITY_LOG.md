@@ -14115,3 +14115,11 @@
 - `63b6fba1f407` feat(tia): include hold timestamp in quarantine read model
 
 <!-- activity-event:push:63b6fba1f407f5e9c093e5a77a0090e2410d88c4 -->
+
+## 2026-12-13T00:05:42.722Z — Push to refs/heads/feat/w1-fnd079-typed-ack-quarantine-runtime-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `35bc7e8596fe` test(tia): verify quarantine is durable and scoped
+
+<!-- activity-event:push:35bc7e8596fe37f35981501a33965dc7b7af4b52 -->

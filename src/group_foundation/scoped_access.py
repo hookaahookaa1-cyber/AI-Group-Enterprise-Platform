@@ -252,6 +252,8 @@ class ScopedAccessMixin:
         self, *, grant_id: str, subject_id: str, permission: str,
         scope: Scope, approved_by: str,
     ) -> ScopedPermissionGrant:
+        if not is_valid_permission_id(permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         if approved_by != self.owner_id:
             raise AccessDeniedError("Scoped permission grants require the enrolled Owner")
         with self.repository.transaction():

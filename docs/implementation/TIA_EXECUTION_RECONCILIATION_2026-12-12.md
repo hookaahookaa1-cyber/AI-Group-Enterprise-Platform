@@ -400,3 +400,12 @@ The concrete Batch-C source-coverage implementation design and internal Architec
 D05-W1-EC05-002, D04-TIA-D03-C-001, D02-TIA-D03-C-001 and ARCHSEC-TIA-D03-C-002 define the bounded action `research.source.coverage.read`. The reference implementation adds a source-version-bound ResearchCoverageAssertion model/repository read, trusted application operation, dedicated typed Foundation audit sink and TIA adapter. The event is FOUNDATION_ONLY under existing `research.read`, carries only the approved metadata tuple and requires exact COMMITTED receipt before a COMPLETE page can return items. No retry/replay; failed audit confirmation suppresses successful items.
 
 No assertion lifecycle writes, taxonomy/freshness authority, source selection, TIA persistence, external provider, PostgreSQL or production integration. No MATCH/NO_MATCH may be inferred without approved taxonomy/freshness. Implementation branch: `feat/tia-d03-coverage-read-reference-20261213`; exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger are required.
+
+
+## TIA D03 Batch-C read-only coverage reference — merged 2026-12-13
+
+- PR #1465 merged to main as `c46956034029a5eb0181ce4f4450f0917d4a0884`; exact tested PR head: `5dd1a09851d30876dc711f6721b26fc76607d6e2`.
+- Fixed a constructor compatibility defect by making `coverage_audit_sink` optional; legacy ResearchIntelligenceApplicationService callers remain compatible, and the new read path fails closed if the sink is absent.
+- Exact-head CI: D03 contract tests 48 passed (#49132891464); Final Enterprise Batch 1,054 passed (#49132891442); PostgreSQL persistence conformance 478 passed (#49132891440); D05 AST Census 4 passed plus artifact (#49132891445); Activity Ledger succeeded (#49132891441).
+- Feature scope remains read-only/reference-only. No assertion lifecycle writes, taxonomy/freshness authority, source selection, TIA persistence, external provider, or production integration.
+- Group gates unchanged: W0 ACTIVE; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable gap visibility remains OPEN.

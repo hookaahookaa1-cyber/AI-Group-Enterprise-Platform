@@ -3608,3 +3608,17 @@ W1 evidence delta: #1460 matrix merged; #1462 bounded EC-02 envelope validator/d
 Parallel TIA product development is authorized for a bounded D03 read-only source-coverage reference slice under `TIA_D03_BATCH_C_READ_ONLY_COVERAGE_REFERENCE_TECHNICAL_ACCEPTANCE_2026-12-13.md`. D05-W1-EC05-002 classifies only `research.source.coverage.read` / `research_source_coverage_collection` as FOUNDATION_ONLY under existing `research.read`; D04-TIA-D03-C-001 bounds assertion/audit metadata; D02-TIA-D03-C-001 requires a dedicated typed `append_audit_once` sink and exact COMMITTED receipt; ARCHSEC-TIA-D03-C-002 reviewed the reference design with conditions.
 
 Implementation adds a source-version-bound ResearchCoverageAssertion metadata model/repository read, a trusted `list_approved_source_coverage` application operation, a typed Foundation audit sink and a TIA D03 reference adapter. No assertion lifecycle write, taxonomy/freshness authority, source-selection behavior, TIA persistence, external research provider, PostgreSQL or production integration is included. No taxonomy/freshness authority exists, so the adapter must not infer MATCH/NO_MATCH. This TIA slice is permitted as non-production product development in parallel with AI Group; it does not waive W0/W1/W7 or authorize W2 runtime entry.
+
+
+### 17.133 TIA D03 Batch-C read-only coverage reference — merged and exact-head validated (2026-12-13)
+
+PR #1465 merged to main as `c46956034029a5eb0181ce4f4450f0917d4a0884`; exact reviewed/tested PR head: `5dd1a09851d30876dc711f6721b26fc76607d6e2`. The increment adds the bounded D03 read-only source-coverage reference: source-version-bound ResearchCoverageAssertion metadata/read, trusted `list_approved_source_coverage`, dedicated typed Foundation audit append requiring an exact COMMITTED receipt, and TIA reference adapter. A constructor compatibility defect found by the first CI run (24 test errors) was corrected by making `coverage_audit_sink` an optional constructor dependency; legacy ResearchIntelligenceApplicationService callsites remain compatible, while missing sink behavior remains fail-closed for the new read path.
+
+Exact-head validation on `5dd1a09851d30876dc711f6721b26fc76607d6e2`:
+- TIA D03 Research Integration Contract Tests — run #49132891464: **48 passed**.
+- Final Enterprise Batch Acceptance — run #49132891442: **1,054 passed, 0 failures, 0 errors, 0 skipped**.
+- TIA PostgreSQL Persistence Conformance — run #49132891440: **478 passed**. This validates the existing PostgreSQL persistence suite; the new D03 coverage reference itself remains SQLite/reference-only.
+- W1 D05 AST Audit Producer Census — run #49132891445: **4 fixture tests passed**, census artifact generated.
+- Project Activity Ledger — run #49132891441: succeeded.
+
+Scope remains read-only and non-production: no assertion create/review/approve path, taxonomy/freshness authority, MATCH/NO_MATCH inference, source selection, TIA persistence, external provider, paid use, PostgreSQL implementation of this feature or production integration. This does not alter Group phase gates: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility and global D02 R1/R2/R8 remain open.

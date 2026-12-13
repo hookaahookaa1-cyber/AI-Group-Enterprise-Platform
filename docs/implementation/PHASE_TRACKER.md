@@ -3723,3 +3723,12 @@ Added `docs/implementation/W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026
 ## TIA D03 Batch-C parallel reference slice — 2026-12-13
 
 D05-W1-EC05-002, D04-TIA-D03-C-001 and D02-TIA-D03-C-001 are registered; ARCHSEC-TIA-D03-C-002 reviewed the design with conditions. D03 technical acceptance permits a read-only source-coverage assertion model/repository read, trusted service operation, typed Foundation append receipt and TIA adapter. No assertion writes, taxonomy/freshness authority, source selection, TIA persistence, provider, PostgreSQL or production integration. Exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger are required. W0 ACTIVE; W1/#521 OPEN; W2 BLOCKED.
+
+
+## TIA D03 Batch-C read-only coverage reference — merged 2026-12-13
+
+PR #1465 merged to main as `c46956034029a5eb0181ce4f4450f0917d4a0884`; exact tested PR head `5dd1a09851d30876dc711f6721b26fc76607d6e2`. The optional `coverage_audit_sink` constructor dependency preserves compatibility with existing ResearchIntelligenceApplicationService callers and leaves the new read path fail-closed when the typed sink is absent.
+
+Exact-head CI: TIA D03 contract suite **48 passed** (run #49132891464); Final Enterprise Batch **1,054 passed, 0 failures/errors/skips** (run #49132891442); TIA PostgreSQL persistence conformance **478 passed** (run #49132891440); W1 D05 AST Census **4 passed** and artifact generated (run #49132891445); Project Activity Ledger succeeded (run #49132891441). The PostgreSQL run is existing persistence conformance only; the new coverage reference remains SQLite/reference-only.
+
+No assertion lifecycle writes, taxonomy/freshness authority, source selection, TIA persistence, external provider or production integration. W0 ACTIVE; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. The 11 D05 EC-02 rows and D01 durable denial-gap visibility remain open.

@@ -2157,3 +2157,12 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - ARCHSEC-TIA-D03-C-002 reviewed the design with conditions; technical acceptance permits a SQLite/reference read-only model/repository, service operation, typed audit sink and TIA adapter.
 - No assertion create/review/approve path, taxonomy/freshness authority, source selection, TIA persistence, external provider, PostgreSQL or production integration. No MATCH/NO_MATCH without approved taxonomy/freshness.
 - Code is in progress on `feat/tia-d03-coverage-read-reference-20261213`; exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger required.
+
+
+## Latest TIA continuation — D03 Batch-C read-only reference merged (2026-12-13)
+
+PR #1465 merged to main as `c46956034029a5eb0181ce4f4450f0917d4a0884` from exact tested head `5dd1a09851d30876dc711f6721b26fc76607d6e2`. The D03 read-only source-coverage reference adds source-version-bound metadata/read, a trusted application operation, typed Foundation COMMITTED receipt and TIA reference adapter. The constructor compatibility defect was fixed before merge.
+
+Exact-head CI: 48 D03 contract tests, 1,054 Final Enterprise Batch tests, 478 PostgreSQL persistence conformance tests, 4 D05 AST Census fixture tests plus artifact, and Project Activity Ledger all passed. The feature itself remains SQLite/reference-only; no assertion writes, taxonomy/freshness authority, source selection, TIA persistence, external provider or production integration.
+
+Continue from [TIA session handover](TIA_SESSION_HANDOVER.md) and [Master Execution Plan §17.133](docs/implementation/MASTER_EXECUTION_PLAN.md). W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility remains OPEN.

@@ -15,8 +15,8 @@ For one call to `list_approved_source_coverage`, construct one immutable Foundat
 | `actor_id` | Verified TrustedRequestContext employee ID, 1–128 UTF-8 bytes. |
 | `action` | `research.source.coverage.read`. |
 | `resource_type` | `research_source_coverage_collection`. |
-| `resource_id` | Exact D03 query fingerprint, 64 lowercase hexadecimal characters. |
-| `scope_key` | Derived exact Group/Company/Business scope key. |
+| `resource_id` | Exact D03 query fingerprint over the sorted source ID/version set, typed Scope, approved-status filter and page size; 64 lowercase hexadecimal characters. |
+| `scope_key` | Canonical `business:{business_id}` key derived only after the service validates the full typed Group/Company/Business Scope; Group/Company IDs are not copied into the event. |
 | `outcome` | `complete`, `incomplete`, `denied`, `not_found`, `unknown`. |
 | `reason` | Empty string; no free text or purpose. |
 | `occurred_at` | Aware UTC ISO-8601 timestamp. |

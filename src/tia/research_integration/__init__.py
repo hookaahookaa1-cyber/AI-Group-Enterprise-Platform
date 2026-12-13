@@ -12,6 +12,12 @@ from .contracts import (
     ResearchEvidenceReference,
     SourceCoverageQuery,
 )
+from .coverage_assessment import (
+    SourceCoverageEvidence,
+    TIAResearchCoverageAssessment,
+    TIAResearchCoverageEvidenceReader,
+    TIAResearchCoverageReadError,
+)
 from .planner import (
     ResearchCoverageRequirement,
     ResearchCoverageState,
@@ -26,6 +32,10 @@ from .postgres_link_repository import TIA_D03_LINK_POSTGRES_MIGRATIONS, PostgreS
 
 __all__ = [
     "D03EvidenceStatus",
+    "SourceCoverageEvidence",
+    "TIAResearchCoverageAssessment",
+    "TIAResearchCoverageEvidenceReader",
+    "TIAResearchCoverageReadError",
     "ResearchCoverageRequirement", "ResearchCoverageState",
     "ResearchGeographyRole", "TIAResearchCoveragePlanBuilder", "TIAResearchPlanDraft",
     "ResearchReadOutcome",

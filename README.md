@@ -782,3 +782,5 @@ Continue from the [TIA execution reconciliation — 12 December 2026](docs/imple
 
 **TIA parallel work (2026-12-13):** D05-W1-EC05-002 / D04-TIA-D03-C-001 / D02-TIA-D03-C-001 accept a bounded D03 read-only source-coverage reference slice. It adds no assertion writes, source selection, TIA persistence, external provider, PostgreSQL or production integration. Exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger remain required. W0/W1/W2 gates are unchanged.
 undefined
+
+**W1 denial-gap logical contract (2026-12-13):** D05/D04/D02 decisions and Architecture/Security review now accept the minimized Operations pointer record and typed receipt contract; D01 accepts the logical design only. No runtime/store/credential/topology is authorized. Owner physical failure-domain topology, trusted system identity, Operations APIs, D02 R8 injected bindings and the 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.

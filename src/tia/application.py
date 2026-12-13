@@ -222,6 +222,13 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
+        business = self.foundation.repository.businesses.get(business_id)
+        if business is None or request.scope != Scope(
+            business.group_id, business.company_id, business.business_id,
+        ):
+            raise TIAResearchIntegrationError(
+                "TradeRequest scope does not match the authoritative Foundation Business scope"
+            )
         plan = TIAResearchCoveragePlanBuilder().build(request)
         return TIAResearchCoverageEvidenceReader(self.research_read_port).assess(
             plan, context, correlation_id=correlation_id,

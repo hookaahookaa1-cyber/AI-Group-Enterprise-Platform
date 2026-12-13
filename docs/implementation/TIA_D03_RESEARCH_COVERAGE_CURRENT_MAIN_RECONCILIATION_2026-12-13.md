@@ -134,3 +134,22 @@ This record does not authorize:
 - W1/W7 acceptance or TIA production integration.
 
 **Disposition:** D03/D02 interim internal design direction accepted for the bounded contract and test-planning work above. This is not an independent D05/D06 review, Owner production approval, or evidence that the pilot source set exists.
+
+
+## Live execution checkpoint — TIA D03 Batch-D1 — 13 December 2026
+
+PR #1475 merged to main as `acb171a517a5ffbb29056c9152d31b213f6136f1`; exact tested PR head was `2e7e5ceb29d8b00e258721430020e2fa250a38f2`.
+
+The accepted D03 Batch-D0 descriptive coverage reader is now exposed through `TIAApplication.assess_d03_research_coverage_as`. The facade first reads the exact TIA TradeRequest under the existing `tia.request.read` boundary, checks the request Scope against the authoritative Foundation Business tuple, derives the deterministic geography/product plan, then delegates only to the D03 application-service read port. D03 retains its independent `research.read` authorization and typed audit receipt. The result remains immutable/in-memory, descriptive and UNKNOWN; no source IDs are selected and no TIA research plan/result is persisted. The assessment API is exported from `tia.research_integration`.
+
+Exact-head validation:
+- TIA D03 Research Integration Contract Tests — **60 passed**.
+- TIA Operational Acceptance — **42 passed**.
+- Final Enterprise Batch — **1,054 tests passed**.
+- TIA PostgreSQL persistence conformance — **481 passed**.
+- W1 D05 AST Audit Producer Census — succeeded; artifact uploaded.
+- Project Activity Ledger — succeeded.
+
+No API route, D03 write, taxonomy/freshness authority, MATCH/PARTIAL/NO_MATCH inference, source selection, project link, TIA persistence, external provider, paid use, outreach, schema migration, production integration or deployment was added. The current slice is application-facade integration only; a separately bounded API/UI slice may follow after review.
+
+Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE. Continue parallel non-production TIA work and source-to-sink W1 evidence only within approved contracts; Owner-reserved independent failure-domain and trusted system identity decisions remain unselected.

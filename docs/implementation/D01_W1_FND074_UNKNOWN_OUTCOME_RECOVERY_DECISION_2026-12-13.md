@@ -46,3 +46,8 @@ Because the registry, provisioning record and audit event are intended to share 
 This decision authorizes no runtime queue, incident schema, witness bridge, production database/provider, deployment, external communication or production recovery operation. It does not close FND-074, global D01/D02, W1/#521 or any phase gate.
 
 W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## 6. Durable intent addendum
+
+D01-W1-FND074-002 supersedes the earlier two-record recovery tuple with all-record reconciliation. The source-owned intent, CompanyProvisioningRecord, every referenced Company/Business row according to created/reused flags, and exact Foundation event must agree. A PENDING intent plus complete absence after definite rollback permits only a same-intent retry; partial presence is CONFLICT/HOLD. See `D01_W1_FND074_DURABLE_INTENT_RECONCILIATION_DECISION_2026-12-13.md`.

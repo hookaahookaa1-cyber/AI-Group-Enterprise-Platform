@@ -419,3 +419,17 @@ The accepted feature remains a read-only, SQLite/reference D03 coverage path wit
 ## W1 denial-gap logical contract update — 2026-12-13
 
 D05/D04/D02 logical decisions and Architecture/Security challenge are recorded; D01 accepts the minimized Operations pointer record and typed receipt contract, but runtime remains NOT AUTHORIZED. Owner-reserved failure-domain/backup/restore topology and system identity issuance remain open, as do trusted Operations APIs/failure tests, D02 R8 injected bindings and all 11 D05 rows. W1/#521 remains OPEN / BLOCKING W2.
+
+
+## Live execution checkpoint — 13 December 2026 (after PR #1468)
+
+**Verified main baseline before this documentation update:** `1f1dad7f895cc329d710fafe7646c4e88f097502`.
+
+- PR #1465 merged the bounded D03 Batch-C read-only coverage reference. Exact-head evidence is recorded in the session handover and D03 reconciliation; it does not add assertion writes, source selection, TIA persistence, live providers or production integration.
+- PR #1467 merged the denial-gap logical contract decisions. D01 accepted the logical record/receipt contract only; runtime remains NOT AUTHORIZED.
+- PR #1468 merged `PROVIDER_COMPATIBILITY_SUPABASE_RAILWAY_REVIEW_2026-12-13.md`. Supabase PostgreSQL is a strong candidate for isolated conformance through existing generic psycopg adapters; it is not selected. Railway can host FastAPI/workers, but ADR-003 still selects Cloud Run as the initial runtime and a Railway workload-identity bootstrap adapter is not established.
+- Read-only Supabase inspection: primary-named project ACTIVE_HEALTHY, PostgreSQL 17.12, no application tables/migration history; W1 test project ACTIVE_HEALTHY with three W1 test/cleanup migration records and no remaining application tables. No schema or data was changed.
+- W0 remains ACTIVE / NOT CLOSED. W1/#521 remains OPEN / BLOCKING W2. W2 remains BLOCKED / NOT ACCEPTED; W2-A is preflight only. The 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 injected bindings, trusted system identity, Owner-approved failure-domain topology, trusted Operations APIs and restart/failure evidence remain open.
+- TIA remains a parallel NON-PRODUCTION track. Continue only bounded, contract-approved increments with exact-head evidence. No provider activation, paid use, external outreach, production integration or deployment is authorized.
+
+**Next dependency-safe work:** complete W1 producer/composition proof and source-to-sink evidence; resolve the Owner-reserved independent failure-domain and identity gates; keep W2-A contract conflicts in preflight until W1 exit is accepted; continue TIA bounded product development without crossing W1/W7 production gates.

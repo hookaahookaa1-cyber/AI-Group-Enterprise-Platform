@@ -85,3 +85,8 @@ This closes the bounded source-branch event-tuple test gap only. It does not est
 PR #1456 merged as `4c07fa56b1952a3b9f5299de62fddfc4d747d877`. The regression matrix exercises all eight `ScopedAccessMixin.require_scope` denial conditions plus the allowed path and asserts event-ID family, actor, exact permission action, Business resource type/ID, exact Business scope key, outcome and fixed reason. It includes nonexistent/inconsistent scope, missing/inactive permission, unknown employee, missing assignment, missing role-permission mapping, inactive workforce identity, missing scoped grant and missing exact-scope Owner approval.
 
 This closes the bounded shared-producer branch tuple test gap only. Denial append remains best-effort and D01 durable denial visibility is not established. Complete callers, active production catalogue, typed same-event read-back/lost-ack/restart and all D05 row dispositions remain open.
+
+
+## 11. Canonical reconciliation of FND-028/029 branch matrix — 2026-12-13
+
+PR #1457 records the PR #1456 branch tuple matrix in the canonical Master Execution Plan and Phase Tracker. All eight scoped denial conditions plus allowed FND-029 have exact branch-level event tuple assertions. This remains bounded source/test evidence, not complete producer population, production composition, D02 recovery acceptance or D01 durable denial visibility. The 11 D05 rows remain UNKNOWN / NOT_PROVABLE.

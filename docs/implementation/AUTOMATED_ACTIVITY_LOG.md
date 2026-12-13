@@ -17241,3 +17241,11 @@
 - `f22f99f05089` docs(w1): review FND-074 durable intent design
 
 <!-- activity-event:push:f22f99f0508909e12de13bfa3bb9a2311944fbe6 -->
+
+## 2026-12-13T02:13:12.923Z — Push to refs/heads/docs/w1-fnd074-durable-intent-recovery-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3ec40f3b20c8` docs(w1): amend FND-074 with durable intent decision
+
+<!-- activity-event:push:3ec40f3b20c889eff80ad8a679524fab0912f53c -->

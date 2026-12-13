@@ -20372,3 +20372,11 @@
 - `24d349ae46b1` docs(tia): update execution reconciliation with Batch-C
 
 <!-- activity-event:push:24d349ae46b14f64b697a900838f94933ec6f9e3 -->
+
+## 2026-12-13T16:13:35.897Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17781c044b51` fix(tia): preserve incomplete coverage outcome for invalid cursors
+
+<!-- activity-event:push:17781c044b51485f717d46c70eb80992d98f6d03 -->

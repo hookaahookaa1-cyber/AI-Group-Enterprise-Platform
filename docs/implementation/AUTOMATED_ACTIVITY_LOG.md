@@ -22064,3 +22064,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49142000854:1:success -->
+
+## 2026-12-13T17:42:11.679Z — PR #1478 closed: docs(w2): reconcile preflight with immutable execution artifacts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d3eaccf52bfa8da320bd7db0af8aa5b98a3edde7
+- Base: main
+- Merged: true
+- Merge commit: ec36f866acbd150e96d6fbeafc054be51ff07cca
+
+<!-- activity-event:pull_request:closed:5807708746:d3eaccf52bfa8da320bd7db0af8aa5b98a3edde7 -->

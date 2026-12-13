@@ -1,7 +1,7 @@
 import unittest
 
-from group_foundation.errors import AccessDeniedError, InvalidRecordError
-from group_foundation.models import Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole, LegalEntity, RolePermissionGrant, Scope
+from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
+from group_foundation.models import (Assignment, AssignmentStatus, Business, Company, Employee, Group, IdentityStatus, JobRole, LegalEntity, PermissionDefinition, PermissionStatus, PrincipalIdentity, RolePermissionGrant, Scope)
 from group_foundation.repository import (
     ApprovalRecord,
     InMemoryRegistryRepository,
@@ -124,6 +124,97 @@ class FoundationTests(unittest.TestCase):
                 Business("BUS-X", "GRP-001", "CMP-002", "Invalid Cross-Group Business")
             )
 
+
+    def test_all_legacy_business_authorization_branches_emit_exact_event_tuples(self):
+        def assert_event(prefix, actor_id, permission, business_id, outcome, reason):
+            event = self.repo.audit_events[-1]
+            self.assertTrue(event.event_id.startswith(prefix), event.event_id)
+            self.assertEqual(event.actor_id, actor_id)
+            self.assertEqual(event.action, permission)
+            self.assertEqual(event.resource_type, "business")
+            self.assertEqual(event.resource_id, business_id)
+            self.assertEqual(event.scope_key, f"business:{business_id}")
+            self.assertEqual(event.outcome, outcome)
+            self.assertEqual(event.reason, reason)
+
+        with self.assertRaises(RecordNotFoundError):
+            self.access.require("EMP-002", "business:read", "BUS-MISSING")
+        assert_event(
+            "authz-denied:business-not-found:", "EMP-002", "business:read",
+            "BUS-MISSING", "denied", "Target business does not exist",
+        )
+
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "missing.permission", "BUS-A")
+        assert_event(
+            "authz-denied:permission-catalogue:", "EMP-002", "missing.permission",
+            "BUS-A", "denied", "Permission is missing from or inactive in the permission catalogue",
+        )
+
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-UNKNOWN", "business:read", "BUS-A")
+        assert_event(
+            "authz-denied:unknown-employee:", "EMP-UNKNOWN", "business:read",
+            "BUS-A", "denied", "Actor is not a registered employee",
+        )
+
+        self.repo.add_employee(Employee("EMP-NO-ASG", "No Assignment"))
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-NO-ASG", "business:read", "BUS-A")
+        assert_event(
+            "authz-denied:assignment:", "EMP-NO-ASG", "business:read",
+            "BUS-A", "denied", "No active role assignment covers this business scope",
+        )
+
+        self.access.create_permission_definition(
+            permission_id="test.unmapped", description="No role mapping",
+            owner_reserved=False, actor_id="OWNER",
+        )
+        self.access.transition_permission_definition(
+            "test.unmapped", target="active", actor_id="OWNER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "test.unmapped", "BUS-A")
+        assert_event(
+            "authz-denied:role-permission:", "EMP-002", "test.unmapped",
+            "BUS-A", "denied", "No active Owner-approved role-permission mapping covers this action",
+        )
+
+        self.repo.add_identity(PrincipalIdentity(
+            "ID-EMP-002", "EMP-002", status=IdentityStatus.SUSPENDED,
+        ))
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "business:read", "BUS-A")
+        assert_event(
+            "identity-denied:", "EMP-002", "business:read", "BUS-A", "denied",
+            f"Identity status is {IdentityStatus.SUSPENDED.value}",
+        )
+
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "business:read", "BUS-A")
+        assert_event(
+            "authz-denied:", "EMP-002", "business:read",
+            "BUS-A", "denied", "No active permission grant",
+        )
+
+        self.access.grant_business_access(PermissionGrant(
+            "GR-OWNER-REQUIRED", "EMP-002", "finance.commit", "BUS-A", "OWNER",
+        ))
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "finance.commit", "BUS-A")
+        assert_event(
+            "owner-approval-denied:", "EMP-002", "finance.commit",
+            "BUS-A", "denied", "Explicit Owner approval is missing",
+        )
+
+        self.access.grant_business_access(PermissionGrant(
+            "GR-ALLOWED", "EMP-002", "business:read", "BUS-A", "OWNER",
+        ))
+        self.access.require("EMP-002", "business:read", "BUS-A")
+        assert_event(
+            "authz-allowed:", "EMP-002", "business:read",
+            "BUS-A", "allowed", "",
+        )
 
     def test_legacy_allowed_path_fails_closed_when_typed_append_is_unconfirmed(self):
         from group_foundation.errors import AuditAppendNotConfirmedError

@@ -252,4 +252,4 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             event_id=f"authz-allowed:{uuid4().hex}",
             actor_id=actor_id, action=permission, resource_type="business",
             resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
-        ))
+        ), allow_staged=True)

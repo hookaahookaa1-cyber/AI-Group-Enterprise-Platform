@@ -21734,3 +21734,14 @@
 - `2e7e5ceb29d8` test(tia): reject research assessment scope drift before D03 access
 
 <!-- activity-event:push:2e7e5ceb29d8b00e258721430020e2fa250a38f2 -->
+
+## 2026-12-13T17:34:19.872Z — PR #1475 synchronize: feat(tia): expose D03 coverage assessment through TIA application
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2e7e5ceb29d8b00e258721430020e2fa250a38f2
+- Base: main
+- Merged: false
+- Merge commit: 434ad33e5861cecd13c4de693e0b3dc0c0ab4370
+
+<!-- activity-event:pull_request:synchronize:5807628583:2e7e5ceb29d8b00e258721430020e2fa250a38f2 -->

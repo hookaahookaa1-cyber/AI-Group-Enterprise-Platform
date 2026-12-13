@@ -20752,3 +20752,14 @@
 - `d01f916c2a09` docs(w1): register denial-gap logical contract decisions
 
 <!-- activity-event:push:d01f916c2a0954d426d4d140ff3503be2fd6580c -->
+
+## 2026-12-13T16:25:41.933Z — PR #1467 opened: docs(w1): accept denial-gap logical contract without runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d01f916c2a0954d426d4d140ff3503be2fd6580c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5806953148:d01f916c2a0954d426d4d140ff3503be2fd6580c -->

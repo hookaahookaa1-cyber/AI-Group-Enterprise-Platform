@@ -1,7 +1,8 @@
 # W1 D05 EC-02 — 11-row authorization producer closure matrix
 
 **Date:** 2026-12-13  
-**Main baseline:** `ebd42c1bfa75301b93bd340c087d9877dc48982e`  
+**Original source-review baseline:** `ebd42c1bfa75301b93bd340c087d9877dc48982e`  
+**Latest revalidation baseline:** `ec36f866acbd150e96d6fbeafc054be51ff07cca`  
 **Status:** BOUNDED SOURCE-TO-SINK MATRIX PREPARED — ALL 11 D05 ROWS REMAIN UNKNOWN / NOT_PROVABLE  
 **Scope:** FND-003–011 and FND-028–029 only  
 **Authority:** DEC-AUTH-001 / DEC-AUTH-002 interim departmental decision-surrogate authority; this document is an evidence reconciliation, not a new D05 witness-eligibility approval.
@@ -149,3 +150,14 @@ D05-W1-EC02-002 approves only the system capability `foundation.authorization.de
 ## 11. Denial-gap logical contract decision update — 2026-12-13
 
 D05-W1-EC02-002 approves only the system capability `foundation.authorization.denial_gap.record` / action `authorization.denial_gap.record` as EC-02 FOUNDATION_ONLY on resource `authorization_denial_gap`. D04-W1-EC02-004 approves the minimized record fields and exact GROUP/COMPANY/BUSINESS/SYSTEM_UNRESOLVED_TARGET tuple rules. D02-W1-EC02-006 accepts source_event_id + exact source_fingerprint idempotency and a typed receipt; only a durable receipt from an independently verified Owner-approved failure domain is accepted. ARCHSEC-W1-EC02-006 reviewed the logical contract with conditions, and D01-W1-EC02-005 accepts it as a logical design only. **No runtime is authorized.** The 11 D05 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 remains OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## 12. Current-main revalidation after TIA D03 Batch-D2 — 2026-12-13
+
+Current main is `ec36f866acbd150e96d6fbeafc054be51ff07cca`. Revalidation against the intervening TIA PRs #1470, #1475 and #1476 found no change to the Foundation EC-02 producer branches, caller-composition evidence, permission-catalogue evidence, D02 sink disposition or D01 denial-gap prerequisites. The TIA changes add only a read-only descriptive D03 assessment facade and authenticated API endpoint; they do not add or alter Foundation authorization event producers.
+
+The W1 D05 AST Audit Producer Census succeeded on the exact PR #1476 head `cb24bc04a3d8290a072147be4641c9b353daf08d` (workflow run #49141634418; artifact uploaded). This is a reproducible static producer-census artifact, not proof of external ingress completeness, production composition, active catalogue membership, runtime caller binding or witness eligibility.
+
+**Disposition unchanged:** FND-003–011 and FND-028–029 remain 11 UNKNOWN / NOT_PROVABLE rows. Six injected `AccessController.require` callers and 38 injected `require_scope` bindings remain without proven production Foundation composition. External ingress and active runtime permission-catalogue state remain unknown. D02 R8 remains open globally. D01 durable denial-gap visibility remains OPEN; trusted system identity and Owner-approved independent failure-domain topology remain unselected and no runtime is authorized. W1 / Issue #521 remains OPEN / BLOCKING W2.
+
+No row is promoted by this revalidation. The next permitted W1 work is evidence collection against the exact caller/actor/action/scope/sink requirements and preparation of the Owner-reserved failure-domain/system-identity decision pack; no placeholder identity, store, queue or runtime path is introduced.

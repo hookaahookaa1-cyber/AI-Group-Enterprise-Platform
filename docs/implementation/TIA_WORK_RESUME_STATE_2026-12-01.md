@@ -2175,3 +2175,10 @@ Continue from [TIA session handover](TIA_SESSION_HANDOVER.md) and [Master Execut
 - D02-W1-EC02-006: original source_event_id + exact fingerprint idempotency and typed Operations receipt accepted; durable status requires Owner-approved independent failure domain.
 - ARCHSEC-W1-EC02-006: logical contract reviewed with conditions; D01-W1-EC02-005 accepts logical design only.
 - No runtime, schema, provider, workload credential or physical topology selected. Owner topology, system identity, trusted Operations APIs, failure/restart proof, D02 R8 and 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.
+
+
+## W2-A conditional contract freeze — ARCH-W2A-C-001 (2026-12-13)
+
+The preflight contract direction is selected: TaskRecord is the only WorkItem system of record; TaskExecutionEnvelope v1 is immutable creation-time metadata (new records DRAFT, unassigned, attempt=1, output=None); ExecutionRun is one child per attempt; ExecutionResult is an immutable reference/digest to TaskOutputRecord or TIA AgentTaskResult; Assignment, Review/Approval and Handoff stay separate; EventEnvelope v1 remains Business-only and a typed-Scope v2 is required for Group/Company transport; TIA AgentTask remains Business-only until its scope contract changes. Full decision: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md`.
+
+This is pre-freeze direction only. W1/#521 remains OPEN / BLOCKING W2; W2 runtime, schemas, migrations, queues, dashboard, live assignment, provider activation and deployment remain NOT AUTHORIZED until W1 exit evidence and the authorized Owner gate.

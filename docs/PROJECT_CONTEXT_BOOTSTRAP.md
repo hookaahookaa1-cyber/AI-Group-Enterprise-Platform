@@ -25,6 +25,21 @@ AI Group does **not** create a digital company, hand over a standalone system an
 
 Do not create a tenth central department to support a company-specific need. Use the existing nine-department structure and classify specialist requirements as Shared Core, reusable opt-in capability packs or company-specific modules/services under the governing architecture.
 
+### Group-wide intelligence, continuous improvement and cross-company synergy
+
+AI Group's role extends beyond delivering departmental services to individual companies. It continuously uses the capabilities of all nine departments across the company portfolio to improve each company, connect complementary capabilities and opportunities between companies, and derive additional value from information gathered across the Group.
+
+The target Group-wide operating loop is:
+1. **Serve each company continuously:** departments provide ongoing services and development support to every eligible company.
+2. **Learn across the portfolio:** approved company and departmental information, operational evidence, research, outcomes and lessons feed governed Group-level intelligence.
+3. **Find connections and opportunities:** identify potential company-to-company complementarities such as supply and demand matches, shared markets or suppliers, complementary products/services, capabilities, distribution/fulfilment opportunities, joint projects and other evidence-backed synergies.
+4. **Connect with controls:** propose and coordinate a cross-company opportunity only after validating relevance, authority, commercial fit and the permissions required for the specific information and action. The Group can facilitate introductions, shared workflows or collaboration; it must not assume that one company's confidential information is automatically visible to another.
+5. **Improve continuously:** use measured outcomes, feedback, exceptions and changing needs to improve company plans, agent configurations, departmental services, workflows, knowledge and Group operating practices.
+
+This requires a governed Group intelligence and relationship layer that can reason across companies without collapsing their identity or data boundaries. Keep source provenance, freshness, confidence, ownership, purpose, permitted use, access policy and audit history attached to information. Enforce company-scoped access and explicit sharing rules; use approved aggregates or derived signals where raw cross-company disclosure is not permitted. Cross-company recommendations are leads for validation, not automatic authorization to disclose data, contact another company, commit resources or transact.
+
+**Core principle:** every company benefits from the collective capabilities and approved learning of AI Group, while each company's protected information remains governed by its own scope and sharing permissions. The portfolio should become more valuable and intelligent as companies are added, not merely larger.
+
 TIA (Trade Intelligence Agent) is the first specialized operating business and a proving ground for this reusable platform. It is not the only company AI Group may create.
 
 ## 2. Program structure — two coordinated parallel workstreams

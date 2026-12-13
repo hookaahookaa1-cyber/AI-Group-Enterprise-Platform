@@ -22198,3 +22198,11 @@
 - `029c17b185cf` test(tia-ui): cover read-only research coverage flow
 
 <!-- activity-event:push:029c17b185cf269b45ddc1d76764b133d6998570 -->
+
+## 2026-12-13T19:36:50.059Z — Push to refs/heads/feat/tia-owner-dashboard-research-coverage-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `13218168bb96` docs(tia-ui): document read-only coverage dashboard
+
+<!-- activity-event:push:13218168bb96383ab9f866a39c321f0b0aa6e635 -->

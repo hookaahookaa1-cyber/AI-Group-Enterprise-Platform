@@ -470,6 +470,62 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             trusted=actor(), scope=self.scope, query_fingerprint="c" * 64,
             outcome=ResearchReadOutcome.COMPLETE, correlation_id="corr-typed-3",
         ))
+        invalid_fingerprint_repo = FoundationAppendFake()
+        invalid_fingerprint_sink = ResearchCoverageAuditSink(
+            invalid_fingerprint_repo, clock=lambda: "2026-12-13T10:00:00Z",
+        )
+        self.assertFalse(invalid_fingerprint_sink.record_coverage_read(
+            trusted=actor(), scope=self.scope, query_fingerprint="not-a-fingerprint",
+            outcome=ResearchReadOutcome.COMPLETE, correlation_id="corr-typed-4",
+        ))
+        self.assertEqual(invalid_fingerprint_repo.events, [])
+
+    def test_coverage_read_uses_pinned_keyset_cursor(self):
+        source, first = self.add_approved_coverage_assertion()
+        _, second = self.add_approved_coverage_assertion(
+            source_id=source.source_id, assertion_id="COV-2",
+            dimension=ResearchCoverageDimension.PRODUCT, evidence_id="EVD-COV-2",
+        )
+        page_one = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="coverage page one", correlation_id="corr-coverage-page-1",
+            page_size=1,
+        )
+        self.assertEqual(page_one.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(page_one.items, (first,))
+        self.assertTrue(page_one.next_cursor)
+        page_two = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="coverage page two", correlation_id="corr-coverage-page-2",
+            page_size=1, cursor=page_one.next_cursor,
+        )
+        self.assertEqual(page_two.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(page_two.items, (second,))
+
+    def test_invalid_coverage_cursor_is_audited_as_incomplete_without_items(self):
+        source, _ = self.add_approved_coverage_assertion()
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="invalid coverage cursor", correlation_id="corr-coverage-cursor",
+            cursor="tampered",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(page.items, ())
+        self.assertEqual(self.coverage_audit.calls[-1]["outcome"], ResearchReadOutcome.INCOMPLETE)
+
+    def test_missing_typed_coverage_sink_suppresses_complete_items(self):
+        source, _ = self.add_approved_coverage_assertion()
+        self.service.coverage_audit_sink = None
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="missing typed audit sink", correlation_id="corr-coverage-no-sink",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.UNKNOWN)
+        self.assertEqual(page.items, ())
 
     def test_read_purpose_is_mandatory(self):
         with self.assertRaisesRegex(ValueError, "purpose"):

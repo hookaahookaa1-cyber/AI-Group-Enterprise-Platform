@@ -31,3 +31,8 @@ Use D02-TIA-D03-C-001. A COMPLETE page is returned with items only after an exac
 No assertion lifecycle writes, taxonomy approval, freshness SLA, source selection, TIA planning/selection changes, external research, outbound contact, TIA persistence, production provider, PostgreSQL adapter, deployment or production acceptance.
 
 The implementation is a SQLite/reference read path and is permitted as bounded TIA product development in parallel with AI Group foundation work. It does not waive W0/W1/W7 or permit W2 runtime entry. Exact-head Final Enterprise Batch and Project Activity Ledger are required.
+
+
+## 5. Current implementation boundary clarification
+
+The D03 service accepts a bounded, non-empty tuple of up to 100 exact `(source_id, source_version)` pairs for one fully validated Group/Company/Business Scope. The query fingerprint includes the sorted pair set, Scope, APPROVED filter and page size. The audit event stores only `business:{business_id}` as the most-specific canonical scope key; the full Group/Company/Business Scope is validated before the read and Group/Company IDs are not copied into the event. The TIA adapter exposes a typed read page of assertion references; it does not perform source selection or infer MATCH/NO_MATCH in the absence of an approved taxonomy/freshness authority.

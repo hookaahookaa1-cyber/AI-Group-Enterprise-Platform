@@ -18095,3 +18095,14 @@
 - `6061da70bd9c` docs(w1): amend D02 staged receipt register guard
 
 <!-- activity-event:push:6061da70bd9c84c1a4895ad1af2f63476213c616 -->
+
+## 2026-12-13T02:45:00.598Z — PR #1447 opened: fix(w1): require explicit opt-in for PostgreSQL staged authorization receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6061da70bd9c84c1a4895ad1af2f63476213c616
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5799977189:6061da70bd9c84c1a4895ad1af2f63476213c616 -->

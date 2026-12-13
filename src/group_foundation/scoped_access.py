@@ -60,7 +60,9 @@ _AUTHORIZATION_DENIAL_REASONS = frozenset({
 })
 
 
-def _bounded_authorization_text(value: object, maximum_utf8_bytes: int, *, allow_empty: bool = False) -> bool:
+def _bounded_authorization_text(
+    value: object, maximum_utf8_bytes: int, *, allow_empty: bool = False,
+) -> bool:
     if not isinstance(value, str) or value != value.strip():
         return False
     try:
@@ -86,13 +88,16 @@ def _is_valid_authorization_audit_event(event: AuditEvent) -> bool:
         return False
     if not is_valid_permission_id(event.action):
         return False
-    if event.resource_type not in _AUTHORIZATION_RESOURCE_TYPES:
+    if (
+        not isinstance(event.resource_type, str)
+        or event.resource_type not in _AUTHORIZATION_RESOURCE_TYPES
+    ):
         return False
     if event.scope_key != f"{event.resource_type}:{event.resource_id}":
         return False
     if not _bounded_authorization_text(event.scope_key, 137):
         return False
-    if event.outcome not in {"allowed", "denied"}:
+    if not isinstance(event.outcome, str) or event.outcome not in {"allowed", "denied"}:
         return False
     if event.outcome == "allowed":
         if event.reason != "":
@@ -232,7 +237,11 @@ class ScopedAccessMixin:
         self, event: AuditEvent, *, allow_staged: bool = False,
     ) -> tuple[bool, str]:
         """Validate the EC-02 envelope and Foundation receipt before accepting an audit append."""
-        if not _is_valid_authorization_audit_event(event):
+        try:
+            valid_event = _is_valid_authorization_audit_event(event)
+        except Exception:
+            valid_event = False
+        if not valid_event:
             return False, "InvalidEvent"
         try:
             if (

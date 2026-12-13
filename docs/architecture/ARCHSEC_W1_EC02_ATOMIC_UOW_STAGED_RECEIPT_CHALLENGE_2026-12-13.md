@@ -5,7 +5,7 @@
 **Related:** D02-W1-EC02-004; D01-W1-EC02-003; PR #1431.
 
 Conditions:
-1. STAGED may be accepted only from `PostgreSQLFoundationWorkforceRepository` with an explicit `audit_append_staged_is_atomic` contract and a non-empty transaction reference.
+1. STAGED may be accepted only from `PostgreSQLFoundationWorkforceRepository and PostgreSQLFoundationScopedAuthorizationStore` with an explicit `audit_append_staged_is_atomic` contract and a non-empty transaction reference.
 2. The event and protected operation must share the exact same PostgreSQL connection and outer UoW.
 3. The receipt must bind the exact event ID, canonical immutable-content SHA-256, schema and closed result code.
 4. Only allowed paths may accept STAGED. Denial/not-found paths must preserve the primary denial and must not claim the staged event is durable.

@@ -71,3 +71,10 @@ PR #1450 adds a regression test that replaces `check_business_access_as` with a 
 PR #1452 merged as `700c07de7c2a6d6da49c44ccf86ecfcaa36c3663`. The TIA application test fixture now registers the 17 exact permission IDs from the bounded current-main caller census and invokes the existing-Business `_authorize_business` path for each. It asserts the FND-029 event's exact actor, action, resource type, resource ID, Business scope key and allowed outcome. Exact-head Enterprise Batch and Append Event checks succeeded.
 
 This is bounded source/test evidence only. It does not prove that the 17 IDs exhaust all public/runtime callers, that they are present in an authoritative production ACTIVE catalogue, that the 43 injected Protocol calls bind to Foundation, or that FND-028 denial and D02 append/lost-ack/restart paths are closed. The 11 D05 rows remain UNKNOWN / NOT_PROVABLE.
+
+
+## 9. FND-003–011 branch tuple matrix — 2026-12-13
+
+PR #1454 merged as `8193d3f693f95d9a90388299d3881d6618edac46`. A single regression matrix now exercises all nine `AccessController.require` event branches and asserts event-ID family, actor, exact permission action, Business resource type/ID, Business scope key, outcome and fixed reason. It covers target-not-found, missing/inactive permission, unknown employee, no assignment, no role mapping, inactive identity, no active grant, missing Owner approval for Owner-reserved permission, and successful authorization. The test resets the identity to ACTIVE after the inactive-identity branch so the no-grant branch is independently reached.
+
+This closes the bounded source-branch event-tuple test gap only. It does not establish all callers, exact active production catalogue membership, production composition, typed append acknowledgement, stable retry identity, exact-event read-back, lost-ack or restart recovery. FND-003–011 remain D05 UNKNOWN / NOT_PROVABLE.

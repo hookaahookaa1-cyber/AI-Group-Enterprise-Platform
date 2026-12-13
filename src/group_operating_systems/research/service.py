@@ -30,7 +30,7 @@ class ResearchIntelligenceApplicationService:
                  finding_verifier,report_verifier,approval_verifier,
                  repository:SQLiteResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
-                 clock:Callable[[],str],read_cursor_signer=None):
+                 clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None):
         required={"source.create","source.review","source.approve","project.create","project.activate",
             "evidence.capture","evidence.verify","finding.create","finding.review",
             "report.create","report.review","report.approve","research.read"}

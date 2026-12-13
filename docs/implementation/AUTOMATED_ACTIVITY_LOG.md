@@ -23315,3 +23315,11 @@
 - `1fef722543bc` chore(tia): trim postgres discovery adapter imports
 
 <!-- activity-event:push:1fef722543bce07b31d933cd6596f55d1298e685 -->
+
+## 2026-12-13T23:56:53.735Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f0657ed98902` ci(tia): run postgres discovery destination conformance
+
+<!-- activity-event:push:f0657ed989025455cb47abd3e45f1400a4523112 -->

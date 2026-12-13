@@ -22511,3 +22511,14 @@
 - `014fa067bb28` docs(tia): plan integrated AI Group and TIA MVP work package
 
 <!-- activity-event:push:014fa067bb28b244a886cc2c9c77f2b1c8082200 -->
+
+## 2026-12-13T22:38:10.370Z — PR #1483 opened: docs(tia): coordinate integrated AI Group and TIA MVP delivery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 014fa067bb28b244a886cc2c9c77f2b1c8082200
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5810753695:014fa067bb28b244a886cc2c9c77f2b1c8082200 -->

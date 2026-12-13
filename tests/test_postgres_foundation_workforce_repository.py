@@ -466,7 +466,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.connection.commit()
 
-    def test_identity_session_workforce_capability_authorization_and_audit_share_one_uow(self):
+    def test_identity_session_workforce_capability_uow_and_separate_typed_authorization_audit(self):
         uow = PostgresRepositoryUnitOfWorkFactory(
             self.connection,
             repositories={
@@ -496,11 +496,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 "foundation-workforce-created", OWNER, "foundation.workforce.create",
                 "employee", EMPLOYEE, "group:GRP-001", "allowed", "", NOW, "corr-uow-1",
             ))
-            AccessController(self.repository, owner_id=OWNER).require_scope(
-                EMPLOYEE, PERMISSION,
-                Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
-            )
         self.assertEqual("COMMITTED", committed.outcome.value)
+        # Synchronous authorization owns its append transaction and must run outside this UoW.
+        AccessController(self.repository, owner_id=OWNER).require_scope(
+            EMPLOYEE, PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+        )
         self.assertEqual("PRINCIPAL-001", self.binding_store.get("issuer", "subject").principal_id)
         self.assertTrue(self.session_store.get("SESSION-001").active)
         self.assertEqual(1, self.capability_store.get(EMPLOYEE).version)

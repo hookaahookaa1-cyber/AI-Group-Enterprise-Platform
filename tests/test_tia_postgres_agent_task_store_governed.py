@@ -7,6 +7,7 @@ covered by their own PostgreSQL test modules.
 import os
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from pathlib import Path
 import unittest
 
 try:
@@ -51,6 +52,7 @@ class PostgreSQLGovernedTaskClaimTests(unittest.TestCase):
     def setUp(self):
         self.connection.execute("TRUNCATE group_agent_task_reservations,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
         self.connection.commit()
+        self.store.configure_workforce_candidate_resolution(None, required=False)
 
     def _task(self):
         policy = AgentExecutionPolicy(

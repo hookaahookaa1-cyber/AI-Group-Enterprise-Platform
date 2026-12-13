@@ -22018,3 +22018,11 @@
 - `a3c2a5f4a5bf` docs(w2): align delegated preflight with immutable artifact decision
 
 <!-- activity-event:push:a3c2a5f4a5bf0a121bf7f1272ad7125e7fc3a6f9 -->
+
+## 2026-12-13T17:40:43.978Z — Push to refs/heads/docs/w2-a-payload-ownership-reconciliation-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `baf3ac12dc90` docs(w2): reconcile preflight with conditional artifact ownership decisions
+
+<!-- activity-event:push:baf3ac12dc9055c9258b8204161bac83417860d4 -->

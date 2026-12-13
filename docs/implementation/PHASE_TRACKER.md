@@ -3576,3 +3576,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - D01-W1-EC02-002 defines an interim posture: unconfirmed allowed-event append blocks the protected operation; denials/not-found remain primary; no automatic retry/new-ID replay or durable quarantine is claimed. Durable denied-event gap visibility remains OPEN.
 - ARCHSEC-W1-EC02-002 records internal challenge conditions. FND-030/031 mutating grant/revoke producers are explicitly excluded.
 - Next implementation: shared append receipt verifier, typed append integration in AccessController/ScopedAccessMixin, allowed-path fail-closed tests and denial preservation under append/logger failure. D05 rows remain UNKNOWN until caller/catalogue/composition proof.
+
+
+## EC-02 atomic Workforce UoW staged authorization receipt — decision update 2026-12-13
+
+- D02-W1-EC02-004 amends the synchronous authorization append contract: only the explicit PostgreSQLFoundationWorkforceRepository may issue STAGED, and only when audit and protected write share the same outer UoW with exact event ID/content fingerprint/schema/result code and transaction reference.
+- Allowed authorization paths may accept STAGED; outer UoW commit/rollback applies to both audit and protected write. Generic caller transactions and InMemory/SQLite/standalone PG adapters remain UNKNOWN when active.
+- Denial/not-found paths do not accept STAGED; the original denial is preserved and the durable denial-event gap remains open.
+- D01-W1-EC02-003 and ARCHSEC-W1-EC02-003 record the operational boundary and internal challenge. Implementation/tests are in PR #1431.

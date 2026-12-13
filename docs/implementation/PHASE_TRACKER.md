@@ -3580,7 +3580,7 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 
 ## EC-02 atomic Workforce UoW staged authorization receipt — decision update 2026-12-13
 
-- D02-W1-EC02-004 amends the synchronous authorization append contract: only the explicit PostgreSQLFoundationWorkforceRepository may issue STAGED, and only when audit and protected write share the same outer UoW with exact event ID/content fingerprint/schema/result code and transaction reference.
+- D02-W1-EC02-004 amends the synchronous authorization append contract: only the explicit PostgreSQLFoundationWorkforceRepository and PostgreSQLFoundationScopedAuthorizationStore or PostgreSQLFoundationScopedAuthorizationStore may issue STAGED, and only when audit and protected write share the same outer UoW with exact event ID/content fingerprint/schema/result code and transaction reference.
 - Allowed authorization paths may accept STAGED; outer UoW commit/rollback applies to both audit and protected write. Generic caller transactions and InMemory/SQLite/standalone PG adapters remain UNKNOWN when active.
 - Denial/not-found paths do not accept STAGED; the original denial is preserved and the durable denial-event gap remains open.
 - D01-W1-EC02-003 and ARCHSEC-W1-EC02-003 record the operational boundary and internal challenge. Implementation/tests are in PR #1431.

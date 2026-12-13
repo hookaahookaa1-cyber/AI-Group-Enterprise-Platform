@@ -394,6 +394,34 @@ class ScopedAccessControlTests(unittest.TestCase):
             access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
         self.assertEqual([], repository.audit_events)
 
+    def test_scoped_allowed_path_rejects_staged_receipt_from_non_atomic_adapter(self):
+        from group_foundation.errors import AuditAppendNotConfirmedError
+        from group_foundation.repository import AuditAppendReceipt, AuditAppendStatus, audit_event_content_sha256
+
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        repository.append_audit_once = lambda event: AuditAppendReceipt(
+            AuditAppendStatus.STAGED, event.event_id, audit_event_content_sha256(event),
+            "STAGED_IN_CALLER_UNIT_OF_WORK", transaction_ref="123456",
+        )
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual([], repository.audit_events)
+
+    def test_scoped_allowed_path_rejects_staged_result_code_as_committed(self):
+        from group_foundation.errors import AuditAppendNotConfirmedError
+        from group_foundation.repository import AuditAppendReceipt, AuditAppendStatus, audit_event_content_sha256
+
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        repository.append_audit_once = lambda event: AuditAppendReceipt(
+            AuditAppendStatus.COMMITTED, event.event_id, audit_event_content_sha256(event),
+            "STAGED_IN_CALLER_UNIT_OF_WORK", transaction_ref="123456",
+        )
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual([], repository.audit_events)
+
     def test_scoped_allowed_path_rejects_malformed_or_mismatched_receipt(self):
         from group_foundation.errors import AuditAppendNotConfirmedError
         from group_foundation.repository import AuditAppendReceipt, AuditAppendStatus

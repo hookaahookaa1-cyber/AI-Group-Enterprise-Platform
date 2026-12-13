@@ -14195,3 +14195,11 @@
 - `8dca727358bb` test(tia): prevent replacement of frozen FND-079 actor
 
 <!-- activity-event:push:8dca727358bb64bd030dd404b18a7aeaab5b08f7 -->
+
+## 2026-12-13T00:07:20.028Z — Push to refs/heads/feat/w1-fnd079-typed-ack-quarantine-runtime-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a246b2d3f28` fix(foundation): preserve UNKNOWN when SQLite cleanup prevents lookup
+
+<!-- activity-event:push:8a246b2d3f28d9de47960da9955e236f2ec7e0e4 -->

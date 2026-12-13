@@ -14842,3 +14842,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49045194043:1:failure -->
+
+## 2026-12-13T00:22:56.238Z — Push to refs/heads/feat/w1-ec02-permission-id-validation-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d8e33229ef9` fix(foundation): preserve case and hyphens in permission IDs
+
+<!-- activity-event:push:7d8e33229ef98398e6d3308650ce68c02f312fae -->

@@ -261,3 +261,12 @@ The existing `FoundationAuditAppendPort` SQLite reference review also identifies
 5. Add actual process-kill/restart and commit-ambiguity tests; keep any witness-required completion separate until a governed bridge and independent failure-domain evidence exist.
 
 FND-033 remains the next source-specific request-boundary follow-through after FND-074; FND-055 and FND-061 remain partial/open. No generic producer migration is authorized by this queue update.
+
+
+### 6.3 FND-074 stable-content amendment — 2026-12-13
+
+A second design review found that a deterministic event ID by itself does not stabilize immutable event content across a definite rollback/retry: the current service generates a random provisioning ID and a new `created_at` timestamp per attempt. D02-W1-FND074-002 therefore requires a durable source-owned `CompanyProvisioningIntent` keyed by `(blueprint_id, blueprint_version)`, created before the main provisioning transaction. It binds the exact approval request, actor, scope, correlation reference, deterministic IDs and one immutable intent timestamp.
+
+The public synchronous provisioning service must own the outermost transaction and fail closed before side effects when invoked inside a caller-owned transaction. The main transaction must write Company/Business rows, the provisioning record, the same-table Foundation event and the intent COMMITTED transition atomically. Recovery compares the intent, provisioning record, all referenced Company/Business rows and the exact event.
+
+D04-W1-FND074-002 sets the correlation reference bound (1–128 UTF-8 bytes, no C0 controls/DEL/NUL/line breaks) and defines the intent timestamp. D01-W1-FND074-002 defines all-record recovery. ARCHSEC-W1-FND074-002 accepts the design direction but blocks runtime/schema implementation until exact same-table adapter and all-record/process-restart tests are specified. No schema migration or runtime producer change is authorized by these design records.

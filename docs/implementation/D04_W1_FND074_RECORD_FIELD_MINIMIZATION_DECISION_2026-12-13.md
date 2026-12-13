@@ -45,3 +45,8 @@ This is permission to use those inputs, not selection of a hash/UUID algorithm, 
 This decision changes no runtime code, schema, API, database, retention policy, export permission, provider, witness bridge or deployment. It does not close FND-074, global D04, W1/#521 or any phase gate.
 
 W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## 6. Durable intent addendum
+
+D04-W1-FND074-002 adds the durable intent timestamp and correlation bound: `correlation_id` is 1–128 UTF-8 bytes, contains no C0 controls/DEL/NUL/line breaks, remains opaque, and is bound unchanged across retries. The one `intent_created_at` value is reused for the intent, provisioning record and aggregate event; it represents the start of the approved provisioning intent. See `D04_W1_FND074_CORRELATION_AND_INTENT_TIMESTAMP_DECISION_2026-12-13.md`.

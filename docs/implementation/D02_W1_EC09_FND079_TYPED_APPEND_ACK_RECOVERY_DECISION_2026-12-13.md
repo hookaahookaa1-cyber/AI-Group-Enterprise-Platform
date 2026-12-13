@@ -57,7 +57,7 @@ REJECTED is reserved for deterministic validation before mutation or a rollback 
 The adapter exposes an exact event-ID lookup with a typed result:
 - FOUND_EXACT — one event exists and all immutable fields match;
 - FOUND_CONFLICT — the event ID exists but one or more immutable fields differ;
-- NOT_FOUND_COMPLETE — authoritative primary-key query completed outside an ambiguous/caller-owned snapshot;
+- NOT_FOUND_COMPLETE — authoritative unique-index query completed outside an ambiguous/caller-owned snapshot;
 - UNKNOWN_INCOMPLETE — connection/query failure, untrusted replica/stale snapshot, active transaction with uncertain visibility, or other incomplete evidence.
 
 The PostgreSQL implementation queries the primary Foundation audit table by its primary-key event ID. It must compare all ten immutable fields. The generic resource-filtered list API is not used by FND-079 for absence or duplicate proof.

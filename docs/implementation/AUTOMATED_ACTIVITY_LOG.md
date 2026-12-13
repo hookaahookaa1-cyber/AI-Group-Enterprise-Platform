@@ -19754,3 +19754,11 @@
 - `bcf1eb2b3458` docs(w1): define D01 denied-event gap operational design
 
 <!-- activity-event:push:bcf1eb2b3458519f130c71d51cc70461c2773333 -->
+
+## 2026-12-13T15:42:26.274Z — Push to refs/heads/docs/w1-d01-denial-gap-operational-design-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b95e693452f6` docs(governance): register D01 denial-gap design decision
+
+<!-- activity-event:push:b95e693452f63d7bdb8ba9b23fbb364194528a94 -->

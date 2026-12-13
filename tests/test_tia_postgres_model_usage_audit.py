@@ -61,6 +61,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_model_usage_policies CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_model_usage_event_mutation()")
             cur.execute("DROP FUNCTION IF EXISTS tia_guard_model_usage_audit_outbox_update()")
+            cur.execute("DROP FUNCTION IF EXISTS tia_reject_model_usage_audit_outbox_delete()")
             cur.execute(Path("db/migrations/tia/0015_create_tia_model_usage_guard.sql").read_text())
             cur.execute(Path("db/migrations/tia/0016_fnd079_audit_outbox_quarantine_and_immutability.sql").read_text())
         cls.connection.commit()
@@ -74,6 +75,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_model_usage_policies CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_model_usage_event_mutation()")
             cur.execute("DROP FUNCTION IF EXISTS tia_guard_model_usage_audit_outbox_update()")
+            cur.execute("DROP FUNCTION IF EXISTS tia_reject_model_usage_audit_outbox_delete()")
             cur.execute("DROP FUNCTION IF EXISTS reject_model_usage_source_ack()")
         cls.connection.commit()
         cls.connection.close()
@@ -258,6 +260,17 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         current = self.relay.pending()[0]
         self.assertEqual(current.event_type, "reservation_created")
         self.assertEqual(tuple(self.repository.audit_events), ())
+
+    def test_source_outbox_history_cannot_be_deleted(self):
+        item = self.relay.pending()[0]
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    "DELETE FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                    (item.outbox_id,),
+                )
+        self.connection.rollback()
+        self.assertEqual(len(self.relay.pending()), 1)
 
     def test_reason_is_versioned_canonical_json_and_excludes_unapproved_payload(self):
         item = self.relay.pending()[0]

@@ -37,7 +37,7 @@ The governing product and deployment principle is **Personal First. Commercial-R
 
 The nine central departments remain general Group-wide departments. Specialist capabilities are classified separately as Shared Core, reusable opt-in capability packs, or company-specific modules/services. Do not enlarge the Core or create a new central department for a specialist requirement. Engineering CAD/CAE/PLM/CAM and simulation tools are examples of opt-in specialist packs; TIA freight/shipping/logistics begins as a TIA-owned capability and may later be exposed as a governed service or extracted into a reusable Logistics pack if other companies need it. The detailed mandatory lifecycle is defined in `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`.
 
-### 1.0.4 Integrated AI Group ↔ TIA MVP enablement package (14 December 2026)
+### 1.0.3 Integrated AI Group ↔ TIA MVP enablement package (14 December 2026)
 
 The Owner directed one connected execution package to complete the AI Group shared AI capability and demonstrate TIA consuming Group services as its first enabled operating business. The detailed dependency, existing-asset map, milestones, hosting decision gate, production-readiness timing and Owner-input schedule are in [AG-TIA-MVP-INT-001](AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md).
 
@@ -46,7 +46,7 @@ This is a documentation/planning increment only. It does not create a new phase 
 **Hosting boundary:** ADR-003 currently records Cloud Run as the approved initial runtime. Railway has not been selected and must not be provisioned/deployed under this planning increment. AG-TIA-MVP-INT-001 recommends retaining Cloud Run as the controlled runtime baseline while presenting Railway as an optional developer-preview candidate only after a separate Owner decision, workload-identity design and Architecture/Security review. Any actual Railway deployment requires explicit supersession/amendment of ADR-003. No credentials, spend, provider activation, database migration, external data transfer or production deployment are authorized here.
 
 
-### 1.0.3 Integrated execution control table — live checkpoint 2026-12-13
+### 1.0.4 Integrated execution control table — live checkpoint 2026-12-13
 
 This table coordinates the two Owner-approved parallel workstreams without creating a competing plan. It is an execution-control view of the canonical W0–W7 roadmap and the TIA work packages. Status is based on the live repository at main `3343651be496429def47db88f6b7d3f377adc4a7` and the current Issue #521 / PR / workflow evidence; it does not grant phase acceptance.
 

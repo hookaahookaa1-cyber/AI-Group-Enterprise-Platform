@@ -20244,3 +20244,11 @@
 - `cee6bc06e4ed` docs(d05): bound D03 coverage read resource and scope
 
 <!-- activity-event:push:cee6bc06e4edfe7f071ae356ac9551523062d4de -->
+
+## 2026-12-13T16:09:47.417Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3400704d346e` docs(d04): clarify coverage read scope-key minimization
+
+<!-- activity-event:push:3400704d346e462ee309d1b207c56388678c8d24 -->

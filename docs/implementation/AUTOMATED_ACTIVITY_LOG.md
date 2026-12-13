@@ -22522,3 +22522,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5810753695:014fa067bb28b244a886cc2c9c77f2b1c8082200 -->
+
+## 2026-12-13T22:38:25.265Z — Push to refs/heads/docs/tia-ai-group-integrated-mvp-package-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5891eff57d8d` docs(plan): order integrated MVP checkpoint before execution table
+
+<!-- activity-event:push:5891eff57d8d744024a5d1835d4181955bc07077 -->

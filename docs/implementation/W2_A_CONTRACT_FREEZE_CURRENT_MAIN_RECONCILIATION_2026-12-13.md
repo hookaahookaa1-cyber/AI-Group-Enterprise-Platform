@@ -135,3 +135,10 @@ Before W2-A freeze:
 ## 7. Hard gate
 
 W2 remains BLOCKED / NOT ACCEPTED. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2. This preflight does not authorize schema migration, runtime composition, new queues, shared dashboard publication, live assignment, provider activation, TIA production integration or deployment. Continue only design/reconciliation until the W1 exit evidence is accepted and the controlling Phase Tracker is updated by the authorized Owner gate.
+
+
+## Conditional contract freeze decision — ARCH-W2A-C-001 (2026-12-13)
+
+The contract direction is now selected for W2-A design: TaskRecord is the sole WorkItem system of record; TaskExecutionEnvelope v1 is an immutable creation-time snapshot (status DRAFT, assignee_ref absent, attempt=1, output=None for new v1 records); ExecutionRun is the new per-attempt child; ExecutionResult is an immutable pointer/digest hand-back to TaskOutputRecord or TIA AgentTaskResult; Assignment, Review/Approval and Handoff remain separate; EventEnvelope v1 stays Business-only and a separate typed-Scope v2 is required before Group/Company transport; TIA AgentTask remains Business-only until its own scope contract changes. The exact decision and invariants are in `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md`.
+
+This is a conditional pre-freeze decision only. W1/#521 remains OPEN / BLOCKING W2, so no runtime model, schema migration, queue, dashboard, live assignment, provider activation or deployment is authorized. The decision becomes implementation authority only after W1 exit evidence and the authorized Owner gate.

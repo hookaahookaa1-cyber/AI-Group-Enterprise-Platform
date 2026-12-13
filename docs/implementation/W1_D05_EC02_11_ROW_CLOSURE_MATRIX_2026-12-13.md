@@ -76,9 +76,9 @@ R3/R5/R4/R6/R7 source-specific reference-adapter decisions must remain within th
 
 The current synchronous authorization contract preserves the primary denial/not-found result if the Foundation audit append is rejected, UNKNOWN, conflicting, malformed or otherwise unconfirmed. That behavior must remain unchanged.
 
-The current fallback is only a fixed, payload-free diagnostic. It is **not** a durable incident, quarantine, outbox receipt or notification. The existing D01 decisions explicitly leave durable denied-event visibility OPEN.
+The current fallback is only a fixed, payload-free diagnostic. It is **not** a durable incident, quarantine, outbox receipt or notification. D05-W1-EC02-002, D04-W1-EC02-004 and D02-W1-EC02-006 now accept the logical system capability, minimized record and typed receipt contract; no durable runtime path is established.
 
-Recommended bounded design for D01/D02/Architecture-Security review:
+Accepted bounded logical design under D01-W1-EC02-005 and ARCHSEC-W1-EC02-006:
 
 1. Reuse the existing shared Operations incident/outbox boundary; do not create a parallel event bus or a second authoritative audit history.
 2. Record only a minimized gap reference: original opaque event ID, canonical content fingerprint, producer family, fixed failure code/type, and occurrence/correlation reference. Do not copy the full denial payload, raw exception, credentials or provider data into the gap record.
@@ -88,15 +88,15 @@ Recommended bounded design for D01/D02/Architecture-Security review:
 6. Require fresh authorization for gap inspection/resolution and preserve executor/reviewer separation. Use existing least-privilege Operations/incident workflow where its contract is proven.
 7. No production store, provider, credential, monitoring service or physical failure-domain topology is selected here. A provider-neutral reference contract and deterministic tests may be prepared; production durability/activation remains separately gated.
 
-**Decision state:** this is a D01 decision-surrogate recommendation for cross-domain challenge, not an accepted runtime design. It does not claim a durable path exists today.
+**Decision state:** the logical record and typed-receipt contract is accepted with bounds. The physical failure domain, trusted system identity, trusted Operations APIs and runtime remain NOT AUTHORIZED; no durable path exists today.
 
 ## 6. Ordered closure work
 
-1. **D05:** use this matrix as the row-level work register; complete exact ingress/composition and authoritative permission-catalogue evidence. Keep the 11 rows UNKNOWN until each row's caller, actor, action, scope and sink are proven.
-2. **D02:** complete source-specific R1/R2/R8 semantics without a universal identity or metadata policy. Preserve adapter-specific R3/R5/R7/R4/R6 limits.
-3. **D01:** obtain bounded agreement on the minimized denial-gap record, existing Operations/outbox destination, failure-domain requirement and reconciliation semantics. Do not alter the original denial.
-4. **D04:** review metadata minimization and records lifecycle within its mandate; no retention/deletion rule is inferred here.
-5. **Architecture/Security:** challenge the failure-domain and exact-scope design. This internal review is not independent certification.
+1. **D05:** use this matrix as the row-level work register; complete exact ingress/composition and authoritative permission-catalogue evidence. Keep the 11 rows UNKNOWN until each row's caller, actor, action, scope and sink are proven. D05 has separately classified the system-only denial-gap capability; that does not close the 11 rows.
+2. **D02:** R1/R2 have bounded EC-02 decisions; R8 remains OPEN for six injected AccessController callers, 38 injected require_scope bindings, external ingress and production composition. Preserve adapter-specific R3/R5/R7/R4/R6 limits.
+3. **D01:** the logical denial-gap record and typed receipt contract is accepted. Obtain Owner approval of the physical failure domain and trusted system identity before any runtime implementation; prove trusted Operations create/read-back and failure-injection/restart behavior. Do not alter the original denial.
+4. **D04:** the gap-record field allowlist is approved; retention/deletion/legal-hold/export remain open and no retention rule is inferred.
+5. **Architecture/Security:** the logical design was reviewed with conditions. Independent failure-domain and production topology proof remains required; internal review is not independent certification.
 6. **W1/W2:** W1 remains OPEN / BLOCKING W2. W2 preflight and contract preparation may continue, but W2 runtime/schema/queue implementation does not start before W1 exit evidence and the controlling gate are accepted.
 7. **Parallel TIA:** continue only bounded non-production slices with approved D03/D02/domain contracts. No live provider, external outreach, paid usage, production integration or deployment is authorized by this matrix.
 
@@ -139,3 +139,8 @@ Implementation source: `src/group_foundation/scoped_access.py::_is_valid_authori
 D01-W1-EC02-004 supersedes the earlier Option-A-for-review-only recommendation in Section 5 with a selected logical design direction: extend the existing trusted incident/application boundaries, add exact Group/Company/Business scope plus `SYSTEM_UNRESOLVED_TARGET` for FND-003, and deduplicate/reconcile by the original source event ID and D02 fingerprint. It is not a new queue or a replacement AuditEvent. No blind retry, new event ID or authorization replay is permitted; the original DENIED/NOT_FOUND result remains unchanged.
 
 The current same-connection SQLite incident/outbox, Business-only scope, low-level create methods and absence of trusted create APIs are not sufficient for a durable path. A separately verified failure domain, trusted system/source identity, D05 system capability/classification, D04 gap-record metadata/lifecycle and Owner-reserved production topology remain open. ARCHSEC-W1-EC02-005 challenges the design with conditions. **D01 durable gap visibility remains OPEN; no runtime implementation is authorized.**
+
+
+## 11. Denial-gap logical contract decision update — 2026-12-13
+
+D05-W1-EC02-002 approves only the system capability `foundation.authorization.denial_gap.record` / action `authorization.denial_gap.record` as EC-02 FOUNDATION_ONLY on resource `authorization_denial_gap`. D04-W1-EC02-004 approves the minimized record fields and exact GROUP/COMPANY/BUSINESS/SYSTEM_UNRESOLVED_TARGET tuple rules. D02-W1-EC02-006 accepts source_event_id + exact source_fingerprint idempotency and a typed receipt; only a durable receipt from an independently verified Owner-approved failure domain is accepted. ARCHSEC-W1-EC02-006 reviewed the logical contract with conditions, and D01-W1-EC02-005 accepts it as a logical design only. **No runtime is authorized.** The 11 D05 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 remains OPEN; W1/#521 remains OPEN / BLOCKING W2.

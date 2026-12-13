@@ -20068,3 +20068,11 @@
 - `d96759aa37a4` feat(tia): add governed research coverage assertion model
 
 <!-- activity-event:push:d96759aa37a4d4fcd56111cc757168e9b45b50a8 -->
+
+## 2026-12-13T16:01:17.620Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d233ceb6cf40` feat(tia): persist bounded research coverage assertion metadata
+
+<!-- activity-event:push:d233ceb6cf40d48422c5811fc5504c24c9c5c769 -->

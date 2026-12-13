@@ -433,6 +433,17 @@ class PostgreSQLFoundationWorkforceRepository:
                         AuditAppendStatus.UNKNOWN, event_id, fingerprint,
                         "COMMIT_OUTCOME_UNKNOWN",
                     )
+                verified = self._lookup_audit_event_in_current_transaction(event)
+                if verified.status is AuditEventLookupStatus.FOUND_CONFLICT:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.CONFLICT, event_id, fingerprint,
+                        "EVENT_ID_CONTENT_CONFLICT",
+                    )
+                if verified.status is not AuditEventLookupStatus.FOUND_EXACT:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                        verified.result_code or "LOOKUP_UNAVAILABLE",
+                    )
             return AuditAppendReceipt(
                 AuditAppendStatus.STAGED, event_id, fingerprint,
                 "STAGED_IN_CALLER_UNIT_OF_WORK", transaction_ref=transaction_ref,
@@ -458,6 +469,9 @@ class PostgreSQLFoundationWorkforceRepository:
                     )
                 if lookup.status is AuditEventLookupStatus.NOT_FOUND_COMPLETE:
                     self.audit_store.append_audit(event)
+                    verified = self._lookup_audit_event_in_current_transaction(event)
+                    if verified.status is not AuditEventLookupStatus.FOUND_EXACT:
+                        raise RuntimeError("Foundation audit append read-back was not exact")
             return AuditAppendReceipt(
                 AuditAppendStatus.COMMITTED, event_id, fingerprint,
                 "ALREADY_COMMITTED" if lookup.status is AuditEventLookupStatus.FOUND_EXACT else "COMMITTED_INSERTED",

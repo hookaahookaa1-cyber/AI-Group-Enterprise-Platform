@@ -296,7 +296,16 @@ class TIAResearchCoverageEvidenceReaderTests(unittest.TestCase):
 
     def test_chunks_more_than_one_hundred_exact_source_versions(self):
         sources = tuple(source(self.scope, f"SRC-{index:03d}") for index in range(101))
-        adapter = FakeD03Adapter(self.scope, source_pages=[page(self.scope, sources)])
+        adapter = FakeD03Adapter(
+            self.scope,
+            source_pages=[
+                page(self.scope, sources[:100], outcome=ResearchReadOutcome.INCOMPLETE,
+                     fingerprint="source-query", snapshot="source-snapshot",
+                     ordering="source_id ASC", terminal=False, cursor="1"),
+                page(self.scope, sources[100:], fingerprint="source-query",
+                     snapshot="source-snapshot", ordering="source_id ASC"),
+            ],
+        )
 
         result = self.assess(adapter)
 

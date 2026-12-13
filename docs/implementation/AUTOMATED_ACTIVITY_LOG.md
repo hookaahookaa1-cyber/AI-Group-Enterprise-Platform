@@ -21414,3 +21414,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49135114149:1:success -->
+
+## 2026-12-13T16:37:40.929Z — Push to refs/heads/docs/w2a-contract-freeze-20261213-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a7fc5fd64f5` docs(w2): register conditional ExecutionArtifact contract
+
+<!-- activity-event:push:1a7fc5fd64f54694cb0e182f204d99a87e25c077 -->

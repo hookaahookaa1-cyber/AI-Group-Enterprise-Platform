@@ -12,7 +12,9 @@ from ai_group_platform.schema_migrations import SchemaMigrationVerificationError
 from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
 from group_foundation.errors import DuplicateRecordError
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
-from group_foundation.repository import AuditEvent
+from group_foundation.repository import (
+    AuditAppendStatus, AuditEvent, AuditEventLookupStatus,
+)
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
@@ -112,6 +114,42 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertEqual(
             1, self.connection.execute("SELECT COUNT(*) FROM audit_events WHERE event_id='event-1'").fetchone()[0]
         )
+
+    def test_append_once_returns_commit_receipt_and_exact_lookup(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.event("append-once-event")
+        receipt = store.append_audit_once(event)
+        self.assertEqual(receipt.status, AuditAppendStatus.COMMITTED)
+        self.assertEqual(receipt.event_id, event.event_id)
+        self.assertEqual(len(receipt.content_sha256), 64)
+        lookup = store.lookup_audit_event(event)
+        self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
+
+    def test_append_once_refuses_caller_owned_transaction_without_mutation(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.event("caller-owned-event")
+        with self.connection.transaction():
+            receipt = store.append_audit_once(event)
+            self.assertEqual(receipt.status, AuditAppendStatus.UNKNOWN)
+            self.assertEqual(receipt.result_code, "CALLER_TRANSACTION_ACTIVE")
+        self.assertEqual(
+            0, self.connection.execute(
+                "SELECT COUNT(*) FROM audit_events WHERE event_id=%s", (event.event_id,)
+            ).fetchone()[0],
+        )
+
+    def test_append_once_confirms_exact_duplicate_and_reports_content_conflict(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.event("duplicate-once-event")
+        first = store.append_audit_once(event)
+        duplicate = store.append_audit_once(event)
+        self.assertEqual(first.status, AuditAppendStatus.COMMITTED)
+        self.assertEqual(duplicate.status, AuditAppendStatus.COMMITTED)
+        self.assertEqual(duplicate.result_code, "ALREADY_COMMITTED")
+        conflict = self.event("duplicate-once-event", correlation_id="different-correlation")
+        result = store.append_audit_once(conflict)
+        self.assertEqual(result.status, AuditAppendStatus.CONFLICT)
+        self.assertEqual(result.result_code, "EVENT_ID_CONTENT_CONFLICT")
 
     def test_unit_of_work_commits_and_rolls_back_audit_with_other_participant(self):
         store = PostgreSQLFoundationAuditStore(self.connection)

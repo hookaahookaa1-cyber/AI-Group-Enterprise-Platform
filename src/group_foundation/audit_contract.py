@@ -148,7 +148,7 @@ class FoundationAuditAppendReceipt:
         )
 
     def resolve(self, disposition: AppendDisposition) -> "FoundationAuditAppendReceipt":
-        """Resolve a staged receipt after its owning transaction has finished."""
+        """Resolve a transaction-bound STAGED/UNKNOWN receipt after its owner finishes."""
         if self.disposition not in {AppendDisposition.STAGED, AppendDisposition.UNKNOWN} or self.transaction_ref is None:
             raise ValueError("only a transaction-bound unresolved receipt can be resolved by its transaction owner")
         if disposition == AppendDisposition.STAGED:

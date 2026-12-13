@@ -17273,3 +17273,11 @@
 - `caf69c5dacdf` docs(w1): update FND-074 stable content blocker
 
 <!-- activity-event:push:caf69c5dacdf1b8d90b85826caa7e2dbbbf509af -->
+
+## 2026-12-13T02:13:24.286Z — Push to refs/heads/docs/w1-fnd074-durable-intent-recovery-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c1a39a661c25` docs(w1): track FND-074 durable intent design
+
+<!-- activity-event:push:c1a39a661c250c144dc1a48d41daf583433b3d41 -->

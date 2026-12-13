@@ -13,8 +13,8 @@ Adopt one bounded permission identifier grammar for the Foundation permission ca
 - Character set: ASCII letters (case-preserving), digits, underscore and hyphen inside segments.
 - Segment start: ASCII alphanumeric character.
 - Namespace separators: dot (`.`) or colon (`:`) between segments.
-- A single segment is permitted; when separators are used, every segment must be non-empty and begin with a ASCII alphanumeric character.
-- No leading/trailing separator, repeated separator, whitespace, uppercase, Unicode, control character, slash, backslash, or other punctuation.
+- A single segment is permitted; when separators are used, every segment must be non-empty and begin with an ASCII alphanumeric character.
+- No leading/trailing separator, repeated separator, whitespace, Unicode, control character, slash, backslash, or punctuation outside the permitted segment/separator set.
 - No trimming, case folding, Unicode normalization, aliasing or truncation; valid uppercase characters and hyphens are preserved exactly. Invalid input is rejected as supplied.
 
 Equivalent full-match expression:

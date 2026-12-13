@@ -15,6 +15,7 @@ from group_foundation.permission_ids import (
 )
 from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
+from group_foundation.usage_approval import provider_usage_approval_action
 
 
 OWNER = "OWNER-PRINCIPAL"
@@ -64,6 +65,18 @@ class PermissionIdContractTests(unittest.TestCase):
                 self.assertTrue(is_valid_permission_id(value))
         self.assertTrue(is_valid_permission_id("a" * MAX_PERMISSION_ID_UTF8_BYTES))
         self.assertFalse(is_valid_permission_id("a" * (MAX_PERMISSION_ID_UTF8_BYTES + 1)))
+
+    def test_provider_usage_action_preserves_existing_case_and_hyphen_components(self):
+        self.assertEqual(
+            provider_usage_approval_action("AI-01", "classification"),
+            "provider_usage:AI-01:classification",
+        )
+        with self.assertRaises(ValueError):
+            provider_usage_approval_action("AI 01", "classification")
+        with self.assertRaises(ValueError):
+            provider_usage_approval_action("AI-01", "classification:admin")
+        with self.assertRaises(ValueError):
+            provider_usage_approval_action("A" * 60, "B" * 60)
 
     def test_malformed_permission_forms_are_rejected_without_normalization(self):
         invalid = (

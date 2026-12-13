@@ -249,16 +249,30 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             correlation_id=item.correlation_id,
         )
         lookup = self._confirm_existing(expected)
+        if lookup.event_id != expected.event_id:
+            self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
+            raise ModelUsageAuditRelayError("Foundation lookup receipt does not bind the expected event ID")
         if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
             self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
             raise ModelUsageAuditRelayError("Foundation event ID exists with different immutable content")
         if lookup.status is AuditEventLookupStatus.UNKNOWN_INCOMPLETE:
             self._quarantine(outbox_id, "FOUNDATION_READBACK_INCOMPLETE")
             raise ModelUsageAuditRelayError("Foundation exact-event lookup is incomplete")
-        if lookup.status is AuditEventLookupStatus.NOT_FOUND_COMPLETE:
+        if lookup.status is AuditEventLookupStatus.FOUND_EXACT:
+            if lookup.event is None or not self._same_event(lookup.event, expected):
+                self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
+                raise ModelUsageAuditRelayError("Foundation exact lookup did not return the expected immutable event")
+        elif lookup.status is AuditEventLookupStatus.NOT_FOUND_COMPLETE:
+            if lookup.event is not None:
+                self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
+                raise ModelUsageAuditRelayError("Foundation absence lookup unexpectedly returned an event")
             receipt = self.repository.append_audit_once(expected)
             expected_fingerprint = audit_event_content_sha256(expected)
-            if receipt.event_id != expected.event_id or receipt.content_sha256 != expected_fingerprint:
+            if (
+                receipt.schema != "tia.foundation.audit-append.v1"
+                or receipt.event_id != expected.event_id
+                or receipt.content_sha256 != expected_fingerprint
+            ):
                 self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
                 raise ModelUsageAuditRelayError("Foundation append receipt does not bind the expected event")
             if receipt.status is AuditAppendStatus.CONFLICT:
@@ -273,7 +287,7 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             if receipt.status is not AuditAppendStatus.COMMITTED:
                 self._quarantine(outbox_id, "FOUNDATION_OUTCOME_UNKNOWN")
                 raise ModelUsageAuditRelayError("Foundation append returned an unsupported result")
-        elif lookup.status is not AuditEventLookupStatus.FOUND_EXACT:
+        else:
             self._quarantine(outbox_id, "FOUNDATION_READBACK_INCOMPLETE")
             raise ModelUsageAuditRelayError("Foundation exact-event lookup returned an unsupported result")
         # ACK after append-or-confirm. A lost COMMIT acknowledgement is retried by

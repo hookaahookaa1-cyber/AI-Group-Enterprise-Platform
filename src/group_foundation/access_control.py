@@ -253,7 +253,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             actor_id=actor_id, action=permission, resource_type="business",
             resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
         )
-        confirmed, _failure_type = self._append_authorization_audit(event)
+        confirmed, _failure_type = self._append_authorization_audit(event, allow_staged=True)
         if not confirmed:
             raise AuditAppendNotConfirmedError(
                 "Authorization audit append was not confirmed"

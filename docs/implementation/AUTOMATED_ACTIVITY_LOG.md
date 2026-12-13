@@ -21850,3 +21850,14 @@
 - `0e96c03e2d3f` test(tia): retain distinct buyer and destination geography roles
 
 <!-- activity-event:push:0e96c03e2d3fc52123f4795396174211617b5af3 -->
+
+## 2026-12-13T17:37:27.342Z — PR #1476 opened: feat(tia): add authenticated D03 research coverage endpoint
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e96c03e2d3fc52123f4795396174211617b5af3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5807670322:0e96c03e2d3fc52123f4795396174211617b5af3 -->

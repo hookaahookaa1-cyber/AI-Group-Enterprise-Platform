@@ -2166,3 +2166,12 @@ PR #1465 merged to main as `c46956034029a5eb0181ce4f4450f0917d4a0884` from exact
 Exact-head CI: 48 D03 contract tests, 1,054 Final Enterprise Batch tests, 478 PostgreSQL persistence conformance tests, 4 D05 AST Census fixture tests plus artifact, and Project Activity Ledger all passed. The feature itself remains SQLite/reference-only; no assertion writes, taxonomy/freshness authority, source selection, TIA persistence, external provider or production integration.
 
 Continue from [TIA session handover](TIA_SESSION_HANDOVER.md) and [Master Execution Plan §17.133](docs/implementation/MASTER_EXECUTION_PLAN.md). W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility remains OPEN.
+
+
+## W1 denial-gap logical contract — 2026-12-13
+
+- D05-W1-EC02-002: system-only `foundation.authorization.denial_gap.record` capability / `authorization.denial_gap.record` action classified EC-02 FOUNDATION_ONLY; no user permission or runtime.
+- D04-W1-EC02-004: minimized field allowlist and exact scope tuple rules approved; retention/legal hold/export remain open.
+- D02-W1-EC02-006: original source_event_id + exact fingerprint idempotency and typed Operations receipt accepted; durable status requires Owner-approved independent failure domain.
+- ARCHSEC-W1-EC02-006: logical contract reviewed with conditions; D01-W1-EC02-005 accepts logical design only.
+- No runtime, schema, provider, workload credential or physical topology selected. Owner topology, system identity, trusted Operations APIs, failure/restart proof, D02 R8 and 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.

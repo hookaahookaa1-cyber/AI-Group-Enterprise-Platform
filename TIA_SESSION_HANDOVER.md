@@ -407,3 +407,10 @@ W2-A contract freeze has been source-reconciled in `docs/implementation/W2_A_CON
 ## TIA D03 Batch-C reference slice — 2026-12-13
 
 D05/D04/D02 decisions and ARCHSEC challenge now bound the D03 read-only coverage action. The technical acceptance allows only a source-version-bound ResearchCoverageAssertion read, typed Foundation audit append with exact COMMITTED receipt, and TIA adapter reference mapping. No assertion lifecycle write, taxonomy/freshness authority, source selection, TIA persistence, external research, PostgreSQL or production integration. Code branch: `feat/tia-d03-coverage-read-reference-20261213`. Exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger required. W0 active; W1 blocks W2.
+
+
+## TIA D03 Batch-C reference — merged and validated 2026-12-13
+
+PR #1465 merged as `c46956034029a5eb0181ce4f4450f0917d4a0884` from exact tested head `5dd1a09851d30876dc711f6721b26fc76607d6e2`. A missing optional `coverage_audit_sink` constructor parameter was corrected before merge. Exact-head CI passed: D03 integration **48 tests** (run #49132891464); Final Enterprise Batch **1,054 tests** (run #49132891442); PostgreSQL persistence conformance **478 tests** (run #49132891440); D05 AST Census **4 tests** plus artifact (run #49132891445); Project Activity Ledger succeeded (run #49132891441).
+
+The accepted feature remains a read-only, SQLite/reference D03 coverage path with exact source-version/scope/evidence binding and typed Foundation COMMITTED receipt. No assertion writes, taxonomy/freshness authority, MATCH/NO_MATCH inference, source selection, TIA persistence, external provider or production integration. This parallel TIA increment does not change W0/W1/W2 gates. W1/#521 remains OPEN / BLOCKING W2; all 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility remains OPEN.

@@ -12,6 +12,7 @@ from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.analysis.operational import OperationalInput
 from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
+from tia.application import TIAResearchIntegrationError
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
     TradeRequest, TradeRequestStatus, TradeType,
@@ -149,6 +150,8 @@ def register_tia_request_routes(app, tia_application) -> None:
     def translate_error(exc: Exception) -> None:
         if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, TIAResearchIntegrationError):
+            raise HTTPException(status_code=503, detail="tia_research_integration_unavailable") from exc
         if isinstance(exc, DiscoveryCandidateNotFound):
             raise HTTPException(status_code=404, detail="tia_discovery_candidate_not_found") from exc
         if isinstance(exc, TradeRequestNotFound):
@@ -244,6 +247,80 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}", get_trade_request,
         methods=["GET"], tags=["tia-requests"],
+    )
+
+    async def get_research_coverage(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            assessment = tia_application.assess_d03_research_coverage_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                correlation_id="tia-coverage:" + uuid4().hex,
+            )
+            return {
+                "request_id": assessment.request_id,
+                "request_version": assessment.request_version,
+                "scope": {
+                    "group_id": assessment.scope.group_id,
+                    "company_id": assessment.scope.company_id,
+                    "business_id": assessment.scope.business_id,
+                },
+                "outcome": assessment.outcome.value,
+                "read_complete": assessment.read_complete,
+                "is_blocked": assessment.is_blocked,
+                "blocking_gaps": list(assessment.blocking_gaps),
+                "gap_codes": list(assessment.gap_codes),
+                "selected_source_ids": list(assessment.selected_source_ids),
+                "requirements": [
+                    {
+                        "geography_role": item.geography_role.value,
+                        "country": item.country,
+                        "product": item.query.products[0],
+                        "coverage_state": item.coverage_state.value,
+                        "source_ids": list(item.source_ids),
+                    }
+                    for item in assessment.requirements
+                ],
+                "source_coverage": [
+                    {
+                        "source_id": item.source_id,
+                        "source_version": item.source_version,
+                        "trust_tier": item.trust_tier,
+                        "permitted_use": item.permitted_use,
+                        "assertions": [
+                            {
+                                "assertion_id": assertion.assertion_id,
+                                "assertion_version": assertion.assertion_version,
+                                "dimension": assertion.dimension,
+                                "coverage_disposition": assertion.coverage_disposition,
+                                "claim_label": assertion.claim_label,
+                                "evidence_refs": list(assertion.evidence_refs),
+                                "freshness_state": assertion.freshness_state,
+                                "status": assertion.status,
+                                "canonical_ref": assertion.canonical_ref,
+                                "taxonomy_id": assertion.taxonomy_id,
+                                "taxonomy_version": assertion.taxonomy_version,
+                                "coverage_period_start": assertion.coverage_period_start,
+                                "coverage_period_end": assertion.coverage_period_end,
+                                "limitations": assertion.limitations,
+                            }
+                            for assertion in item.assertions
+                        ],
+                    }
+                    for item in assessment.source_coverage
+                ],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-coverage",
+        get_research_coverage, methods=["GET"], tags=["tia-research"],
     )
     async def transition_trade_request(
         request_id: str,

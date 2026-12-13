@@ -33,6 +33,10 @@ from tia.reporting.service import TIAReportService
 from tia.reporting.sqlite_repository import SQLiteTIAReportRepository
 from tia.verification.sqlite_repository import SQLiteVerificationRepository
 from tia.verification.service import CounterpartyVerificationService
+from tia.research_integration.contracts import (
+    ResearchReadOutcome, ResearchReadPage, ResearchSourceMetadata,
+    ResearchCoverageAssertionReference,
+)
 
 
 class _Principal:
@@ -119,6 +123,39 @@ class _Foundation:
             raise PermissionError("denied")
 
 
+class _D03ResearchReadPort:
+    def __init__(self):
+        self.calls = []
+
+    @staticmethod
+    def _page(scope, items):
+        return ResearchReadPage(
+            ResearchReadOutcome.COMPLETE, scope, "query-v1",
+            "snapshot-v1", "source_id ASC", True, None, tuple(items),
+        )
+
+    def list_approved_sources(self, context, *, scope, purpose, correlation_id, cursor=None, page_size=100):
+        self.calls.append(("sources", scope, purpose))
+        return self._page(scope, (ResearchSourceMetadata(
+            "SRC-API-1", 4, "approved", scope, "tier_1",
+            "public research", {}, "source-v4",
+        ),))
+
+    def list_approved_source_coverage(
+        self, context, *, scope, source_refs, purpose, correlation_id,
+        cursor=None, page_size=100,
+    ):
+        self.calls.append(("coverage", scope, source_refs, purpose))
+        return self._page(scope, (ResearchCoverageAssertionReference(
+            assertion_id="COV-API-1", source_id="SRC-API-1",
+            source_version=4, assertion_version=2, scope=scope,
+            dimension="geography", coverage_disposition="supported",
+            claim_label="Official exporter register in Peru",
+            evidence_refs=("D03-EVIDENCE-1",), freshness_state="fresh",
+            status="approved", version=2,
+        ),))
+
+
 class TIARequestApiTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:", check_same_thread=False)
@@ -170,6 +207,7 @@ class TIARequestApiTests(unittest.TestCase):
             {"content-type": "text/html"},
             b"<html><head><title>Andes Marine Oils</title><meta name='description' content='Marine oil processing and export'></head><body><h1>Fish oil products</h1><a href='mailto:export@andes.example'>Contact export</a></body></html>",
         )
+        self.d03_read_port = _D03ResearchReadPort()
         self.tia = TIAApplication(
             self.foundation,
             trade_requests=self.repository,
@@ -185,6 +223,7 @@ class TIARequestApiTests(unittest.TestCase):
             discovery=DiscoveryIngestionService(self.discovery_repository),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             website_inspection=WebsiteInspectionService(self.evidence, fetcher=self.website_fetcher),
+            research_read_port=self.d03_read_port,
         )
         self.app = create_app(
             foundation_application=self.foundation,
@@ -198,6 +237,76 @@ class TIARequestApiTests(unittest.TestCase):
     def tearDown(self):
         self.client.close()
         self.connection.close()
+
+    def test_research_coverage_endpoint_returns_descriptive_unknown_evidence(self):
+        created = self.client.post(
+            "/api/v1/tia/requests", headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                "title": "Peru crude fish oil supplier search",
+                "trade_type": "cross_trade",
+                "product": {"product_name": "Crude Fish Oil"},
+                "supplier_countries": ["Peru"],
+                "buyer_country": "China",
+                "destination_country": "China",
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+
+        response = self.client.get(
+            f"/api/v1/tia/requests/{request_id}/research-coverage",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        payload = response.json()
+        self.assertEqual(payload["request_id"], request_id)
+        self.assertEqual(payload["request_version"], 1)
+        self.assertEqual(payload["scope"], {
+            "group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA",
+        })
+        self.assertEqual(payload["outcome"], "unknown")
+        self.assertTrue(payload["read_complete"])
+        self.assertEqual(payload["selected_source_ids"], [])
+        self.assertEqual(
+            [item["country"] for item in payload["requirements"]],
+            ["Peru", "China", "China"],
+        )
+        self.assertEqual(
+            [call[0] for call in self.d03_read_port.calls],
+            ["sources", "coverage"],
+        )
+        self.assertEqual(
+            self.d03_read_port.calls[1][2],
+            (("SRC-API-1", 4),),
+        )
+        self.assertEqual(
+            payload["source_coverage"][0]["assertions"][0]["claim_label"],
+            "Official exporter register in Peru",
+        )
+        self.assertIn("TAXONOMY_AUTHORITY_NOT_APPROVED", payload["gap_codes"])
+        self.assertIn("FRESHNESS_PROFILE_NOT_APPROVED", payload["gap_codes"])
+
+    def test_research_coverage_endpoint_fails_closed_when_d03_is_unavailable(self):
+        created = self.client.post(
+            "/api/v1/tia/requests", headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                "title": "Research coverage unavailable",
+                "trade_type": "export",
+                "product": {"product_name": "Egyptian Coal"},
+                "supplier_countries": ["Egypt"],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        self.tia.research_read_port = None
+        response = self.client.get(
+            f"/api/v1/tia/requests/{created.json()['request_id']}/research-coverage",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "tia_research_integration_unavailable")
+        self.assertEqual(self.d03_read_port.calls, [])
 
     def test_operational_readiness_does_not_block_the_three_pilot_intake_archetypes(self):
         scenarios = (

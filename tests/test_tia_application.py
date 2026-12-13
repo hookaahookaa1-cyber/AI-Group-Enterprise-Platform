@@ -52,7 +52,7 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
             Scope("GRP-001", "CO-001", "BUS-TIA"),
             AssignmentStatus.ASSIGNED,
         ))
-        self.permissions = ("tia.request.create", "tia.request.read")
+        self.permissions = ["tia.request.create","tia.request.read","tia.request.transition","tia.counterparty.create","tia.counterparty.read","tia.evidence.add","tia.discovery.run","tia.website.inspect","tia.verification.record","tia.rfq.create","tia.rfq.read","tia.rfq.submit","tia.offer.receive","tia.offer.read","tia.analysis.run","tia.risk.review","tia.report.generate"]
         for permission in self.permissions:
             self.foundation_repo.add_permission_definition(PermissionDefinition(
                 permission, "TIA test permission", False, PermissionStatus.ACTIVE, "OWNER",
@@ -137,6 +137,27 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
             self.tia.trade_requests.list_for_business("BUS-TIA"),
             (),
         )
+
+    def test_tia_permission_subset_emits_exact_scoped_foundation_event_tuples(self):
+        for permission in self.permissions:
+            with self.subTest(permission=permission):
+                self.tia._authorize_business(self.context, permission, "BUS-TIA")
+
+        events = [
+            event for event in self.foundation_repo.audit_events
+            if event.event_id.startswith("scope-authz-allowed:")
+        ]
+        self.assertEqual(len(events), len(self.permissions))
+        by_action = {event.action: event for event in events}
+        self.assertEqual(set(by_action), set(self.permissions))
+        for permission in self.permissions:
+            event = by_action[permission]
+            self.assertEqual(event.actor_id, "EMP-001")
+            self.assertEqual(event.action, permission)
+            self.assertEqual(event.resource_type, "business")
+            self.assertEqual(event.resource_id, "BUS-TIA")
+            self.assertEqual(event.scope_key, "business:BUS-TIA")
+            self.assertEqual(event.outcome, "allowed")
 
     def test_missing_business_is_rejected_before_foundation_authorization(self):
         before = tuple(self.foundation_repo.audit_events)

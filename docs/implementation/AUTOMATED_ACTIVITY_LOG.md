@@ -15751,3 +15751,11 @@
 - Merge commit: ab01d14e9ac8277bf764cebcae582e5e590b624c
 
 <!-- activity-event:pull_request:synchronize:5798942282:d5d69a815a3190b7100b1f5c182d05c41b21d1e8 -->
+
+## 2026-12-13T00:41:06.979Z — Push to refs/heads/feat/w1-ec02-sync-auth-typed-append-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a883b23f9fb0` feat(foundation): allow staged receipts for AccessController UoW
+
+<!-- activity-event:push:a883b23f9fb0d15ead2ea898306030ae3f3358e3 -->

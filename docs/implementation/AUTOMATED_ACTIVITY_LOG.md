@@ -22230,3 +22230,14 @@
 - `ad185995e3fc` test(tia-ui): assert no source selection explicitly
 
 <!-- activity-event:push:ad185995e3fc4c3227b9167a24f31e77ad2491ff -->
+
+## 2026-12-13T19:37:16.151Z — PR #1480 opened: feat(tia-ui): add read-only research coverage to Owner Dashboard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad185995e3fc4c3227b9167a24f31e77ad2491ff
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5808889389:ad185995e3fc4c3227b9167a24f31e77ad2491ff -->

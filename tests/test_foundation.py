@@ -189,6 +189,9 @@ class FoundationTests(unittest.TestCase):
             "identity-denied:", "EMP-002", "business:read", "BUS-A", "denied",
             f"Identity status is {IdentityStatus.SUSPENDED.value}",
         )
+        self.repo.update_identity(PrincipalIdentity(
+            "ID-EMP-002", "EMP-002", status=IdentityStatus.ACTIVE,
+        ))
 
         with self.assertRaises(AccessDeniedError):
             self.access.require("EMP-002", "business:read", "BUS-A")

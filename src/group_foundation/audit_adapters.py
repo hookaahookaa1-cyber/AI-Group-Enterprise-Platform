@@ -339,7 +339,10 @@ class SQLiteFoundationAuditAppendAdapter:
             return receipt.resolve(AppendDisposition.UNKNOWN)
         staged_identities = self._staged_by_transaction.get(transaction_ref)
 
-        expected = self._decode_envelope(receipt.immutable_content)
+        try:
+            expected = self._decode_envelope(receipt.immutable_content)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return receipt.resolve(AppendDisposition.UNKNOWN)
         if expected.identity != receipt.identity:
             return receipt.resolve(AppendDisposition.UNKNOWN)
         lookup = self.read_exact(expected)

@@ -22,13 +22,14 @@
 ## 2. WorkItem and TaskExecutionEnvelope
 
 1. `TaskRecord` owns the live WorkItem lifecycle: status, assignee, due date, transition history, approval reference, version and timestamps.
-2. `TaskExecutionEnvelope` is attached once to the TaskRecord and captures the immutable task requirements and exact package/contract versions.
-3. Its current `status`, `assignee_ref`, `output` and `attempt` fields are historical creation-time snapshot values only. They MUST NOT be read as current lifecycle, assignment, result or attempt state. The same rule applies to reviewer/evidence state carried by the snapshot.
-4. No second HumanTask or WorkItem table is created. A future envelope v2 may remove or rename snapshot-only duplicate fields, but only with an additive migration/compatibility plan after W1.
+2. New TaskExecutionEnvelope v1 records start `DRAFT`, unassigned, `attempt=1`, and `output=None`; `due_at` is a creation-time snapshot equal to TaskRecord.due_at. The remaining numbered rules below describe the immutable snapshot, not live state.
+3. `TaskExecutionEnvelope` is attached once to the TaskRecord and captures the immutable task requirements and exact package/contract versions.
+4. Its current `status`, `assignee_ref`, `output` and `attempt` fields are historical creation-time snapshot values only. They MUST NOT be read as current lifecycle, assignment, result or attempt state. The same rule applies to reviewer/evidence state carried by the snapshot.
+5. No second HumanTask or WorkItem table is created. A future envelope v2 may remove or rename snapshot-only duplicate fields, but only with an additive migration/compatibility plan after W1.
 
 ## 3. ExecutionRun
 
-The canonical future ExecutionRun is a child of one TaskRecord and one exact TaskExecutionEnvelope snapshot. It represents one actual claim/attempt by a human, agent or service.
+The canonical future ExecutionRun is a child of one TaskRecord and one exact TaskExecutionEnvelope snapshot. It represents one actual claim/attempt by a human or agent. A service executor is not in the accepted class set and requires a separate decision.
 
 Required design properties:
 - unique `execution_id`, `work_item_id`, `attempt_number`, `task_execution_envelope_ref` and envelope version/digest;
@@ -39,7 +40,9 @@ Required design properties:
 - run status, timestamps, deadline, lease expiry and monotonic claim/fencing generation;
 - exact result reference, provider-usage reference and bounded error/warning codes where applicable.
 
-**Concurrency invariant:** at most one active ExecutionRun per WorkItem. The active status set is `created`, `queued`, `claimed`, `running`. Claim creation is atomic and compare-and-swap protected. A stale executor cannot commit after lease expiry, reassignment or a newer fencing generation. `attempt_number` is unique and monotonic per WorkItem. A successful run does not by itself complete the WorkItem.
+**Run status vocabulary:** `created`, `queued`, `claimed`, `running`, `succeeded`, `failed`, `needs_review`, `blocked`, `cancelled`, `expired`. The active set is `created`, `queued`, `claimed`, `running`.
+
+**Concurrency invariant:** at most one active ExecutionRun per WorkItem. Claim creation is atomic and compare-and-swap protected. A stale executor cannot commit after lease expiry, reassignment or a newer fencing generation. `attempt_number` is unique and monotonic per WorkItem. A successful run does not by itself complete the WorkItem.
 
 ## 4. ExecutionResult and payload ownership
 
@@ -53,7 +56,7 @@ ExecutionArtifact is the sole immutable W2 v2 payload owner. It is a child of on
 
 The physical content store, encryption, key custody, retention, backup/restore and failure domain remain Owner/D04 decisions. No provider or physical topology is selected here.
 
-ExecutionResult is one immutable normalized hand-back for one ExecutionRun. It contains:
+ExecutionResult is one immutable normalized hand-back for one ExecutionRun. Its closed status vocabulary is `succeeded`, `failed`, `needs_review`, `blocked`, `partial`. It contains:
 - result/run/WorkItem IDs, exact Scope, executor reference and normalized result status;
 - output-contract reference and a tuple of ExecutionArtifact IDs/digests;
 - source workflow record kind/ID/version as provenance;
@@ -93,7 +96,7 @@ These decisions are a pre-freeze design direction only. Formal W2-A freeze and i
 3. atomic single-claim and fencing tests, including concurrent claim races;
 4. expiry, retry, decline, reassignment, revocation and stale-worker rejection;
 5. Group/Company/Business scope and EventEnvelope v1/v2 compatibility tests;
-6. exact TIA AgentTask/AgentTaskResult link and source-digest validation;
+6. exact TIA AgentTask/AgentTaskResult provenance link plus immutable ExecutionArtifact reference/digest validation;
 7. human TaskOutputRecord plus independent reviewer/approval path;
 8. transaction, audit, outbox, restart and recovery evidence using accepted W1 contracts;
 9. exact-head Final Enterprise Batch and Project Activity Ledger.

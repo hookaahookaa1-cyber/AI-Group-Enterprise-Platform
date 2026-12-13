@@ -21953,3 +21953,11 @@
 - `39269f786893` docs(tia): record Batch-D2 authenticated research coverage API
 
 <!-- activity-event:push:39269f78689386b18d1ad162c95fb7be0fbd9e76 -->
+
+## 2026-12-13T17:39:22.565Z — Push to refs/heads/docs/tia-d03-batch-d2-checkpoint-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6fba858d1485` docs(tia): reconcile D03 coverage API on current main
+
+<!-- activity-event:push:6fba858d148544a7854a2954d78ef4e615123280 -->

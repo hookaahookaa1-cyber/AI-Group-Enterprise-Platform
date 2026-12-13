@@ -22174,3 +22174,11 @@
 - `5cf9ccfcc13a` feat(tia-ui): add typed research coverage API client
 
 <!-- activity-event:push:5cf9ccfcc13a09f28b1e91fe50717a2ed6eca849 -->
+
+## 2026-12-13T19:36:19.677Z — Push to refs/heads/feat/tia-owner-dashboard-research-coverage-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `966224e4c3b9` feat(tia-ui): add TIA research coverage to Owner Dashboard
+
+<!-- activity-event:push:966224e4c3b9431ab72d2a766e05dec43411db2f -->

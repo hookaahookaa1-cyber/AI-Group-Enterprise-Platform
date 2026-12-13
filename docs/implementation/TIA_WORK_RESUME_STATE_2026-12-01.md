@@ -2175,3 +2175,12 @@ Continue from [TIA session handover](TIA_SESSION_HANDOVER.md) and [Master Execut
 - D02-W1-EC02-006: original source_event_id + exact fingerprint idempotency and typed Operations receipt accepted; durable status requires Owner-approved independent failure domain.
 - ARCHSEC-W1-EC02-006: logical contract reviewed with conditions; D01-W1-EC02-005 accepts logical design only.
 - No runtime, schema, provider, workload credential or physical topology selected. Owner topology, system identity, trusted Operations APIs, failure/restart proof, D02 R8 and 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.
+
+
+## W2-A conditional contract and immutable artifact decisions — ARCH-W2A-C-001 / C-002 (2026-12-13)
+
+The conditional contract direction is selected: TaskRecord is the sole WorkItem system of record; TaskExecutionEnvelope v1 is an immutable creation snapshot; ExecutionRun is per attempt; ExecutionResult is normalized metadata; Assignment/Review/Approval/Handoff remain separate; EventEnvelope v1 remains Business-only and typed-Scope v2 is required for Group/Company; TIA AgentTask remains Business-only. New TaskExecutionEnvelope v1 records are DRAFT, unassigned, attempt=1 and output=None.
+
+Source review corrected payload ownership: TaskOutputRecord is a one-row-per-task current projection whose save can overwrite payload; TIA AgentTaskStore has one result_json slot per task. Neither preserves immutable per-run payload history. W2 v2 therefore requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. No content-store provider or physical topology is selected.
+
+These are pre-freeze contract decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/content store/queue/dashboard/live assignment/provider/deployment before W1 exit and Owner gate. Full decisions: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md` and `docs/architecture/ARCH_W2A_IMMUTABLE_EXECUTION_ARTIFACT_DECISION_2026-12-13.md`.

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-13  
 **Status:** PREPARED FOR ENTRY ONLY — W2 NOT STARTED / NOT ACCEPTED  
-**Baseline:** current main after PRs #1460–#1463  
+**Baseline:** current main after PRs #1460–#1467, including the W2-A preflight and parallel TIA/W1 decision updates  
 **Authority:** Master Execution Plan, AI Group Engine Completion Program, DEC-GROUP-008, DEC-GROUP-003, Issue #510 and current PHASE_TRACKER  
 **Purpose:** remove contract discovery and duplicate-system rework before W1 exit; this document does not waive the W1 gate.
 
@@ -57,7 +57,7 @@ The current `AssignmentStatus` enum is `draft`, `assigned`, `accepted`, `in_prog
 
 ### 2.4 Existing output, review and handoff records
 
-- `TaskOutputRecord` is a separate immutable/versioned output record with task ID, Scope, output contract, payload, content digest, evidence refs, idempotency key, submitter/reviewer identities, timestamps and `SUBMITTED/ACCEPTED/REJECTED` status.
+- `TaskOutputRecord` is a versioned current-output workflow record with task ID, Scope, output contract, inline payload, content digest, evidence refs, idempotency key, submitter/reviewer identities, timestamps and `SUBMITTED/ACCEPTED/REJECTED` status. Source inspection shows `SQLiteTaskOutputRepository` stores one row per task and `save()` updates `record_json` without enforcing payload/content-digest immutability; it is not an immutable historical artifact archive.
 - `TaskReviewWorkflowRecord` is a separate idempotent review orchestration record with task/output versions, reviewer identity, decision and resulting task/output state. It is not an ExecutionRun.
 - `HandoffRecord` is a separate cross-department handoff with source/target task IDs, departments/service, sender/recipient, Scope, evidence/acceptance criteria, SLA, idempotency/correlation, status and version.
 - Foundation `Assignment` is an employment/role/scope assignment. It is not a WorkItem, shared dashboard request or execution claim.
@@ -83,7 +83,7 @@ This is the decision-surrogate recommendation for the formal W2-A freeze; it bec
 1. **WorkItem:** retain `TaskRecord` as the single Group WorkItem system of record. `work_item_id` is an alias for `task_id`. The proposed `work_item.schema.json` is a composite logical contract/projection across TaskRecord and its attached TaskExecutionEnvelope, not authorization to add a second WorkItem table.
 2. **TaskExecutionEnvelope:** retain the current v1 immutable creation-time contract snapshot. For a future v2, remove duplicated live lifecycle/attempt/output fields (`status`, `assignee_ref`, `output`, `attempt`, mutable evidence/reviewer state) or explicitly freeze them as creation-time metadata. TaskRecord remains authoritative for WorkItem lifecycle; no dual mutable status source.
 3. **ExecutionRun:** add as a new child record per execution claim/attempt, not as a replacement TaskRecord. It binds one WorkItem, attempt number, actual executor principal (human or AI), role, exact Scope, correlation/idempotency, pinned task/package/input/output contract versions, effect class, claim/lease and run status/timestamps. The first valid DEC-GROUP-008 human claim creates exactly one accountable ExecutionRun for the shared WorkItem.
-4. **ExecutionResult:** add as an immutable child of one ExecutionRun. It carries result status, typed result-source reference, content digest, evidence references, warnings and validation outcomes. For TIA, reference the exact AgentTaskResult and its digest; for human work, reference the TaskOutputRecord and its digest. Do not duplicate the source payload into a second authoritative result store. The proposed `execution_result.schema.json` currently includes `output_payload`; revise this before W2-A acceptance so the source-of-truth boundary is explicit.
+4. **ExecutionResult:** add as an immutable child of one ExecutionRun. It carries result status, typed ExecutionArtifact references/digests, evidence references, warnings and validation outcomes. TaskOutputRecord and AgentTaskResult remain workflow/current-state projections, not immutable historical content stores. The proposed `execution_result.schema.json` currently includes `output_payload`; remove it. The proposed `execution_run.schema.json` also includes `input_payload`; replace it with a pinned TaskExecutionEnvelope/TIA task reference and input digest.
 5. **Assignment:** retain Foundation employment/role assignment as eligibility/authority input. TaskRecord assignment and ExecutionRun executor claim are separate records and events.
 6. **Review/Approval:** retain TaskReviewWorkflowRecord and Foundation approval records as separate workflows. A succeeded ExecutionRun is not a completed WorkItem; TaskRecord completion requires validated output/evidence and any required review/approval.
 7. **Handoff:** retain HandoffRecord as a separate cross-task/cross-department lifecycle. Link source/target WorkItem IDs and, where applicable, source/target ExecutionRun references.
@@ -111,7 +111,9 @@ The seven files under `docs/schemas/proposed/` (WorkItem, ExecutionRun, Executio
 Before W2-A freeze:
 - reconcile WorkItem fields distributed across TaskRecord and TaskExecutionEnvelope;
 - remove/clarify duplicated TaskExecutionEnvelope live status/assignee/output/attempt fields;
-- change ExecutionResult payload ownership to reference/digest where a source TaskOutputRecord or AgentTaskResult exists;
+- add an immutable content-addressed ExecutionArtifact store per run; ExecutionResult references artifact IDs/digests and source workflow record ID/version, never payload;
+- change TaskOutputRecord v2 and AgentTaskResult v2 to reference immutable artifacts rather than store inline payloads;
+- change ExecutionRun input ownership to pin the immutable envelope/task version and input digest, never copy input_payload;
 - define one active ExecutionRun claim invariant and retry/attempt/idempotency identity;
 - define WorkItem ↔ ExecutionRun ↔ ExecutionResult ↔ TaskOutput/AgentTaskResult typed links;
 - define Group/Company/Business event scope without placeholders;
@@ -122,7 +124,8 @@ Before W2-A freeze:
 - exact dataclass/schema snapshot and compatibility table;
 - one canonical WorkItem system of record with no duplicate HumanTask table;
 - versioned TaskDefinition/service/prompt/tool/evaluation package references;
-- explicit ExecutionRun and ExecutionResult contracts and repositories;
+- explicit ExecutionRun, ExecutionResult and immutable ExecutionArtifact contracts/repositories;
+- content-addressed artifact integrity, no-overwrite, per-run history, exact scope and orphan-reconciliation tests;
 - atomic single-claim race test for the shared human WorkItem audience;
 - retry/expiry/decline/reassignment/stale-claim/revocation tests;
 - exact TIA AgentTask link and result hand-back validation;
@@ -135,3 +138,8 @@ Before W2-A freeze:
 ## 7. Hard gate
 
 W2 remains BLOCKED / NOT ACCEPTED. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2. This preflight does not authorize schema migration, runtime composition, new queues, shared dashboard publication, live assignment, provider activation, TIA production integration or deployment. Continue only design/reconciliation until the W1 exit evidence is accepted and the controlling Phase Tracker is updated by the authorized Owner gate.
+
+
+## 9. Output ownership source correction — ARCH-W2A-C-002 (2026-12-13)
+
+Source inspection corrected the earlier characterization of TaskOutputRecord and AgentTaskResult as immutable historical outputs. TaskOutputRecord's SQLite repository stores one row per task and updates its JSON record on save without an immutable-payload check. TIA AgentTaskStore stores one result_json slot per task; attempt events are append-only but result payload history is not. ARCH-W2A-C-002 therefore selects a new immutable content-addressed ExecutionArtifact per run as the sole W2 v2 payload owner. ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 become workflow projections referencing artifacts; ExecutionRun pins input ref/digest and stores no input_payload. Existing v1 data remains readable; no runtime or store is authorized before W1/Owner gate.

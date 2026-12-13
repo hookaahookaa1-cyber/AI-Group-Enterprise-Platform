@@ -18071,3 +18071,11 @@
 - `efed767b21fe` docs(w1): keep TIA producer rows out of staged UoW scope
 
 <!-- activity-event:push:efed767b21fee1febf715ae4bd07c536d9995ccf -->
+
+## 2026-12-13T02:44:51.091Z — Push to refs/heads/fix/w1-explicit-staged-auth-opt-in-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05c9e5038f7e` docs(w1): reconcile explicit staged authorization opt-in
+
+<!-- activity-event:push:05c9e5038f7ed1d1b8373bb3859e5508a2d0cc72 -->

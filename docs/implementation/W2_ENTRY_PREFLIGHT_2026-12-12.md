@@ -1,6 +1,6 @@
 # W2 entry preflight — canonical execution and shared services
 
-**Date:** 2026-12-12  
+**Date:** 2026-12-13  
 **Status:** PREPARED FOR ENTRY ONLY — W2 NOT STARTED / NOT ACCEPTED  
 **Authority:** Master Execution Plan, AI Group Engine Completion Program, Implementation Dependency Map, DEC-GROUP-008 and current PHASE_TRACKER.  
 **Purpose:** remove avoidable design/repository discovery delay after W1 is accepted; this document does not waive or satisfy any gate.
@@ -87,3 +87,17 @@ The following dependency order is prepared, not authorized to start:
 ## 6. Gate decision
 
 **Decision:** W2 preflight prepared; W2 remains BLOCKED / NOT ACCEPTED. Do not open W2 implementation PRs, migrate task records, or activate runtime until W1/#521 exit evidence is accepted and the controlling phase tracker is updated by the authorized Owner gate.
+
+
+## 7. Current-main W1 evidence delta and W2-A contract freeze preflight — 2026-12-13
+
+W1 evidence has advanced but the entry gate is unchanged:
+- PR #1460 merged the D05 EC-02 11-row matrix; all 11 rows remain UNKNOWN / NOT_PROVABLE.
+- PR #1462 merged the bounded EC-02 event-envelope validator and D02/D04 source decisions. R1/R2 are accepted with bounds for the synchronous EC-02 source only; R8 is bounded only for direct Foundation-bound paths. Injected caller bindings, global requirements and D01 durable gap visibility remain open.
+- PR #1463 selected D01-W1-EC02-004 as the logical incident/application design direction for denial gaps, including SYSTEM_UNRESOLVED_TARGET for FND-003. It is design-only; no durable path is activated because current incident/outbox shares the Foundation SQLite connection and trusted system-scope create APIs are absent.
+
+The detailed W2-A source snapshot and recommendation are now in `docs/implementation/W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md`. Key recommendation: retain Group `TaskRecord` as the single WorkItem system of record; treat its attached `TaskExecutionEnvelope` as an immutable creation-time contract snapshot; add `ExecutionRun` and `ExecutionResult` only as new child records after W1; keep TIA AgentTask, TaskOutputRecord, Review/Approval, Handoff, Assignment and EventEnvelope distinct and linked by typed references. The proposed ExecutionRun/ExecutionResult schemas remain documentation-only and have no runtime models.
+
+The W2-A preflight identifies two explicit contract conflicts to resolve before any implementation: TaskExecutionEnvelope currently repeats live status/assignee/output/attempt fields despite being immutable and having no update method; and the proposed ExecutionResult schema carries output_payload despite existing TaskOutputRecord and TIA AgentTaskResult being source records. The proposed direction is to treat ExecutionResult as a normalized pointer/digest hand-back rather than duplicate the source payload. EventEnvelope remains Business-only today; Group-only/Company transport requires a typed scope decision, never a placeholder Business.
+
+**Gate remains:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. This refresh authorizes preflight/design only; no W2 code/schema/migration/runtime/queue/dashboard/live assignment begins before W1 exit acceptance and the authorized Owner gate.

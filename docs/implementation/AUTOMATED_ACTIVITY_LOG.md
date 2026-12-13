@@ -22432,3 +22432,14 @@
 - `79c428ec83a5` fix(ai): correct model pool package exports
 
 <!-- activity-event:push:79c428ec83a54ce05556e57eaab85eb33ed8963c -->
+
+## 2026-12-13T20:30:13.173Z — PR #1482 synchronize: feat(ai): add per-model Gemini pools and cooldown
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 79c428ec83a54ce05556e57eaab85eb33ed8963c
+- Base: main
+- Merged: false
+- Merge commit: 637834e142a67a08ad40f37e7b86904235034779
+
+<!-- activity-event:pull_request:synchronize:5809410821:79c428ec83a54ce05556e57eaab85eb33ed8963c -->

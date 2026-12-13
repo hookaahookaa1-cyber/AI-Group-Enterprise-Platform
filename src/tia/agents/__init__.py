@@ -27,7 +27,7 @@ from .model_evaluation import (
     EvaluationObservation, EvaluationThresholds, ModelEvaluationError,
     ModelEvaluationReport, ModelEvaluationRunner,
 )
-from .model_routing import (
+from .model_pool import (\n    ModelPoolConfig, ModelPoolKey, ModelPoolManager, ModelPoolSnapshot,\n    ModelPoolUnavailable, ModelRateLimitError, PooledModelAdapter,\n)\nfrom .model_routing import (
     ConfiguredModelRouter, DataClassification, ModelRoute, ModelRouteNotFound,
     ModelSelection, ModelTarget, ModelTier, ModelRoutingError, NoEligibleModel,
 )
@@ -94,6 +94,6 @@ __all__ = [
     "BenchmarkCase", "DEFAULT_SYNTHETIC_BENCHMARK", "EvaluationCaseResult",
     "EvaluationObservation", "EvaluationThresholds", "ModelEvaluationError",
     "ModelEvaluationReport", "ModelEvaluationRunner",
-    "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
+    "ModelPoolConfig", "ModelPoolKey", "ModelPoolManager", "ModelPoolSnapshot",\n    "ModelPoolUnavailable", "ModelRateLimitError", "PooledModelAdapter",\n    "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
     "ModelSelection", "ModelTarget", "ModelTier", "ModelRoutingError", "NoEligibleModel",
 ]

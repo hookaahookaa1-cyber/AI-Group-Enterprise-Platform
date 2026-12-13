@@ -15,7 +15,7 @@ from .contracts import (
     ResearchReadPage,
     ResearchSourceMetadata,
 )
-from .planner import ResearchCoverageState, TIAResearchPlanDraft
+from group_foundation.models import Scope\n\nfrom .planner import (\n    ResearchCoverageRequirement,\n    ResearchCoverageState,\n    TIAResearchPlanDraft,\n)
 
 
 class TIAResearchCoverageReadError(ValueError):

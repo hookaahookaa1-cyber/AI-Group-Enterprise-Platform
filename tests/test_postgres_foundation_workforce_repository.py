@@ -132,6 +132,47 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
 
 
+    def test_allowed_scoped_authorization_stages_audit_in_same_workforce_uow(self):
+        self.seed_workforce()
+        self.seed_permission()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.repository.transaction():
+            controller.require_scope(EMPLOYEE, PERMISSION, scope)
+            self.repository.add_department(Department("DEP-STAGED", "Staged Operation"))
+            staged = [
+                event for event in self.repository.list_audit_events()
+                if event.action == PERMISSION and event.outcome == "allowed"
+            ]
+            self.assertEqual(len(staged), 1)
+
+        committed = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(len(committed), 1)
+        self.assertIsNotNone(self.repository.get_department("DEP-STAGED"))
+
+    def test_allowed_scoped_authorization_and_audit_roll_back_together(self):
+        self.seed_workforce()
+        self.seed_permission()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaisesRegex(RuntimeError, "force UoW rollback"):
+            with self.repository.transaction():
+                controller.require_scope(EMPLOYEE, PERMISSION, scope)
+                self.repository.add_department(Department("DEP-ROLLBACK", "Rollback Operation"))
+                raise RuntimeError("force UoW rollback")
+
+        committed = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(committed, [])
+        self.assertIsNone(self.repository.get_department("DEP-ROLLBACK"))
+
     def test_access_permission_and_identity_services_use_postgres_query_ports(self):
         self.seed_workforce()
         controller = AccessController(self.repository, owner_id=OWNER)

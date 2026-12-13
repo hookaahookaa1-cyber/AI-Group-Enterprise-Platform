@@ -16291,3 +16291,11 @@
 - `013eba25c589` feat(w1): enforce typed receipts for scoped authorization
 
 <!-- activity-event:push:013eba25c589cc125b045228c0dadba5d910d2f9 -->
+
+## 2026-12-13T01:49:14.831Z — Push to refs/heads/fix/w1-ec02-sync-authz-typed-append-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1eee3960928` feat(w1): fail closed on unconfirmed legacy authorization audit
+
+<!-- activity-event:push:b1eee3960928e19f75e6e8c20fed516a291adc92 -->

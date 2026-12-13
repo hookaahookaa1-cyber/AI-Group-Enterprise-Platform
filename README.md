@@ -33,7 +33,7 @@ Latest bounded W1 1A reference increment: PR [#1075](https://github.com/hookaaho
 
 EC-02 current-main status (2026-12-13): the 11-row D05 closure matrix is recorded in [`W1_D05_EC02_11_ROW_CLOSURE_MATRIX_2026-12-13.md`](docs/implementation/W1_D05_EC02_11_ROW_CLOSURE_MATRIX_2026-12-13.md). PRs #1450/#1452/#1454/#1456 establish bounded branch and TIA event-tuple evidence, but FND-003–011 and FND-028–029 remain **UNKNOWN / NOT_PROVABLE** pending complete caller/composition, authoritative active permission-catalogue, actor/scope and source-to-sink proof. The broader `require_scope` schedule records 43 calls across 37 files, with 38 injected bindings unproven; the `AccessController.require` schedule has four direct Foundation facade expressions and six injected service expressions whose production binding remains unproven. The reproducible AST census scanned 411 Python files with zero parse errors and retained 79 producer callsites after excluding three read-model reconstruction calls; this is not proof of runtime composition or non-Foundation stream completeness. D02 R1/R2 now have bounded EC-02 source decisions for single-attempt identity and the validated ten-field envelope; R8 is bounded to direct FoundationApplication-bound paths and explicit SQLite/PostgreSQL sinks. All three remain OPEN globally because durable restart recovery, injected callers, other producers and production composition remain unproven. D01-W1-EC02-004 now selects a trusted extension of the existing incident/application boundaries as the logical gap design, including SYSTEM_UNRESOLVED_TARGET for FND-003. Durable visibility remains OPEN: current incident/outbox shares the Foundation SQLite connection, trusted create APIs and system-scope authorization are absent, and no independent failure domain is proven. The primary denial remains preserved; no runtime path is activated. W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 
-Parallel TIA update (2026-12-13): D05-W1-FND062-002 classifies only `tia.operational_analysis.run` and `tia.operational_analysis.reuse` as EC-08 FOUNDATION_ONLY (24 exact helper action values total; no wildcard). D03 Batch-C source-coverage design has an internal conditional challenge but remains planning-only pending separate technical acceptance. TIA remains a read-only D03 consumer and non-production.
+Parallel TIA update (2026-12-13): D03 Batch-C read-only approved-coverage reference, Batch-D0/D1 request-bound assessment, Batch-D2 authenticated API and Batch-D3 Owner Dashboard UI are merged. The UI preserves exact scope, evidence references and UNKNOWN semantics; no source selection, D03 writes, provider activation, outreach or production integration is enabled. TIA remains non-production.
 
 ## Non-Negotiable Controls
 
@@ -781,7 +781,6 @@ Continue from the [TIA execution reconciliation — 12 December 2026](docs/imple
 
 
 **TIA parallel work (2026-12-13):** D05-W1-EC05-002 / D04-TIA-D03-C-001 / D02-TIA-D03-C-001 accept a bounded D03 read-only source-coverage reference slice. It adds no assertion writes, source selection, TIA persistence, external provider, PostgreSQL or production integration. Exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger remain required. W0/W1/W2 gates are unchanged.
-undefined
 
 **W1 denial-gap logical contract (2026-12-13):** D05/D04/D02 decisions and Architecture/Security review now accept the minimized Operations pointer record and typed receipt contract; D01 accepts the logical design only. No runtime/store/credential/topology is authorized. Owner physical failure-domain topology, trusted system identity, Operations APIs, D02 R8 injected bindings and the 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.
 
@@ -793,3 +792,20 @@ The conditional contract direction is selected: TaskRecord is the sole WorkItem 
 Source review corrected payload ownership: TaskOutputRecord is a one-row-per-task current projection whose save can overwrite payload; TIA AgentTaskStore has one result_json slot per task. Neither preserves immutable per-run payload history. W2 v2 therefore requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. No content-store provider or physical topology is selected.
 
 These are pre-freeze contract decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/content store/queue/dashboard/live assignment/provider/deployment before W1 exit and Owner gate. Full decisions: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md` and `docs/architecture/ARCH_W2A_IMMUTABLE_EXECUTION_ARTIFACT_DECISION_2026-12-13.md`.
+
+
+## Live execution checkpoint — TIA D03 Batch-D3 Owner Dashboard — 13 December 2026
+
+PR #1480 merged to main as `675e97d8fccb988c875ee25683de2c03eee70964`; exact tested PR head was `ad185995e3fc4c3227b9167a24f31e77ad2491ff`.
+
+Added a read-only TIA research-coverage view to the React/TypeScript Owner Dashboard. The page accepts an exact Trade Request ID and Business ID and calls the authenticated same-origin `GET /api/v1/tia/requests/{request_id}/research-coverage?business_id=...` endpoint. It displays request version, exact Group/Company/Business scope, geography/product requirements, source-version-bound approved D03 assertions, evidence references, freshness labels, limitations and blocking gaps. It preserves UNKNOWN, explicitly shows no source selection, and does not infer NO_MATCH from absent assertions. The UI handles 401/403/404/503 without exposing partial coverage on a failed D03 read.
+
+Exact-head checks all succeeded:
+- Owner Dashboard Web Build — run #49154353616.
+- Owner Dashboard Playwright E2E — run #49154353513.
+- Final Enterprise Batch Acceptance Tests — run #49154353839.
+- Project Activity Ledger — run #49154353593.
+
+This is a UI/client increment only. It does not add backend routes, change Foundation permissions, create TIA/D03 records, select sources, activate providers, use paid services, send outreach, change schemas, deploy or establish production composition. The existing TIA API remains opt-in and non-production.
+
+Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. The 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, durable denial-gap visibility, trusted system identity and Owner-approved independent failure-domain topology remain open.

@@ -16323,3 +16323,11 @@
 - `aa24f33afa9a` test(w1): cover legacy authorization fail-closed receipt
 
 <!-- activity-event:push:aa24f33afa9a3efd76b2a423478e2674ee61f3a6 -->
+
+## 2026-12-13T01:49:36.922Z — Push to refs/heads/fix/w1-ec02-sync-authz-typed-append-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3637224a881a` fix(w1): reject malformed typed audit result codes
+
+<!-- activity-event:push:3637224a881accbad6e36021124bfda0438af0b1 -->

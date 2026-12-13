@@ -16212,3 +16212,14 @@
 - `28b121cc1b3d` docs(w1): align staged UoW decision register and tracker
 
 <!-- activity-event:push:28b121cc1b3dd198fc58416addfbce41952766f0 -->
+
+## 2026-12-13T00:47:30.429Z — PR #1431 synchronize: feat(w1): require typed append for synchronous authorization evaluations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28b121cc1b3dd198fc58416addfbce41952766f0
+- Base: main
+- Merged: false
+- Merge commit: 0ecce890ddaf560bb371b8ac33623b2a61375f2e
+
+<!-- activity-event:pull_request:synchronize:5798942282:28b121cc1b3dd198fc58416addfbce41952766f0 -->

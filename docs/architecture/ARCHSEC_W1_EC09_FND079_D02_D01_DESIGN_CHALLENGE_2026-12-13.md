@@ -9,7 +9,7 @@
 
 This review challenges the FND-079 D02 append/read-back contract and the D01 source-scoped hold/quarantine disposition. It approves a bounded design direction for implementation planning only, subject to the conditions below. It does not accept D02 globally, certify production durability, or authorize a migration before the D02 contract is recorded.
 
-**Design direction:** the PostgreSQL Foundation adapter must expose a transaction-owner append-once operation and exact primary-key event lookup. The model-usage relay must consume a typed result and must not infer absence from the current resource-filtered list API. D01's source-outbox hold is an operational stop flag, not an incident system or an independent evidence store.
+**Design direction:** the PostgreSQL Foundation adapter must expose a transaction-owner append-once operation and exact unique-index event-ID lookup. The model-usage relay must consume a typed result and must not infer absence from the current resource-filtered list API. D01's source-outbox hold is an operational stop flag, not an incident system or an independent evidence store.
 
 ## 2. D02 R1 — transaction ownership
 
@@ -34,7 +34,7 @@ The receipt is an application-level acknowledgement; it does not prove independe
 
 ## 4. D02 R3 — exact-event read-back
 
-The PostgreSQL audit table's event identity is the primary key. The adapter should provide a dedicated exact `event_id` lookup returning a typed result:
+The PostgreSQL audit table preserves nullable event_id semantics and enforces uniqueness for non-null event IDs with a unique index. The adapter should provide a dedicated exact `event_id` lookup returning a typed result:
 - FOUND_EXACT;
 - FOUND_CONFLICT;
 - NOT_FOUND_COMPLETE only where the query is against the authoritative primary and its transaction/consistency point is defined;

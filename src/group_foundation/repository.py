@@ -9,6 +9,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from enum import Enum
+import hashlib
+import json
 from typing import Protocol
 
 from .correlation import current_correlation_id
@@ -91,6 +94,50 @@ class AuditEvent:
     correlation_id: str = field(default_factory=current_correlation_id)
 
 
+class AuditAppendStatus(str, Enum):
+    COMMITTED = "COMMITTED"
+    REJECTED = "REJECTED"
+    UNKNOWN = "UNKNOWN"
+    CONFLICT = "CONFLICT"
+
+
+class AuditEventLookupStatus(str, Enum):
+    FOUND_EXACT = "FOUND_EXACT"
+    FOUND_CONFLICT = "FOUND_CONFLICT"
+    NOT_FOUND_COMPLETE = "NOT_FOUND_COMPLETE"
+    UNKNOWN_INCOMPLETE = "UNKNOWN_INCOMPLETE"
+
+
+AUDIT_EVENT_IMMUTABLE_FIELDS = (
+    "event_id", "actor_id", "action", "resource_type", "resource_id",
+    "scope_key", "outcome", "reason", "occurred_at", "correlation_id",
+)
+
+
+def audit_event_content_sha256(event: AuditEvent) -> str:
+    payload = {key: getattr(event, key) for key in AUDIT_EVENT_IMMUTABLE_FIELDS}
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class AuditAppendReceipt:
+    status: AuditAppendStatus
+    event_id: str
+    content_sha256: str
+    result_code: str
+    transaction_ref: str | None = None
+    schema: str = "tia.foundation.audit-append.v1"
+
+
+@dataclass(frozen=True, slots=True)
+class AuditEventLookupResult:
+    status: AuditEventLookupStatus
+    event_id: str
+    event: AuditEvent | None = None
+    result_code: str = "LOOKUP_COMPLETE"
+
+
 class RegistryRepository(Protocol):
     """Provider-neutral contract consumed by application services."""
 
@@ -163,6 +210,8 @@ class RegistryRepository(Protocol):
     def add_evidence_record(self, record: EvidenceRecord) -> None: ...
     def update_evidence_record(self, record: EvidenceRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
+    def append_audit_once(self, event: AuditEvent) -> AuditAppendReceipt: ...
+    def lookup_audit_event(self, expected: AuditEvent) -> AuditEventLookupResult: ...
     def list_audit_events(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None) -> tuple[AuditEvent, ...]: ...
     def add_decision(self, record) -> None: ...
     def update_decision(self, record) -> None: ...
@@ -518,6 +567,49 @@ class InMemoryRegistryRepository:
             from .errors import DuplicateRecordError
             raise DuplicateRecordError(f"Audit event already exists: {event.event_id}")
         self.audit_events.append(event)
+
+    def lookup_audit_event(self, expected: AuditEvent) -> AuditEventLookupResult:
+        matches = [event for event in self.audit_events if event.event_id == expected.event_id]
+        if not matches:
+            return AuditEventLookupResult(
+                AuditEventLookupStatus.NOT_FOUND_COMPLETE, expected.event_id,
+                result_code="REFERENCE_NOT_FOUND_COMPLETE",
+            )
+        if len(matches) != 1 or any(
+            getattr(matches[0], key) != getattr(expected, key)
+            for key in AUDIT_EVENT_IMMUTABLE_FIELDS
+        ):
+            return AuditEventLookupResult(
+                AuditEventLookupStatus.FOUND_CONFLICT, expected.event_id,
+                event=matches[0], result_code="EVENT_ID_CONTENT_CONFLICT",
+            )
+        return AuditEventLookupResult(
+            AuditEventLookupStatus.FOUND_EXACT, expected.event_id,
+            event=matches[0], result_code="EXACT_MATCH",
+        )
+
+    def append_audit_once(self, event: AuditEvent) -> AuditAppendReceipt:
+        fingerprint = audit_event_content_sha256(event) if isinstance(event, AuditEvent) else ""
+        if not isinstance(event, AuditEvent) or not event.event_id:
+            return AuditAppendReceipt(
+                AuditAppendStatus.REJECTED, getattr(event, "event_id", ""),
+                fingerprint, "PREWRITE_VALIDATION_REJECTED",
+            )
+        current = self.lookup_audit_event(event)
+        if current.status is AuditEventLookupStatus.FOUND_EXACT:
+            return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "ALREADY_COMMITTED")
+        if current.status is AuditEventLookupStatus.FOUND_CONFLICT:
+            return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event.event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
+        try:
+            self.append_audit(event)
+            return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "COMMITTED_INSERTED")
+        except Exception:
+            current = self.lookup_audit_event(event)
+            if current.status is AuditEventLookupStatus.FOUND_EXACT:
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event.event_id, fingerprint, "ACK_LOSS_CONFIRMED")
+            if current.status is AuditEventLookupStatus.FOUND_CONFLICT:
+                return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event.event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
+            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event.event_id, fingerprint, "COMMIT_OUTCOME_UNKNOWN")
 
     def list_audit_events(
         self, *, correlation_id: str | None = None,

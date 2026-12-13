@@ -3644,3 +3644,16 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - TIAApplication and injected Protocol call sites do not opt in. Their FND-003/FND-028/FND-029 paths remain D05 UNKNOWN / NOT_PROVABLE pending exact caller, actor, scope, catalogue and same-UoW composition evidence.
 - Denial/not-found paths do not stage and do not claim durable visibility. D01 denied-event visibility remains OPEN.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## TIA D03 coverage Batch-B contract — merged 2026-12-13
+
+- PR #1449 merged as `cae65773d4cefa85f8a71aaa616170bf752407a1`; exact-head Enterprise Batch and Append Event checks succeeded.
+- Defines D03-owned versioned coverage assertions subordinate to exact `source_id + source_version`, exact scope and supporting D03 evidence. Matching outcomes are MATCH/PARTIAL/NO_MATCH/UNKNOWN; only MATCH may enter automated candidate selection. Absence/incomplete reads remain UNKNOWN; NO_MATCH requires explicit reviewed exclusion and complete authoritative read.
+- This is Batch-B contract/test planning only. No schema/runtime write, new taxonomy, source activation, live provider, or TIA persistent write is authorized. Batch-C needs concrete record/migration/read-service design and separate acceptance.
+
+## TIA missing-Business producer attribution correction — merged 2026-12-13
+
+- PR #1450 merged as `563e16d728883e01bbc7fef68411342f20f464be`; exact-head Enterprise Batch and Append Event checks succeeded.
+- Current `TIAApplication._authorize_business` raises TIAAuthorizationError locally when the Business is absent; it does not invoke Foundation `check_business_access_as` or emit FND-003. The regression test asserts this and proves no Foundation audit event was appended.
+- The 16 TIA helper callsites are FND-028/029 candidates only when the Business exists. This corrects stale source notes but does not close FND-003/FND-028/FND-029 globally or promote any of the 11 D05 UNKNOWN rows.

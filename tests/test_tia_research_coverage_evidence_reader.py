@@ -25,7 +25,7 @@ def request(**overrides):
         product=ProductRequirements(product_name="Crude Fish Oil"),
         target_countries=("China",),
         supplier_countries=("Peru", "Morocco"),
-        annual_quantity_tonnes=1000,
+        annual_quantity_tonnes=Decimal("1000"),
         created_by="employee:owner",
         version=4,
     )

@@ -40,6 +40,22 @@ For this program, “create a company” means digital/cloud establishment and o
 
 **Explicit scope exclusion:** this digital-company outcome does not include legal incorporation, government/company registration, commercial-register filing, real-estate registration, notarization, statutory licensing or other in-person/official legal formation procedures. Those are separate external legal processes and are not implied by digital provisioning.
 
+### Continuing service relationship with AI Group's nine departments
+
+Company enablement is **not a one-time build-and-handover**. After creation and launch, each company remains within the AI Group operating ecosystem and can continuously access the Group's nine specialized departments through AI Group whenever a business need arises.
+
+The target service lifecycle is:
+1. The company or its authorized agent identifies a need and submits a service request through the Group.
+2. AI Group resolves the company scope, requester identity, permissions and service eligibility.
+3. The request is routed to the responsible one of the nine departments and its accepted service/agent/workflow.
+4. The department delivers the service using approved shared capabilities and company-scoped data access.
+5. AI Group returns the result/status and preserves evidence, audit, escalation/exception handling and project/company usage attribution.
+6. The company can request follow-on or recurring services throughout its operating life.
+
+The nine departments remain central Group departments and shared service providers—not nine departments copied into every company, and not a one-time setup team. A company-specific agent can consume their services through governed interfaces but does not bypass or replace them. Company Factory is therefore the onboarding and enablement entry point into a **continuing Group-managed service relationship**.
+
+This is the target operating model, not a claim that all nine departments' catalogues and automations are already complete. Each service is available only when its contract, capability, authorization, audit and acceptance evidence are ready. Preserve company isolation, least privilege, data governance, service-level observability and attributable usage. Do not create a tenth central department for a specialist company requirement; follow the existing Shared Core / reusable opt-in capability pack / company-specific module classification.
+
 **Parallel delivery rule:** AI Group's reusable Company Factory, shared platform and company-enablement capabilities, and TIA's specialized commercial-intelligence product are developed in coordinated parallel workstreams wherever dependencies permit. TIA requirements, bounded implementation and tests do not wait for all Group capabilities to finish; conversely, TIA production integration may use only accepted Group contracts and remains subject to W0–W7, Issue #521 and TIA Issue #455. This preserves the approved DEC-PROGRAM-001 sequencing and does not relax any gate.
 
 **Ownership rule:** project identity answers *who requested the work*; provider account/project/quota scope answers *which external capacity executed it*. They must never be conflated.

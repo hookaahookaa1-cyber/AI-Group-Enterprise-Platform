@@ -22166,3 +22166,11 @@
 - `2da54275339e` feat(tia-ui): add read-only research coverage view
 
 <!-- activity-event:push:2da54275339e881a87455c768175e6028e2c412d -->
+
+## 2026-12-13T19:36:07.564Z — Push to refs/heads/feat/tia-owner-dashboard-research-coverage-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5cf9ccfcc13a` feat(tia-ui): add typed research coverage API client
+
+<!-- activity-event:push:5cf9ccfcc13a09f28b1e91fe50717a2ed6eca849 -->

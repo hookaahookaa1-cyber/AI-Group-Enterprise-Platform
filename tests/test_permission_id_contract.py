@@ -1,6 +1,8 @@
 """D04-W1-EC02-002 permission identifier boundary tests."""
 
+import tempfile
 import unittest
+from pathlib import Path
 
 from group_foundation.access_control import AccessController
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
@@ -11,7 +13,8 @@ from group_foundation.models import (
 from group_foundation.permission_ids import (
     MAX_PERMISSION_ID_UTF8_BYTES, is_valid_permission_id,
 )
-from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant
+from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
 OWNER = "OWNER-PRINCIPAL"
@@ -131,6 +134,21 @@ class PermissionIdContractTests(unittest.TestCase):
         self.assertNotIn("GRANT-BAD", repository.grants)
         self.assertNotIn("SGR-BAD", repository.scoped_grants)
         self.assertEqual(len(repository.audit_events), 0)
+
+    def test_sqlite_repository_rejects_invalid_permission_ids_before_persisting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repository = SQLiteRegistryRepository(Path(directory) / "foundation.sqlite")
+            with self.assertRaises(InvalidRecordError):
+                repository.add_permission_definition(PermissionDefinition(
+                    "bad permission", "bad", False, PermissionStatus.DRAFT, OWNER,
+                ))
+            with self.assertRaises(InvalidRecordError):
+                repository.add_scoped_grant(ScopedPermissionGrant(
+                    "SGR-BAD", ACTOR, "bad permission", Scope("GRP-001"), OWNER, True,
+                ))
+            self.assertIsNone(repository.get_permission_definition("bad permission"))
+            self.assertEqual(repository.list_scoped_grants(), ())
+            repository.close()
 
     def test_repository_write_boundaries_reject_invalid_catalogue_grant_and_mapping_ids(self):
         repository = InMemoryRegistryRepository()

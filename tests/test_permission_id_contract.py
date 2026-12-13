@@ -96,6 +96,14 @@ class PermissionIdContractTests(unittest.TestCase):
         self.assertNotIn("bad permission", repository.permission_catalog)
         self.assertEqual(repository.audit_events, [])
 
+    def test_invalid_permission_transition_is_rejected_before_lookup_or_audit(self):
+        repository, access = seeded_access()
+        with self.assertRaisesRegex(InvalidRecordError, "Permission identifier is invalid"):
+            access.transition_permission_definition(
+                "bad permission", target="active", actor_id=OWNER,
+            )
+        self.assertEqual(repository.audit_events, [])
+
     def test_authorization_denial_event_id_does_not_interpolate_actor_permission_or_business(self):
         repository, access = seeded_access()
         with self.assertRaises(AccessDeniedError):

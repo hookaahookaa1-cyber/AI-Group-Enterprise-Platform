@@ -22413,3 +22413,14 @@
 - `7110d56b0491` fix(ai): validate model pool limits safely
 
 <!-- activity-event:push:7110d56b04916e1eb8e8ba434718765c1d954e4f -->
+
+## 2026-12-13T20:30:03.445Z — PR #1482 opened: feat(ai): add per-model Gemini pools and cooldown
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7110d56b04916e1eb8e8ba434718765c1d954e4f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5809410821:7110d56b04916e1eb8e8ba434718765c1d954e4f -->

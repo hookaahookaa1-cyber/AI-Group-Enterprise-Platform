@@ -18,6 +18,7 @@ ALTER TABLE tia_model_usage_audit_outbox
             AND hold_code IS NULL AND held_at IS NULL)
         OR
         (delivery_state='DELIVERED'
+            AND foundation_actor_id IS NOT NULL
             AND delivered_at IS NOT NULL AND foundation_event_id IS NOT NULL AND foundation_event_id=outbox_id
             AND hold_code IS NULL AND held_at IS NULL)
         OR
@@ -75,7 +76,7 @@ BEGIN
     END IF;
 
     IF NEW.delivery_state = 'DELIVERED' THEN
-        IF NEW.delivered_at IS NULL OR NEW.foundation_event_id IS DISTINCT FROM OLD.outbox_id
+        IF NEW.foundation_actor_id IS NULL OR NEW.delivered_at IS NULL OR NEW.foundation_event_id IS DISTINCT FROM OLD.outbox_id
            OR NEW.hold_code IS NOT NULL OR NEW.held_at IS NOT NULL THEN
             RAISE EXCEPTION 'invalid model usage audit delivered transition';
         END IF;

@@ -17605,3 +17605,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-d02-r3-r5-bounded-decision-20261213:0ff0856c16bd79d6d093c031b2e135db14d82090 -->
+
+## 2026-12-13T02:27:26.794Z — PR #1443 opened: docs(w1): record bounded R3/R5 reference decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d99bf050ec34228af9dba264cb031ec4e5eb828
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5799832012:8d99bf050ec34228af9dba264cb031ec4e5eb828 -->

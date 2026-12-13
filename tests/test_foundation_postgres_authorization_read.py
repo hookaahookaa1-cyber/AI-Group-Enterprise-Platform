@@ -201,6 +201,7 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
             controller.require_scope(
                 EMPLOYEE, PERMISSION,
                 Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                allow_staged=True,
             )
             self.connection.execute(
                 "INSERT INTO departments(department_id,name) VALUES ('DEP-STAGED','Staged Operation')"

@@ -149,6 +149,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         ))
         grant = PermissionGrant("GRANT-READ-PORT", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True)
         controller.grant_business_access(grant)
+        # End the setup/grant transaction before the adapter-owned synchronous audit append.
+        self.connection.commit()
         controller.require(EMPLOYEE, PERMISSION, "BUS-001")
         controller.revoke_business_access("GRANT-READ-PORT", OWNER)
         with self.assertRaises(AccessDeniedError):

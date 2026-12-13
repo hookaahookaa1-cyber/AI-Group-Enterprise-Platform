@@ -123,14 +123,14 @@ class ScopedAccessMixin:
         )
         return scoped or legacy_business
 
-    def _append_audit_in_transaction(self, event: AuditEvent) -> None:
+    def _append_authorization_audit_once(self, event: AuditEvent) -> None:
         """Require a Foundation-owned typed append receipt for authorization evaluation."""
         append_audit_once_confirmed(self.repository, event)
 
     def _append_denial_audit(self, event: AuditEvent) -> None:
         """Best-effort diagnostic only; audit failure must never replace a denial."""
         try:
-            self._append_audit_in_transaction(event)
+            self._append_authorization_audit_once(event)
         except Exception as exc:
             # Payload-free diagnostic; this does not guarantee alert delivery.
             try:
@@ -241,7 +241,7 @@ class ScopedAccessMixin:
 
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
         resource_id = scope.business_id or scope.company_id or scope.group_id
-        self._append_audit_in_transaction(AuditEvent(
+        self._append_authorization_audit_once(AuditEvent(
             event_id=f"scope-authz-allowed:{uuid4().hex}",
             actor_id=actor_id, action=permission, resource_type=resource_type,
             resource_id=resource_id, scope_key=self.scope_key_for(scope),

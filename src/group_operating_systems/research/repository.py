@@ -28,7 +28,7 @@ class SQLiteResearchRepository:
         "project":{"status":ResearchStatus},"evidence":{"status":ResearchEvidenceStatus},
         "finding":{"status":ResearchFindingStatus},"report":{"status":ResearchStatus},
         "coverage_assertion":{"status":ResearchStatus,"dimension":ResearchCoverageDimension,
-            "disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness}}
+            "coverage_disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness}}
     _DECIMALS={"source":(),"project":(),"evidence":(),"finding":("confidence",),"report":(),
         "coverage_assertion":()}
     _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",),
@@ -39,7 +39,7 @@ class SQLiteResearchRepository:
         "evidence":("project_id","source_id","scope","source_url","publisher","title","published_at","retrieved_at","document_ref","content_hash","source_version","extraction_method","prepared_by"),
         "finding":("project_id","scope","claim","claim_type","evidence_refs","confidence","confidence_rationale","limitations","prepared_by","created_at"),
         "report":("project_id","scope","executive_summary","finding_refs","methodology","assumptions","limitations","recommendation","prepared_by","created_at"),
-        "coverage_assertion":("source_id","source_version","assertion_version","scope","dimension","disposition",
+        "coverage_assertion":("source_id","source_version","assertion_version","scope","dimension","coverage_disposition",
             "claim_label","evidence_refs","freshness_state","created_by","created_at","canonical_ref",
             "taxonomy_id","taxonomy_version","coverage_period_start","coverage_period_end","limitations"),
     }

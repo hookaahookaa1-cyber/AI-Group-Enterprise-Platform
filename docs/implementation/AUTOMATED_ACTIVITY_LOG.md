@@ -18152,3 +18152,14 @@
 - `7ced52015797` test(w1): opt in only in same-transaction authorization test
 
 <!-- activity-event:push:7ced52015797733fa8cdd525d45710af527f1039 -->
+
+## 2026-12-13T02:46:45.443Z — PR #1447 synchronize: fix(w1): require explicit opt-in for PostgreSQL staged authorization receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ced52015797733fa8cdd525d45710af527f1039
+- Base: main
+- Merged: false
+- Merge commit: a776926a030be800081a4385254c44ce798b6a7f
+
+<!-- activity-event:pull_request:synchronize:5799977189:7ced52015797733fa8cdd525d45710af527f1039 -->

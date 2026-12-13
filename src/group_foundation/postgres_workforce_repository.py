@@ -16,9 +16,8 @@ from .models import (
     RolePermissionGrant, Scope,
 )
 from .repository import (
-    AUDIT_EVENT_IMMUTABLE_FIELDS, ApprovalRecord, AuditAppendReceipt, AuditAppendStatus,
-    AuditEvent, AuditEventLookupResult, AuditEventLookupStatus, PermissionGrant,
-    ScopedPermissionGrant, audit_event_content_sha256,
+    ApprovalRecord, AuditAppendReceipt, AuditEvent, AuditEventLookupResult,
+    PermissionGrant, ScopedPermissionGrant,
 )
 from .postgres_authorization_read_store import PostgreSQLFoundationScopedAuthorizationStore
 from .postgres_governance_store import PostgreSQLFoundationGovernanceStore

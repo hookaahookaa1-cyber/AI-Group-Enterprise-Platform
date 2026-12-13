@@ -18,3 +18,8 @@ This is an interim safety posture, not full D01 acceptance. Durable visibility, 
 ## Amendment — allowed-path staged receipt in the atomic PostgreSQL authorization UoW (13 December 2026)
 
 D01-W1-EC02-003 permits an allowed synchronous authorization evaluation to accept a `STAGED` receipt only from the explicitly marked PostgreSQL Foundation Workforce or Scoped Authorization adapter when the protected operation uses the same connection and outer transaction. The protected operation and audit event commit or roll back together. Denial/not-found paths do not accept STAGED; the primary denial/not-found remains in force, and durable visibility of a denial event remains OPEN if the caller transaction rolls back. No automatic retry, new-ID replay, durable quarantine or incident delivery is added.
+
+
+## Follow-up amendment — explicit opt-in and TIA fail-closed boundary
+
+The public `require` / `require_scope` entry points now default to `allow_staged=False`. The dedicated staged append capability is invoked only by an explicitly opted-in call site with proven same-connection protected-write atomicity. Denial/not-found and TIAApplication injected Protocol calls do not opt in. TIA therefore continues to require a COMMITTED receipt; the mere presence of a PostgreSQL Foundation adapter does not establish atomicity with a separate TIA repository. Denial-event durable visibility remains OPEN.

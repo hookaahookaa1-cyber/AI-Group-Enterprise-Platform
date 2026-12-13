@@ -287,7 +287,7 @@ class ResearchCoverageAssertion:
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{key} must be a positive integer")
         object.__setattr__(self, "dimension", ResearchCoverageDimension(self.dimension))
-        object.__setattr__(self, "disposition", ResearchCoverageDisposition(self.disposition))
+        object.__setattr__(self, "coverage_disposition", ResearchCoverageDisposition(self.coverage_disposition))
         object.__setattr__(self, "freshness_state", ResearchCoverageFreshness(self.freshness_state))
         object.__setattr__(self, "status", ResearchStatus(self.status))
         if self.status not in {

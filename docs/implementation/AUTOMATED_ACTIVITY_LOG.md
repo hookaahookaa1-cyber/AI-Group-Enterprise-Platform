@@ -17817,3 +17817,11 @@
 - `9889dc68c062` docs(w1): amend D01 for staged allow-path denial boundary
 
 <!-- activity-event:push:9889dc68c0629733bef5a7e115c376b85975d07a -->
+
+## 2026-12-13T02:37:50.205Z — Push to refs/heads/feat/w1-ec02-atomic-uow-staged-receipt-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68625704c308` docs(w1): record staged allow-path denial gap decision
+
+<!-- activity-event:push:68625704c308ec7782e4329d480c0fd863696ac8 -->

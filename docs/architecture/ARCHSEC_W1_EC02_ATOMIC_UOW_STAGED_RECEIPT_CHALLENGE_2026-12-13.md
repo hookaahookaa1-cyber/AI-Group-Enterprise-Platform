@@ -15,3 +15,8 @@ Conditions:
 8. Add tests for UoW commit, UoW rollback, exact event confirmation, conflict, malformed receipt and denial preservation.
 
 This is not independent certification. It does not close denied-event durable visibility, restart recovery, D05 UNKNOWN rows or global D02.
+
+
+## Additional implementation challenge — caller opt-in is mandatory
+
+The merged implementation initially accepted STAGED on every allowed authorization call using either marked PostgreSQL wrapper. The follow-up correction makes this an explicit call-site capability: `allow_staged=False` by default; only a caller that passes `allow_staged=True` and receives the dedicated `append_audit_once_staged` method from an approved wrapper can accept STAGED. Ordinary calls continue to use `append_audit_once` and remain UNKNOWN inside caller-owned transactions. TIAApplication and injected Protocol callers do not opt in. The code therefore does not infer that a TIA database operation is atomic with a Foundation transaction merely because the Foundation repository happens to share a process.

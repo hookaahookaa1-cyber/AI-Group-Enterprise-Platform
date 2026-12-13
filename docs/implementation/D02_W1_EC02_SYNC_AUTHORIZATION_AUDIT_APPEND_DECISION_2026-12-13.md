@@ -57,3 +57,8 @@ FND-003–011 and FND-028–029 remain D05 UNKNOWN / NOT_PROVABLE until exact ca
 ## Amendment — atomic PostgreSQL Workforce UoW staged receipt (13 December 2026)
 
 D02-W1-EC02-004 amends the allowed-path receipt rule: `STAGED` may be accepted only from the explicitly marked `PostgreSQLFoundationWorkforceRepository` or `PostgreSQLFoundationScopedAuthorizationStore` when the audit event and protected operation share the exact PostgreSQL connection and outer transaction. The receipt must bind the exact event ID, canonical immutable-content SHA-256, schema, result code `STAGED_IN_CALLER_UNIT_OF_WORK` and non-empty current transaction reference. The outer UoW alone owns commit/rollback. Direct `PostgreSQLFoundationAuditStore`, InMemory, SQLite and generic caller-owned transactions remain UNKNOWN for staged append. Only allowed evaluation paths accept STAGED; denial/not-found paths preserve the primary outcome and do not claim staged durability. This is a source-specific bounded amendment, not global D02 acceptance.
+
+
+## Follow-up amendment — explicit caller opt-in required
+
+The bounded STAGED disposition is not enabled by repository type alone. `AccessController.require` and `ScopedAccessMixin.require_scope` default `allow_staged=False`; the verifier calls `append_audit_once_staged` only for a call site that explicitly opts in and whose repository is one of the two approved same-connection PostgreSQL wrappers. The normal append port remains UNKNOWN in a caller-owned transaction. TIA and other injected Protocol call sites do not opt in until their protected operation is proven to share the same Foundation UoW. This is a fail-closed restriction on D02-W1-EC02-004, not a widening of it.

@@ -52,3 +52,8 @@ Accordingly, no D05 disposition is promoted and the queue remains **11 rows**: F
 This reconciliation is documentation/source evidence only; it does not create production catalogue data, bind runtime authorizers, grant permissions, add SQL constraints, or authorize deployment.
 
 W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## 6. Follow-up guard after PostgreSQL STAGED UoW implementation
+
+PR #1445 introduced a bounded STAGED capability for two PostgreSQL Foundation wrappers. The follow-up implementation requires explicit call-site opt-in (`allow_staged=True`); the default remains false and the ordinary append port returns UNKNOWN inside a caller-owned transaction. TIAApplication's injected authorization calls do not opt in, so the 16 FND-003 and 23 FND-028/029 TIA source expressions remain subject to the existing D05 UNKNOWN / NOT_PROVABLE status until exact caller, actor, scope, catalogue and same-UoW composition evidence is complete. No TIA producer is promoted by the PostgreSQL Foundation capability.

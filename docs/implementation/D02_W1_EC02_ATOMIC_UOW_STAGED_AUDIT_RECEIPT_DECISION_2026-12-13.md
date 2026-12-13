@@ -37,3 +37,8 @@ STAGED is **not** accepted for denial/not-found branches. Those branches preserv
 ## 4. Limits
 
 This amendment does not add restart retry, durable source outbox, independent witness, backup/restore proof or cross-process recovery. It does not extend to FND-030/031 grant/revoke or other mutating producers. Global D02 R1/R2/R3/R5 remains open outside this bounded synchronous authorization/UoW slice.
+
+
+## Implementation guard — explicit staged opt-in
+
+The public authorization entry points expose `allow_staged=False` by default. The receipt verifier invokes the optional `append_audit_once_staged` capability only when the call site explicitly passes `allow_staged=True` and the repository advertises the approved atomic-UoW capability. The ordinary `append_audit_once` path remains UNKNOWN inside a caller-owned transaction. TIAApplication and other injected Protocol callers do not pass the opt-in and therefore remain COMMITTED-only / fail-closed. This prevents a shared PostgreSQL adapter from silently widening the decision to unrelated cross-store operations.

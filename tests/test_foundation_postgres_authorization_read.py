@@ -174,6 +174,7 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
             controller.require_scope(
                 EMPLOYEE, PERMISSION,
                 Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                allow_staged=True,
             )
         with self.assertRaises(RecordNotFoundError):
             controller.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-MISSING"))
@@ -200,6 +201,7 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
             controller.require_scope(
                 EMPLOYEE, PERMISSION,
                 Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                allow_staged=True,
             )
             self.connection.execute(
                 "INSERT INTO departments(department_id,name) VALUES ('DEP-STAGED','Staged Operation')"
@@ -221,6 +223,7 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
                 controller.require_scope(
                     EMPLOYEE, PERMISSION,
                     Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                    allow_staged=True,
                 )
                 self.connection.execute(
                     "INSERT INTO departments(department_id,name) VALUES ('DEP-ROLLBACK','Rollback Operation')"
@@ -235,6 +238,18 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
         ).fetchone()[0]
         self.assertEqual(audit_count, 0)
         self.assertEqual(department_count, 0)
+
+    def test_allowed_authorization_requires_explicit_staged_opt_in(self):
+        controller = AccessController(self.store, owner_id=OWNER)
+        before = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            with self.connection.transaction():
+                controller.require_scope(
+                    EMPLOYEE, PERMISSION,
+                    Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+                )
+        after = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
+        self.assertEqual(before, after)
 
     def test_denied_authorization_does_not_accept_staged_audit_receipt(self):
         controller = AccessController(self.store, owner_id=OWNER)

@@ -335,7 +335,11 @@ class PostgreSQLFoundationScopedAuthorizationStore:
         return self._audit.lookup_audit_event(expected)
 
     def append_audit_once(self, event):
-        """Permit STAGED only through this same-connection authorization participant."""
+        """Use the normal confirmed-append contract; caller-owned transactions stay UNKNOWN."""
+        return self._audit.append_audit_once(event)
+
+    def append_audit_once_staged(self, event):
+        """Explicit opt-in for a proven protected write in this exact-connection UoW."""
         return self._audit.append_audit_once(event, allow_staged=True)
 
     def get_scope_authorization_snapshot(

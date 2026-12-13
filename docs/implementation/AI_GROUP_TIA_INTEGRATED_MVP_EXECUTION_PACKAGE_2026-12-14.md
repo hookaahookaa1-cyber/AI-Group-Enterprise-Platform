@@ -56,6 +56,22 @@ The nine departments remain central Group departments and shared service provide
 
 This is the target operating model, not a claim that all nine departments' catalogues and automations are already complete. Each service is available only when its contract, capability, authorization, audit and acceptance evidence are ready. Preserve company isolation, least privilege, data governance, service-level observability and attributable usage. Do not create a tenth central department for a specialist company requirement; follow the existing Shared Core / reusable opt-in capability pack / company-specific module classification.
 
+### Portfolio-wide intelligence, company development and synergy discovery
+
+AI Group's nine departments work across the full portfolio of enabled companies—not as isolated service desks for one company at a time. Their combined capabilities support continuous company development and the discovery of useful connections between companies and between information gathered by the Group.
+
+The target capability includes:
+- Maintain a governed portfolio view of companies, their approved capabilities, needs, products/services, markets, suppliers, customers, operating status and relevant evidence.
+- Correlate approved information and evidence across company scopes to discover complementary supply/demand, shared market access, supplier or distribution relationships, overlapping research, reusable capabilities, joint delivery possibilities and other potential synergies.
+- Combine information gathered by different departments into useful Group intelligence, while preserving provenance, source quality, freshness, confidence, ownership, purpose and permitted-use restrictions.
+- Feed validated findings back into each company's development roadmap, agent knowledge/configuration, workflows, service requests and operating decisions.
+- Coordinate cross-company opportunities through the responsible departments and approved workflows, including validation, review, permissions, introductions and follow-up where authorized.
+- Learn from actual outcomes, service quality, exceptions and feedback so that both company operations and shared departmental services improve continuously.
+
+**Information-governance boundary:** Group-wide intelligence does not mean unrestricted pooling or automatic disclosure of one company's raw/confidential information to another. Each access, correlation, derived signal, disclosure and proposed collaboration must respect company identity/scope, authorization, data classification, purpose limitation, contractual/source restrictions and audit requirements. Where raw data cannot be shared, use approved aggregate or derived signals only if policy permits. A detected synergy is a recommendation requiring validation and any necessary Owner/company approval; it is not permission to disclose, contact, commit resources or transact.
+
+This portfolio intelligence and synergy capability is a core part of the long-term AI Group operating model, not an optional afterthought to Company Factory. It should be developed through accepted Group intelligence, research, data, identity, authorization and audit capabilities; do not create an ungoverned cross-company data lake or bypass the existing systems of record.
+
 **Parallel delivery rule:** AI Group's reusable Company Factory, shared platform and company-enablement capabilities, and TIA's specialized commercial-intelligence product are developed in coordinated parallel workstreams wherever dependencies permit. TIA requirements, bounded implementation and tests do not wait for all Group capabilities to finish; conversely, TIA production integration may use only accepted Group contracts and remains subject to W0–W7, Issue #521 and TIA Issue #455. This preserves the approved DEC-PROGRAM-001 sequencing and does not relax any gate.
 
 **Ownership rule:** project identity answers *who requested the work*; provider account/project/quota scope answers *which external capacity executed it*. They must never be conflated.

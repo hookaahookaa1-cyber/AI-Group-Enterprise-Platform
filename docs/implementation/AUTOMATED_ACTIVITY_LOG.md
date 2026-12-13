@@ -19818,3 +19818,14 @@
 - `3d681ac980c8` docs(tia): record D01 denial-gap design checkpoint
 
 <!-- activity-event:push:3d681ac980c856d41e2a4c7eb3349cc84011142f -->
+
+## 2026-12-13T15:42:56.605Z — PR #1463 opened: docs(w1): decide D01 denial-gap operational design
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2cb7d81cba7e1c9d028e13a18e9cfe31b22ad55
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5806522003:a2cb7d81cba7e1c9d028e13a18e9cfe31b22ad55 -->

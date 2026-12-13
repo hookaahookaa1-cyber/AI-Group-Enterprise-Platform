@@ -137,13 +137,13 @@ The 2026-12-10 review is historical and must not be read as a statement that eve
 - **3.4 closed:** `AppendDisposition.CONFLICT` exists; standalone and staged resolution preserve conflict, with a regression test.
 - **3.6 bounded for SQLite:** exact absence is serialized against writers and active-transaction reads return UNKNOWN. This is not a portable guarantee for remote adapters.
 - **3.2 remains open:** caller-owned transaction append errors returned UNKNOWN without the transaction reference and were not registered for later resolution.
-- **3.3 remains open:** staged resolution depended on the process-local `_staged_by_transaction` map, so a persisted receipt could not be reconciled after adapter restart.
+- **3.3 remains open:** staged resolution depended on the process-local `_staged_by_transaction` map, so a caller-retained receipt could not be reconciled after adapter restart.
 - **3.5 remains a composition condition:** the UoW factory registers repositories against the exact same connection and issues the transaction reference. The reference string is an opaque correlation token, not a cryptographic ownership credential; callers must obtain it from the actual UoW and the adapter must be used through the registered composition.
 
 The bounded reference correction in PR #1436 changes only 3.2 and 3.3:
 - a caller-transaction append error returns UNKNOWN while retaining the exact transaction reference and staged immutable event identity;
 - the outer owner can resolve that transaction-bound UNKNOWN receipt after commit/rollback;
-- a new adapter instance may reconcile a persisted receipt after restart using the exact immutable envelope, the outer owner's transaction outcome and authoritative exact-event lookup;
+- a new adapter instance may reconcile a serialized receipt after adapter restart using the exact immutable envelope, the outer owner's transaction outcome and authoritative exact-event lookup;
 - same-process staged-map ownership checks remain active where local evidence exists;
 - no receipt can be promoted to COMMITTED from a fingerprint, local cache or unresolved transaction.
 

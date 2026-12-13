@@ -19,3 +19,8 @@ class InvalidRecordError(FoundationError):
 
 class AccessDeniedError(FoundationError):
     pass
+
+
+class AuditAppendNotConfirmedError(FoundationError):
+    """A protected authorization path lacked a matching committed audit receipt."""
+    pass

@@ -334,6 +334,10 @@ class PostgreSQLFoundationWorkforceRepository:
     def append_audit(self, event) -> None:
         self.audit_store.append_audit(event)
 
+    def append_audit_once(self, event):
+        """Delegate synchronous evaluation append to the shared Foundation audit adapter."""
+        return self.audit_store.append_audit_once(event)
+
     def list_audit_events(self, *, correlation_id=None, resource_type=None, resource_id=None):
         return self.audit_store.list_audit_events(
             correlation_id=correlation_id, resource_type=resource_type, resource_id=resource_id,

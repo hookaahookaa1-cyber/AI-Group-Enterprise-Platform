@@ -125,5 +125,27 @@ class FoundationTests(unittest.TestCase):
             )
 
 
+    def test_legacy_allowed_path_fails_closed_when_typed_append_is_unconfirmed(self):
+        from group_foundation.errors import AuditAppendNotConfirmedError
+        from group_foundation.repository import AuditAppendReceipt, AuditAppendStatus, audit_event_content_sha256
+
+        grant = PermissionGrant("GR-ALLOW-ACK", "EMP-002", "business:read", "BUS-A", "OWNER")
+        self.access.grant_business_access(grant)
+
+        def unknown_receipt(event):
+            return AuditAppendReceipt(
+                AuditAppendStatus.UNKNOWN, event.event_id,
+                audit_event_content_sha256(event), "CALLER_TRANSACTION_ACTIVE",
+            )
+
+        self.repo.append_audit_once = unknown_receipt
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            self.access.require("EMP-002", "business:read", "BUS-A")
+        self.assertFalse(any(
+            event.outcome == "allowed" and event.resource_id == "BUS-A"
+            for event in self.repo.audit_events
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

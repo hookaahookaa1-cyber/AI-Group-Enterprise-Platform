@@ -204,7 +204,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             captured.records[0].failure_code,
             "authorization_denial_audit_append_failed",
         )
-        self.assertEqual(captured.records[0].failure_type, "RuntimeError")
+        self.assertEqual(captured.records[0].failure_type, "UnconfirmedReceipt")
         self.assertNotIn("EMP-001", captured.output[0])
         self.assertNotIn("GRP-001", captured.output[0])
         self.assertNotIn("sensitive repository detail", captured.output[0])
@@ -374,6 +374,53 @@ class ScopedAccessControlTests(unittest.TestCase):
             )
             self.assertEqual(0, len(events))
             reopened.close()
+
+
+    def test_scoped_allowed_path_fails_closed_on_unknown_typed_append(self):
+        from group_foundation.errors import AuditAppendNotConfirmedError
+        from group_foundation.repository import AuditAppendReceipt, AuditAppendStatus, audit_event_content_sha256
+
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unknown_receipt(event):
+            return AuditAppendReceipt(
+                AuditAppendStatus.UNKNOWN, event.event_id,
+                audit_event_content_sha256(event), "CALLER_TRANSACTION_ACTIVE",
+            )
+
+        repository.append_audit_once = unknown_receipt
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual([], repository.audit_events)
+
+    def test_scoped_allowed_path_rejects_malformed_or_mismatched_receipt(self):
+        from group_foundation.errors import AuditAppendNotConfirmedError
+        from group_foundation.repository import AuditAppendReceipt, AuditAppendStatus
+
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        repository.append_audit_once = lambda event: AuditAppendReceipt(
+            AuditAppendStatus.COMMITTED, event.event_id, "0" * 64,
+            "COMMITTED_INSERTED",
+        )
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual([], repository.audit_events)
+
+    def test_scoped_allowed_path_accepts_exact_committed_receipt_after_append_then_error(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        original_append = repository.append_audit
+
+        def append_then_error(event):
+            original_append(event)
+            raise RuntimeError("acknowledgement lost after append")
+
+        repository.append_audit = append_then_error
+        access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        allowed = [event for event in repository.audit_events if event.outcome == "allowed"]
+        self.assertEqual(1, len(allowed))
 
 
 if __name__ == "__main__":

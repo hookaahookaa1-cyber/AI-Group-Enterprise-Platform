@@ -324,6 +324,10 @@ class PostgreSQLFoundationScopedAuthorizationStore:
     def append_audit(self, event) -> None:
         self._audit.append_audit(event)
 
+    def append_audit_once(self, event):
+        """Delegate to the Foundation audit adapter's outermost-transaction contract."""
+        return self._audit.append_audit_once(event)
+
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,
     ) -> ScopeAuthorizationSnapshot:

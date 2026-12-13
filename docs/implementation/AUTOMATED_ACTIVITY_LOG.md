@@ -22335,3 +22335,11 @@
 - `460ad20df990` docs(tia): record Supabase-first MVP provider decision
 
 <!-- activity-event:push:460ad20df9907f1122477ff37014c29fcb9043b0 -->
+
+## 2026-12-13T19:43:53.445Z — Push to refs/heads/docs/tia-mvp-supabase-first-provider-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f19a075ae467` docs(tia): align Supabase review with MVP provider selection
+
+<!-- activity-event:push:f19a075ae4676bab56b368f7f38e4359fa6765c1 -->

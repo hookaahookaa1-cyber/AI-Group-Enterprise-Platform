@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 from uuid import uuid4
 
-from .errors import AccessDeniedError, RecordNotFoundError
+from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from .models import AssignmentStatus, IdentityStatus, PermissionStatus, Scope
 from .repository import AuditEvent, ScopedPermissionGrant
+from .permission_ids import is_valid_permission_id
 
 
 _logger = logging.getLogger(__name__)
@@ -157,6 +158,8 @@ class ScopedAccessMixin:
     def require_scope(self, actor_id: str, permission: str, scope: Scope) -> None:
         if not isinstance(scope, Scope):
             raise TypeError("scope must be a Foundation Scope")
+        if not is_valid_permission_id(permission):
+            raise InvalidRecordError("Permission identifier is invalid")
 
         snapshot = self.repository.get_scope_authorization_snapshot(
             actor_id, permission, scope, owner_id=self.owner_id,

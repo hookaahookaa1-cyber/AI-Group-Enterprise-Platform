@@ -23222,3 +23222,14 @@
 - Merge commit: 558d605a95ec19a5cea1c1acf12277b38a7c0f42
 
 <!-- activity-event:pull_request:edited:5811506521:03eaef8284375897440702052e2f162a1c626862 -->
+
+## 2026-12-13T23:51:35.484Z — PR #1487 closed: feat(tia): integrate governed PostgreSQL task claims
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 03eaef8284375897440702052e2f162a1c626862
+- Base: main
+- Merged: true
+- Merge commit: d03facf6685c5075023aae81d6e1c477e0c697f7
+
+<!-- activity-event:pull_request:closed:5811506521:03eaef8284375897440702052e2f162a1c626862 -->

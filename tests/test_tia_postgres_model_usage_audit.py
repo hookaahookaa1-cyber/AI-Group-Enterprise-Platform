@@ -60,7 +60,9 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_model_usage_reservations CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_model_usage_policies CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_model_usage_event_mutation()")
+            cur.execute("DROP FUNCTION IF EXISTS tia_guard_model_usage_audit_outbox_update()")
             cur.execute(Path("db/migrations/tia/0015_create_tia_model_usage_guard.sql").read_text())
+            cur.execute(Path("db/migrations/tia/0016_fnd079_audit_outbox_quarantine_and_immutability.sql").read_text())
         cls.connection.commit()
 
     @classmethod
@@ -71,6 +73,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_model_usage_reservations CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_model_usage_policies CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_model_usage_event_mutation()")
+            cur.execute("DROP FUNCTION IF EXISTS tia_guard_model_usage_audit_outbox_update()")
             cur.execute("DROP FUNCTION IF EXISTS reject_model_usage_source_ack()")
         cls.connection.commit()
         cls.connection.close()
@@ -112,13 +115,18 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertEqual(relay.pending(), ())
         self.assertFalse(relay.relay_one(item.outbox_id))
 
-    def test_foundation_unavailable_leaves_source_pending(self):
+    def test_foundation_unavailable_quarantines_source_and_stops_scheduler_retry(self):
         relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
         item = relay.pending()[0]
-        with self.assertRaisesRegex(RuntimeError, "Foundation unavailable"):
+        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "outcome is unknown"):
             relay.relay_one(item.outbox_id)
-        self.assertEqual(len(relay.pending()), 1)
-        self.assertEqual(relay.snapshot().pending_count, 1)
+        self.assertEqual(relay.pending(), ())
+        self.assertEqual(relay.snapshot().pending_count, 0)
+        self.assertEqual(relay.snapshot().quarantined_count, 1)
+        self.assertEqual(relay.quarantined()[0][0], item.outbox_id)
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "is quarantined"):
+            relay.relay_one(item.outbox_id)
 
     def test_lost_source_ack_reconfirms_foundation_event_without_duplicate(self):
         item = self.relay.pending()[0]
@@ -153,22 +161,29 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
     def test_conflicting_or_ambiguous_foundation_event_is_never_acknowledged(self):
         item = self.relay.pending()[0]
+        from group_foundation.repository import AuditEvent, AuditEventLookupResult, AuditEventLookupStatus
         class ConflictingRepository(InMemoryRegistryRepository):
-            def list_audit_events(self, **filters):
-                return (type("Conflicting", (), {
-                    "event_id": item.outbox_id, "actor_id": "wrong-actor",
-                    "action": "wrong", "resource_type": "tia_model_usage",
-                    "resource_id": item.reservation_id, "scope_key": "business:BUSINESS-A",
-                    "outcome": "RESERVED", "reason": "", "occurred_at": item.event_time.isoformat(),
-                    "correlation_id": item.correlation_id,
-                })(),)
+            def lookup_audit_event(self, expected):
+                conflict = AuditEvent(
+                    event_id=expected.event_id, actor_id="wrong-actor",
+                    action=expected.action, resource_type=expected.resource_type,
+                    resource_id=expected.resource_id, scope_key=expected.scope_key,
+                    outcome=expected.outcome, reason=expected.reason,
+                    occurred_at=expected.occurred_at, correlation_id=expected.correlation_id,
+                )
+                return AuditEventLookupResult(
+                    AuditEventLookupStatus.FOUND_CONFLICT, expected.event_id,
+                    event=conflict, result_code="EVENT_ID_CONTENT_CONFLICT",
+                )
         relay = PostgreSQLModelUsageAuditOutboxRelay(
             self.connection, ConflictingRepository(), ActorResolver(),
         )
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError
         with self.assertRaises(ModelUsageAuditRelayError):
             relay.relay_one(item.outbox_id)
-        self.assertEqual(len(relay.pending()), 1)
+        self.assertEqual(len(relay.pending()), 0)
+        self.assertEqual(relay.snapshot().quarantined_count, 1)
+        self.assertEqual(relay.quarantined()[0][3], "FOUNDATION_EVENT_CONFLICT")
 
     def test_unapproved_action_outcome_pair_is_not_appended_or_acknowledged(self):
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError

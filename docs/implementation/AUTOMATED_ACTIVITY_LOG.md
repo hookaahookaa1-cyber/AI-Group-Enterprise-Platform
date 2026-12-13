@@ -16448,3 +16448,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49053379441:1:cancelled -->
+
+## 2026-12-13T01:53:43.276Z — Push to refs/heads/fix/w1-ec02-sync-authz-typed-append-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2a7c6ba7456` test(w1): separate legacy auth from caller-owned setup transaction
+
+<!-- activity-event:push:a2a7c6ba7456fe747e406595fa015f18cd305549 -->

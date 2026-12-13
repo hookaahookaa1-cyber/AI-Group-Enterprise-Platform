@@ -50,16 +50,17 @@ export default function TIAResearchCoverage() {
         <div><span className="eyebrow">ASSESSMENT</span><strong className="unknown-state">{assessment.outcome.toUpperCase()}</strong></div>
         <div><span className="eyebrow">READ COMPLETENESS</span><strong>{assessment.read_complete ? "Complete read" : "Incomplete / unknown"}</strong></div>
         <div><span className="eyebrow">SCOPE</span><strong>{assessment.scope.group_id} / {assessment.scope.company_id} / {assessment.scope.business_id}</strong></div>
+        <div><span className="eyebrow">OPERATIONAL STATE</span><strong>{assessment.is_blocked ? "Blocked by gaps" : "No blocking gaps"}</strong></div>
       </div>
       <div className="section-heading"><div><h2>Coverage requirements</h2><p>Selectors derived from the request; they are not proof of source coverage.</p></div><span className="pill unknown">UNKNOWN</span></div>
-      {assessment.requirements.length ? <div className="table-wrap"><table className="coverage-table"><thead><tr><th>Geography role</th><th>Country</th><th>Product</th><th>Coverage state</th><th>Selected sources</th></tr></thead>
+      {assessment.requirements.length ? <div className="table-wrap"><table className="coverage-table"><thead><tr><th>Geography role</th><th>Country</th><th>Product</th><th>Coverage state</th><th>Source IDs</th></tr></thead>
         <tbody>{assessment.requirements.map((item, index) => <tr key={`${item.geography_role}-${item.country}-${index}`}><td>{item.geography_role}</td><td>{item.country}</td><td>{item.product}</td><td><span className="pill unknown">{item.coverage_state.toUpperCase()}</span></td><td>{item.source_ids.length ? item.source_ids.join(", ") : "None"}</td></tr>)}</tbody>
       </table></div> : <div className="empty">No explicit country/product research requirements were supplied on this request.</div>}
       <div className="section-heading"><div><h2>Approved source evidence</h2><p>Source-version-bound assertions returned by the D03 read path.</p></div><span className="pill">{assessment.source_coverage.length} source(s)</span></div>
       {assessment.source_coverage.length ? assessment.source_coverage.map(source => <article className="coverage-source" key={`${source.source_id}-${source.source_version}`}>
         <div className="coverage-source-head"><div><strong>{source.source_id} · v{source.source_version}</strong><small>{source.trust_tier} · {source.permitted_use}</small></div><span className="pill">{source.assertions.length} assertion(s)</span></div>
         {source.assertions.map(assertion => <div className="coverage-assertion" key={assertion.assertion_id}>
-          <div><b>{assertion.dimension}</b><span className="pill unknown">{assertion.coverage_disposition.toUpperCase()}</span></div>
+          <div><b>{assertion.dimension}</b><span className="pill">{assertion.coverage_disposition.toUpperCase()}</span></div>
           <p>{assertion.claim_label}</p>
           <small>Freshness: {assertion.freshness_state} · Status: {assertion.status} · Evidence: {assertion.evidence_refs.join(", ")}</small>
           {assertion.limitations && <small>Limitations: {assertion.limitations}</small>}

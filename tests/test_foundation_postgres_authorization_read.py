@@ -10,7 +10,7 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.schema_migrations import SchemaMigrationVerificationError
 from group_foundation.access_control import AccessController
-from group_foundation.errors import AccessDeniedError, RecordNotFoundError
+from group_foundation.errors import AccessDeniedError, AuditAppendNotConfirmedError, RecordNotFoundError
 from group_foundation.postgres_authorization_read_store import (
     PostgreSQLFoundationScopedAuthorizationStore,
 )
@@ -194,16 +194,15 @@ class PostgreSQLFoundationAuthorizationReadTests(unittest.TestCase):
         )
         self.assertFalse(after.scope_exists)
 
-    def test_outer_unit_of_work_rollback_removes_success_audit(self):
+    def test_allowed_authorization_fails_closed_inside_caller_owned_transaction(self):
         controller = AccessController(self.store, owner_id=OWNER)
         before = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(AuditAppendNotConfirmedError):
             with self.connection.transaction():
                 controller.require_scope(
                     EMPLOYEE, PERMISSION,
                     Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
                 )
-                raise RuntimeError("force caller rollback")
         after = self.connection.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0]
         self.assertEqual(before, after)
         self.connection.commit()

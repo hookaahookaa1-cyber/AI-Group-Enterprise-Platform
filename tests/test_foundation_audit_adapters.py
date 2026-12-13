@@ -243,7 +243,8 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
         early = self.adapter.resolve_staged(
             staged, transaction_outcome=AppendDisposition.UNKNOWN,
         )
-        self.assertEqual(early.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(early.disposition, AppendDisposition.STAGED)
+        self.assertEqual(early.transaction_ref, staged.transaction_ref)
         self.connection.commit()
         resolved = self.adapter.resolve_staged(
             staged, transaction_outcome=AppendDisposition.UNKNOWN,
@@ -279,6 +280,7 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             staged, transaction_outcome=AppendDisposition.UNKNOWN,
         )
         self.assertEqual(first.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(first.transaction_ref, staged.transaction_ref)
 
         second = self.adapter.resolve_staged(
             staged, transaction_outcome=AppendDisposition.UNKNOWN,
@@ -294,6 +296,7 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             staged, transaction_outcome=AppendDisposition.COMMITTED,
         )
         self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(resolved.transaction_ref, staged.transaction_ref)
 
     def test_exact_absence_is_unknown_while_another_writer_is_uncommitted(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -379,6 +382,7 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             receipt, transaction_outcome=AppendDisposition.COMMITTED,
         )
         self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(resolved.transaction_ref, staged.transaction_ref)
 
     def test_staged_receipt_resolves_after_adapter_restart(self):
         with tempfile.TemporaryDirectory() as directory:

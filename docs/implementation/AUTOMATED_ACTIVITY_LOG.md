@@ -23355,3 +23355,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49181814834:1:success -->
+
+## 2026-12-13T23:58:52.378Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `feba4aaaa2ed` test(tia): commit base migrations before discovery runner
+
+<!-- activity-event:push:feba4aaaa2ed5c79d630922920d4254a3cedeff4 -->

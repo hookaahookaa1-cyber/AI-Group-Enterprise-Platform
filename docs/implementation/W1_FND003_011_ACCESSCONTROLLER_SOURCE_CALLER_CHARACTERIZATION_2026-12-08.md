@@ -113,7 +113,7 @@ This is documentation/source review only. No application source or tests were ch
 
 ## 8. Current-main TIA dynamic caller expansion — 2026-12-09
 
-Re-read `src/tia/application.py` at current main (`43a071f2f7494d21af27d99ef92778a885ef45e9`). Sixteen call expressions to `_authorize_business` pass eleven exact permission values:
+Re-read `src/tia/application.py` at current main (`43a071f2f7494d21af27d99ef92778a885ef45e9`). Sixteen call expressions to `_authorize_business` pass eleven exact permission values, but current-main branch revalidation shows these do not reach FND-003 when the Business is absent:
 
 - `tia.request.read` (lines 116, 124, 140)
 - `tia.request.transition` (160)
@@ -127,7 +127,7 @@ Re-read `src/tia/application.py` at current main (`43a071f2f7494d21af27d99ef9277
 - `tia.risk.review` (493)
 - `tia.report.generate` (514)
 
-This is a caller expansion, not sixteen `AccessController.require` call expressions. `TIAApplication._authorize_business` calls `FoundationApplication.check_business_access_as` only when the Business is absent from the Foundation repository; that path reaches FND-003 (target-not-found). When the Business exists, it calls `check_scope_access_as` / `require_scope`, which is a distinct producer family. The listed TIA permission values must not be attributed to FND-004–011 on this evidence.
+This is a caller expansion, not sixteen `AccessController.require` call expressions. `TIAApplication._authorize_business` now raises `TIAAuthorizationError("Business scope is not available")` locally when the Business is absent; it does not call `FoundationApplication.check_business_access_as` and does not emit FND-003. When the Business exists, it calls `check_scope_access_as` / `require_scope`, which is the distinct FND-028/029 producer family. PR #1450 pins the missing-Business branch with a regression test. The listed TIA permission values must not be attributed to FND-004–011 on this evidence.
 
 The source-level caller census also establishes:
 - `list_businesses_as` fans into `check_business_access_as` for each candidate Business; `list_companies_as` delegates to it and defaults to `business:read`.
@@ -154,3 +154,8 @@ Current-main review of PermissionDefinition, PermissionGovernanceMixin, permissi
 **D04/D02 implementation update (13 December 2026):** D04-W1-EC02-002 selected the case-preserving ASCII segmented grammar and 128 UTF-8-byte maximum; D02-W1-EC02-001 required enforcement before audit construction and opaque FND-005–011 event IDs. PR #1427 implemented the shared validator, repository/governance boundaries and opaque IDs; exact-head Foundation Audit Contract, Enterprise Batch, D05 Census, PostgreSQL Conformance and Append Event checks passed. The existing provider action `provider_usage:AI-01:classification` is preserved. This closes the input-syntax/minimization gap only.
 
 **Remaining D04/D02/D05 closure requirement:** enumerate all reachable public/external callers, prove active permission catalogue membership from the authoritative runtime repository, bind the six injected `AuthorizedPlatformCommandService` calls to their actual runtime composition, and define typed append/commit/read-back/retry/recovery semantics. Do not infer catalogue membership from the 17 TIA permission values or nine test fixtures. FND-003–011 remain UNKNOWN / NOT_PROVABLE. FND-003–011 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN pending complete caller/catalogue/production evidence.
+
+
+## 10. Current-main branch correction — 2026-12-13
+
+The current TIA helper's missing-Business branch is local fail-closed behavior, not an AccessController producer: it raises TIAAuthorizationError before Foundation authorization. The 16 helper expressions therefore contribute to FND-028/029 only for existing Business records. PR #1450's exact regression test proves the missing-Business path does not call the Foundation Business access method and does not append a Foundation audit event. FND-003 remains open for its other caller paths; this does not prove their complete population or active catalogue state.

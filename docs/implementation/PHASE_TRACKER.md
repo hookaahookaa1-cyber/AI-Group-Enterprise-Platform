@@ -3732,3 +3732,8 @@ PR #1465 merged to main as `c46956034029a5eb0181ce4f4450f0917d4a0884`; exact tes
 Exact-head CI: TIA D03 contract suite **48 passed** (run #49132891464); Final Enterprise Batch **1,054 passed, 0 failures/errors/skips** (run #49132891442); TIA PostgreSQL persistence conformance **478 passed** (run #49132891440); W1 D05 AST Census **4 passed** and artifact generated (run #49132891445); Project Activity Ledger succeeded (run #49132891441). The PostgreSQL run is existing persistence conformance only; the new coverage reference remains SQLite/reference-only.
 
 No assertion lifecycle writes, taxonomy/freshness authority, source selection, TIA persistence, external provider or production integration. W0 ACTIVE; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. The 11 D05 EC-02 rows and D01 durable denial-gap visibility remain open.
+
+
+## W1 denial-gap logical contract — 2026-12-13
+
+D05-W1-EC02-002, D04-W1-EC02-004 and D02-W1-EC02-006 accept the system-only capability, minimized record and typed receipt contract; ARCHSEC-W1-EC02-006 reviewed with conditions; D01-W1-EC02-005 accepts the logical design only. No runtime authorized. Owner physical failure-domain topology, trusted system identity, Operations APIs, restart/failure tests, D02 R8 injected bindings and 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.

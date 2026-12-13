@@ -17265,3 +17265,11 @@
 - `aaa2311110dd` docs(w1): link FND-074 all-record recovery addendum
 
 <!-- activity-event:push:aaa2311110dd5dd8bd8d833a4060f2bc1c87e672 -->
+
+## 2026-12-13T02:13:20.674Z — Push to refs/heads/docs/w1-fnd074-durable-intent-recovery-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `caf69c5dacdf` docs(w1): update FND-074 stable content blocker
+
+<!-- activity-event:push:caf69c5dacdf1b8d90b85826caa7e2dbbbf509af -->

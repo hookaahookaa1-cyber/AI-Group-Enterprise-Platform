@@ -23037,3 +23037,14 @@
 - `60487bc92c93` docs(tia): record governed PostgreSQL discovery write-path prerequisite
 
 <!-- activity-event:push:60487bc92c93e3871344e2cba56ba9d0bb415f0f -->
+
+## 2026-12-13T23:41:38.037Z — PR #1486 opened: docs(tia): identify governed PostgreSQL Discovery write-path prerequisite
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 60487bc92c93e3871344e2cba56ba9d0bb415f0f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5811418852:60487bc92c93e3871344e2cba56ba9d0bb415f0f -->

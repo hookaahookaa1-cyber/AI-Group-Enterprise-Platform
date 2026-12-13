@@ -90,6 +90,8 @@ class TIAResearchCoverageAssessment:
             not isinstance(item, str) or not item for item in self.blocking_gaps
         ):
             raise ValueError("blocking_gaps must be a tuple of non-empty strings")
+        if not isinstance(self.read_complete, bool):
+            raise ValueError("read_complete must be boolean")
         if not isinstance(self.sources, tuple) or not isinstance(self.source_coverage, tuple):
             raise ValueError("source evidence collections must be immutable tuples")
         if any(
@@ -115,8 +117,6 @@ class TIAResearchCoverageAssessment:
             for assertion in group.assertions
         ):
             raise ValueError("coverage assertions must preserve the exact plan Scope")
-        if not isinstance(self.read_complete, bool):
-            raise ValueError("read_complete must be boolean")
         if not isinstance(self.gap_codes, tuple) or any(
             not isinstance(code, str) or not code for code in self.gap_codes
         ):
@@ -322,8 +322,8 @@ class TIAResearchCoverageEvidenceReader:
             if item.scope != plan.scope or item.status != "approved":
                 raise TIAResearchCoverageReadError("D03 source scope or approval state mismatch")
             refs.append((item.source_id, item.source_version))
-        if len(set(refs)) != len(refs):
-            raise TIAResearchCoverageReadError("D03 returned duplicate source-version references")
+        if len(set(refs)) != len(refs) or len({item.source_id for item in items}) != len(items):
+            raise TIAResearchCoverageReadError("D03 returned duplicate source or source-version references")
         return tuple(sorted(items, key=lambda item: (item.source_id, item.source_version)))
 
     @staticmethod

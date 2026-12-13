@@ -18,8 +18,9 @@ Accept the following canonical relationship model for W2-A design and schema pre
 | Creation-time requirements | Attached `TaskExecutionEnvelope` | Immutable versioned snapshot attached once to TaskRecord; not a second lifecycle or attempt state machine. |
 | Actual execution attempt | New `ExecutionRun` child | One record per claim/attempt; supports human or AI executor under Foundation identity and exact Scope. |
 | Normalized result hand-back | New immutable `ExecutionResult` child | One result per run; stores source kind/reference/version and digest, not duplicate output bytes. |
-| Human output | `TaskOutputRecord` | Canonical human-submitted output and review state. |
-| AI output | TIA `AgentTaskResult` | Canonical TIA result payload. Group ExecutionResult references its exact result and digest. |
+| Human output workflow state | `TaskOutputRecord` | Current submission/review projection; its repository overwrites one row per task and does not preserve immutable payload history. |
+| AI output workflow state | TIA `AgentTaskResult` | Current task result projection; the TIA store has one result_json slot per task. Attempt events are append-only; result payload history is not. |
+| Immutable output content | New `ExecutionArtifact` | Sole W2 v2 payload owner; immutable content-addressed artifact per run, exact Scope and digest. |
 | Assignment | Foundation Assignment + TaskRecord assignee | Employment/role/scope eligibility remains distinct from a WorkItem and execution claim. |
 | Review / Approval | `TaskReviewWorkflowRecord` + Foundation approval records | Independent workflows; execution success is not approval or task completion. |
 | Cross-department transfer | `HandoffRecord` | Separate lifecycle linked by typed WorkItem and optional run references. |
@@ -49,7 +50,7 @@ A future ExecutionRun is a child of one TaskRecord and represents one actual exe
 - authenticated `executor_principal_ref`; human employee reference or workload identity reference is supplied according to executor kind; never accept a raw actor ID as proof;
 - exact Foundation `Scope` (GROUP, COMPANY or BUSINESS); no fake Business ID;
 - exact task-definition/package/prompt/tool/evaluation version references where applicable;
-- pinned input contract reference and input digest/reference, output contract reference, correlation ID and idempotency key;
+- pinned TaskExecutionEnvelope/TIA task version and input digest/reference (no copied input_payload), output contract reference, correlation ID and idempotency key;
 - effect class and the governing approval/permission policy references;
 - attempt limit, claim/lease reference, created/claimed/started/finished/deadline timestamps, status, bounded error/warning codes and version.
 
@@ -91,3 +92,8 @@ The acceptance list in the source reconciliation remains mandatory: schema/datac
 ## 9. Hard gate
 
 W0 remains ACTIVE / NOT CLOSED. W1/#521 remains OPEN / BLOCKING W2. W2 remains BLOCKED / NOT ACCEPTED. This decision resolves contract direction only. It does not authorize runtime models, schema files, migrations, queues, shared dashboard publication, live assignment, provider activation, TIA production integration or deployment.
+
+
+## 10. Immutable artifact ownership correction — ARCH-W2A-C-002 (2026-12-13)
+
+The current TaskOutputRecord and TIA AgentTaskResult stores are versioned current-state projections, not immutable historical payload archives. The source repositories each maintain one current payload slot per task. ARCH-W2A-C-002 therefore adds ExecutionArtifact as the sole immutable content owner per run. ExecutionResult references artifact IDs/digests plus source workflow record ID/version and never carries payload; ExecutionRun pins input reference/digest and never carries input_payload. No content-store provider, schema or runtime is selected before W1 exit and Owner gate.

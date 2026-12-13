@@ -17311,3 +17311,21 @@
 - Merge commit: 811f491be4c75b29ae52e20a023d7c3a91b5771b
 
 <!-- activity-event:pull_request:closed:5799724955:ee9067d15ae885757441f795f9aeaa8ee5a655d4 -->
+
+## 2026-12-13T02:13:52.520Z — Push to refs/heads/main: 11 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65d7a7a3e077` docs(w1): define FND-074 durable intent recovery decision
+- `98d697705fab` docs(w1): bound FND-074 correlation and timestamp
+- `68e7d6eb2432` docs(w1): define FND-074 all-record reconciliation
+- `f22f99f05089` docs(w1): review FND-074 durable intent design
+- `3ec40f3b20c8` docs(w1): amend FND-074 with durable intent decision
+- `26ff443fa911` docs(w1): link FND-074 correlation addendum
+- `aaa2311110dd` docs(w1): link FND-074 all-record recovery addendum
+- `caf69c5dacdf` docs(w1): update FND-074 stable content blocker
+- `c1a39a661c25` docs(w1): track FND-074 durable intent design
+- `ee9067d15ae8` docs(w1): correct FND-074 architecture review sequence
+- `811f491be4c7` Merge pull request #1438 from hookaahookaa1-cyber/docs/w1-fnd074-durable-intent-recovery-decision-20261213
+
+<!-- activity-event:push:811f491be4c75b29ae52e20a023d7c3a91b5771b -->

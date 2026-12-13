@@ -298,6 +298,8 @@ def _decode_json(value, default):
 class PostgreSQLFoundationScopedAuthorizationStore:
     """Read-only scoped authorization port plus same-connection audit participant."""
 
+    audit_append_staged_is_atomic = True
+
     def __init__(self, connection: Any) -> None:
         if not callable(getattr(connection, "execute", None)) or not hasattr(connection, "info"):
             raise TypeError("a caller-managed psycopg connection is required")
@@ -323,6 +325,14 @@ class PostgreSQLFoundationScopedAuthorizationStore:
 
     def append_audit(self, event) -> None:
         self._audit.append_audit(event)
+
+    def append_audit_once(self, event):
+        return self._audit.append_audit_once(event, allow_staged=True)
+
+    def lookup_audit_event(self, expected):
+        if self._connection.info.transaction_status != 0:
+            return self._audit._lookup_audit_event_in_current_transaction(expected)
+        return self._audit.lookup_audit_event(expected)
 
     def get_scope_authorization_snapshot(
         self, actor_id: str, permission: str, scope: Scope, *, owner_id: str,

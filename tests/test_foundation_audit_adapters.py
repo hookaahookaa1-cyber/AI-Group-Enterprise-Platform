@@ -347,6 +347,65 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
         self.assertEqual(first_resolved.disposition, AppendDisposition.COMMITTED)
         self.assertEqual(second_resolved.disposition, AppendDisposition.COMMITTED)
 
+    def test_append_error_inside_caller_transaction_preserves_resolvable_owner_reference(self):
+        class AppendErrorAdapter(SQLiteFoundationAuditAppendAdapter):
+            def _insert_or_compare(self, envelope):
+                raise sqlite3.OperationalError("simulated insert uncertainty")
+
+        adapter = AppendErrorAdapter(self.connection)
+        self.connection.execute("BEGIN IMMEDIATE")
+        receipt = adapter.append(self.event, transaction_ref="uow:append-error")
+        self.assertEqual(receipt.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(receipt.transaction_ref, "uow:append-error")
+        self.connection.rollback()
+        resolved = adapter.resolve_staged(
+            receipt, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
+        self.assertIsNone(resolved.transaction_ref)
+
+    def test_append_error_inside_committed_caller_transaction_remains_unknown_without_event(self):
+        class AppendErrorAdapter(SQLiteFoundationAuditAppendAdapter):
+            def _insert_or_compare(self, envelope):
+                raise sqlite3.OperationalError("simulated insert uncertainty")
+
+        adapter = AppendErrorAdapter(self.connection)
+        self.connection.execute("BEGIN IMMEDIATE")
+        receipt = adapter.append(self.event, transaction_ref="uow:append-error-commit")
+        self.connection.commit()
+        resolved = adapter.resolve_staged(
+            receipt, transaction_outcome=AppendDisposition.COMMITTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+
+    def test_staged_receipt_resolves_after_adapter_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = f"{directory}/staged-restart.sqlite"
+            first_connection = sqlite3.connect(path, isolation_level=None)
+            first_adapter = SQLiteFoundationAuditAppendAdapter(first_connection)
+            first_connection.execute("BEGIN IMMEDIATE")
+            staged = first_adapter.append(
+                self.event, transaction_ref="uow:before-restart",
+            )
+            first_connection.commit()
+            first_connection.close()
+
+            reopened = sqlite3.connect(path, isolation_level=None)
+            try:
+                restarted_adapter = SQLiteFoundationAuditAppendAdapter(reopened)
+                self.assertEqual({}, restarted_adapter._staged_by_transaction)
+                resolved = restarted_adapter.resolve_staged(
+                    staged, transaction_outcome=AppendDisposition.COMMITTED,
+                )
+                self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+                self.assertIsNone(resolved.transaction_ref)
+                self.assertEqual(
+                    restarted_adapter.read_exact(self.event).disposition,
+                    ExactEventDisposition.FOUND_MATCH,
+                )
+            finally:
+                reopened.close()
+
     def test_staged_receipt_cannot_be_resolved_by_another_transaction_reference(self):
         self.connection.execute("BEGIN IMMEDIATE")
         staged = self.adapter.append(self.event, transaction_ref="uow:actual")

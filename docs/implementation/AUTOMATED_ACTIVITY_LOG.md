@@ -23291,3 +23291,11 @@
 - `0e9f9dbfb6ef` test(tia): cover locked postgres business request reads
 
 <!-- activity-event:push:0e9f9dbfb6ef8fa5d8caada770505de4ac009ce3 -->
+
+## 2026-12-13T23:55:44.569Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `060c575e8ebb` test(tia): cover postgres discovery destination fencing
+
+<!-- activity-event:push:060c575e8ebbffc49841bdbd110031c88b0b3346 -->

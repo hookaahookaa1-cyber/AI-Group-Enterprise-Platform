@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 from decimal import Decimal
+from datetime import date, datetime, timezone
 from enum import StrEnum
+import unicodedata
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
@@ -55,6 +57,50 @@ class ResearchReadOutcome(StrEnum):
     DENIED = "denied"
     NOT_FOUND = "not_found"
     UNKNOWN = "unknown"
+
+
+class ResearchCoverageDimension(StrEnum):
+    GEOGRAPHY = "geography"
+    INDUSTRY = "industry"
+    PRODUCT = "product"
+    EVIDENCE_CATEGORY = "evidence_category"
+
+
+class ResearchCoverageDisposition(StrEnum):
+    SUPPORTED = "supported"
+    EXPLICITLY_EXCLUDED = "explicitly_excluded"
+
+
+class ResearchCoverageFreshness(StrEnum):
+    UNKNOWN = "unknown"
+    FRESH = "fresh"
+    STALE = "stale"
+    INACCESSIBLE = "inaccessible"
+    CONFLICTING = "conflicting"
+
+
+def _bounded_research_text(value: object, maximum_utf8_bytes: int, *, allow_empty: bool = False) -> bool:
+    if not isinstance(value, str) or value != value.strip():
+        return False
+    try:
+        encoded = value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    if (not encoded and not allow_empty) or len(encoded) > maximum_utf8_bytes:
+        return False
+    if any(unicodedata.category(character) == "Cc" for character in value):
+        return False
+    return "http://" not in value.lower() and "https://" not in value.lower()
+
+
+def _valid_utc_timestamp(value: object, maximum_utf8_bytes: int = 64) -> bool:
+    if not _bounded_research_text(value, maximum_utf8_bytes):
+        return False
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() == timezone.utc.utcoffset(parsed)
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,6 +247,87 @@ class ResearchEvidence:
         if self.status==ResearchEvidenceStatus.VERIFIED and not all((self.verified_by,self.verified_at)):
             raise ValueError("Verified evidence requires independent verifier")
         if self.version<1: raise ValueError("Version must be positive")
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchCoverageAssertion:
+    """D03-governed, source-version-bound coverage metadata; no evidence bytes."""
+
+    assertion_id: str
+    source_id: str
+    source_version: int
+    assertion_version: int
+    scope: Scope
+    dimension: ResearchCoverageDimension
+    disposition: ResearchCoverageDisposition
+    claim_label: str
+    evidence_refs: tuple[str, ...]
+    freshness_state: ResearchCoverageFreshness
+    created_by: str
+    created_at: str
+    status: ResearchStatus = ResearchStatus.DRAFT
+    canonical_ref: str | None = None
+    taxonomy_id: str | None = None
+    taxonomy_version: str | None = None
+    coverage_period_start: str | None = None
+    coverage_period_end: str | None = None
+    limitations: str = ""
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+    version: int = 1
+
+    def __post_init__(self):
+        for key in ("assertion_id", "source_id", "created_by"):
+            if not _bounded_research_text(getattr(self, key), 128):
+                raise ValueError(f"{key} must be a non-empty identifier of at most 128 UTF-8 bytes")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("Foundation scope required")
+        for key in ("source_version", "assertion_version", "version"):
+            value = getattr(self, key)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{key} must be a positive integer")
+        object.__setattr__(self, "dimension", ResearchCoverageDimension(self.dimension))
+        object.__setattr__(self, "disposition", ResearchCoverageDisposition(self.disposition))
+        object.__setattr__(self, "freshness_state", ResearchCoverageFreshness(self.freshness_state))
+        object.__setattr__(self, "status", ResearchStatus(self.status))
+        if self.status not in {
+            ResearchStatus.DRAFT, ResearchStatus.REVIEWED,
+            ResearchStatus.APPROVED, ResearchStatus.REJECTED,
+        }:
+            raise ValueError("Coverage assertion status is outside its lifecycle")
+        if not _bounded_research_text(self.claim_label, 512):
+            raise ValueError("claim_label must be 1–512 UTF-8 bytes without URLs or control characters")
+        if not _bounded_research_text(self.limitations, 2048, allow_empty=True):
+            raise ValueError("limitations exceed the bounded metadata contract")
+        if not isinstance(self.evidence_refs, tuple) or not 1 <= len(self.evidence_refs) <= 50:
+            raise ValueError("Coverage assertion requires 1–50 evidence references")
+        if any(not _bounded_research_text(ref, 128) for ref in self.evidence_refs):
+            raise ValueError("Evidence references must be bounded opaque identifiers")
+        if len(set(self.evidence_refs)) != len(self.evidence_refs):
+            raise ValueError("Evidence references must be unique")
+        taxonomy_values = (self.canonical_ref, self.taxonomy_id, self.taxonomy_version)
+        if any(value is not None for value in taxonomy_values):
+            if not all(_bounded_research_text(value, 128) for value in taxonomy_values):
+                raise ValueError("Canonical and taxonomy references must be supplied as one bounded tuple")
+        if not _valid_utc_timestamp(self.created_at):
+            raise ValueError("created_at must be an aware UTC timestamp")
+        for key in ("coverage_period_start", "coverage_period_end"):
+            value = getattr(self, key)
+            if value is not None:
+                if not _bounded_research_text(value, 10):
+                    raise ValueError(f"{key} must be a valid ISO date")
+                try:
+                    date.fromisoformat(value)
+                except ValueError as exc:
+                    raise ValueError(f"{key} must be a valid ISO date") from exc
+        if self.coverage_period_start and self.coverage_period_end:
+            if date.fromisoformat(self.coverage_period_end) < date.fromisoformat(self.coverage_period_start):
+                raise ValueError("Coverage period end cannot precede its start")
+        if self.status in {ResearchStatus.REVIEWED, ResearchStatus.APPROVED}:
+            if not _bounded_research_text(self.reviewed_by, 128) or not _valid_utc_timestamp(self.reviewed_at):
+                raise ValueError("Reviewed coverage assertion requires a reviewer and aware UTC timestamp")
+            if self.reviewed_by == self.created_by:
+                raise ValueError("Coverage assertion requires independent review")
 
 
 @dataclass(frozen=True,slots=True)

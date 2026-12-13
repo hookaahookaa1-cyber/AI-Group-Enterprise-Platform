@@ -147,6 +147,54 @@ class PostgreSQLFoundationAuditStore:
             raise
 
 
+    def _lookup_audit_event_in_current_transaction(
+        self, expected: AuditEvent,
+    ) -> AuditEventLookupResult:
+        if not isinstance(expected, AuditEvent) or not expected.event_id:
+            return AuditEventLookupResult(
+                AuditEventLookupStatus.UNKNOWN_INCOMPLETE,
+                getattr(expected, "event_id", ""),
+                result_code="INVALID_LOOKUP_REQUEST",
+            )
+        try:
+            if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
+                return AuditEventLookupResult(
+                    AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
+                    result_code="READ_REPLICA_NOT_AUTHORITATIVE",
+                )
+            row = self._connection.execute(
+                """SELECT event_id,actor_id,action,resource_type,resource_id,scope_key,
+                          outcome,reason,occurred_at,correlation_id
+                   FROM audit_events WHERE event_id=%s""",
+                (expected.event_id,),
+            ).fetchone()
+        except Exception:
+            return AuditEventLookupResult(
+                AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
+                result_code="LOOKUP_UNAVAILABLE",
+            )
+        if row is None:
+            return AuditEventLookupResult(
+                AuditEventLookupStatus.NOT_FOUND_COMPLETE, expected.event_id,
+                result_code="PRIMARY_UNIQUE_INDEX_NOT_FOUND",
+            )
+        existing = AuditEvent(
+            row[0], row[1], row[2], row[3], row[4], row[5], row[6],
+            row[7], row[8] or "", row[9],
+        )
+        if any(
+            getattr(existing, key) != getattr(expected, key)
+            for key in AUDIT_EVENT_IMMUTABLE_FIELDS
+        ):
+            return AuditEventLookupResult(
+                AuditEventLookupStatus.FOUND_CONFLICT, expected.event_id,
+                event=existing, result_code="EVENT_ID_CONTENT_CONFLICT",
+            )
+        return AuditEventLookupResult(
+            AuditEventLookupStatus.FOUND_EXACT, expected.event_id,
+            event=existing, result_code="EXACT_MATCH",
+        )
+
     def lookup_audit_event(self, expected: AuditEvent) -> AuditEventLookupResult:
         """Read one exact event from the authoritative primary outside caller transactions."""
         if not isinstance(expected, AuditEvent) or not expected.event_id:
@@ -162,43 +210,18 @@ class PostgreSQLFoundationAuditStore:
             )
         try:
             with self._connection.transaction():
-                if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
-                    return AuditEventLookupResult(
-                        AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
-                        result_code="READ_REPLICA_NOT_AUTHORITATIVE",
-                    )
-                row = self._connection.execute(
-                    """SELECT event_id,actor_id,action,resource_type,resource_id,scope_key,
-                              outcome,reason,occurred_at,correlation_id
-                       FROM audit_events WHERE event_id=%s""",
-                    (expected.event_id,),
-                ).fetchone()
+                result = self._lookup_audit_event_in_current_transaction(expected)
         except Exception:
             return AuditEventLookupResult(
                 AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
                 result_code="LOOKUP_UNAVAILABLE",
             )
-        if row is None:
-            return AuditEventLookupResult(
-                AuditEventLookupStatus.NOT_FOUND_COMPLETE, expected.event_id,
-                result_code="PRIMARY_UNIQUE_INDEX_NOT_FOUND",
-            )
-        existing = AuditEvent(
-            row[0], row[1], row[2], row[3], row[4], row[5], row[6],
-            row[7], row[8] or "", row[9],
-        )
-        if any(getattr(existing, key) != getattr(expected, key) for key in AUDIT_EVENT_IMMUTABLE_FIELDS):
-            return AuditEventLookupResult(
-                AuditEventLookupStatus.FOUND_CONFLICT, expected.event_id,
-                event=existing, result_code="EVENT_ID_CONTENT_CONFLICT",
-            )
-        return AuditEventLookupResult(
-            AuditEventLookupStatus.FOUND_EXACT, expected.event_id,
-            event=existing, result_code="EXACT_MATCH",
-        )
+        return result
 
-    def append_audit_once(self, event: AuditEvent) -> AuditAppendReceipt:
-        """Own the outermost PostgreSQL transaction and return a typed result."""
+    def append_audit_once(
+        self, event: AuditEvent, *, allow_staged: bool = False,
+    ) -> AuditAppendReceipt:
+        """Return COMMITTED, or STAGED only for an explicitly atomic caller UoW."""
         fingerprint = audit_event_content_sha256(event) if isinstance(event, AuditEvent) else ""
         event_id = getattr(event, "event_id", "")
         if not isinstance(event, AuditEvent) or not isinstance(event_id, str) or not event_id.strip():
@@ -206,55 +229,93 @@ class PostgreSQLFoundationAuditStore:
                 AuditAppendStatus.REJECTED, event_id, fingerprint,
                 "PREWRITE_VALIDATION_REJECTED",
             )
+
         if self._connection.info.transaction_status != 0:
-            return AuditAppendReceipt(
-                AuditAppendStatus.UNKNOWN, event_id, fingerprint,
-                "CALLER_TRANSACTION_ACTIVE",
-            )
-        try:
-            with self._connection.transaction():
-                if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
+            if not allow_staged:
+                return AuditAppendReceipt(
+                    AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                    "CALLER_TRANSACTION_ACTIVE",
+                )
+            try:
+                transaction_ref = str(
+                    self._connection.execute("SELECT pg_current_xact_id()::text").fetchone()[0]
+                )
+            except Exception:
+                return AuditAppendReceipt(
+                    AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                    "COMMIT_OUTCOME_UNKNOWN",
+                )
+            lookup = self._lookup_audit_event_in_current_transaction(event)
+            if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
+                return AuditAppendReceipt(
+                    AuditAppendStatus.CONFLICT, event_id, fingerprint,
+                    "EVENT_ID_CONTENT_CONFLICT",
+                )
+            if lookup.status is AuditEventLookupStatus.UNKNOWN_INCOMPLETE:
+                return AuditAppendReceipt(
+                    AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                    lookup.result_code,
+                )
+            if lookup.status is AuditEventLookupStatus.NOT_FOUND_COMPLETE:
+                try:
+                    self.append_audit(event)
+                except Exception:
                     return AuditAppendReceipt(
                         AuditAppendStatus.UNKNOWN, event_id, fingerprint,
-                        "NOT_AUTHORITATIVE_PRIMARY",
+                        "COMMIT_OUTCOME_UNKNOWN",
                     )
-                self.append_audit(event)
+                verified = self._lookup_audit_event_in_current_transaction(event)
+                if verified.status is AuditEventLookupStatus.FOUND_CONFLICT:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.CONFLICT, event_id, fingerprint,
+                        "EVENT_ID_CONTENT_CONFLICT",
+                    )
+                if verified.status is not AuditEventLookupStatus.FOUND_EXACT:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                        verified.result_code or "LOOKUP_UNAVAILABLE",
+                    )
+            return AuditAppendReceipt(
+                AuditAppendStatus.STAGED, event_id, fingerprint,
+                "STAGED_IN_CALLER_UNIT_OF_WORK", transaction_ref=transaction_ref,
+            )
+
+        try:
+            with self._connection.transaction():
+                lookup = self._lookup_audit_event_in_current_transaction(event)
+                if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.CONFLICT, event_id, fingerprint,
+                        "EVENT_ID_CONTENT_CONFLICT",
+                    )
+                if lookup.status is AuditEventLookupStatus.UNKNOWN_INCOMPLETE:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                        lookup.result_code,
+                    )
+                if lookup.status is AuditEventLookupStatus.NOT_FOUND_COMPLETE:
+                    self.append_audit(event)
+                    verified = self._lookup_audit_event_in_current_transaction(event)
+                    if verified.status is not AuditEventLookupStatus.FOUND_EXACT:
+                        raise RuntimeError("Foundation audit append read-back was not exact")
             return AuditAppendReceipt(
                 AuditAppendStatus.COMMITTED, event_id, fingerprint,
-                "COMMITTED_INSERTED",
+                "ALREADY_COMMITTED" if lookup.status is AuditEventLookupStatus.FOUND_EXACT else "COMMITTED_INSERTED",
             )
         except DuplicateRecordError:
             lookup = self.lookup_audit_event(event)
             if lookup.status is AuditEventLookupStatus.FOUND_EXACT:
-                return AuditAppendReceipt(
-                    AuditAppendStatus.COMMITTED, event_id, fingerprint,
-                    "ALREADY_COMMITTED",
-                )
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ALREADY_COMMITTED")
             if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
-                return AuditAppendReceipt(
-                    AuditAppendStatus.CONFLICT, event_id, fingerprint,
-                    "EVENT_ID_CONTENT_CONFLICT",
-                )
-            return AuditAppendReceipt(
-                AuditAppendStatus.UNKNOWN, event_id, fingerprint,
-                "LOOKUP_UNAVAILABLE",
-            )
+                return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
+            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "LOOKUP_UNAVAILABLE")
         except Exception:
             lookup = self.lookup_audit_event(event)
             if lookup.status is AuditEventLookupStatus.FOUND_EXACT:
-                return AuditAppendReceipt(
-                    AuditAppendStatus.COMMITTED, event_id, fingerprint,
-                    "ACK_LOSS_CONFIRMED",
-                )
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ACK_LOSS_CONFIRMED")
             if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
-                return AuditAppendReceipt(
-                    AuditAppendStatus.CONFLICT, event_id, fingerprint,
-                    "EVENT_ID_CONTENT_CONFLICT",
-                )
-            return AuditAppendReceipt(
-                AuditAppendStatus.UNKNOWN, event_id, fingerprint,
-                "COMMIT_OUTCOME_UNKNOWN",
-            )
+                return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
+            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "COMMIT_OUTCOME_UNKNOWN")
 
 
     def list_audit_events(

@@ -45,6 +45,11 @@ from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
 from tia.research_integration.contracts import ResearchReadOutcome
+from tia.research_integration.coverage_assessment import (
+    TIAResearchCoverageEvidenceReader,
+    TIAResearchCoverageAssessment,
+)
+from tia.research_integration.planner import TIAResearchCoveragePlanBuilder
 from tia.research_integration.link_repository_port import ResearchProjectLinkRepository
 from tia.research_integration.ports import D03ResearchReadPort
 
@@ -201,6 +206,25 @@ class TIAApplication:
         return self.research_read_port.list_approved_sources(
             context, scope=request.scope, purpose=purpose,
             correlation_id=correlation_id, page_size=page_size, cursor=cursor,
+        )
+
+    def assess_d03_research_coverage_as(
+        self, context, *, request_id, business_id, correlation_id,
+    ) -> TIAResearchCoverageAssessment:
+        """Return a read-only descriptive D03 coverage assessment for one request version.
+
+        TIA request authorization and D03's own research.read authorization
+        remain separate gates. The assessment is in-memory only and never
+        selects sources or promotes UNKNOWN coverage.
+        """
+        if self.research_read_port is None:
+            raise TIAResearchIntegrationError("D03 Research read port is not configured")
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        plan = TIAResearchCoveragePlanBuilder().build(request)
+        return TIAResearchCoverageEvidenceReader(self.research_read_port).assess(
+            plan, context, correlation_id=correlation_id,
         )
 
     def read_d03_active_project_as(

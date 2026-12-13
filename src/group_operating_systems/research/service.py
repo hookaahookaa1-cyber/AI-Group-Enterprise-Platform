@@ -633,25 +633,26 @@ class ResearchIntelligenceApplicationService:
                         else:
                             snapshot = self._read_snapshot(approved)
                             start = 0
+                            cursor_valid = True
                             if cursor is not None:
-                                decoded = self._decode_read_cursor(cursor)
-                                if decoded["query"] != fingerprint:
-                                    raise ResearchServiceError(
-                                        "Coverage read cursor does not match exact source/version set and Scope"
-                                    )
-                                if decoded["snapshot"] != snapshot:
+                                try:
+                                    decoded = self._decode_read_cursor(cursor)
+                                    if decoded["query"] != fingerprint or decoded["snapshot"] != snapshot:
+                                        cursor_valid = False
+                                    else:
+                                        ids = [item.assertion_id for item in approved]
+                                        if decoded["last"] not in ids:
+                                            cursor_valid = False
+                                        else:
+                                            start = ids.index(decoded["last"]) + 1
+                                except ResearchServiceError:
+                                    cursor_valid = False
+                                if not cursor_valid:
                                     page = ResearchReadPage(
                                         ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
-                                        snapshot, "assertion_id ASC", False, None, (),
+                                        None, "assertion_id ASC", False, None, (),
                                     )
-                                else:
-                                    ids = [item.assertion_id for item in approved]
-                                    if decoded["last"] not in ids:
-                                        raise ResearchServiceError(
-                                            "Coverage cursor position is not in the pinned assertion snapshot"
-                                        )
-                                    start = ids.index(decoded["last"]) + 1
-                            if cursor is None or decoded["snapshot"] == snapshot:
+                            if cursor is None or cursor_valid:
                                 page_items = approved[start:start + page_size]
                                 terminal = start + len(page_items) >= len(approved)
                                 next_cursor = None

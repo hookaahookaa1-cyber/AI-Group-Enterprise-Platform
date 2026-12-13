@@ -1,0 +1,120 @@
+# W1 D05 EC-02 — 11-row authorization producer closure matrix
+
+**Date:** 2026-12-13  
+**Main baseline:** `ebd42c1bfa75301b93bd340c087d9877dc48982e`  
+**Status:** BOUNDED SOURCE-TO-SINK MATRIX PREPARED — ALL 11 D05 ROWS REMAIN UNKNOWN / NOT_PROVABLE  
+**Scope:** FND-003–011 and FND-028–029 only  
+**Authority:** DEC-AUTH-001 / DEC-AUTH-002 interim departmental decision-surrogate authority; this document is an evidence reconciliation, not a new D05 witness-eligibility approval.
+
+## 1. Executive disposition
+
+This matrix joins the latest source, caller, actor, permission, scope, event-sink and test evidence for the 11 EC-02 rows. It does **not** promote any row to CONFORMANT or WITNESS_REQUIRED and does not close W1.
+
+The current evidence is materially better than the earlier bounded census:
+
+- PR #1450 corrects the TIA missing-Business path: it raises the local TIA authorization error before calling Foundation and emits no FND-003 event.
+- PR #1452 proves exact FND-029 event tuples for the 17 permission IDs in the bounded TIA existing-Business caller subset.
+- PR #1454 proves exact event tuples for all nine `AccessController.require` branches FND-003–011.
+- PR #1456 proves exact event tuples for all eight `ScopedAccessMixin.require_scope` denial branches and its allowed FND-029 branch.
+- D04/D02 have bounded EC-02 permission-input and synchronous append decisions. Those decisions do not prove complete callers, live catalogue membership, production composition, stable identity across retries/restarts, or durable denied-event visibility.
+
+**Disposition remains 11 UNKNOWN / NOT_PROVABLE rows:** FND-003–011 (nine rows) and FND-028–029 (two rows).
+
+## 2. Shared source-to-sink facts
+
+### 2.1 FND-003–011 producer
+
+- **Producer:** `src/group_foundation/access_control.py::AccessController.require`.
+- **Foundation binding:** `FoundationApplication.__init__` constructs `AccessController(self.repository)`; the four bounded direct `FoundationApplication` call expressions are `check_business_access_as`, `get_business_as`, `check_business`, and `transition_incident_as`.
+- **Additional candidate callers:** `AuthorizedPlatformCommandService` has six injected `self.access.require` expressions. Its actor is derived from `request_guard.bind(request)` and `context.principal.employee_id`; the six permission constants are `platform.event.publish`, `platform.schedule.manage` (two calls), `platform.schedule.audit.read` (two calls), and `platform.dead_letter.read`. No non-test production Foundation binding for this injected controller was established in the bounded composition review.
+- **Fan-in:** `list_businesses_as` calls `check_business_access_as` for each candidate Business; `list_companies_as` delegates through that path. They are fan-in, not new direct `AccessController.require` expressions.
+- **Actor:** the method receives `actor_id`. Trusted facade paths derive it from `_trusted_employee_id(context)`; `check_business` is a compatibility-style raw-actor entry point and does not itself validate a `TrustedRequestContext`. Injected service calls derive the employee ID from a verified request context, but their concrete Foundation binding is unproven.
+- **Permission/action:** the exact validated caller-supplied `permission` string. FND-003 is emitted before active-catalogue lookup; FND-004–011 are reached after an ACTIVE catalogue definition is found. D04-W1-EC02-002 bounds the identifier grammar to 128 UTF-8 bytes, case-preserving ASCII segmented identifiers, without normalization or truncation.
+- **Resource/scope:** `resource_type="business"`, `resource_id=business_id`, `scope_key="business:" + business_id`.
+- **Destination:** Foundation `AuditEvent` through the repository's typed `append_audit_once` path. This is the Foundation audit store, not D03 and not an independently proven witness/anchor destination.
+- **Append behavior:** allowed FND-011 requires a matching COMMITTED receipt (or the narrowly approved, explicitly opted-in PostgreSQL STAGED UoW case). Denied/not-found rows preserve the original denial even when append is unconfirmed; only a fixed payload-free diagnostic is attempted. No durable denial-gap outbox/quarantine is currently established.
+- **Caller completeness:** four direct Foundation facade expressions and six injected service expressions are bounded source findings, not a complete public/external ingress census. Active runtime catalogue membership and production composition remain unproven.
+
+### 2.2 FND-028–029 producer
+
+- **Producer:** `src/group_foundation/scoped_access.py::ScopedAccessMixin.require_scope`.
+- **Foundation binding:** direct Foundation facade calls delegate to the Foundation `AccessController`; other source callsites use injected authorizer Protocols. The broader draft schedule records 43 `require_scope` call expressions across 37 source files; 38 injected authorizer bindings remain unproven. The Group Tool builder path has no established non-test composition caller in the bounded search.
+- **TIA caller subset:** `src/tia/application.py` contains 23 source expressions: seven direct `_authorize` calls and sixteen `_authorize_business` calls. The actor is `context.principal.employee_id` from `TrustedRequestContext`. The 16 business-helper calls construct `Scope(business.group_id, business.company_id, business.business_id)` and enter the scoped producer only when the Business exists. If it is missing, the helper raises `TIAAuthorizationError("Business scope is not available")` locally and emits no Foundation event.
+- **TIA permissions:** the bounded 17-value set is `tia.request.create`, `tia.request.read`, `tia.request.transition`, `tia.counterparty.create`, `tia.counterparty.read`, `tia.evidence.add`, `tia.discovery.run`, `tia.website.inspect`, `tia.verification.record`, `tia.rfq.create`, `tia.rfq.read`, `tia.rfq.submit`, `tia.offer.receive`, `tia.offer.read`, `tia.analysis.run`, `tia.risk.review`, and `tia.report.generate`. This is a bounded TIA source subset, not a finite global permission catalogue.
+- **Actor/action/scope:** the producer receives `actor_id`, exact validated `permission`, and a typed Foundation `Scope`. Resource type, resource ID and `scope_key` are derived from that Scope (Business, else Company, else Group); no parsing of opaque scope strings is approved.
+- **Destination:** Foundation `AuditEvent` through `append_audit_once`, with no proven independent witness/anchor delivery.
+- **Append behavior:** allowed FND-029 requires a matching COMMITTED receipt. The STAGED exception is limited to explicitly opted-in PostgreSQL Foundation Workforce/Scoped Authorization callsites with proven same-connection UoW atomicity; TIA/injected Protocol calls retain `allow_staged=False`. Denied/not-found outcomes remain primary if append is unconfirmed; diagnostics are best-effort only.
+- **Caller completeness:** the 23 TIA calls and broader 43-call schedule are bounded source evidence. The concrete Foundation binding of the 38 injected authorizer callsites, active runtime catalogue contents, external ingress and production composition remain unproven.
+
+## 3. Eleven-row closure matrix
+
+| D05 row | Producer branch and trigger | Caller / actor evidence | Permission / action | Resource and scope | Event destination and append semantics | Current proof | Remaining closure evidence |
+|---|---|---|---|---|---|---|---|
+| **FND-003** | `AccessController.require`: requested Business is absent. This check precedes catalogue lookup. | Four direct Foundation facade calls are bounded. Trusted facade paths use `_trusted_employee_id(context)`; `check_business` accepts raw `actor_id`. Six injected service calls are candidates only. TIA missing-Business calls fail locally and are **not** FND-003. | Caller-supplied validated permission; not proven to be an ACTIVE catalogue ID on this branch. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent via `append_audit_once`; denial append is best-effort and preserves `RecordNotFoundError`. | #1454 branch tuple; #1450 negative TIA missing-Business regression; D04 permission grammar. | Exhaust public/external callers; prove actor lineage and Foundation composition; define durable denial-gap handling; same-event/restart semantics. |
+| **FND-004** | Permission missing from catalogue or not ACTIVE. | Same bounded `AccessController.require` caller family; caller completeness and injected bindings remain open. | Exact validated caller permission; catalogue lookup proves missing/inactive for this branch, not global caller membership. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple; D04/D02 EC-02 input validation. | Full callers and permission values; authoritative catalogue snapshot; actor/scope provenance; durable denial gap and recovery evidence. |
+| **FND-005** | Active permission exists, but actor is not a registered employee. | Same caller family; actor is method argument, with trusted and raw compatibility paths distinguished above. | Exact validated permission with ACTIVE definition on this path. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple. | Full callers, actor trust and production binding; append-failure/restart proof; D05 row-level disposition. |
+| **FND-006** | No active role assignment covers the Business. | Same caller family; method actor is checked against active assignment scope. | Exact validated ACTIVE permission. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple. | Full callers; exact assignment/Business scope lineage for each call; durable denial gap and source-to-sink proof. |
+| **FND-007** | No active role-permission mapping covers the action and Business. | Same caller family; role resolution is performed from the actor's active assignments. | Exact validated ACTIVE permission; action is the same permission ID checked by the role mapping. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple. | Full callers; authoritative mapping/catalogue state and composition; denial-gap recovery proof. |
+| **FND-008** | A workforce identity row exists for the employee but its status is not ACTIVE. Absence of an identity row does not trigger this denial branch. | Same caller family; actor is method argument; identity is resolved for that employee. | Exact validated ACTIVE permission. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple, including independent inactive-identity branch setup. | Full callers; identity-to-employee provenance and production binding; append-failure/restart and durable denial-gap proof. |
+| **FND-009** | No active permission grant matches actor, permission and Business. | Same caller family; actor/permission/Business tuple is checked against active grants. | Exact validated ACTIVE permission. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple with independent no-grant case. | Full callers; authoritative grant/catalogue snapshot and actor scope; durable denial-gap recovery. |
+| **FND-010** | Permission is Owner-reserved and no approved matching Owner approval exists for the same action and Business scope. | Same caller family; Owner approval is checked against exact permission and Business scope. | Exact validated ACTIVE permission whose definition is Owner-reserved. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; denial append best-effort; preserves `AccessDeniedError`. | #1454 exact branch tuple. | Full callers; exact Owner approval source and production catalogue binding; durable denial-gap recovery. |
+| **FND-011** | All preceding `AccessController.require` checks pass. | Same caller family; trusted and raw compatibility paths remain distinct; six injected service bindings remain unproven. | Exact validated ACTIVE permission. | Business / requested `business_id` / `business:{business_id}`. | Foundation AuditEvent; protected operation proceeds only after matching COMMITTED receipt; unconfirmed append raises `AuditAppendNotConfirmedError`. STAGED is limited to explicitly opted-in PostgreSQL same-UoW paths. | #1454 exact allowed tuple; D02-W1-EC02-003/004 bounded receipt contract. | Prove complete callers, active catalogue, exact same-UoW composition for any STAGED caller, and same-event/restart semantics. |
+| **FND-028** | `require_scope`: one of eight scope/authorization denial conditions (missing/inconsistent scope; missing/inactive permission; unknown employee; no assignment; no role mapping; inactive identity; no exact grant; missing Owner approval). | TIA subset: 23 expressions, trusted actor from request context; 16 Business helper calls enter this producer only when Business exists. Broader schedule: 43 expressions / 37 files; 38 injected bindings unproven. | Exact validated caller permission; TIA's 17 IDs are a bounded subset only. | Typed `Scope`; producer derives resource type, resource ID and scope key from Group/Company/Business ancestry. | Foundation AuditEvent via `append_audit_once`; denial/not-found is preserved if append is unconfirmed; only fixed payload-free diagnostic, no durable incident delivery. | #1456 all eight denial tuples; #1452 exact FND-029 TIA caller subset; #1450 missing-Business separation. | Complete caller/composition graph; active catalogue snapshot; exact actor and Scope lineage; durable denied-event gap path; typed read-back/restart evidence. |
+| **FND-029** | `require_scope`: all scope and authorization checks pass. | Same caller population as FND-028; TIA actor is trusted context principal. No injected Protocol binding is inferred from interface shape or tests. | Exact validated caller permission; TIA 17-value set is not global. | Typed `Scope`; resource and scope key are derived from its exact Group/Company/Business members. | Foundation AuditEvent; protected operation requires matching COMMITTED receipt. STAGED only for explicitly opted-in PostgreSQL same-connection UoW callsites; TIA remains default false. | #1456 allowed tuple; #1452 exact actor/action/resource/scope/outcome for 17 TIA IDs; D02-W1-EC02-003/004. | Complete callers, active catalogue and production composition; prove same-UoW binding per opted-in call; exact same-event resolution and restart semantics. |
+
+## 4. D02 R1 / R2 / R8 — what this matrix does and does not close
+
+| Requirement | Current evidence | Disposition |
+|---|---|---|
+| **R1 — source-specific stable identity / preimage** | Authorization event IDs are opaque UUIDs. The same event object/ID is used for the append attempt and its in-call exact confirmation. A later caller invocation is a new authorization evaluation with a new ID; there is no durable source intent or stable retry identity across process restart. | **OPEN** globally and for durable denial-gap recovery. Do not invent a universal ID derivation. |
+| **R2 — immutable fields, classification, bounds and canonicalization** | EC-02 permission grammar is bounded at 128 UTF-8 bytes and the typed receipt fingerprints the canonical immutable AuditEvent fields. This is a source-specific input/minimization decision, not a Group-wide D04 allowlist/bounds decision for all event families and fields. | **OPEN** globally; EC-02 permission-input sub-gap is bounded, not global closure. |
+| **R8 — exhaustive source/stream and producer-to-sink map** | The reproducible AST census scanned 411 Python files with zero parse errors and reported 82 constructor expressions, 66 constructor-containing callables, 92 same-class/module caller candidates, 560 audit-like calls, 61 audit/witness type declarations and 24 audit-like port declarations. Three constructor expressions are read-model reconstruction; 79 producer callsites remain. This matrix closes no population-completeness claim for non-Foundation ports, injected composition or external runtime ingress. | **OPEN**. D05's 11 rows remain UNKNOWN / NOT_PROVABLE. |
+
+R3/R5/R4/R6/R7 source-specific reference-adapter decisions must remain within their recorded boundaries. SQLite, in-memory and PostgreSQL evidence must not be generalized across adapters or producers.
+
+## 5. D01 denied-event gap — required permanent handling boundary
+
+The current synchronous authorization contract preserves the primary denial/not-found result if the Foundation audit append is rejected, UNKNOWN, conflicting, malformed or otherwise unconfirmed. That behavior must remain unchanged.
+
+The current fallback is only a fixed, payload-free diagnostic. It is **not** a durable incident, quarantine, outbox receipt or notification. The existing D01 decisions explicitly leave durable denied-event visibility OPEN.
+
+Recommended bounded design for D01/D02/Architecture-Security review:
+
+1. Reuse the existing shared Operations incident/outbox boundary; do not create a parallel event bus or a second authoritative audit history.
+2. Record only a minimized gap reference: original opaque event ID, canonical content fingerprint, producer family, fixed failure code/type, and occurrence/correlation reference. Do not copy the full denial payload, raw exception, credentials or provider data into the gap record.
+3. The gap record must be durably acknowledged by a failure domain that is not the same failing audit transaction/store. A same-connection/same-transaction write is not independent evidence of a gap.
+4. Reconciliation may inspect only the original event ID and exact immutable-content fingerprint. It must never retry the authorization decision, invent a replacement event ID, or treat absence as proven when the selected adapter cannot establish complete exact absence.
+5. Keep the original AccessDeniedError / RecordNotFoundError as the caller-visible result regardless of gap-record success. A gap-record failure must not authorize the operation or soften the denial.
+6. Require fresh authorization for gap inspection/resolution and preserve executor/reviewer separation. Use existing least-privilege Operations/incident workflow where its contract is proven.
+7. No production store, provider, credential, monitoring service or physical failure-domain topology is selected here. A provider-neutral reference contract and deterministic tests may be prepared; production durability/activation remains separately gated.
+
+**Decision state:** this is a D01 decision-surrogate recommendation for cross-domain challenge, not an accepted runtime design. It does not claim a durable path exists today.
+
+## 6. Ordered closure work
+
+1. **D05:** use this matrix as the row-level work register; complete exact ingress/composition and authoritative permission-catalogue evidence. Keep the 11 rows UNKNOWN until each row's caller, actor, action, scope and sink are proven.
+2. **D02:** complete source-specific R1/R2/R8 semantics without a universal identity or metadata policy. Preserve adapter-specific R3/R5/R7/R4/R6 limits.
+3. **D01:** obtain bounded agreement on the minimized denial-gap record, existing Operations/outbox destination, failure-domain requirement and reconciliation semantics. Do not alter the original denial.
+4. **D04:** review metadata minimization and records lifecycle within its mandate; no retention/deletion rule is inferred here.
+5. **Architecture/Security:** challenge the failure-domain and exact-scope design. This internal review is not independent certification.
+6. **W1/W2:** W1 remains OPEN / BLOCKING W2. W2 preflight and contract preparation may continue, but W2 runtime/schema/queue implementation does not start before W1 exit evidence and the controlling gate are accepted.
+7. **Parallel TIA:** continue only bounded non-production slices with approved D03/D02/domain contracts. No live provider, external outreach, paid usage, production integration or deployment is authorized by this matrix.
+
+## 7. Evidence references
+
+- `docs/implementation/W1_D05_EC02_PERMISSION_BOUNDARY_RECONCILIATION_2026-12-13.md`
+- `docs/implementation/W1_FND003_011_ACCESSCONTROLLER_SOURCE_CALLER_CHARACTERIZATION_2026-12-08.md`
+- `docs/implementation/W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md`
+- `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md`
+- `docs/implementation/W1_D05_EC09_AST_CENSUS_DELTA_2026-12-12.md`
+- `docs/implementation/D02_W1_EC02_SYNC_AUTHORIZATION_AUDIT_APPEND_DECISION_2026-12-13.md`
+- `docs/implementation/D01_W1_EC02_SYNC_AUTHORIZATION_AUDIT_UNCERTAINTY_DECISION_2026-12-13.md`
+- `docs/implementation/D01_W1_EC02_ATOMIC_UOW_DENIAL_GAP_DECISION_2026-12-13.md`
+- `docs/architecture/ARCHSEC_W1_EC02_SYNC_AUTHORIZATION_APPEND_CHALLENGE_2026-12-13.md`
+- Master Execution Plan §§17.119–17.127; Issue #521.
+
+## 8. Non-claims
+
+This document does not: close any of the 11 D05 rows; close global D02 R1/R2/R8; implement a durable denial-gap store/outbox; approve a witness bridge or resolver; establish production permission-catalogue contents or production composition; select a provider/database/KMS/monitoring service; change permissions, schemas, retention or credentials; accept W0/W1/W2; or authorize production activation.
+
+**Current gate:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. TIA bounded product development remains parallel and NON-PRODUCTION.

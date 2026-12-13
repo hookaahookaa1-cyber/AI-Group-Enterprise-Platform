@@ -201,3 +201,13 @@ The helper caller inventory has also been refreshed against current main: Govern
 ### EC-05 supplemental source — D05-W1-EC05-002 (2026-12-13)
 
 The exact D03 read action `research.source.coverage.read` / `research_source_coverage_collection` is now classified FOUNDATION_ONLY under existing `research.read`. It is a read of approved source-version-bound coverage metadata only; no assertion lifecycle write, evidence download/export, external transfer or new permission is included. See `D05_W1_EC05_TIA_RESEARCH_COVERAGE_READ_ACTION_DECISION_2026-12-13.md`.
+
+
+### EC-02 supplemental system capability — 2026-12-13
+
+D05-W1-EC02-002 classifies `foundation.authorization.denial_gap.record` / `authorization.denial_gap.record` as a system-only FOUNDATION_ONLY operational pointer record under EC-02. It does not emit a replacement AuditEvent, create a human permission, close FND-003–011/FND-028–029 rows, or authorize runtime. The D04/D02/Architecture logical contracts are recorded separately; Owner topology remains open.
+
+
+### EC-02 supplemental system capability — 2026-12-13
+
+D05-W1-EC02-002 classifies `foundation.authorization.denial_gap.record` / `authorization.denial_gap.record` as a system-only FOUNDATION_ONLY operational pointer record under EC-02. It does not emit a replacement AuditEvent, create a human permission, close FND-003–011/FND-028–029 rows, or authorize runtime. The D04/D02/Architecture logical contracts are recorded separately; Owner topology remains open.

@@ -3622,3 +3622,13 @@ Exact-head validation on `5dd1a09851d30876dc711f6721b26fc76607d6e2`:
 - Project Activity Ledger — run #49132891441: succeeded.
 
 Scope remains read-only and non-production: no assertion create/review/approve path, taxonomy/freshness authority, MATCH/NO_MATCH inference, source selection, TIA persistence, external provider, paid use, PostgreSQL implementation of this feature or production integration. This does not alter Group phase gates: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility and global D02 R1/R2/R8 remain open.
+
+
+### 17.133 W1 denial-gap logical contract accepted — 2026-12-13
+
+D05-W1-EC02-002 classifies the system-only denial-gap capability as EC-02 FOUNDATION_ONLY; D04-W1-EC02-004 approves the minimized record field/scope contract; D02-W1-EC02-006 accepts source-event-ID/fingerprint idempotency and the typed Operations receipt; ARCHSEC-W1-EC02-006 reviewed the logical contract with conditions; D01-W1-EC02-005 accepts the logical design. This closes the logical decision prerequisites only. No runtime is authorized. Owner-reserved physical failure-domain/backup/restore topology, authenticated system identity issuance/binding, trusted Operations create/read-back implementation, failure-injection/restart evidence, D02 R8 injected callers and the 11 D05 row-level source proofs remain open. W1/#521 remains OPEN / BLOCKING W2; W2 remains BLOCKED / NOT ACCEPTED.
+
+
+### 17.133 W1 denial-gap logical contract accepted — 2026-12-13
+
+D05-W1-EC02-002 classifies the system-only denial-gap capability as EC-02 FOUNDATION_ONLY; D04-W1-EC02-004 approves the minimized record field/scope contract; D02-W1-EC02-006 accepts source-event-ID/fingerprint idempotency and the typed Operations receipt; ARCHSEC-W1-EC02-006 reviewed the logical contract with conditions; D01-W1-EC02-005 accepts the logical design. This closes the logical decision prerequisites only. No runtime is authorized. Owner-reserved physical failure-domain/backup/restore topology, authenticated system identity issuance/binding, trusted Operations create/read-back implementation, failure-injection/restart evidence, D02 R8 injected callers and the 11 D05 row-level source proofs remain open. W1/#521 remains OPEN / BLOCKING W2; W2 remains BLOCKED / NOT ACCEPTED.

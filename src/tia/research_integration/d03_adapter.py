@@ -72,7 +72,7 @@ class D03ResearchApplicationServiceAdapter:
             assertion_version=assertion.assertion_version,
             scope=assertion.scope,
             dimension=assertion.dimension.value,
-            disposition=assertion.disposition.value,
+            coverage_disposition=assertion.coverage_disposition.value,
             claim_label=assertion.claim_label,
             evidence_refs=assertion.evidence_refs,
             freshness_state=assertion.freshness_state.value,

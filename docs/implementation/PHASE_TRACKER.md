@@ -3527,3 +3527,15 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Source ACK remains a separate transaction and follows only exact COMMITTED confirmation. UNKNOWN, CONFLICT and deterministic pre-write REJECTED outcomes are held under D01-W1-EC09-003; no automatic retry, model/provider replay or release.
 - The next implementation increment is one integrated runtime/schema/test batch for FND-079 only, preserving the existing D04 reason allowlist and D05 action/outcome pairs. Reference adapter tests do not establish production durability.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## FND-079 D02/D01 typed append acknowledgement and durable quarantine — merged 2026-12-13
+
+- PR #1424 merged to main as `a9996be7dc1efc215774ee992ee12eb854081961`; exact tested head `dd864affe2d4d603a9b58baffcf5682d8fd406bf`.
+- Implemented typed Foundation append receipt `tia.foundation.audit-append.v1`, exact immutable event lookup via unique event-ID index, canonical SHA-256 event fingerprint and transaction-owner append-once. A caller-owned active transaction returns UNKNOWN/NOT_OWNED without mutation; exact lookup requires idle connection and authoritative primary.
+- Added InMemory/SQLite reference implementations with explicitly non-production semantics.
+- Added TIA migration 0016: immutable FND-079 source outbox preimage, one-time actor freeze, append-only outbox, terminal PENDING -> DELIVERED / QUARANTINED states, bounded hold codes and first-held timestamp.
+- FND-079 relay now uses typed lookup/append results, verifies event ID/fingerprint/schema/result code, ACKs source only after exact confirmation/COMMITTED, quarantines UNKNOWN/incomplete/conflict/pre-write rejection, excludes quarantined rows from ordinary scheduling and refuses direct relay of held rows. Read-only quarantine list/snapshot count added; no release/replay/repair path.
+- Exact-head checks all passed: Foundation Audit Contract #49044353791; TIA Agent Runtime #49044353703; PostgreSQL Persistence Conformance #49044353832; Final Enterprise Batch #49044353805; D05 AST Census #49044353792; Append Event #49044353815 and #49044348541.
+- Full evidence and limitations: `W1_FND079_D02_D01_RUNTIME_IMPLEMENTATION_RECONCILIATION_2026-12-13.md`. Quarantined rows remain held pending a separately approved read-only reconciliation/release design. Migration 0016 is committed but not applied to production.
+- This closes only the bounded FND-079 D01/D02 slice. Global D02 R1/R2/R3/R5, remaining D05 UNKNOWN/non-Foundation producer coverage and cross-producer conformance remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

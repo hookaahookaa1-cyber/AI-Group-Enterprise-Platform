@@ -23077,3 +23077,14 @@
 - `2be19d52e23d` docs(tia): correct postgres workforce integration gap
 
 <!-- activity-event:push:2be19d52e23d1844b28924d9269f733ac4cb9cc7 -->
+
+## 2026-12-13T23:45:44.650Z — PR #1486 synchronize: docs(tia): identify governed PostgreSQL Discovery write-path prerequisite
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2be19d52e23d1844b28924d9269f733ac4cb9cc7
+- Base: main
+- Merged: false
+- Merge commit: b109035f77c4ba2fc65de263516f067f2028610e
+
+<!-- activity-event:pull_request:synchronize:5811418852:2be19d52e23d1844b28924d9269f733ac4cb9cc7 -->

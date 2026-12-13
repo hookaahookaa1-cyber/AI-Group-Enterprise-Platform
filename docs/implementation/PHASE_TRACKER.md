@@ -3598,3 +3598,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - FND-074 must append to the same Foundation audit table and same transaction as Company/Business/provisioning writes. A standalone `append_audit_once` call inside the active transaction is explicitly incompatible and must not be used as a workaround.
 - Remaining prerequisites: D04 reason/identity/correlation field disposition; D01 durable UNKNOWN ownership/reconciliation; D05 confirmation of the exact EC-07 mapping; correction of the generic SQLite reference adapter gaps; fresh internal Architecture/Security review after those changes.
 - Next: bounded reference-adapter correction proposal and tests; then same-system-of-record integration and actual process-restart characterization. FND-074 remains PARTIAL / OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## FND-074 cross-domain source-specific design checkpoint — 13 December 2026
+
+- D04-W1-FND074-001 approves an empty audit `reason`, retains only the exact Owner employee actor, approval Group/Company scope, provisioning resource reference, `registered_planned` outcome, timestamp and opaque correlation reference, and permits `blueprint_id` plus `blueprint_version` as identity-derivation inputs. Correlation caller/size boundary and general retention/export remain open.
+- D01-W1-FND074-001 adopts UNKNOWN / NEEDS_RECONCILIATION, same-identity exact lookup and no-blind-retry. No durable incident queue, alert delivery or automatic recovery is claimed.
+- ARCHSEC-W1-FND074-001 accepts the design direction for continued SQLite reference planning only. Producer runtime integration remains blocked on reference-adapter correction, same-system-of-record integration, exact read-back, actual process restart, conflict preservation and correlation-bound proof. This is internal review, not independent assurance.
+- D02 design artifact: `W1_D02_FND074_TRANSACTION_BOUND_TYPED_APPEND_DESIGN_DECISION_2026-12-13.md`. D04/D01/Architecture-Security artifacts are recorded in the implementation and architecture decision folders.
+- Next bounded implementation: fix the generic SQLite reference adapter gaps; do not yet integrate the FND-074 producer or create a second audit table. FND-074 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.

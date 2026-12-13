@@ -121,10 +121,10 @@ The SQLite adapter must remain explicitly reference-only. Fixing these gaps does
 
 | Domain | Required bounded disposition before runtime producer integration |
 |---|---|
-| D04 | Ratify the FND-074 field allowlist above, empty reason, permitted correlation reference, identity derivation inputs/encoding, size bounds and records purpose. |
-| D05 | Reconfirm exact EC-07/FND-074 actor/resource/scope/outcome mapping and keep WITNESS_REQUIRED separate from Foundation append completion. |
-| D01 | Ratify the UNKNOWN/NEEDS_RECONCILIATION posture, same-identity recovery and no-blind-retry rule; define who may investigate and how evidence is retained. |
-| Architecture/Security | Re-review the transaction owner, staged receipt, exact lookup, conflict preservation, process restart and same-system-of-record design after the reference-adapter gaps are addressed. |
+| D04 | **Bounded decision recorded:** D04-W1-FND074-001 approves the exact field treatment, empty reason and use of `blueprint_id` + `blueprint_version` as identity-derivation inputs. Correlation caller/size boundary and general records lifecycle remain open. |
+| D05 | **Existing decision remains binding:** D05-W1-FND074-001 confirms EC-07, exact actor/resource/scope/outcome mapping and WITNESS_REQUIRED; no live witness mapping is implied. |
+| D01 | **Bounded decision recorded:** D01-W1-FND074-001 adopts UNKNOWN/NEEDS_RECONCILIATION, same-identity exact reconciliation and no-blind-retry. Durable incident/reconciliation runtime remains open. |
+| Architecture/Security | **Internal challenge recorded:** ARCHSEC-W1-FND074-001 accepts the design direction for continued reference planning and blocks producer runtime integration until the adapter, restart, exact-read and correlation conditions are proven. This is not independent assurance. |
 | Owner / phase governance | Owner retains W1 acceptance and any production/witness/provider/deployment decision. This record is not Owner acceptance. |
 
 ## 10. Non-authorization and next work
@@ -136,6 +136,6 @@ This design decision does not:
 - authorize production migration, external communication, paid usage, deployment or TIA activation;
 - close FND-074, global D02, D05, W1/#521 or any phase gate.
 
-**Next bounded work:** prepare D04/D01 source-specific dispositions and a testable SQLite reference-adapter correction proposal; then obtain a fresh internal Architecture/Security challenge before any producer runtime integration.
+**Next bounded work:** correct and test the generic SQLite reference-adapter gaps in a reference-only change. Then revalidate the same-system-of-record integration design and obtain a fresh internal Architecture/Security review of the tested adapter before FND-074 producer runtime integration.
 
 W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

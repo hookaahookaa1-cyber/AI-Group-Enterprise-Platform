@@ -72,6 +72,59 @@ class ResearchSourceMetadata:
 
 
 @dataclass(frozen=True, slots=True)
+class ResearchCoverageAssertionReference:
+    """Read-only reference to one D03-approved source-version coverage assertion."""
+
+    assertion_id: str
+    source_id: str
+    source_version: int
+    assertion_version: int
+    scope: Scope
+    dimension: str
+    coverage_disposition: str
+    claim_label: str
+    evidence_refs: tuple[str, ...]
+    freshness_state: str
+    status: str
+    version: int
+    canonical_ref: str | None = None
+    taxonomy_id: str | None = None
+    taxonomy_version: str | None = None
+    coverage_period_start: str | None = None
+    coverage_period_end: str | None = None
+    limitations: str = ""
+
+    def __post_init__(self) -> None:
+        for name in ("assertion_id", "source_id", "dimension", "coverage_disposition",
+                     "claim_label", "freshness_state", "status"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("source_version", "assertion_version", "version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be positive")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+        if self.status != "approved":
+            raise ValueError("TIA may consume only D03 APPROVED coverage assertions")
+        if self.dimension not in {"geography", "industry", "product", "evidence_category"}:
+            raise ValueError("unsupported coverage dimension")
+        if self.coverage_disposition not in {"supported", "explicitly_excluded"}:
+            raise ValueError("unsupported coverage disposition")
+        if self.freshness_state not in {"unknown", "fresh", "stale", "inaccessible", "conflicting"}:
+            raise ValueError("unsupported coverage freshness state")
+        if not isinstance(self.evidence_refs, tuple) or not 1 <= len(self.evidence_refs) <= 50:
+            raise ValueError("coverage evidence references must be a non-empty tuple of at most 50 IDs")
+        if len(set(self.evidence_refs)) != len(self.evidence_refs):
+            raise ValueError("coverage evidence references must be unique")
+        taxonomy_values = (self.canonical_ref, self.taxonomy_id, self.taxonomy_version)
+        if any(value is not None for value in taxonomy_values):
+            if not all(isinstance(value, str) and value.strip() for value in taxonomy_values):
+                raise ValueError("canonical and taxonomy references must be supplied together")
+
+
+@dataclass(frozen=True, slots=True)
 class ResearchProjectReference:
     project_id: str
     project_version: int

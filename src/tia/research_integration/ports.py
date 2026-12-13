@@ -27,6 +27,19 @@ class D03ResearchReadPort(Protocol):
     ) -> ResearchReadPage:
         ...
 
+    def list_approved_source_coverage(
+        self,
+        trusted_context: object,
+        *,
+        scope: Scope,
+        source_refs: tuple[tuple[str, int], ...],
+        purpose: str,
+        correlation_id: str,
+        cursor: str | None = None,
+        page_size: int = 100,
+    ) -> ResearchReadPage:
+        ...
+
     def read_active_project(
         self,
         trusted_context: object,

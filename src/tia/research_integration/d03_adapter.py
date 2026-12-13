@@ -10,6 +10,7 @@ from group_foundation.models import Scope
 
 from .contracts import (
     D03EvidenceStatus,
+    ResearchCoverageAssertionReference,
     ResearchEvidenceReference,
     ResearchProjectReference,
     ResearchReadOutcome,
@@ -63,6 +64,29 @@ class D03ResearchApplicationServiceAdapter:
         )
 
     @staticmethod
+    def _coverage_assertion(assertion) -> ResearchCoverageAssertionReference:
+        return ResearchCoverageAssertionReference(
+            assertion_id=assertion.assertion_id,
+            source_id=assertion.source_id,
+            source_version=assertion.source_version,
+            assertion_version=assertion.assertion_version,
+            scope=assertion.scope,
+            dimension=assertion.dimension.value,
+            coverage_disposition=assertion.coverage_disposition.value,
+            claim_label=assertion.claim_label,
+            evidence_refs=assertion.evidence_refs,
+            freshness_state=assertion.freshness_state.value,
+            status=assertion.status.value,
+            version=assertion.version,
+            canonical_ref=assertion.canonical_ref,
+            taxonomy_id=assertion.taxonomy_id,
+            taxonomy_version=assertion.taxonomy_version,
+            coverage_period_start=assertion.coverage_period_start,
+            coverage_period_end=assertion.coverage_period_end,
+            limitations=assertion.limitations,
+        )
+
+    @staticmethod
     def _project(project) -> ResearchProjectReference:
         return ResearchProjectReference(
             project_id=project.project_id,
@@ -98,6 +122,24 @@ class D03ResearchApplicationServiceAdapter:
             cursor=cursor, page_size=page_size,
         )
         return self._map_page(page, scope=scope, mapper=self._source)
+
+    def list_approved_source_coverage(
+        self, trusted_context, *, scope, source_refs, purpose, correlation_id,
+        cursor=None, page_size=100,
+    ) -> ResearchReadPage:
+        reader = getattr(self._service, "list_approved_source_coverage", None)
+        if not callable(reader):
+            raise D03ResearchAdapterError("D03 coverage-read application service is not configured")
+        page = reader(
+            trusted_context,
+            scope=scope,
+            source_refs=source_refs,
+            purpose=purpose,
+            correlation_id=correlation_id,
+            cursor=cursor,
+            page_size=page_size,
+        )
+        return self._map_page(page, scope=scope, mapper=self._coverage_assertion)
 
     def read_active_project(
         self, trusted_context, *, scope, purpose, correlation_id, project_id,

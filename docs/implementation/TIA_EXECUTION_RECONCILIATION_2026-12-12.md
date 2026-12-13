@@ -393,3 +393,10 @@ The earlier current-main reconciliation above correctly identified `tia.operatio
 ## D03 Batch-C planning status — 13 December 2026
 
 The concrete Batch-C source-coverage implementation design and internal Architecture/Security challenge are present. The challenge is REVIEWED-WITH-CONDITIONS for planning only. It does not authorize schema/runtime code. Before a separate implementation acceptance, resolve the exact D03 permission/audit action boundary, transaction ownership and typed append acknowledgement, source-version/evidence/scope binding, reviewer separation, and pinned complete-page read semantics. TIA remains a read-only D03 consumer; no TIA persistent write, live provider, paid use or external outreach is authorized.
+
+
+## 2026-12-13 — D03 Batch-C read-only coverage reference accepted
+
+D05-W1-EC05-002, D04-TIA-D03-C-001, D02-TIA-D03-C-001 and ARCHSEC-TIA-D03-C-002 define the bounded action `research.source.coverage.read`. The reference implementation adds a source-version-bound ResearchCoverageAssertion model/repository read, trusted application operation, dedicated typed Foundation audit sink and TIA adapter. The event is FOUNDATION_ONLY under existing `research.read`, carries only the approved metadata tuple and requires exact COMMITTED receipt before a COMPLETE page can return items. No retry/replay; failed audit confirmation suppresses successful items.
+
+No assertion lifecycle writes, taxonomy/freshness authority, source selection, TIA persistence, external provider, PostgreSQL or production integration. No MATCH/NO_MATCH may be inferred without approved taxonomy/freshness. Implementation branch: `feat/tia-d03-coverage-read-reference-20261213`; exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger are required.

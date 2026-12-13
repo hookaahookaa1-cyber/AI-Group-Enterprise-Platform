@@ -13,12 +13,18 @@ from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestCo
 from group_operating_systems.research.models import (
     ResearchSource, ResearchProject, ResearchEvidence, ResearchStatus,
     ResearchSourceType, ResearchTrustTier, ResearchEvidenceStatus,
-    ResearchReadOutcome,
+    ResearchReadOutcome, ResearchCoverageAssertion, ResearchCoverageDimension,
+    ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
 from group_operating_systems.research.repository import SQLiteResearchRepository
 from group_operating_systems.research.service import (
     ResearchIntelligenceApplicationService, ResearchServiceError,
 )
+from group_operating_systems.research.coverage_audit import ResearchCoverageAuditSink
+from group_foundation.repository import (
+    AuditAppendReceipt, AuditAppendStatus, audit_event_content_sha256,
+)
+from group_operating_systems.research.repository import ResearchRecordConflict, ResearchRecordNotFound
 
 
 def actor(employee="EMP-READER"):
@@ -33,6 +39,32 @@ def actor(employee="EMP-READER"):
         session_id="session:" + employee,
     )
 
+
+
+class CoverageAuditFake:
+    def __init__(self, confirmed=True):
+        self.confirmed = confirmed
+        self.calls = []
+
+    def record_coverage_read(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.confirmed
+
+
+class FoundationAppendFake:
+    def __init__(self, *, status=AuditAppendStatus.COMMITTED, wrong_fingerprint=False):
+        self.status = status
+        self.wrong_fingerprint = wrong_fingerprint
+        self.events = []
+
+    def append_audit_once(self, event):
+        self.events.append(event)
+        fingerprint = audit_event_content_sha256(event)
+        if self.wrong_fingerprint:
+            fingerprint = "0" * 64
+        return AuditAppendReceipt(
+            self.status, event.event_id, fingerprint, "TEST_RECEIPT",
+        )
 
 
 class TestCursorSigner:
@@ -66,6 +98,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             "record_research_event": lambda obj, **event: obj.events.append(event),
             "record_research_read": lambda obj, **event: obj.events.append(event),
         })()
+        self.coverage_audit = CoverageAuditFake()
         class ContextVerifier:
             def verify(self, context): return context
         class Authorizer:
@@ -90,6 +123,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             permission_refs={key: "permission:" + key for key in keys},
             clock=lambda: "2026-12-11T10:00:00Z",
             read_cursor_signer=TestCursorSigner(),
+            coverage_audit_sink=self.coverage_audit,
         )
 
     def tearDown(self):
@@ -262,6 +296,239 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         )
         self.assertEqual(evidence_page.outcome, ResearchReadOutcome.COMPLETE)
         self.assertEqual(evidence_page.items[0].status, ResearchEvidenceStatus.CAPTURED)
+
+    def add_verified_coverage_evidence(self, source_id, evidence_id):
+        evidence = ResearchEvidence(
+            evidence_id, "PROJ-COVERAGE", source_id, self.scope,
+            "https://registry.example.invalid/" + source_id,
+            "Official registry", "Coverage evidence", "2026-12-01",
+            "2026-12-11T10:00:00Z", "object://d03/" + evidence_id,
+            "a" * 64, "registry-v1", "manual", "EMP-CREATOR",
+        )
+        self.repo.create("evidence", evidence)
+        verified = replace(
+            evidence, status=ResearchEvidenceStatus.VERIFIED,
+            verified_by="EMP-REVIEWER", verified_at="2026-12-12T10:00:00Z",
+            version=2,
+        )
+        self.repo.save("evidence", verified, expected_version=1)
+        return verified
+
+    def add_approved_coverage_assertion(
+        self, source_id="SRC-COV", assertion_id="COV-1",
+        dimension=ResearchCoverageDimension.GEOGRAPHY,
+        coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
+        freshness_state=ResearchCoverageFreshness.FRESH,
+        evidence_id="EVD-COV-1",
+    ):
+        try:
+            source = self.repo.get("source", source_id)
+        except ResearchRecordNotFound:
+            source = self.add_approved_source(source_id)
+        self.add_verified_coverage_evidence(source_id, evidence_id)
+        draft = ResearchCoverageAssertion(
+            assertion_id=assertion_id, source_id=source_id,
+            source_version=source.version, assertion_version=1,
+            scope=self.scope, dimension=dimension,
+            coverage_disposition=coverage_disposition,
+            claim_label="Verified geography coverage",
+            evidence_refs=(evidence_id,), freshness_state=freshness_state,
+            created_by="EMP-CREATOR", created_at="2026-12-11T10:00:00Z",
+            canonical_ref="geo:PE", taxonomy_id="geo", taxonomy_version="1",
+        )
+        self.repo.create("coverage_assertion", draft)
+        reviewed = replace(
+            draft, status=ResearchStatus.REVIEWED,
+            reviewed_by="EMP-REVIEWER", reviewed_at="2026-12-12T10:00:00Z",
+            version=2,
+        )
+        self.repo.save("coverage_assertion", reviewed, expected_version=1)
+        approved = replace(reviewed, status=ResearchStatus.APPROVED, version=3)
+        self.repo.save("coverage_assertion", approved, expected_version=2)
+        return source, approved
+
+    def test_approved_source_coverage_read_is_exact_version_and_typed_audited(self):
+        source, assertion = self.add_approved_coverage_assertion()
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope, source_refs=((source.source_id, source.version),),
+            purpose="TIA coverage evaluation", correlation_id="corr-coverage-1",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(page.items, (assertion,))
+        self.assertEqual(len(self.coverage_audit.calls), 1)
+        self.assertEqual(self.coverage_audit.calls[0]["outcome"], ResearchReadOutcome.COMPLETE)
+        self.assertEqual(self.coverage_audit.calls[0]["scope"], self.scope)
+        self.assertEqual(len(self.coverage_audit.calls[0]["query_fingerprint"]), 64)
+        self.assertNotIn("purpose", self.coverage_audit.calls[0])
+
+    def test_coverage_read_preserves_denial_and_returns_no_items(self):
+        source, _ = self.add_approved_coverage_assertion()
+        page = self.service.list_approved_source_coverage(
+            actor("EMP-DENIED"), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="denied coverage read", correlation_id="corr-coverage-2",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.DENIED)
+        self.assertEqual(page.items, ())
+        self.assertEqual(self.coverage_audit.calls[-1]["outcome"], ResearchReadOutcome.DENIED)
+
+    def test_unconfirmed_coverage_audit_suppresses_complete_page(self):
+        source, _ = self.add_approved_coverage_assertion()
+        self.coverage_audit.confirmed = False
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="coverage audit outage", correlation_id="corr-coverage-3",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.UNKNOWN)
+        self.assertEqual(page.items, ())
+
+    def test_absent_coverage_assertion_is_complete_empty_not_no_match(self):
+        source = self.add_approved_source("SRC-EMPTY")
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="empty coverage", correlation_id="corr-coverage-4",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(page.items, ())
+
+    def test_coverage_read_rejects_stale_source_version(self):
+        source, _ = self.add_approved_coverage_assertion()
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version + 1),),
+            purpose="stale source version", correlation_id="corr-coverage-5",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.NOT_FOUND)
+        self.assertEqual(page.items, ())
+
+    def test_coverage_assertion_requires_verified_same_source_evidence(self):
+        source = self.add_approved_source("SRC-BAD-EVIDENCE")
+        captured = ResearchEvidence(
+            "EVD-CAPTURED", "PROJ-COVERAGE", source.source_id, self.scope,
+            "https://registry.example.invalid/source", "Registry", "Captured only",
+            "2026-12-01", "2026-12-11T10:00:00Z", "object://d03/captured",
+            "b" * 64, "registry-v1", "manual", "EMP-CREATOR",
+        )
+        self.repo.create("evidence", captured)
+        assertion = ResearchCoverageAssertion(
+            assertion_id="COV-CAPTURED", source_id=source.source_id,
+            source_version=source.version, assertion_version=1, scope=self.scope,
+            dimension=ResearchCoverageDimension.PRODUCT,
+            coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
+            claim_label="Captured evidence is not verified",
+            evidence_refs=("EVD-CAPTURED",),
+            freshness_state=ResearchCoverageFreshness.FRESH,
+            created_by="EMP-CREATOR", created_at="2026-12-11T10:00:00Z",
+        )
+        with self.assertRaises(ResearchRecordConflict):
+            self.repo.create("coverage_assertion", assertion)
+
+    def test_coverage_assertion_requires_independent_reviewer(self):
+        with self.assertRaisesRegex(ValueError, "independent review"):
+            ResearchCoverageAssertion(
+                assertion_id="COV-SELF", source_id="SRC-1", source_version=1,
+                assertion_version=1, scope=self.scope,
+                dimension=ResearchCoverageDimension.PRODUCT,
+                coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
+                claim_label="Self reviewed", evidence_refs=("EVD-1",),
+                freshness_state=ResearchCoverageFreshness.FRESH,
+                created_by="EMP-1", created_at="2026-12-11T10:00:00Z",
+                status=ResearchStatus.APPROVED, reviewed_by="EMP-1",
+                reviewed_at="2026-12-12T10:00:00Z",
+            )
+
+    def test_typed_coverage_audit_sink_requires_exact_committed_receipt(self):
+        foundation = FoundationAppendFake()
+        sink = ResearchCoverageAuditSink(
+            foundation, clock=lambda: "2026-12-13T10:00:00Z",
+        )
+        confirmed = sink.record_coverage_read(
+            trusted=actor(), scope=self.scope, query_fingerprint="a" * 64,
+            outcome=ResearchReadOutcome.COMPLETE, correlation_id="corr-typed-1",
+        )
+        self.assertTrue(confirmed)
+        event = foundation.events[0]
+        self.assertEqual(event.action, "research.source.coverage.read")
+        self.assertEqual(event.resource_type, "research_source_coverage_collection")
+        self.assertEqual(event.resource_id, "a" * 64)
+        self.assertEqual(event.scope_key, "business:BUS-1")
+        self.assertEqual(event.reason, "")
+
+        uncommitted = ResearchCoverageAuditSink(
+            FoundationAppendFake(status=AuditAppendStatus.UNKNOWN),
+            clock=lambda: "2026-12-13T10:00:00Z",
+        )
+        self.assertFalse(uncommitted.record_coverage_read(
+            trusted=actor(), scope=self.scope, query_fingerprint="b" * 64,
+            outcome=ResearchReadOutcome.COMPLETE, correlation_id="corr-typed-2",
+        ))
+
+        mismatched = ResearchCoverageAuditSink(
+            FoundationAppendFake(wrong_fingerprint=True),
+            clock=lambda: "2026-12-13T10:00:00Z",
+        )
+        self.assertFalse(mismatched.record_coverage_read(
+            trusted=actor(), scope=self.scope, query_fingerprint="c" * 64,
+            outcome=ResearchReadOutcome.COMPLETE, correlation_id="corr-typed-3",
+        ))
+        invalid_fingerprint_repo = FoundationAppendFake()
+        invalid_fingerprint_sink = ResearchCoverageAuditSink(
+            invalid_fingerprint_repo, clock=lambda: "2026-12-13T10:00:00Z",
+        )
+        self.assertFalse(invalid_fingerprint_sink.record_coverage_read(
+            trusted=actor(), scope=self.scope, query_fingerprint="not-a-fingerprint",
+            outcome=ResearchReadOutcome.COMPLETE, correlation_id="corr-typed-4",
+        ))
+        self.assertEqual(invalid_fingerprint_repo.events, [])
+
+    def test_coverage_read_uses_pinned_keyset_cursor(self):
+        source, first = self.add_approved_coverage_assertion()
+        _, second = self.add_approved_coverage_assertion(
+            source_id=source.source_id, assertion_id="COV-2",
+            dimension=ResearchCoverageDimension.PRODUCT, evidence_id="EVD-COV-2",
+        )
+        page_one = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="coverage page one", correlation_id="corr-coverage-page-1",
+            page_size=1,
+        )
+        self.assertEqual(page_one.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(page_one.items, (first,))
+        self.assertTrue(page_one.next_cursor)
+        page_two = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="coverage page two", correlation_id="corr-coverage-page-2",
+            page_size=1, cursor=page_one.next_cursor,
+        )
+        self.assertEqual(page_two.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(page_two.items, (second,))
+
+    def test_invalid_coverage_cursor_is_audited_as_incomplete_without_items(self):
+        source, _ = self.add_approved_coverage_assertion()
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="invalid coverage cursor", correlation_id="corr-coverage-cursor",
+            cursor="tampered",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(page.items, ())
+        self.assertEqual(self.coverage_audit.calls[-1]["outcome"], ResearchReadOutcome.INCOMPLETE)
+
+    def test_missing_typed_coverage_sink_suppresses_complete_items(self):
+        source, _ = self.add_approved_coverage_assertion()
+        self.service.coverage_audit_sink = None
+        page = self.service.list_approved_source_coverage(
+            actor(), scope=self.scope,
+            source_refs=((source.source_id, source.version),),
+            purpose="missing typed audit sink", correlation_id="corr-coverage-no-sink",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.UNKNOWN)
+        self.assertEqual(page.items, ())
 
     def test_read_purpose_is_mandatory(self):
         with self.assertRaisesRegex(ValueError, "purpose"):

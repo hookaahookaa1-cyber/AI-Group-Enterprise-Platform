@@ -165,3 +165,8 @@ This draft does not authorize:
 ## 10. Current status
 
 D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is policy classification only. D02 cross-class technical reconciliation is this draft and remains unaccepted. D01/D04/Architecture-Security bounded reviews for EC-01–EC-11 are recorded with conditions. EC-12 bounded reviews remain separate. None of these internal reviews is AD-040 or accepted technical/production assurance. AD-040 remains NOT_ASSIGNED / NOT_STARTED. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.
+
+
+### EC-05 D03 coverage read source contract — 2026-12-13
+
+D02-TIA-D03-C-001 accepts a source-specific typed append contract for `research.source.coverage.read`: one UUID event ID per read, exact query fingerprint, exact outcome, canonical Business scope key derived after full typed Scope validation, no retry/replay, and exact COMMITTED receipt from Foundation `append_audit_once` before a COMPLETE page can return items. This is limited to the new D03 read action; existing D03 write/read sinks are not globally accepted. See `D02_TIA_D03_COVERAGE_READ_TYPED_AUDIT_APPEND_DECISION_2026-12-13.md`.

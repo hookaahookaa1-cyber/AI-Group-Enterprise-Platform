@@ -3718,3 +3718,8 @@ D01-W1-EC02-004 selects Option A as the logical design direction: extend existin
 ## W2-A current-main contract freeze preflight — 2026-12-13
 
 Added `docs/implementation/W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md` and refreshed `W2_ENTRY_PREFLIGHT_2026-12-12.md`. The source-backed recommendation retains TaskRecord as the single WorkItem system of record, TaskExecutionEnvelope as immutable creation-time snapshot, and adds ExecutionRun/ExecutionResult only after W1. TIA AgentTask, TaskOutput, Review/Approval, Handoff, Assignment and EventEnvelope remain distinct typed-linked records. ExecutionRun/ExecutionResult have proposed JSON schemas only, no runtime models. W2 remains BLOCKED / NOT ACCEPTED; no code/schema/runtime work starts before W1 exit acceptance.
+
+
+## TIA D03 Batch-C parallel reference slice — 2026-12-13
+
+D05-W1-EC05-002, D04-TIA-D03-C-001 and D02-TIA-D03-C-001 are registered; ARCHSEC-TIA-D03-C-002 reviewed the design with conditions. D03 technical acceptance permits a read-only source-coverage assertion model/repository read, trusted service operation, typed Foundation append receipt and TIA adapter. No assertion writes, taxonomy/freshness authority, source selection, TIA persistence, provider, PostgreSQL or production integration. Exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger are required. W0 ACTIVE; W1/#521 OPEN; W2 BLOCKED.

@@ -503,3 +503,20 @@ Exact-head checks all succeeded:
 This is a UI/client increment only. It does not add backend routes, change Foundation permissions, create TIA/D03 records, select sources, activate providers, use paid services, send outreach, change schemas, deploy or establish production composition. The existing TIA API remains opt-in and non-production.
 
 Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. The 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, durable denial-gap visibility, trusted system identity and Owner-approved independent failure-domain topology remain open.
+
+
+## TIA MVP provider selection correction — 13 December 2026
+
+The user confirmed that TIA is to be developed as a production-like operational MVP with temporary, replaceable service providers behind adapters, and that Supabase is the first selected provider in the stack. This supersedes the earlier TIA-only disposition that treated Supabase solely as an unselected candidate.
+
+The delegated engineering decision is recorded in `docs/implementation/TIA_MVP_PROVIDER_SELECTION_AND_EXECUTION_BASELINE_2026-12-13.md`:
+- Supabase PostgreSQL is selected as the first managed persistence provider for the TIA MVP, using the existing `AI-Group-Enterprise-Platform` project in `eu-west-1` (ref `tlgdzpxafariqvpbfnxo`).
+- Integration remains through generic psycopg/PostgreSQL ports, repositories, migration runner and Unit of Work. No Supabase SDK is introduced into TIA domain/application logic.
+- The separate `AI-Group-W1-Test` project remains reserved for W1 testing.
+- Foundation remains the authority for identity, permission and exact Group/Company/Business scope. Supabase Auth is not automatically selected as the authorization authority.
+- Supabase Storage is the first evidence-storage candidate to validate, not yet activated; temporary discovery, website-inspection and model adapters remain provider-neutral and subject to capability, cost and safety gates.
+- The existing Cloud Run initial-runtime decision remains unchanged.
+- The MVP is not yet operationally composed: the PostgreSQL Foundation/TIA runtime, transaction participants, worker claims and exact audit/reconciliation boundaries still require implementation and acceptance.
+- No schema, data, key, credential, setting or deployment change was made in the Supabase project.
+
+W0/W1/W2 phase gates are unchanged. This decision authorizes parallel TIA MVP engineering and isolated provider integration work; it does not close W1, accept W2 runtime, authorize paid usage, live outreach or production cutover.

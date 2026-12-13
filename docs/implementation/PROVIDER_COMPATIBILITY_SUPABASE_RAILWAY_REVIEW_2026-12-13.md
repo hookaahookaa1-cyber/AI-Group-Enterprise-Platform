@@ -1,13 +1,13 @@
 # Supabase PostgreSQL and Railway runtime — provider compatibility review
 
 **Date:** 13 December 2026  
-**Status:** Technical candidate assessment under delegated engineering authority; NOT a provider selection, production approval, W1 acceptance, or deployment authorization.  
+**Status:** Technical compatibility assessment. Supabase PostgreSQL is now selected as the first managed persistence provider for the TIA MVP; this is not production approval, W1 acceptance, or deployment authorization.  
 **Baseline:** `main` at `f2531a1ddddf23c696e05261429e194279d2af53` after PR #1467.  
 **Related:** ADR-003; DEC-ARCH-002; Issue #521; Issue #510; `W1_SUPABASE_FOUNDATION_CANDIDATE_ASSESSMENT_2026-12-10.md`; `TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md`; `W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md`.
 
 ## 1. Executive recommendation
 
-1. **Supabase PostgreSQL:** retain as the first managed-PostgreSQL candidate for isolated conformance testing. The current repository already has generic psycopg-based PostgreSQL adapters, repositories, a PostgreSQL Unit of Work and a migration runner. Do not add Supabase-specific SDK dependencies to domain/application code.
+1. **Supabase PostgreSQL:** selected as the first managed-persistence provider for the TIA MVP; integrate through the existing generic psycopg/PostgreSQL contracts and validate in isolation before controlled activation. The current repository already has generic psycopg-based PostgreSQL adapters, repositories, a PostgreSQL Unit of Work and a migration runner. Do not add Supabase-specific SDK dependencies to domain/application code.
 2. **Railway:** technically capable of hosting the existing FastAPI application and independently run background workers/jobs, but it is not the currently approved initial runtime. ADR-003 selects Cloud Run as the initial runtime target. Railway remains an alternative candidate requiring an explicit architecture decision and a replacement workload-bootstrap identity adapter.
 3. **Do not combine the two provider choices into a single approval.** Database selection, application runtime selection, workload identity, independent audit/recovery topology and production cutover are separate decisions.
 4. **Do not use either service to bypass W1.** A managed PostgreSQL instance does not itself prove transaction, identity, audit, witness, denied-event recovery or independent failure-domain acceptance.
@@ -117,10 +117,11 @@ A Railway proof of concept must test graceful shutdown, worker lease fencing, SI
 
 ## 6. Decision and next execution steps
 
-**Delegated engineering disposition:**
+**Delegated engineering disposition (updated 13 December 2026):**
 - Keep the existing PostgreSQL repository/migration/UoW contracts as the canonical integration boundary.
-- Continue isolated Supabase conformance on the existing W1 test project only, subject to confirming its disposable-test status and applicable usage limits.
-- Do not create application tables in the primary-named Supabase project until the exact schema, migration, ownership, RLS/exposure and rollback plan are identified and the appropriate gate is satisfied.
+- The primary-named Supabase project is the selected TIA MVP database target; implement and validate the exact versioned TIA schema/migration manifest before applying it.
+- Keep the separate W1 test project reserved for W1 testing; do not repurpose it as the TIA MVP database.
+- Do not apply application migrations to the selected primary project until the migration ownership, RLS/exposure, transaction composition and rollback plan have passed review.
 - Keep Cloud Run as the approved initial runtime target for now. Do not configure Railway, connect it to GitHub, provision services or deploy.
 - Design the runtime port so a Railway adapter can be evaluated later without changing domain/application contracts.
 - Keep independent denial-gap/witness/recovery storage and Owner-approved physical/admin topology separate from the primary business database.

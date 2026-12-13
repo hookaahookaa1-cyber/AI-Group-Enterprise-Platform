@@ -20260,3 +20260,11 @@
 - `4712e3951738` docs(d02): bind coverage read fingerprint and scope key
 
 <!-- activity-event:push:4712e3951738b137817de210d5d56476b9be108b -->
+
+## 2026-12-13T16:09:51.985Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b682fd877f61` docs(tia): clarify D03 coverage read reference boundary
+
+<!-- activity-event:push:b682fd877f617c80bc89d5a26700300ea9115fac -->

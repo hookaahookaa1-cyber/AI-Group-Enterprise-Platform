@@ -145,20 +145,20 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                     if current is None or current[0] != "QUARANTINED" or current[1] != hold_code:
                         raise ModelUsageAuditRelayError("model-usage quarantine compare-and-set failed")
 
-    def quarantined(self, *, limit: int = 100) -> tuple[tuple[str, str, str, str], ...]:
+    def quarantined(self, *, limit: int = 100) -> tuple[tuple[str, str, str, str, datetime], ...]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         with self.connection.transaction():
             with self.connection.cursor() as cur:
                 cur.execute(
-                    """SELECT outbox_id,reservation_id,business_id,hold_code
+                    """SELECT outbox_id,reservation_id,business_id,hold_code,held_at
                        FROM tia_model_usage_audit_outbox
                        WHERE delivery_state='QUARANTINED'
                        ORDER BY held_at,outbox_id LIMIT %s""",
                     (limit,),
                 )
                 rows = cur.fetchall()
-        return tuple((row[0], row[1], row[2], row[3]) for row in rows)
+        return tuple((row[0], row[1], row[2], row[3], row[4]) for row in rows)
 
     def snapshot(self) -> ModelUsageOutboxSnapshot:
         with self.connection.transaction():

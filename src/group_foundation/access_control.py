@@ -6,7 +6,7 @@ from uuid import uuid4
 from datetime import datetime, timezone
 from typing import Callable
 
-from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
+from .errors import AccessDeniedError, AuditAppendNotConfirmedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus)
 from .repository import ApprovalRecord, ApprovalRequest, AuditEvent, PermissionGrant, RegistryRepository
 from .workforce_identity import IdentityLifecycleService
@@ -248,9 +248,13 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
                 ))
                 raise AccessDeniedError("Owner-reserved action requires explicit Owner approval")
 
-        with self.repository.transaction():
-            self.repository.append_audit(AuditEvent(
-                event_id=f"authz-allowed:{uuid4().hex}",
-                actor_id=actor_id, action=permission, resource_type="business",
-                resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
-            ))
+        event = AuditEvent(
+            event_id=f"authz-allowed:{uuid4().hex}",
+            actor_id=actor_id, action=permission, resource_type="business",
+            resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
+        )
+        confirmed, _failure_type = self._append_authorization_audit(event)
+        if not confirmed:
+            raise AuditAppendNotConfirmedError(
+                "Authorization audit append was not confirmed"
+            )

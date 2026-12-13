@@ -17233,3 +17233,11 @@
 - `68e7d6eb2432` docs(w1): define FND-074 all-record reconciliation
 
 <!-- activity-event:push:68e7d6eb24327e477cbff3039e7c17d72bd86fb8 -->
+
+## 2026-12-13T02:12:54.175Z — Push to refs/heads/docs/w1-fnd074-durable-intent-recovery-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f22f99f05089` docs(w1): review FND-074 durable intent design
+
+<!-- activity-event:push:f22f99f0508909e12de13bfa3bb9a2311944fbe6 -->

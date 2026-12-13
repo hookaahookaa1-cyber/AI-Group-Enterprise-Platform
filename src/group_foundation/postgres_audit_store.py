@@ -237,7 +237,7 @@ class PostgreSQLFoundationAuditStore:
                 )
             return AuditAppendReceipt(
                 AuditAppendStatus.UNKNOWN, event_id, fingerprint,
-                "LOOKUP_UNAVAILABLE_OR_INCOMPLETE",
+                "LOOKUP_UNAVAILABLE",
             )
         except Exception:
             lookup = self.lookup_audit_event(event)

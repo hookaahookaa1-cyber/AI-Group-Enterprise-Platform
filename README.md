@@ -784,3 +784,10 @@ Continue from the [TIA execution reconciliation — 12 December 2026](docs/imple
 undefined
 
 **W1 denial-gap logical contract (2026-12-13):** D05/D04/D02 decisions and Architecture/Security review now accept the minimized Operations pointer record and typed receipt contract; D01 accepts the logical design only. No runtime/store/credential/topology is authorized. Owner physical failure-domain topology, trusted system identity, Operations APIs, D02 R8 injected bindings and the 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.
+
+
+## W2-A conditional contract freeze — ARCH-W2A-C-001 (2026-12-13)
+
+The preflight contract direction is selected: TaskRecord is the only WorkItem system of record; TaskExecutionEnvelope v1 is immutable creation-time metadata (new records DRAFT, unassigned, attempt=1, output=None); ExecutionRun is one child per attempt; ExecutionResult is an immutable reference/digest to TaskOutputRecord or TIA AgentTaskResult; Assignment, Review/Approval and Handoff stay separate; EventEnvelope v1 remains Business-only and a typed-Scope v2 is required for Group/Company transport; TIA AgentTask remains Business-only until its scope contract changes. Full decision: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md`.
+
+This is pre-freeze direction only. W1/#521 remains OPEN / BLOCKING W2; W2 runtime, schemas, migrations, queues, dashboard, live assignment, provider activation and deployment remain NOT AUTHORIZED until W1 exit evidence and the authorized Owner gate.

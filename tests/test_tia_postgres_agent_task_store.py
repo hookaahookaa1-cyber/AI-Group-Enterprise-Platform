@@ -119,14 +119,17 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
         self.assertEqual(stored.last_error, "LEASE_EXPIRED_OUTCOME_UNKNOWN")
 
-    def test_governed_workforce_task_fails_closed(self):
+    def test_governed_workforce_task_enqueues_but_claim_fails_closed_without_resolver(self):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-1",
             allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
             effect_class=AgentEffectClass.READ_ONLY,
         )
-        with self.assertRaisesRegex(Exception, "workforce"):
-            self.store.enqueue(replace(self.task, execution_policy=policy), now=self.now)
+        task = replace(self.task, task_id="PG-TASK-GOVERNED", idempotency_key="pg-governed-key",
+                       execution_policy=policy)
+        self.assertTrue(self.store.enqueue(task, now=self.now))
+        with self.assertRaisesRegex(Exception, "resolver"):
+            self.store.claim(now=self.now, worker_id="EMP-1")
 
 
 if __name__ == "__main__":

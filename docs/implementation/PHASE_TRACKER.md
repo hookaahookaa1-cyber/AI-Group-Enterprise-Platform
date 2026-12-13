@@ -3708,3 +3708,8 @@ D05-W1-FND062-002 classifies only `tia.operational_analysis.run` and `tia.operat
 ## D02/D04 EC-02 source envelope implementation checkpoint — 2026-12-13
 
 D04-W1-EC02-003 and D02-W1-EC02-005 approve a bounded ten-field EC-02 authorization envelope and single-attempt/no-retry identity semantics. An EC-02-only validator now runs before adapter append; invalid allowed events fail closed and invalid denied events preserve the original denial. R8 is bounded only for direct FoundationApplication paths and explicit SQLite/PostgreSQL Foundation adapters; six injected AccessController callers and 38 injected require_scope bindings remain unproven. Global D02 R1/R2/R8 remain open; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE; D01 durable denial-gap visibility remains open. Exact-head CI pending.
+
+
+## D01 EC-02 denial-gap design checkpoint — 2026-12-13
+
+D01-W1-EC02-004 selects Option A as the logical design direction: extend existing trusted incident/application boundaries with exact Group/Company/Business scope and SYSTEM_UNRESOLVED_TARGET for FND-003; use the original source event ID and D02 fingerprint for idempotency/read-only reconciliation; preserve the original denial; no retries or replacement event. The current shared-connection SQLite incident/outbox, Business-only scope and missing trusted create APIs do not provide a durable path. D05 system capability, D04 gap metadata/lifecycle, trusted system identity and independent failure-domain/Owner production topology remain open. ARCHSEC-W1-EC02-005 reviewed the design with conditions. No runtime change; D01 gap visibility and W1 remain open.

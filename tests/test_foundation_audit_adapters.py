@@ -384,6 +384,19 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
         self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
         self.assertEqual(resolved.transaction_ref, staged.transaction_ref)
 
+    def test_malformed_transaction_bound_receipt_remains_unknown(self):
+        malformed = FoundationAuditAppendReceipt(
+            identity=self.event.identity,
+            disposition=AppendDisposition.UNKNOWN,
+            immutable_content="{not-json",
+            transaction_ref="uow:malformed",
+        )
+        resolved = self.adapter.resolve_staged(
+            malformed, transaction_outcome=AppendDisposition.UNKNOWN,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.UNKNOWN)
+        self.assertEqual(resolved.transaction_ref, "uow:malformed")
+
     def test_staged_receipt_resolves_after_adapter_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             path = f"{directory}/staged-restart.sqlite"

@@ -18023,3 +18023,11 @@
 - `8eec3e54f4e5` test(w1): require explicit Workforce UoW staged opt-in
 
 <!-- activity-event:push:8eec3e54f4e5cf3e178b40baf2c28b50a64bf7da -->
+
+## 2026-12-13T02:44:03.328Z — Push to refs/heads/fix/w1-explicit-staged-auth-opt-in-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c30f1c8be290` test(w1): require explicit scoped authorization staged opt-in
+
+<!-- activity-event:push:c30f1c8be290ffbebcd2f9cd84f54a94fc2d4fb7 -->

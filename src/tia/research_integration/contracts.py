@@ -95,7 +95,7 @@ class ResearchCoverageAssertionReference:
     limitations: str = ""
 
     def __post_init__(self) -> None:
-        for name in ("assertion_id", "source_id", "dimension", "disposition",
+        for name in ("assertion_id", "source_id", "dimension", "coverage_disposition",
                      "claim_label", "freshness_state", "status"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():

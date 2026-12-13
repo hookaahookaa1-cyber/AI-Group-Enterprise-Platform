@@ -16854,3 +16854,11 @@
 - Merge commit: 168ea29ec9933d2e735cf40844ba0d6d6ecbb961
 
 <!-- activity-event:pull_request:synchronize:5799639600:933dd1e1316b245a08a905dbbe3c26e752478a10 -->
+
+## 2026-12-13T02:05:01.962Z — Push to refs/heads/fix/w1-foundation-audit-staged-restart-receipt-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `933dd1e1316b` fix(w1): scope staged receipt resolution to SQLite adapter
+
+<!-- activity-event:push:933dd1e1316b245a08a905dbbe3c26e752478a10 -->

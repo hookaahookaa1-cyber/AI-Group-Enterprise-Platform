@@ -159,3 +159,8 @@ Current-main review of PermissionDefinition, PermissionGovernanceMixin, permissi
 ## 10. Current-main branch correction — 2026-12-13
 
 The current TIA helper's missing-Business branch is local fail-closed behavior, not an AccessController producer: it raises TIAAuthorizationError before Foundation authorization. The 16 helper expressions therefore contribute to FND-028/029 only for existing Business records. PR #1450's exact regression test proves the missing-Business path does not call the Foundation Business access method and does not append a Foundation audit event. FND-003 remains open for its other caller paths; this does not prove their complete population or active catalogue state.
+
+
+## 11. FND-003–011 exact event tuple branch matrix — 2026-12-13
+
+PR #1454 adds a single regression test that exercises each of the nine source branches and asserts the exact event-ID family, actor, permission action, Business resource, Business scope key, outcome and fixed reason. The inactive-identity test resets that identity to ACTIVE before testing the separate missing-grant branch. This improves branch-level test coverage but does not close the complete caller/catalogue/composition or D02 append/recovery gaps. All nine D05 rows remain UNKNOWN / NOT_PROVABLE.

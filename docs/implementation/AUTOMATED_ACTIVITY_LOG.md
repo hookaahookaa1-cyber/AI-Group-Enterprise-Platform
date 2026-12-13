@@ -22389,3 +22389,11 @@
 - `4e286adb8514` test(ai): cover model-specific pools and cooldown
 
 <!-- activity-event:push:4e286adb8514528b0fd7445b39342029a565754a -->
+
+## 2026-12-13T20:29:25.786Z — Push to refs/heads/feat/ai-group-model-specific-pools-cooldown-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6993a9bf84c8` feat(ai): export model pool contracts
+
+<!-- activity-event:push:6993a9bf84c830aea5f8f36b412d6116ee8d8650 -->

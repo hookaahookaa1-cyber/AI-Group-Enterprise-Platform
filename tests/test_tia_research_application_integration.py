@@ -15,6 +15,7 @@ from tia.website_intelligence import WebsiteInspectionService
 from tia.research_integration.contracts import (
     ResearchReadOutcome, ResearchReadPage, ResearchSourceMetadata,
     ResearchProjectReference, ResearchEvidenceReference, D03EvidenceStatus,
+    ResearchCoverageAssertionReference,
 )
 from tia.research_integration.link_repository import (
     ResearchProjectLink, SQLiteResearchProjectLinkRepository,
@@ -38,6 +39,16 @@ class FakeD03ReadPort:
         return self._page((ResearchSourceMetadata(
             "SRC-1", 3, "approved", self.scope, "tier_1",
             "public research", {}, "source-v3",
+        ),))
+
+    def list_approved_source_coverage(self, context, **kwargs):
+        self.calls.append(("coverage", kwargs))
+        return self._page((ResearchCoverageAssertionReference(
+            assertion_id="COV-1", source_id="SRC-1", source_version=3,
+            assertion_version=1, scope=self.scope, dimension="geography",
+            coverage_disposition="supported", claim_label="Peru exporter registry coverage",
+            evidence_refs=("EVD-REF-1",), freshness_state="fresh",
+            status="approved", version=1,
         ),))
 
     def read_active_project(self, context, **kwargs):
@@ -117,6 +128,42 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertEqual(self.d03.calls[0][0], "sources")
         self.assertEqual(self.d03.calls[0][1]["scope"], self.scope)
         self.assertEqual(self.d03.calls[0][1]["purpose"], "TIA supplier source discovery")
+
+    def test_coverage_assessment_is_exposed_through_authorized_tia_facade(self):
+        assessment = self.tia.assess_d03_research_coverage_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            correlation_id="coverage-corr-1",
+        )
+        self.assertEqual([call[0] for call in self.d03.calls], ["sources", "coverage"])
+        self.assertEqual(self.d03.calls[0][1]["scope"], self.scope)
+        self.assertEqual(self.d03.calls[1][1]["scope"], self.scope)
+        self.assertEqual(self.d03.calls[1][1]["source_refs"], (("SRC-1", 3),))
+        self.assertEqual(
+            self.d03.calls[1][1]["purpose"],
+            "TIA read-only descriptive coverage evidence projection",
+        )
+        self.assertEqual(assessment.request_id, "REQ-1")
+        self.assertEqual(assessment.request_version, 1)
+        self.assertEqual(assessment.requirements[0].country, "Peru")
+        self.assertEqual(assessment.requirements[0].query.products, ("Crude Fish Oil",))
+        self.assertTrue(assessment.read_complete)
+        self.assertEqual(assessment.outcome.value, "unknown")
+        self.assertEqual(assessment.selected_source_ids, ())
+        self.assertEqual(len(assessment.source_coverage), 1)
+        self.assertEqual(
+            assessment.source_coverage[0].assertions[0].claim_label,
+            "Peru exporter registry coverage",
+        )
+        self.assertIn("TAXONOMY_AUTHORITY_NOT_APPROVED", assessment.gap_codes)
+        self.assertIn("FRESHNESS_PROFILE_NOT_APPROVED", assessment.gap_codes)
+
+    def test_coverage_assessment_requires_the_d03_read_port(self):
+        self.tia.research_read_port = None
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.assess_d03_research_coverage_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                correlation_id="coverage-corr-2",
+            )
 
     def test_project_evidence_read_requires_the_current_immutable_link(self):
         self.links.create(ResearchProjectLink(

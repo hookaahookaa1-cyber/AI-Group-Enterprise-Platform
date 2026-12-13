@@ -20600,3 +20600,11 @@
 - `ff840e77a630` docs(d01): record cross-domain denial-gap contract acceptance
 
 <!-- activity-event:push:ff840e77a630b5b9f1d8f125889956db208e1d4b -->
+
+## 2026-12-13T16:23:27.484Z — Push to refs/heads/docs/w1-denial-gap-contract-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4890023e624f` docs(d05): add EC02 denial-gap system capability
+
+<!-- activity-event:push:4890023e624fb2ca42ee7543f870e74e0a80186b -->

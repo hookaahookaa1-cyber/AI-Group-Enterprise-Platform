@@ -106,3 +106,8 @@ The W2-A preflight identifies two explicit contract conflicts to resolve before 
 ## Delegated pre-freeze design update — 13 December 2026
 
 See `W2_A_DELEGATED_PRE_FREEZE_DECISIONS_2026-12-13.md` for the decisions on immutable TaskExecutionEnvelope semantics, human/agent/service ExecutionRun, source-reference/digest ExecutionResult, and typed EventEnvelope v2 Scope. This resolves the engineering direction for pre-freeze planning only. It does not change the W1 gate or authorize W2 runtime/schema/migration work.
+
+
+## 8. Conditional W2-A contract and payload ownership decisions — 2026-12-13
+
+ARCH-W2A-C-001 selects one TaskRecord/WorkItem, immutable TaskExecutionEnvelope v1 snapshot, per-attempt ExecutionRun, pointer/digest ExecutionResult, separate Assignment/Review/Handoff and typed-Scope EventEnvelope v2 while v1 remains Business-only. ARCH-W2A-C-002 corrects the source ownership model: TaskOutputRecord and TIA AgentTaskResult are mutable/current workflow projections, not immutable historical payload stores. W2 v2 requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. These are conditional pre-freeze decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/queue/live assignment starts.

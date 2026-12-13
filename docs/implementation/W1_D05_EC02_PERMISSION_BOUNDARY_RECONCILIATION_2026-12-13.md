@@ -78,3 +78,10 @@ This is bounded source/test evidence only. It does not prove that the 17 IDs exh
 PR #1454 merged as `8193d3f693f95d9a90388299d3881d6618edac46`. A single regression matrix now exercises all nine `AccessController.require` event branches and asserts event-ID family, actor, exact permission action, Business resource type/ID, Business scope key, outcome and fixed reason. It covers target-not-found, missing/inactive permission, unknown employee, no assignment, no role mapping, inactive identity, no active grant, missing Owner approval for Owner-reserved permission, and successful authorization. The test resets the identity to ACTIVE after the inactive-identity branch so the no-grant branch is independently reached.
 
 This closes the bounded source-branch event-tuple test gap only. It does not establish all callers, exact active production catalogue membership, production composition, typed append acknowledgement, stable retry identity, exact-event read-back, lost-ack or restart recovery. FND-003–011 remain D05 UNKNOWN / NOT_PROVABLE.
+
+
+## 10. FND-028/029 exact scoped branch tuple matrix — 2026-12-13
+
+PR #1456 merged as `4c07fa56b1952a3b9f5299de62fddfc4d747d877`. The regression matrix exercises all eight `ScopedAccessMixin.require_scope` denial conditions plus the allowed path and asserts event-ID family, actor, exact permission action, Business resource type/ID, exact Business scope key, outcome and fixed reason. It includes nonexistent/inconsistent scope, missing/inactive permission, unknown employee, missing assignment, missing role-permission mapping, inactive workforce identity, missing scoped grant and missing exact-scope Owner approval.
+
+This closes the bounded shared-producer branch tuple test gap only. Denial append remains best-effort and D01 durable denial visibility is not established. Complete callers, active production catalogue, typed same-event read-back/lost-ack/restart and all D05 row dispositions remain open.

@@ -163,3 +163,8 @@ Current-main review of PermissionDefinition, PermissionGovernanceMixin, permissi
 ## 9. Current-main missing-Business correction — 2026-12-13
 
 The 16 TIA `_authorize_business` call expressions contribute to FND-028/029 only when the Business exists. The current helper raises TIAAuthorizationError locally when absent, with no Foundation FND-003 call or event. PR #1450 pins this branch. The remaining 43 injected authorizer Protocol expressions, exact active catalogue membership and runtime composition remain unproven; FND-028/029 remain UNKNOWN / NOT_PROVABLE.
+
+
+## 10. FND-028/029 branch event tuple matrix — 2026-12-13
+
+PR #1456 adds exact tests for all eight shared denial conditions plus the allowed path. The test asserts event identity family, actor, exact permission action, resource type/ID, scope key, outcome and fixed reason. The test is a branch-level source contract; it does not establish all reachable injected callers, production permission catalogue or runtime composition. Denial-event durability remains OPEN because the denial helper intentionally preserves the primary denial and treats an unconfirmed append as best-effort only.

@@ -3679,3 +3679,9 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - PR #1456 merged as `4c07fa56b1952a3b9f5299de62fddfc4d747d877`; exact-head Enterprise Batch and Append Event checks succeeded.
 - The new matrix exercises all eight source denial conditions plus the allowed path and asserts event-ID family, actor, exact action, resource type/ID, exact Business scope key, outcome and fixed reason. Covered denials: nonexistent/inconsistent scope, missing/inactive permission, unknown employee, missing assignment, missing role-permission mapping, inactive workforce identity, missing scoped grant and missing exact-scope Owner approval.
 - This closes the bounded shared-producer branch tuple test gap only. It does not close D01 durable denial visibility, complete callers, active production catalogue, D02 stable identity/typed read-back/lost-ack/restart or the 11 D05 UNKNOWN rows.
+
+
+## FND-028/029 branch tuple test reconciliation — merged 2026-12-13
+
+- PR #1457 merged as `3451cfb46c48dca5c9b9ff39887442cf9f0c7ac4`; exact-head Enterprise Batch and Append Event checks succeeded.
+- Canonical D05 and phase records now reflect PR #1456's eight scoped denial branches plus allowed-path event tuple matrix. D01 denied-event durability, D02 identity/read-back/recovery, complete caller composition and production catalogue proof remain OPEN. The 11 D05 rows remain UNKNOWN / NOT_PROVABLE.

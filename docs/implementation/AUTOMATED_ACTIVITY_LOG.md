@@ -22935,3 +22935,14 @@
 - First line: ## Current-main execution checkpoint — 2026-12-14
 
 <!-- activity-event:comment:7682196125 -->
+
+## 2026-12-13T23:36:55.791Z — PR #1481 closed: docs(tia): select Supabase as first TIA MVP persistence provider
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f19a075ae4676bab56b368f7f38e4359fa6765c1
+- Base: main
+- Merged: true
+- Merge commit: 68c55cf0ebfa9da3bad5409a67c047a546b8958e
+
+<!-- activity-event:pull_request:closed:5808957645:f19a075ae4676bab56b368f7f38e4359fa6765c1 -->

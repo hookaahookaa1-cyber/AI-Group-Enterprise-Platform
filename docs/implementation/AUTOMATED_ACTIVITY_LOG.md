@@ -18955,3 +18955,14 @@
 - `b9b761155f00` test(w1): align scoped role-mapping reason with source
 
 <!-- activity-event:push:b9b761155f008805b9ea60e1dfe0af25147eab95 -->
+
+## 2026-12-13T14:01:41.193Z — PR #1456 synchronize: test(w1): cover FND-028–029 scoped authorization event matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b9b761155f008805b9ea60e1dfe0af25147eab95
+- Base: main
+- Merged: false
+- Merge commit: 72f323b8d3c0c9b88e2aa7276deac66362e907aa
+
+<!-- activity-event:pull_request:synchronize:5805505845:b9b761155f008805b9ea60e1dfe0af25147eab95 -->

@@ -14657,3 +14657,11 @@
 - `34a76a636e45` docs(w1): decide EC-02 permission input validation boundary
 
 <!-- activity-event:push:34a76a636e455d73039709eee1566736b60fd9e9 -->
+
+## 2026-12-13T00:17:51.123Z — Push to refs/heads/docs/w1-ec02-permission-id-boundary-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dbcc062b960e` docs(governance): record EC-02 permission identifier decisions
+
+<!-- activity-event:push:dbcc062b960ef96b1d00b2ac4e65dbb44094a7fc -->

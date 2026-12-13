@@ -16315,3 +16315,11 @@
 - `8dc5db21c651` test(w1): cover scoped typed authorization append outcomes
 
 <!-- activity-event:push:8dc5db21c651605cdbde25a2dc16c0c7bcad50c4 -->
+
+## 2026-12-13T01:49:19.739Z — Push to refs/heads/fix/w1-ec02-sync-authz-typed-append-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa24f33afa9a` test(w1): cover legacy authorization fail-closed receipt
+
+<!-- activity-event:push:aa24f33afa9a3efd76b2a423478e2674ee61f3a6 -->

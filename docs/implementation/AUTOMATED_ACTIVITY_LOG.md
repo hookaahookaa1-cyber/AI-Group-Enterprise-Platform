@@ -22571,3 +22571,14 @@
 - `929a28d4e317` docs(program): clarify AI Group digital company end state
 
 <!-- activity-event:push:929a28d4e317caf7952101687bd44a3d14eed44d -->
+
+## 2026-12-13T22:44:45.365Z — PR #1483 synchronize: docs(tia): coordinate integrated AI Group and TIA MVP delivery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 929a28d4e317caf7952101687bd44a3d14eed44d
+- Base: main
+- Merged: false
+- Merge commit: b5ab58dd0258cd6d2e361832d6971e292f6670ce
+
+<!-- activity-event:pull_request:synchronize:5810753695:929a28d4e317caf7952101687bd44a3d14eed44d -->

@@ -80,6 +80,7 @@ class AuthorizationAuditEnvelopeTests(unittest.TestCase):
             self.make_denied_event(occurred_at="2026-12-13T15:00:00"),
             self.make_denied_event(correlation_id="C" * 129),
             self.make_denied_event(actor_id=" EMP-001"),
+            self.make_denied_event(actor_id="EMP-001\u0085"),
             self.make_denied_event(resource_id="BUS-001\n"),
         )
         for event in invalid_events:

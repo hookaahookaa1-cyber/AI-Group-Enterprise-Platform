@@ -111,6 +111,27 @@ class PermissionIdContractTests(unittest.TestCase):
         for raw in (ACTOR, PERMISSION, BUSINESS_ID):
             self.assertNotIn(raw, event.event_id)
 
+    def test_owner_permission_and_grant_operations_share_the_same_validator(self):
+        repository, access = seeded_access()
+        invalid_mapping = RolePermissionGrant(
+            "RPM-BAD", "ROLE-001", "bad permission", Scope("GRP-001"), OWNER, True,
+        )
+        with self.assertRaises(InvalidRecordError):
+            access.grant_role_permission(invalid_mapping)
+        with self.assertRaises(InvalidRecordError):
+            access.grant_business_access(PermissionGrant(
+                "GRANT-BAD", ACTOR, "bad permission", BUSINESS_ID, OWNER, True,
+            ))
+        with self.assertRaises(InvalidRecordError):
+            access.grant_scoped_permission(
+                grant_id="SGR-BAD", subject_id=ACTOR, permission="bad permission",
+                scope=Scope("GRP-001"), approved_by=OWNER,
+            )
+        self.assertNotIn("RPM-BAD", repository.role_permissions)
+        self.assertNotIn("GRANT-BAD", repository.grants)
+        self.assertNotIn("SGR-BAD", repository.scoped_grants)
+        self.assertEqual(len(repository.audit_events), 0)
+
     def test_repository_write_boundaries_reject_invalid_catalogue_grant_and_mapping_ids(self):
         repository = InMemoryRegistryRepository()
         with self.assertRaises(InvalidRecordError):

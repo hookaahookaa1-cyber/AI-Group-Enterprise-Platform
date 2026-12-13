@@ -25,10 +25,10 @@ The PostgreSQL Foundation adapter's append-once operation owns the outermost tra
 
 After beginning an owned transaction:
 - successful INSERT and successful outer transaction-context exit yields COMMITTED;
-- a duplicate event ID triggers rollback of the attempted transaction followed by exact primary-key lookup;
+- a duplicate event ID triggers rollback of the attempted transaction followed by exact unique-index event-ID lookup;
 - exact immutable match yields COMMITTED / `ALREADY_COMMITTED`;
 - same event ID with any immutable mismatch yields CONFLICT / `EVENT_ID_CONTENT_CONFLICT`;
-- any ambiguous commit/transport/cancellation/connection error yields UNKNOWN unless exact primary-key lookup positively confirms the exact event;
+- any ambiguous commit/transport/cancellation/connection error yields UNKNOWN unless exact unique-index event-ID lookup positively confirms the exact event;
 - empty lookup after ambiguous commit remains UNKNOWN unless rollback/absence is authoritatively proven under the adapter's documented transaction/consistency boundary.
 
 The append-once operation must not use a nested savepoint as evidence of commit. It must not commit or roll back a caller-owned transaction.
@@ -64,7 +64,7 @@ The adapter exposes an exact event-ID lookup with a typed result:
 - NOT_FOUND_COMPLETE — authoritative unique-index query completed outside an ambiguous/caller-owned snapshot;
 - UNKNOWN_INCOMPLETE — connection/query failure, untrusted replica/stale snapshot, active transaction with uncertain visibility, or other incomplete evidence.
 
-The PostgreSQL implementation queries the primary Foundation audit table by its primary-key event ID. It must compare all ten immutable fields. The generic resource-filtered list API is not used by FND-079 for absence or duplicate proof.
+The PostgreSQL implementation queries the authoritative primary Foundation audit table by the exact event-ID unique index. It must compare all ten immutable fields. The generic resource-filtered list API is not used by FND-079 for absence or duplicate proof.
 
 ## 5. R5 — source identity and restart recovery
 

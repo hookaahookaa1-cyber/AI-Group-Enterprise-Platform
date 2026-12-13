@@ -17,6 +17,7 @@ from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundErro
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceRecord, EvidenceStatus)
 from .usage_overrun_approval import ProviderUsageOverrunApproval, UsageOverrunApprovalState
+from .permission_ids import is_valid_permission_id
 from .repository import (
     AUDIT_EVENT_IMMUTABLE_FIELDS, ApprovalRecord, ApprovalRequest, ApprovalVerificationSnapshot,
     AuditAppendReceipt, AuditAppendStatus, AuditEvent, AuditEventLookupResult,
@@ -915,6 +916,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().update_authority_rule(rule)
 
     def add_permission_definition(self, definition: PermissionDefinition) -> None:
+        if not is_valid_permission_id(definition.permission_id):
+            raise InvalidRecordError("Permission identifier is invalid")
         try:
             self._connection.execute(
                 "INSERT INTO permission_catalog VALUES (?, ?, ?, ?, ?)",
@@ -926,6 +929,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().add_permission_definition(definition)
 
     def update_permission_definition(self, definition: PermissionDefinition) -> None:
+        if not is_valid_permission_id(definition.permission_id):
+            raise InvalidRecordError("Permission identifier is invalid")
         cursor = self._connection.execute(
             "UPDATE permission_catalog SET description = ?, owner_reserved = ?, status = ?, approved_by = ? WHERE permission_id = ?",
             (definition.description, int(definition.owner_reserved), definition.status.value,
@@ -936,6 +941,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().update_permission_definition(definition)
 
     def add_role_permission(self, mapping: RolePermissionGrant) -> None:
+        if not is_valid_permission_id(mapping.permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         try:
             self._connection.execute(
                 "INSERT INTO role_permission_grants VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -957,6 +964,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().revoke_role_permission(mapping_id)
 
     def add_grant(self, grant: PermissionGrant) -> None:
+        if not is_valid_permission_id(grant.permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         try:
             self._connection.execute(
                 "INSERT INTO permission_grants VALUES (?, ?, ?, ?, ?, ?)",
@@ -977,6 +986,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().revoke_grant(grant_id)
 
     def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None:
+        if not is_valid_permission_id(grant.permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         try:
             self._connection.execute(
                 "INSERT INTO scoped_permission_grants VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

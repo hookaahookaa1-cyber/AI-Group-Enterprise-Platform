@@ -32,7 +32,8 @@ from group_foundation.application import FoundationApplication
 from group_foundation.postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
 from group_foundation.postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
 from group_foundation.repository import (
-    ApprovalRecord, AuditEvent, PermissionGrant, ScopedPermissionGrant,
+    ApprovalRecord, AuditAppendStatus, AuditEvent, AuditEventLookupStatus,
+    PermissionGrant, ScopedPermissionGrant, audit_event_content_sha256,
 )
 from group_foundation.workforce_identity import (
     FoundationActiveWorkforceAssignmentVerifier, IdentityLifecycleService,
@@ -131,6 +132,104 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
 
 
+
+    def test_workforce_repository_returns_exact_staged_append_receipt_inside_uow(self):
+        self.seed_workforce()
+        event = AuditEvent(
+            event_id=f"staged-audit:{uuid4().hex}",
+            actor_id=EMPLOYEE,
+            action=PERMISSION,
+            resource_type="business",
+            resource_id="BUS-001",
+            scope_key="business:BUS-001",
+            outcome="allowed",
+            reason="authorized",
+            occurred_at=NOW,
+            correlation_id=None,
+        )
+        with self.repository.transaction():
+            direct_receipt = self.audit_store.append_audit_once(event)
+            self.assertIs(direct_receipt.status, AuditAppendStatus.UNKNOWN)
+            receipt = self.repository.append_audit_once(event)
+            self.assertIs(receipt.status, AuditAppendStatus.STAGED)
+            self.assertEqual(receipt.schema, "tia.foundation.audit-append.v1")
+            self.assertEqual(receipt.event_id, event.event_id)
+            self.assertEqual(receipt.content_sha256, audit_event_content_sha256(event))
+            self.assertEqual(receipt.result_code, "STAGED_IN_CALLER_UNIT_OF_WORK")
+            self.assertTrue(receipt.transaction_ref)
+            self.assertIs(
+                self.repository.lookup_audit_event(event).status,
+                AuditEventLookupStatus.FOUND_EXACT,
+            )
+        self.assertIs(
+            self.repository.lookup_audit_event(event).status,
+            AuditEventLookupStatus.FOUND_EXACT,
+        )
+
+    def test_allowed_scoped_authorization_stages_audit_in_same_workforce_uow(self):
+        self.seed_workforce()
+        self.seed_permission()
+        self.repository.add_grant(PermissionGrant(
+            "GRANT-UOW", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True,
+        ))
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.repository.transaction():
+            controller.require(EMPLOYEE, PERMISSION, "BUS-001")
+            controller.require_scope(EMPLOYEE, PERMISSION, scope)
+            self.repository.add_department(Department("DEP-STAGED", "Staged Operation"))
+            staged = [
+                event for event in self.repository.list_audit_events()
+                if event.action == PERMISSION and event.outcome == "allowed"
+            ]
+            self.assertEqual(len(staged), 2)
+
+        committed = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(len(committed), 2)
+        self.assertIsNotNone(self.repository.get_department("DEP-STAGED"))
+
+    def test_allowed_scoped_authorization_and_audit_roll_back_together(self):
+        self.seed_workforce()
+        self.seed_permission()
+        self.repository.add_grant(PermissionGrant(
+            "GRANT-UOW-ROLLBACK", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True,
+        ))
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaisesRegex(RuntimeError, "force UoW rollback"):
+            with self.repository.transaction():
+                controller.require(EMPLOYEE, PERMISSION, "BUS-001")
+                controller.require_scope(EMPLOYEE, PERMISSION, scope)
+                self.repository.add_department(Department("DEP-ROLLBACK", "Rollback Operation"))
+                raise RuntimeError("force UoW rollback")
+
+        committed = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(committed, [])
+        self.assertIsNone(self.repository.get_department("DEP-ROLLBACK"))
+
+    def test_denied_scoped_authorization_does_not_claim_staged_audit_durability(self):
+        self.seed_workforce()
+        self.seed_permission()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AccessDeniedError):
+            with self.repository.transaction():
+                controller.require_scope("UNKNOWN-EMPLOYEE", PERMISSION, scope)
+
+        denied = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "denied"
+        ]
+        self.assertEqual(denied, [])
 
     def test_access_permission_and_identity_services_use_postgres_query_ports(self):
         self.seed_workforce()

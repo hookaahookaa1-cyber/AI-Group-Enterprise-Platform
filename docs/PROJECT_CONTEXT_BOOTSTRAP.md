@@ -12,6 +12,19 @@ AI Group is intended to become a reusable digital enterprise engine that can cre
 
 This is a **digital/cloud and online-operating scope**. It does not include legal incorporation, government/company registration, commercial-register filing, real-estate registration, notarization, statutory licensing or other official legal-formation procedures. Digital provisioning must never be represented as legal formation.
 
+### Ongoing Group management and the nine departments
+
+AI Group does **not** create a digital company, hand over a standalone system and leave it to operate without the Group. Every created/enabled company remains within the AI Group operating ecosystem and continues to receive access to the Group's **nine specialized departments** as an ongoing shared-service relationship.
+
+- The nine departments are the Group's central specialist service providers. A company reaches the service it needs through AI Group and the relevant department; it does not need to recreate that department internally.
+- The relationship is continuous after initial setup: companies may request and consume departmental services throughout their lifecycle as needs arise—not only during company creation or launch.
+- AI Group coordinates the service path, shared capabilities, agents, workflows and authorized access across departments, while preserving the requesting company's identity, scope, permissions, data boundaries, audit trail and usage attribution.
+- Company-specific agents and applications may execute approved work, but they do not become a replacement for the Group departments or an ungoverned parallel organization.
+- The Company Factory is therefore an onboarding and enablement capability **inside a continuing Group-managed service model**, not a one-time company generator. The platform must support ongoing service discovery/request, routing to the responsible department, execution, evidence/status, escalation and usage/cost attribution using accepted Group contracts.
+- This does not imply that every department's complete service catalogue or automation is already implemented. The nine-department structure is the target operating model; each service becomes available when its capability, contract, controls and acceptance evidence are ready.
+
+Do not create a tenth central department to support a company-specific need. Use the existing nine-department structure and classify specialist requirements as Shared Core, reusable opt-in capability packs or company-specific modules/services under the governing architecture.
+
 TIA (Trade Intelligence Agent) is the first specialized operating business and a proving ground for this reusable platform. It is not the only company AI Group may create.
 
 ## 2. Program structure — two coordinated parallel workstreams

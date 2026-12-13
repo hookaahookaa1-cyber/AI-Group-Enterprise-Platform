@@ -19052,3 +19052,11 @@
 - `375311dcfceb` docs(plan): record scoped authorization event matrix
 
 <!-- activity-event:push:375311dcfceb87127e9af9635ed87d499e0a4481 -->
+
+## 2026-12-13T14:03:54.561Z — Push to refs/heads/docs/w1-fnd028-029-scoped-event-evidence-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d6b9cef6595d` docs(tracker): record FND-028/029 event tuple matrix
+
+<!-- activity-event:push:d6b9cef6595d16283ce670719bf8f8422265b209 -->

@@ -106,3 +106,8 @@ The W2-A preflight identifies two explicit contract conflicts to resolve before 
 ## 8. Conditional W2-A contract decision — 2026-12-13
 
 ARCH-W2A-C-001 has selected the contract direction for preflight: one TaskRecord/WorkItem, immutable TaskExecutionEnvelope v1 snapshot, new per-attempt ExecutionRun, pointer/digest ExecutionResult, canonical TaskOutputRecord/TIA AgentTaskResult sources, separate Assignment/Review/Handoff, and a typed-Scope EventEnvelope v2 while v1 remains Business-only. The decision is conditional and becomes implementation authority only after W1 exit acceptance and the authorized Owner gate. W2 remains BLOCKED / NOT ACCEPTED; no runtime/schema/migration/queue/live assignment starts.
+
+
+### Payload ownership source correction — ARCH-W2A-C-002 (2026-12-13)
+
+The current TaskOutputRecord repository stores one current row per task and updates record_json on save without enforcing payload immutability. TIA AgentTaskStore stores one result_json slot per task; attempt events are append-only but result payload history is not. They are current workflow projections, not immutable historical content archives. W2 v2 therefore requires immutable content-addressed ExecutionArtifact records as the sole payload owner. ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. The physical content store and its retention/backup/failure domain remain Owner/D04 decisions. No implementation is authorized before W1/Owner gate.

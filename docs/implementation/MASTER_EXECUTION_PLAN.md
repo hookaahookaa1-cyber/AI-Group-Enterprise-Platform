@@ -3663,3 +3663,22 @@ The conditional contract direction is selected: TaskRecord is the sole WorkItem 
 Source review corrected payload ownership: TaskOutputRecord is a one-row-per-task current projection whose save can overwrite payload; TIA AgentTaskStore has one result_json slot per task. Neither preserves immutable per-run payload history. W2 v2 therefore requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. No content-store provider or physical topology is selected.
 
 These are pre-freeze contract decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/content store/queue/dashboard/live assignment/provider/deployment before W1 exit and Owner gate. Full decisions: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md` and `docs/architecture/ARCH_W2A_IMMUTABLE_EXECUTION_ARTIFACT_DECISION_2026-12-13.md`.
+
+
+## Live execution checkpoint — TIA D03 Batch-D1 — 13 December 2026
+
+PR #1475 merged to main as `acb171a517a5ffbb29056c9152d31b213f6136f1`; exact tested PR head was `2e7e5ceb29d8b00e258721430020e2fa250a38f2`.
+
+The accepted D03 Batch-D0 descriptive coverage reader is now exposed through `TIAApplication.assess_d03_research_coverage_as`. The facade first reads the exact TIA TradeRequest under the existing `tia.request.read` boundary, checks the request Scope against the authoritative Foundation Business tuple, derives the deterministic geography/product plan, then delegates only to the D03 application-service read port. D03 retains its independent `research.read` authorization and typed audit receipt. The result remains immutable/in-memory, descriptive and UNKNOWN; no source IDs are selected and no TIA research plan/result is persisted. The assessment API is exported from `tia.research_integration`.
+
+Exact-head validation:
+- TIA D03 Research Integration Contract Tests — **60 passed**.
+- TIA Operational Acceptance — **42 passed**.
+- Final Enterprise Batch — **1,054 tests passed**.
+- TIA PostgreSQL persistence conformance — **481 passed**.
+- W1 D05 AST Audit Producer Census — succeeded; artifact uploaded.
+- Project Activity Ledger — succeeded.
+
+No API route, D03 write, taxonomy/freshness authority, MATCH/PARTIAL/NO_MATCH inference, source selection, project link, TIA persistence, external provider, paid use, outreach, schema migration, production integration or deployment was added. The current slice is application-facade integration only; a separately bounded API/UI slice may follow after review.
+
+Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE. Continue parallel non-production TIA work and source-to-sink W1 evidence only within approved contracts; Owner-reserved independent failure-domain and trusted system identity decisions remain unselected.

@@ -18227,3 +18227,14 @@
 - `70d5c2fd9a54` docs(w1): record explicit staged opt-in guard
 
 <!-- activity-event:push:70d5c2fd9a546a56962792ddc5f11827d1a36fa8 -->
+
+## 2026-12-13T02:48:39.965Z — PR #1448 opened: docs(plan): record explicit staged opt-in and TIA fail-closed guard
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 70d5c2fd9a546a56962792ddc5f11827d1a36fa8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5800007991:70d5c2fd9a546a56962792ddc5f11827d1a36fa8 -->

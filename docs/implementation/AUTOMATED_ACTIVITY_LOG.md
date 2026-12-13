@@ -16751,3 +16751,17 @@
 - Merge commit: fa654816b67ef726267c2c2024c5e1aee01f0989
 
 <!-- activity-event:pull_request:closed:5799620259:e7e091efd2ff6de35f085f88f1594bd2bad0a486 -->
+
+## 2026-12-13T02:02:04.342Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a2c31f94a9b` docs(w1): record D04 FND-074 field minimization
+- `4a63af1b85f0` docs(w1): record D01 FND-074 unknown recovery posture
+- `64588c98649a` docs(w1): record internal FND-074 architecture security challenge
+- `0b16e2a27f17` docs(w1): link FND-074 cross-domain decisions
+- `c9d3ef62bd70` docs(w1): advance FND-074 cross-domain queue
+- `e7e091efd2ff` docs(w1): record FND-074 cross-domain design checkpoint
+- `fa654816b67e` Merge pull request #1435 from hookaahookaa1-cyber/docs/w1-fnd074-cross-domain-decisions-20261213
+
+<!-- activity-event:push:fa654816b67ef726267c2c2024c5e1aee01f0989 -->

@@ -18,12 +18,12 @@ ALTER TABLE tia_model_usage_audit_outbox
             AND hold_code IS NULL AND held_at IS NULL)
         OR
         (delivery_state='DELIVERED'
-            AND delivered_at IS NOT NULL AND foundation_event_id=outbox_id
+            AND delivered_at IS NOT NULL AND foundation_event_id IS NOT NULL AND foundation_event_id=outbox_id
             AND hold_code IS NULL AND held_at IS NULL)
         OR
         (delivery_state='QUARANTINED'
             AND delivered_at IS NULL AND foundation_event_id IS NULL
-            AND hold_code IN (
+            AND hold_code IS NOT NULL AND hold_code IN (
                 'FOUNDATION_OUTCOME_UNKNOWN',
                 'FOUNDATION_EVENT_CONFLICT',
                 'FOUNDATION_READBACK_INCOMPLETE',
@@ -81,7 +81,7 @@ BEGIN
         END IF;
     ELSIF NEW.delivery_state = 'QUARANTINED' THEN
         IF NEW.delivered_at IS NOT NULL OR NEW.foundation_event_id IS NOT NULL
-           OR NEW.hold_code NOT IN (
+           OR NEW.hold_code IS NULL OR NEW.hold_code NOT IN (
                 'FOUNDATION_OUTCOME_UNKNOWN',
                 'FOUNDATION_EVENT_CONFLICT',
                 'FOUNDATION_READBACK_INCOMPLETE',

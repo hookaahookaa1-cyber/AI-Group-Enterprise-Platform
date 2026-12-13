@@ -16979,3 +16979,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49054492887:1:cancelled -->
+
+## 2026-12-13T02:06:17.392Z — Push to refs/heads/fix/w1-foundation-audit-staged-restart-receipt-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2ddefbc1fbff` fix(w1): fail closed on malformed staged receipt
+
+<!-- activity-event:push:2ddefbc1fbff2ea6dd07e645b31d8696f2783c2f -->

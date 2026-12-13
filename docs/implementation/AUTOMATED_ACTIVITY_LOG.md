@@ -22530,3 +22530,14 @@
 - `5891eff57d8d` docs(plan): order integrated MVP checkpoint before execution table
 
 <!-- activity-event:push:5891eff57d8d744024a5d1835d4181955bc07077 -->
+
+## 2026-12-13T22:38:27.508Z — PR #1483 synchronize: docs(tia): coordinate integrated AI Group and TIA MVP delivery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5891eff57d8d744024a5d1835d4181955bc07077
+- Base: main
+- Merged: false
+- Merge commit: 92bb9ae6aea2ad86add7afc8ffbed682a6880aae
+
+<!-- activity-event:pull_request:synchronize:5810753695:5891eff57d8d744024a5d1835d4181955bc07077 -->

@@ -62,6 +62,17 @@ class PostgreSQLTradeRequestRepositoryTests(unittest.TestCase):
         with self.assertRaises(TradeRequestNotFound):
             self.repository.get_for_business(request.request_id, business_id="BUS-OTHER")
 
+    def test_get_for_business_for_update_joins_caller_transaction(self):
+        request = sample_request()
+        self.repository.create(request)
+        self.connection.commit()
+        with self.connection.transaction():
+            locked = self.repository.get_for_business_for_update(
+                request.request_id, business_id="BUS-TIA",
+            )
+            self.assertEqual(locked, request)
+            self.assertNotEqual(self.connection.info.transaction_status.name, "IDLE")
+
     def test_duplicate_identifier_maps_to_domain_error(self):
         request = sample_request()
         self.repository.create(request)

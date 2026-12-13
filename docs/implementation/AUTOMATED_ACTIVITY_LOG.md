@@ -18988,3 +18988,11 @@
 - Merge commit: 90f6b1a41adc5c3a24ec4064f5a5848b9e1da2d8
 
 <!-- activity-event:pull_request:synchronize:5805505845:c25be148f70ffec16cea8947d8719564aa6beb0d -->
+
+## 2026-12-13T14:02:21.294Z — Push to refs/heads/test/w1-scoped-access-fnd028-029-event-matrix-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c25be148f70f` test(w1): align scoped identity denial reason with source
+
+<!-- activity-event:push:c25be148f70ffec16cea8947d8719564aa6beb0d -->

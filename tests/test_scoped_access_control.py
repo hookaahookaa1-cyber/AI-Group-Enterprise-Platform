@@ -204,7 +204,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             captured.records[0].failure_code,
             "authorization_denial_audit_append_failed",
         )
-        self.assertEqual(captured.records[0].failure_type, "RuntimeError")
+        self.assertEqual(captured.records[0].failure_type, "AuditAppendNotConfirmedError")
         self.assertNotIn("EMP-001", captured.output[0])
         self.assertNotIn("GRP-001", captured.output[0])
         self.assertNotIn("sensitive repository detail", captured.output[0])
@@ -326,6 +326,14 @@ class ScopedAccessControlTests(unittest.TestCase):
         repository.add_company(Company("CO-001", "GRP-001", "Operations", "active"))
         repository.add_business(Business("BUS-001", "GRP-001", "CO-001", "TIA", "active"))
         repository.add_employee(Employee(EMPLOYEE, "Test Employee"))
+        repository.add_role(JobRole("ROLE-DB", "Operations", None))
+        repository.add_assignment(Assignment(
+            "ASN-DB", EMPLOYEE, "ROLE-DB", Scope("GRP-001"),
+            AssignmentStatus.ACCEPTED,
+        ))
+        repository.add_role_permission(RolePermissionGrant(
+            "RPM-DB", "ROLE-DB", PERMISSION, Scope("GRP-001"), OWNER, True,
+        ))
         repository.add_permission_definition(PermissionDefinition(
             PERMISSION, "Read Group tasks", False, PermissionStatus.ACTIVE, OWNER,
         ))

@@ -81,7 +81,7 @@ class ResearchCoverageAssertionReference:
     assertion_version: int
     scope: Scope
     dimension: str
-    disposition: str
+    coverage_disposition: str
     claim_label: str
     evidence_refs: tuple[str, ...]
     freshness_state: str
@@ -110,7 +110,7 @@ class ResearchCoverageAssertionReference:
             raise ValueError("TIA may consume only D03 APPROVED coverage assertions")
         if self.dimension not in {"geography", "industry", "product", "evidence_category"}:
             raise ValueError("unsupported coverage dimension")
-        if self.disposition not in {"supported", "explicitly_excluded"}:
+        if self.coverage_disposition not in {"supported", "explicitly_excluded"}:
             raise ValueError("unsupported coverage disposition")
         if self.freshness_state not in {"unknown", "fresh", "stale", "inaccessible", "conflicting"}:
             raise ValueError("unsupported coverage freshness state")

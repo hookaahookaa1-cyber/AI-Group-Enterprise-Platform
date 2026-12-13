@@ -148,3 +148,22 @@ The bounded reference correction in PR #1436 changes only 3.2 and 3.3:
 - no receipt can be promoted to COMMITTED from a fingerprint, local cache or unresolved transaction.
 
 This correction is still reference-adapter-only. It does not make the current adapter a drop-in implementation for FND-074's existing `audit_events` table, does not establish production adapter semantics, and does not close independent durability or witness requirements.
+
+
+### PR #1436 exact-head closeout — 2026-12-13
+
+PR #1436 merged as `eceb5d2c0607eb37be77ff0e57358b9b98454cf7`; exact tested head `3ac1d02815e187126fb0c723245a9d2943201c2b`.
+
+- The caller-owned transaction append-error path now returns an UNKNOWN receipt retaining the transaction reference and immutable envelope. The outer owner can reconcile after a definite rollback, commit, or ambiguous outcome.
+- The SQLite reference adapter can resolve a serialized staged receipt after connection reopen and adapter-instance recreation, using the outer owner's transaction outcome and authoritative exact-event lookup. Same-process owner-map evidence still detects mismatched local transaction references.
+- Unresolved UNKNOWN receipts retain their transaction reference so a later exact lookup can be retried without creating a new event identity.
+- Malformed serialized envelopes remain UNKNOWN; they cannot be promoted to COMMITTED.
+
+Exact-head checks:
+- Group Foundation Audit Contract Tests [49054665129](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665129): **66 tests passed**.
+- Final Enterprise Batch [49054665110](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665110): **1,053 passed, 0 failures, 0 errors, 0 skipped**.
+- D05 AST Census [49054665095](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665095) and Activity Ledger [49054665024](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665024) succeeded.
+
+**Revised disposition:** gaps 3.1 and 3.4 were already closed on the pre-PR current main; PR #1436 closes the bounded SQLite reference cases 3.2 and 3.3. Gap 3.5 remains a composition-level constraint: transaction_ref is an opaque UoW-issued correlation token, not a cryptographic ownership credential. Gap 3.6 remains SQLite-specific and cannot be generalized to remote adapters. The new test proves receipt serialization plus adapter/connection recreation; it is **not** an OS process-kill/restart experiment.
+
+This PR changes only the provider-neutral reference adapter/value contract. It does not integrate FND-074, does not write to the legacy Foundation `audit_events` table, and does not establish production durability, witness independence or production adapter conformance.

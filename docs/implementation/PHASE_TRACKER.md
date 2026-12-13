@@ -3607,3 +3607,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - ARCHSEC-W1-FND074-001 accepts the design direction for continued SQLite reference planning only. Producer runtime integration remains blocked on reference-adapter correction, same-system-of-record integration, exact read-back, actual process restart, conflict preservation and correlation-bound proof. This is internal review, not independent assurance.
 - D02 design artifact: `W1_D02_FND074_TRANSACTION_BOUND_TYPED_APPEND_DESIGN_DECISION_2026-12-13.md`. D04/D01/Architecture-Security artifacts are recorded in the implementation and architecture decision folders.
 - Next bounded implementation: fix the generic SQLite reference adapter gaps; do not yet integrate the FND-074 producer or create a second audit table. FND-074 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.
+
+
+## FND-074 SQLite reference adapter correction — merged 2026-12-13
+
+- PR #1436 merged as `eceb5d2c0607eb37be77ff0e57358b9b98454cf7`, exact tested head `3ac1d02815e187126fb0c723245a9d2943201c2b`.
+- Group Foundation Audit Contract Tests [49054665129](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665129): 66 passed. Final Enterprise Batch [49054665110](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665110): 1,053 passed, 0 failures/errors/skips. D05 AST Census [49054665095](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665095) and Activity Ledger [49054665024](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49054665024) succeeded.
+- The reference adapter now preserves transaction-bound UNKNOWN receipts on append errors and resolves serialized receipts after connection/adapter recreation using exact immutable read-back. Actual OS process-kill/restart remains untested.
+- This is not yet FND-074 integration: the adapter still uses its own contract reference table, not the existing `audit_events` table. The next step is fresh internal Architecture/Security review, then design/implementation of same-table typed append in the Company Factory transaction. No second audit system of record is permitted.
+- FND-074 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED.

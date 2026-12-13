@@ -46,8 +46,12 @@ Canonical fingerprint fields, in fixed order, are:
 `event_id, actor_id, action, resource_type, resource_id, scope_key, outcome, reason, occurred_at, correlation_id`.
 Use deterministic UTF-8 JSON with sorted keys and compact separators, then SHA-256. No raw exception text or provider payload is included in the receipt.
 
-Allowed result codes are finite and source-specific, including:
-`COMMITTED_INSERTED`, `ALREADY_COMMITTED`, `PREWRITE_VALIDATION_REJECTED`, `CALLER_TRANSACTION_ACTIVE`, `EVENT_ID_CONTENT_CONFLICT`, `COMMIT_OUTCOME_UNKNOWN`, `LOOKUP_UNAVAILABLE`.
+Allowed append receipt result codes are finite:
+`COMMITTED_INSERTED`, `ALREADY_COMMITTED`, `PREWRITE_VALIDATION_REJECTED`, `CALLER_TRANSACTION_ACTIVE`, `EVENT_ID_CONTENT_CONFLICT`, `COMMIT_OUTCOME_UNKNOWN`, `LOOKUP_UNAVAILABLE`, `NOT_AUTHORITATIVE_PRIMARY`, `ACK_LOSS_CONFIRMED`.
+Reference InMemory/SQLite adapters use the same result-code vocabulary; their successful result is reference-only and is not production durability evidence.
+
+Allowed lookup result codes are finite:
+`EXACT_MATCH`, `PRIMARY_UNIQUE_INDEX_NOT_FOUND`, `UNIQUE_INDEX_NOT_FOUND`, `REFERENCE_NOT_FOUND_COMPLETE`, `CALLER_TRANSACTION_ACTIVE`, `READ_REPLICA_NOT_AUTHORITATIVE`, `LOOKUP_UNAVAILABLE`, `EVENT_ID_CONTENT_CONFLICT`, `INVALID_LOOKUP_REQUEST`.
 Implementations may add a code only through a reviewed contract update.
 
 REJECTED is reserved for deterministic validation before mutation or a rollback conclusively completed before commit. Generic exceptions and connection loss are never REJECTED.

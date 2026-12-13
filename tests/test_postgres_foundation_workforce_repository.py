@@ -173,6 +173,22 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(committed, [])
         self.assertIsNone(self.repository.get_department("DEP-ROLLBACK"))
 
+    def test_denied_scoped_authorization_does_not_claim_staged_audit_durability(self):
+        self.seed_workforce()
+        self.seed_permission()
+        controller = AccessController(self.repository, owner_id=OWNER)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AccessDeniedError):
+            with self.repository.transaction():
+                controller.require_scope("UNKNOWN-EMPLOYEE", PERMISSION, scope)
+
+        denied = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "denied"
+        ]
+        self.assertEqual(denied, [])
+
     def test_access_permission_and_identity_services_use_postgres_query_ports(self):
         self.seed_workforce()
         controller = AccessController(self.repository, owner_id=OWNER)

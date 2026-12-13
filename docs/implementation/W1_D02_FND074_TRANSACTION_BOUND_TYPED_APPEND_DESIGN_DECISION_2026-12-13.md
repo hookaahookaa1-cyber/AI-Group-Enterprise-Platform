@@ -139,3 +139,16 @@ This design decision does not:
 **Next bounded work:** correct and test the generic SQLite reference-adapter gaps in a reference-only change. Then revalidate the same-system-of-record integration design and obtain a fresh internal Architecture/Security review of the tested adapter before FND-074 producer runtime integration.
 
 W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## 11. Durable intent and outermost transaction amendment
+
+The earlier deterministic-identity direction is superseded by D02-W1-FND074-002. A deterministic digest alone does not stabilize the event timestamp or other immutable content across a definite rollback/retry. FND-074 now requires a durable source-owned CompanyProvisioningIntent keyed by `(blueprint_id, blueprint_version)`, created and acknowledged before the provisioning transaction. It binds exact approval request, actor, scope, correlation reference, deterministic provisioning/event IDs and one immutable intent timestamp.
+
+The provisioning service's synchronous public method must own the outermost transaction and reject invocation inside a caller-owned transaction before side effects. The main transaction atomically writes Company/Business rows, provisioning record, same-table Foundation event and intent state COMMITTED. Exact recovery compares the intent, provisioning record, all referenced Company/Business rows and exact event. See:
+- `W1_D02_FND074_DURABLE_INTENT_AND_COMMIT_RECOVERY_DECISION_2026-12-13.md`
+- `D04_W1_FND074_CORRELATION_AND_INTENT_TIMESTAMP_DECISION_2026-12-13.md`
+- `D01_W1_FND074_DURABLE_INTENT_RECONCILIATION_DECISION_2026-12-13.md`
+- `ARCHSEC_W1_FND074_DURABLE_INTENT_APPEND_REVIEW_2026-12-13.md`
+
+These are design decisions only. They authorize no schema or runtime change. The outermost ownership and durable intent requirements are mandatory before implementation.

@@ -2100,3 +2100,16 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - Vitest remains the unit/component test runner. Playwright is the primary browser E2E runner. Full Telegram → Backend → Database → Dashboard testing remains a separate future integration-test layer; fixture tests are not evidence of that journey.
 - The PR changes only web test tooling/configuration, tests and workflow. It does not change application backend, database schema, Telegram behavior, production integrations or activation.
 - Continue the existing W1 D02 path: prepare the generic append/commit acknowledgement contract for Architecture/Security and D01/D04 review before any generic runtime implementation. W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 NOT ACCEPTED.
+
+
+## Current continuation checkpoint — 2026-12-13 — D05 EC-02 matrix
+
+- Main baseline: `ebd42c1bfa75301b93bd340c087d9877dc48982e`.
+- Added detailed 11-row matrix: `docs/implementation/W1_D05_EC02_11_ROW_CLOSURE_MATRIX_2026-12-13.md`. It maps source branch, known caller groups, actor provenance, permission/action, scope/resource, Foundation audit destination, append behavior, test evidence and remaining closure conditions.
+- PR #1450 corrects TIA missing-Business attribution; #1452 tests 17 exact TIA permission IDs on existing-Business FND-029 path; #1454 tests all nine AccessController branches; #1456 tests all eight scoped denial branches plus allowed FND-029.
+- The 11 D05 rows remain UNKNOWN / NOT_PROVABLE. Caller completeness, production composition, active catalogue snapshot and exact actor/scope provenance remain unproven. Do not infer a Foundation binding from an injected Protocol or test fixture.
+- D02 R1/R2/R8 remain OPEN globally. EC-02 permission grammar and synchronous append receipt decisions are bounded only. UUID identity is per evaluation, not durable across new invocations/restarts.
+- D01 denial-gap visibility remains OPEN. Preserve the original denial; the current payload-free diagnostic is not a durable incident/outbox record. Reuse the existing Operations/incident/outbox boundary only after independent failure-domain and exact-reconciliation contracts are reviewed; do not create a parallel audit queue.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. W2 contract/preflight preparation may continue; no W2 runtime/schema/queue implementation before W1 exit acceptance.
+- TIA remains a parallel NON-PRODUCTION track. Continue only bounded slices whose D03/D02/domain contracts are already approved; no live provider, paid usage, external outreach, production integration or deployment.
+- No runtime code or tests changed in this documentation package. No test pass is claimed; PR CI is required before merge.

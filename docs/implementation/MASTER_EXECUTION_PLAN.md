@@ -3646,3 +3646,12 @@ D05-W1-EC02-002 classifies the system-only denial-gap capability as EC-02 FOUNDA
 - TIA remains a parallel NON-PRODUCTION track. Continue only bounded, contract-approved increments with exact-head evidence. No provider activation, paid use, external outreach, production integration or deployment is authorized.
 
 **Next dependency-safe work:** complete W1 producer/composition proof and source-to-sink evidence; resolve the Owner-reserved independent failure-domain and identity gates; keep W2-A contract conflicts in preflight until W1 exit is accepted; continue TIA bounded product development without crossing W1/W7 production gates.
+
+
+## W2-A conditional contract and immutable artifact decisions — ARCH-W2A-C-001 / C-002 (2026-12-13)
+
+The conditional contract direction is selected: TaskRecord is the sole WorkItem system of record; TaskExecutionEnvelope v1 is an immutable creation snapshot; ExecutionRun is per attempt; ExecutionResult is normalized metadata; Assignment/Review/Approval/Handoff remain separate; EventEnvelope v1 remains Business-only and typed-Scope v2 is required for Group/Company; TIA AgentTask remains Business-only. New TaskExecutionEnvelope v1 records are DRAFT, unassigned, attempt=1 and output=None.
+
+Source review corrected payload ownership: TaskOutputRecord is a one-row-per-task current projection whose save can overwrite payload; TIA AgentTaskStore has one result_json slot per task. Neither preserves immutable per-run payload history. W2 v2 therefore requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. No content-store provider or physical topology is selected.
+
+These are pre-freeze contract decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/content store/queue/dashboard/live assignment/provider/deployment before W1 exit and Owner gate. Full decisions: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md` and `docs/architecture/ARCH_W2A_IMMUTABLE_EXECUTION_ARTIFACT_DECISION_2026-12-13.md`.

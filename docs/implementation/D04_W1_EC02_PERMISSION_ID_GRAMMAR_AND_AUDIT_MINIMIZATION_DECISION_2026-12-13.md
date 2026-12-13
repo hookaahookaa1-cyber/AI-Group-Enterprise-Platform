@@ -21,7 +21,7 @@ Equivalent full-match expression:
 
 `^[A-Za-z0-9][A-Za-z0-9_-]*(?:[.:][A-Za-z0-9][A-Za-z0-9_-]*)*$`
 
-The grammar preserves the exact in-repository identifier forms evidenced in the reviewed sources and fixtures, including `business:read`, `finance.commit`, `company.factory.post_preflight_decide`, `incident:manage`, `platform.schedule.audit.read` and the `tia.*` permission family, and the existing provider action `provider_usage:AI-01:classification`. It is a syntactic bound, not a catalogue of approved permissions.
+The provider-usage action builder must validate provider and service identifiers as individual segments before composing the colon-delimited action, preventing ambiguous separator collisions. The grammar preserves the exact in-repository identifier forms evidenced in the reviewed sources and fixtures, including `business:read`, `finance.commit`, `company.factory.post_preflight_decide`, `incident:manage`, `platform.schedule.audit.read` and the `tia.*` permission family, and the existing provider action `provider_usage:AI-01:classification`. It is a syntactic bound, not a catalogue of approved permissions.
 
 ## 2. Records and minimization purpose
 

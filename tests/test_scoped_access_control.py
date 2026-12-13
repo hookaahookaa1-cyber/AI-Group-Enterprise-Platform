@@ -138,7 +138,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             access.require_scope(EMPLOYEE, "test.unmapped", scope)
         assert_event(
             EMPLOYEE, "test.unmapped", "denied",
-            "No active Owner-approved role-permission mapping covers this action and scope",
+            "No Owner-approved role-permission mapping covers this action and scope",
         )
 
         repository.add_identity(PrincipalIdentity(

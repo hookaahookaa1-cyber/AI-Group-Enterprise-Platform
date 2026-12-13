@@ -23259,3 +23259,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-postgres-discovery-candidate-destination-20261214:d03facf6685c5075023aae81d6e1c477e0c697f7 -->
+
+## 2026-12-13T23:53:31.784Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dccfc6ba1626` feat(tia): add locked business request read for destination writes
+
+<!-- activity-event:push:dccfc6ba16265e6d07e7340ddb2134a5c97c8490 -->

@@ -21696,3 +21696,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5807628583:ab4bcdfc667b0ae57050fc56a941139f1b8b0980 -->
+
+## 2026-12-13T17:34:07.703Z — Push to refs/heads/feat/tia-d03-coverage-assessment-facade-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9b4fa69da72` fix(tia): verify request scope against authoritative Foundation business
+
+<!-- activity-event:push:f9b4fa69da72c7e2d63a7aaa8799aee5323bf39c -->

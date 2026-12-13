@@ -196,3 +196,8 @@ FND-033 is CLOSED for D05 row-level policy classification only. Its D02 technica
 The §18 count sentence is stale. Directly recounting the 77 rows in the current-main `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` at blob `a6e356efcf2b5195009742e9f8be5cc5f120d975`, using the row-level disposition column (and not counting nested UNKNOWN sub-dispositions inside MIXED rows), yields **37 WITNESS_REQUIRED, 12 FOUNDATION_ONLY, 8 EXCLUDED_WITH_REASON, 11 UNKNOWN / NOT_PROVABLE and 9 MIXED**. Total: 77. The 11 pure UNKNOWN rows are FND-003–011 and FND-028–029. FND-061 remains a MIXED row with a nested UNKNOWN / NOT_PROVABLE role-only actor branch; it is not counted as a pure UNKNOWN row. This is a count reconciliation only; it does not alter any D05 policy decision, class boundary or row disposition.
 
 The helper caller inventory has also been refreshed against current main: GovernanceService four callers; RegistryService ten callers; TIAApplication 25 `self._audit` callsites (the older §4 helper register said 17). See `W1_FOUNDATION_HELPER_FANIN_CURRENT_MAIN_REVALIDATION_2026-12-10.md`. This does not make the 77 direct-constructor schedule exhaustive and does not close D02 actor/scope/transaction/append/ack or W1.
+
+
+### EC-05 supplemental source — D05-W1-EC05-002 (2026-12-13)
+
+The exact D03 read action `research.source.coverage.read` / `research_source_coverage_collection` is now classified FOUNDATION_ONLY under existing `research.read`. It is a read of approved source-version-bound coverage metadata only; no assertion lifecycle write, evidence download/export, external transfer or new permission is included. See `D05_W1_EC05_TIA_RESEARCH_COVERAGE_READ_ACTION_DECISION_2026-12-13.md`.

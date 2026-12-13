@@ -132,3 +132,10 @@ The following source-specific decisions and implementation are now recorded in t
 **Supersession:** Section 4's prior statement that all three requirements were open is refined: R1/R2 now have bounded EC-02 source decisions, while R8 has a bounded direct-path map. All three remain OPEN globally; none of these decisions promotes a D05 row or closes W1.
 
 Implementation source: `src/group_foundation/scoped_access.py::_is_valid_authorization_audit_event`. Regression coverage: `tests/test_ec02_authorization_audit_envelope.py` and the invalid-metadata caller-outcome tests in `tests/test_scoped_access_control.py`. Exact-head CI is pending; no test pass is claimed yet.
+
+
+## 10. D01 denied-event gap design amendment — 2026-12-13
+
+D01-W1-EC02-004 supersedes the earlier Option-A-for-review-only recommendation in Section 5 with a selected logical design direction: extend the existing trusted incident/application boundaries, add exact Group/Company/Business scope plus `SYSTEM_UNRESOLVED_TARGET` for FND-003, and deduplicate/reconcile by the original source event ID and D02 fingerprint. It is not a new queue or a replacement AuditEvent. No blind retry, new event ID or authorization replay is permitted; the original DENIED/NOT_FOUND result remains unchanged.
+
+The current same-connection SQLite incident/outbox, Business-only scope, low-level create methods and absence of trusted create APIs are not sufficient for a durable path. A separately verified failure domain, trusted system/source identity, D05 system capability/classification, D04 gap-record metadata/lifecycle and Owner-reserved production topology remain open. ARCHSEC-W1-EC02-005 challenges the design with conditions. **D01 durable gap visibility remains OPEN; no runtime implementation is authorized.**

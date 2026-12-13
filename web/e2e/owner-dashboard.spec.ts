@@ -154,7 +154,7 @@ test("loads read-only TIA research coverage without selecting sources", async ({
   await expect(page.getByText("Peru", { exact: true })).toBeVisible();
   await expect(page.getByText("Coverage matching authority is not approved.")).toBeVisible();
   await expect(page.getByText("No approved source-coverage assertions were returned. This is not evidence of NO_MATCH.")).toBeVisible();
-  await expect(page.getByText("None", { exact: true }).last()).toBeVisible();
+  await expect(page.getByText(/Selected source IDs: None/)).toBeVisible();
 });
 
 test("keeps TIA research coverage unavailable when D03 fails closed", async ({ page }) => {

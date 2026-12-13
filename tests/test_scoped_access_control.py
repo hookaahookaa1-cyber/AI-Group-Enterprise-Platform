@@ -5,13 +5,13 @@ import unittest
 from pathlib import Path
 
 from group_foundation.access_control import AccessController
-from group_foundation.errors import AccessDeniedError
+from group_foundation.errors import AccessDeniedError, AuditAppendNotConfirmedError
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole,
     PermissionDefinition, PermissionStatus, RolePermissionGrant, Scope,
 )
 from group_foundation.repository import (
-    ApprovalRecord, InMemoryRegistryRepository, ScopedPermissionGrant,
+    ApprovalRecord, InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant,
 )
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
@@ -255,6 +255,47 @@ class ScopedAccessControlTests(unittest.TestCase):
             with self.assertRaises(AccessDeniedError):
                 access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
 
+
+    def test_allowed_scoped_authorization_fails_closed_when_typed_append_is_unknown(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual(repository.audit_events, [])
+
+    def test_allowed_scoped_authorization_accepts_append_then_error_only_after_exact_confirmation(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        append_audit = repository.append_audit
+
+        def append_then_error(event):
+            append_audit(event)
+            raise RuntimeError("lost acknowledgement")
+
+        repository.append_audit = append_then_error
+        access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual(len(repository.audit_events), 1)
+        self.assertEqual(repository.audit_events[0].outcome, "allowed")
+
+    def test_allowed_access_controller_authorization_fails_closed_when_typed_append_is_unknown(self):
+        repository = seeded_repository()
+        repository.add_grant(PermissionGrant(
+            "GRANT-001", EMPLOYEE, PERMISSION, "BUS-001", OWNER, True,
+        ))
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            access.require(EMPLOYEE, PERMISSION, "BUS-001")
+        self.assertEqual(repository.audit_events, [])
 
     def _sqlite_business_scope_repository(self, path, *, include_grant):
         repository = SQLiteRegistryRepository(path)

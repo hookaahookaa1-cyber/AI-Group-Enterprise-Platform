@@ -2121,3 +2121,12 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - D03 Batch-C source-coverage design and ARCHSEC challenge are complete for planning only. No schema/runtime implementation is authorized until separate technical acceptance covers exact permission/audit action, migration/transaction/typed append acknowledgement, immutable source-version/evidence/scope, independent reviewer and pinned complete-page semantics.
 - TIA stays a parallel NON-PRODUCTION track and a read-only D03 consumer. No provider, paid usage, persistent TIA write, external outreach or production integration.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## W1 EC-02 source-specific envelope increment — 2026-12-13
+
+- D04-W1-EC02-003 approves a bounded ten-field immutable authorization event envelope: fixed branch+UUID event ID, actor/resource/correlation bounds, exact permission grammar, resource type and derived scope key, fixed outcome/reason values, UTC timestamp and canonical fingerprint.
+- D02-W1-EC02-005 accepts R1 with bounds for one event ID per synchronous evaluation and strict no retry/replay; R2 with bounds for this source envelope; R8 with bounds for direct FoundationApplication-bound calls and the explicit Foundation SQLite/PostgreSQL sinks. Six injected AccessController callers and 38 injected require_scope bindings remain unproven. R8 remains open for the 11 D05 rows and globally; R1/R2 remain open globally.
+- Code: EC-02-only validator in `src/group_foundation/scoped_access.py`, before adapter invocation. Tests: `tests/test_ec02_authorization_audit_envelope.py` and two caller-outcome tests in `tests/test_scoped_access_control.py`.
+- Exact-head CI pending. No test pass claimed. No schema, permission, provider or production change.
+- D01 durable denial-gap visibility remains open; original denial is preserved. W0 active; W1/#521 blocks W2.

@@ -23363,3 +23363,14 @@
 - `feba4aaaa2ed` test(tia): commit base migrations before discovery runner
 
 <!-- activity-event:push:feba4aaaa2ed5c79d630922920d4254a3cedeff4 -->
+
+## 2026-12-13T23:58:54.051Z — PR #1488 synchronize: feat(tia): add governed PostgreSQL Discovery candidate destination
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: feba4aaaa2ed5c79d630922920d4254a3cedeff4
+- Base: main
+- Merged: false
+- Merge commit: aeb68f775aba6e7e0e2bf11ff9e3e9ded231ed75
+
+<!-- activity-event:pull_request:synchronize:5811582627:feba4aaaa2ed5c79d630922920d4254a3cedeff4 -->

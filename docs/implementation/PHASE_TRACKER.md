@@ -3693,3 +3693,8 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - Current D03 persistence is a generic SQLite JSON record table; no D03 PostgreSQL repository or research migration runner was found. Proposed extension is reference-only and must preserve exact source-version, scope and evidence binding.
 - Read-only coverage query can reuse existing `research.read` permission and D03 complete-page contract. Assertion lifecycle writes are blocked until D05 audit-action disposition, D02 same-transaction/typed-ack proof and D03 permission binding are decided.
 - No code/schema/runtime change, new permission, taxonomy, source activation, TIA persistent write, live provider or production composition is authorized. Separate technical acceptance remains required.
+
+
+## W1 EC-02 11-row source-to-sink checkpoint — 2026-12-13
+
+The detailed row-level caller/actor/permission/scope/destination/evidence matrix is recorded in `docs/implementation/W1_D05_EC02_11_ROW_CLOSURE_MATRIX_2026-12-13.md`. PRs #1450, #1452, #1454 and #1456 close bounded branch/test sub-gaps only. All 11 D05 rows FND-003–011 and FND-028–029 remain UNKNOWN / NOT_PROVABLE pending complete caller/composition, authoritative active permission-catalogue and actor/scope evidence. D02 R1/R2/R8 remain OPEN globally. D01 durable denied-event gap handling remains OPEN; the original denial is preserved, but no durable gap record/outbox is yet established. No W1 or W2 gate status changes.

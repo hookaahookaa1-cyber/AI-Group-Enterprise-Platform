@@ -1,6 +1,6 @@
 # TIA Session Handover
 
-**Last updated:** 2026-11-29  
+**Last updated:** 2026-12-13
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
 **Main commit at latest handover update:** `e285993f367644400ca57420b88614cc1d9d3974`
@@ -363,3 +363,16 @@ D02 reference-adapter dispositions now accepted with bounds: R4/R7 only for SQLi
 TIA progress remains non-production: WP1–WP5 and D03 read/link contracts are merged; the P1 planner is an in-memory draft only. No D03 write/link creation, production composition, live/paid provider, external outreach, Telegram dispatch or deployment is established.
 
 **Phase gates unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. Do not start W2 or migrate producers before the required cross-domain and Owner gate acceptance.
+
+
+## 2026-12-13 continuation — W1 D05 EC-02 11-row matrix
+
+Current main baseline: `ebd42c1bfa75301b93bd340c087d9877dc48982e`. The 11-row matrix is in `docs/implementation/W1_D05_EC02_11_ROW_CLOSURE_MATRIX_2026-12-13.md`.
+
+**What is evidenced:** PR #1450 fixes TIA missing-Business attribution; #1452 asserts exact FND-029 tuples for 17 bounded TIA permission IDs; #1454 covers all nine `AccessController.require` branches; #1456 covers eight `require_scope` denial branches and allowed FND-029. The EC-02 permission grammar and synchronous typed-append contract are bounded.
+
+**What remains open:** all 11 D05 rows remain UNKNOWN / NOT_PROVABLE because full caller/composition, active catalogue, actor/scope and source-to-sink proof is incomplete. D02 R1/R2/R8 remain open globally. D01 durable denied-event gap visibility is not implemented; current fallback is only a fixed diagnostic. The matrix recommends reuse of the existing Operations incident/outbox boundary only after proving independent durability and exact same-event reconciliation.
+
+**Execution order:** finish D05 caller/catalogue/composition joins; complete D02 source-specific R1/R2/R8 semantics without globalizing adapter-specific guarantees; obtain D01/D04 and internal Architecture/Security challenge of the denial-gap contract; then run consolidated cross-domain acceptance. W0 remains active and W1 blocks W2. Prepare W2 contracts only; do not begin W2 runtime/schema/queue work before W1 exit acceptance. Continue bounded TIA non-production work in parallel only where D03/D02/domain contracts are approved.
+
+This is a documentation-only increment. No source code changed and no test pass is claimed.

@@ -101,3 +101,8 @@ The detailed W2-A source snapshot and recommendation are now in `docs/implementa
 The W2-A preflight identifies two explicit contract conflicts to resolve before any implementation: TaskExecutionEnvelope currently repeats live status/assignee/output/attempt fields despite being immutable and having no update method; and the proposed ExecutionResult schema carries output_payload despite existing TaskOutputRecord and TIA AgentTaskResult being source records. The proposed direction is to treat ExecutionResult as a normalized pointer/digest hand-back rather than duplicate the source payload. EventEnvelope remains Business-only today; Group-only/Company transport requires a typed scope decision, never a placeholder Business.
 
 **Gate remains:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. This refresh authorizes preflight/design only; no W2 code/schema/migration/runtime/queue/dashboard/live assignment begins before W1 exit acceptance and the authorized Owner gate.
+
+
+## Delegated pre-freeze design update — 13 December 2026
+
+See `W2_A_DELEGATED_PRE_FREEZE_DECISIONS_2026-12-13.md` for the decisions on immutable TaskExecutionEnvelope semantics, human/agent/service ExecutionRun, source-reference/digest ExecutionResult, and typed EventEnvelope v2 Scope. This resolves the engineering direction for pre-freeze planning only. It does not change the W1 gate or authorize W2 runtime/schema/migration work.

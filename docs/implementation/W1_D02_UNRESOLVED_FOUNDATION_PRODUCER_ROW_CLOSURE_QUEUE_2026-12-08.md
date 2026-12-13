@@ -224,3 +224,12 @@ Following D05-W1-EC01-002, D05-W1-FND055-001, D05-W1-FND061-001 and D05-W1-FND07
 
 
 **FND-074 supersession retry merge closeout (2026-12-09):** D02-W1-FND074-002 merged by PR #1244 as `8e35b1b523b963166c5a011e0c1d7610d1615228`. Final PR head `e2a40706acf28d5019d39ca01c298f4c7dbde739` passed Final Enterprise Batch #48385576015: 1,017 passed, 0 failures, 0 errors, 0 skipped. Activity Ledger #48385576098 succeeded. Retry-after-supersession and the validation/transaction race are now closed for the SQLite reference adapter. Generic typed append/commit acknowledgement, independent exact-event read-back, actual process restart, independent durability and production conformance remain open.
+
+
+## 5. EC-02 permission identifier boundary implementation update — 2026-12-13
+
+D04-W1-EC02-002, D02-W1-EC02-001 and ARCHSEC-W1-EC02-001 are recorded. PR #1427 merged as `e903f2af1c4bd67b1a1a1e3ba2bc2cbb3755f883`, exact tested head `017b44a3f692cf01c945417312149b78b0fd421c`; Foundation Audit Contract, Final Enterprise Batch, D05 Census, PostgreSQL Persistence Conformance and Append Event checks passed.
+
+The shared validator now bounds permission syntax to case-preserving ASCII alphanumeric segments, hyphen/underscore within segments, dot/colon separators and 128 UTF-8 bytes. It is enforced before FND-003–011/FND-028–029 authorization AuditEvent construction and at permission catalogue, role mapping, individual/scoped grant and InMemory/SQLite repository write boundaries. Invalid inputs produce a fixed validation error and no authorization event. FND-005–011 event IDs no longer interpolate actor/permission/Business identifiers. Existing `provider_usage:AI-01:classification` remains valid.
+
+**Queue impact:** this closes the unbounded permission-input/event-ID minimization sub-gap only. It does not prove a finite active production permission catalogue, external/public caller completeness, injected Foundation composition, exact actor/scope provenance or D02 typed append/commit/read-back/restart semantics. Therefore FND-003–011 and FND-028–029 remain UNKNOWN / NOT_PROVABLE and remain in the 11-row closure queue. The 11 rows are not reduced by syntax validation alone.

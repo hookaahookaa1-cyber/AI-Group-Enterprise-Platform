@@ -8,6 +8,7 @@ from typing import Callable
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus)
+from .permission_ids import is_valid_permission_id
 from .repository import ApprovalRecord, ApprovalRequest, AuditEvent, PermissionGrant, RegistryRepository
 from .workforce_identity import IdentityLifecycleService
 from .registry_service import RegistryService
@@ -98,8 +99,10 @@ class PermissionGovernanceMixin:
     ) -> PermissionDefinition:
         if actor_id != self.owner_id:
             raise AccessDeniedError("Only the Owner may register permission catalogue entries")
-        if not permission_id.strip() or not description.strip():
-            raise InvalidRecordError("Permission identifier and description are required")
+        if not is_valid_permission_id(permission_id):
+            raise InvalidRecordError("Permission identifier is invalid")
+        if not isinstance(description, str) or not description.strip():
+            raise InvalidRecordError("Permission description is required")
         definition = PermissionDefinition(
             permission_id, description, bool(owner_reserved),
             PermissionStatus.DRAFT, actor_id,
@@ -120,6 +123,8 @@ class PermissionGovernanceMixin:
     ) -> PermissionDefinition:
         if actor_id != self.owner_id:
             raise AccessDeniedError("Only the Owner may activate or retire permissions")
+        if not is_valid_permission_id(permission_id):
+            raise InvalidRecordError("Permission identifier is invalid")
         current = self.repository.get_permission_definition(permission_id)
         if current is None:
             raise RecordNotFoundError(f"Permission not found: {permission_id}")
@@ -151,8 +156,8 @@ class PermissionGovernanceMixin:
     def grant_role_permission(self, mapping: RolePermissionGrant) -> None:
         if mapping.approved_by != self.owner_id:
             raise AccessDeniedError("Role-permission mappings require explicit Owner approval")
-        if not mapping.permission.strip():
-            raise InvalidRecordError("A permission identifier is required")
+        if not is_valid_permission_id(mapping.permission):
+            raise InvalidRecordError("Permission identifier is invalid")
         definition = self.repository.get_permission_definition(mapping.permission)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             raise AccessDeniedError("Role mappings require an active permission catalogue entry")

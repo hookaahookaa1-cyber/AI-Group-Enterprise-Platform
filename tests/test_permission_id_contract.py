@@ -54,6 +54,9 @@ class PermissionIdContractTests(unittest.TestCase):
             "incident:manage",
             "platform.schedule.audit.read",
             "tia.request.create",
+            "provider_usage:AI-01:classification",
+            "Finance.Commit",
+            "service-v2:Read_Only",
             "read",
         )
         for value in known:
@@ -64,9 +67,9 @@ class PermissionIdContractTests(unittest.TestCase):
 
     def test_malformed_permission_forms_are_rejected_without_normalization(self):
         invalid = (
-            "", "Upper.case", "white space", "a..b", "a::b", ".a", ":a",
+            "", "white space", "a..b", "a::b", ".a", ":a",
             "a.", "a:", "a/b", "a\\b", "é.permission", "a\n",
-            "a-b", "a__b..c",
+            "-a", "_a", "a__b..c",
         )
         for value in invalid:
             with self.subTest(value=value):

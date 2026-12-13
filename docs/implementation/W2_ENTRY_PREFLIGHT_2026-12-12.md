@@ -101,3 +101,8 @@ The detailed W2-A source snapshot and recommendation are now in `docs/implementa
 The W2-A preflight identifies two explicit contract conflicts to resolve before any implementation: TaskExecutionEnvelope currently repeats live status/assignee/output/attempt fields despite being immutable and having no update method; and the proposed ExecutionResult schema carries output_payload despite existing TaskOutputRecord and TIA AgentTaskResult being source records. The proposed direction is to treat ExecutionResult as a normalized pointer/digest hand-back rather than duplicate the source payload. EventEnvelope remains Business-only today; Group-only/Company transport requires a typed scope decision, never a placeholder Business.
 
 **Gate remains:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. This refresh authorizes preflight/design only; no W2 code/schema/migration/runtime/queue/dashboard/live assignment begins before W1 exit acceptance and the authorized Owner gate.
+
+
+## 8. Conditional W2-A contract decision — 2026-12-13
+
+ARCH-W2A-C-001 has selected the contract direction for preflight: one TaskRecord/WorkItem, immutable TaskExecutionEnvelope v1 snapshot, new per-attempt ExecutionRun, pointer/digest ExecutionResult, canonical TaskOutputRecord/TIA AgentTaskResult sources, separate Assignment/Review/Handoff, and a typed-Scope EventEnvelope v2 while v1 remains Business-only. The decision is conditional and becomes implementation authority only after W1 exit acceptance and the authorized Owner gate. W2 remains BLOCKED / NOT ACCEPTED; no runtime/schema/migration/queue/live assignment starts.

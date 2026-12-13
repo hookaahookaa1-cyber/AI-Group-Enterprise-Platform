@@ -261,6 +261,20 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertEqual(current.event_type, "reservation_created")
         self.assertEqual(tuple(self.repository.audit_events), ())
 
+    def test_frozen_foundation_actor_cannot_be_replaced(self):
+        item = self.relay.pending()[0]
+        self.relay._freeze_actor(item)
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    """UPDATE tia_model_usage_audit_outbox
+                       SET foundation_actor_id='different-actor' WHERE outbox_id=%s""",
+                    (item.outbox_id,),
+                )
+        self.connection.rollback()
+        current = self.relay.pending()[0]
+        self.assertEqual(current.foundation_actor_id, "foundation-actor-a")
+
     def test_source_outbox_history_cannot_be_deleted(self):
         item = self.relay.pending()[0]
         with self.assertRaises(psycopg.errors.RaiseException):

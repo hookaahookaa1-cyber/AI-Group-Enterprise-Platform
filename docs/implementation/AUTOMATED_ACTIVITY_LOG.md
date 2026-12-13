@@ -21842,3 +21842,11 @@
 - `8c3f5a949a89` test(tia): cover authenticated research coverage API response
 
 <!-- activity-event:push:8c3f5a949a89354cfc87b593078ac9617c579626 -->
+
+## 2026-12-13T17:37:21.360Z — Push to refs/heads/feat/tia-d03-research-coverage-api-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e96c03e2d3f` test(tia): retain distinct buyer and destination geography roles
+
+<!-- activity-event:push:0e96c03e2d3fc52123f4795396174211617b5af3 -->

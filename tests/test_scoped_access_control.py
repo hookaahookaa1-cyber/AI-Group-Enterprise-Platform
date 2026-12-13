@@ -148,7 +148,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             access.require_scope(EMPLOYEE, PERMISSION, scope)
         assert_event(
             EMPLOYEE, PERMISSION, "denied",
-            "Actor workforce identity is not Active",
+            "Workforce identity is not Active",
         )
 
         repository.add_employee(Employee("EMP-NO-GRANT", "No Grant"))

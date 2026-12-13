@@ -233,3 +233,30 @@ D04-W1-EC02-002, D02-W1-EC02-001 and ARCHSEC-W1-EC02-001 are recorded. PR #1427 
 The shared validator now bounds permission syntax to case-preserving ASCII alphanumeric segments, hyphen/underscore within segments, dot/colon separators and 128 UTF-8 bytes. It is enforced before FND-003–011/FND-028–029 authorization AuditEvent construction and at permission catalogue, role mapping, individual/scoped grant and InMemory/SQLite repository write boundaries. Invalid inputs produce a fixed validation error and no authorization event. FND-005–011 event IDs no longer interpolate actor/permission/Business identifiers. Existing `provider_usage:AI-01:classification` remains valid.
 
 **Queue impact:** this closes the unbounded permission-input/event-ID minimization sub-gap only. It does not prove a finite active production permission catalogue, external/public caller completeness, injected Foundation composition, exact actor/scope provenance or D02 typed append/commit/read-back/restart semantics. Therefore FND-003–011 and FND-028–029 remain UNKNOWN / NOT_PROVABLE and remain in the 11-row closure queue. The 11 rows are not reduced by syntax validation alone.
+
+
+## 6. EC-02 synchronous append and FND-074 next dependency — 2026-12-13
+
+### 6.1 EC-02 synchronous authorization append implementation
+
+PR #1432 is merged as `066f50c8ac6f15dc1fb263b68b034e0f712a21aa`; its exact tested head `a2a7c6ba7456fe747e406595fa015f18cd305549` passed PostgreSQL Persistence Conformance (465 tests), Final Enterprise Batch (1,053 passed; zero failures/errors/skips), D05 AST Census and Project Activity Ledger. PR #1433 records the runtime reconciliation.
+
+For the bounded synchronous read-only evaluation paths FND-003–011/FND-028–029, `AccessController.require` and `ScopedAccessMixin.require_scope` now require a matching typed `COMMITTED` Foundation append receipt on allowed outcomes. Denial/not-found remains primary when the append is not confirmed. PostgreSQL adapter facades delegate to the Foundation append-once store. Caller-owned active transactions remain UNKNOWN/NOT_OWNED and cannot authorize.
+
+**Queue impact:** this closes only the bounded synchronous evaluation append-ack sub-gap. It does not close the 11 D05 UNKNOWN rows, prove caller/catalogue/composition coverage, implement complete history/read-back for every source, or close global D02. FND-030/031 mutating grant/revoke paths are excluded.
+
+### 6.2 FND-074 transaction-bound append is a different contract path
+
+FND-074 `company_factory.provision` writes Company/Business registry state, a `CompanyProvisioningRecord` and its Foundation audit event under one shared SQLite transaction. Its event class remains WITNESS_REQUIRED under D05-W1-FND074-001. The standalone `append_audit_once` operation used for EC-02 synchronous authorization must not be called from this caller-owned transaction: the PostgreSQL adapter correctly returns UNKNOWN/NOT_OWNED, and treating that as a successful staged append would violate transaction ownership.
+
+The next bounded design artifact is `W1_D02_FND074_TRANSACTION_BOUND_TYPED_APPEND_DESIGN_DECISION_2026-12-13.md`. It records the exact source event tuple, stable intent identity requirement, staged/final receipt lifecycle, same-event exact read-back and D01 UNKNOWN posture. It is a source-specific design decision for continued reference-adapter planning only; it does not authorize a producer migration, witness bridge, production provider or deployment.
+
+The existing `FoundationAuditAppendPort` SQLite reference review also identifies unresolved generic adapter gaps: begin failure must not become REJECTED without absence proof; append error inside a caller transaction must preserve a resolvable transaction reference; staged resolution must survive adapter restart; and FOUND_CONFLICT must not collapse into REJECTED. The current adapter uses a separate reference table and is not yet a drop-in transaction-bound implementation for the legacy `audit_events` table.
+
+**Next dependency-safe execution order:**
+1. Complete D02/D04/D01/Architecture-Security source-specific review of FND-074's exact envelope, reason minimization, stable identity, staged receipt, transaction-owner resolution and recovery outcomes.
+2. Correct and test the SQLite reference append adapter's identified contract gaps, while keeping it explicitly reference-only.
+3. Integrate a typed receipt into the existing Company Factory/Foundation transaction without creating a second audit system of record; require exact event-ID lookup against the same authoritative audit table.
+4. Add actual process-kill/restart and commit-ambiguity tests; keep any witness-required completion separate until a governed bridge and independent failure-domain evidence exist.
+
+FND-033 remains the next source-specific request-boundary follow-through after FND-074; FND-055 and FND-061 remain partial/open. No generic producer migration is authorized by this queue update.

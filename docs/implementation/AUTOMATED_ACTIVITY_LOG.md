@@ -23299,3 +23299,11 @@
 - `060c575e8ebb` test(tia): cover postgres discovery destination fencing
 
 <!-- activity-event:push:060c575e8ebbffc49841bdbd110031c88b0b3346 -->
+
+## 2026-12-13T23:55:58.279Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2b62d2c09d5` test(tia): align ack-loss fixture connection identity
+
+<!-- activity-event:push:f2b62d2c09d5e535770614d873f684819fb97110 -->

@@ -64,6 +64,8 @@ class AuthorizationAuditEnvelopeTests(unittest.TestCase):
             self.make_denied_event(resource_id="R" * 129, scope_key=f"business:{'R' * 129}"),
             self.make_denied_event(scope_key="company:BUS-001"),
             self.make_denied_event(resource_type="unknown"),
+            self.make_denied_event(resource_type=[]),
+            self.make_denied_event(outcome=[]),
             self.make_denied_event(action="not a permission"),
             self.make_denied_event(event_id=f"scope-authz-denied:EMP-001:{'a' * 32}"),
         )

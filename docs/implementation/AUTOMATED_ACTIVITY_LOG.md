@@ -17289,3 +17289,14 @@
 - `ee9067d15ae8` docs(w1): correct FND-074 architecture review sequence
 
 <!-- activity-event:push:ee9067d15ae885757441f795f9aeaa8ee5a655d4 -->
+
+## 2026-12-13T02:13:39.666Z — PR #1438 opened: docs(w1): decide FND-074 durable intent and all-record recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee9067d15ae885757441f795f9aeaa8ee5a655d4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5799724955:ee9067d15ae885757441f795f9aeaa8ee5a655d4 -->

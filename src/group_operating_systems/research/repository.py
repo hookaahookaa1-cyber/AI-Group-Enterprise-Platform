@@ -9,6 +9,8 @@ from group_operating_systems.jurisdiction import ActivityJurisdictionContext, Ju
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
+    ResearchCoverageAssertion,ResearchCoverageDimension,ResearchCoverageDisposition,
+    ResearchCoverageFreshness,
 )
 
 
@@ -19,20 +21,27 @@ class ResearchRecordConflict(ResearchRepositoryError): pass
 
 class SQLiteResearchRepository:
     _MODELS={"source":ResearchSource,"project":ResearchProject,"evidence":ResearchEvidence,
-        "finding":ResearchFinding,"report":ResearchReport}
+        "finding":ResearchFinding,"report":ResearchReport,"coverage_assertion":ResearchCoverageAssertion}
     _KEYS={"source":"source_id","project":"project_id","evidence":"evidence_id",
-        "finding":"finding_id","report":"report_id"}
+        "finding":"finding_id","report":"report_id","coverage_assertion":"assertion_id"}
     _ENUMS={"source":{"status":ResearchStatus,"source_type":ResearchSourceType,"trust_tier":ResearchTrustTier},
         "project":{"status":ResearchStatus},"evidence":{"status":ResearchEvidenceStatus},
-        "finding":{"status":ResearchFindingStatus},"report":{"status":ResearchStatus}}
-    _DECIMALS={"source":(),"project":(),"evidence":(),"finding":("confidence",),"report":()}
-    _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",)}
+        "finding":{"status":ResearchFindingStatus},"report":{"status":ResearchStatus},
+        "coverage_assertion":{"status":ResearchStatus,"dimension":ResearchCoverageDimension,
+            "disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness}}
+    _DECIMALS={"source":(),"project":(),"evidence":(),"finding":("confidence",),"report":(),
+        "coverage_assertion":()}
+    _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",),
+        "coverage_assertion":("evidence_refs",)}
     _IMMUTABLE={
         "source":("scope","name","source_type","trust_tier","source_locator","permitted_use","terms_ref","license_ref","access_policy_ref","robots_policy_ref","retrieval_mode","rate_limit_per_minute","created_by","created_at"),
         "project":("scope","title","research_question","decision_context","market","geography","period_start","period_end","methodology","source_ids","created_by","created_at","jurisdiction_context"),
         "evidence":("project_id","source_id","scope","source_url","publisher","title","published_at","retrieved_at","document_ref","content_hash","source_version","extraction_method","prepared_by"),
         "finding":("project_id","scope","claim","claim_type","evidence_refs","confidence","confidence_rationale","limitations","prepared_by","created_at"),
         "report":("project_id","scope","executive_summary","finding_refs","methodology","assumptions","limitations","recommendation","prepared_by","created_at"),
+        "coverage_assertion":("source_id","source_version","assertion_version","scope","dimension","disposition",
+            "claim_label","evidence_refs","freshness_state","created_by","created_at","canonical_ref",
+            "taxonomy_id","taxonomy_version","coverage_period_start","coverage_period_end","limitations"),
     }
 
     def __init__(self,connection:sqlite3.Connection):
@@ -77,14 +86,33 @@ class SQLiteResearchRepository:
         for key in cls._TUPLES[record_type]: d[key]=tuple(d.get(key,[]))
         return cls._MODELS[record_type](**d)
 
+    def _validate_coverage_assertion_links(self, record):
+        source = self.get("source", record.source_id)
+        if (
+            source.status != ResearchStatus.APPROVED
+            or source.version != record.source_version
+            or source.scope != record.scope
+        ):
+            raise ResearchRecordConflict("Coverage assertion source/version/Scope is not an exact approved match")
+        for evidence_id in record.evidence_refs:
+            evidence = self.get("evidence", evidence_id)
+            if (
+                evidence.source_id != record.source_id
+                or evidence.scope != record.scope
+                or evidence.status != ResearchEvidenceStatus.VERIFIED
+            ):
+                raise ResearchRecordConflict("Coverage assertion evidence must be VERIFIED for the same source and Scope")
+
     def create(self,record_type,record):
         if record_type not in self._MODELS or not isinstance(record,self._MODELS[record_type]):
             raise TypeError("Research record type/model mismatch")
         if record.version!=1: raise ValueError("New research records start at version 1")
         initial={"source":ResearchStatus.DRAFT,"project":ResearchStatus.DRAFT,
             "evidence":ResearchEvidenceStatus.CAPTURED,"finding":ResearchFindingStatus.DRAFT,
-            "report":ResearchStatus.DRAFT}[record_type]
+            "report":ResearchStatus.DRAFT,"coverage_assertion":ResearchStatus.DRAFT}[record_type]
         if record.status!=initial: raise ValueError("Research record must start in its initial state")
+        if record_type == "coverage_assertion":
+            self._validate_coverage_assertion_links(record)
         key=getattr(record,self._KEYS[record_type])
         project_id=getattr(record,"project_id",None)
         try:
@@ -111,6 +139,8 @@ class SQLiteResearchRepository:
                 raise ResearchRecordConflict("Research activity jurisdiction transition is invalid") from exc
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise ResearchRecordConflict("Research source, scope, claim and original content are immutable")
+        if record_type == "coverage_assertion":
+            self._validate_coverage_assertion_links(record)
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
         cur=self.connection.execute("""UPDATE group_research_records SET status=?,version=?,record_json=?
             WHERE record_type=? AND record_id=? AND version=?""",
@@ -127,6 +157,27 @@ class SQLiteResearchRepository:
             WHERE record_type=? AND group_id=? AND company_id IS ? AND business_id IS ?
             ORDER BY record_id LIMIT ?""",(record_type,scope.group_id,scope.company_id,scope.business_id,limit)).fetchall()
         return tuple(self._deserialize(record_type,x[0]) for x in rows)
+
+    def list_coverage_for_sources(self, source_refs, scope: Scope, *, limit=500):
+        if not isinstance(source_refs, tuple) or not 1 <= len(source_refs) <= 100:
+            raise ValueError("source_refs must be a non-empty tuple of at most 100 source/version pairs")
+        normalized = []
+        for item in source_refs:
+            if (
+                not isinstance(item, tuple) or len(item) != 2
+                or not isinstance(item[0], str) or not item[0].strip()
+                or isinstance(item[1], bool) or not isinstance(item[1], int) or item[1] < 1
+            ):
+                raise ValueError("Each source reference must contain an exact source ID and positive version")
+            normalized.append((item[0], item[1]))
+        if len(set(normalized)) != len(normalized):
+            raise ValueError("source_refs must be unique")
+        records = self.list_for_scope("coverage_assertion", scope, limit=limit)
+        allowed = set(normalized)
+        return tuple(
+            record for record in records
+            if (record.source_id, record.source_version) in allowed
+        )
 
     def list_for_project(self,record_type,project_id,scope:Scope,*,limit=250):
         if record_type not in {"evidence","finding","report"}: raise ValueError("Record type is not project-linked")

@@ -18015,3 +18015,11 @@
 - `68883155bd7f` fix(w1): separate confirmed and staged Scoped Authorization append ports
 
 <!-- activity-event:push:68883155bd7fddb90a7edc85ee60d58a62250711 -->
+
+## 2026-12-13T02:44:00.951Z — Push to refs/heads/fix/w1-explicit-staged-auth-opt-in-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8eec3e54f4e5` test(w1): require explicit Workforce UoW staged opt-in
+
+<!-- activity-event:push:8eec3e54f4e5cf3e178b40baf2c28b50a64bf7da -->

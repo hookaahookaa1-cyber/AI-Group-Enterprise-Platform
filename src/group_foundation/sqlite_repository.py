@@ -1246,17 +1246,23 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 "COMMITTED_INSERTED_REFERENCE",
             )
         except DuplicateRecordError:
-            lookup = self.lookup_audit_event(event)
-            if lookup.status is AuditEventLookupStatus.FOUND_EXACT:
+            try:
+                lookup = self.lookup_audit_event(event)
+            except Exception:
+                lookup = None
+            if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_EXACT:
                 return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ALREADY_COMMITTED_REFERENCE")
-            if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
+            if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
             return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "LOOKUP_UNAVAILABLE_OR_INCOMPLETE")
         except Exception:
-            lookup = self.lookup_audit_event(event)
-            if lookup.status is AuditEventLookupStatus.FOUND_EXACT:
+            try:
+                lookup = self.lookup_audit_event(event)
+            except Exception:
+                lookup = None
+            if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_EXACT:
                 return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ACK_LOSS_CONFIRMED_REFERENCE")
-            if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
+            if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
             return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "COMMIT_OUTCOME_UNKNOWN")
     def list_audit_events(

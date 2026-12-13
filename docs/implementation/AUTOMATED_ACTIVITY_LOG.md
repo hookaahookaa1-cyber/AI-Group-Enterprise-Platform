@@ -18947,3 +18947,11 @@
 - `95100aa21dff` docs(w1): record FND-003–011 branch tuple evidence (#1455)
 
 <!-- activity-event:push:95100aa21dff8de5a11acd8bfa28650c98332d20 -->
+
+## 2026-12-13T14:01:37.956Z — Push to refs/heads/test/w1-scoped-access-fnd028-029-event-matrix-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b9b761155f00` test(w1): align scoped role-mapping reason with source
+
+<!-- activity-event:push:b9b761155f008805b9ea60e1dfe0af25147eab95 -->

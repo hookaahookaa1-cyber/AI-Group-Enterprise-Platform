@@ -16174,3 +16174,14 @@
 - `f20e58836a51` docs(w1): include scoped authorization adapter in staged UoW contract
 
 <!-- activity-event:push:f20e58836a51285d279605c448a75168cab791de -->
+
+## 2026-12-13T00:47:22.641Z — PR #1431 synchronize: feat(w1): require typed append for synchronous authorization evaluations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f20e58836a51285d279605c448a75168cab791de
+- Base: main
+- Merged: false
+- Merge commit: 68f5ffcf9e78cbf1a00a1f182e142214b1b37122
+
+<!-- activity-event:pull_request:synchronize:5798942282:f20e58836a51285d279605c448a75168cab791de -->

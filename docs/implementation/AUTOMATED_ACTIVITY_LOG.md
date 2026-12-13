@@ -14059,3 +14059,11 @@
 - `3f8427fbf7b3` feat(foundation): add owned SQLite audit append receipt
 
 <!-- activity-event:push:3f8427fbf7b363601b20c22132efa951c633b027 -->
+
+## 2026-12-13T00:03:31.085Z — Push to refs/heads/feat/w1-fnd079-typed-ack-quarantine-runtime-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `39b61d3216b8` feat(tia): expose model usage quarantine snapshot count
+
+<!-- activity-event:push:39b61d3216b8cffd72b326335010b67cd805c5ed -->

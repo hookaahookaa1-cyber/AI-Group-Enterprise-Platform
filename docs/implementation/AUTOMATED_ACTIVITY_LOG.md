@@ -19375,3 +19375,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49127072637:1:success -->
+
+## 2026-12-13T15:23:31.612Z — PR #1460 closed: docs(w1): map all 11 EC-02 D05 rows to source/sink evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5dfef10818d11d2e75139e279997ec5f358bb109
+- Base: main
+- Merged: true
+- Merge commit: 81c9cdedf4f47b6b1618f48adef66601d45a29f4
+
+<!-- activity-event:pull_request:closed:5806299964:5dfef10818d11d2e75139e279997ec5f358bb109 -->

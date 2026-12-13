@@ -22343,3 +22343,14 @@
 - `f19a075ae467` docs(tia): align Supabase review with MVP provider selection
 
 <!-- activity-event:push:f19a075ae4676bab56b368f7f38e4359fa6765c1 -->
+
+## 2026-12-13T19:43:56.228Z — PR #1481 opened: docs(tia): select Supabase as first TIA MVP persistence provider
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f19a075ae4676bab56b368f7f38e4359fa6765c1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5808957645:f19a075ae4676bab56b368f7f38e4359fa6765c1 -->

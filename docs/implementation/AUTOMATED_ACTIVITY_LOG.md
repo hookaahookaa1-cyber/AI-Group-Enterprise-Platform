@@ -20624,3 +20624,11 @@
 - `27af02d6eac8` docs(d05): supplement EC02 with denial-gap capability
 
 <!-- activity-event:push:27af02d6eac80365c7f1a082c9c901107988a64a -->
+
+## 2026-12-13T16:23:35.157Z — Push to refs/heads/docs/w1-denial-gap-contract-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eaa3bbdcb686` docs(d02): record denial-gap typed receipt contract
+
+<!-- activity-event:push:eaa3bbdcb686ec32c1e55f851a6a392f046a925c -->

@@ -21079,3 +21079,11 @@
 - `0729f976a6be` test(tia): use exact decimal request quantity fixture
 
 <!-- activity-event:push:0729f976a6be97e4380a0ab01c779082ff02bd0a -->
+
+## 2026-12-13T16:32:09.661Z — Push to refs/heads/feat/tia-d03-batch-d-coverage-evidence-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b5b7fec256ba` fix(tia): preserve fail-closed incomplete coverage reads
+
+<!-- activity-event:push:b5b7fec256bacda0aa5a93606b5a29cbd1bfda36 -->

@@ -1,8 +1,9 @@
 """Caller-managed PostgreSQL implementation of the TIA AgentTaskStore contract.
 
-This first provider slice supports ungoverned task envelopes only. Governed
-workforce/capacity claims are rejected until a PostgreSQL Foundation workforce
-and capability-profile participant can join the same Unit of Work.
+Governed claims use the provider-neutral workforce resolver, PostgreSQL
+Foundation workforce read port and Group capability reservation repository.
+All eligibility revalidation, capacity reservation, task lease/fencing and
+attempt-history writes join the same caller-owned PostgreSQL transaction.
 """
 from __future__ import annotations
 
@@ -33,6 +34,9 @@ class PostgreSQLAgentTaskStore:
         if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
             raise ValueError("max_attempts must be between 1 and 10")
         self._connection = connection
+        self.workforce_candidate_resolver = None
+        self.require_governed_candidate_resolution = False
+        self.allow_initial_alternate_claims = False
         self.lease_seconds = lease_seconds
         self.max_attempts = max_attempts
 
@@ -44,7 +48,7 @@ class PostgreSQLAgentTaskStore:
     def _json(value):
         return value if isinstance(value, dict) else json.loads(value)
 
-    def _event(self, cur, task_id, event_type, *, occurred_at, error_code=None, lease_expires_at=None):
+    def _event(self, cur, task_id, event_type, *, occurred_at, error_code=None, lease_expires_at=None, attempt_id=None):
         cur.execute(
             """SELECT attempts,selected_worker_id,last_attempt_id,fencing_generation
                FROM tia_agent_tasks WHERE task_id=%s""", (task_id,),
@@ -57,15 +61,13 @@ class PostgreSQLAgentTaskStore:
                (event_id,task_id,attempt_id,attempt_number,worker_id,fencing_generation,
                 event_type,occurred_at,error_code,lease_expires_at)
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-            (uuid4().hex, task_id, row[2], row[0], row[1], row[3], event_type,
+            (uuid4().hex, task_id, attempt_id if attempt_id is not None else row[2], row[0], row[1], row[3], event_type,
              occurred_at, error_code, lease_expires_at),
         )
 
     def enqueue(self, task: AgentTaskEnvelope, *, now: datetime | None = None, max_attempts: int | None = None) -> bool:
         if not isinstance(task, AgentTaskEnvelope):
             raise TypeError("task must be an AgentTaskEnvelope")
-        if task.execution_policy is not None:
-            raise AgentTaskStoreError("governed tasks require the PostgreSQL Foundation workforce/capability transaction participant")
         limit = min(self.max_attempts if max_attempts is None else max_attempts, task.attempt_limit)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 10:
             raise ValueError("max_attempts must be between 1 and 10")
@@ -97,14 +99,88 @@ class PostgreSQLAgentTaskStore:
                     raise AgentTaskConflict("idempotency key already belongs to a different task")
                 return False
 
-    def configure_workforce_candidate_resolution(self, resolver, *, required=True, allow_initial_alternate_claims=False):
-        raise AgentTaskStoreError("PostgreSQL workforce/capability transaction participant is not implemented")
+    def configure_workforce_candidate_resolution(
+        self, resolver, *, required=True, allow_initial_alternate_claims=False,
+    ):
+        if not isinstance(required, bool) or not isinstance(allow_initial_alternate_claims, bool):
+            raise TypeError("required and allow_initial_alternate_claims must be boolean")
+        if allow_initial_alternate_claims and not required:
+            raise ValueError("initial alternate claims require mandatory workforce resolution")
+        if self._connection.info.transaction_status != 0:
+            raise AgentTaskStoreError("workforce resolution cannot be configured during an active transaction")
+        if resolver is not None:
+            profile_repository = getattr(resolver, "profile_repository", None)
+            workforce_port = getattr(resolver, "foundation_workforce_port", None)
+            if getattr(profile_repository, "connection", None) is not self._connection:
+                raise ValueError("workforce capability repository must share the exact PostgreSQL task-store connection")
+            if getattr(workforce_port, "connection", None) is not self._connection:
+                raise ValueError("Foundation workforce port must share the exact PostgreSQL task-store connection")
+            if not callable(getattr(resolver, "resolve", None)):
+                raise TypeError("workforce resolver must expose resolve(task, policy=...)")
+        if required and resolver is None:
+            raise ValueError("governed candidate resolution requires an authoritative workforce resolver")
+        self.workforce_candidate_resolver = resolver
+        self.require_governed_candidate_resolution = required
+        self.allow_initial_alternate_claims = allow_initial_alternate_claims
+
+    def _release_worker_capacity(self, task_id, *, occurred_at):
+        resolver = self.workforce_candidate_resolver
+        if resolver is not None:
+            resolver.profile_repository.release_task_slot(
+                task_id, updated_at=_timestamp(occurred_at),
+            )
+
+    def _reconcile_capacity_reservations(self, *, cur, occurred_at):
+        resolver = self.workforce_candidate_resolver
+        if resolver is None:
+            return
+        cur.execute(
+            """SELECT r.task_id,r.employee_id,r.group_id,t.state,t.selected_worker_id,t.task_json
+               FROM group_agent_task_reservations r
+               LEFT JOIN tia_agent_tasks t ON t.task_id=r.task_id
+               WHERE r.status='reserved'"""
+        )
+        for task_id, employee_id, group_id, state, selected_worker_id, task_raw in cur.fetchall():
+            task_is_active_owner = False
+            if state == StoredTaskState.IN_PROGRESS.value and selected_worker_id == employee_id and task_raw is not None:
+                task = _decode_task(json.dumps(self._json(task_raw), ensure_ascii=False))
+                task_is_active_owner = task.scope.group_id == group_id
+            if not task_is_active_owner:
+                self._release_worker_capacity(task_id, occurred_at=occurred_at)
+
+        cur.execute(
+            "SELECT task_id,task_json,selected_worker_id FROM tia_agent_tasks WHERE state=%s",
+            (StoredTaskState.IN_PROGRESS.value,),
+        )
+        for task_id, task_raw, selected_worker_id in cur.fetchall():
+            task = _decode_task(json.dumps(self._json(task_raw), ensure_ascii=False))
+            if task.execution_policy is None:
+                continue
+            if selected_worker_id not in (
+                task.execution_policy.primary_worker_id,
+                *task.execution_policy.allowed_alternate_worker_ids,
+            ):
+                raise AgentTaskStoreError(
+                    "active governed task worker is outside its immutable candidate policy; capacity claims are paused"
+                )
+            cur.execute(
+                """SELECT employee_id,group_id,status FROM group_agent_task_reservations
+                   WHERE task_id=%s""", (task_id,),
+            )
+            reservation = cur.fetchone()
+            if (
+                reservation is None or reservation[2] != "reserved"
+                or reservation[0] != selected_worker_id or reservation[1] != task.scope.group_id
+            ):
+                raise AgentTaskStoreError(
+                    "active governed task is missing its exact worker capacity reservation; claims are paused"
+                )
 
     def claim(self, *, limit=1, now=None, worker_id=None):
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
             raise ValueError("claim limit must be between 1 and 100")
-        if worker_id is not None:
-            raise AgentTaskStoreError("worker-directed claims require governed PostgreSQL workforce resolution")
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise ValueError("worker_id must be non-empty text when supplied")
         instant = now or datetime.now(timezone.utc)
         leases = []
         with self._connection.transaction():
@@ -120,20 +196,19 @@ class PostgreSQLAgentTaskStore:
                            lease_expires_at=NULL,last_error='LEASE_EXPIRED_OUTCOME_UNKNOWN',updated_at=%s
                            WHERE task_id=%s""", (instant, expired_id),
                     )
+                    self._release_worker_capacity(expired_id, occurred_at=instant)
                     self._event(cur, expired_id, "lease_expired_outcome_unknown",
                                 occurred_at=instant, error_code="LEASE_EXPIRED_OUTCOME_UNKNOWN")
+                self._reconcile_capacity_reservations(cur=cur, occurred_at=instant)
                 cur.execute(
-                    """SELECT task_id,task_json,attempts,max_attempts,fencing_generation
+                    """SELECT task_id,task_json,attempts,max_attempts,fencing_generation,selected_worker_id
                        FROM tia_agent_tasks WHERE state='PENDING' AND available_at<=%s
                        ORDER BY created_at,task_id LIMIT %s FOR UPDATE SKIP LOCKED""",
                     (instant, limit),
                 )
                 rows = cur.fetchall()
-                for task_id, task_raw, attempts, max_tries, generation in rows:
-                    task_data = self._json(task_raw)
-                    task = _decode_task(json.dumps(task_data, ensure_ascii=False))
-                    if task.execution_policy is not None:
-                        raise AgentTaskStoreError("governed task encountered without workforce transaction participant")
+                for task_id, task_raw, attempts, max_tries, generation, selected_worker in rows:
+                    task = _decode_task(json.dumps(self._json(task_raw), ensure_ascii=False))
                     if task.deadline_at <= instant:
                         cur.execute(
                             """UPDATE tia_agent_tasks SET state='DEAD_LETTER',
@@ -143,18 +218,117 @@ class PostgreSQLAgentTaskStore:
                         self._event(cur, task_id, "task_deadline_expired",
                                     occurred_at=instant, error_code="TASK_DEADLINE_EXPIRED")
                         continue
+
+                    policy = task.execution_policy
+                    alternate_selected = False
+                    selected_worker_id = worker_id
+                    if policy is None:
+                        if worker_id is not None:
+                            continue
+                        selected_worker_id = None
+                    else:
+                        if not isinstance(worker_id, str) or not worker_id.strip():
+                            continue
+                        if selected_worker not in (None, worker_id):
+                            continue
+                        resolver = self.workforce_candidate_resolver
+                        if self.require_governed_candidate_resolution and resolver is None:
+                            raise AgentTaskStoreError(
+                                "governed task claim requires authoritative workforce resolution"
+                            )
+                        if resolver is None:
+                            raise AgentTaskStoreError(
+                                "PostgreSQL governed task claims require the exact-connection workforce resolver"
+                            )
+                        resolution = resolver.resolve(task, policy=policy)
+                        candidate = next(
+                            (item for item in resolution.eligible_candidates if item.worker_id == worker_id),
+                            None,
+                        )
+                        if worker_id == policy.primary_worker_id:
+                            if selected_worker not in (None, policy.primary_worker_id) or candidate is None:
+                                continue
+                        elif worker_id in policy.allowed_alternate_worker_ids:
+                            if candidate is None:
+                                continue
+                            if selected_worker is None:
+                                if (
+                                    not self.allow_initial_alternate_claims
+                                    or attempts != 0
+                                    or policy.max_failovers < 1
+                                ):
+                                    continue
+                                primary_candidate = next(
+                                    (item for item in resolution.eligible_candidates
+                                     if item.worker_id == policy.primary_worker_id), None,
+                                )
+                                primary_rejection = next(
+                                    (item.reason_code for item in resolution.rejected_candidates
+                                     if item.worker_id == policy.primary_worker_id), None,
+                                )
+                                if primary_candidate is not None or primary_rejection not in {
+                                    "FOUNDATION_EMPLOYEE_NOT_FOUND",
+                                    "FOUNDATION_IDENTITY_NOT_ACTIVE",
+                                    "WORKER_CAPACITY_UNAVAILABLE",
+                                }:
+                                    continue
+                                alternate_selected = True
+                            elif selected_worker != worker_id:
+                                continue
+                        else:
+                            continue
+
+                        reserved = resolver.profile_repository.reserve_task_slot(
+                            employee_id=worker_id, task_id=task_id, scope=task.scope,
+                            updated_at=_timestamp(instant),
+                        )
+                        if not reserved:
+                            continue
+
+                        cur.execute(
+                            """SELECT COUNT(DISTINCT attempt_id)
+                               FROM tia_agent_task_attempt_events
+                               WHERE task_id=%s AND worker_id=%s AND event_type='claimed'""",
+                            (task_id, worker_id),
+                        )
+                        prior_worker_attempts = cur.fetchone()[0]
+                        if prior_worker_attempts >= 1 + policy.max_same_worker_retries:
+                            error_code = (
+                                "PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED"
+                                if worker_id == policy.primary_worker_id
+                                else "ALTERNATE_WORKER_RETRY_BUDGET_EXHAUSTED"
+                            )
+                            cur.execute(
+                                """UPDATE tia_agent_tasks SET state='DEAD_LETTER',last_error=%s,updated_at=%s
+                                   WHERE task_id=%s AND state='PENDING'""",
+                                (error_code, instant, task_id),
+                            )
+                            self._event(cur, task_id, "dead_lettered",
+                                        occurred_at=instant, error_code=error_code)
+                            self._release_worker_capacity(task_id, occurred_at=instant)
+                            continue
+
                     token, attempt_id = uuid4().hex, uuid4().hex
                     expiry = min(instant + timedelta(seconds=self.lease_seconds), task.deadline_at)
                     new_generation = generation + 1
                     cur.execute(
                         """UPDATE tia_agent_tasks SET state='IN_PROGRESS',attempts=attempts+1,
                            claim_token=%s,lease_expires_at=%s,fencing_generation=%s,
-                           last_attempt_id=%s,updated_at=%s
+                           selected_worker_id=COALESCE(selected_worker_id,%s),last_attempt_id=%s,updated_at=%s
                            WHERE task_id=%s AND state='PENDING'""",
-                        (token, expiry, new_generation, attempt_id, instant, task_id),
+                        (token, expiry, new_generation, selected_worker_id, attempt_id, instant, task_id),
                     )
-                    self._event(cur, task_id, "claimed", occurred_at=instant, lease_expires_at=expiry)
-                    leases.append(AgentTaskLease(task, token, attempts + 1, expiry, new_generation, None, None))
+                    if cur.rowcount != 1:
+                        raise AgentTaskLeaseError("task changed before claim could be committed")
+                    if alternate_selected:
+                        self._event(cur, task_id, "alternate_worker_selected",
+                                    occurred_at=instant, attempt_id=attempt_id)
+                    self._event(cur, task_id, "claimed", occurred_at=instant,
+                                lease_expires_at=expiry, attempt_id=attempt_id)
+                    leases.append(AgentTaskLease(
+                        task, token, attempts + 1, expiry, new_generation,
+                        selected_worker_id, attempt_id if selected_worker_id is not None else None,
+                    ))
         return tuple(leases)
 
     def _owned(self, cur, task_id, token, instant, fencing_generation=None):
@@ -200,6 +374,7 @@ class PostgreSQLAgentTaskStore:
                     (result.status.value.upper(), _encode_result(result), instant, task_id, claim_token),
                 )
                 self._event(cur, task_id, "completed", occurred_at=instant)
+                self._release_worker_capacity(task_id, occurred_at=instant)
 
     def _terminal(self, task_id, claim_token, *, state, event_type, error_code, now=None, fencing_generation=None):
         if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
@@ -214,6 +389,7 @@ class PostgreSQLAgentTaskStore:
                     (state.value, error_code, instant, task_id, claim_token),
                 )
                 self._event(cur, task_id, event_type, occurred_at=instant, error_code=error_code)
+                self._release_worker_capacity(task_id, occurred_at=instant)
 
     def retry(self, task_id, claim_token, *, error_code, now=None, delay_seconds=0, fencing_generation=None):
         if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, int) or delay_seconds < 0:
@@ -234,6 +410,7 @@ class PostgreSQLAgentTaskStore:
                 )
                 self._event(cur, task_id, "dead_lettered" if exhausted else "retry_scheduled",
                             occurred_at=instant, error_code=error_code)
+                self._release_worker_capacity(task_id, occurred_at=instant)
         return state
 
     def require_review(self, task_id, claim_token, *, error_code, now=None, fencing_generation=None):
@@ -257,8 +434,23 @@ class PostgreSQLAgentTaskStore:
             return cur.fetchone() is not None
 
     def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
-        # PostgreSQL workforce task claims are deliberately unavailable in this slice.
-        return False
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("task_id must be non-empty text")
+        if not isinstance(worker_id, str) or not worker_id.strip():
+            raise ValueError("worker_id must be non-empty text")
+        if not isinstance(attempt_id, str) or not attempt_id.strip():
+            raise ValueError("attempt_id must be non-empty text")
+        if isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int) or fencing_generation < 1:
+            raise ValueError("fencing_generation must be a positive integer")
+        instant = now or datetime.now(timezone.utc)
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """SELECT 1 FROM tia_agent_tasks
+                   WHERE task_id=%s AND state='IN_PROGRESS' AND selected_worker_id=%s
+                     AND last_attempt_id=%s AND fencing_generation=%s AND lease_expires_at>%s""",
+                (task_id, worker_id, attempt_id, fencing_generation, instant),
+            )
+            return cur.fetchone() is not None
 
     def get(self, task_id):
         with self._connection.cursor() as cur:

@@ -23323,3 +23323,14 @@
 - `f0657ed98902` ci(tia): run postgres discovery destination conformance
 
 <!-- activity-event:push:f0657ed989025455cb47abd3e45f1400a4523112 -->
+
+## 2026-12-13T23:57:12.666Z — PR #1488 opened: feat(tia): add governed PostgreSQL Discovery candidate destination
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f0657ed989025455cb47abd3e45f1400a4523112
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5811582627:f0657ed989025455cb47abd3e45f1400a4523112 -->

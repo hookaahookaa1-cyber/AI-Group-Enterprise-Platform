@@ -3616,3 +3616,13 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - The reference adapter now preserves transaction-bound UNKNOWN receipts on append errors and resolves serialized receipts after connection/adapter recreation using exact immutable read-back. Actual OS process-kill/restart remains untested.
 - This is not yet FND-074 integration: the adapter still uses its own contract reference table, not the existing `audit_events` table. The next step is fresh internal Architecture/Security review, then design/implementation of same-table typed append in the Company Factory transaction. No second audit system of record is permitted.
 - FND-074 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED.
+
+
+## FND-074 durable intent and all-record recovery design — 13 December 2026
+
+- D02-W1-FND074-002 requires a durable source-owned `CompanyProvisioningIntent` keyed by `(blueprint_id, blueprint_version)`, created before the main provisioning transaction. It binds exact approval, employee actor, scope, correlation, deterministic IDs and one immutable timestamp.
+- The public synchronous Company Factory provisioning service must own the outermost transaction and fail closed before side effects inside a caller-owned transaction. The main transaction must atomically write Company/Business rows, provisioning record, same-table Foundation audit event and intent COMMITTED state.
+- D04-W1-FND074-002 sets the correlation reference bound (1–128 UTF-8 bytes, no C0 controls/DEL/NUL/line breaks) and timestamp semantics.
+- D01-W1-FND074-002 requires all-record reconciliation: intent + provisioning record + all referenced Company/Business rows + exact Foundation event. Partial presence is CONFLICT/HOLD.
+- ARCHSEC-W1-FND074-002 accepts the design direction for continued reference design only. No schema or runtime implementation is authorized; exact same-table typed append, transaction-owner resolution, legacy compatibility, all-record lookup and process-kill/restart tests remain required.
+- FND-074 remains PARTIAL / OPEN; W1/#521 OPEN / BLOCKING W2.

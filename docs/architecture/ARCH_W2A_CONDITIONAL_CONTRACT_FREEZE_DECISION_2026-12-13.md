@@ -54,7 +54,9 @@ A future ExecutionRun is a child of one TaskRecord and represents one actual exe
 - effect class and the governing approval/permission policy references;
 - attempt limit, claim/lease reference, created/claimed/started/finished/deadline timestamps, status, bounded error/warning codes and version.
 
-**Claim invariant:** a WorkItem has at most one active ExecutionRun in `created`, `claimed` or `running` state. The claim must be an atomic compare-and-set against the current TaskRecord version and scope. The first valid DEC-GROUP-008 human claim creates exactly one accountable run. Retries create a new run only after the previous run is terminal and policy permits it; attempt numbers are unique per WorkItem and idempotency keys are exact.
+**Closed run status vocabulary:** `created`, `queued`, `claimed`, `running`, `succeeded`, `failed`, `needs_review`, `blocked`, `cancelled`, `expired`. The active set is `created`, `queued`, `claimed`, `running`; all other statuses are terminal for that attempt.
+
+**Claim invariant:** a WorkItem has at most one active ExecutionRun in the active set above. The claim must be an atomic compare-and-set against the current TaskRecord version and scope. The first valid DEC-GROUP-008 human claim creates exactly one accountable run. Retries create a new run only after the previous run is terminal and policy permits it; attempt numbers are unique per WorkItem and idempotency keys are exact.
 
 A run's success/failure does not itself complete, cancel, approve or reassign TaskRecord.
 

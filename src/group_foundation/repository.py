@@ -18,6 +18,7 @@ from .correlation import current_correlation_id
 from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus, EvidenceRecord, Scope)
 from .authorization_read_port import ScopeAuthorizationSnapshot
+from .permission_ids import is_valid_permission_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -402,9 +403,15 @@ class InMemoryRegistryRepository:
         )
 
     def add_grant(self, grant: PermissionGrant) -> None:
+        if not is_valid_permission_id(grant.permission):
+            from .errors import InvalidRecordError
+            raise InvalidRecordError("Permission identifier is invalid")
         self._add(self.grants, grant.grant_id, grant)
 
     def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None:
+        if not is_valid_permission_id(grant.permission):
+            from .errors import InvalidRecordError
+            raise InvalidRecordError("Permission identifier is invalid")
         self._add(self.scoped_grants, grant.grant_id, grant)
 
     def revoke_scoped_grant(self, grant_id: str) -> None:
@@ -416,9 +423,15 @@ class InMemoryRegistryRepository:
         self.scoped_grants[grant_id] = replace(grant, active=False)
 
     def add_permission_definition(self, definition: PermissionDefinition) -> None:
+        if not is_valid_permission_id(definition.permission_id):
+            from .errors import InvalidRecordError
+            raise InvalidRecordError("Permission identifier is invalid")
         self._add(self.permission_catalog, definition.permission_id, definition)
 
     def update_permission_definition(self, definition: PermissionDefinition) -> None:
+        if not is_valid_permission_id(definition.permission_id):
+            from .errors import InvalidRecordError
+            raise InvalidRecordError("Permission identifier is invalid")
         if definition.permission_id not in self.permission_catalog:
             from .errors import RecordNotFoundError
             raise RecordNotFoundError(f"Permission not found: {definition.permission_id}")
@@ -434,6 +447,9 @@ class InMemoryRegistryRepository:
         self.authority_rules[rule.rule_id] = rule
 
     def add_role_permission(self, mapping: RolePermissionGrant) -> None:
+        if not is_valid_permission_id(mapping.permission):
+            from .errors import InvalidRecordError
+            raise InvalidRecordError("Permission identifier is invalid")
         self._add(self.role_permissions, mapping.mapping_id, mapping)
 
     def revoke_role_permission(self, mapping_id: str) -> None:

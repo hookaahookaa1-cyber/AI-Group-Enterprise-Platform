@@ -469,3 +469,20 @@ Exact-head validation:
 No API route, D03 write, taxonomy/freshness authority, MATCH/PARTIAL/NO_MATCH inference, source selection, project link, TIA persistence, external provider, paid use, outreach, schema migration, production integration or deployment was added. The current slice is application-facade integration only; a separately bounded API/UI slice may follow after review.
 
 Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE. Continue parallel non-production TIA work and source-to-sink W1 evidence only within approved contracts; Owner-reserved independent failure-domain and trusted system identity decisions remain unselected.
+
+
+## Live execution checkpoint — TIA D03 Batch-D2 API — 13 December 2026
+
+PR #1476 merged to main as `0febd9431f77cae62c91754a2c88294cfb0dfd12`; exact tested PR head was `cb24bc04a3d8290a072147be4641c9b353daf08d`.
+
+Added authenticated `GET /api/v1/tia/requests/{request_id}/research-coverage?business_id=...` over the Batch-D1 TIA application facade. The response preserves exact request version and Group/Company/Business Scope, distinct geography roles (supplier, buyer, destination, origin, transit and target market), approved source-version references, raw assertion claim labels, evidence references, freshness labels and limitations. It explicitly reports UNKNOWN, blockers and an empty selected-source list. If D03 is unavailable or the exact-scope integration check fails, the endpoint returns a generic fail-closed 503 without exposing partial assertions.
+
+Exact-head validation:
+- TIA Operational Acceptance — **44 passed** (including authenticated coverage endpoint, descriptive UNKNOWN response, and D03-unavailable 503 behavior).
+- Final Enterprise Batch — **1,054 passed**.
+- W1 D05 AST Audit Producer Census — succeeded.
+- Project Activity Ledger — succeeded.
+
+This is an API capability in the opt-in TIA application composition, not evidence of production API deployment or live D03 production integration. No D03 write, taxonomy/freshness authority, MATCH/PARTIAL/NO_MATCH inference, source selection, TIA persistence, external provider, paid use, outreach, migration, production activation or deployment was added.
+
+Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. All 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE. Continue bounded TIA work and W1 evidence closure in parallel; Owner-reserved failure-domain and trusted system identity gates remain unresolved.

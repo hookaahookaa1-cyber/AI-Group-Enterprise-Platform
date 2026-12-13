@@ -55,7 +55,9 @@ The following dependency order is prepared, not authorized to start:
 **W2-A — Contract freeze and relationship model**
 - Snapshot exact Group TaskRecord, TaskExecutionEnvelope, TIA AgentTaskEnvelope/Result and EventEnvelope fields/versions.
 - Specify WorkItem → ExecutionRun → ExecutionResult links, idempotency/correlation, scope, requester, accountable owner, task-definition version and acceptance/evidence contracts.
-- Define compatibility and migration strategy; do not collapse lifecycles or status enums.
+- Use immutable content-addressed ExecutionArtifact as the sole W2 v2 payload owner; ExecutionResult stores artifact IDs/digests and source workflow-record provenance only. TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; existing v1 payloads remain compatibility data.
+- Keep ExecutionRun executor_kind bounded to human/agent until a separate service-executor decision; enforce the active-run uniqueness/fencing and closed status vocabularies in ARCH-W2A-C-001.
+- Define additive compatibility/migration strategy; do not collapse lifecycles or status enums.
 
 **W2-B — Service/task catalogue binding**
 - Complete accountable service ownership and versioned task definitions.

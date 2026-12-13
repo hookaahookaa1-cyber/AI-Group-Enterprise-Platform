@@ -138,6 +138,20 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
             (),
         )
 
+    def test_missing_business_is_rejected_before_foundation_authorization(self):
+        before = tuple(self.foundation_repo.audit_events)
+
+        def unexpected_foundation_business_check(*args, **kwargs):
+            self.fail("missing Business must not invoke Foundation AccessController.require")
+
+        self.foundation.check_business_access_as = unexpected_foundation_business_check
+        with self.assertRaisesRegex(TIAAuthorizationError, "Business scope is not available"):
+            self.tia._authorize_business(
+                self.context, "tia.request.read", "BUS-MISSING",
+            )
+
+        self.assertEqual(tuple(self.foundation_repo.audit_events), before)
+
     def test_cross_business_read_is_denied_at_tia_scope_boundary(self):
         self.tia.create_trade_request_as(self.context, self.request())
         with self.assertRaises(TIAAuthorizationError):

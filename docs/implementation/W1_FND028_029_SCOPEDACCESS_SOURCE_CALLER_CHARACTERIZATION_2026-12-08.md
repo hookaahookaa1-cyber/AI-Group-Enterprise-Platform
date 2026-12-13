@@ -158,3 +158,8 @@ Current-main review of PermissionDefinition, PermissionGovernanceMixin, permissi
 **D04/D02 implementation update (13 December 2026):** D04-W1-EC02-002 selected the case-preserving ASCII segmented grammar and 128 UTF-8-byte maximum; D02-W1-EC02-001 requires validation before FND-028/029 event construction and at catalogue/grant boundaries. PR #1427 implemented the shared validator and no-audit-on-invalid behavior; exact-head Foundation Audit Contract, Enterprise Batch, D05 Census, PostgreSQL Conformance and Append Event checks passed. FND-005–011 event-ID minimization was also implemented; FND-028/029 already used opaque UUID-based event IDs.
 
 **Remaining D04/D02/D05 closure requirement:** complete the 43-call caller-to-composition map, prove which injected Protocol authorizers bind to Foundation, expand all permission maps/constants and prove exact ACTIVE catalogue membership from the authoritative runtime repository. The 17 TIA permission IDs are only a bounded in-repository caller subset. Define typed append/commit/read-back/retry/recovery semantics. FND-028/029 remain UNKNOWN / NOT_PROVABLE. FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and D02 OPEN pending full caller/catalogue/production evidence.
+
+
+## 9. Current-main missing-Business correction — 2026-12-13
+
+The 16 TIA `_authorize_business` call expressions contribute to FND-028/029 only when the Business exists. The current helper raises TIAAuthorizationError locally when absent, with no Foundation FND-003 call or event. PR #1450 pins this branch. The remaining 43 injected authorizer Protocol expressions, exact active catalogue membership and runtime composition remain unproven; FND-028/029 remain UNKNOWN / NOT_PROVABLE.

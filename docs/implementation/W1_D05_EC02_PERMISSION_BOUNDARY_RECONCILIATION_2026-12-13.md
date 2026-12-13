@@ -20,8 +20,8 @@ Exact-head checks passed: Foundation Audit Contract #49045542125; Enterprise Bat
 ## 2. Known TIA caller subset
 
 The existing source-characterization records identify:
-- FND-003: 16 TIA `_authorize_business` expressions across 11 exact permission IDs. This reaches FND-003 only when the Business is absent; with an existing Business the same helper takes the scoped FND-028/029 path.
-- FND-028/029: 23 TIA source-level `_authorize` / `_authorize_business` expressions across 17 exact permission IDs. The TIA helper uses typed Group/Company/Business Scope on these paths.
+- FND-003: the earlier 16-call TIA attribution is stale. Current `TIAApplication._authorize_business` raises `TIAAuthorizationError` immediately when the Business is absent; it does not call `FoundationApplication.check_business_access_as` and emits no Foundation FND-003 event. A new regression test pins this branch.
+- FND-028/029: the 23 TIA source-level `_authorize` / `_authorize_business` expressions across 17 exact permission IDs reach the typed-scope Foundation producer only on the existing-Business path. The 16 helper callsites first resolve the registered Business and fail closed locally when absent.
 - FND-004–011: no complete external/public caller set or all exact values is established by the bounded source review.
 - FND-028/029 also have 43 injected Protocol call expressions in the broader source schedule; concrete Foundation bindings for all injected authorizers are not proven. The builder's existence is not proof of deployed production composition.
 
@@ -57,3 +57,10 @@ W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 ## 6. Follow-up guard after PostgreSQL STAGED UoW implementation
 
 PR #1445 introduced a bounded STAGED capability for two PostgreSQL Foundation wrappers. The follow-up implementation requires explicit call-site opt-in (`allow_staged=True`); the default remains false and the ordinary append port returns UNKNOWN inside a caller-owned transaction. TIAApplication's injected authorization calls do not opt in, so the 16 FND-003 and 23 FND-028/029 TIA source expressions remain subject to the existing D05 UNKNOWN / NOT_PROVABLE status until exact caller, actor, scope, catalogue and same-UoW composition evidence is complete. No TIA producer is promoted by the PostgreSQL Foundation capability.
+
+
+## 7. Current-main TIA missing-Business branch correction — 2026-12-13
+
+Current `src/tia/application.py::TIAApplication._authorize_business` checks `foundation.repository.businesses.get(business_id)`. If absent, it raises the fixed `TIAAuthorizationError("Business scope is not available")` before calling `_authorize`; it does not invoke `FoundationApplication.check_business_access_as` or `AccessController.require`. If present, it constructs `Scope(business.group_id, business.company_id, business.business_id)` and calls `_authorize`, which delegates to `FoundationApplication.check_scope_access_as` and the Foundation scoped authorization path.
+
+PR #1450 adds a regression test that replaces `check_business_access_as` with a failing sentinel, invokes the missing-Business helper branch, asserts the TIA authorization error, and proves the Foundation audit-event list is unchanged. Therefore the previously recorded 16 TIA helper callsites are not FND-003 producers on the missing-Business branch. The 23 TIA authorization expressions remain a bounded caller subset for FND-028/029 only when the Business exists. This correction does not close FND-003 or FND-028/029 globally: other callers, exact ACTIVE catalogue state, public/runtime composition and typed append/recovery evidence remain open.

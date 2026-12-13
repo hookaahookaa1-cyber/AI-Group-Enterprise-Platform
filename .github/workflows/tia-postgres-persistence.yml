@@ -80,6 +80,7 @@ on:
       - "tests/test_tia_postgres_reconciliation.py"
       - "tests/test_platform_postgres_usage.py"
       - "tests/test_tia_postgres_agent_task_store.py"
+      - "tests/test_tia_postgres_discovery_tool_adapter.py"
       - "tests/test_tia_trade_request_conformance.py"
       - "tests/test_tia_trade_requests.py"
       - "tests/test_tia_counterparty_conformance.py"
@@ -228,6 +229,7 @@ jobs:
             tests/test_scoped_access_control.py \
             tests/test_tia_postgres_tool_invocation_ledger.py \
             tests/test_tia_postgres_agent_task_store.py \
+            tests/test_tia_postgres_discovery_tool_adapter.py \
             tests/test_tia_postgres_model_invocation_ledger.py \
             tests/test_tia_postgres_model_usage_governance.py \
             tests/test_tia_model_usage_governance.py \

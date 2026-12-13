@@ -28,16 +28,16 @@ The operational classification is:
 | Destination append/read-back may have committed, but authoritative exact confirmation is unavailable or incomplete | UNKNOWN / HOLD | Preserve same identity; stop ordinary relay attempts; allow only a future read-only reconciliation path |
 | Same Foundation event ID exists with different immutable content, or duplicate/contradictory identity evidence | INTEGRITY CONFLICT / QUARANTINE | Preserve conflict; stop all automatic relay/retry; require separate authorized investigation |
 | Exact immutable event is authoritatively confirmed | Destination COMMITTED | Source ACK may proceed only under the accepted D02 transaction/receipt contract |
-| Destination proves the exact event was not committed | REJECTED | Keep source not delivered; same-identity retry eligibility remains a D02 decision and must not be inferred from this D01 disposition |
+| Destination proves the exact event was not committed | REJECTED | Keep source not delivered and held under a bounded rejection code; no automatic retry. Same-identity retry eligibility requires a separately reviewed resolution |
 
-The current resource-filtered `list_audit_events` API has no completeness assertion. An empty result is therefore UNKNOWN, not proof of absence. The current relay's conflict exception leaves the source record pending but does not persist a quarantine posture; repeated scheduler polling may revisit it. This decision closes that operational ambiguity at the policy level, not yet in runtime.
+The current resource-filtered `list_audit_events` API has no completeness assertion. An empty result is therefore UNKNOWN, not proof of absence. The current relay's conflict exception leaves the source record pending but does not persist a quarantine posture; repeated scheduler polling may revisit it. Deterministic pre-write REJECTED is also held rather than automatically retried. This decision closes that operational ambiguity at the policy level, not yet in runtime.
 
 ## 3. Runtime implementation boundary
 
 The preferred bounded implementation is a source-outbox state extension for FND-079 only:
 - retain `PENDING` for ordinary eligible delivery;
 - retain `DELIVERED` for exact confirmed Foundation delivery;
-- add a durable `QUARANTINED`/held state for UNKNOWN and integrity-conflict records;
+- add a durable `QUARANTINED`/held state for UNKNOWN, integrity-conflict and deterministic pre-write REJECTED records;
 - persist a closed hold-code enum and first-observed timestamp;
 - ensure ordinary `pending()` selection excludes held records and that a relay call against a held ID fails closed;
 - expose held counts/identities through a read-only operational snapshot/list surface;

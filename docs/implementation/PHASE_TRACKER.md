@@ -3518,3 +3518,12 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - ARCHSEC-W1-EC09-004 challenges the proposed D02 transaction-owner append-once receipt, exact primary-key read-back and restart recovery design, plus the durable hold-state boundary. It is an internal design challenge, not independent certification.
 - Next implementation gate: record the FND-079-specific D02 contract (outermost transaction ownership; typed COMMITTED/REJECTED/UNKNOWN/CONFLICT; exact event-ID read; immutable-field comparison; source ACK only after COMMITTED; same-ID recovery). Then implement bounded durable hold state and the adapter/relay contract in one integrated code/test batch.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. No production activation, provider/paid usage, external outreach, deployment or phase transition.
+
+
+## FND-079 D02 source-specific contract decision — 13 December 2026
+
+- D02-W1-EC09-004 is recorded as ACCEPT-WITH-BOUNDS for FND-079 only. It selects a transaction-owner append-once operation, typed COMMITTED/REJECTED/UNKNOWN/CONFLICT receipt, canonical immutable-event fingerprint, exact event-ID lookup, immutable source preimage/frozen actor, and same-ID restart recovery.
+- A Foundation connection already inside a caller-owned transaction must return UNKNOWN/NOT_OWNED without mutation; it must not treat a nested savepoint as a committed append. Generic resource-filtered list reads are not absence proof.
+- Source ACK remains a separate transaction and follows only exact COMMITTED confirmation. UNKNOWN, CONFLICT and deterministic pre-write REJECTED outcomes are held under D01-W1-EC09-003; no automatic retry, model/provider replay or release.
+- The next implementation increment is one integrated runtime/schema/test batch for FND-079 only, preserving the existing D04 reason allowlist and D05 action/outcome pairs. Reference adapter tests do not establish production durability.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

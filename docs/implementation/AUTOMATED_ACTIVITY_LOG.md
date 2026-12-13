@@ -21826,3 +21826,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-d03-research-coverage-api-20261213:05b19ab631dd7f08df3bb4913b410a18421f2384 -->
+
+## 2026-12-13T17:36:58.405Z — Push to refs/heads/feat/tia-d03-research-coverage-api-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa2944317fac` feat(tia): expose read-only research coverage assessment endpoint
+
+<!-- activity-event:push:fa2944317facbc2a3122c8e9795ec8ea37f2cd7b -->

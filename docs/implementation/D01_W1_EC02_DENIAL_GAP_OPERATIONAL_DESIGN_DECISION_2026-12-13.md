@@ -104,3 +104,16 @@ The previously open logical prerequisites are now decided, without authorizing r
 - **D01-W1-EC02-005** accepts the logical record/receipt contract but explicitly leaves runtime NOT AUTHORIZED.
 
 The remaining blockers are the Owner-reserved physical failure-domain/backup/restore topology, issuance and production binding of a dedicated authenticated system principal, trusted Operations create/read-back implementation and failure-injection/restart evidence, D02 R8 injected caller bindings, and the 11 D05 row-level source/composition proofs. The original denial behavior is unchanged. W0/W1/W2 gates remain unchanged.
+
+
+## 9. Cross-domain logical contract acceptance amendment — 2026-12-13
+
+The previously open logical prerequisites are now decided, without authorizing runtime:
+
+- **D05-W1-EC02-002** classifies the system-only `foundation.authorization.denial_gap.record` capability / `authorization.denial_gap.record` operation on `authorization_denial_gap` as an EC-02 FOUNDATION_ONLY supplemental Operations record. It creates no user permission, no AuditEvent and no external notification.
+- **D04-W1-EC02-004** approves the minimized record allowlist, exact scope tuple rules and closed source-family/failure/state vocabularies. Retention, deletion, legal hold and export remain open.
+- **D02-W1-EC02-006** accepts original source-event ID + exact D02 fingerprint idempotency and a typed Operations receipt. Only an exact durable receipt from a separately verified Owner-approved failure domain can establish durable visibility. No STAGED receipt, same-file second connection or retry/replay is accepted.
+- **ARCHSEC-W1-EC02-006** reviewed the logical contract with conditions; this is internal challenge, not independent assurance.
+- **D01-W1-EC02-005** accepts the logical record/receipt contract but explicitly leaves runtime NOT AUTHORIZED.
+
+The remaining blockers are the Owner-reserved physical failure-domain/backup/restore topology, issuance and production binding of a dedicated authenticated system principal, trusted Operations create/read-back implementation and failure-injection/restart evidence, D02 R8 injected caller bindings, and the 11 D05 row-level source/composition proofs. The original denial behavior is unchanged. W0/W1/W2 gates remain unchanged.

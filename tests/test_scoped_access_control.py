@@ -256,6 +256,29 @@ class ScopedAccessControlTests(unittest.TestCase):
                 access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
 
 
+    def test_access_controller_denial_remains_primary_when_typed_append_is_unknown(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertRaises(AccessDeniedError):
+            access.require("UNKNOWN-EMPLOYEE", PERMISSION, "BUS-001")
+
+    def test_access_controller_not_found_remains_primary_when_typed_append_is_unknown(self):
+        from group_foundation.errors import RecordNotFoundError
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("audit unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertRaises(RecordNotFoundError):
+            access.require(EMPLOYEE, PERMISSION, "MISSING-BUSINESS")
+
     def test_allowed_scoped_authorization_fails_closed_when_typed_append_is_unknown(self):
         repository = seeded_repository()
         access = AccessController(repository, owner_id=OWNER)

@@ -128,6 +128,54 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         with self.assertRaisesRegex(ModelUsageAuditRelayError, "is quarantined"):
             relay.relay_one(item.outbox_id)
 
+    def test_quarantine_is_terminal_and_does_not_block_unrelated_pending_rows(self):
+        guard = PostgreSQLModelUsageGuard(self.connection)
+        guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-B", correlation_id="corr-B",
+            idempotency_key="attempt-B", reservation_id="reservation-B",
+            occurred_at=datetime.now(timezone.utc), actor_role_id="researcher",
+            target_id="local-target", contract_version="v1",
+        )
+        relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
+        first = relay.pending()[0]
+        relay2 = relay
+        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
+        with self.assertRaises(ModelUsageAuditRelayError):
+            relay2.relay_one(first.outbox_id)
+        remaining = relay.pending()
+        self.assertEqual(len(remaining), 1)
+        self.assertNotEqual(remaining[0].outbox_id, first.outbox_id)
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    """UPDATE tia_model_usage_audit_outbox
+                       SET delivery_state='PENDING',hold_code=NULL,held_at=NULL
+                       WHERE outbox_id=%s""",
+                    (first.outbox_id,),
+                )
+        self.connection.rollback()
+        self.assertEqual(relay.snapshot().quarantined_count, 1)
+
+    def test_incomplete_exact_lookup_is_quarantined_without_append(self):
+        from group_foundation.repository import AuditEventLookupResult, AuditEventLookupStatus
+        class IncompleteLookupRepository(InMemoryRegistryRepository):
+            def lookup_audit_event(self, expected):
+                return AuditEventLookupResult(
+                    AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
+                    result_code="LOOKUP_UNAVAILABLE",
+                )
+        repository = IncompleteLookupRepository()
+        relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())
+        item = relay.pending()[0]
+        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "lookup is incomplete"):
+            relay.relay_one(item.outbox_id)
+        self.assertEqual(repository.audit_events, [])
+        self.assertEqual(relay.pending(), ())
+        self.assertEqual(relay.quarantined()[0][3], "FOUNDATION_READBACK_INCOMPLETE")
+
     def test_lost_source_ack_reconfirms_foundation_event_without_duplicate(self):
         item = self.relay.pending()[0]
         with self.connection.cursor() as cur:

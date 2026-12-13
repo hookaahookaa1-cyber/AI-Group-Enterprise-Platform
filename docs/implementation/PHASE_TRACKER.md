@@ -3548,3 +3548,14 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - ARCHSEC-W1-EC02-001 records internal design conditions. No SQL schema migration is selected; exact legacy permission_catalog baseline and absence of an authoritative production catalogue remain constraints.
 - This does not close the 11 D05 UNKNOWN rows: dynamic caller completeness, active catalogue membership, actor/scope provenance and concrete production composition remain unproven. D02 append/ack/read-back/restart semantics remain open for these producer families.
 - Next increment: shared validator implementation, service-boundary enforcement, opaque event-ID replacement and focused positive/negative tests. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+## EC-02 permission identifier and audit minimization runtime slice — merged 2026-12-13
+
+- PR #1427 merged to main as `e903f2af1c4bd67b1a1a1e3ba2bc2cbb3755f883`; exact tested head `017b44a3f692cf01c945417312149b78b0fd421c`.
+- Implemented shared case-preserving ASCII permission-ID grammar with alphanumeric segment starts, hyphen/underscore within segments, dot/colon separators and a 128 UTF-8-byte maximum. Existing `provider_usage:AI-01:classification` is preserved; provider/service components are validated as individual segments.
+- Enforced validation before FND-003–011/FND-028–029 authorization event construction and at catalogue, role mapping, individual/scoped grant, InMemory and SQLite repository write boundaries. Invalid input emits no authorization AuditEvent.
+- FND-005–011 event IDs now use opaque UUID references rather than embedding actor/permission/Business identifiers. No SQL catalogue DDL was changed.
+- Exact-head checks passed: Foundation Audit Contract #49045542125; Final Enterprise Batch #49045542115; D05 AST Census #49045542150; PostgreSQL Persistence Conformance #49045542157; Append Event #49045542153 and #49045535998.
+- Full evidence and limitations: `W1_EC02_PERMISSION_ID_RUNTIME_IMPLEMENTATION_RECONCILIATION_2026-12-13.md`.
+- This is syntax/minimization hardening only. FND-003–011 and FND-028–029 remain D05 UNKNOWN pending exact caller/composition/catalogue proof; global D02 R1/R2/R3/R5 and remaining D05 producer coverage remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

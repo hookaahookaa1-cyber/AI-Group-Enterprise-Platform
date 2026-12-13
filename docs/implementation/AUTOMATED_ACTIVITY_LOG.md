@@ -22849,3 +22849,14 @@
 - Merge commit: bba08e0bda4e51d09faf21cb663a20f91dd95864
 
 <!-- activity-event:pull_request:closed:5809410821:a160a36bfbc6068e78c08c4e43dc9db8a44421ff -->
+
+## 2026-12-13T22:54:17.548Z — PR #1483 closed: docs(tia): coordinate integrated AI Group and TIA MVP delivery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 18bba7ce2dcb0165a3da7055ce2406588616c19d
+- Base: main
+- Merged: true
+- Merge commit: 8b9f958521b83ca5d2df052754732628a238c8e2
+
+<!-- activity-event:pull_request:closed:5810753695:18bba7ce2dcb0165a3da7055ce2406588616c19d -->

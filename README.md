@@ -784,3 +784,12 @@ Continue from the [TIA execution reconciliation — 12 December 2026](docs/imple
 undefined
 
 **W1 denial-gap logical contract (2026-12-13):** D05/D04/D02 decisions and Architecture/Security review now accept the minimized Operations pointer record and typed receipt contract; D01 accepts the logical design only. No runtime/store/credential/topology is authorized. Owner physical failure-domain topology, trusted system identity, Operations APIs, D02 R8 injected bindings and the 11 D05 rows remain open. W1/#521 OPEN; W2 BLOCKED.
+
+
+## W2-A conditional contract and immutable artifact decisions — ARCH-W2A-C-001 / C-002 (2026-12-13)
+
+The conditional contract direction is selected: TaskRecord is the sole WorkItem system of record; TaskExecutionEnvelope v1 is an immutable creation snapshot; ExecutionRun is per attempt; ExecutionResult is normalized metadata; Assignment/Review/Approval/Handoff remain separate; EventEnvelope v1 remains Business-only and typed-Scope v2 is required for Group/Company; TIA AgentTask remains Business-only. New TaskExecutionEnvelope v1 records are DRAFT, unassigned, attempt=1 and output=None.
+
+Source review corrected payload ownership: TaskOutputRecord is a one-row-per-task current projection whose save can overwrite payload; TIA AgentTaskStore has one result_json slot per task. Neither preserves immutable per-run payload history. W2 v2 therefore requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. No content-store provider or physical topology is selected.
+
+These are pre-freeze contract decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/content store/queue/dashboard/live assignment/provider/deployment before W1 exit and Owner gate. Full decisions: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md` and `docs/architecture/ARCH_W2A_IMMUTABLE_EXECUTION_ARTIFACT_DECISION_2026-12-13.md`.

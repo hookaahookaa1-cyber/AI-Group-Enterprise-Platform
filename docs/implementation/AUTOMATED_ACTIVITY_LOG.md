@@ -17991,3 +17991,11 @@
 - `5f63f652d0d0` fix(w1): require explicit staged authorization opt-in
 
 <!-- activity-event:push:5f63f652d0d0242eafea45009bd5aca37808cfdc -->
+
+## 2026-12-13T02:43:41.169Z — Push to refs/heads/fix/w1-explicit-staged-auth-opt-in-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e01fb42dfcd` fix(w1): keep AccessController staged opt-in disabled by default
+
+<!-- activity-event:push:2e01fb42dfcd35e8c311b538a3e627af50a11631 -->

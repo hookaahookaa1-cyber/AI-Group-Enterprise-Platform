@@ -3,7 +3,7 @@
 **Date:** 13 December 2026  
 **Status:** PRE-FREEZE DESIGN DECISIONS RECORDED — W2 ENTRY STILL BLOCKED / NOT ACCEPTED  
 **Authority:** Delegated engineering decision-surrogate under `TIA-DEC-2026-12-10-01`. This is not the controlling Owner gate, formal W2 acceptance, independent Architecture/Security review or production authorization.  
-**Baseline:** main after PR #1470, `0906ac87bbc794ed67bed752f09d3af1d0eab3fc`.  
+**Baseline:** current-main W2-A architecture decisions ARCH-W2A-C-001/C-002, reconciled after PR #1476. Earlier delegated wording below is superseded where it conflicts with those decisions.  
 **Source reconciliation:** `W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md`.
 
 ## 1. Decision summary
@@ -12,9 +12,9 @@
 |---|---|---|
 | WorkItem system of record | Group `TaskRecord` remains the sole WorkItem lifecycle authority; `work_item_id` is an alias of `task_id`. | Existing |
 | TaskExecutionEnvelope | Retain v1 as an immutable creation-time requirements snapshot attached once to TaskRecord. Duplicated status/assignee/output/attempt fields are snapshot-only, never live state. Remove or explicitly rename them in a future v2 after migration design. | Existing attach/get only; no updates |
-| ExecutionRun | New child record for each actual human/agent/service execution attempt; owns attempt, executor, lease/fencing and run status. | Proposed only |
-| ExecutionResult | Immutable child of ExecutionRun, containing normalized outcome plus exact source-record reference and digest. No copied output payload. | Proposed only |
-| Output ownership | Human output remains in TaskOutputRecord; AI output remains in TIA AgentTaskResult. ExecutionResult references one source record. | Existing source records |
+| ExecutionRun | New child record for each actual human/agent execution attempt; owns attempt, authenticated executor, lease/fencing and run status. A service executor requires a separately approved class. | Proposed only |
+| ExecutionResult | Immutable child of ExecutionRun, containing normalized outcome, immutable ExecutionArtifact ID/digest references and source workflow-record kind/ID/version as provenance. No copied output payload. | Proposed only |
+| Output ownership | New immutable content-addressed ExecutionArtifact is the sole W2 v2 payload owner. TaskOutputRecord and TIA AgentTaskResult remain current workflow projections that reference artifact IDs/digests in v2. | Proposed only |
 | TIA integration | TIA AgentTaskEnvelope/Result remains distinct. Link by exact typed references and verify task, role, full Scope, correlation and output contract. TIA's current agent contract requires Business scope. | Proposed link only |
 | Event transport | EventEnvelope v2 uses Foundation typed Scope. Business ID is a derived compatibility projection, never the source of scope. v1 remains legacy Business-only. | Existing v1 only |
 | Human Assignment / Review / Approval / Handoff | Remain distinct authoritative records and workflows; none is an ExecutionRun or WorkItem. | Existing |
@@ -33,24 +33,33 @@ The canonical future ExecutionRun is a child of one TaskRecord and one exact Tas
 Required design properties:
 - unique `execution_id`, `work_item_id`, `attempt_number`, `task_execution_envelope_ref` and envelope version/digest;
 - exact Foundation `Scope`, correlation and idempotency keys;
-- `executor_kind` = human | agent | service and `executor_principal_ref`; an optional typed executor-role reference replaces the TIA-only `agent_principal_ref` assumption;
+- `executor_kind` = human | agent and an authenticated `executor_principal_ref`; a service executor requires a separately approved executor class. Human employee and agent workload identities remain distinct;
 - pinned task/service/prompt/tool/evaluation and input/output contract references;
 - input contract plus immutable input digest/reference to the TaskExecutionEnvelope; do not duplicate its input payload into every run;
 - run status, timestamps, deadline, lease expiry and monotonic claim/fencing generation;
 - exact result reference, provider-usage reference and bounded error/warning codes where applicable.
 
-**Concurrency invariant:** at most one active claimed/running ExecutionRun per WorkItem. Claim creation is atomic and compare-and-swap protected. A stale worker cannot commit after lease expiry, reassignment or a newer fencing generation. `attempt_number` is unique and monotonic per WorkItem. A successful run does not by itself complete the WorkItem.
+**Concurrency invariant:** at most one active ExecutionRun per WorkItem. The active status set is `created`, `queued`, `claimed`, `running`. Claim creation is atomic and compare-and-swap protected. A stale executor cannot commit after lease expiry, reassignment or a newer fencing generation. `attempt_number` is unique and monotonic per WorkItem. A successful run does not by itself complete the WorkItem.
 
 ## 4. ExecutionResult and payload ownership
 
-ExecutionResult is an immutable normalized hand-back for one ExecutionRun. It contains:
-- result and execution IDs plus WorkItem ID, exact Scope and correlation;
-- normalized execution outcome and output-contract reference;
-- a discriminated source reference to either the exact human `TaskOutputRecord` or exact TIA `AgentTaskResult`;
-- the source record's version where available, canonical content digest, evidence references and validation outcome;
-- warnings, assumptions, unknowns, timing and usage metadata.
+ExecutionArtifact is the sole immutable W2 v2 payload owner. It is a child of one ExecutionRun and contains:
+- artifact, run and WorkItem IDs plus exact Foundation Scope;
+- output-contract reference/version;
+- opaque immutable content reference and exact lowercase SHA-256 digest;
+- only the content length/media/schema metadata required by the output contract;
+- trusted creator principal and UTC creation time;
+- source workflow record kind/ID/version as provenance, not as a second payload store.
 
-It MUST NOT contain a second `output_payload`. The payload and its digest remain owned by the source record. For human work, TaskOutputRecord and its independent review workflow remain authoritative. For TIA, AgentTaskResult remains authoritative and must pass `validate_result_for_task` plus exact Group execution-link checks before hand-back. ExecutionResult is not an approval record and does not replace TaskReviewWorkflowRecord or Foundation approval.
+The physical content store, encryption, key custody, retention, backup/restore and failure domain remain Owner/D04 decisions. No provider or physical topology is selected here.
+
+ExecutionResult is one immutable normalized hand-back for one ExecutionRun. It contains:
+- result/run/WorkItem IDs, exact Scope, executor reference and normalized result status;
+- output-contract reference and a tuple of ExecutionArtifact IDs/digests;
+- source workflow record kind/ID/version as provenance;
+- evidence references, warnings, assumptions, unknowns, validation outcomes, timing and usage metadata.
+
+It MUST NOT contain `output_payload` or copied content bytes. TaskOutputRecord remains the human current-output/review projection; TIA AgentTaskResult remains the TIA current-result/status projection. Future TaskOutputRecord v2 and AgentTaskResult v2 reference immutable ExecutionArtifact IDs/digests; existing v1 payloads remain compatibility data until a separately accepted migration. A succeeded or partial result must reference one or more validated artifacts; failed/blocked runs may have none. Multiple outputs create multiple artifacts. ExecutionResult is not an approval record and does not replace TaskReviewWorkflowRecord or Foundation approval.
 
 ## 5. Typed event scope
 
@@ -70,7 +79,7 @@ Version 1 decoding remains available for historical Business-only records. New G
 
 - Foundation Assignment determines employment/role/scope eligibility; it is not a WorkItem or execution claim.
 - TaskRecord owns WorkItem lifecycle; ExecutionRun owns one actual attempt.
-- TaskOutputRecord / AgentTaskResult own output payloads.
+- ExecutionArtifact owns immutable output payloads; TaskOutputRecord / AgentTaskResult remain workflow projections and reference artifacts in v2.
 - TaskReviewWorkflowRecord and Foundation approval own review/approval.
 - HandoffRecord owns cross-department handoff.
 - EventEnvelope/outbox owns delivery, not domain state.

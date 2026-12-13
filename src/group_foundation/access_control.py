@@ -158,7 +158,9 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
                 outcome="completed",
             ))
 
-    def require(self, actor_id: str, permission: str, business_id: str) -> None:
+    def require(
+        self, actor_id: str, permission: str, business_id: str, *, allow_staged: bool = False,
+    ) -> None:
         if not is_valid_permission_id(permission):
             raise InvalidRecordError("Permission identifier is invalid")
         if self.repository.get_business(business_id) is None:
@@ -253,7 +255,7 @@ class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWor
             actor_id=actor_id, action=permission, resource_type="business",
             resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
         )
-        confirmed, _failure_type = self._append_authorization_audit(event, allow_staged=True)
+        confirmed, _failure_type = self._append_authorization_audit(event, allow_staged=allow_staged)
         if not confirmed:
             raise AuditAppendNotConfirmedError(
                 "Authorization audit append was not confirmed"

@@ -14123,3 +14123,11 @@
 - `35bc7e8596fe` test(tia): verify quarantine is durable and scoped
 
 <!-- activity-event:push:35bc7e8596fe37f35981501a33965dc7b7af4b52 -->
+
+## 2026-12-13T00:05:57.103Z — Push to refs/heads/feat/w1-fnd079-typed-ack-quarantine-runtime-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c82245bc920a` fix(tia): require non-null quarantine and delivery metadata
+
+<!-- activity-event:push:c82245bc920a9b563e1cf77e17ed923c6f002071 -->

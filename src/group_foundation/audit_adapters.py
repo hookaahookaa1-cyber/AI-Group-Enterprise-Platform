@@ -76,8 +76,10 @@ class InMemoryFoundationAuditAppendAdapter:
         *,
         transaction_outcome: AppendDisposition,
     ) -> FoundationAuditAppendReceipt:
-        if receipt.disposition != AppendDisposition.STAGED:
-            raise ValueError("only a STAGED receipt can be resolved")
+        if receipt.disposition not in {AppendDisposition.STAGED, AppendDisposition.UNKNOWN}:
+            raise ValueError("only a transaction-bound unresolved receipt can be resolved")
+        if receipt.transaction_ref is None:
+            raise ValueError("unresolved receipt must retain its transaction reference")
         if transaction_outcome not in {
             AppendDisposition.COMMITTED, AppendDisposition.REJECTED,
             AppendDisposition.UNKNOWN,
@@ -232,8 +234,13 @@ class SQLiteFoundationAuditAppendAdapter:
             try:
                 matched, inserted = self._insert_or_compare(envelope)
             except sqlite3.Error:
+                # Preserve the caller-owned transaction reference so the outer
+                # owner can reconcile this uncertain append after commit/rollback.
+                pending = self._staged_by_transaction.setdefault(transaction_ref, {})
+                pending[envelope.identity] = pending.get(envelope.identity, 0) + 1
                 return FoundationAuditAppendReceipt.for_envelope(
                     envelope, AppendDisposition.UNKNOWN,
+                    transaction_ref=transaction_ref,
                 )
             if not matched:
                 return FoundationAuditAppendReceipt.for_envelope(
@@ -320,9 +327,17 @@ class SQLiteFoundationAuditAppendAdapter:
         transaction_ref = receipt.transaction_ref
         if transaction_ref is None:
             return receipt.resolve(AppendDisposition.UNKNOWN)
-        staged_identities = self._staged_by_transaction.get(transaction_ref)
-        if staged_identities is None or receipt.identity not in staged_identities:
+        # Same-process bookkeeping detects a mismatched local transaction
+        # reference. After process/adapter restart that map is intentionally
+        # absent; the persisted receipt plus the outer owner's outcome and an
+        # authoritative exact read-back are sufficient to reconcile the event.
+        local_owners = [
+            ref for ref, identities in self._staged_by_transaction.items()
+            if receipt.identity in identities
+        ]
+        if local_owners and transaction_ref not in local_owners:
             return receipt.resolve(AppendDisposition.UNKNOWN)
+        staged_identities = self._staged_by_transaction.get(transaction_ref)
 
         expected = self._decode_envelope(receipt.immutable_content)
         if expected.identity != receipt.identity:
@@ -345,9 +360,10 @@ class SQLiteFoundationAuditAppendAdapter:
         else:
             return receipt.resolve(AppendDisposition.UNKNOWN)
 
-        staged_identities[receipt.identity] -= 1
-        if staged_identities[receipt.identity] <= 0:
-            del staged_identities[receipt.identity]
-        if not staged_identities:
-            self._staged_by_transaction.pop(transaction_ref, None)
+        if staged_identities is not None and receipt.identity in staged_identities:
+            staged_identities[receipt.identity] -= 1
+            if staged_identities[receipt.identity] <= 0:
+                del staged_identities[receipt.identity]
+            if not staged_identities:
+                self._staged_by_transaction.pop(transaction_ref, None)
         return resolved

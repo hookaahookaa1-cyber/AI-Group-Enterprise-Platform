@@ -2147,3 +2147,13 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - Keep TIA AgentTaskEnvelope/Result, TaskOutputRecord, Assignment, Review/Approval, Handoff and EventEnvelope distinct and linked. ExecutionRun/ExecutionResult currently have proposed JSON schemas only, no runtime models.
 - Current contract conflicts identified: TaskExecutionEnvelope duplicates status/assignee/output/attempt fields despite immutable attach/get repository; proposed ExecutionResult duplicates output payload already owned by TaskOutputRecord/TIA AgentTaskResult; EventEnvelope requires Business ID and does not cover Group-only/Company scope.
 - This is preflight/design only. W0 active; W1/#521 open and blocks W2; no W2 code/schema/migration/runtime/queue/dashboard/live assignment.
+
+
+## TIA D03 Batch-C read-only coverage reference — 2026-12-13
+
+- D05-W1-EC05-002 classifies `research.source.coverage.read` / `research_source_coverage_collection` as EC-05 FOUNDATION_ONLY under existing `research.read`.
+- D04-TIA-D03-C-001 bounds ResearchCoverageAssertion metadata and excludes purpose/source/claim/evidence payloads from the AuditEvent.
+- D02-TIA-D03-C-001 requires one event ID per read, no retry/replay, dedicated Foundation `append_audit_once` and exact COMMITTED receipt before COMPLETE items return.
+- ARCHSEC-TIA-D03-C-002 reviewed the design with conditions; technical acceptance permits a SQLite/reference read-only model/repository, service operation, typed audit sink and TIA adapter.
+- No assertion create/review/approve path, taxonomy/freshness authority, source selection, TIA persistence, external provider, PostgreSQL or production integration. No MATCH/NO_MATCH without approved taxonomy/freshness.
+- Code is in progress on `feat/tia-d03-coverage-read-reference-20261213`; exact-head TIA D03 workflow, Final Enterprise Batch and Project Activity Ledger required.

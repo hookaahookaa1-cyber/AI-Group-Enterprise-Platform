@@ -32,7 +32,8 @@ from group_foundation.application import FoundationApplication
 from group_foundation.postgres_identity_stores import PostgreSQLIdentityBindingStore, PostgreSQLIdentitySessionStore
 from group_foundation.postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
 from group_foundation.repository import (
-    ApprovalRecord, AuditEvent, PermissionGrant, ScopedPermissionGrant,
+    ApprovalRecord, AuditAppendStatus, AuditEvent, AuditEventLookupStatus,
+    PermissionGrant, ScopedPermissionGrant,
 )
 from group_foundation.workforce_identity import (
     FoundationActiveWorkforceAssignmentVerifier, IdentityLifecycleService,
@@ -131,6 +132,34 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
 
 
+
+    def test_workforce_repository_returns_exact_staged_append_receipt_inside_uow(self):
+        self.seed_workforce()
+        event = AuditEvent(
+            event_id=f"staged-audit:{uuid4().hex}",
+            actor_id=EMPLOYEE,
+            action=PERMISSION,
+            resource_type="business",
+            resource_id="BUS-001",
+            scope_key="business:BUS-001",
+            outcome="allowed",
+            reason="authorized",
+            occurred_at=NOW,
+            correlation_id=None,
+        )
+        with self.repository.transaction():
+            receipt = self.repository.append_audit_once(event)
+            self.assertIs(receipt.status, AuditAppendStatus.STAGED)
+            self.assertEqual(receipt.event_id, event.event_id)
+            self.assertTrue(receipt.transaction_ref)
+            self.assertIs(
+                self.repository.lookup_audit_event(event).status,
+                AuditEventLookupStatus.FOUND_EXACT,
+            )
+        self.assertIs(
+            self.repository.lookup_audit_event(event).status,
+            AuditEventLookupStatus.FOUND_EXACT,
+        )
 
     def test_allowed_scoped_authorization_stages_audit_in_same_workforce_uow(self):
         self.seed_workforce()

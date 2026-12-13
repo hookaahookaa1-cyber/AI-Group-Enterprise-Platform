@@ -25,6 +25,23 @@ TIA is the first operating business/project that AI Group is expected to establi
 8. AI Group's existing Owner Dashboard presents project-level and Group-level usage/economics read models.
 9. TIA consumes the same shared identity, persistence, design/brand, research, finance and operating capabilities as they become accepted and available through the relevant Group interfaces.
 
+### Ultimate AI Group outcome — create and operate productive digital companies
+
+The ultimate program outcome is broader than the TIA integration MVP: **AI Group must be able to create a digital company, equip it with governed AI agents and shared services, and bring it from initial software setup to a productive online operation.** TIA is the first enabled operating business and an early proving ground for this reusable Company Factory capability; it is not the limit of the platform.
+
+For this program, “create a company” means digital/cloud establishment and operation, including as applicable:
+- Create the company/business workspace and its approved identity, scope, operating blueprint and service configuration.
+- Generate or configure its software foundation, applications, data stores, integrations, workflows and operating interfaces.
+- Provision and assign governed agents, tools, model access, knowledge and task permissions according to company/business scope.
+- Connect reusable Group capabilities such as Foundation identity and authorization, AI Gateway, research, finance, design/brand, communications and operational services through accepted interfaces.
+- Establish its digital presence and online operating surfaces (for example, approved web properties, applications, portals, APIs and business communication channels), with publication and external actions remaining subject to their own approval.
+- Configure monitoring, audit, usage/cost attribution, recovery and operational controls.
+- Demonstrate real, repeatable business workflows and measurable productive output, not merely a generated codebase, deployed landing page or collection of agents.
+
+**Explicit scope exclusion:** this digital-company outcome does not include legal incorporation, government/company registration, commercial-register filing, real-estate registration, notarization, statutory licensing or other in-person/official legal formation procedures. Those are separate external legal processes and are not implied by digital provisioning.
+
+**Parallel delivery rule:** AI Group's reusable Company Factory, shared platform and company-enablement capabilities, and TIA's specialized commercial-intelligence product are developed in coordinated parallel workstreams wherever dependencies permit. TIA requirements, bounded implementation and tests do not wait for all Group capabilities to finish; conversely, TIA production integration may use only accepted Group contracts and remains subject to W0–W7, Issue #521 and TIA Issue #455. This preserves the approved DEC-PROGRAM-001 sequencing and does not relax any gate.
+
 **Ownership rule:** project identity answers *who requested the work*; provider account/project/quota scope answers *which external capacity executed it*. They must never be conflated.
 
 **Shared-pool rule:** projects do not own a private copy of each model. All eligible projects may use the centrally governed model catalogue/pool subject to scope, classification, quota, concurrency, priority and usage policies. A project API credential is an internal Gateway credential, not a provider API key.

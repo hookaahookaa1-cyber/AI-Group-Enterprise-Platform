@@ -4,6 +4,7 @@ from dataclasses import replace
 import hashlib
 import json
 import logging
+import unicodedata
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
@@ -11,9 +12,9 @@ from group_foundation.models import Scope
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
-    ResearchReadOutcome,ResearchReadPage,ResearchCoverageAssertion,ResearchCoverageFreshness,
+    ResearchReadOutcome,ResearchReadPage,
 )
-from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
+from .repository import SQLiteResearchRepository,ResearchRecordNotFound
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
@@ -542,10 +543,16 @@ class ResearchIntelligenceApplicationService:
             raise ValueError("source_refs must be a non-empty tuple of at most 100 source/version pairs")
         normalized_refs = []
         for item in source_refs:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("Each source reference must contain an exact source ID and version")
+            try:
+                source_id_bytes = item[0].encode("utf-8") if isinstance(item[0], str) else b""
+            except UnicodeEncodeError:
+                source_id_bytes = b""
             if (
-                not isinstance(item, tuple) or len(item) != 2
-                or not isinstance(item[0], str) or not item[0].strip()
-                or len(item[0].encode("utf-8")) > 128
+                not isinstance(item[0], str) or not item[0].strip()
+                or not 1 <= len(source_id_bytes) <= 128
+                or any(unicodedata.category(character) == "Cc" for character in item[0])
                 or isinstance(item[1], bool) or not isinstance(item[1], int) or item[1] < 1
             ):
                 raise ValueError("Each source reference must contain a bounded source ID and positive version")
@@ -569,7 +576,6 @@ class ResearchIntelligenceApplicationService:
                     ResearchReadOutcome.DENIED, scope, fingerprint, None, None, False, None, (),
                 )
             else:
-                sources = []
                 for source_id, source_version in normalized_refs:
                     try:
                         source = self.repository.get("source", source_id)
@@ -584,7 +590,6 @@ class ResearchIntelligenceApplicationService:
                             ResearchReadOutcome.NOT_FOUND, scope, fingerprint, None, None, False, None, (),
                         )
                         break
-                    sources.append(source)
                 else:
                     records = self.repository.list_coverage_for_sources(
                         normalized_refs, scope, limit=500,
@@ -658,15 +663,24 @@ class ResearchIntelligenceApplicationService:
                                             None, "assertion_id ASC", False, None, (),
                                         )
                                     else:
-                                        next_cursor = self._encode_read_cursor(
-                                            query_fingerprint=fingerprint,
-                                            snapshot_ref=snapshot,
-                                            last_record_id=page_items[-1].assertion_id,
-                                        )
-                                        page = ResearchReadPage(
-                                            outcome, scope, fingerprint, snapshot,
-                                            "assertion_id ASC", False, next_cursor, tuple(page_items),
-                                        )
+                                        try:
+                                            next_cursor = self._encode_read_cursor(
+                                                query_fingerprint=fingerprint,
+                                                snapshot_ref=snapshot,
+                                                last_record_id=page_items[-1].assertion_id,
+                                            )
+                                        except ResearchServiceError:
+                                            next_cursor = None
+                                        if next_cursor is None:
+                                            page = ResearchReadPage(
+                                                ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
+                                                None, "assertion_id ASC", False, None, (),
+                                            )
+                                        else:
+                                            page = ResearchReadPage(
+                                                outcome, scope, fingerprint, snapshot,
+                                                "assertion_id ASC", False, next_cursor, tuple(page_items),
+                                            )
                                 else:
                                     page = ResearchReadPage(
                                         outcome, scope, fingerprint, snapshot,

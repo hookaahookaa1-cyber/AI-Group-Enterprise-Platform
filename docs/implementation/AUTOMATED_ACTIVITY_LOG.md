@@ -21119,3 +21119,11 @@
 - `f173ada625ac` ci: include TIA coverage evidence in enterprise batch
 
 <!-- activity-event:push:f173ada625ac8308407f6cae95416e4d39da0149 -->
+
+## 2026-12-13T16:33:08.776Z — Push to refs/heads/docs/w2a-contract-freeze-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed8f2ad32f5c` docs(architecture): decide immutable W2 execution artifact ownership
+
+<!-- activity-event:push:ed8f2ad32f5c853e20ebe182574e502579678c14 -->

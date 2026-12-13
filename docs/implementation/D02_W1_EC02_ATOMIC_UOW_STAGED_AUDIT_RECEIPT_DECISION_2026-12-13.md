@@ -11,14 +11,14 @@ D02-W1-EC02-003 is amended to permit one additional receipt status for synchrono
 
 A STAGED receipt is accepted only when all conditions hold:
 1. The repository explicitly declares `audit_append_staged_is_atomic is True`.
-2. The repository is the `PostgreSQLFoundationWorkforceRepository` sharing the same PostgreSQL connection/transaction as the protected write Unit of Work.
+2. The repository is the `PostgreSQLFoundationWorkforceRepository and PostgreSQLFoundationScopedAuthorizationStore` sharing the same PostgreSQL connection/transaction as the protected write Unit of Work.
 3. Receipt schema is `tia.foundation.audit-append.v1`.
 4. Exact event ID and canonical immutable-content SHA-256 match.
 5. Result code is exactly `STAGED_IN_CALLER_UNIT_OF_WORK`.
 6. `transaction_ref` is a non-empty PostgreSQL transaction identifier for the current UoW.
 7. The call is an allowed authorization evaluation, and the protected operation remains in the same UoW.
 
-The Foundation Workforce repository checks exact event identity within the current transaction and stages the audit event in that same transaction. The outer UoW owns commit/rollback. It does not commit or roll back the caller's transaction.
+The Workforce and Scoped Authorization adapters check exact event identity within the current transaction and stages the audit event in that same transaction. The outer UoW owns commit/rollback. It does not commit or roll back the caller's transaction.
 
 ## 2. Status semantics
 

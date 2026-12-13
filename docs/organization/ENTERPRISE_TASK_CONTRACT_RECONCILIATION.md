@@ -191,3 +191,8 @@ Preflight recommendation: retain TaskRecord as the single WorkItem system of rec
 ## 14. W2-A conditional contract freeze decision — 2026-12-13
 
 ARCH-W2A-C-001 selects the canonical WorkItem/Execution contract direction without authorizing implementation: TaskRecord remains the WorkItem system of record; TaskExecutionEnvelope v1 is an immutable creation snapshot; ExecutionRun is per attempt; ExecutionResult references canonical output records by exact version/digest; Assignment, Review/Approval and Handoff remain separate; EventEnvelope v1 remains Business-only with a typed-Scope v2 required for Group/Company transport; TIA AgentTask remains Business-only. The full field semantics and invariants are in `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md`. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/queue/live assignment is authorized.
+
+
+### Payload ownership source correction — ARCH-W2A-C-002 (2026-12-13)
+
+The current TaskOutputRecord repository stores one current row per task and updates record_json on save without enforcing payload immutability. TIA AgentTaskStore stores one result_json slot per task; attempt events are append-only but result payload history is not. They are current workflow projections, not immutable historical content archives. W2 v2 therefore requires immutable content-addressed ExecutionArtifact records as the sole payload owner. ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. The physical content store and its retention/backup/failure domain remain Owner/D04 decisions. No implementation is authorized before W1/Owner gate.

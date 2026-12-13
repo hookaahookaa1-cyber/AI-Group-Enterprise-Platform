@@ -9,6 +9,7 @@ from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from .models import AssignmentStatus, IdentityStatus, PermissionStatus, Scope
 from .repository import AuditEvent, ScopedPermissionGrant
 from .permission_ids import is_valid_permission_id
+from .audit_delivery import append_audit_once_confirmed
 
 
 _logger = logging.getLogger(__name__)
@@ -123,9 +124,8 @@ class ScopedAccessMixin:
         return scoped or legacy_business
 
     def _append_audit_in_transaction(self, event: AuditEvent) -> None:
-        """Append audit inside the repository-owned or caller-owned transaction."""
-        with self.repository.transaction():
-            self.repository.append_audit(event)
+        """Require a Foundation-owned typed append receipt for authorization evaluation."""
+        append_audit_once_confirmed(self.repository, event)
 
     def _append_denial_audit(self, event: AuditEvent) -> None:
         """Best-effort diagnostic only; audit failure must never replace a denial."""

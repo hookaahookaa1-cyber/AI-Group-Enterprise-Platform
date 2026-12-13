@@ -19571,3 +19571,11 @@
 - `ef5c28ee7275` test(w1): cover malformed EC-02 event field types
 
 <!-- activity-event:push:ef5c28ee727546ac0de6b74980e48748cc7dd110 -->
+
+## 2026-12-13T15:34:22.662Z — Push to refs/heads/feat/w1-ec02-audit-envelope-bounds-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe975b8ba05b` fix(w1): reject Unicode control characters in EC-02 audit fields
+
+<!-- activity-event:push:fe975b8ba05be66e0982dc969b59e83ba095acd4 -->

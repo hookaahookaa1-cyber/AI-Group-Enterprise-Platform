@@ -18203,3 +18203,11 @@
 - First line: ## Safety guard merged — 2026-12-13
 
 <!-- activity-event:comment:7664644342 -->
+
+## 2026-12-13T02:48:34.729Z — Push to refs/heads/docs/explicit-staged-opt-in-checkpoint-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d5a9cdf0a1c4` docs(plan): record explicit staged opt-in guard
+
+<!-- activity-event:push:d5a9cdf0a1c4a8849c4bb03b1a400b404116334e -->

@@ -3664,3 +3664,11 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - PR #1452 merged as `700c07de7c2a6d6da49c44ccf86ecfcaa36c3663`; exact-head Enterprise Batch and Append Event checks succeeded.
 - The TIA application test fixture now covers the 17 exact permission IDs in the bounded current-main caller census. For each existing-Business `_authorize_business` call it asserts FND-029 actor `EMP-001`, exact permission action, `business` resource, exact Business ID, `business:BUS-TIA` scope key and `allowed` outcome.
 - This closes only the event-tuple test gap for the bounded TIA helper subset. It does not prove all 43 injected Protocol bindings, public/runtime caller completeness, authoritative production ACTIVE catalogue state, or D02 lost-ack/restart semantics. FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and W1 remains open.
+
+
+## FND-003–011 AccessController branch event matrix — merged 2026-12-13
+
+- PR #1454 merged as `8193d3f693f95d9a90388299d3881d6618edac46`; exact-head Enterprise Batch and Append Event checks succeeded.
+- One regression matrix exercises all nine source branches: Business not found, missing/inactive permission, unknown employee, missing assignment, missing role-permission mapping, inactive workforce identity, missing permission grant, missing Owner approval for Owner-reserved permission, and allowed authorization.
+- Each branch asserts the event-ID family, actor, exact permission action, Business resource type/ID, Business scope key, outcome and fixed reason. The test resets the identity to ACTIVE between the inactive-identity and missing-grant cases so the latter branch is reached independently.
+- This closes a bounded branch event-tuple test gap only. Complete caller population, active production catalogue, runtime composition, D02 typed append/read-back/retry/restart and D05 row disposition remain open. FND-003–011 remain UNKNOWN/NOT_PROVABLE.

@@ -21111,3 +21111,11 @@
 - `7364b9258554` ci(tia): run coverage evidence projection contract tests
 
 <!-- activity-event:push:7364b9258554aaa262667469297880f0754be168 -->
+
+## 2026-12-13T16:33:09.815Z — Push to refs/heads/feat/tia-d03-batch-d-coverage-evidence-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f173ada625ac` ci: include TIA coverage evidence in enterprise batch
+
+<!-- activity-event:push:f173ada625ac8308407f6cae95416e4d39da0149 -->

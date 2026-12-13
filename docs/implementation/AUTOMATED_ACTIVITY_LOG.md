@@ -23267,3 +23267,11 @@
 - `dccfc6ba1626` feat(tia): add locked business request read for destination writes
 
 <!-- activity-event:push:dccfc6ba16265e6d07e7340ddb2134a5c97c8490 -->
+
+## 2026-12-13T23:54:00.735Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `951b8c394645` feat(tia): add postgres discovery candidate destination adapter
+
+<!-- activity-event:push:951b8c394645f83702f5183e9879054bfa6fec0e -->

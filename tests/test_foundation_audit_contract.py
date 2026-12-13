@@ -88,6 +88,8 @@ class FoundationAuditContractTests(unittest.TestCase):
         )
         self.assertEqual(receipt.disposition, AppendDisposition.UNKNOWN)
         self.assertEqual(receipt.transaction_ref, "uow:uncertain")
+        still_unknown = receipt.resolve(AppendDisposition.UNKNOWN)
+        self.assertEqual(still_unknown.transaction_ref, "uow:uncertain")
         resolved = receipt.resolve(AppendDisposition.REJECTED)
         self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
         self.assertIsNone(resolved.transaction_ref)

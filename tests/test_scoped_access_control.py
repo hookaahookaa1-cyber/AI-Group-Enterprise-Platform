@@ -204,7 +204,7 @@ class ScopedAccessControlTests(unittest.TestCase):
             captured.records[0].failure_code,
             "authorization_denial_audit_append_failed",
         )
-        self.assertEqual(captured.records[0].failure_type, "RuntimeError")
+        self.assertEqual(captured.records[0].failure_type, "UnconfirmedReceipt")
         self.assertNotIn("EMP-001", captured.output[0])
         self.assertNotIn("GRP-001", captured.output[0])
         self.assertNotIn("sensitive repository detail", captured.output[0])

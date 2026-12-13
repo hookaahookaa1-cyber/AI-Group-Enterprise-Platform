@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-13  
 **Status:** PREPARED FOR ENTRY ONLY — W2 NOT STARTED / NOT ACCEPTED  
-**Baseline:** current main after PRs #1460–#1463  
+**Baseline:** current main after PRs #1460–#1467, including the W2-A preflight and parallel TIA/W1 decision updates  
 **Authority:** Master Execution Plan, AI Group Engine Completion Program, DEC-GROUP-008, DEC-GROUP-003, Issue #510 and current PHASE_TRACKER  
 **Purpose:** remove contract discovery and duplicate-system rework before W1 exit; this document does not waive the W1 gate.
 

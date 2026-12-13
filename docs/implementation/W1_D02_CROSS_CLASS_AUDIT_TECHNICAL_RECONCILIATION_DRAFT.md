@@ -175,3 +175,8 @@ D02-TIA-D03-C-001 accepts a source-specific typed append contract for `research.
 ### D01 denial-gap typed Operations receipt — 2026-12-13
 
 D02-W1-EC02-006 accepts a provider-neutral typed receipt contract keyed by original `source_event_id` and exact D02 `source_fingerprint`. Same tuple is idempotent; same ID/different fingerprint or scope is CONFLICT. Durable success requires a separate Owner-approved failure domain and explicit durability attestation; the current shared SQLite connection or second connection to the same file is not accepted. No STAGED receipt, automatic retry, replacement event ID or authorization replay. The original DENIED/NOT_FOUND remains primary. See `D02_W1_EC02_DENIAL_GAP_IDENTITY_AND_TYPED_RECEIPT_DECISION_2026-12-13.md`.
+
+
+### D01 denial-gap typed Operations receipt — 2026-12-13
+
+D02-W1-EC02-006 accepts a provider-neutral typed receipt contract keyed by original `source_event_id` and exact D02 `source_fingerprint`. Same ID + same fingerprint + same scope is idempotent; same ID with different fingerprint or scope is CONFLICT. Durable success requires a separate Owner-approved failure domain and explicit durability attestation; the current shared SQLite connection or second connection to the same file is not accepted. No STAGED receipt, automatic retry, replacement event ID or authorization replay. The original DENIED/NOT_FOUND remains primary. See `D02_W1_EC02_DENIAL_GAP_IDENTITY_AND_TYPED_RECEIPT_DECISION_2026-12-13.md`.

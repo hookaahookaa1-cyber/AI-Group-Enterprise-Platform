@@ -17257,3 +17257,11 @@
 - `26ff443fa911` docs(w1): link FND-074 correlation addendum
 
 <!-- activity-event:push:26ff443fa9111be14bcc123772649b2e3a2c4448 -->
+
+## 2026-12-13T02:13:17.972Z — Push to refs/heads/docs/w1-fnd074-durable-intent-recovery-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aaa2311110dd` docs(w1): link FND-074 all-record recovery addendum
+
+<!-- activity-event:push:aaa2311110dd5dd8bd8d833a4060f2bc1c87e672 -->

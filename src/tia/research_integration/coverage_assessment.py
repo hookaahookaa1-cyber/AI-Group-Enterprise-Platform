@@ -9,13 +9,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
+from group_foundation.models import Scope
+
 from .contracts import (
     ResearchCoverageAssertionReference,
     ResearchReadOutcome,
     ResearchReadPage,
     ResearchSourceMetadata,
 )
-from group_foundation.models import Scope\n\nfrom .planner import (\n    ResearchCoverageRequirement,\n    ResearchCoverageState,\n    TIAResearchPlanDraft,\n)
+from .planner import (
+    ResearchCoverageRequirement,
+    ResearchCoverageState,
+    TIAResearchPlanDraft,
+)
 
 
 class TIAResearchCoverageReadError(ValueError):
@@ -60,8 +66,9 @@ class TIAResearchCoverageAssessment:
 
     request_id: str
     request_version: int
-    scope: object
-    requirements: tuple
+    scope: Scope
+    requirements: tuple[ResearchCoverageRequirement, ...]
+    blocking_gaps: tuple[str, ...]
     sources: tuple[ResearchSourceMetadata, ...]
     source_coverage: tuple[SourceCoverageEvidence, ...]
     read_complete: bool
@@ -73,25 +80,64 @@ class TIAResearchCoverageAssessment:
             raise ValueError("request_id is required")
         if isinstance(self.request_version, bool) or not isinstance(self.request_version, int) or self.request_version < 1:
             raise ValueError("request_version must be positive")
-        if not isinstance(self.requirements, tuple):
-            raise ValueError("requirements must be an immutable tuple")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation Scope is required")
+        if not isinstance(self.requirements, tuple) or any(
+            not isinstance(item, ResearchCoverageRequirement) for item in self.requirements
+        ):
+            raise ValueError("requirements must be an immutable tuple of plan requirements")
+        if not isinstance(self.blocking_gaps, tuple) or any(
+            not isinstance(item, str) or not item for item in self.blocking_gaps
+        ):
+            raise ValueError("blocking_gaps must be a tuple of non-empty strings")
         if not isinstance(self.sources, tuple) or not isinstance(self.source_coverage, tuple):
             raise ValueError("source evidence collections must be immutable tuples")
+        if any(
+            not isinstance(item, ResearchSourceMetadata)
+            or item.scope != self.scope
+            or item.status != "approved"
+            for item in self.sources
+        ):
+            raise ValueError("sources must be approved references in the exact plan Scope")
+        if any(not isinstance(item, SourceCoverageEvidence) for item in self.source_coverage):
+            raise ValueError("source_coverage must contain SourceCoverageEvidence values")
+        source_refs = tuple((item.source_id, item.source_version) for item in self.sources)
+        coverage_refs = tuple((item.source_id, item.source_version) for item in self.source_coverage)
+        if len(set(source_refs)) != len(source_refs):
+            raise ValueError("approved source-version references must be unique")
+        if self.read_complete and coverage_refs != source_refs:
+            raise ValueError("complete coverage evidence must correspond one-to-one with the approved source list")
+        if not self.read_complete and self.source_coverage:
+            raise ValueError("partial coverage evidence cannot be exposed")
+        if any(
+            assertion.scope != self.scope
+            for group in self.source_coverage
+            for assertion in group.assertions
+        ):
+            raise ValueError("coverage assertions must preserve the exact plan Scope")
         if not isinstance(self.read_complete, bool):
             raise ValueError("read_complete must be boolean")
-        if not isinstance(self.gap_codes, tuple) or any(not isinstance(code, str) or not code for code in self.gap_codes):
+        if not isinstance(self.gap_codes, tuple) or any(
+            not isinstance(code, str) or not code for code in self.gap_codes
+        ):
             raise ValueError("gap_codes must be a tuple of non-empty codes")
+        if len(set(self.gap_codes)) != len(self.gap_codes):
+            raise ValueError("gap_codes must be unique")
         if self.outcome is not ResearchCoverageState.UNKNOWN:
             raise ValueError("coverage remains UNKNOWN until taxonomy and freshness authorities are approved")
-        if any(getattr(item, "coverage_state", None) is not ResearchCoverageState.UNKNOWN for item in self.requirements):
+        if any(item.coverage_state is not ResearchCoverageState.UNKNOWN for item in self.requirements):
             raise ValueError("the descriptive projection cannot promote plan requirements")
-        if any(getattr(item, "source_ids", ()) for item in self.requirements):
+        if any(item.source_ids for item in self.requirements):
             raise ValueError("the descriptive projection cannot select source IDs")
 
     @property
     def selected_source_ids(self) -> tuple[str, ...]:
         """No source is selected by this bounded read-only increment."""
         return ()
+
+    @property
+    def is_blocked(self) -> bool:
+        return bool(self.blocking_gaps) or not self.read_complete
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,8 +184,7 @@ class TIAResearchCoverageEvidenceReader:
 
         if not plan.requirements:
             return self._assessment(
-                plan, (), (), False,
-                tuple(plan.blocking_gaps) + ("NO_EXPLICIT_RESEARCH_GEOGRAPHY",),
+                plan, (), (), False, ("NO_EXPLICIT_RESEARCH_GEOGRAPHY",),
             )
 
         try:
@@ -189,6 +234,9 @@ class TIAResearchCoverageEvidenceReader:
                     )
                 assertions.extend(self._validate_assertions(coverage_page.items, plan, set(chunk)))
 
+            if len({item.assertion_id for item in assertions}) != len(assertions):
+                raise TIAResearchCoverageReadError("D03 returned duplicate assertion IDs across source batches")
+
             grouped: list[SourceCoverageEvidence] = []
             by_ref = {(item.source_id, item.source_version): item for item in sources}
             for source_ref in refs:
@@ -224,7 +272,7 @@ class TIAResearchCoverageEvidenceReader:
                 plan, (), (), False, ("D03_COVERAGE_READ_UNAVAILABLE_OR_INCONSISTENT",),
             )
 
-    def _collect_pages(self, read: Callable, *, scope) -> _CollectedPage:
+    def _collect_pages(self, read: Callable, *, scope: Scope) -> _CollectedPage:
         cursor = None
         seen_cursors: set[str] = set()
         expected_fingerprint = None
@@ -304,6 +352,7 @@ class TIAResearchCoverageEvidenceReader:
             request_version=plan.request_version,
             scope=plan.scope,
             requirements=plan.requirements,
+            blocking_gaps=plan.blocking_gaps,
             sources=tuple(sources),
             source_coverage=tuple(source_coverage),
             read_complete=read_complete,

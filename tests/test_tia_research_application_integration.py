@@ -157,6 +157,24 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertIn("TAXONOMY_AUTHORITY_NOT_APPROVED", assessment.gap_codes)
         self.assertIn("FRESHNESS_PROFILE_NOT_APPROVED", assessment.gap_codes)
 
+    def test_coverage_assessment_rejects_request_scope_drift_before_d03_read(self):
+        wrong_scope_request = TradeRequest(
+            request_id="REQ-WRONG-SCOPE",
+            scope=Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-1"),
+            title="Mismatched scope",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(wrong_scope_request)
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.assess_d03_research_coverage_as(
+                self.context, request_id="REQ-WRONG-SCOPE", business_id="BUS-1",
+                correlation_id="coverage-corr-wrong-scope",
+            )
+        self.assertEqual(self.d03.calls, [])
+
     def test_coverage_assessment_requires_the_d03_read_port(self):
         self.tia.research_read_port = None
         with self.assertRaises(TIAResearchIntegrationError):

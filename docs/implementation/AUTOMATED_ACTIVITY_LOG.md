@@ -23171,3 +23171,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5811506521:03eaef8284375897440702052e2f162a1c626862 -->
+
+## 2026-12-13T23:50:20.200Z — PR #1486 closed: docs(tia): identify governed PostgreSQL Discovery write-path prerequisite
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2be19d52e23d1844b28924d9269f733ac4cb9cc7
+- Base: main
+- Merged: true
+- Merge commit: c4d5f9ac11704c3e49f08ed08e2e2e99c4c835e0
+
+<!-- activity-event:pull_request:closed:5811418852:2be19d52e23d1844b28924d9269f733ac4cb9cc7 -->

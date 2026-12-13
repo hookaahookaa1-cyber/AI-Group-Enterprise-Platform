@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 import hashlib
 import json
+import logging
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
@@ -10,13 +11,16 @@ from group_foundation.models import Scope
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
-    ResearchReadOutcome,ResearchReadPage,
+    ResearchReadOutcome,ResearchReadPage,ResearchCoverageAssertion,ResearchCoverageFreshness,
 )
-from .repository import SQLiteResearchRepository,ResearchRecordNotFound
+from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
 class ResearchServiceError(RuntimeError): pass
+
+
+_logger = logging.getLogger(__name__)
 
 
 class ResearchIntelligenceApplicationService:
@@ -40,6 +44,7 @@ class ResearchIntelligenceApplicationService:
         self.repository=repository; self.audit_sink=audit_sink
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
         self.read_cursor_signer=read_cursor_signer
+        self.coverage_audit_sink=coverage_audit_sink
 
     def _trusted(self,context):
         if not isinstance(context,TrustedRequestContext): raise ResearchServiceError("Trusted context required")
@@ -312,7 +317,9 @@ class ResearchIntelligenceApplicationService:
     def _read_snapshot(records):
         rows = []
         for record in records:
-            if hasattr(record, "source_id"):
+            if hasattr(record, "assertion_id"):
+                record_id = record.assertion_id
+            elif hasattr(record, "source_id"):
                 record_id = record.source_id
             elif hasattr(record, "project_id") and hasattr(record, "evidence_id"):
                 record_id = record.evidence_id
@@ -466,8 +473,8 @@ class ResearchIntelligenceApplicationService:
                     return ResearchReadPage(ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
                         snapshot, "record_id ASC", False, None, ())
                 ids = [
-                    getattr(item, "source_id", None) or getattr(item, "evidence_id", None)
-                    or getattr(item, "project_id", None)
+                    getattr(item, "assertion_id", None) or getattr(item, "source_id", None)
+                    or getattr(item, "evidence_id", None) or getattr(item, "project_id", None)
                     for item in visible_records
                 ]
                 if decoded["last"] not in ids:
@@ -479,8 +486,8 @@ class ResearchIntelligenceApplicationService:
             outcome = ResearchReadOutcome.COMPLETE if terminal else ResearchReadOutcome.INCOMPLETE
             if not terminal and page_items:
                 item = page_items[-1]
-                last_id = (getattr(item, "source_id", None) or getattr(item, "evidence_id", None)
-                           or getattr(item, "project_id", None))
+                last_id = (getattr(item, "assertion_id", None) or getattr(item, "source_id", None)
+                           or getattr(item, "evidence_id", None) or getattr(item, "project_id", None))
                 next_cursor = self._encode_read_cursor(
                     query_fingerprint=fingerprint, snapshot_ref=snapshot, last_record_id=last_id,
                 )
@@ -520,6 +527,179 @@ class ResearchIntelligenceApplicationService:
             filters={"status": ResearchStatus.APPROVED.value},
             page_size=page_size, cursor=cursor,
         )
+
+    def list_approved_source_coverage(
+        self, context, *, scope, source_refs, purpose, correlation_id,
+        page_size=100, cursor=None,
+    ):
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Research read purpose is required")
+        if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= 100:
+            raise ValueError("page_size must be an integer between 1 and 100")
+        if not isinstance(source_refs, tuple) or not 1 <= len(source_refs) <= 100:
+            raise ValueError("source_refs must be a non-empty tuple of at most 100 source/version pairs")
+        normalized_refs = []
+        for item in source_refs:
+            if (
+                not isinstance(item, tuple) or len(item) != 2
+                or not isinstance(item[0], str) or not item[0].strip()
+                or len(item[0].encode("utf-8")) > 128
+                or isinstance(item[1], bool) or not isinstance(item[1], int) or item[1] < 1
+            ):
+                raise ValueError("Each source reference must contain a bounded source ID and positive version")
+            normalized_refs.append((item[0], item[1]))
+        if len(set(normalized_refs)) != len(normalized_refs):
+            raise ValueError("source_refs must be unique")
+        normalized_refs = tuple(sorted(normalized_refs))
+        filters = {
+            "source_refs": [[source_id, source_version] for source_id, source_version in normalized_refs],
+            "status": ResearchStatus.APPROVED.value,
+        }
+        fingerprint = self._read_fingerprint(
+            "coverage_assertion", scope, filters=filters, page_size=page_size,
+        )
+
+        with self.transaction_context():
+            try:
+                self._authorize(trusted, "research.read", scope)
+            except PermissionError:
+                page = ResearchReadPage(
+                    ResearchReadOutcome.DENIED, scope, fingerprint, None, None, False, None, (),
+                )
+            else:
+                sources = []
+                for source_id, source_version in normalized_refs:
+                    try:
+                        source = self.repository.get("source", source_id)
+                    except ResearchRecordNotFound:
+                        source = None
+                    if (
+                        source is None or source.scope != scope
+                        or source.status != ResearchStatus.APPROVED
+                        or source.version != source_version
+                    ):
+                        page = ResearchReadPage(
+                            ResearchReadOutcome.NOT_FOUND, scope, fingerprint, None, None, False, None, (),
+                        )
+                        break
+                    sources.append(source)
+                else:
+                    records = self.repository.list_coverage_for_sources(
+                        normalized_refs, scope, limit=500,
+                    )
+                    if len(records) >= 500:
+                        page = ResearchReadPage(
+                            ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
+                            None, "assertion_id ASC", False, None, (),
+                        )
+                    else:
+                        approved = tuple(
+                            record for record in records
+                            if record.status == ResearchStatus.APPROVED
+                        )
+                        evidence_valid = True
+                        for assertion in approved:
+                            if (
+                                assertion.scope != scope
+                                or (assertion.source_id, assertion.source_version) not in set(normalized_refs)
+                            ):
+                                evidence_valid = False
+                                break
+                            for evidence_id in assertion.evidence_refs:
+                                try:
+                                    evidence = self.repository.get("evidence", evidence_id)
+                                except ResearchRecordNotFound:
+                                    evidence = None
+                                if (
+                                    evidence is None or evidence.scope != scope
+                                    or evidence.source_id != assertion.source_id
+                                    or evidence.status != ResearchEvidenceStatus.VERIFIED
+                                ):
+                                    evidence_valid = False
+                                    break
+                            if not evidence_valid:
+                                break
+                        if not evidence_valid:
+                            page = ResearchReadPage(
+                                ResearchReadOutcome.UNKNOWN, scope, fingerprint, None, None, False, None, (),
+                            )
+                        else:
+                            snapshot = self._read_snapshot(approved)
+                            start = 0
+                            if cursor is not None:
+                                decoded = self._decode_read_cursor(cursor)
+                                if decoded["query"] != fingerprint:
+                                    raise ResearchServiceError(
+                                        "Coverage read cursor does not match exact source/version set and Scope"
+                                    )
+                                if decoded["snapshot"] != snapshot:
+                                    page = ResearchReadPage(
+                                        ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
+                                        snapshot, "assertion_id ASC", False, None, (),
+                                    )
+                                else:
+                                    ids = [item.assertion_id for item in approved]
+                                    if decoded["last"] not in ids:
+                                        raise ResearchServiceError(
+                                            "Coverage cursor position is not in the pinned assertion snapshot"
+                                        )
+                                    start = ids.index(decoded["last"]) + 1
+                            if cursor is None or decoded["snapshot"] == snapshot:
+                                page_items = approved[start:start + page_size]
+                                terminal = start + len(page_items) >= len(approved)
+                                next_cursor = None
+                                outcome = ResearchReadOutcome.COMPLETE if terminal else ResearchReadOutcome.INCOMPLETE
+                                if not terminal and page_items:
+                                    if self.read_cursor_signer is None:
+                                        page = ResearchReadPage(
+                                            ResearchReadOutcome.INCOMPLETE, scope, fingerprint,
+                                            None, "assertion_id ASC", False, None, (),
+                                        )
+                                    else:
+                                        next_cursor = self._encode_read_cursor(
+                                            query_fingerprint=fingerprint,
+                                            snapshot_ref=snapshot,
+                                            last_record_id=page_items[-1].assertion_id,
+                                        )
+                                        page = ResearchReadPage(
+                                            outcome, scope, fingerprint, snapshot,
+                                            "assertion_id ASC", False, next_cursor, tuple(page_items),
+                                        )
+                                else:
+                                    page = ResearchReadPage(
+                                        outcome, scope, fingerprint, snapshot,
+                                        "assertion_id ASC", terminal, None, tuple(page_items),
+                                    )
+
+        audit_confirmed = False
+        if self.coverage_audit_sink is not None:
+            try:
+                audit_confirmed = self.coverage_audit_sink.record_coverage_read(
+                    trusted=trusted,
+                    scope=scope,
+                    query_fingerprint=fingerprint,
+                    outcome=page.outcome,
+                    correlation_id=correlation_id,
+                ) is True
+            except Exception:
+                audit_confirmed = False
+        if not audit_confirmed:
+            _logger.error(
+                "research_coverage_read_audit_unconfirmed",
+                extra={"failure_type": "AuditAppendNotConfirmed", "outcome": page.outcome.value},
+            )
+            if page.outcome == ResearchReadOutcome.COMPLETE:
+                return ResearchReadPage(
+                    ResearchReadOutcome.UNKNOWN, scope, fingerprint, None, None, False, None, (),
+                )
+            if page.outcome == ResearchReadOutcome.INCOMPLETE:
+                return ResearchReadPage(
+                    ResearchReadOutcome.INCOMPLETE, scope, fingerprint, None,
+                    "assertion_id ASC", False, None, (),
+                )
+        return page
 
     def list_project_evidence(self, context, *, project_id, scope, purpose,
                               page_size=100, cursor=None, correlation_id):

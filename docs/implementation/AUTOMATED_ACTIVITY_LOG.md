@@ -22424,3 +22424,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5809410821:7110d56b04916e1eb8e8ba434718765c1d954e4f -->
+
+## 2026-12-13T20:30:07.470Z — Push to refs/heads/feat/ai-group-model-specific-pools-cooldown-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79c428ec83a5` fix(ai): correct model pool package exports
+
+<!-- activity-event:push:79c428ec83a54ce05556e57eaab85eb33ed8963c -->

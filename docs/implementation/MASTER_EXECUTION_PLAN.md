@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.00 — Owner-approved parallel AI Group / TIA product-development direction (2026-12-10)
+**Version:** 4.01 — Integrated AI Group ↔ TIA MVP execution package (2026-12-14)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this PR increment:** `668996ca30bef7efa02b98bcd633ff3a654cc9f1` (2026-12-09; PR #1238 recorded the D02 remediation proposal)
+**Current main HEAD before this PR increment:** `2dd8fdfcc64dc9344166308609c8833c21b589b1` (2026-12-13; refreshed live before this documentation increment)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -13,6 +13,10 @@
 > This is the repository's consolidated execution reference. It reconciles the approved source specifications, Owner decisions, current implementation evidence, open blockers and dependency order. It does not replace the source specifications or decision register, and it does not authorize spending, provider activation, production deployment, external outreach or launch.
 
 ---
+
+## New conversation / contributor entry point
+
+Start with [PROJECT_CONTEXT_BOOTSTRAP.md](../PROJECT_CONTEXT_BOOTSTRAP.md) when opening a new ChatGPT conversation or onboarding a contributor. It summarizes the north-star outcome, the coordinated parallel AI Group/TIA workstreams, authority and reserved decisions, execution method, mandatory governance posture and repository reading order. This Master Execution Plan and the linked approved source decisions remain authoritative if the summary ever differs.
 
 ## 1. Executive direction
 
@@ -37,7 +41,18 @@ The governing product and deployment principle is **Personal First. Commercial-R
 
 The nine central departments remain general Group-wide departments. Specialist capabilities are classified separately as Shared Core, reusable opt-in capability packs, or company-specific modules/services. Do not enlarge the Core or create a new central department for a specialist requirement. Engineering CAD/CAE/PLM/CAM and simulation tools are examples of opt-in specialist packs; TIA freight/shipping/logistics begins as a TIA-owned capability and may later be exposed as a governed service or extracted into a reusable Logistics pack if other companies need it. The detailed mandatory lifecycle is defined in `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`.
 
-### 1.0.3 Integrated execution control table — live checkpoint 2026-12-13
+### 1.0.3 Integrated AI Group ↔ TIA MVP enablement package (14 December 2026)
+
+The Owner directed one connected execution package to complete the AI Group shared AI capability and demonstrate TIA consuming Group services as its first enabled operating business. The detailed dependency, existing-asset map, milestones, hosting decision gate, production-readiness timing and Owner-input schedule are in [AG-TIA-MVP-INT-001](AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md).
+
+**Ultimate digital-company outcome:** AI Group is being built to create and operate productive digital companies online—from company workspace and software foundation, through governed agents, shared services, applications, workflows and approved digital presence, to measurable productive operations. TIA is the first enabled operating business and a proving ground, not the only company the platform may support. **This is a continuing Group-managed service relationship, not a one-time creation and handover:** each enabled company remains within the AI Group ecosystem and can continuously request services from the Group's nine specialized departments through governed routing, company-scoped authorization, execution, audit/evidence, escalation and usage attribution. The nine departments are central shared-service providers, not departments replicated inside each company; their full catalogues are not presumed complete until individually implemented and accepted. **AI Group also continuously develops the entire company portfolio:** it combines approved intelligence gathered across departments and companies to improve each company's operations, discover evidence-backed complementarities and opportunities between companies, and coordinate permitted collaboration. This must preserve company-level identity, confidentiality, data ownership, purpose limitation, source provenance and authorization; portfolio intelligence is not unrestricted cross-company data access, and a detected opportunity is not permission to disclose, contact, commit resources or transact. This scope is digital/cloud establishment and online operation only; it does not include legal incorporation, government/company registration, commercial-register or real-estate registration, notarization, statutory licensing or other official legal formation procedures. AI Group Company Factory/shared capabilities and TIA product development proceed in coordinated parallel workstreams wherever dependencies permit under DEC-PROGRAM-001; TIA production integration still requires accepted Group contracts and all applicable W0–W7 / Issue #521 / Issue #455 gates.
+
+This is a documentation/planning increment only. It does not create a new phase or alter W0–W7. Reuse the existing ModelAdapter/registry/router, usage guards, invocation ledgers, provider receipt contract, Foundation audit/secret boundaries and Owner Dashboard; do not create a parallel EAS ledger or analytics service. PR #1481 (Supabase MVP persistence selection) and PR #1482 (Gemini model pools) are open, unmerged dependencies at this checkpoint. The current PR #1482 pool is process-local and is not distributed quota coordination.
+
+**Hosting boundary:** ADR-003 currently records Cloud Run as the approved initial runtime. Railway has not been selected and must not be provisioned/deployed under this planning increment. AG-TIA-MVP-INT-001 recommends retaining Cloud Run as the controlled runtime baseline while presenting Railway as an optional developer-preview candidate only after a separate Owner decision, workload-identity design and Architecture/Security review. Any actual Railway deployment requires explicit supersession/amendment of ADR-003. No credentials, spend, provider activation, database migration, external data transfer or production deployment are authorized here.
+
+
+### 1.0.4 Integrated execution control table — live checkpoint 2026-12-13
 
 This table coordinates the two Owner-approved parallel workstreams without creating a competing plan. It is an execution-control view of the canonical W0–W7 roadmap and the TIA work packages. Status is based on the live repository at main `3343651be496429def47db88f6b7d3f377adc4a7` and the current Issue #521 / PR / workflow evidence; it does not grant phase acceptance.
 
@@ -3716,3 +3731,36 @@ Exact-head checks all succeeded:
 This is a UI/client increment only. It does not add backend routes, change Foundation permissions, create TIA/D03 records, select sources, activate providers, use paid services, send outreach, change schemas, deploy or establish production composition. The existing TIA API remains opt-in and non-production.
 
 Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. The 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, durable denial-gap visibility, trusted system identity and Owner-approved independent failure-domain topology remain open.
+
+
+## Integrated execution package — AG-TIA-MVP-INT-001 (14 December 2026)
+
+**Package:** [AI Group ↔ TIA Integrated MVP Work Package](AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md). This is the detailed execution companion to this canonical plan, not a competing roadmap.
+
+### Target outcome
+
+Prove one internal operating loop: TIA is registered as a consuming project of AI Group; CEO/model routing selects from a centrally shared model catalogue; the Gateway selects a valid provider account/project/quota scope; the adapter executes; usage is attributed to the requesting project; existing usage/receipt/audit records feed an authorized read model in the Owner Dashboard. TIA must not own Google provider keys or a private copy of the model pool.
+
+### Integrated work packages
+
+| Package | Outcome | Dependency / gate |
+|---|---|---|
+| WP-A Shared AI Gateway + Gemini Free Pool | Multi-project shared model pool; provider account/project/quota identities; first live Gemini free-tier adapter after Owner supplies credential through approved secret storage | PR #1482; Foundation secret/identity/audit contracts; no paid fallback |
+| WP-B AI Usage & Economics (EAS view) | Reconcile existing Group provider usage guard/executor and TIA model usage governance; verified vs estimated cost; requester-project attribution | WP-A; existing provider receipt/evidence contract; no duplicate ledger |
+| WP-C Existing Owner Dashboard | Authorized Group/project/model/quota/economics read models over canonical records | WP-B; reuse existing dashboard |
+| WP-D TIA internal service integration | TIA project credential to Group Gateway; correlation and usage attribution; end-to-end TIA → Gateway → model → ledger → dashboard test | WP-A/WP-B and accepted Foundation contracts; production integration remains after W7 |
+| WP-E Portable runtime and observability | One container image, separate API/worker commands, structured logs, health/readiness, graceful shutdown, deployment rollback and host-neutral config | ADR-003 Cloud Run baseline; Railway only after separate Owner approval and workload identity review |
+| WP-F Company enablement | TIA consumes accepted Company Factory, design/brand, D03 research, Foundation, finance and shared AI capabilities through owning interfaces | Relevant departmental/service acceptance; no duplicate systems or implied production readiness |
+
+### Current state and next action
+
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. No gate is changed by this package.
+- PR #1481 remains OPEN / UNMERGED at f19a075ae4676bab56b368f7f38e4359fa6765c1; exact-head Final Enterprise Batch Acceptance and Project Activity Ledger succeeded. No Supabase schema/credential/deployment change is implied.
+- PR #1482 remains OPEN / UNMERGED at a160a36bfbc6068e78c08c4e43dc9db8a44421ff; exact-head TIA Agent Runtime, TIA PostgreSQL Conformance, Final Enterprise Batch, W1 D05 AST Census and Project Activity Ledger workflows succeeded. Its pool manager is process-local; no live Google adapter/key or distributed pool is proven.
+- Immediate next implementation is a source-backed review/continuation of PR #1482 with provider account/project identity and adapter registration requirements, followed by the shared Gateway execution path and its EAS attribution contract. In parallel, map existing dashboard APIs/read models and the TIA project-authentication boundary. Do not start duplicate ledgers or a new dashboard.
+- The first Owner request is deferred until the Gemini adapter, server-side secret reference and non-billable smoke-test harness are ready. Then request one authorized Google AI Studio key via approved secret storage and project identifiers only if multiple legitimate quota projects are to be tested.
+- Railway/GCP/Supabase credentials and spending are requested only at their corresponding deployment/migration gates in the companion package.
+
+### Production-readiness timing
+
+Apply controls when the workload first needs them: secret/classification/rate-limit controls before provider calls; data-transfer approval before real TIA data leaves the Group boundary; durable distributed quota/lease/idempotency before multi-instance workers; Foundation identity, audit, database transaction, backup/restore, monitoring and incident runbooks before controlled real-record operation; W0–W7/TIA acceptance, security/recovery/performance/cost evidence and explicit Owner cutover before production launch. A preview deployment is not production acceptance.

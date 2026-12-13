@@ -1,0 +1,326 @@
+# Integrated AI Group ↔ TIA MVP Work Package
+
+**Work package:** AG-TIA-MVP-INT-001  
+**Date:** 14 December 2026  
+**Status:** Planned / dependency-aware execution baseline — documentation increment only  
+**Parent:** MASTER_EXECUTION_PLAN.md  
+**Authority:** DEC-PROGRAM-001; TIA-DEC-2026-12-10-01; current Owner direction in the TIA project conversation  
+**Related:** PR #1481 (Supabase MVP provider decision), PR #1482 (Gemini model pools), Issue #521 (W1 shared Foundation blocker), Issue #455 (TIA production controls), ADR-003 (Cloud Run initial runtime), DEC-ARCH-002 (provider-neutral adapter architecture)
+
+> This package coordinates existing AI Group and TIA capabilities into one internal operating outcome. It is not a new phase, department, microservice, ledger, database, AI Gateway product, or production authorization. It does not reorder W0–W7 or authorize spending, credentials, provider activation, external data transfer, production deployment or launch.
+
+---
+
+## 1. Target operating outcome
+
+TIA is the first operating business/project that AI Group is expected to establish and enable through its own shared capabilities. The goal is not merely to make TIA call an LLM. The goal is to demonstrate an integrated internal service lifecycle:
+
+1. AI Group provides a shared AI Gateway and model pool.
+2. TIA authenticates to that Gateway as a registered consuming project.
+3. CEO/model-routing policy selects an eligible model for the task, independently of which project submitted it.
+4. The Gateway selects an eligible provider account/project credential and quota scope.
+5. The invocation executes through the provider-neutral adapter.
+6. Provider/model usage and invocation evidence are recorded through existing governed records.
+7. Usage is attributed to the requesting project (TIA, D01, D02, etc.), independently of the provider project/key used for execution.
+8. AI Group's existing Owner Dashboard presents project-level and Group-level usage/economics read models.
+9. TIA consumes the same shared identity, persistence, design/brand, research, finance and operating capabilities as they become accepted and available through the relevant Group interfaces.
+
+### Ultimate AI Group outcome — create and operate productive digital companies
+
+The ultimate program outcome is broader than the TIA integration MVP: **AI Group must be able to create a digital company, equip it with governed AI agents and shared services, and bring it from initial software setup to a productive online operation.** TIA is the first enabled operating business and an early proving ground for this reusable Company Factory capability; it is not the limit of the platform.
+
+For this program, “create a company” means digital/cloud establishment and operation, including as applicable:
+- Create the company/business workspace and its approved identity, scope, operating blueprint and service configuration.
+- Generate or configure its software foundation, applications, data stores, integrations, workflows and operating interfaces.
+- Provision and assign governed agents, tools, model access, knowledge and task permissions according to company/business scope.
+- Connect reusable Group capabilities such as Foundation identity and authorization, AI Gateway, research, finance, design/brand, communications and operational services through accepted interfaces.
+- Establish its digital presence and online operating surfaces (for example, approved web properties, applications, portals, APIs and business communication channels), with publication and external actions remaining subject to their own approval.
+- Configure monitoring, audit, usage/cost attribution, recovery and operational controls.
+- Demonstrate real, repeatable business workflows and measurable productive output, not merely a generated codebase, deployed landing page or collection of agents.
+
+**Explicit scope exclusion:** this digital-company outcome does not include legal incorporation, government/company registration, commercial-register filing, real-estate registration, notarization, statutory licensing or other in-person/official legal formation procedures. Those are separate external legal processes and are not implied by digital provisioning.
+
+### Continuing service relationship with AI Group's nine departments
+
+Company enablement is **not a one-time build-and-handover**. After creation and launch, each company remains within the AI Group operating ecosystem and can continuously access the Group's nine specialized departments through AI Group whenever a business need arises.
+
+The target service lifecycle is:
+1. The company or its authorized agent identifies a need and submits a service request through the Group.
+2. AI Group resolves the company scope, requester identity, permissions and service eligibility.
+3. The request is routed to the responsible one of the nine departments and its accepted service/agent/workflow.
+4. The department delivers the service using approved shared capabilities and company-scoped data access.
+5. AI Group returns the result/status and preserves evidence, audit, escalation/exception handling and project/company usage attribution.
+6. The company can request follow-on or recurring services throughout its operating life.
+
+The nine departments remain central Group departments and shared service providers—not nine departments copied into every company, and not a one-time setup team. A company-specific agent can consume their services through governed interfaces but does not bypass or replace them. Company Factory is therefore the onboarding and enablement entry point into a **continuing Group-managed service relationship**.
+
+This is the target operating model, not a claim that all nine departments' catalogues and automations are already complete. Each service is available only when its contract, capability, authorization, audit and acceptance evidence are ready. Preserve company isolation, least privilege, data governance, service-level observability and attributable usage. Do not create a tenth central department for a specialist company requirement; follow the existing Shared Core / reusable opt-in capability pack / company-specific module classification.
+
+### Portfolio-wide intelligence, company development and synergy discovery
+
+AI Group's nine departments work across the full portfolio of enabled companies—not as isolated service desks for one company at a time. Their combined capabilities support continuous company development and the discovery of useful connections between companies and between information gathered by the Group.
+
+The target capability includes:
+- Maintain a governed portfolio view of companies, their approved capabilities, needs, products/services, markets, suppliers, customers, operating status and relevant evidence.
+- Correlate approved information and evidence across company scopes to discover complementary supply/demand, shared market access, supplier or distribution relationships, overlapping research, reusable capabilities, joint delivery possibilities and other potential synergies.
+- Combine information gathered by different departments into useful Group intelligence, while preserving provenance, source quality, freshness, confidence, ownership, purpose and permitted-use restrictions.
+- Feed validated findings back into each company's development roadmap, agent knowledge/configuration, workflows, service requests and operating decisions.
+- Coordinate cross-company opportunities through the responsible departments and approved workflows, including validation, review, permissions, introductions and follow-up where authorized.
+- Learn from actual outcomes, service quality, exceptions and feedback so that both company operations and shared departmental services improve continuously.
+
+**Information-governance boundary:** Group-wide intelligence does not mean unrestricted pooling or automatic disclosure of one company's raw/confidential information to another. Each access, correlation, derived signal, disclosure and proposed collaboration must respect company identity/scope, authorization, data classification, purpose limitation, contractual/source restrictions and audit requirements. Where raw data cannot be shared, use approved aggregate or derived signals only if policy permits. A detected synergy is a recommendation requiring validation and any necessary Owner/company approval; it is not permission to disclose, contact, commit resources or transact.
+
+This portfolio intelligence and synergy capability is a core part of the long-term AI Group operating model, not an optional afterthought to Company Factory. It should be developed through accepted Group intelligence, research, data, identity, authorization and audit capabilities; do not create an ungoverned cross-company data lake or bypass the existing systems of record.
+
+**Parallel delivery rule:** AI Group's reusable Company Factory, shared platform and company-enablement capabilities, and TIA's specialized commercial-intelligence product are developed in coordinated parallel workstreams wherever dependencies permit. TIA requirements, bounded implementation and tests do not wait for all Group capabilities to finish; conversely, TIA production integration may use only accepted Group contracts and remains subject to W0–W7, Issue #521 and TIA Issue #455. This preserves the approved DEC-PROGRAM-001 sequencing and does not relax any gate.
+
+**Ownership rule:** project identity answers *who requested the work*; provider account/project/quota scope answers *which external capacity executed it*. They must never be conflated.
+
+**Shared-pool rule:** projects do not own a private copy of each model. All eligible projects may use the centrally governed model catalogue/pool subject to scope, classification, quota, concurrency, priority and usage policies. A project API credential is an internal Gateway credential, not a provider API key.
+
+## 2. Existing assets to reuse — no parallel rebuild
+
+The repository already has substantial foundations. Implementation must begin with source/test reconciliation and extend only verified gaps.
+
+| Existing asset | Intended use | Boundary / remaining proof |
+|---|---|---|
+| Provider-neutral ModelAdapter, target binding, provider registry and model router | Shared model execution contract and CEO-directed routing | No live Google adapter/credential or complete production composition is established |
+| Model evaluation / benchmark contracts | Compare model quality and task suitability | Synthetic evaluation is not live quality/cost evidence |
+| Model invocation ledger and TIA task runtime | Invocation identity, idempotency, attempt lifecycle and uncertain outcomes | Must be composed into the real request path and proven across restart/worker boundaries |
+| ModelPoolManager / PooledModelAdapter in PR #1482 | Per-model/per-provider-quota-scope admission and cooldown foundation | Process-local; not distributed across replicas; exact adapter/credential registration still needs integration |
+| Group provider usage guard and governed provider executor | Existing reserve-before-call / settlement boundary for provider usage | No real AI provider adapter is yet routed through the complete governed executor |
+| TIA model usage governance and PostgreSQL store | TIA model usage records and project/business attribution where its contract applies | Keep semantics distinct from Group provider reservations; reconcile, do not duplicate or collapse records prematurely |
+| Provider usage receipt/evidence verification contract | Trusted provider-reported usage, authenticity, replay and reconciliation requirements | No Google trust profile/authenticated billing source is currently proven |
+| Foundation audit/outbox and existing runtime coordination | Governed audit and durable event delivery | W1 source-to-sink, lost-ack, independent recovery and production composition remain open |
+| Secret Gateway / SecretReference | Server-side JIT secret resolution | Production permission mapping, durable provider, rotation and deployment wiring remain gated |
+| Owner Dashboard | Existing Owner-facing presentation surface | AI usage/economics read model and API binding need source-to-UI traceability |
+| Supabase PostgreSQL provider-neutral repositories/UoW | First TIA MVP persistence target after PR #1481 and exact migration/composition acceptance | No schema is applied; no complete TIA production composition or cutover is proven |
+| D03 Research / D07 Company Factory / D06 Finance / design capabilities | Future Group-owned services consumed by TIA | Reuse each accepted owning interface; do not create TIA copies or imply unaccepted departmental capability |
+
+**Non-duplication:** no new universal AI ledger, separate EAS database, third ToolBroker, new scheduler, new cache, Redis quota database, or standalone AI analytics microservice is introduced. The economics dashboard is a read model over accepted canonical records and verified receipts.
+
+## 3. Integrated workstreams and dependency order
+
+### WP-A — Shared AI Gateway and Gemini Free Pool
+
+**Outcome:** all authorized projects call a single Group-owned Gateway; CEO routing chooses the model; Gateway routing chooses a valid provider account/project/quota scope.
+
+Deliverables:
+- Finalize existing ModelAdapter / ModelTarget / registration contracts for multiple provider-account and provider-project instances where required.
+- Separate requesting_project_id, provider_account_id, provider_project_id, quota_scope_id, model_id, API surface and secret reference. Never key quotas by API key when the provider enforces them at project/account/model/endpoint scope.
+- Keep provider credentials as secret references only; never store values in source, logs, task envelopes, dashboard payloads or repository config.
+- Register only the approved Gemini free-tier target initially. Other model families remain disabled catalogue entries unless a concrete contract/test need exists; do not activate or benchmark-spend against them.
+- Add a Google adapter behind the existing ModelAdapter contract, with model/API-surface compatibility, bounded timeouts, cancellation/unknown-outcome behavior, structured response/usage metadata, error normalization and redaction.
+- Use the shared pool across projects. Multiple Google projects can provide separate quota scopes only when legitimately eligible and authorized; multiple keys in one Google project do not create new quota.
+- Route only across explicitly eligible pools. Distinguish 429 throttling, daily quota exhaustion, 403 eligibility/permission errors, billing errors, malformed requests and uncertain outcomes. Never treat every failure as a retryable rate limit.
+- Keep paid models, paid fallback and automatic billing disabled.
+
+Acceptance:
+- Two requesting projects can invoke the same centrally registered model; usage attribution remains with the requester while provider quota is charged to the actual provider project.
+- Two provider projects with the same model have isolated quota/cooldown state; two keys in the same quota project do not create independent capacity.
+- A rate limit cools only the matching provider/model/quota scope; other eligible pools remain routable.
+- No eligible free pool produces a clear deferred/unavailable result, not an implicit paid call.
+- Exact-head tests cover 429/403/daily-quota/timeout, cancellation, replay/unknown outcome, concurrency, cooldown, secret redaction and scope isolation.
+
+Dependencies: PR #1482 review/merge; PR #1481 Supabase decision and persistence contract where a shared/durable coordinator is justified; accepted Foundation secret-read/identity/audit contracts. The current in-memory manager is acceptable only for single-process reference tests and must not be represented as cross-instance quota coordination.
+
+### WP-B — AI Usage & Economics (EAS view), using existing ledgers
+
+**Outcome:** reliable per-project measurement and a decision-quality economics view without inventing billing facts.
+
+Deliverables:
+- Trace the real request path from project Gateway authentication through router, provider reservation, adapter invocation, provider receipt, settlement and audit.
+- Reuse Group provider usage guard/executor for provider quota and settlement semantics, and TIA model usage governance for its existing model-level semantics. Define the authoritative mapping between them; do not create a duplicate record for the same event.
+- Capture, when actually supplied and validated: requester project, business scope, model/provider, provider account/project/quota scope, adapter version, request/correlation/invocation IDs, input/output tokens, cached/reasoning tokens if exposed, latency, outcome, retry/defer reason, reservation and settlement state.
+- Separate (1) observed provider-reported usage, (2) verified/settled provider usage, and (3) estimated cost from a versioned price schedule. Unknown/missing token counts remain unknown; do not infer them.
+- Add versioned provider/model price schedules with effective dates and currency. Estimates disclose source and version. No live prices or FX are invented.
+- Attribute usage to the project that initiated the request even when another provider project/key executed it.
+- Preserve idempotency, append/read-back, uncertain outcome and correction/reconciliation semantics.
+- Add daily/monthly aggregations and task-class/model quality comparisons only as derived read models.
+
+Acceptance:
+- Every completed, failed, deferred and uncertain invocation has a traceable state and exact requesting-project attribution.
+- Replaying the same invocation does not double count usage or cost.
+- Unverified provider metadata is never labeled as actual billed cost.
+- Reports can show missing/unverified values without silently filling them.
+- Tests cover concurrent settlement, duplicate receipt, price-version change, currency mismatch, unknown outcome and project-scope isolation.
+
+Dependencies: WP-A invocation path and existing usage/receipt contracts; Foundation W1 audit and persistence acceptance for any durable production claims.
+
+### WP-C — Existing Owner Dashboard integration
+
+**Outcome:** CEO can see what AI Group and each project use, what it costs or is estimated to cost, and where free-tier capacity is constrained.
+
+Deliverables:
+- Reuse the current Owner Dashboard and its existing authorization/API patterns.
+- Add read-only Group summary, per-project view, provider/model breakdown, usage trend, estimated-vs-verified cost, quota/cooldown/degraded state, task category and evaluation result where evidence exists.
+- Display provider project/key identity only to authorized operational roles; ordinary project users see their own usage and safe availability status.
+- Label data as provider-observed, verified/settled or estimated; show price schedule version and missing-data warnings.
+- Link dashboard drill-down to invocation/correlation references without exposing prompts, confidential payloads, provider secrets or restricted business data.
+- Keep the UI read-only; policy edits, key management, paid activation and spend approvals remain separate privileged workflows.
+
+Acceptance:
+- Dashboard totals reconcile to canonical ledger/read-model queries.
+- Project filters cannot expose another project's restricted invocation details.
+- UI tests cover empty, partial, stale, unverified, error and restricted-access states.
+- Dashboard numbers are traceable to a source record and calculation version.
+
+Dependencies: WP-B stable read contract and existing Owner Dashboard API/UI composition.
+
+### WP-D — TIA consumes AI Group as an internal service
+
+**Outcome:** TIA is a registered consuming project, not a separately keyed Gemini client.
+
+Deliverables:
+- Register TIA in the existing Group project/business identity boundary with a stable internal project ID.
+- Issue a Gateway credential for TIA only after the approved Foundation identity/secret boundary is ready. This credential identifies the caller; it is not a Google API key.
+- Replace direct model-provider wiring in TIA composition with the Group Gateway client/adapter.
+- Preserve TIA's exact Group/Company/Business scope and data classification in every request.
+- Add request correlation from TIA task/invocation to Group Gateway invocation and back.
+- Attribute all usage to TIA even when shared provider capacity from another Google project is selected.
+- Add an end-to-end contract test: TIA request → Group Gateway → Gemini free adapter → normalized response → TIA task result → usage ledger → Owner Dashboard read model.
+
+Acceptance:
+- TIA does not possess or expose Google provider keys.
+- TIA can use the central model catalogue without knowing which provider project/key executed the request.
+- A TIA invocation appears once in Group economics reporting under TIA and reconciles with the provider-side quota scope.
+- Denied scope/classification/secret access fails closed and is auditable.
+
+Dependencies: WP-A Gateway contract; WP-B attribution contract; accepted Foundation identity/authorization/audit contracts. Bounded non-production integration may proceed in parallel with Group gates where DEC-PROGRAM-001 allows; production integration remains after W7 and TIA production controls.
+
+### WP-E — Portable MVP runtime, logs and deployment lifecycle
+
+**Outcome:** same application/container and external service contracts can run in a developer preview environment and later on the approved production runtime without domain changes.
+
+#### Current governing decision
+
+The current repository records **Cloud Run as the approved initial runtime target** (ADR-003, referenced by PR #1481). The existing review explicitly says Railway is not selected, must not be configured or deployed, and would require a superseding decision plus a Railway-compatible workload-bootstrap identity adapter. This package does not silently supersede ADR-003.
+
+#### Recommendation for the Owner to decide at the deployment gate
+
+- **Preferred baseline:** keep Cloud Run as the first controlled integrated MVP runtime, because it is already the recorded target and has native resource types for HTTP services, run-to-completion jobs and background worker pools. It also integrates with Cloud Logging and Secret Manager.
+- **Railway option:** evaluate only as an optional developer-preview / synthetic-data sandbox if the Owner wants ChatGPT-assisted log inspection and faster iteration. Do not use it for protected real TIA data, authoritative audit/recovery, production secrets or canonical persistence until its workload identity, permissions, network, recovery and cost boundaries are accepted.
+- If Railway is chosen for an actual integrated MVP deployment, explicitly supersede/amend ADR-003 first and implement a Railway-compatible cryptographic workload bootstrap. Private networking or a project token alone is not a Foundation workload identity.
+- Do not run two competing production stacks. Railway preview and Cloud Run controlled runtime, if both approved, must have clearly separate environments and data classifications.
+
+Portability requirements for either host:
+- Build one OCI/Docker image; host-specific settings live only in deployment configuration.
+- Separate API and worker processes/commands; keep API stateless and persist state in Supabase PostgreSQL / accepted stores, not local container filesystem.
+- Use explicit startup/shutdown hooks, SIGTERM drain, worker lease fencing, bounded concurrency and safe in-flight completion.
+- Provide liveness, readiness and dependency health separately. Health endpoints reveal no secrets or tenant details.
+- Use structured JSON logs with correlation ID, project ID, invocation ID, provider/model IDs, outcome and latency; never log prompts or secrets by default.
+- Use environment-specific secret references; no credential values in Docker image or GitHub.
+- Externalize scheduled jobs and migrations as explicit commands; only one migration runner may apply a version at a time.
+- Implement deployment rollback, configuration versioning, startup validation, connection pool limits, request timeout and graceful degradation.
+- Use the same health, worker, persistence, provider and acceptance tests on both hosts.
+
+Railway-specific value and controls:
+- Railway supports persistent services, separate workers/jobs, deployment health checks, structured logs, metrics and RailQL/API-based log queries; its docs also describe assistant/MCP log search.
+- A Railway API token can grant account/workspace/project access. If the Owner later approves a Railway preview, prefer a narrowly scoped project/environment token and read-only log access for ChatGPT inspection; never use an account-wide token in a general agent context.
+- Railway's deployment health check is a deployment activation check; it is not a substitute for continuous monitoring, application readiness, Foundation authorization or independent audit.
+- No Railway service, GitHub autodeploy, token, paid plan, database or deployment is created by this work package.
+
+Cloud Run-specific target:
+- API: Cloud Run service.
+- One-off migration/reconciliation/maintenance tasks: Cloud Run Jobs where appropriate.
+- Persistent pull-driven worker processes: evaluate Cloud Run Worker Pools only after worker contract, minimum-instance/cost behavior, queue source and shutdown semantics are proven; otherwise use the accepted task/runtime primitive with an explicitly managed service/job.
+- Logs: Cloud Logging; secrets: Secret Manager; images: Artifact Registry; deployment identity: least-privilege service account and workload identity.
+- Keep the Cloud Run hosting project separate from Gemini quota projects where practical, so application hosting and AI provider quota/billing scopes remain independently attributable.
+
+Acceptance:
+- Same image passes smoke, health, shutdown, worker recovery and integration tests on the selected non-production host.
+- Logs are queryable by correlation/invocation ID without exposing sensitive payloads.
+- No state depends on local container disk.
+- Deployment identity is cryptographically verified and exchanged for short-lived Foundation authorization; no trust is derived from network membership alone.
+- Rollback and failed startup leave the previous healthy revision/service intact.
+
+### WP-F — TIA is enabled by AI Group's company-creation capabilities
+
+This is a progressive integration track, not a claim that all departments are production-ready:
+- Company Factory / D07 coordinates TIA's company/project blueprint and required shared capabilities under AD-066.
+- Design/brand service is consumed through the accepted D09/marketing/design capability interface when available; TIA supplies a brief and receives governed identity assets, not a separate design tool stack.
+- AI Gateway is supplied centrally by the AI Group shared capability.
+- Supabase PostgreSQL is the first TIA MVP persistence provider through the generic PostgreSQL adapter; no Supabase SDK in TIA domain code.
+- Foundation provides identity, exact-scope authorization and audit.
+- D03 provides approved research source/evidence capabilities; TIA links to D03 records rather than creating a duplicate source master.
+- D06 Finance reviews cost, usage economics and business-case assumptions.
+- Owner Dashboard surfaces TIA status and consumption using the relevant authorized read models.
+
+Acceptance:
+- TIA's blueprint identifies each required shared capability, owner, interface, data scope, status and acceptance evidence.
+- A capability is shown as available only when its owner interface and applicable gate are accepted.
+- No legal entity, external brand publication, domain purchase, paid service, or company launch is inferred from digital provisioning.
+
+## 4. Milestones and owner-input requests
+
+| Milestone | What engineering completes first | What will be requested from the Owner | Why it is needed |
+|---|---|---|---|
+| M0 — plan and contract reconciliation (this package) | Link this plan to Master Execution Plan; map PR #1481/#1482 and existing ledgers/dashboard | **Nothing now** | Documentation and provider-neutral design can proceed without credentials |
+| M1 — Gemini adapter ready | Adapter, tests, secret reference, project/quota registry and non-billable smoke-test harness | Provide/authorize one Google AI Studio API key through the approved secret channel; if multiple eligible Google projects are to be used, provide their project identifiers and confirm each is authorized | Live smoke test must prove actual free-tier eligibility, model availability and quota; do not paste keys into chat or GitHub |
+| M2 — non-production hosting decision | Portable container, API/worker commands, health/logging and deployment manifest tested locally/CI | Choose/approve Railway preview or keep Cloud Run as first integrated runtime; if Railway, connect the Railway app with project-scoped access and approve any expected platform spend | Host connection/token is not needed until the deployable image and identity design are ready |
+| M3 — Supabase integration ready | Exact migration manifest, same-connection UoW proof, RLS/exposure review, backups/restore and transaction conformance | Confirm the approved Supabase project/secret channel and authorize applying the reviewed migration when all gates pass | No database DDL or credential transfer before migration and rollback review |
+| M4 — Cloud Run production candidate | W1/W7/TIA gates, service/worker topology, workload identity, Secret Manager, monitoring, backups, RTO/RPO and incident runbooks | Approve GCP project/region, billing boundary, service accounts/IAM, Secret Manager access, deployment identity and any paid resources | Production infrastructure/spend decision must be explicit |
+| M5 — controlled production cutover | Full exact-head operational/security/performance/recovery acceptance and rollback rehearsal | Separate explicit production deployment/cutover and data-use approval | Passing CI or a non-production deploy is not production authorization |
+| M6 — paid AI activation | Quality/cost benchmark, measured free-tier saturation, model/price/receipt validation, budget policy and paid fallback controls | Explicit paid provider/account/key and spend limit approval | No paid key, billing activation or automatic paid fallback before approval |
+
+Credential handling rule: secrets must be entered directly into the selected provider's approved secret manager or connected secret-management interface. Do not send API keys, database passwords, Railway tokens, Google service-account private keys or OAuth client secrets in chat, source files, issues or PR descriptions.
+
+## 5. Production-readiness items and when to introduce them
+
+Do not front-load every production feature into the first preview. Introduce controls at the earliest point they become necessary:
+
+**Before any real provider request**
+- Secret resolution, model/API-surface allowlist, data-classification gate, bounded timeout, redaction, request correlation, quota-aware routing and no paid fallback.
+- Verify Google Free Tier eligibility and model-specific quota for each provider project. A new API key in the same Google project does not add quota.
+
+**Before any real TIA/business data leaves the Group boundary**
+- Explicit data classification and provider terms/privacy review; approved processing purpose; minimize prompt/context; strip secrets and unnecessary personal data; approved region/retention/storage mode; auditable transfer and failure behavior.
+- Free-tier availability is not equivalent to approval for confidential/restricted data.
+
+**Before multi-instance/multi-worker use**
+- Shared/durable quota reservation and cooldown where provider limits are global to a quota scope; atomicity/idempotency; distributed concurrency; lease fencing; restart and lost-commit tests.
+- Process-local PR #1482 manager alone is insufficient.
+
+**Before controlled MVP operation with real records**
+- Accepted Foundation identity and exact-scope authorization; production persistence composition; migrations/rollback; same-connection transaction proof; audit append/read-back and UNKNOWN reconciliation; backups/restore; structured logs/metrics/alerts; incident owner/runbook; rate/connection limits; degraded mode.
+- Preserve W0/W1/W2/W7 and TIA-specific gates.
+
+**Before production launch**
+- W0/W1/W2/W3/W4/W5/W6/W7 acceptance as required by canonical plan; TIA operational acceptance; production security review; independent audit/recovery failure-domain evidence; RTO/RPO and restore drill; performance/load/capacity and cost limits; secret rotation; vulnerability/dependency scanning; rollback/cutover rehearsal; incident/on-call ownership; privacy/legal/terms approvals; explicit Owner launch decision.
+
+## 6. Current blockers and no-claims
+
+- W0 remains ACTIVE / NOT CLOSED.
+- W1 / Issue #521 remains OPEN / BLOCKING W2.
+- W2 remains BLOCKED / NOT ACCEPTED.
+- TIA production integration remains after accepted W7 under the canonical Master Execution Plan; bounded non-production product work may continue in parallel under DEC-PROGRAM-001.
+- Issue #455 TIA production controls remain applicable.
+- PR #1481 is open and unmerged at head f19a075ae4676bab56b368f7f38e4359fa6765c1; exact-head Final Enterprise Batch Acceptance and Project Activity Ledger workflows succeeded.
+- PR #1482 is open and unmerged at head a160a36bfbc6068e78c08c4e43dc9db8a44421ff; exact-head TIA Agent Runtime, TIA PostgreSQL Conformance, Final Enterprise Batch, W1 D05 AST Census and Project Activity Ledger workflows succeeded. These checks validate the current PR head but do not prove live Gemini calls or distributed pool behavior.
+- The current plan is not implementation completion. No Railway/GCP deployment, Google key, Supabase migration, paid service, provider activation, external data transfer or production cutover was performed.
+
+## 7. Delivery and closeout rules
+
+- Keep this work as one integrated package with dependency-safe internal commits/PRs; do not split each field or dashboard widget into an independent acceptance cycle.
+- Run focused tests during development and one combined exact-head acceptance set at package boundaries.
+- Update the Master Execution Plan, Phase Tracker and relevant operational gap matrix whenever implementation status changes.
+- Record changed paths, exact SHAs, CI workflow IDs/results and unresolved conditions.
+- A passing code test, connected plugin, provider catalogue entry, dashboard screen or successful preview deployment is not equivalent to production acceptance.
+- Merge only after current-base review, required checks and repository protections pass. No production deploy follows automatically from merge.
+
+---
+
+## 8. External platform references reviewed
+
+- Railway services / workers / jobs: https://docs.railway.com/build-deploy
+- Railway observability and agent/MCP log search: https://docs.railway.com/observability/logs
+- Railway public API and scoped token types: https://docs.railway.com/integrations/api
+- Railway deployment health checks: https://docs.railway.com/deployments/healthchecks
+- Cloud Run resource types (services, jobs, worker pools): https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run
+- Cloud Run structured logs: https://docs.cloud.google.com/run/docs/logging
+- Cloud Run Secret Manager integration: https://docs.cloud.google.com/run/docs/configuring/jobs/secrets
+- Gemini API rate limits: https://ai.google.dev/gemini-api/docs/rate-limits
+
+---
+
+**Decision summary:** Reuse existing AI Group/TIA adapters, registries, invocation and usage ledgers, Foundation audit/secret boundaries and Owner Dashboard. Start with one Gemini free-tier model in a shared Group pool, attribute usage to the requesting project, and build an economics read model over existing evidence. Keep Cloud Run as the currently approved runtime; evaluate Railway only as a separately approved non-production preview unless the Owner explicitly supersedes ADR-003. Production activation, paid use and launch remain separately gated.

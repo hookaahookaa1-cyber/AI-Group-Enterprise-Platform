@@ -60,6 +60,7 @@ class ModelUsageOutboxSnapshot:
     pending_count: int
     delivered_count: int
     oldest_pending_at: datetime | None
+    quarantined_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)

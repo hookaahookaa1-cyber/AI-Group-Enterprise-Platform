@@ -157,6 +157,7 @@ class FoundationAuditAppendReceipt:
             identity=self.identity,
             disposition=disposition,
             immutable_content=self.immutable_content,
+            transaction_ref=self.transaction_ref if disposition == AppendDisposition.UNKNOWN else None,
         )
 
 

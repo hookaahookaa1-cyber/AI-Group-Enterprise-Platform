@@ -148,7 +148,7 @@ class PostgreSQLFoundationAuditStore:
 
 
     def lookup_audit_event(self, expected: AuditEvent) -> AuditEventLookupResult:
-        """Read one exact event from the primary outside caller-owned transactions."""
+        """Read one exact event from the authoritative primary outside caller transactions."""
         if not isinstance(expected, AuditEvent) or not expected.event_id:
             return AuditEventLookupResult(
                 AuditEventLookupStatus.UNKNOWN_INCOMPLETE,
@@ -161,12 +161,18 @@ class PostgreSQLFoundationAuditStore:
                 result_code="CALLER_TRANSACTION_ACTIVE",
             )
         try:
-            row = self._connection.execute(
-                """SELECT event_id,actor_id,action,resource_type,resource_id,scope_key,
-                          outcome,reason,occurred_at,correlation_id
-                   FROM audit_events WHERE event_id=%s""",
-                (expected.event_id,),
-            ).fetchone()
+            with self._connection.transaction():
+                if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
+                    return AuditEventLookupResult(
+                        AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
+                        result_code="READ_REPLICA_NOT_AUTHORITATIVE",
+                    )
+                row = self._connection.execute(
+                    """SELECT event_id,actor_id,action,resource_type,resource_id,scope_key,
+                              outcome,reason,occurred_at,correlation_id
+                       FROM audit_events WHERE event_id=%s""",
+                    (expected.event_id,),
+                ).fetchone()
         except Exception:
             return AuditEventLookupResult(
                 AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
@@ -175,7 +181,7 @@ class PostgreSQLFoundationAuditStore:
         if row is None:
             return AuditEventLookupResult(
                 AuditEventLookupStatus.NOT_FOUND_COMPLETE, expected.event_id,
-                result_code="PRIMARY_KEY_NOT_FOUND",
+                result_code="PRIMARY_UNIQUE_INDEX_NOT_FOUND",
             )
         existing = AuditEvent(
             row[0], row[1], row[2], row[3], row[4], row[5], row[6],
@@ -207,6 +213,11 @@ class PostgreSQLFoundationAuditStore:
             )
         try:
             with self._connection.transaction():
+                if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
+                    return AuditAppendReceipt(
+                        AuditAppendStatus.UNKNOWN, event_id, fingerprint,
+                        "NOT_AUTHORITATIVE_PRIMARY",
+                    )
                 self.append_audit(event)
             return AuditAppendReceipt(
                 AuditAppendStatus.COMMITTED, event_id, fingerprint,

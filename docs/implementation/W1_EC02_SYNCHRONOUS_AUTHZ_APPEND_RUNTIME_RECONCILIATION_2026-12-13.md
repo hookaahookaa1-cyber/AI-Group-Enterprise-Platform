@@ -80,3 +80,8 @@ PR #1432 merged to `main` as `066f50c8ac6f15dc1fb263b68b034e0f712a21aa`.
 - No production database migration was applied, no production provider or infrastructure was selected, no production deployment or TIA activation occurred, and no external outreach or paid provider use was authorized.
 
 Gate unchanged: W0 ACTIVE / NOT CLOSED; W1 / issue #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. This reconciliation is not Owner acceptance of W1.
+
+
+## 7. Explicit staged opt-in amendment — 13 December 2026
+
+PR #1445's bounded PostgreSQL STAGED path is now explicit opt-in only. `AccessController.require` and `ScopedAccessMixin.require_scope` default to `allow_staged=False`; the verifier calls `append_audit_once_staged` only when a proven Foundation call site explicitly opts in. Ordinary calls use `append_audit_once` and remain UNKNOWN inside caller-owned transactions. TIAApplication and its injected Protocol call sites do not opt in, so their separate TIA repository writes are not incorrectly treated as atomic with Foundation audit. The D02 bounded UoW capability is available for source-proven Foundation operations only; it is not a blanket permission for all PostgreSQL-backed callers.

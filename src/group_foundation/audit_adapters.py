@@ -322,11 +322,11 @@ class SQLiteFoundationAuditAppendAdapter:
         }:
             raise ValueError("transaction_outcome must be COMMITTED, REJECTED, or UNKNOWN")
         if self._connection.in_transaction:
-            return receipt.resolve(AppendDisposition.UNKNOWN)
+            return receipt
 
         transaction_ref = receipt.transaction_ref
         if transaction_ref is None:
-            return receipt.resolve(AppendDisposition.UNKNOWN)
+            return receipt
         # Same-process bookkeeping detects a mismatched local transaction
         # reference. After process/adapter restart that map is intentionally
         # absent; the serialized receipt plus the outer owner's outcome and an

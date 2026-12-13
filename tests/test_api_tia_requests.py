@@ -306,9 +306,24 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertIn("shipping_feasibility: ready_for_analyst", report.json()["markdown"])
         self.assertIn("tax: incomplete", report.json()["markdown"])
         self.assertIn("SRC-PORT-01", report.json()["markdown"])
-        actions = {event.action for event in self.foundation.repository.audit_events}
-        self.assertIn("tia.operational_analysis.run", actions)
-        self.assertIn("tia.operational_analysis.reuse", actions)
+        operational_events = {
+            event.action: event
+            for event in self.foundation.repository.audit_events
+            if event.action in {
+                "tia.operational_analysis.run",
+                "tia.operational_analysis.reuse",
+            }
+        }
+        self.assertEqual(
+            set(operational_events),
+            {"tia.operational_analysis.run", "tia.operational_analysis.reuse"},
+        )
+        for event in operational_events.values():
+            self.assertEqual(event.actor_id, "EMP-TIA-OWNER")
+            self.assertEqual(event.resource_type, "operational_assessment")
+            self.assertEqual(event.resource_id, body["assessment_id"])
+            self.assertEqual(event.scope_key, "business:BUS-TIA")
+            self.assertEqual(event.outcome, "completed")
 
     def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
         created = self.client.post(

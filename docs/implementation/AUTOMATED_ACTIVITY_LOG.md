@@ -18599,3 +18599,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49118163096:1:success -->
+
+## 2026-12-13T13:56:15.429Z — PR #1452 closed: test(w1): assert exact TIA scoped authorization event tuples
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3ad2e006ef1e22d6f9c388c7b3df9e18e32b0111
+- Base: main
+- Merged: true
+- Merge commit: 700c07de7c2a6d6da49c44ccf86ecfcaa36c3663
+
+<!-- activity-event:pull_request:closed:5805449184:3ad2e006ef1e22d6f9c388c7b3df9e18e32b0111 -->

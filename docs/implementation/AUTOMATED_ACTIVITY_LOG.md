@@ -18577,3 +18577,14 @@
 - `3ad2e006ef1e` test(w1): assert TIA scoped authorization event tuples
 
 <!-- activity-event:push:3ad2e006ef1e22d6f9c388c7b3df9e18e32b0111 -->
+
+## 2026-12-13T13:55:13.888Z — PR #1452 opened: test(w1): assert exact TIA scoped authorization event tuples
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3ad2e006ef1e22d6f9c388c7b3df9e18e32b0111
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5805449184:3ad2e006ef1e22d6f9c388c7b3df9e18e32b0111 -->

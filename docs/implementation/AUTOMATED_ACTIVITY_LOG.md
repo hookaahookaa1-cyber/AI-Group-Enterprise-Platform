@@ -22206,3 +22206,11 @@
 - `13218168bb96` docs(tia-ui): document read-only coverage dashboard
 
 <!-- activity-event:push:13218168bb96383ab9f866a39c321f0b0aa6e635 -->
+
+## 2026-12-13T19:37:05.311Z — Push to refs/heads/feat/tia-owner-dashboard-research-coverage-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6600cd60b601` fix(tia-ui): clarify coverage disposition and blocked state
+
+<!-- activity-event:push:6600cd60b60108429143991c6b3c51b646aa0d9a -->

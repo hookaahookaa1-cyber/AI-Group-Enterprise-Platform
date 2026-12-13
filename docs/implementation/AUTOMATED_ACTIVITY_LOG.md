@@ -20212,3 +20212,11 @@
 - `fc185e3237ee` test(tia): verify D03 coverage assertion adapter mapping
 
 <!-- activity-event:push:fc185e3237ee41634e6cfc084cc75cb9da59c37f -->
+
+## 2026-12-13T16:07:51.406Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b0286425da6` fix(tia): correct coverage disposition model field
+
+<!-- activity-event:push:1b0286425da6fa410a2f5b5883b5eefa31f3ef06 -->

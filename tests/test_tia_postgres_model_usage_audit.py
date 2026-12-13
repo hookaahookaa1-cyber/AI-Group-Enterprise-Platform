@@ -185,37 +185,31 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertEqual(relay.snapshot().quarantined_count, 1)
         self.assertEqual(relay.quarantined()[0][3], "FOUNDATION_EVENT_CONFLICT")
 
-    def test_unapproved_action_outcome_pair_is_not_appended_or_acknowledged(self):
-        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
-
+    def test_source_outbox_lifecycle_preimage_is_immutable(self):
         item = self.relay.pending()[0]
-        with self.connection.cursor() as cur:
-            cur.execute(
-                "UPDATE tia_model_usage_audit_outbox SET lifecycle_status=%s WHERE outbox_id=%s",
-                ("COUNTED", item.outbox_id),
-            )
-        self.connection.commit()
-
-        with self.assertRaisesRegex(ModelUsageAuditRelayError, "action/outcome pair is not approved"):
-            self.relay.relay_one(item.outbox_id)
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    "UPDATE tia_model_usage_audit_outbox SET lifecycle_status=%s WHERE outbox_id=%s",
+                    ("COUNTED", item.outbox_id),
+                )
+        self.connection.rollback()
+        current = self.relay.pending()[0]
+        self.assertEqual(current.lifecycle_status, "RESERVED")
         self.assertEqual(tuple(self.repository.audit_events), ())
-        self.assertEqual(len(self.relay.pending()), 1)
 
-    def test_unknown_event_type_is_not_appended_or_acknowledged(self):
-        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
-
+    def test_source_outbox_event_type_is_immutable(self):
         item = self.relay.pending()[0]
-        with self.connection.cursor() as cur:
-            cur.execute(
-                "UPDATE tia_model_usage_audit_outbox SET event_type=%s WHERE outbox_id=%s",
-                ("unreviewed_event", item.outbox_id),
-            )
-        self.connection.commit()
-
-        with self.assertRaisesRegex(ModelUsageAuditRelayError, "unsupported model-usage audit event type"):
-            self.relay.relay_one(item.outbox_id)
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    "UPDATE tia_model_usage_audit_outbox SET event_type=%s WHERE outbox_id=%s",
+                    ("unreviewed_event", item.outbox_id),
+                )
+        self.connection.rollback()
+        current = self.relay.pending()[0]
+        self.assertEqual(current.event_type, "reservation_created")
         self.assertEqual(tuple(self.repository.audit_events), ())
-        self.assertEqual(len(self.relay.pending()), 1)
 
     def test_reason_is_versioned_canonical_json_and_excludes_unapproved_payload(self):
         item = self.relay.pending()[0]

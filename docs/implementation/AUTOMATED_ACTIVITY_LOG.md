@@ -23160,3 +23160,14 @@
 - `03eaef828437` test(tia): stabilize postgres governed claim fixtures
 
 <!-- activity-event:push:03eaef8284375897440702052e2f162a1c626862 -->
+
+## 2026-12-13T23:50:10.036Z — PR #1487 opened: feat(tia): integrate governed PostgreSQL task claims
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 03eaef8284375897440702052e2f162a1c626862
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5811506521:03eaef8284375897440702052e2f162a1c626862 -->

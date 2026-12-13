@@ -18087,3 +18087,11 @@
 - `37d5274ad15a` docs(w1): preserve TIA default fail-closed staged boundary
 
 <!-- activity-event:push:37d5274ad15ad4f19319bd08d73303e4e19ab47f -->
+
+## 2026-12-13T02:44:53.786Z — Push to refs/heads/fix/w1-explicit-staged-auth-opt-in-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6061da70bd9c` docs(w1): amend D02 staged receipt register guard
+
+<!-- activity-event:push:6061da70bd9c84c1a4895ad1af2f63476213c616 -->

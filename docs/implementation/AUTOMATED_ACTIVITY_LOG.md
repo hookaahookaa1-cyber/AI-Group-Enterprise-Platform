@@ -17225,3 +17225,11 @@
 - `98d697705fab` docs(w1): bound FND-074 correlation and timestamp
 
 <!-- activity-event:push:98d697705fabd1169b573c6c342c89c3b3fe339b -->
+
+## 2026-12-13T02:12:50.578Z — Push to refs/heads/docs/w1-fnd074-durable-intent-recovery-decision-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68e7d6eb2432` docs(w1): define FND-074 all-record reconciliation
+
+<!-- activity-event:push:68e7d6eb24327e477cbff3039e7c17d72bd86fb8 -->

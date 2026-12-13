@@ -20418,3 +20418,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49132746032:1:failure -->
+
+## 2026-12-13T16:15:46.465Z — Push to refs/heads/feat/tia-d03-coverage-read-reference-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5dd1a09851d3` fix(tia): make coverage audit sink an optional research dependency
+
+<!-- activity-event:push:5dd1a09851d30876dc711f6721b26fc76607d6e2 -->

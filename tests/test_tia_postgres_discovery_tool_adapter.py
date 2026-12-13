@@ -108,7 +108,10 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
 
     def _make_request(self, request_id="REQ-PG-DISCOVERY", *, in_discovery=True):
-        request = sample_request(request_id=request_id)
+        request = sample_request(
+            request_id=request_id,
+            scope=Scope("GRP-001", company_id="COMP-001", business_id="BUS-TIA"),
+        )
         self.requests.create(request)
         ready = TradeRequestLifecycle.transition(
             request, target=TradeRequestStatus.READY_FOR_DISCOVERY,

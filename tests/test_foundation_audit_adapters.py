@@ -1,4 +1,5 @@
 """Conformance tests for Group Foundation in-memory and SQLite audit adapters."""
+import json
 import sqlite3
 import tempfile
 import threading
@@ -15,6 +16,7 @@ from group_foundation.models import Group
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.audit_contract import (
     AppendDisposition,
+    FoundationAuditAppendReceipt,
     ExactEventDisposition,
     ExactEventLookupResult,
     FoundationAuditEnvelopeV1,
@@ -387,15 +389,28 @@ class SQLiteFoundationAuditAdapterTests(unittest.TestCase):
             staged = first_adapter.append(
                 self.event, transaction_ref="uow:before-restart",
             )
+            receipt_bytes = json.dumps({
+                "identity": list(staged.identity),
+                "disposition": staged.disposition.value,
+                "immutable_content": staged.immutable_content,
+                "transaction_ref": staged.transaction_ref,
+            })
             first_connection.commit()
             first_connection.close()
 
+            receipt_data = json.loads(receipt_bytes)
+            recovered_receipt = FoundationAuditAppendReceipt(
+                identity=tuple(receipt_data["identity"]),
+                disposition=AppendDisposition(receipt_data["disposition"]),
+                immutable_content=receipt_data["immutable_content"],
+                transaction_ref=receipt_data["transaction_ref"],
+            )
             reopened = sqlite3.connect(path, isolation_level=None)
             try:
                 restarted_adapter = SQLiteFoundationAuditAppendAdapter(reopened)
                 self.assertEqual({}, restarted_adapter._staged_by_transaction)
                 resolved = restarted_adapter.resolve_staged(
-                    staged, transaction_outcome=AppendDisposition.COMMITTED,
+                    recovered_receipt, transaction_outcome=AppendDisposition.COMMITTED,
                 )
                 self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
                 self.assertIsNone(resolved.transaction_ref)

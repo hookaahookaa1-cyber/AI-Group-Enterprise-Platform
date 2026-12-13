@@ -2113,3 +2113,11 @@ W0 §§6.132–6.135 record legal/invoice fail-closed behavior and D05/D06 read-
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. W2 contract/preflight preparation may continue; no W2 runtime/schema/queue implementation before W1 exit acceptance.
 - TIA remains a parallel NON-PRODUCTION track. Continue only bounded slices whose D03/D02/domain contracts are already approved; no live provider, paid usage, external outreach, production integration or deployment.
 - No runtime code or tests changed in this documentation package. No test pass is claimed; PR CI is required before merge.
+
+
+## Parallel TIA decision synchronization — 2026-12-13
+
+- D05-W1-FND062-002 now classifies the two exact `TIAApplication._audit` values `tia.operational_analysis.run` and `tia.operational_analysis.reuse` as EC-08 FOUNDATION_ONLY. The bounded exact helper-action set is 24 values; no wildcard or unlisted action is included. FND-062 remains not globally conformant; D02/D01/D04/Architecture conditions remain open.
+- D03 Batch-C source-coverage design and ARCHSEC challenge are complete for planning only. No schema/runtime implementation is authorized until separate technical acceptance covers exact permission/audit action, migration/transaction/typed append acknowledgement, immutable source-version/evidence/scope, independent reviewer and pinned complete-page semantics.
+- TIA stays a parallel NON-PRODUCTION track and a read-only D03 consumer. No provider, paid usage, persistent TIA write, external outreach or production integration.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

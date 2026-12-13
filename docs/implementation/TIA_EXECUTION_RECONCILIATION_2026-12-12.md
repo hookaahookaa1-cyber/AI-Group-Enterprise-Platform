@@ -384,3 +384,12 @@ PR #1414 merged as `33645f82cec07028a1924eaed8312022e2da48c8`; exact-head D03 in
 PR #1411 maps failed standalone SQLite BEGIN IMMEDIATE to UNKNOWN; PR #1412 adds explicit CONFLICT for same-identity/different-content results. The latter passed the exact-head Final Enterprise Batch (1,052 passed, 0 failures/errors/skips). R4/R7 remain SQLite-reference-only; R6 remains in-memory/SQLite-reference-only. No D02 cross-domain acceptance or production conformance is implied.
 
 **Phase status remains unchanged:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED. These increments do not authorize W2, production TIA, provider activation, paid use, external outreach, Telegram dispatch or deployment.
+
+
+## D05 operational-analysis action disposition — 13 December 2026
+
+The earlier current-main reconciliation above correctly identified `tia.operational_analysis.run` and `tia.operational_analysis.reuse` as unlisted at that time. That status is superseded by D05-W1-FND062-002, `docs/implementation/W1_D05_FND062_OPERATIONAL_ANALYSIS_ACTION_DISPOSITION_2026-12-13.md`: those two exact emitted values are now classified EC-08 FOUNDATION_ONLY. The bounded exact TIAApplication helper action set is 24 values (22 from D05-W1-FND062-001 plus these two). No wildcard or other unlisted action is approved; FND-062 is not globally conformant. D02 stable identity/typed append/read-back/restart, D01 UNKNOWN, D04 records/minimization and Architecture/Security conditions remain open.
+
+## D03 Batch-C planning status — 13 December 2026
+
+The concrete Batch-C source-coverage implementation design and internal Architecture/Security challenge are present. The challenge is REVIEWED-WITH-CONDITIONS for planning only. It does not authorize schema/runtime code. Before a separate implementation acceptance, resolve the exact D03 permission/audit action boundary, transaction ownership and typed append acknowledgement, source-version/evidence/scope binding, reviewer separation, and pinned complete-page read semantics. TIA remains a read-only D03 consumer; no TIA persistent write, live provider, paid use or external outreach is authorized.

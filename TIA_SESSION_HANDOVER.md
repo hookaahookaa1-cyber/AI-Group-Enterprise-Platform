@@ -376,3 +376,12 @@ Current main baseline: `ebd42c1bfa75301b93bd340c087d9877dc48982e`. The 11-row ma
 **Execution order:** finish D05 caller/catalogue/composition joins; complete D02 source-specific R1/R2/R8 semantics without globalizing adapter-specific guarantees; obtain D01/D04 and internal Architecture/Security challenge of the denial-gap contract; then run consolidated cross-domain acceptance. W0 remains active and W1 blocks W2. Prepare W2 contracts only; do not begin W2 runtime/schema/queue work before W1 exit acceptance. Continue bounded TIA non-production work in parallel only where D03/D02/domain contracts are approved.
 
 This is a documentation-only increment. No source code changed and no test pass is claimed.
+
+
+## Parallel TIA checkpoint — 2026-12-13
+
+D05-W1-FND062-002 classifies the exact actions `tia.operational_analysis.run` and `tia.operational_analysis.reuse` as EC-08 FOUNDATION_ONLY. The bounded TIAApplication helper set is 24 exact values; no wildcard is accepted and FND-062 is not globally conformant. D02 typed append/identity/read-back/restart, D01 UNKNOWN, D04 minimization and Architecture/Security conditions remain open.
+
+D03 Batch-C source-coverage design and Architecture/Security challenge are REVIEWED-WITH-CONDITIONS for planning only. Before any implementation PR, resolve the exact D03 permission/audit action, migration/transaction/typed append contract, source-version/evidence/scope binding, reviewer separation and pinned complete-page read. TIA remains a read-only D03 consumer and NON-PRODUCTION.
+
+The W1 D05 EC-02 matrix PR #1460 is merged as `81c9cdedf4f47b6b1618f48adef66601d45a29f4`; exact-head Final Enterprise Batch passed 1,054 tests and Project Activity Ledger succeeded. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R1/R2/R8 and D01 durable denial-gap visibility remain open. W0 ACTIVE / NOT CLOSED; W1 blocks W2.

@@ -3713,3 +3713,8 @@ D04-W1-EC02-003 and D02-W1-EC02-005 approve a bounded ten-field EC-02 authorizat
 ## D01 EC-02 denial-gap design checkpoint — 2026-12-13
 
 D01-W1-EC02-004 selects Option A as the logical design direction: extend existing trusted incident/application boundaries with exact Group/Company/Business scope and SYSTEM_UNRESOLVED_TARGET for FND-003; use the original source event ID and D02 fingerprint for idempotency/read-only reconciliation; preserve the original denial; no retries or replacement event. The current shared-connection SQLite incident/outbox, Business-only scope and missing trusted create APIs do not provide a durable path. D05 system capability, D04 gap metadata/lifecycle, trusted system identity and independent failure-domain/Owner production topology remain open. ARCHSEC-W1-EC02-005 reviewed the design with conditions. No runtime change; D01 gap visibility and W1 remain open.
+
+
+## W2-A current-main contract freeze preflight — 2026-12-13
+
+Added `docs/implementation/W2_A_CONTRACT_FREEZE_CURRENT_MAIN_RECONCILIATION_2026-12-13.md` and refreshed `W2_ENTRY_PREFLIGHT_2026-12-12.md`. The source-backed recommendation retains TaskRecord as the single WorkItem system of record, TaskExecutionEnvelope as immutable creation-time snapshot, and adds ExecutionRun/ExecutionResult only after W1. TIA AgentTask, TaskOutput, Review/Approval, Handoff, Assignment and EventEnvelope remain distinct typed-linked records. ExecutionRun/ExecutionResult have proposed JSON schemas only, no runtime models. W2 remains BLOCKED / NOT ACCEPTED; no code/schema/runtime work starts before W1 exit acceptance.

@@ -1208,7 +1208,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         if row is None:
             return AuditEventLookupResult(
                 AuditEventLookupStatus.NOT_FOUND_COMPLETE, expected.event_id,
-                result_code="PRIMARY_KEY_NOT_FOUND",
+                result_code="UNIQUE_INDEX_NOT_FOUND",
             )
         existing = AuditEvent(
             row["event_id"], row["actor_id"], row["action"], row["resource_type"],
@@ -1243,7 +1243,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.append_audit(event)
             return AuditAppendReceipt(
                 AuditAppendStatus.COMMITTED, event_id, fingerprint,
-                "COMMITTED_INSERTED_REFERENCE",
+                "COMMITTED_INSERTED",
             )
         except DuplicateRecordError:
             try:
@@ -1251,17 +1251,17 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             except Exception:
                 lookup = None
             if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_EXACT:
-                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ALREADY_COMMITTED_REFERENCE")
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ALREADY_COMMITTED_INSERTED")
             if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
-            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "LOOKUP_UNAVAILABLE_OR_INCOMPLETE")
+            return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "LOOKUP_UNAVAILABLE")
         except Exception:
             try:
                 lookup = self.lookup_audit_event(event)
             except Exception:
                 lookup = None
             if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_EXACT:
-                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ACK_LOSS_CONFIRMED_REFERENCE")
+                return AuditAppendReceipt(AuditAppendStatus.COMMITTED, event_id, fingerprint, "ACK_LOSS_CONFIRMED")
             if lookup is not None and lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
             return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "COMMIT_OUTCOME_UNKNOWN")

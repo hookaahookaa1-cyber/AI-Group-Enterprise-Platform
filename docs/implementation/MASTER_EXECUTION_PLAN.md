@@ -14,6 +14,10 @@
 
 ---
 
+## New conversation / contributor entry point
+
+Start with [PROJECT_CONTEXT_BOOTSTRAP.md](../PROJECT_CONTEXT_BOOTSTRAP.md) when opening a new ChatGPT conversation or onboarding a contributor. It summarizes the north-star outcome, the coordinated parallel AI Group/TIA workstreams, authority and reserved decisions, execution method, mandatory governance posture and repository reading order. This Master Execution Plan and the linked approved source decisions remain authoritative if the summary ever differs.
+
 ## 1. Executive direction
 
 Complete and accept the AI Group digital enterprise engine before TIA production integration and operational acceptance. In parallel, TIA product requirements, architecture, bounded non-production implementation and testing may proceed alongside Group Foundation work where dependencies permit, under DEC-PROGRAM-001. TIA must consume accepted shared platform contracts and must not bypass W0/W1 or any required production gate. Day-One launch remains a separate Owner decision.

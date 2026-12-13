@@ -345,7 +345,11 @@ class PostgreSQLFoundationWorkforceRepository:
         return self.audit_store.lookup_audit_event(expected)
 
     def append_audit_once(self, event):
-        """Allow a typed STAGED receipt only within this exact-connection UoW."""
+        """Use the normal confirmed-append contract; caller-owned transactions stay UNKNOWN."""
+        return self.audit_store.append_audit_once(event)
+
+    def append_audit_once_staged(self, event):
+        """Explicit opt-in for a proven protected write in this exact-connection UoW."""
         return self.audit_store.append_audit_once(event, allow_staged=True)
 
     def list_audit_events(self, *, correlation_id=None, resource_type=None, resource_id=None):

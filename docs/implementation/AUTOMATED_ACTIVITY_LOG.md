@@ -18364,3 +18364,14 @@
 - `3bc7901aad76` docs(w1): correct scoped authorization TIA caller mapping
 
 <!-- activity-event:push:3bc7901aad7644a26aafa0ff815585629ceaf900 -->
+
+## 2026-12-13T13:51:14.622Z — PR #1450 opened: fix(tia): correct missing Business authorization producer attribution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8676dbc6dfa6696d107c7af911e11ded77bf877c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5805407267:8676dbc6dfa6696d107c7af911e11ded77bf877c -->

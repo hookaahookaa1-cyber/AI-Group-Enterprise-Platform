@@ -17689,3 +17689,14 @@
 - `567efc6b1f84` docs(w1): bound R3 UoW and R5 adapter recovery semantics (#1443)
 
 <!-- activity-event:push:567efc6b1f84883d57c29d75bed6951a729aad1e -->
+
+## 2026-12-13T02:29:11.187Z — PR #1443 closed: docs(w1): record bounded R3/R5 reference decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d99bf050ec34228af9dba264cb031ec4e5eb828
+- Base: main
+- Merged: true
+- Merge commit: 567efc6b1f84883d57c29d75bed6951a729aad1e
+
+<!-- activity-event:pull_request:closed:5799832012:8d99bf050ec34228af9dba264cb031ec4e5eb828 -->

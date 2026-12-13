@@ -19,3 +19,7 @@ class InvalidRecordError(FoundationError):
 
 class AccessDeniedError(FoundationError):
     pass
+
+
+class AuditAppendNotConfirmedError(FoundationError):
+    """The authorization audit event was not durably confirmed."""

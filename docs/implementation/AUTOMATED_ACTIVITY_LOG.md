@@ -22190,3 +22190,11 @@
 - `da68be3b1957` feat(tia-ui): style research coverage assessment
 
 <!-- activity-event:push:da68be3b19578fb82ac8d98d8f86a409a563aef8 -->
+
+## 2026-12-13T19:36:36.713Z — Push to refs/heads/feat/tia-owner-dashboard-research-coverage-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `029c17b185cf` test(tia-ui): cover read-only research coverage flow
+
+<!-- activity-event:push:029c17b185cf269b45ddc1d76764b133d6998570 -->

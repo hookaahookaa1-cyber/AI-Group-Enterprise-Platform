@@ -124,6 +124,7 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertEqual(len(receipt.content_sha256), 64)
         lookup = store.lookup_audit_event(event)
         self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
+        self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_append_once_refuses_caller_owned_transaction_without_mutation(self):
         store = PostgreSQLFoundationAuditStore(self.connection)
@@ -137,6 +138,15 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
                 "SELECT COUNT(*) FROM audit_events WHERE event_id=%s", (event.event_id,)
             ).fetchone()[0],
         )
+
+    def test_exact_lookup_inside_caller_transaction_is_unknown_and_does_not_take_ownership(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.event("lookup-caller-owned")
+        with self.connection.transaction():
+            result = store.lookup_audit_event(event)
+            self.assertEqual(result.status, AuditEventLookupStatus.UNKNOWN_INCOMPLETE)
+            self.assertEqual(result.result_code, "CALLER_TRANSACTION_ACTIVE")
+        self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_append_once_confirms_exact_duplicate_and_reports_content_conflict(self):
         store = PostgreSQLFoundationAuditStore(self.connection)

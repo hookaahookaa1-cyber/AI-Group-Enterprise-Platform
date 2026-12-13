@@ -100,3 +100,15 @@ $$;
 CREATE TRIGGER tia_model_usage_audit_outbox_update_guard
     BEFORE UPDATE ON tia_model_usage_audit_outbox
     FOR EACH ROW EXECUTE FUNCTION tia_guard_model_usage_audit_outbox_update();
+
+
+CREATE OR REPLACE FUNCTION tia_reject_model_usage_audit_outbox_delete()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'model usage audit outbox history is append-only';
+END;
+$$;
+
+CREATE TRIGGER tia_model_usage_audit_outbox_no_delete
+    BEFORE DELETE ON tia_model_usage_audit_outbox
+    FOR EACH ROW EXECUTE FUNCTION tia_reject_model_usage_audit_outbox_delete();

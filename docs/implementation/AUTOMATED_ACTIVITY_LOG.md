@@ -18356,3 +18356,11 @@
 - `3876a0cff6ce` test(tia): pin missing Business fail-closed branch
 
 <!-- activity-event:push:3876a0cff6ce1011d71fbd8d5e3d187b58249a01 -->
+
+## 2026-12-13T13:51:08.914Z — Push to refs/heads/docs/tia-missing-business-fnd003-caller-correction-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3bc7901aad76` docs(w1): correct scoped authorization TIA caller mapping
+
+<!-- activity-event:push:3bc7901aad7644a26aafa0ff815585629ceaf900 -->

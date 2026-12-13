@@ -3657,3 +3657,10 @@ Canonical evidence and resume point: `docs/implementation/TIA_EXECUTION_RECONCIL
 - PR #1450 merged as `563e16d728883e01bbc7fef68411342f20f464be`; exact-head Enterprise Batch and Append Event checks succeeded.
 - Current `TIAApplication._authorize_business` raises TIAAuthorizationError locally when the Business is absent; it does not invoke Foundation `check_business_access_as` or emit FND-003. The regression test asserts this and proves no Foundation audit event was appended.
 - The 16 TIA helper callsites are FND-028/029 candidates only when the Business exists. This corrects stale source notes but does not close FND-003/FND-028/FND-029 globally or promote any of the 11 D05 UNKNOWN rows.
+
+
+## TIA FND-029 bounded permission-tuple evidence — merged 2026-12-13
+
+- PR #1452 merged as `700c07de7c2a6d6da49c44ccf86ecfcaa36c3663`; exact-head Enterprise Batch and Append Event checks succeeded.
+- The TIA application test fixture now covers the 17 exact permission IDs in the bounded current-main caller census. For each existing-Business `_authorize_business` call it asserts FND-029 actor `EMP-001`, exact permission action, `business` resource, exact Business ID, `business:BUS-TIA` scope key and `allowed` outcome.
+- This closes only the event-tuple test gap for the bounded TIA helper subset. It does not prove all 43 injected Protocol bindings, public/runtime caller completeness, authoritative production ACTIVE catalogue state, or D02 lost-ack/restart semantics. FND-028/029 remain D05 UNKNOWN / NOT_PROVABLE and W1 remains open.

@@ -5,13 +5,31 @@ from __future__ import annotations
 import logging
 from uuid import uuid4
 
-from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
+from .errors import AccessDeniedError, AuditAppendNotConfirmedError, InvalidRecordError, RecordNotFoundError
 from .models import AssignmentStatus, IdentityStatus, PermissionStatus, Scope
-from .repository import AuditEvent, ScopedPermissionGrant
+from .repository import (
+    AuditAppendReceipt, AuditAppendStatus, AuditEvent, ScopedPermissionGrant,
+    audit_event_content_sha256,
+)
 from .permission_ids import is_valid_permission_id
 
 
 _logger = logging.getLogger(__name__)
+
+_AUDIT_APPEND_RESULT_CODES = frozenset({
+    "PREWRITE_VALIDATION_REJECTED",
+    "CALLER_TRANSACTION_ACTIVE",
+    "NOT_AUTHORITATIVE_PRIMARY",
+    "COMMITTED_INSERTED",
+    "ALREADY_COMMITTED",
+    "EVENT_ID_CONTENT_CONFLICT",
+    "LOOKUP_UNAVAILABLE",
+    "ACK_LOSS_CONFIRMED",
+    "COMMIT_OUTCOME_UNKNOWN",
+})
+_COMMITTED_AUDIT_APPEND_RESULT_CODES = frozenset({
+    "COMMITTED_INSERTED", "ALREADY_COMMITTED", "ACK_LOSS_CONFIRMED",
+})
 
 
 class ScopedAccessMixin:
@@ -123,27 +141,52 @@ class ScopedAccessMixin:
         return scoped or legacy_business
 
     def _append_audit_in_transaction(self, event: AuditEvent) -> None:
-        """Append audit inside the repository-owned or caller-owned transaction."""
+        """Append mutation audit inside the existing repository transaction."""
         with self.repository.transaction():
             self.repository.append_audit(event)
 
-    def _append_denial_audit(self, event: AuditEvent) -> None:
-        """Best-effort diagnostic only; audit failure must never replace a denial."""
+    def _append_authorization_audit(self, event: AuditEvent) -> tuple[bool, str]:
+        """Append one synchronous evaluation event and validate its typed receipt."""
         try:
-            self._append_audit_in_transaction(event)
+            receipt = self.repository.append_audit_once(event)
         except Exception as exc:
-            # Payload-free diagnostic; this does not guarantee alert delivery.
-            try:
-                _logger.error(
-                    "Authorization denial audit append failed; denial remains in force",
-                    extra={
-                        "failure_code": "authorization_denial_audit_append_failed",
-                        "failure_type": type(exc).__name__,
-                    },
-                )
-            except Exception:
-                # A failing logging handler must not replace the primary denial.
-                pass
+            return False, type(exc).__name__
+
+        expected_fingerprint = audit_event_content_sha256(event)
+        if (
+            not isinstance(receipt, AuditAppendReceipt)
+            or receipt.schema != "tia.foundation.audit-append.v1"
+            or receipt.event_id != event.event_id
+            or receipt.content_sha256 != expected_fingerprint
+            or not isinstance(receipt.status, AuditAppendStatus)
+            or receipt.result_code not in _AUDIT_APPEND_RESULT_CODES
+            or receipt.transaction_ref is not None
+        ):
+            return False, "InvalidReceipt"
+
+        if receipt.status is AuditAppendStatus.COMMITTED:
+            if receipt.result_code in _COMMITTED_AUDIT_APPEND_RESULT_CODES:
+                return True, ""
+            return False, "InvalidReceipt"
+        return False, "UnconfirmedReceipt"
+
+    def _append_denial_audit(self, event: AuditEvent) -> None:
+        """Best-effort typed append; the original denial remains the primary result."""
+        confirmed, failure_type = self._append_authorization_audit(event)
+        if confirmed:
+            return
+        # Payload-free diagnostic only; no durable incident or alert delivery is claimed.
+        try:
+            _logger.error(
+                "Authorization denial audit append was not confirmed; denial remains in force",
+                extra={
+                    "failure_code": "authorization_denial_audit_append_failed",
+                    "failure_type": failure_type,
+                },
+            )
+        except Exception:
+            # A failing logging handler must not replace the primary denial.
+            pass
 
     def _audit_scope_denial(self, actor_id: str, permission: str, scope: Scope, reason: str) -> None:
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
@@ -241,12 +284,17 @@ class ScopedAccessMixin:
 
         resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
         resource_id = scope.business_id or scope.company_id or scope.group_id
-        self._append_audit_in_transaction(AuditEvent(
+        event = AuditEvent(
             event_id=f"scope-authz-allowed:{uuid4().hex}",
             actor_id=actor_id, action=permission, resource_type=resource_type,
             resource_id=resource_id, scope_key=self.scope_key_for(scope),
             outcome="allowed",
-        ))
+        )
+        confirmed, _failure_type = self._append_authorization_audit(event)
+        if not confirmed:
+            raise AuditAppendNotConfirmedError(
+                "Authorization audit append was not confirmed"
+            )
 
     def grant_scoped_permission(
         self, *, grant_id: str, subject_id: str, permission: str,

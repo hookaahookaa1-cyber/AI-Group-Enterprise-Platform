@@ -1,8 +1,9 @@
 """PostgreSQL Foundation audit-event participant.
 
 This adapter preserves the current SQLite audit table's nullable event_id and
-correlation_id semantics. It is a transaction participant, not an audit
-acknowledgement/read-back protocol or an independent witness.
+correlation_id semantics. It exposes both a caller-owned transaction participant
+and a separate transaction-owner typed append/exact lookup contract; it is not
+an independent witness.
 """
 from __future__ import annotations
 

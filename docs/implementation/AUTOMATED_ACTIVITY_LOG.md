@@ -17025,3 +17025,14 @@
 - `94c1e6a20950` test(w1): verify unresolved receipt retains transaction owner
 
 <!-- activity-event:push:94c1e6a2095071baa57eaad8019c7d23c47793a4 -->
+
+## 2026-12-13T02:06:33.498Z — PR #1436 synchronize: fix(w1): preserve and reconcile transaction-bound unknown audit receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f551600b00a7469c332849407cdf1133e9b9ed59
+- Base: main
+- Merged: false
+- Merge commit: 4b6e6ced00b69ff9d0fa96f4b1586e93b614ab45
+
+<!-- activity-event:pull_request:synchronize:5799639600:f551600b00a7469c332849407cdf1133e9b9ed59 -->

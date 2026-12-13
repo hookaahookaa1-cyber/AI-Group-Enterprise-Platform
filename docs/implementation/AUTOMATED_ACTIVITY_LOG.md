@@ -19353,3 +19353,14 @@
 - `5dfef10818d1` docs(tia): refresh session handover for 2026-12-13
 
 <!-- activity-event:push:5dfef10818d11d2e75139e279997ec5f358bb109 -->
+
+## 2026-12-13T15:20:42.253Z — PR #1460 opened: docs(w1): map all 11 EC-02 D05 rows to source/sink evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5dfef10818d11d2e75139e279997ec5f358bb109
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5806299964:5dfef10818d11d2e75139e279997ec5f358bb109 -->

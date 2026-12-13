@@ -22381,3 +22381,11 @@
 - `887946e71dce` feat(ai): add per-model admission pools and cooldown
 
 <!-- activity-event:push:887946e71dce756dece42e705cb7e10f4f93bb7e -->
+
+## 2026-12-13T20:29:19.518Z — Push to refs/heads/feat/ai-group-model-specific-pools-cooldown-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e286adb8514` test(ai): cover model-specific pools and cooldown
+
+<!-- activity-event:push:4e286adb8514528b0fd7445b39342029a565754a -->

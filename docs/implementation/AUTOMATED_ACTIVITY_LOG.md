@@ -20632,3 +20632,11 @@
 - `eaa3bbdcb686` docs(d02): record denial-gap typed receipt contract
 
 <!-- activity-event:push:eaa3bbdcb686ec32c1e55f851a6a392f046a925c -->
+
+## 2026-12-13T16:23:38.050Z — Push to refs/heads/docs/w1-denial-gap-contract-20261213: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6f777016e5e` docs(governance): register denial-gap logical decisions
+
+<!-- activity-event:push:b6f777016e5ed4c1960397cfb5a03f5381d77968 -->

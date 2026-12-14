@@ -26813,3 +26813,11 @@
 - `a2cdd0c73de9` Bind exact trusted Business scope to selected model attempt
 
 <!-- activity-event:push:a2cdd0c73de90be7c9ed6704ca4c957398b4ebef -->
+
+## 2026-12-14T15:56:03.074Z — Push to refs/heads/tia/wp-a-requesting-business-binding-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `56ff0fee7bd6` Enforce exact requesting Business scope during JIT secret resolution
+
+<!-- activity-event:push:56ff0fee7bd6bd076454abeeba48ed14f66c362d -->

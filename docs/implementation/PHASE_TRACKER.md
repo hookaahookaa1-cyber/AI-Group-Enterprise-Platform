@@ -3821,3 +3821,10 @@ Exact-head checks all succeeded:
 This is a UI/client increment only. It does not add backend routes, change Foundation permissions, create TIA/D03 records, select sources, activate providers, use paid services, send outreach, change schemas, deploy or establish production composition. The existing TIA API remains opt-in and non-production.
 
 Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. The 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, durable denial-gap visibility, trusted system identity and Owner-approved independent failure-domain topology remain open.
+
+
+## Current authority clarification — DEC-AUTH-004 — 14 December 2026
+
+PR #1508 merged DEC-AUTH-004; PR #1509 reconciled the two canonical organizational governance documents. Current CEO, Department Director, reviewer, specialist and HR entries are future-compatible roles, not proof of active human staff or production Agents. The current human participants are the Owner and the Owner's partner. The assistant substitutes for routine unstaffed internal role decisions under existing delegation; no fictional multi-actor approval or independent review is recorded. The Owner remains final authority.
+
+This governance clarification does **not** change phase acceptance. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2 remains BLOCKED / NOT ACCEPTED; W3–W7 remain NOT ACCEPTED. W1's 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE, injected caller composition remains unproven, and D01 durable denial-gap visibility still depends on trusted system identity and Owner-reserved failure-domain approval. See DEC-AUTH-004 and the current Master Execution Plan checkpoint.

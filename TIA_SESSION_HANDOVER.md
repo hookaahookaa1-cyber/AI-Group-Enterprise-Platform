@@ -581,3 +581,13 @@ The EC-08 integration test execution plan was reconciled to mark the currently i
 - The FND-079 EC-09 typed-append decision is source-specific and must not be reused as EC-08 authorization.
 - Next permissible work: maintain WP-A regression coverage and prepare/execute only dependency-safe characterization. WP-B/WP-C TIA adapter integration remains blocked until the applicable D02/D04/D05 and Foundation contract decisions are recorded.
 - W1/#521 remains OPEN / BLOCKING; TIA #455 remains OPEN; Issue #1358 remains open. No production runtime activation, provider call, paid use, external transfer, outreach, schema migration, deployment or gate waiver occurred.
+
+
+## Current unstaffed organization authority — 14 December 2026
+
+- PR #1508 merged DEC-AUTH-004 as `805a5e80e5494875f95807dbfdf8deccf97de7c1`.
+- PR #1509 merged the governance reconciliation as `80c09cd2297ac6c6528f0969f8c740523e7ee893`. Exact-head Final Enterprise Batch run #49212214668 passed **1,054 tests, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run #49212214796 succeeded.
+- The organization chart and CEO/Director/reviewer/HR roles are future-compatible structure, not current staffing or Agent-instantiation evidence. Current human participants are the Owner and the Owner's partner. The assistant substitutes for routine internal decisions of unstaffed roles under DEC-AUTH-004; it does not fabricate distinct approvers or independent assurance. Owner remains final authority.
+- The catalog approval workflow's multi-principal runtime cannot be satisfied by inventing an assistant principal or attributing an assistant decision to the Owner. Interim decisions are recorded truthfully under DEC-AUTH-004; runtime catalog activation and downstream actions remain gated until an approved authority representation exists.
+- W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; TIA production / #455 remains gated.
+- Next: W1 source-to-sink closure — the 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; six injected AccessController callers and 38 injected require_scope bindings remain unproven; D01 durable denial-gap runtime remains gated by trusted system identity and Owner-reserved failure-domain topology. Do not enter W2 early.

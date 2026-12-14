@@ -191,6 +191,10 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
     def test_fenced_invocation_creates_candidate_inside_exact_business_scope(self):
         request = self._make_request()
         task, worker, attempt, generation = self._make_task(request)
+        self.assertTrue(self.store.is_attempt_current(
+            task.task_id, worker, attempt, generation, now=self.now,
+        ))
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
         payload = self._payload(request)
         self._claim(task, worker, attempt, generation, payload, "candidate-pg-1")
         result = __import__("asyncio").run(

@@ -133,3 +133,17 @@ The functional boundaries remain:
 - **D02:** technical Data Custodian, subject to W1 identity/audit controls.
 
 This is a temporary accountability assignment to an existing executive identity, not creation of a separate TIA Business Lead, employee, department or legal entity. It does not change reporting lines or workforce count, grant runtime/system permissions, authorize spending, paid services, external outreach, binding offers/contracts/commitments, production activation or any decision reserved to the Owner. The Owner retains ultimate authority. The approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`; DEC-TIA-DATA-002 is recorded in the Decision Register.
+
+## 10. Production-first, outcome-led execution and risk-proportionate security — 14 December 2026
+
+The Owner explicitly confirmed DEC-AUTH-003. This policy applies across **all nine departments (D01–D09), every AI Group Company/Business and TIA**, not only EC-08 or Technology/Security.
+
+**Primary operating priority:** production capability, completed business outcomes and effective productivity. Security, privacy, audit and governance remain integral, but controls must be proportionate to the actual activity and must not make a Company or unrelated workflows non-functional. Judge controls by the real risk reduced and their operational cost; prefer the simplest effective control, reuse existing infrastructure, avoid speculative structure, and constrain only the affected operation when possible.
+
+**Ordinary commercial/operational activity:** maintain effective baseline security (identity, scoped access, company/business separation, secret protection, reliable records and safe execution), but do not impose financial-grade controls, mandatory independent witness layers or elaborate approval chains by default when unjustified. Preserve productive research, analysis, drafting, internal planning and other safe workflows; use partial operation, graceful degradation or compensating controls where appropriate.
+
+**Financial-instrument and transaction exception:** when a business actually handles financial instruments, money/value movement or custody, payment initiation, trading/settlement, or live APIs to banks, payment institutions, wallets or payment gateways, security, transaction integrity, authorization and data protection become the controlling priority for that affected capability. Apply stronger controls appropriate to the real transaction, law, provider and architecture. This heightened posture is scoped to the financial capability and its dependencies; it does not burden every company or workflow automatically.
+
+Other genuinely elevated risks still receive proportionate safeguards. If a control is unavailable, isolate the affected action, continue safe/unrelated work, and never bypass law, foundational isolation/trust invariants, required approvals or production gates.
+
+**Delegation:** the current assistant is the Owner-delegated interim departmental decision surrogate across D01–D09 under DEC-AUTH-001/002. It must analyze, decide, record and execute routine internal matters within each mandate, including bounded cross-department decisions; it is not merely an adviser. No current production departmental agent is implied, no formal departmental/human review may be fabricated, and no new identity/permission is created. Owner-reserved matters and professional judgments remain outside the delegation. See docs/governance/DEC-AUTH-003_PRODUCTION_FIRST_RISK_PROPORTIONATE_EXECUTION.md.

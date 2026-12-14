@@ -257,6 +257,7 @@ A DOS draft is not complete until source traceability, schemas, tool choices, pr
 - `DEPARTMENT_ARCHITECTURE_TRACEABILITY.md`: initial department-to-AD-001..AD-073 mapping; architecture association does not imply implementation.
 - `DEPARTMENT_TASK_AGENT_TOOL_PACKAGE_STANDARD.md`: common task definition, agent role, prompt, tool manifest and evaluation package requirements.
 - `ENTERPRISE_TASK_CONTRACT_RECONCILIATION.md`: reconciles Group Work Item, TIA Agent Execution, Event and Workforce Assignment as separate linked concepts.
+- `DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md`: canonical v1.0.0 internal service interfaces for D01–D09, common request/response envelope, cross-department handoff acceptance, workflow participant map and current implementation boundaries. Contract design is closed under delegation; runtime package approval/activation remains separate.
 - `DEPARTMENTAL_CAPABILITY_AUDIT_FINDINGS.md`: initial repository evidence, cross-enterprise gaps and TIA dependency assessment.
 
 

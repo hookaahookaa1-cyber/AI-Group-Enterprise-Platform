@@ -23584,3 +23584,11 @@
 - First line: ## Additional connection-lifecycle correction — PR #1490
 
 <!-- activity-event:comment:7683178492 -->
+
+## 2026-12-14T00:08:30.880Z — Push to refs/heads/fix/tia-postgres-attempt-validator-read-transaction-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `52d1c1aab317` test(tia): verify broker preflight leaves postgres connection idle
+
+<!-- activity-event:push:52d1c1aab3170c566a06ffe72ab9d56c5e078f26 -->

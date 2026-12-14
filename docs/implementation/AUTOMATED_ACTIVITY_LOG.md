@@ -24915,3 +24915,11 @@
 - `52303444bc0c` docs(tia): reconcile EC-08 WP-A coverage evidence
 
 <!-- activity-event:push:52303444bc0c1cdeb0d0e92f91ec920e9d2a4894 -->
+
+## 2026-12-14T03:43:52.315Z — Push to refs/heads/docs/tia-ec08-wpa-evidence-reconciliation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fc5b08ae272` docs(tia): update session handover for EC-08 audit batches
+
+<!-- activity-event:push:1fc5b08ae272ece84ee1177cf3e422585859a8f6 -->

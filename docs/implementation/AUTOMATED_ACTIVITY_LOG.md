@@ -23528,3 +23528,11 @@
 - `a70d6ffb7c06` fix(tia): keep standalone postgres lease checks transaction-clean
 
 <!-- activity-event:push:a70d6ffb7c0672795d9444a5ac807aa63404434d -->
+
+## 2026-12-14T00:05:00.237Z — Push to refs/heads/fix/tia-postgres-attempt-validator-read-transaction-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4284e7a4a5c2` test(tia): assert postgres attempt checks leave connection idle
+
+<!-- activity-event:push:4284e7a4a5c226766856fcfe0dc11c3f3be5c736 -->

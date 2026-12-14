@@ -194,3 +194,11 @@
 - `b3625949eda9` docs(tia): record Gemini Free classification boundary in DEC-TIA-WPA-001_GEMINI_INTERACTIONS_ADAPTER.md
 
 <!-- activity-event:push:b3625949eda9ba8078a9b0851bba452a2f7bd702 -->
+
+## 2026-12-14T16:53:11.269Z — Push to refs/heads/tia/wp-a-gemini-registration-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8472583e5eb8` docs(tia): record Gemini Free classification boundary in ADR-004-GEMINI-MODEL-POOLS.md
+
+<!-- activity-event:push:8472583e5eb854a9afe6028a1427ef2194a0fe7d -->

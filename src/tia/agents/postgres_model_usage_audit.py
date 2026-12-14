@@ -173,7 +173,12 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                 rows = cur.fetchall()
         return tuple((row[0], row[1], row[2], row[3], row[4]) for row in rows)
 
-    def snapshot(self) -> ModelUsageOutboxSnapshot:
+    def snapshot(self, *, observed_at: datetime | None = None) -> ModelUsageOutboxSnapshot:
+        """Return payload-free delivery health counters and oldest-pending age."""
+        observed = observed_at or datetime.now(timezone.utc)
+        if not isinstance(observed, datetime) or observed.tzinfo is None or observed.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware")
+        observed = observed.astimezone(timezone.utc)
         with self.connection.transaction():
             with self.connection.cursor() as cur:
                 cur.execute(
@@ -185,9 +190,12 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                     FROM tia_model_usage_audit_outbox"""
                 )
                 pending, delivered, oldest, quarantined = cur.fetchone()
+        oldest_utc = oldest.astimezone(timezone.utc) if oldest is not None else None
+        age_seconds = max(0.0, (observed - oldest_utc).total_seconds()) if oldest_utc else None
         return ModelUsageOutboxSnapshot(
             pending_count=int(pending or 0), delivered_count=int(delivered or 0),
-            oldest_pending_at=oldest, quarantined_count=int(quarantined or 0),
+            oldest_pending_at=oldest, oldest_pending_age_seconds=age_seconds,
+            quarantined_count=int(quarantined or 0),
         )
 
     def _freeze_actor(self, item: ModelUsageOutboxRecord) -> str:
@@ -344,6 +352,7 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             attempted_count=len(batch), delivered_count=delivered,
             failed_outbox_ids=tuple(failed), pending_count=health.pending_count,
             oldest_pending_at=health.oldest_pending_at,
+            oldest_pending_age_seconds=health.oldest_pending_age_seconds,
         )
 
     def relay_pending(self, *, limit: int = 100) -> int:

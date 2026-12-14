@@ -60,6 +60,7 @@ class ModelUsageOutboxSnapshot:
     pending_count: int
     delivered_count: int
     oldest_pending_at: datetime | None
+    oldest_pending_age_seconds: float | None
     quarantined_count: int = 0
 
 
@@ -72,6 +73,7 @@ class ModelUsageRelayBatchResult:
     failed_outbox_ids: tuple[str, ...]
     pending_count: int
     oldest_pending_at: datetime | None
+    oldest_pending_age_seconds: float | None
 
 
 class SQLiteModelUsageAuditOutboxRelay:
@@ -155,8 +157,16 @@ class SQLiteModelUsageAuditOutboxRelay:
             raise ModelUsageAuditRelayError("Foundation event ID exists with different immutable content")
         return True
 
-    def snapshot(self) -> ModelUsageOutboxSnapshot:
-        """Return payload-free delivery health counters for caller-owned monitoring."""
+    def snapshot(self, *, observed_at: datetime | None = None) -> ModelUsageOutboxSnapshot:
+        """Return payload-free delivery counters and oldest-pending age for monitoring.
+
+        observed_at makes age calculations deterministic in tests and consistent
+        across a caller-owned scheduler's health checks.
+        """
+        observed = observed_at or datetime.now(timezone.utc)
+        if not isinstance(observed, datetime) or observed.tzinfo is None or observed.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware")
+        observed = observed.astimezone(timezone.utc)
         row = self.connection.execute(
             """SELECT
                 SUM(CASE WHEN delivery_state='PENDING' THEN 1 ELSE 0 END) AS pending_count,
@@ -164,11 +174,13 @@ class SQLiteModelUsageAuditOutboxRelay:
                 MIN(CASE WHEN delivery_state='PENDING' THEN event_time END) AS oldest_pending_at
             FROM tia_model_usage_audit_outbox"""
         ).fetchone()
-        oldest = row["oldest_pending_at"]
+        oldest = datetime.fromisoformat(row["oldest_pending_at"]) if row["oldest_pending_at"] else None
+        age_seconds = max(0.0, (observed - oldest.astimezone(timezone.utc)).total_seconds()) if oldest else None
         return ModelUsageOutboxSnapshot(
             pending_count=int(row["pending_count"] or 0),
             delivered_count=int(row["delivered_count"] or 0),
-            oldest_pending_at=datetime.fromisoformat(oldest) if oldest else None,
+            oldest_pending_at=oldest,
+            oldest_pending_age_seconds=age_seconds,
         )
 
     def relay_one(self, outbox_id: str) -> bool:
@@ -309,6 +321,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             failed_outbox_ids=tuple(failed),
             pending_count=health.pending_count,
             oldest_pending_at=health.oldest_pending_at,
+            oldest_pending_age_seconds=health.oldest_pending_age_seconds,
         )
 
     def relay_pending(self, *, limit: int = 100) -> int:

@@ -107,6 +107,27 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             self.connection, self.repository, ActorResolver(),
         )
 
+    def test_snapshot_reports_oldest_pending_age_and_relay_batch_carries_it(self):
+        pending = self.relay.pending()
+        self.assertEqual(len(pending), 1)
+        observed_at = datetime.now(timezone.utc) + timedelta(minutes=5)
+        snapshot = self.relay.snapshot(observed_at=observed_at)
+        self.assertEqual(snapshot.pending_count, 1)
+        self.assertIsNotNone(snapshot.oldest_pending_at)
+        expected_age = (observed_at - snapshot.oldest_pending_at).total_seconds()
+        self.assertAlmostEqual(snapshot.oldest_pending_age_seconds, expected_age, places=5)
+
+        batch = self.relay.relay_batch(limit=10)
+        self.assertEqual(batch.delivered_count, 1)
+        self.assertIsNone(batch.oldest_pending_age_seconds)
+        healthy = self.relay.snapshot(observed_at=observed_at)
+        self.assertEqual(healthy.pending_count, 0)
+        self.assertIsNone(healthy.oldest_pending_age_seconds)
+
+    def test_snapshot_rejects_naive_observation_time(self):
+        with self.assertRaisesRegex(ValueError, "timezone-aware"):
+            self.relay.snapshot(observed_at=datetime(2026, 12, 14, 12, 0, 0))
+
     def test_append_then_transport_error_is_confirmed_without_duplicate(self):
         repository = AppendThenRaiseRepository()
         relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())

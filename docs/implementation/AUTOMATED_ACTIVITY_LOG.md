@@ -24513,3 +24513,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5813730951:7c5e6be9dadc6548f469667e198298e1a2749957 -->
+
+## 2026-12-14T03:23:35.963Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686497652
+- First line: Follow-up (2026-12-14): Opened PR #1500 for a distinct post-claim stale-lease path: the lease becomes stale after the atomic invocation claim but before adapter entry, and the terminal `not_executed_stale_lease` audit append fails. The test
+
+<!-- activity-event:comment:7686497652 -->

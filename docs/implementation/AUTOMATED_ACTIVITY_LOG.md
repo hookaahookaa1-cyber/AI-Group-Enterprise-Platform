@@ -24332,3 +24332,13 @@
 - `9baecadddbe6` test(tia): cover destination-fence denial audit failure (#1497)
 
 <!-- activity-event:push:9baecadddbe6821c4396aa37ccd114a905846002 -->
+
+## 2026-12-14T03:18:41.966Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686414414
+- First line: Update (2026-12-14): PR #1497 was merged after exact-head CI completed successfully. Added `test_destination_fence_denial_audit_failure_keeps_adapter_unentered` to characterize the case where the audit sink fails while recording `not_execut
+
+<!-- activity-event:comment:7686414414 -->

@@ -1,9 +1,9 @@
 # TIA Session Handover
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `e285993f367644400ca57420b88614cc1d9d3974`
+**Main commit at latest handover update:** `939986911369ef658ec048ee5c821acdd6fb174d`
 
 ## 1. Purpose
 
@@ -556,3 +556,28 @@ A current source search returns 21 TIA modules with direct `sqlite3` imports. Tw
 - No production ToolRegistry/runtime activation, Supabase schema application, credentials, live provider, paid usage, external transfer, supplier outreach, deployment or gate waiver was performed.
 
 **Next bounded direction:** continue source-to-sink Foundation audit/UoW characterization and reference composition design only within accepted contracts. Do not activate production runtime or cross W1/#521 and #455 gates.
+
+## Live execution checkpoint — TIA EC-08 WP-A validation and evidence reconciliation — 14 December 2026
+
+The following TIA audit-sink validation and ToolBroker denial/replay characterization increments are merged on `main`. They are non-production reference/test coverage and do not accept or migrate the TIA Foundation audit contract.
+
+### Merged batches
+- PR #1497: destination-fence denial audit failure; adapter remains unentered when denial audit append fails.
+- PR #1498: stale-lease denial audit failure; adapter remains unentered.
+- PR #1499: missing atomic lease-claim denial audit failure; adapter remains unentered.
+- PR #1500: post-claim stale-lease terminal audit failure; invocation remains non-replayable.
+- PR #1501: READ_ONLY replay audit failure, including pre-append and append-then-error cases; cached result is not returned on unresolved replay audit, and adapter is not reinvoked.
+- PR #1502: blank required and optional Foundation sink metadata rejected before append.
+- PR #1503: non-string required and optional metadata rejected before append.
+- PR #1504: invalid Group/Company/Business scope identifiers rejected before append; tests assert no event is added.
+
+PR #1504 merged as `939986911369ef658ec048ee5c821acdd6fb174d`. Exact-head validation succeeded for five workflows: TIA Governed Tool Broker Tests, TIA Agent Runtime Tests, Project Activity Ledger, W1 D05 AST Audit Producer Census, and Final Enterprise Batch Acceptance Tests.
+
+The EC-08 integration test execution plan was reconciled to mark the currently identified WP-A characterization rows A01–A06 as covered by source/tests. This is not a claim of one unified test run for all rows and does not prove TIA sink durability, stable semantic event identity, typed append acknowledgement, exact event-ID recovery, complete history/witness, outer-UoW ownership or cross-store atomicity.
+
+### Current implementation boundary and next work
+- `FoundationRegistryToolAuditSink` still calls legacy `append_audit`, creates a fresh `tia-audit:{uuid4()}` on each call, returns no typed receipt and exposes no exact event-ID lookup.
+- D02 EC-08 transition semantics and identity/recovery decisions remain NOT SELECTED / NOT ACCEPTED. D04 field minimization/bounds and D05 actor/effect/scope conditions remain separate dependencies.
+- The FND-079 EC-09 typed-append decision is source-specific and must not be reused as EC-08 authorization.
+- Next permissible work: maintain WP-A regression coverage and prepare/execute only dependency-safe characterization. WP-B/WP-C TIA adapter integration remains blocked until the applicable D02/D04/D05 and Foundation contract decisions are recorded.
+- W1/#521 remains OPEN / BLOCKING; TIA #455 remains OPEN; Issue #1358 remains open. No production runtime activation, provider call, paid use, external transfer, outreach, schema migration, deployment or gate waiver occurred.

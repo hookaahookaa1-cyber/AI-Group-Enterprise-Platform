@@ -7,7 +7,7 @@
 
 ## 1. Decision
 
-AI Group's initial human operating capacity consists of two human principals: the Owner/President (who is also the current sole human Board member/chair, as stated by the Owner) and the Vice President. Both are available as potential human execution resources for business-benefiting tasks that require or materially benefit from a human being.
+AI Group's approved target human operating capacity is two human principals: the Owner/President (who is also the current sole human Board member/chair, as stated by the Owner) and the Vice President. **Current occupancy clarification, 14 December 2026:** the Owner is the only current human participant; the Vice President office is vacant and intended for a future human appointment. Therefore, the two-human pool is a target capacity and is not currently active. The assistant is not a human execution resource and does not count toward the two-human pool. The second human capacity becomes available only after the Owner explicitly appoints the Vice President.
 
 The Group must not assume that human-required work can only be performed by the Owner, nor that the Vice President is limited to executive oversight. Subject to each person's role authority, competence, availability, location, safety and applicable law, the Group may assign a suitable task to either the Owner/President or the Vice President. This applies to tasks of any size or duration—from a brief one-time check or confirmation to substantial on-site or operational work.
 

@@ -1431,3 +1431,12 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-db-resilience-work-package:1fbc09598f5974e60a13f736141a573ec595e44a -->
+
+## 2026-12-14T22:14:24.192Z — Issue #1529 opened: TIA DB3: Supabase–Neon replication, restore and controlled failover acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: open
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1529
+
+<!-- activity-event:issue:opened:7012635291:2026-12-14T22:14:13Z -->

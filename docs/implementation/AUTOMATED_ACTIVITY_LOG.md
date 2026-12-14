@@ -24486,3 +24486,11 @@
 - First line: Update (2026-12-14): PR #1499 merged after exact-head CI passed. Added `test_missing_atomic_lease_claim_denial_audit_failure_keeps_adapter_unentered`, covering a policy-bound invocation ledger that lacks `claim_fenced` and an audit sink tha
 
 <!-- activity-event:comment:7686489647 -->
+
+## 2026-12-14T03:23:19.723Z — Git ref create: branch tests/tia-ec08-post-claim-stale-lease-audit-failure
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tests/tia-ec08-post-claim-stale-lease-audit-failure:903ced16bce93de527dcf317c1eaf446c6f0be29 -->

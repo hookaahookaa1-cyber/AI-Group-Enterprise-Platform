@@ -25564,3 +25564,11 @@
 - `038cd861b145` docs(governance): register raw-actor facade retirement decision
 
 <!-- activity-event:push:038cd861b145d7ecdb821e875daabef4d81d9d53 -->
+
+## 2026-12-14T04:30:27.640Z — Push to refs/heads/fix/w1-remove-raw-actor-foundation-facade: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `467d9de709c1` docs(w1): revalidate EC-02 caller matrix after raw facade retirement
+
+<!-- activity-event:push:467d9de709c166fc55b279d00196a224f79af23a -->

@@ -62,10 +62,10 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
         try:
             with publisher.cursor() as cur:
                 cur.execute(
-                    sql.SQL("CREATE ROLE {} LOGIN REPLICATION PASSWORD %s").format(
-                        sql.Identifier(replication_role)
-                    ),
-                    ("tia_repl",),
+                    sql.SQL("CREATE ROLE {} LOGIN REPLICATION PASSWORD {}").format(
+                        sql.Identifier(replication_role),
+                        sql.Literal("tia_repl"),
+                    )
                 )
                 role_created = True
                 cur.execute(
@@ -109,10 +109,13 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
                 # CREATE SUBSCRIPTION must run outside a transaction block.
                 cur.execute(
                     sql.SQL(
-                        "CREATE SUBSCRIPTION {} CONNECTION %s PUBLICATION {} "
+                        "CREATE SUBSCRIPTION {} CONNECTION {} PUBLICATION {} "
                         "WITH (copy_data = true, create_slot = true)"
-                    ).format(sql.Identifier(subscription), sql.Identifier(publication)),
-                    (SUBSCRIPTION_CONNINFO,),
+                    ).format(
+                        sql.Identifier(subscription),
+                        sql.Literal(SUBSCRIPTION_CONNINFO),
+                        sql.Identifier(publication),
+                    )
                 )
                 subscription_created = True
 

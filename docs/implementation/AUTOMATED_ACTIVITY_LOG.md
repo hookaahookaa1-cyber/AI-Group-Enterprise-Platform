@@ -26561,3 +26561,11 @@
 - `d36442743b64` Remove unused test import
 
 <!-- activity-event:push:d36442743b646c7e25e48cac4bf165486cc3a106 -->
+
+## 2026-12-14T15:47:54.106Z — Push to refs/heads/tia/wp-a-foundation-jit-secret-adapter-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f55fcead596` Document TIA Foundation JIT adapter decorator
+
+<!-- activity-event:push:5f55fcead596863ba48c437cb3d59c67630abf4e -->

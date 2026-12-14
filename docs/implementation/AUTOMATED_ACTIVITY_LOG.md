@@ -25273,3 +25273,11 @@
 - `748c42d1b57a` docs(bootstrap): record current unstaffed organization model
 
 <!-- activity-event:push:748c42d1b57a0b9f125a76e87526f93c0052067a -->
+
+## 2026-12-14T04:18:05.147Z — Push to refs/heads/docs/owner-decision-unstaffed-interim-role-substitution: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `54fef3b5f556` docs(tia): clarify interim role substitution in delegation
+
+<!-- activity-event:push:54fef3b5f55632579ed8a42342c794815b5764f8 -->

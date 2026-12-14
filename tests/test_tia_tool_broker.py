@@ -544,6 +544,47 @@ class ToolBrokerTests(unittest.TestCase):
             (context.task.task_id,),
         ).fetchone())
 
+    def test_stale_lease_denial_audit_failure_keeps_adapter_unentered(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, False], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-stale-denial-audit-failure",
+            fencing_generation=12, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        audit = FakeAudit(
+            fail_outcome="not_executed_stale_lease",
+            fail_before_append=True,
+        )
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+
+        with self.assertRaisesRegex(
+            ToolBrokerError, "Task lease fence rejected invocation entry but its denial audit failed",
+        ):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {"query": "sentinel"},
+                idempotency_key="stale-lease-audit-failure",
+            ))
+
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+        self.assertIsNone(ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
     def test_human_approval_does_not_replace_destination_fencing_for_governed_external_effect(self):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         policy = AgentExecutionPolicy(

@@ -585,6 +585,57 @@ class ToolBrokerTests(unittest.TestCase):
             (context.task.task_id,),
         ).fetchone())
 
+    def test_missing_atomic_lease_claim_denial_audit_failure_keeps_adapter_unentered(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        inner_ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True], db=inner_ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-no-atomic-claim",
+            fencing_generation=13, lease_validator=validator,
+        )
+
+        class ClaimOnlyLedger:
+            def __init__(self, inner):
+                self.inner = inner
+                self.connection = inner.connection
+
+            def claim(self, **kwargs):
+                return self.inner.claim(**kwargs)
+
+        ledger = ClaimOnlyLedger(inner_ledger)
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        audit = FakeAudit(
+            fail_outcome="not_executed_fence_unavailable",
+            fail_before_append=True,
+        )
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+
+        with self.assertRaisesRegex(
+            ToolBrokerError, "lacks an atomic lease-claim ledger and its denial audit failed",
+        ):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {"query": "sentinel"},
+                idempotency_key="missing-atomic-claim-audit-failure",
+            ))
+
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+        self.assertIsNone(inner_ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
     def test_human_approval_does_not_replace_destination_fencing_for_governed_external_effect(self):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         policy = AgentExecutionPolicy(

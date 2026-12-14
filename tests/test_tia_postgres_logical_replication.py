@@ -195,6 +195,20 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
                 1,
                 "subscriber identity sequence should remain at its local start value",
             )
+
+            # Promotion rehearsal: reseed the subscriber sequence above the
+            # source's last allocated value before permitting writes.
+            with subscriber.cursor() as cur:
+                cur.execute(
+                    "SELECT setval(%s::regclass, %s, true)",
+                    (subscriber_sequence, publisher_sequence_value),
+                )
+                cur.execute(
+                    "SELECT nextval(%s::regclass)",
+                    (subscriber_sequence,),
+                )
+                promoted_next_value = cur.fetchone()[0]
+            self.assertGreater(promoted_next_value, publisher_sequence_value)
         finally:
             if subscription_created:
                 try:

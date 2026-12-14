@@ -25,17 +25,26 @@ This document does not claim that the two hosted projects are currently synchron
 
 Supabase is not the recovery source for a Supabase outage. In that scenario Neon is the candidate recovery target. Conversely, Neon failure or corruption is recovered from the authoritative Supabase primary while Supabase remains healthy.
 
-### 2.2 Replication mechanism remains an implementation decision
+### 2.2 Replication mechanism — native logical replication candidate
 
-Reuse the existing provider-neutral PostgreSQL adapter, migration descriptors/runner and Unit-of-Work contracts. Select and implement the least-complex safe replication mechanism after validating provider capabilities and failure semantics. The design must support:
+The first mechanism to prove in disposable CI is **native PostgreSQL logical replication from Supabase (publisher) to Neon (subscriber)**. This reuses PostgreSQL's publisher/subscriber protocol rather than adding a second application persistence adapter or writing each business transaction independently to both databases.
 
-- initial consistent snapshot/bootstrap;
-- ordered change delivery or equivalent consistency guarantees;
-- stable event/transaction identity and idempotent apply;
-- retry/reconciliation without blind replay;
-- replication lag and last-confirmed watermark visibility;
-- schema-version compatibility and controlled resnapshot/rebuild;
-- explicit handling of partial writes and ambiguous commit outcomes.
+Provider documentation supports this direction:
+
+- Supabase documents publication + replication-slot setup on its database and `CREATE SUBSCRIPTION` on an external PostgreSQL destination. It requires a direct source connection (not a Supavisor pooler) and IPv6 support at the destination, or the Supabase IPv4 add-on: [Supabase external Postgres replication](https://supabase.com/docs/guides/database/postgres/setup-replication-external).
+- Neon documents replication from another PostgreSQL provider into Neon using the native publisher/subscriber model. The destination schema must exist before subscription creation: [Neon Postgres-to-Neon replication](https://github.com/neondatabase/website/blob/main/content/docs/guides/logical-replication-postgres-to-neon.md).
+- PostgreSQL documents ordered transactional application within one subscription and the limitations below: [logical replication](https://www.postgresql.org/docs/18/logical-replication.html), [restrictions](https://www.postgresql.org/docs/18/logical-replication-restrictions.html), and [conflicts](https://www.postgresql.org/docs/18/logical-replication-conflicts.html).
+
+This is a **candidate for the data-copy/streaming layer**, not a complete HA or failover product. Important constraints:
+
+- DDL/schema definitions are not replicated. The same compatible schema must be deployed to Neon through the governed migration process before new rows/columns are published; schema evolution needs an ordered, tested rollout.
+- Sequence state is not replicated. Before Neon accepts writes after promotion, every owned sequence must be reseeded safely above the replicated data high-water mark.
+- Replication conflicts can stop the apply worker and require explicit resolution. Neon must remain read-only for application traffic while it is a subscriber.
+- Replication slots retain source WAL while the subscriber is behind. Lag/slot-WAL monitoring and a bounded recovery/resnapshot procedure are required to prevent unbounded source storage growth.
+- Supabase's direct replication connection, network/IPv6 reachability, role grants, publication table selection and provider-specific slot limits must be proven in a separately approved hosted exercise.
+- A one-way subscription does not itself promote Neon, fence Supabase, route application connections, or safely reverse replication for failback.
+
+The disposable CI test added with this package proves only the native PostgreSQL mechanics: initial snapshot, ordered INSERT/UPDATE/DELETE delivery, and the non-replication of identity-sequence state. It does not prove Supabase/Neon service compatibility or automated failover.
 
 Do not represent independent commits to two PostgreSQL servers as one distributed transaction.
 
@@ -43,28 +52,20 @@ Do not represent independent commits to two PostgreSQL servers as one distribute
 
 The repository already contains substantial PostgreSQL work that must be reused rather than rebuilt:
 
-- TIA business repository families have provider-neutral ports and PostgreSQL implementations recorded as accepted through #1360 in the persistence inventory.
-- The provider-neutral schema migration contract and PostgreSQL migration runner exist; migration ordering, checksums, drift/ahead checks and runner-owned transaction behavior are the required contract.
-- PostgreSQL Repository Unit of Work exists and checks exact physical connection identity for registered repositories; it reports COMMITTED / ROLLED_BACK / UNKNOWN.
-- Shared repository conformance and disposable PostgreSQL 17 CI were used for accepted DB2 slices.
+- TIA business repository families have provider-neutral ports and PostgreSQL implementations recorded as accepted through #1360.
+- PostgreSQL Agent/Runtime adapters now exist for task/lease persistence, tool invocation fencing, model invocation lifecycle, Business-scoped model usage guard, model-usage audit relay, provider reconciliation/usage overruns, and the governed Discovery Candidate destination. The bounded PostgreSQL task → workforce/capability claim → invocation → ToolBroker → Discovery write path has dedicated integration coverage.
+- The PostgreSQL migration runner and Repository Unit of Work exist. The UoW verifies exact physical connection identity and reports COMMITTED / ROLLED_BACK / UNKNOWN.
+- The latest recorded PostgreSQL Persistence Conformance result on the #1521 exact head was **492 passed**; the PR record also reports TIA Agent Runtime and Final Enterprise Batch success.
 
-This does **not** close the remaining Agent/Runtime inventory, prove that all Foundation and TIA participants share one PostgreSQL transaction, or provide a replication/failover service.
+This does **not** prove that all Foundation audit/identity/session/permission participants are accepted in one production runtime composition, close the remaining indirect SQLite consumer census, or provide hosted replication/failover.
 
 ## 4. Remaining blockers and explicit non-claims
 
 ### 4.1 TIA Agent/Runtime
 
-Issue #1358 remains open. The inventory must classify every direct SQLite consumer, including:
+Issue #1358 remains open, but the main remaining risk is no longer simply the absence of PostgreSQL adapters. The remaining work is to finish the complete direct/indirect SQLite connection-consumer census, reconcile every transaction owner, and prove the Foundation/TIA identity, authorization, workforce, approval, audit and runtime composition boundary. The SQLite runtime builder remains a reference composition; the PostgreSQL adapters are still explicit-injection components rather than an accepted production runtime.
 
-- agent task store and attempt history;
-- tool invocation ledger;
-- model invocation ledger;
-- model usage guard and lifecycle events;
-- model usage audit outbox and relay;
-- reconciliation and usage-overrun stores;
-- remaining runtime-local persistence.
-
-Preserve lease fencing, idempotency, no-blind-replay, exact Group/Company/Business scope, provider usage approvals and audit redaction. Do not migrate a runtime store until its transaction participants and Foundation dependencies are proven.
+Preserve lease fencing, idempotency, no-blind-replay, exact Group/Company/Business scope, provider usage approvals and audit redaction. Do not activate a runtime composition until the required Foundation participants and W1 gates are accepted.
 
 ### 4.2 Foundation
 
@@ -88,6 +89,7 @@ The implementation PR must add or extend automated tests for the following. Each
 | Ambiguous commit | lost COMMIT acknowledgement; outcome UNKNOWN; read-back/reconciliation; no blind non-idempotent retry | injected failure test + final state assertions |
 | Runtime persistence | task leases/fencing; invocation idempotency; reservation lifecycle; outbox atomicity; restart/reopen | #1358 inventory and failure matrix |
 | Replication | initial snapshot; duplicate delivery; out-of-order delivery; retry after crash; partial batch; poison event; schema mismatch | stable watermarks, idempotent final state |
+| Logical replication | initial snapshot; ordered INSERT/UPDATE/DELETE; subscription health; slot/lag visibility; schema mismatch; apply-worker conflict; sequence state not replicated | disposable publisher/subscriber CI report; no hosted provider claim |
 | Recovery | restore from verified checkpoint; checksum/count comparison; application invariants; stale checkpoint rejection | restore report and mismatch rejection |
 | Failover | primary unavailable; lag above threshold; stale primary write rejection; promotion; exactly-one-writer invariant | state-machine trace and RPO measurement |
 | Failback | primary returns; reconcile secondary-originated writes; fence secondary; validate; switch writer | state-machine trace and no split-brain proof |
@@ -136,3 +138,18 @@ The package can be marked **operationally accepted** only after a separate Owner
 | Production readiness | NOT CLAIMED |
 
 **Evidence rule:** a document, design, or passing SQLite test is not proof of hosted PostgreSQL behavior. Record exact commit SHA, CI run, database version, environment isolation, test results and defects for every acceptance claim.
+
+
+## 9. Native logical replication — implementation checkpoint
+
+**Selected for disposable CI validation:** PostgreSQL 17 publisher → PostgreSQL 17 subscriber using a dedicated replication role, publication, replication slot and subscription. The publisher service starts with `wal_level=logical`, bounded replication slots and WAL senders. The test uses synthetic data only.
+
+The test asserts:
+- the initial snapshot reaches the subscriber;
+- subsequent INSERT, UPDATE and DELETE operations arrive in publisher order;
+- the subscriber's identity sequence remains at its local start value, demonstrating why sequence reseeding is a mandatory promotion step.
+
+The workflow change adds a second disposable PostgreSQL service and the test module to the existing PostgreSQL Persistence Conformance workflow. It does not touch Supabase or Neon hosted projects. The CI result is pending until GitHub Actions reports the exact PR-head run.
+
+**Provider-specific validation still required:** verify Supabase publisher privileges/settings/IPv6/slot behavior and Neon subscriber permissions/connection behavior in a separately authorized non-production hosted exercise. Do not activate logical replication on the connected Neon project: Neon documents that enabling logical replication on a Neon project is an irreversible setting change and may restart computes; for this publisher-to-Neon-subscription direction, the Neon destination is the subscriber and its destination setup does not require enabling Neon as a publisher.
+

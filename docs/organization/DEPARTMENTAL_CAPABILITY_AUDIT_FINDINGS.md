@@ -1,7 +1,8 @@
 # Departmental Capability Audit — Initial Repository Findings
 
-**As-of:** 28 November 2026  
-**Status:** Preliminary evidence report from current-main repository inspection and source documents  
+**Original audit baseline:** 28 November 2026  
+**Last update:** 14 December 2026  
+**Status:** Preliminary evidence report with dated current-main reconciliations and the AG-DSHC-001 contract-design closure  
 **Companion documents:** Departmental Capability Audit, Capability Register, D01–D09 DOS.
 
 ## 1. Executive finding
@@ -408,3 +409,25 @@ See W0 source register §6.83. No provider, credential, data transfer, legal det
 - **AD-063:** research-source trust/provenance controls exist; dedicated disinformation/influence-risk workflow is not established.
 - **AD-064:** technical incident records exist; enterprise crisis command and cross-company emergency coordination are not established.
 - **Status:** supporting primitives only; full architecture coverage and operational readiness remain unverified.
+
+
+## 33. D01–D09 service and handoff contract closure — 2026-12-14
+
+**Decision:** AG-DSHC-001 v1.0.0 is approved under the Owner-delegated interim departmental decision-surrogate authority for internal service/interface design. It closes the minimum common D01–D09 service semantics, inputs/outputs, acceptance rules, authority boundaries and six existing cross-department scenario bindings. Canonical document: `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md`.
+
+**Reused source contracts:** Group TaskRecord remains the WorkItem SoR; TaskExecutionEnvelope is the immutable creation-time requirements snapshot; DepartmentCapabilityCatalog remains the service/task/prompt/tool/evaluation definition boundary; HandoffRecord remains the explicit receiving-acceptance boundary; Foundation remains authoritative for identity/scope/permissions/approvals. TIA AgentTaskEnvelope/Result, EventEnvelope, Assignment, Review/Approval and task output remain distinct. No new task entity, event system, service architecture, department, permission or agent is created.
+
+**Closure classification:**
+- Contract-design closure: **APPROVED UNDER DELEGATION**.
+- Runtime/catalog readiness: **NOT ACCEPTED**.
+- Production operation: **NOT ESTABLISHED**.
+
+**Material implementation blockers confirmed from current-main source review:**
+1. D01 has four services, four task definitions, four prompt packages, 18 versioned tool manifests and four evaluation suites; all remain Draft.
+2. Bounded seed inspection identifies D01 only; D02–D09 package seed coverage is not evidenced.
+3. Catalog approval cases/events and API exist, but no authoritative bridge projects an approved case into the immutable `CatalogStatus.APPROVED` catalog snapshot required by the package binder.
+4. Existing task/handoff reference services are not production-composed; Foundation permissions, trusted context, durable storage, evidence provider, scheduler and runtime remain dependencies.
+5. Handoff acceptance does not automatically assign/start the receiving task; this remains a separate authorized operation.
+6. W1/#521, W2 and W0–W7 gates remain controlling; this document does not authorize TIA production integration or close Issue #455.
+
+**Operational effect:** the assistant may continue delegated internal work across all nine departments using the closed interface contracts without waiting for department Agents. Production/runtime activation and reserved actions remain separately gated. No department/human review is claimed to have occurred.

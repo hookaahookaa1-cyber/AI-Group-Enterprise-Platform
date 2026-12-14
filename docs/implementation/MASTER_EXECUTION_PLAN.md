@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.01 — Integrated AI Group ↔ TIA MVP execution package (2026-12-14)
+**Version:** 4.02 — Integrated AI Group ↔ TIA MVP execution package and D01–D09 service-contract closure (2026-12-14)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this PR increment:** `2dd8fdfcc64dc9344166308609c8833c21b589b1` (2026-12-13; refreshed live before this documentation increment)
+**Current main HEAD before this PR increment:** `76c5c704f7438a86fb4e38ca3a1a9061fa15957d` (2026-12-14; exact base for this contract documentation increment)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3764,3 +3764,14 @@ Prove one internal operating loop: TIA is registered as a consuming project of A
 ### Production-readiness timing
 
 Apply controls when the workload first needs them: secret/classification/rate-limit controls before provider calls; data-transfer approval before real TIA data leaves the Group boundary; durable distributed quota/lease/idempotency before multi-instance workers; Foundation identity, audit, database transaction, backup/restore, monitoring and incident runbooks before controlled real-record operation; W0–W7/TIA acceptance, security/recovery/performance/cost evidence and explicit Owner cutover before production launch. A preview deployment is not production acceptance.
+
+
+## 33. D01–D09 service and handoff contract closure — 2026-12-14
+
+AG-DSHC-001 v1.0.0 is approved under delegated authority for internal interface design. It closes the minimum service input/output/acceptance semantics for D01–D09, the common WorkItem/TaskExecutionEnvelope usage, explicit handoff receipt rules, cross-department ownership and the six existing scenario bindings. Canonical source: `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md`.
+
+**What is unblocked:** delegated internal analysis, service design, contract mapping, documentation, reversible implementation and test preparation can continue across all nine departments without waiting for production department Agents or routine Owner decisions.
+
+**What remains blocked/gated:** D01 packages remain Draft; D02–D09 catalogue seed coverage is not evidenced by the bounded inspection; catalog approval lacks an authoritative immutable Approved-catalog projection; Foundation W1/#521, W2, production persistence/evidence/scheduler/runtime and required permissions remain separate prerequisites. Handoff acceptance does not auto-assign/start the receiving task. W0–W7 and TIA #455 remain unchanged. No production, external side effect, paid provider, credential, legal/tax opinion or reserved action is authorized by this contract closure.
+
+The next dependency-safe work is W1/#521 first, then the catalog approval projection and nine department P0 package definitions, followed by integrated synthetic acceptance scenarios. See the canonical contract document for exact boundaries and sequence.

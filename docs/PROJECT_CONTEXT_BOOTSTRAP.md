@@ -63,6 +63,7 @@ Use this precedence when sources conflict:
 
 Primary references:
 - `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical living execution plan and W0–W7 status.
+- `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md` — canonical D01–D09 internal service interfaces, handoff acceptance rules, ownership boundaries and contract-closure status.
 - `docs/strategy/PARALLEL_AI_GROUP_TIA_DELIVERY_CHARTER.md` — DEC-PROGRAM-001 parallel workstream authority and TIA capability baseline.
 - `docs/implementation/AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md` — AG-TIA-MVP-INT-001 dependency map, milestones, production-readiness timing and Owner-input schedule.
 - `docs/architecture/` and `docs/decisions/` — governing architecture and decisions; inspect the exact relevant records before changing a boundary.

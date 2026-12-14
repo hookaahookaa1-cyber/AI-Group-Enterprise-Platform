@@ -308,3 +308,25 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49340662699:1:success -->
+
+## 2026-12-14T16:54:49.627Z — Push to refs/heads/main: 15 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5b34cd2d088` feat(tia): compose Gemini adapter into existing provider registry
+- `aa179405c595` test(tia): verify routed Gemini registration and Foundation JIT
+- `3e8fe3b0f792` docs(tia): refresh WP-A handover in AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md
+- `90272fbc97b4` docs(tia): refresh WP-A handover in TIA_ROUTED_PROVIDER_ADAPTER_REGISTRY.md
+- `57ed3c595901` docs(tia): refresh WP-A handover in PHASE_TRACKER.md
+- `03e0a699b747` docs(tia): refresh WP-A handover in TIA_SESSION_HANDOVER.md
+- `9b2ede2430b5` test(tia): enforce confidential prompt exclusion from Gemini Free
+- `b3625949eda9` docs(tia): record Gemini Free classification boundary in DEC-TIA-WPA-001_GEMINI_INTERACTIONS_ADAPTER.md
+- `8472583e5eb8` docs(tia): record Gemini Free classification boundary in ADR-004-GEMINI-MODEL-POOLS.md
+- `49d76d59baea` docs(tia): record Gemini Free classification boundary in AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md
+- `b0faa8e89917` docs(tia): record Gemini Free classification boundary in TIA_ROUTED_PROVIDER_ADAPTER_REGISTRY.md
+- `e05868660995` docs(tia): record Gemini Free classification boundary in PHASE_TRACKER.md
+- `c9cff31bb0ac` docs(tia): record Gemini Free classification boundary in TIA_SESSION_HANDOVER.md
+- `cdc4138637a0` test(tia): assert nested diagnostic provider usage metadata
+- `7b517cb47c0d` feat(tia): register Gemini adapter through Foundation JIT
+
+<!-- activity-event:push:7b517cb47c0d3eba5e78cfd62be4317201702378 -->

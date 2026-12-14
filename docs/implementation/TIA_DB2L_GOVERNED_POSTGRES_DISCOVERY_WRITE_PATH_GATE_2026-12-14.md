@@ -61,7 +61,7 @@ The SQLite destination contract remains the reference. PR #1488 now provides its
 
 ## 5. Decision
 
-**Next remaining increment:** prove a provider-neutral PostgreSQL reference runtime composition that connects the task store, resolver, invocation ledger, ToolBroker, request repository and destination adapter without crossing Foundation audit/UoW boundaries. Production runtime wiring remains blocked by W1 / #521 and TIA production gate #455.
+**Next remaining increment:** close the separately governed Foundation audit/UoW and production composition evidence before any production wiring. A reference composition may be tested with explicit test credentials and sinks, but it must not imply W1 acceptance. Production runtime wiring remains blocked by W1 / #521 and TIA production gate #455.
 
 
 ## 6. Subsequent implementation results — 14 December 2026
@@ -95,3 +95,28 @@ Merged to `main` as `351ee45297701fa3f629031b25e0eb7e4db9c180`.
 - Foundation audit/UoW participation, complete production identity/authorization composition, recovery and operational acceptance remain separately gated.
 - No live research provider, external transfer, paid usage, supplier outreach, Supabase production schema change or deployment was activated.
 - W1 / Issue #521 remains OPEN and blocking; TIA production gate / Issue #455 remains OPEN. Issue #1358 remains OPEN until its complete inventory and cross-store acceptance criteria are satisfied.
+
+
+### PR #1490 — PostgreSQL ToolBroker transaction lifecycle
+
+Merged to `main` as `41e5620fe51081f3ae11f501735332ee5d18cf2f`.
+
+- Standalone PostgreSQL task lease/attempt validators own a short read transaction only when the connection is idle.
+- Calls made inside the fenced invocation claim or destination transaction join the caller transaction without committing it.
+- ToolBroker integration tests prove successful candidate invocation completion and the lost-destination-commit path: destination candidate persists, invocation becomes `outcome_unknown`, and same-key replay is blocked.
+- Exact-head PostgreSQL 17 conformance: **490 passed**; TIA Agent Runtime, Final Enterprise Batch, Census and Project Activity Ledger checks succeeded.
+
+### PR #1491 — real Foundation/Group workforce integration
+
+Merged to `main` as `55680c7870c045abe3a3fc0d714d7231e3b25f73`.
+
+- Integration tests use the actual `PostgreSQLFoundationWorkforceRepository`, `PostgreSQLFoundationWorkforcePort`, `PostgreSQLAgentCapabilityRepository` and `TIAWorkforceCandidateResolver`.
+- Proves exact Business assignment, active virtual identity, principal binding, capability evidence, capacity reservation, task lease/fencing and the same-connection fenced invocation claim.
+- Proves retry releases capacity and a wrong Business assignment fails closed without reservation.
+- Exact-head PostgreSQL 17 conformance: **492 passed**; Final Enterprise Batch and Project Activity Ledger checks succeeded.
+
+### Updated bounded result
+
+The tested PostgreSQL reference path now covers real Foundation/Group workforce resolution → PostgreSQL task claim and capacity reservation → fenced invocation ledger → ToolBroker → PostgreSQL Discovery Candidate destination, including commit-acknowledgement loss and no-blind-replay behavior.
+
+This is still not production runtime composition. Foundation ToolAuditSink actor identity/typed append acknowledgement, complete witnessed audit history, recovery and independent failure-domain requirements remain governed W1 work. No production activation, provider call, external transfer, paid usage, outreach, Supabase production schema change or deployment was performed. Issue #1358 remains open until its full cross-store audit/UoW and runtime-composition acceptance criteria are met.

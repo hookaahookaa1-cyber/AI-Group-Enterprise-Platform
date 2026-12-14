@@ -25265,3 +25265,11 @@
 - `e1080d17c0d4` docs(agents): restore DEC-AUTH-004 at startup
 
 <!-- activity-event:push:e1080d17c0d4807bc3c5cea5cb8d1b3dec3639f0 -->
+
+## 2026-12-14T04:18:05.399Z — Push to refs/heads/docs/owner-decision-unstaffed-interim-role-substitution: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `748c42d1b57a` docs(bootstrap): record current unstaffed organization model
+
+<!-- activity-event:push:748c42d1b57a0b9f125a76e87526f93c0052067a -->

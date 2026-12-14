@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from tia.agents.model_pool import (
     ModelPoolConfig,
+    ModelPoolConfigurationError,
     ModelPoolKey,
     ModelPoolManager,
     ModelPoolUnavailable,
@@ -110,7 +111,9 @@ class ModelPoolManagerTests(unittest.TestCase):
         binding = ModelExecutionTargetBinding(
             target_id="lite", provider_id="google", model_id=self.lite.model_id,
             contract_version="1.0.0", capabilities=("structured_output",),
-            configuration_identity="config-hash",
+            configuration_identity="config-hash", provider_account_id="google-account-a",
+            provider_project_id="google-project-a", quota_scope_id="google-project-a",
+            api_surface="gemini.generateContent", secret_reference_id="secret://group/tia/google-gemini",
         )
         request = ModelRequest(
             task_id="task-1", role_id="role-1", correlation_id="corr-1",
@@ -128,6 +131,26 @@ class ModelPoolManagerTests(unittest.TestCase):
         self.assertFalse(self.manager.is_available(self.lite))
         self.assertTrue(self.manager.is_available(self.advanced))
         self.assertEqual(self.manager.snapshot(self.lite).in_flight, 0)
+
+    def test_target_quota_scope_must_match_pool_key(self):
+        adapter = FakeAdapter()
+        pooled = PooledModelAdapter(adapter, self.manager, self.lite)
+        binding = ModelExecutionTargetBinding(
+            target_id="lite", provider_id="google", model_id=self.lite.model_id,
+            contract_version="1.0.0", capabilities=("structured_output",),
+            configuration_identity="config-hash", quota_scope_id="different-project",
+            api_surface="gemini.generateContent", secret_reference_id="secret://group/tia/google-gemini",
+        )
+        request = ModelRequest(
+            task_id="task-2", role_id="role-1", correlation_id="corr-2",
+            system_instruction="Return structured output", input_contract="Input",
+            input_payload={"value": "x"}, constraints=(), output_contract="Output",
+            max_output_tokens=128, deadline_at=datetime.now(timezone.utc) + timedelta(minutes=1),
+            target_binding=binding,
+        )
+        with self.assertRaisesRegex(ModelPoolConfigurationError, "quota scope"):
+            asyncio.run(pooled.generate(request, execution_context=object()))
+        self.assertEqual(adapter.calls, 0)
 
     def test_pool_readiness_callback_tracks_cooldown(self):
         check = self.manager.readiness_check(self.lite)

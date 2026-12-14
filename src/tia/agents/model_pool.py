@@ -240,6 +240,8 @@ class PooledModelAdapter:
     async def assert_target(self, binding: ModelExecutionTargetBinding) -> bool:
         if (binding.provider_id, binding.model_id) != (self._key.provider_id, self._key.model_id):
             return False
+        if binding.quota_scope_id is not None and binding.quota_scope_id != self._key.quota_scope_id:
+            return False
         if not self._pool_manager.is_available(self._key):
             return False
         return await self._adapter.assert_target(binding)
@@ -252,6 +254,8 @@ class PooledModelAdapter:
             self._key.provider_id, self._key.model_id,
         ):
             raise ModelPoolConfigurationError("request target does not match this model pool")
+        if binding.quota_scope_id is not None and binding.quota_scope_id != self._key.quota_scope_id:
+            raise ModelPoolConfigurationError("request target quota scope does not match this model pool")
         self._pool_manager.acquire(self._key)
         try:
             response = await self._adapter.generate(request, execution_context=execution_context)

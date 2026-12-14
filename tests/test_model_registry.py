@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import unittest
 
@@ -15,7 +16,10 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
         self.store = SQLiteModelConfigurationStore(self.db)
         self.targets = (
             ModelTarget("gemini", "google", "gemini-flash-lite", ModelTier.FREE,
-                        (DataClassification.PUBLIC, DataClassification.INTERNAL)),
+                        (DataClassification.PUBLIC, DataClassification.INTERNAL),
+                        provider_account_id="google-account-a", provider_project_id="google-project-a",
+                        quota_scope_id="google-project-a", api_surface="gemini.generateContent",
+                        secret_reference_id="secret://group/tia/google-gemini"),
             ModelTarget("gpt", "openai", "gpt-model", ModelTier.PAID,
                         (DataClassification.PUBLIC, DataClassification.INTERNAL, DataClassification.BUSINESS_CONFIDENTIAL)),
         )
@@ -71,6 +75,12 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
         self.assertEqual(current.version, 1)
         self.assertEqual(current.routes, self.routes)
         self.assertEqual(current.created_by, "OWNER-1")
+        target = current.targets[0]
+        self.assertEqual(target.provider_account_id, "google-account-a")
+        self.assertEqual(target.provider_project_id, "google-project-a")
+        self.assertEqual(target.quota_scope_id, "google-project-a")
+        self.assertEqual(target.api_surface, "gemini.generateContent")
+        self.assertEqual(target.secret_reference_id, "secret://group/tia/google-gemini")
 
     def test_optimistic_concurrency_rejects_stale_admin_screen(self):
         self.save()
@@ -100,6 +110,31 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
         )
         audit = self.store.list_audit("GROUP-1")
         self.assertEqual([item["action"] for item in audit], ["rollback:1", "save"])
+
+    def test_legacy_snapshot_without_provider_identity_remains_readable(self):
+        payload = {
+            "targets": [{
+                "target_id": "legacy-local",
+                "provider_id": "local",
+                "model_id": "legacy-model",
+                "tier": "local",
+                "allowed_classifications": ["public"],
+                "enabled": True,
+            }],
+            "routes": [{
+                "workload_id": "legacy-workload",
+                "primary_target_id": "legacy-local",
+                "fallback_target_ids": [],
+            }],
+        }
+        self.db.execute(
+            "INSERT INTO ai_model_config_versions VALUES (?,?,?,?,?,?,?)",
+            ("LEGACY", 1, json.dumps(payload), "2026-12-01T00:00:00+00:00",
+             "OWNER-1", "legacy snapshot", "save"),
+        )
+        snapshot = self.store.get_version("LEGACY", 1)
+        self.assertIsNone(snapshot.targets[0].quota_scope_id)
+        self.assertIsNone(snapshot.targets[0].secret_reference_id)
 
     def test_missing_scope_and_invalid_versions_fail_clearly(self):
         with self.assertRaises(ModelConfigurationNotFound):

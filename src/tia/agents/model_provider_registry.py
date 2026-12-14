@@ -154,6 +154,10 @@ class ModelProviderAdapterRegistry:
             raise ModelAdapterRegistryError("disabled model targets cannot be resolved")
         if target.tier == ModelTier.PAID:
             raise ModelAdapterRegistryError("paid targets are disabled in the routed execution path")
+        if target.tier == ModelTier.FREE and not target.has_provider_execution_identity:
+            raise ModelAdapterRegistryError(
+                "free provider targets require quota scope, API surface and logical secret reference"
+            )
         registration = self._registrations.get((target.provider_id, target.adapter_contract_version))
         if registration is None:
             raise ModelAdapterRegistryError("selected provider has no adapter registered for the required contract version")
@@ -565,6 +569,11 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             "capabilities": registration.capabilities,
             "tier": selection.target.tier.value,
             "allowed_classifications": sorted(item.value for item in selection.target.allowed_classifications),
+            "provider_account_id": selection.target.provider_account_id,
+            "provider_project_id": selection.target.provider_project_id,
+            "quota_scope_id": selection.target.quota_scope_id,
+            "api_surface": selection.target.api_surface,
+            "secret_reference_id": selection.target.secret_reference_id,
         }, sort_keys=True, separators=(",", ":"), allow_nan=False)
         binding = ModelExecutionTargetBinding(
             target_id=selection.target.target_id,
@@ -573,6 +582,11 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             contract_version=registration.contract_version,
             capabilities=registration.capabilities,
             configuration_identity=hashlib.sha256(configuration.encode("utf-8")).hexdigest(),
+            provider_account_id=selection.target.provider_account_id,
+            provider_project_id=selection.target.provider_project_id,
+            quota_scope_id=selection.target.quota_scope_id,
+            api_surface=selection.target.api_surface,
+            secret_reference_id=selection.target.secret_reference_id,
         )
         usage_identity = None
         if self.model_usage_guard is not None:

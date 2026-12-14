@@ -95,7 +95,10 @@ class TIAProviderRegistryTests(unittest.TestCase):
         )
         self.targets = (
             ModelTarget("target-a", "provider-a", "model-a", ModelTier.LOCAL,
-                        (DataClassification.BUSINESS_CONFIDENTIAL,)),
+                        (DataClassification.BUSINESS_CONFIDENTIAL,),
+                        provider_account_id="account-a", provider_project_id="project-a",
+                        quota_scope_id="quota-a", api_surface="provider.generate",
+                        secret_reference_id="secret://group/test/provider-a"),
             ModelTarget("target-b", "provider-b", "model-b", ModelTier.LOCAL,
                         (DataClassification.BUSINESS_CONFIDENTIAL,)),
             ModelTarget("target-paid", "provider-paid", "model-paid", ModelTier.PAID,
@@ -355,6 +358,17 @@ class TIAProviderRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ModelAdapterRegistryError, "provider response identity"):
             asyncio.run(self.executor(self.router, registry).run(self.context))
 
+    def test_free_external_target_requires_provider_execution_identity(self):
+        target = ModelTarget(
+            "free-target", "provider-free", "model-free", ModelTier.FREE,
+            (DataClassification.PUBLIC,),
+        )
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-free", "1.0.0", self.adapter_a, ("model-free",), readiness_check=lambda: True),
+        ))
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "quota scope.*API surface.*secret reference"):
+            registry.resolve(target)
+
     def test_paid_targets_are_never_exposed_by_this_increment(self):
         paid_router = ConfiguredModelRouter(
             targets=self.targets,
@@ -434,6 +448,11 @@ class TIAProviderRegistryTests(unittest.TestCase):
         self.assertEqual(self.adapter_a.events[:2], ["assert_target", "generate"])
         self.assertIs(self.adapter_a.requests[0].target_binding, binding)
         self.assertIs(self.adapter_a.execution_contexts[0], self.context)
+        self.assertEqual(self.adapter_a.binding.provider_account_id, "account-a")
+        self.assertEqual(self.adapter_a.binding.provider_project_id, "project-a")
+        self.assertEqual(self.adapter_a.binding.quota_scope_id, "quota-a")
+        self.assertEqual(self.adapter_a.binding.api_surface, "provider.generate")
+        self.assertEqual(self.adapter_a.binding.secret_reference_id, "secret://group/test/provider-a")
         self.assertEqual(self.adapter_a.requests[0].idempotency_key, self.context.task.idempotency_key)
         attempt = self.ledger.list_attempts(
             task_id=self.context.task.task_id,

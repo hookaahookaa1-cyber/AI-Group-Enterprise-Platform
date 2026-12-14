@@ -27,6 +27,14 @@ class ConfiguredModelRouterTests(unittest.TestCase):
                     ModelRoute("tia.agent.commercial_analyst", "gpt", ("claude-review",))),
         )
 
+    def test_provider_execution_identity_must_be_complete(self):
+        with self.assertRaisesRegex(ValueError, "quota_scope_id, api_surface and secret_reference_id"):
+            ModelTarget(
+                "incomplete", "google", "gemini-model", ModelTier.FREE,
+                (DataClassification.PUBLIC,),
+                provider_project_id="google-project-a",
+            )
+
     def test_free_primary_selected_for_internal_drafting(self):
         result = self.router.select(
             "tia.agent.outreach", data_classification=DataClassification.INTERNAL,

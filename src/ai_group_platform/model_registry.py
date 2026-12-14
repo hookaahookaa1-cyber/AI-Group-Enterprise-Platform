@@ -99,6 +99,11 @@ class SQLiteModelConfigurationStore:
                 "tier": item.tier.value,
                 "allowed_classifications": [value.value for value in item.allowed_classifications],
                 "enabled": item.enabled,
+                "provider_account_id": item.provider_account_id,
+                "provider_project_id": item.provider_project_id,
+                "quota_scope_id": item.quota_scope_id,
+                "api_surface": item.api_surface,
+                "secret_reference_id": item.secret_reference_id,
             } for item in targets],
             "routes": [{
                 "workload_id": item.workload_id,
@@ -116,6 +121,11 @@ class SQLiteModelConfigurationStore:
             model_id=item["model_id"], tier=ModelTier(item["tier"]),
             allowed_classifications=tuple(DataClassification(value) for value in item["allowed_classifications"]),
             enabled=item["enabled"],
+            provider_account_id=item.get("provider_account_id"),
+            provider_project_id=item.get("provider_project_id"),
+            quota_scope_id=item.get("quota_scope_id"),
+            api_surface=item.get("api_surface"),
+            secret_reference_id=item.get("secret_reference_id"),
         ) for item in payload["targets"])
         routes = tuple(ModelRoute(
             workload_id=item["workload_id"], primary_target_id=item["primary_target_id"],

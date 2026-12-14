@@ -27071,3 +27071,11 @@
 - `52b4274cd11a` docs(tia): record delegated Gemini adapter decision
 
 <!-- activity-event:push:52b4274cd11a4d2d4291d279733cdc4a9dac475b -->
+
+## 2026-12-14T16:40:46.086Z — Push to refs/heads/tia/wp-a-gemini-free-adapter-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `527eb11c984a` docs(tia): amend Gemini adapter API surface decision
+
+<!-- activity-event:push:527eb11c984a2d192904c5ff00868d011cd32f3a -->

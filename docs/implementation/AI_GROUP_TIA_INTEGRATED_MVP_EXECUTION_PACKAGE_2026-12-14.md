@@ -401,3 +401,10 @@ This closes the provider-neutral JIT secret-resolution decorator slice only. No 
 - No Group-wide consuming-project registry or separate TIA project record is introduced. D03 `ResearchProject.project_id` is not repurposed. If a future Business contains multiple independently attributed consuming projects, that future requirement needs an explicit Group identity contract/mapping before it is used.
 
 This is a current-TIA Business-level attribution decision, not a claim that arbitrary project-level attribution is implemented for every future multi-project Business.
+
+ 
+PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. `ModelExecutionTargetBinding` now carries `requesting_business_id`, populated only from the trusted `AgentExecutionContext.task.scope.business_id`; the JIT adapter rejects any mismatch before secret lookup. This is the current TIA Business-level consumer attribution, not a general multi-project identity registry.
+
+Exact-head `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Agent Runtime #49328361906 **242 passed**; Final Enterprise Batch #49328361877 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49328361931 **4 passed**; Project Activity Ledger #49328361843 succeeded.
+
+The current TIA consumer identity is the trusted Business ID. Future separate projects inside a Business require a distinct approved Group identity/mapping contract. D03 ResearchProject IDs remain out of scope.

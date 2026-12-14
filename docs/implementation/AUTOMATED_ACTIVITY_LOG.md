@@ -26299,3 +26299,11 @@
 - `8c638293cd15` Add provider execution identity fields to TIA target contracts
 
 <!-- activity-event:push:8c638293cd158c588d4096fddbfafd27f8f784fe -->
+
+## 2026-12-14T15:39:45.983Z — Push to refs/heads/tia/wp-a-provider-execution-identity-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `005cf039981c` Allow provider-specific optional account and project identity
+
+<!-- activity-event:push:005cf039981c705f911f8880f988fc7450b7d59a -->

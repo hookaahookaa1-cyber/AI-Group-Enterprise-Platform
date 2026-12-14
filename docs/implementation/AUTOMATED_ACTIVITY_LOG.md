@@ -1822,3 +1822,14 @@
 - `834289607b22` test(tia): cover logical replication lag and catch-up
 
 <!-- activity-event:push:834289607b22b791f1d2ef70e1af8f070c54c26b -->
+
+## 2026-12-14T22:29:48.885Z — PR #1530 synchronize: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 834289607b22b791f1d2ef70e1af8f070c54c26b
+- Base: main
+- Merged: false
+- Merge commit: 64ef1b2d285874ff72a46446764b2f9c56b61931
+
+<!-- activity-event:pull_request:synchronize:5831687978:834289607b22b791f1d2ef70e1af8f070c54c26b -->

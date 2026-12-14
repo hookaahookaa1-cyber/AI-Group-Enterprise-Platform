@@ -1350,11 +1350,6 @@ class FoundationApplication:
         self.access.grant_business_access(grant)
         return grant
 
-    def check_business_access(
-        self, *, actor_id: str, permission: str, business_id: str
-    ) -> None:
-        self.access.require(actor_id, permission, business_id)
-
     def revoke_business_access(self, *, grant_id: str, actor_id: str) -> None:
         self.access.revoke_business_access(grant_id, actor_id)
 

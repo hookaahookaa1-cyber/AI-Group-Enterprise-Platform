@@ -23552,3 +23552,14 @@
 - `0f39f0c03d9d` test(tia): target destination commit after broker lease checks
 
 <!-- activity-event:push:0f39f0c03d9d6984e21a2814b3b7f1eda4293bc4 -->
+
+## 2026-12-14T00:05:58.568Z — PR #1490 opened: fix(tia): keep PostgreSQL attempt validation transaction-clean
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f39f0c03d9d6984e21a2814b3b7f1eda4293bc4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5811676024:0f39f0c03d9d6984e21a2814b3b7f1eda4293bc4 -->

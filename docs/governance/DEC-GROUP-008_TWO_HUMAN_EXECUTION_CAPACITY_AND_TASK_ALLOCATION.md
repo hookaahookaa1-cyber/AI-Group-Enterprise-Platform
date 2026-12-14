@@ -62,7 +62,7 @@ Human task assignment does not change the governance hierarchy or decision right
 
 ## 5. Workforce and operating-mode implications
 
-The Group may begin with no additional human employees, using AI-operated departments and agents plus the Owner and Vice President as the initial two-human execution pool. Additional human staff may be added only where justified by business need, capacity, qualification, law or operational risk.
+The Group may operate with AI-operated departments and agents while the Owner is the only current human participant. The Vice President is the intended second human resource, but the office is currently vacant; the two-human execution pool becomes active only after explicit appointment. Additional human staff may be added only where justified by business need, capacity, qualification, law or operational risk.
 
 For each task, the system must truthfully record whether it was:
 - AI/automation executed;

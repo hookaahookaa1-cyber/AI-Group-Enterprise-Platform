@@ -23544,3 +23544,11 @@
 - `1559938a5cea` test(tia): exercise postgres discovery through tool broker
 
 <!-- activity-event:push:1559938a5ceabde85dab693e208846691ac55771 -->
+
+## 2026-12-14T00:05:48.648Z — Push to refs/heads/fix/tia-postgres-attempt-validator-read-transaction-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f39f0c03d9d` test(tia): target destination commit after broker lease checks
+
+<!-- activity-event:push:0f39f0c03d9d6984e21a2814b3b7f1eda4293bc4 -->

@@ -879,3 +879,11 @@
 - `97ae2aa412a5` feat(tia): expose model usage outbox delivery age
 
 <!-- activity-event:push:97ae2aa412a5fc7b0a35439ab32614d72280f440 -->
+
+## 2026-12-14T20:11:38.101Z — Push to refs/heads/feat/tia-model-usage-relay-age-health: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `191c0c037008` test(tia): cover model usage outbox delivery age
+
+<!-- activity-event:push:191c0c037008825bfea58eb448b0541d92dc0006 -->

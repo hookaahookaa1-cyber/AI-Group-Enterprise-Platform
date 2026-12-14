@@ -1530,3 +1530,11 @@
 - Merge commit: 7621d9943919751bb7d6dd612770e820034a1e4f
 
 <!-- activity-event:pull_request:synchronize:5831687978:e459b78a6a5f0040e39cd1e1b776609914e186f8 -->
+
+## 2026-12-14T22:19:25.011Z — Push to refs/heads/docs/tia-db-resilience-work-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d15f0a03205` ci(tia): add disposable logical replication publisher and tests
+
+<!-- activity-event:push:8d15f0a03205bbf2d2ecc3e380ed3d4dc7c82e95 -->

@@ -373,6 +373,45 @@ class ToolBrokerTests(unittest.TestCase):
             ["started", "not_executed_stale_lease"],
         )
 
+    def test_post_claim_stale_lease_audit_failure_preserves_nonreplayable_denial(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, False], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-post-claim-stale-audit-failure",
+            fencing_generation=14, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        audit = FakeAudit(fail_outcome="not_executed_stale_lease", fail_before_append=True)
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+
+        with self.assertRaisesRegex(
+            ToolBrokerError, "Stale task lease prevented adapter entry, but terminal audit delivery is pending",
+        ):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {"query": "sentinel"},
+                idempotency_key="post-claim-stale-lease-audit-failure",
+            ))
+
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual([event["outcome"] for event in audit.events], ["started"])
+        row = ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()
+        self.assertEqual(row[0], "not_executed_before_provider")
+
     def test_policy_bound_tool_entry_requires_shared_task_and_invocation_connection(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         policy = AgentExecutionPolicy(

@@ -25427,3 +25427,11 @@
 - `36ad0f272b9d` docs(phases): record unstaffed role clarification without gate change
 
 <!-- activity-event:push:36ad0f272b9d77db40ef7346e4a8de8fcb30eda8 -->
+
+## 2026-12-14T04:27:41.686Z — Push to refs/heads/docs/dec-auth-004-continuation-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc6e89fecd1b` docs(handover): record DEC-AUTH-004 and current W1 blockers
+
+<!-- activity-event:push:cc6e89fecd1bc59117bdc107c623e796ec12adb3 -->

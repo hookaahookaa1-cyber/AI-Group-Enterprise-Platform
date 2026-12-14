@@ -606,3 +606,12 @@ Exact-head evidence:
 - Project Activity Ledger #49212843910: succeeded.
 
 Three direct FoundationApplication `AccessController.require` calls remain, all trusted-context-derived. Six injected AccessController calls and 38 injected `require_scope` bindings remain unproven; all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. W1/#521 remains OPEN / BLOCKING W2; no phase gate changed.
+
+
+## TIA shared AI MVP live-state reconciliation — 14 December 2026
+
+- PR #1481 merged as 68c55cf0ebfa9da3bad5409a67c047a546b8958e (head f19a075ae4676bab56b368f7f38e4359fa6765c1): Supabase PostgreSQL selected as the first TIA MVP persistence target through generic PostgreSQL adapters. Enterprise Batch 49155047399 and Activity Ledger 49179778571 succeeded. No schema, credentials or deployment changed.
+- PR #1482 merged as bba08e0bda4e51d09faf21cb663a20f91dd95864 (head a160a36bfbc6068e78c08c4e43dc9db8a44421ff): provider-neutral model pools and cooldowns, process-local only. TIA Agent Runtime 49160037946, PostgreSQL Conformance 49160037939, Final Enterprise Batch 49160037901, W1 D05 AST Census 49160037900 and Activity Ledger 49175313869 succeeded.
+- WP-A remains incomplete. Current source lacks trusted requester-project attribution, provider account/project/quota/API-surface/secret-reference binding on the model target/attempt, and a proven bridge from ModelAdapter.generate(ModelRequest) to the Foundation-gated JIT secret resolver. D03 ResearchProject IDs are not consuming-project identities.
+- Next parallel TIA work: define and test an attempt-bound provider execution context using existing Foundation identity/secret contracts; do not create a duplicate registry/ledger or request a Google key before the deterministic adapter and non-billable smoke harness are ready.
+- Canonical priority remains W1/#521 source-to-sink closure. W0 active; W1 open/blocking W2; W2–W7 not accepted; TIA production/#455 remains gated.

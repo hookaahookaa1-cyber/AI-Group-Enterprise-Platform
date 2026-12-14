@@ -1,19 +1,19 @@
 # AI Group Enterprise Capability Implementation Roadmap
 
 **Status:** Proposed dependency-ordered roadmap  
-**Owner direction:** Pause TIA feature expansion and Phase 6 resumption until enterprise capability readiness is evidenced and accepted.
+**Owner direction:** Reconcile the active TIA implementation stack first; continue W0–W7 only in their approved order and within current phase gates; complete the shared AI Group engine before TIA production integration and operational acceptance. Parallel specialist-domain review must not pause or reorder active W0–W7 work.
 
 ## 1. Guiding sequence
 
 Do not implement nine isolated software stacks. Complete the common enterprise operating contract first, then build specialist domain systems on shared platform services, then prove cross-department workflows.
 
 The order is dependency-driven:
-1. Define what work means and who owns it.
-2. Define identity, authority, evidence, approvals and handoffs.
-3. Define the professional operating capabilities of each department.
-4. Implement the shared registries/contracts and specialist systems.
-5. Evaluate prompts/tools and prove representative workflows.
-6. Resume TIA only after the enterprise gate.
+1. Reconcile and close the active implementation stack safely, preserving useful work and respecting W0–W7 dependencies.
+2. Complete provider-neutral shared AI Group capabilities, Foundation controls and the minimum viable nine-department operating workflows.
+3. Complete the Company Factory and cross-department acceptance using existing systems and approved architecture.
+4. Resume/complete TIA production integration and operational acceptance against the accepted Group-engine gate, then prepare Day-One production readiness.
+
+This sequence does not suspend already-authorized W0/W1 work or permit phase skipping. Continue bounded work whose dependencies are satisfied; W2 remains blocked until W1 is accepted. Do not let the broader specialist-domain review pause or reorder W0–W7.
 
 ## 2. Workstreams and gates
 
@@ -83,12 +83,14 @@ Implement in order:
 
 Priority is about dependency and business risk, not the perceived prestige of a department.
 
-## 4. TIA resume gate
+## 4. TIA active-phase and production-integration gates
 
-The existing minimum DOS/P0 sufficiency and Group-engine acceptance gates below remain in force. They are distinct from the new Specialist Domain Coverage review. **Completion of the parallel specialist-domain review for all nine departments is not a TIA resume prerequisite and must not pause or reorder W0–W7.** The review may continue incrementally; only an evidenced finding directly affecting an active component, security, authorization, data isolation or operational correctness may be promoted into that component's current scope. All other findings remain in the Specialist Domain Coverage Backlog for their proper stage.
+The existing minimum DOS/P0 sufficiency and Group-engine acceptance gates remain relevant to **TIA production integration and operational acceptance**. They must not be misread as a blanket pause on already-authorized bounded work in the active W0–W7 sequence.
 
-TIA feature work may resume only after:
-- All nine DOS are reviewed and accepted as sufficient for initial operating scope.
+**Active-phase rule:** continue W0/W1 work and any other currently authorized increment only where its approved dependencies and phase gates permit. W2 remains blocked until W1 is accepted. Do not skip, reorder, or declare a phase complete based on documentation or broad enterprise review. The parallel Specialist Domain Coverage review for all nine departments is not a prerequisite to continuing active W0–W7 work and must not pause or reorder it. Only an evidenced finding directly affecting an active component, security, authorization, data isolation or operational correctness may be promoted into that component's current scope; other findings remain in the Specialist Domain Coverage Backlog.
+
+**TIA production integration / operational acceptance** requires, at minimum:
+- All nine DOS are reviewed and accepted as sufficient for the initial operating scope.
 - P0 task definitions and service catalogues are approved.
 - Group Work Item ↔ Agent Execution contracts are reconciled and tested.
 - Foundation identity, scope, permission, secret and approval boundaries are verified end-to-end.
@@ -97,9 +99,10 @@ TIA feature work may resume only after:
 - Prompt/tool/evaluation packages are versioned and regression-tested.
 - SCN-003 TIA commercial cycle passes in controlled test conditions with real evidence inputs and correct approval stops.
 - No unresolved critical security, legal, financial or operational risk remains.
-- Owner explicitly accepts readiness and authorizes resumption.
+- The Owner explicitly accepts readiness and authorizes the applicable production integration/operational step.
 
-## 5. Not required before TIA resumption
+Passing these conditions does not itself authorize provider activation, paid usage, external outreach, deployment or production cutover; those retain their separate approvals.
+## 5. Not required before TIA production integration
 
 The following are not blockers unless the initial business model proves they are needed:
 - Fully automated HRIS/payroll for future human workforce.

@@ -26411,3 +26411,11 @@
 - `17ad2a11fda4` Assert precise model pool quota-scope rejection
 
 <!-- activity-event:push:17ad2a11fda43c46d1ba19eb0fd6d7c97670199f -->
+
+## 2026-12-14T15:42:51.717Z — Push to refs/heads/tia/wp-a-provider-execution-identity-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5333b1cb3a4` Prove legacy model configuration snapshots remain readable
+
+<!-- activity-event:push:a5333b1cb3a4e09c90f85e84150326246e0eeee2 -->

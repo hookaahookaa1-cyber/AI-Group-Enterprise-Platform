@@ -20,6 +20,11 @@ class ModelTargetInput(BaseModel):
     tier: Literal["local", "free", "paid"]
     allowed_classifications: list[Literal["public", "internal", "business_confidential", "restricted"]] = Field(min_length=1)
     enabled: bool = True
+    provider_account_id: str | None = Field(default=None, min_length=1, max_length=160)
+    provider_project_id: str | None = Field(default=None, min_length=1, max_length=160)
+    quota_scope_id: str | None = Field(default=None, min_length=1, max_length=160)
+    api_surface: str | None = Field(default=None, min_length=1, max_length=160)
+    secret_reference_id: str | None = Field(default=None, min_length=1, max_length=160)
 
 
 class ModelRouteInput(BaseModel):
@@ -56,6 +61,11 @@ def _snapshot(snapshot) -> dict[str, object]:
             "tier": item.tier.value,
             "allowed_classifications": [value.value for value in item.allowed_classifications],
             "enabled": item.enabled,
+            "provider_account_id": item.provider_account_id,
+            "provider_project_id": item.provider_project_id,
+            "quota_scope_id": item.quota_scope_id,
+            "api_surface": item.api_surface,
+            "secret_reference_id": item.secret_reference_id,
         } for item in snapshot.targets],
         "routes": [{
             "workload_id": item.workload_id,
@@ -96,6 +106,11 @@ def register_model_management_routes(app, service) -> None:
                 model_id=item.model_id, tier=ModelTier(item.tier),
                 allowed_classifications=tuple(DataClassification(value) for value in item.allowed_classifications),
                 enabled=item.enabled,
+                provider_account_id=item.provider_account_id,
+                provider_project_id=item.provider_project_id,
+                quota_scope_id=item.quota_scope_id,
+                api_surface=item.api_surface,
+                secret_reference_id=item.secret_reference_id,
             ) for item in payload.targets)
             routes = tuple(ModelRoute(
                 workload_id=item.workload_id, primary_target_id=item.primary_target_id,

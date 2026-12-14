@@ -67,3 +67,9 @@ The adapter does not implement a provider-specific authenticated usage receipt, 
 - Gemini Interactions API free-tier guidance for Gemini 3.5 Flash-Lite: https://discuss.ai.google.dev/t/gemini-free-tier-interactions-v1-quota-applicability/211328
 
 **Non-claims:** This decision does not prove that the Group's Google project is eligible for the selected model, that any free quota is available, that a secret has been provisioned, that a live call has succeeded, that confidential data may be sent to Google, or that TIA is production-ready.
+
+## Data-classification constraint confirmed — 14 December 2026
+
+The shipped `DEFAULT_PROMPTS` use `AgentPromptSpec.data_classification="business_confidential"` by default. The existing `ModelTarget` policy explicitly prohibits FREE-tier targets from `BUSINESS_CONFIDENTIAL` and `RESTRICTED` data. Therefore **the current default TIA agent prompts are not eligible to route to Gemini Free**. The adapter's routed-registration test now proves both sides: the default discovery prompt is rejected by the Free target, while a separate synthetic `INTERNAL`-only prompt can exercise the route with fake transport and fake secret material. This test does not alter or downgrade any shipped prompt.
+
+Gemini Free remains a capability for explicitly approved PUBLIC/INTERNAL-only work after task data minimization and classification; it is not the default model path for real TIA business records. Any prompt/data reclassification requires its own evidence-backed review and must not be used to evade the Free-tier boundary. Provider activation and live data transfer remain disabled.

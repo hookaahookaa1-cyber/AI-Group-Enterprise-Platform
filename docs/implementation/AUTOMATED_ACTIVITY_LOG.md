@@ -621,3 +621,11 @@
 - Merge commit: d7a0c51772778834928e35d2250fe7bb6edf74f9
 
 <!-- activity-event:pull_request:synchronize:5827620902:c58554471dc60ed7d39e70b666481821b5a77188 -->
+
+## 2026-12-14T18:50:15.112Z — Push to refs/heads/feat/tia-free-tier-data-handling-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e9f5f00f4e20` test(tia): prove untrusted task labels cannot unlock free tier
+
+<!-- activity-event:push:e9f5f00f4e20933024d129c3af0a23e276fadd30 -->

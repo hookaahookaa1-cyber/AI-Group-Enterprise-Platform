@@ -250,8 +250,8 @@ class GeminiInteractionsAdapter:
                     if block is None or block.get("type") != "text" or not isinstance(block.get("text"), str):
                         raise GeminiMalformedResponse("Gemini returned non-text content outside the output contract")
                     text_parts.append(block["text"])
-            elif item.get("type") in {"function_call", "mcp_call", "tool_call"}:
-                raise GeminiMalformedResponse("Gemini attempted an undeclared tool call")
+            elif item.get("type") != "thought":
+                raise GeminiMalformedResponse("Gemini returned an undeclared non-model execution step")
         if not text_parts:
             raise GeminiMalformedResponse("Gemini interaction returned no model text")
         try:

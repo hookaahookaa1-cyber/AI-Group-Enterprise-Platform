@@ -23393,3 +23393,14 @@
 - `109f35dc5e92` test(tia): use exact company and business scope for task fixture
 
 <!-- activity-event:push:109f35dc5e924612b1c8bc09ec45df697b500325 -->
+
+## 2026-12-14T00:00:06.091Z — PR #1488 synchronize: feat(tia): add governed PostgreSQL Discovery candidate destination
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 109f35dc5e924612b1c8bc09ec45df697b500325
+- Base: main
+- Merged: false
+- Merge commit: ea8ddbbb81ea6934d68e59b2e6099f79e5179e6e
+
+<!-- activity-event:pull_request:synchronize:5811582627:109f35dc5e924612b1c8bc09ec45df697b500325 -->

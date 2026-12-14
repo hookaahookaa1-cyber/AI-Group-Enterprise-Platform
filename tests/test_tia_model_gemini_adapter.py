@@ -86,7 +86,7 @@ class GeminiInteractionsAdapterTests(unittest.TestCase):
             configuration_identity="config-fingerprint",
             provider_account_id="google-account-1",
             provider_project_id="google-project-1",
-            quota_scope_id="google-project-1",
+            quota_scope_id="google-project-1-free-pool",
             api_surface=GEMINI_INTERACTIONS_API_SURFACE,
             secret_reference_id="secret://group/tia/google-gemini",
             requesting_business_id="BUSINESS-TIA",

@@ -870,3 +870,10 @@ W0 can identify current source read paths and known gaps, but cannot claim a com
 ## 33. W0 source freshness dependency (2026-12-07)
 
 Reuse TIA source/offer/verification timestamps and the third-party inventory contract; connect them through existing AD-003/018/036/038/041 provenance and analytics services. Define source/product/market/decision-specific freshness, refresh, stale-state and UNKNOWN behavior before cross-domain aggregation. Inventory design is not runtime implementation. Preserve immutable history; no global TTL or automatic current-availability claim.
+
+
+## 25. W3 departmental service and handoff contract closure — 2026-12-14
+
+AG-DSHC-001 v1.0.0 is now the canonical internal service/interface contract set for D01–D09. It defines the common WorkItem/TaskExecutionEnvelope use, nine department service input/output/acceptance boundaries, explicit HandoffRecord protocol, six existing cross-department scenario bindings, specialist ownership and Owner-reserved actions. Contract design is **APPROVED UNDER DELEGATION**; see `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md`.
+
+This closes the interface-definition gap only. It does not close W1, authorize W2, approve/activate department catalogues, seed Foundation grants, instantiate agents, connect production persistence/evidence/scheduler/runtime, or resume TIA production integration. Current-main evidence still shows D01 catalogue packages Draft, no boundedly identified D02–D09 seed builders, and no authoritative approval-case-to-immutable-Approved-catalog projection. Follow the contract document's dependency-safe implementation order and preserve W0–W7, Issue #521 and TIA Issue #455.

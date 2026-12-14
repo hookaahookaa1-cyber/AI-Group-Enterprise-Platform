@@ -23760,3 +23760,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49183843777:1:success -->
+
+## 2026-12-14T00:17:11.222Z — PR #1491 edited: test(tia): verify governed PostgreSQL claims with real Foundation ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 764b5ccf37f38040ea7345be429f523f66de6d71
+- Base: main
+- Merged: false
+- Merge commit: 13a57e4cfa05e1ac618d3305eccf3091664484a4
+
+<!-- activity-event:pull_request:edited:5811776415:764b5ccf37f38040ea7345be429f523f66de6d71 -->

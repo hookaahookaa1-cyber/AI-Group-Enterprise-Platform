@@ -122,7 +122,7 @@ Acceptance:
 - No eligible free pool produces a clear deferred/unavailable result, not an implicit paid call.
 - Exact-head tests cover 429/403/daily-quota/timeout, cancellation, replay/unknown outcome, concurrency, cooldown, secret redaction and scope isolation.
 
-Dependencies: PR #1482 review/merge; PR #1481 Supabase decision and persistence contract where a shared/durable coordinator is justified; accepted Foundation secret-read/identity/audit contracts. The current in-memory manager is acceptable only for single-process reference tests and must not be represented as cross-instance quota coordination.
+Dependencies reconciled 14 December: PR #1482 is merged as bba08e0bda4e51d09faf21cb663a20f91dd95864; PR #1481 is merged as 68c55cf0ebfa9da3bad5409a67c047a546b8958e. The pool manager remains process-local and is valid only for single-process reference use. WP-A is still incomplete: there is no live Google adapter, no registered provider account/project/quota identity binding, no trusted requester-project attribution in ModelRequest, and no verified secret-resolution bridge from the trusted execution context to ModelAdapter.generate. Accepted Foundation secret-read/identity/audit contracts remain prerequisites.
 
 ### WP-B — AI Usage & Economics (EAS view), using existing ledgers
 
@@ -255,7 +255,7 @@ Acceptance:
 
 | Milestone | What engineering completes first | What will be requested from the Owner | Why it is needed |
 |---|---|---|---|
-| M0 — plan and contract reconciliation (this package) | Link this plan to Master Execution Plan; map PR #1481/#1482 and existing ledgers/dashboard | **Nothing now** | Documentation and provider-neutral design can proceed without credentials |
+| M0 — plan and contract reconciliation (this package) | **Complete:** package linked; PR #1481/#1482 and existing ledgers/dashboard reconciled against live main | **Nothing now** | Documentation and provider-neutral design proceeded without credentials |
 | M1 — Gemini adapter ready | Adapter, tests, secret reference, project/quota registry and non-billable smoke-test harness | Provide/authorize one Google AI Studio API key through the approved secret channel; if multiple eligible Google projects are to be used, provide their project identifiers and confirm each is authorized | Live smoke test must prove actual free-tier eligibility, model availability and quota; do not paste keys into chat or GitHub |
 | M2 — non-production hosting decision | Portable container, API/worker commands, health/logging and deployment manifest tested locally/CI | Choose/approve Railway preview or keep Cloud Run as first integrated runtime; if Railway, connect the Railway app with project-scoped access and approve any expected platform spend | Host connection/token is not needed until the deployable image and identity design are ready |
 | M3 — Supabase integration ready | Exact migration manifest, same-connection UoW proof, RLS/exposure review, backups/restore and transaction conformance | Confirm the approved Supabase project/secret channel and authorize applying the reviewed migration when all gates pass | No database DDL or credential transfer before migration and rollback review |
@@ -295,8 +295,8 @@ Do not front-load every production feature into the first preview. Introduce con
 - W2 remains BLOCKED / NOT ACCEPTED.
 - TIA production integration remains after accepted W7 under the canonical Master Execution Plan; bounded non-production product work may continue in parallel under DEC-PROGRAM-001.
 - Issue #455 TIA production controls remain applicable.
-- PR #1481 is open and unmerged at head f19a075ae4676bab56b368f7f38e4359fa6765c1; exact-head Final Enterprise Batch Acceptance and Project Activity Ledger workflows succeeded.
-- PR #1482 is open and unmerged at head a160a36bfbc6068e78c08c4e43dc9db8a44421ff; exact-head TIA Agent Runtime, TIA PostgreSQL Conformance, Final Enterprise Batch, W1 D05 AST Census and Project Activity Ledger workflows succeeded. These checks validate the current PR head but do not prove live Gemini calls or distributed pool behavior.
+- PR #1481 merged at 68c55cf0ebfa9da3bad5409a67c047a546b8958e (head f19a075ae4676bab56b368f7f38e4359fa6765c1). Exact-head Enterprise Batch run 49155047399 and Project Activity Ledger run 49179778571 succeeded. It records Supabase PostgreSQL as the first TIA MVP persistence target; no schema, data, credentials or deployment were changed.
+- PR #1482 merged at bba08e0bda4e51d09faf21cb663a20f91dd95864 (head a160a36bfbc6068e78c08c4e43dc9db8a44421ff). Exact-head TIA Agent Runtime 49160037946, PostgreSQL Conformance 49160037939, Final Enterprise Batch 49160037901, W1 D05 AST Census 49160037900 and Project Activity Ledger 49175313869 succeeded. It adds per-model/per-quota-scope process-local pools and cooldowns; it does not implement a live Google adapter or distributed coordination.
 - The current plan is not implementation completion. No Railway/GCP deployment, Google key, Supabase migration, paid service, provider activation, external data transfer or production cutover was performed.
 
 ## 7. Delivery and closeout rules
@@ -324,3 +324,18 @@ Do not front-load every production feature into the first preview. Introduce con
 ---
 
 **Decision summary:** Reuse existing AI Group/TIA adapters, registries, invocation and usage ledgers, Foundation audit/secret boundaries and Owner Dashboard. Start with one Gemini free-tier model in a shared Group pool, attribute usage to the requesting project, and build an economics read model over existing evidence. Keep Cloud Run as the currently approved runtime; evaluate Railway only as a separately approved non-production preview unless the Owner explicitly supersedes ADR-003. Production activation, paid use and launch remain separately gated.
+
+
+### WP-A source-backed readiness reconciliation — 14 December 2026
+
+The merged code and contracts were inspected on current main (5d94f4d08aacd030e5d86efe32e9d39d3a7842b4). The following gaps must be closed before a live Gemini adapter can be safely composed:
+
+- ModelTarget does not yet carry provider account, provider project, quota-scope, API-surface or secret-reference identity.
+- ModelExecutionTargetBinding does not bind those provider execution identities to the selected attempt.
+- ModelRequest does not carry a trusted requesting_project_id; no Group consuming-project identity registry/contract was found in the inspected source. D03 ResearchProject.project_id is a research-workspace identifier and must not be repurposed as the requesting-project identity.
+- ModelAdapter.generate receives only ModelRequest, while TIAFoundationSecretGateway.retrieve_for_adapter requires the trusted AgentExecutionContext to revalidate workload identity, exact Business scope and secret.read. The current adapter seam therefore has no proven JIT secret-resolution context bridge.
+- ModelPoolKey correctly excludes API-key identity, but the provider-project-to-quota-scope mapping is not yet bound to the selected target/attempt.
+
+Next WP-A engineering increment: define a provider-neutral, attempt-bound execution context that obtains requester identity from the trusted Foundation/workload boundary, binds provider account/project/quota/API surface and a logical secret reference, and permits JIT secret resolution without exposing credential material to task/model state. Reuse existing Foundation and model invocation/usage records; do not add a parallel project registry, AI ledger or scheduler without first proving the existing owner/SoR. Until this contract and deterministic tests pass, no Google key request or live provider smoke test is appropriate.
+
+This work remains a non-production parallel track and does not displace the canonical W1/#521 source-to-sink priority or change W0–W7/TIA production gates.

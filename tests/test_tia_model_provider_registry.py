@@ -43,13 +43,15 @@ class FakeAdapter:
         self.events = []
         self.binding = None
         self.requests = []
+        self.execution_contexts = []
 
     async def assert_target(self, binding):
         self.events.append("assert_target")
         self.binding = binding
         return self.accept_target
 
-    async def generate(self, request):
+    async def generate(self, request, *, execution_context):
+        self.execution_contexts.append(execution_context)
         self.events.append("generate")
         self.calls += 1
         self.requests.append(request)
@@ -219,7 +221,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_model_timeout_after_adapter_entry_retains_quota_as_uncertain(self):
         class BlockingAdapter(FakeAdapter):
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 await asyncio.Event().wait()
 
@@ -242,7 +244,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_confirmed_pre_execution_cancellation_releases_model_quota(self):
         class ConfirmingAdapter(FakeAdapter):
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 await asyncio.Event().wait()
 
@@ -431,6 +433,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         self.assertEqual(binding.contract_version, "1.0.0")
         self.assertEqual(self.adapter_a.events[:2], ["assert_target", "generate"])
         self.assertIs(self.adapter_a.requests[0].target_binding, binding)
+        self.assertIs(self.adapter_a.execution_contexts[0], self.context)
         self.assertEqual(self.adapter_a.requests[0].idempotency_key, self.context.task.idempotency_key)
         attempt = self.ledger.list_attempts(
             task_id=self.context.task.task_id,
@@ -473,7 +476,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_adapter_without_binding_conformance_is_rejected_at_registration(self):
         class NoBindingAdapter:
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 raise AssertionError("must fail during registration")
         with self.assertRaisesRegex(TypeError, "assert_target"):
             ModelAdapterRegistration("provider-a", "1.0.0", NoBindingAdapter(), ("model-a",))
@@ -503,7 +506,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             async def assert_target(self, binding):
                 return True
 
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 return {"provider_id": "provider-a", "model_id": "model-a"}
 
             async def cancel(self, attempt_id):
@@ -520,7 +523,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             async def assert_target(self, binding):
                 return True
 
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 await asyncio.Event().wait()
 
             async def cancel(self, attempt_id):
@@ -544,7 +547,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_adapter_timeout_is_bounded_and_uncertain_execution_cannot_retry(self):
         class BlockingAdapter(FakeAdapter):
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 await asyncio.Event().wait()
 
@@ -575,7 +578,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
                     cancellation=ModelCancellationAcknowledgement(True, True),
                 )
 
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 await asyncio.Event().wait()
 
@@ -596,7 +599,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_cancellation_cleanup_error_is_reported_with_uncertain_outcome(self):
         class CleanupFailureAdapter(FakeAdapter):
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 await asyncio.Event().wait()
 
@@ -658,7 +661,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
                 self.release = asyncio.Event()
                 self.release_detached = asyncio.Event()
 
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 try:
                     await asyncio.Event().wait()
@@ -696,7 +699,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_adapter_detached_task_is_cancelled_and_recorded_uncertain(self):
         class DetachingAdapter(FakeAdapter):
-            async def generate(self, request):
+            async def generate(self, request, *, execution_context):
                 self.calls += 1
                 asyncio.create_task(asyncio.Event().wait())
                 return ModelResponse(

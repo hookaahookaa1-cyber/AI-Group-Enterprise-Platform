@@ -355,7 +355,9 @@ class _TargetBoundAdapter:
             )
         return confirmed_not_executed, cleanup_error
 
-    async def generate(self, request: ModelRequest) -> ModelResponse:
+    async def generate(self, request: ModelRequest, *, execution_context: AgentExecutionContext) -> ModelResponse:
+        if not isinstance(execution_context, AgentExecutionContext):
+            raise ModelAdapterRegistryError("a trusted AgentExecutionContext is required for model adapter invocation")
         bound_request = replace(
             request,
             target_binding=self._binding,
@@ -405,7 +407,9 @@ class _TargetBoundAdapter:
         self._task_tracker = tracker
 
         async def invoke_adapter():
-            return await self._registration.adapter.generate(bound_request)
+            return await self._registration.adapter.generate(
+                bound_request, execution_context=execution_context,
+            )
 
         generation_context = copy_context()
         generation_context.run(_ACTIVE_MODEL_ATTEMPT.set, self._attempt_id)

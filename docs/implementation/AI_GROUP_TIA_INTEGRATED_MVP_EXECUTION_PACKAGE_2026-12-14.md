@@ -339,3 +339,15 @@ The merged code and contracts were inspected on current main (5d94f4d08aacd030e5
 Next WP-A engineering increment: define a provider-neutral, attempt-bound execution context that obtains requester identity from the trusted Foundation/workload boundary, binds provider account/project/quota/API surface and a logical secret reference, and permits JIT secret resolution without exposing credential material to task/model state. Reuse existing Foundation and model invocation/usage records; do not add a parallel project registry, AI ledger or scheduler without first proving the existing owner/SoR. Until this contract and deterministic tests pass, no Google key request or live provider smoke test is appropriate.
 
 This work remains a non-production parallel track and does not displace the canonical W1/#521 source-to-sink priority or change W0–W7/TIA production gates.
+
+
+### WP-A engineering checkpoint — trusted adapter execution-context bridge — 14 December 2026
+
+Branch `tia/wp-a-execution-context-bridge-20261214` carries the first bounded implementation slice for the previously identified JIT secret-resolution seam:
+
+- The provider-neutral `ModelAdapter.generate` contract now receives the validated `AgentExecutionContext` as a separate keyword-only argument, not as part of `ModelRequest`.
+- `LLMRoleExecutor` passes the exact context it received from the execution service.
+- `_TargetBoundAdapter` validates the context type and forwards it to the concrete provider adapter; `PooledModelAdapter` preserves the same context through pool admission.
+- Focused runtime, provider-registry and model-pool tests assert context identity/forwarding. The adapter still receives no secret material through task/model request state.
+
+This is an interface bridge only. It does **not** create a trusted requester-project identity, provider account/project/quota/API-surface binding, a Google adapter, a secret alias grant, or a production composition. It does not prove that an adapter has called `TIAFoundationSecretGateway`; concrete adapters must explicitly use the supplied context and the registered logical secret alias. No external credential, provider call, paid use, migration or deployment is authorized. Exact-head CI and review remain pending; phase gates are unchanged.

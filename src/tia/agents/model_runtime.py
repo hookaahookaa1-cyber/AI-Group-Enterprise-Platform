@@ -237,8 +237,14 @@ class ModelAdapter(Protocol):
         """Accept or reject the exact configured execution target before generation."""
         ...
 
-    async def generate(self, request: ModelRequest) -> ModelResponse:
-        """Return one structured response within request.deadline_at; do not detach work."""
+    async def generate(
+        self, request: ModelRequest, *, execution_context: AgentExecutionContext,
+    ) -> ModelResponse:
+        """Return one structured response within request.deadline_at; do not detach work.
+
+        The separately supplied trusted context permits adapter-side JIT secret
+        resolution. It must never be copied into ModelRequest or model payloads.
+        """
         ...
 
     async def cancel(self, attempt_id: str) -> ModelCancellationAcknowledgement:
@@ -286,7 +292,7 @@ class LLMRoleExecutor(AgentExecutor):
             max_output_tokens=prompt.max_output_tokens,
             deadline_at=task.deadline_at,
         )
-        response = await self.adapter.generate(request)
+        response = await self.adapter.generate(request, execution_context=context)
         if not isinstance(response, ModelResponse):
             raise ModelRuntimeError("Model adapter returned an invalid response record")
         if response.finish_reason not in {"stop", "completed"}:

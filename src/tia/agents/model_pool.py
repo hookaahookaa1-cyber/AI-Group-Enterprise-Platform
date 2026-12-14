@@ -12,6 +12,7 @@ import threading
 import time
 from typing import Callable, Mapping
 
+from .execution import AgentExecutionContext
 from .model_runtime import (
     ModelAdapter,
     ModelCancellationAcknowledgement,
@@ -243,7 +244,9 @@ class PooledModelAdapter:
             return False
         return await self._adapter.assert_target(binding)
 
-    async def generate(self, request: ModelRequest) -> ModelResponse:
+    async def generate(
+        self, request: ModelRequest, *, execution_context: AgentExecutionContext,
+    ) -> ModelResponse:
         binding = request.target_binding
         if binding is None or (binding.provider_id, binding.model_id) != (
             self._key.provider_id, self._key.model_id,
@@ -251,7 +254,7 @@ class PooledModelAdapter:
             raise ModelPoolConfigurationError("request target does not match this model pool")
         self._pool_manager.acquire(self._key)
         try:
-            response = await self._adapter.generate(request)
+            response = await self._adapter.generate(request, execution_context=execution_context)
         except ModelRateLimitError as exc:
             self._pool_manager.record_rate_limit(
                 self._key, retry_after_seconds=exc.retry_after_seconds,

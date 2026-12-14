@@ -73,3 +73,16 @@ The adapter does not implement a provider-specific authenticated usage receipt, 
 The shipped `DEFAULT_PROMPTS` use `AgentPromptSpec.data_classification="business_confidential"` by default. The existing `ModelTarget` policy explicitly prohibits FREE-tier targets from `BUSINESS_CONFIDENTIAL` and `RESTRICTED` data. Therefore **the current default TIA agent prompts are not eligible to route to Gemini Free**. The adapter's routed-registration test now proves both sides: the default discovery prompt is rejected by the Free target, while a separate synthetic `INTERNAL`-only prompt can exercise the route with fake transport and fake secret material. This test does not alter or downgrade any shipped prompt.
 
 Gemini Free remains a capability for explicitly approved PUBLIC/INTERNAL-only work after task data minimization and classification; it is not the default model path for real TIA business records. Any prompt/data reclassification requires its own evidence-backed review and must not be used to evade the Free-tier boundary. Provider activation and live data transfer remain disabled.
+
+
+## Owner authorization amendment — DEC-TIA-WPA-002 — 14 December 2026
+
+The Owner has now expressly authorized Gemini Free activation in the TIA MVP, within the PUBLIC-only processing lane and controls defined in [DEC-TIA-WPA-002](DEC-TIA-WPA-002_OWNER_AUTHORIZATION_GEMINI_FREE_MVP.md). This supersedes the earlier general provider-activation deferral only for that bounded use. It does not permit confidential/personal/restricted data, paid usage, paid fallback, billing activation, deployment or production cutover.
+
+Implementation follow-up adds:
+- persisted non-default task classification, with legacy/default tasks still BUSINESS_CONFIDENTIAL;
+- an explicit public-only discovery prompt pack;
+- resolver injection into the routed executor, while retaining the fail-closed resolver when no trusted resolver is composed;
+- deterministic positive/negative routed Free-tier tests.
+
+This is an activation-enabling code increment, not evidence of a live call. Exact project/model quota, Foundation JIT secret grant, trusted production resolver and non-sensitive smoke test remain operational prerequisites.

@@ -312,6 +312,33 @@ class FailClosedTaskClassificationResolver:
         return DataClassification.BUSINESS_CONFIDENTIAL
 
 
+def resolve_effective_data_classification(
+    task: object,
+    prompt: AgentPromptSpec,
+    resolver: TaskClassificationResolver | None = None,
+) -> DataClassification:
+    """Resolve the most restrictive task/prompt/authoritative class before routing."""
+    classification_resolver = resolver or FailClosedTaskClassificationResolver()
+    try:
+        authoritative = classification_resolver.resolve(task)
+    except Exception as exc:
+        raise ModelRuntimeError("Trusted task classification could not be resolved") from exc
+    if not isinstance(authoritative, DataClassification):
+        raise ModelRuntimeError("Trusted task classification resolver returned an invalid classification")
+    if not isinstance(getattr(task, "data_classification", None), DataClassification):
+        raise ModelRuntimeError("Task classification is missing or invalid")
+    rank = {
+        DataClassification.PUBLIC: 0,
+        DataClassification.INTERNAL: 1,
+        DataClassification.BUSINESS_CONFIDENTIAL: 2,
+        DataClassification.RESTRICTED: 3,
+    }
+    return max(
+        (task.data_classification, prompt.data_classification, authoritative),
+        key=rank.__getitem__,
+    )
+
+
 class LLMRoleExecutor(AgentExecutor):
     """Execute one role through an injected model adapter and strict validator."""
 
@@ -324,7 +351,10 @@ class LLMRoleExecutor(AgentExecutor):
         self.prompts = prompts
         self.classification_resolver = classification_resolver or FailClosedTaskClassificationResolver()
 
-    async def run(self, context: AgentExecutionContext) -> AgentTaskResult:
+    async def run(
+        self, context: AgentExecutionContext, *,
+        effective_data_classification: DataClassification | None = None,
+    ) -> AgentTaskResult:
         task = context.task
         prompt = self.prompts.get(context.role.role_id)
         if task.input_contract not in prompt.input_contracts:
@@ -332,25 +362,29 @@ class LLMRoleExecutor(AgentExecutor):
         if task.expected_output_contract not in prompt.output_contracts:
             raise ModelRuntimeError("Task output contract is not supported by the active prompt")
         started = datetime.now(timezone.utc)
-        # Caller-supplied task labels are only a sensitivity floor. Free-tier
-        # eligibility requires an authoritative resolver backed by trusted intake
-        # and evidence records. The default resolver always fails closed.
-        try:
-            authoritative_classification = self.classification_resolver.resolve(task)
-        except Exception as exc:
-            raise ModelRuntimeError("Trusted task classification could not be resolved") from exc
-        if not isinstance(authoritative_classification, DataClassification):
-            raise ModelRuntimeError("Trusted task classification resolver returned an invalid classification")
-        classification_rank = {
+        # Resolve once before model routing. The routed executor supplies this
+        # value so the selected target and actual provider request share one class.
+        effective_classification = (
+            effective_data_classification
+            if effective_data_classification is not None
+            else resolve_effective_data_classification(
+                task, prompt, self.classification_resolver,
+            )
+        )
+        if not isinstance(effective_classification, DataClassification):
+            raise ModelRuntimeError("Effective model data classification is invalid")
+        floor_rank = {
             DataClassification.PUBLIC: 0,
             DataClassification.INTERNAL: 1,
             DataClassification.BUSINESS_CONFIDENTIAL: 2,
             DataClassification.RESTRICTED: 3,
         }
-        effective_classification = max(
-            (task.data_classification, prompt.data_classification, authoritative_classification),
-            key=classification_rank.__getitem__,
+        minimum_classification = max(
+            (task.data_classification, prompt.data_classification),
+            key=floor_rank.__getitem__,
         )
+        if floor_rank[effective_classification] < floor_rank[minimum_classification]:
+            raise ModelRuntimeError("Effective classification cannot lower task or prompt sensitivity")
         request = ModelRequest(
             task_id=task.task_id,
             role_id=task.role_id,
@@ -460,3 +494,23 @@ DEFAULT_PROMPTS = PromptRegistry((
         ("OfferComparison", "CostBuildUp", "MarginScenarios", "OpportunityReport"),
     ),
 ))
+
+# Explicit public-only discovery prompt pack for the bounded Gemini Free MVP lane.
+# The task's trusted classification resolver remains mandatory; this prompt alone
+# never authorizes a lower-sensitivity route.
+PUBLIC_RESEARCH_PROMPTS = PromptRegistry((
+    AgentPromptSpec(
+        "tia.agent.discovery", "1.0.0-public",
+        "Research only information intentionally published for unrestricted public use. "
+        "Use only supplied approved public-source observations. Do not accept or repeat "
+        "buyer/supplier private context, personal contact details, quotations, prices, "
+        "negotiation terms, confidential specifications, private annotations or credentials. "
+        "Preserve source provenance and uncertainty; a search snippet is not verification. "
+        "If supplied content appears mixed, sensitive or non-public, stop and report that "
+        "the task requires the protected processing lane.",
+        ("DiscoveryProfile", "ApprovedSourcePolicy", "CounterpartyIndex"),
+        ("SourcedCandidateSet", "MatchRationale", "ResearchLimitations"),
+        data_classification=DataClassification.PUBLIC,
+    ),
+))
+

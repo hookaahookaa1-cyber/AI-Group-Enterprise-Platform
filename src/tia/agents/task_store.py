@@ -18,6 +18,7 @@ from uuid import uuid4
 from group_foundation.models import Scope
 from .contracts import AgentTaskEnvelope, AgentTaskResult, validate_result_for_task
 from .recovery import AgentEffectClass, AgentExecutionPolicy
+from .model_routing import DataClassification
 
 
 class AgentTaskStoreError(RuntimeError):
@@ -187,6 +188,7 @@ def _decode_task(raw: str) -> AgentTaskEnvelope:
         attempt_limit=data["attempt_limit"], constraints=tuple(data["constraints"]),
         requested_capabilities=tuple(data["requested_capabilities"]),
         execution_policy=policy,
+        data_classification=DataClassification(data.get("data_classification", DataClassification.BUSINESS_CONFIDENTIAL.value)),
     )
 
 
@@ -206,7 +208,11 @@ def _encode_task(task: AgentTaskEnvelope) -> str:
         "attempt_limit": task.attempt_limit, "constraints": list(task.constraints),
         "requested_capabilities": list(task.requested_capabilities),
     }
-    # Omit None so legacy task JSON and its idempotency digest remain unchanged.
+    # Preserve the legacy JSON/digest for the default confidential classification.
+    # Non-default classifications must survive persistence; otherwise a reviewed
+    # low-sensitivity task silently rehydrates as confidential and cannot route.
+    if task.data_classification != DataClassification.BUSINESS_CONFIDENTIAL:
+        data["data_classification"] = task.data_classification.value
     if task.execution_policy is not None:
         policy = task.execution_policy
         data["execution_policy"] = {

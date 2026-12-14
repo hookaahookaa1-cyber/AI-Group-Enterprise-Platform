@@ -23,7 +23,8 @@ from .model_routing import ConfiguredModelRouter, DataClassification, ModelSelec
 from .model_runtime import (
     LLMRoleExecutor, ModelAdapter, ModelCancellationAcknowledgement,
     ModelExecutionTargetBinding, ModelRequest, ModelResponse, PromptRegistry,
-    StructuredOutputValidator,
+    StructuredOutputValidator, TaskClassificationResolver,
+    resolve_effective_data_classification,
 )
 from .model_usage_governance import ModelUsageControlError, SQLiteModelUsageGuard
 
@@ -515,7 +516,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                  validator: StructuredOutputValidator, prompts: PromptRegistry,
                  invocation_ledger: ModelInvocationLedger,
                  model_usage_guard: SQLiteModelUsageGuard | None = None,
-                 model_usage_policy_ids: Mapping[tuple[str, str, str], str] | None = None):
+                 model_usage_policy_ids: Mapping[tuple[str, str, str], str] | None = None,
+                 classification_resolver: TaskClassificationResolver | None = None):
         if invocation_ledger is None:
             raise ValueError("a durable model invocation ledger is required")
         if (model_usage_guard is None) != (model_usage_policy_ids is None):
@@ -526,6 +528,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         self.validator, self.prompts = validator, prompts
         self.invocation_ledger = invocation_ledger
         self.model_usage_guard = model_usage_guard
+        self.classification_resolver = classification_resolver
         self.model_usage_policy_ids = MappingProxyType(dict(model_usage_policy_ids or {}))
         self._pending_adapter_tasks: set[asyncio.Task] = set()
 
@@ -551,13 +554,15 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             )
         prompt = self.prompts.get(context.role.role_id)
         try:
-            classification = DataClassification(prompt.data_classification)
-        except ValueError as exc:
-            raise ModelAdapterRegistryError("prompt data classification is not recognized by model routing") from exc
+            effective_classification = resolve_effective_data_classification(
+                context.task, prompt, self.classification_resolver,
+            )
+        except Exception as exc:
+            raise ModelAdapterRegistryError("effective task data classification could not be resolved") from exc
         targets = self.router.list_targets()
         available = self.registry.available_target_ids(targets)
         selection: ModelSelection = self.router.select(
-            context.role.role_id, data_classification=classification,
+            context.role.role_id, data_classification=effective_classification,
             available_target_ids=available,
         )
         registration = self.registry.resolve(selection.target)
@@ -623,7 +628,10 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             model_usage_guard=self.model_usage_guard,
             model_usage_identity=usage_identity,
         )
-        result = await LLMRoleExecutor(adapter, self.validator, self.prompts).run(context)
+        result = await LLMRoleExecutor(
+            adapter, self.validator, self.prompts,
+            classification_resolver=self.classification_resolver,
+        ).run(context, effective_data_classification=effective_classification)
         metadata = dict(result.usage_metadata or {})
         metadata.update({
             "model_target_id": selection.target.target_id,

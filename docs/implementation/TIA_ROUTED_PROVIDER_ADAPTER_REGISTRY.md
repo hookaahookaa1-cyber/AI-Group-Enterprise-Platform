@@ -29,7 +29,7 @@ The SQLite ledger is a reference implementation, not a production persistence ap
 
 ## Focused validation
 
-The `TIA Agent Runtime Tests` workflow runs routing, registry, invocation-ledger, model-runtime, task-store, execution, and runtime-composition tests. Tests cover pre-execution target assertion, response identity mismatch, readiness revalidation and failure, timeout/cancellation uncertainty, suppressed or detached tasks, attempt identity and persistence, safe retry blocking, and rejection of caller-supplied paid approval.
+The `TIA Agent Runtime Tests` workflow runs routing, registry, invocation-ledger, model-runtime, Foundation JIT secret-gateway/adapter, task-store, execution, and runtime-composition tests. Tests cover pre-execution target assertion, response identity mismatch, readiness revalidation and failure, timeout/cancellation uncertainty, suppressed or detached tasks, attempt identity and persistence, safe retry blocking, JIT alias resolution through the Foundation gateway, and rejection of caller-supplied paid approval.
 
 On the current Windows worktree (Python 3.14):
 

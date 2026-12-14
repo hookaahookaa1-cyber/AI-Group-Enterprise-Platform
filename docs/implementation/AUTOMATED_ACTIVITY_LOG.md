@@ -25435,3 +25435,11 @@
 - `cc6e89fecd1b` docs(handover): record DEC-AUTH-004 and current W1 blockers
 
 <!-- activity-event:push:cc6e89fecd1bc59117bdc107c623e796ec12adb3 -->
+
+## 2026-12-14T04:27:49.775Z — Push to refs/heads/docs/dec-auth-004-continuation-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `327c70bedecb` docs(readme): update current governance and execution pointer
+
+<!-- activity-event:push:327c70bedecbfd399ac5ab52fe447b4367dcddd2 -->

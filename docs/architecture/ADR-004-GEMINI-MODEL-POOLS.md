@@ -66,3 +66,17 @@ The wrapper is not yet a live Google adapter and no API key or provider credenti
 - Gemini API error handling / 429 guidance: https://discuss.ai.google.dev/t/handling-429-503-errors-from-the-gemini-api/124640
 
 **Non-claims:** This ADR does not claim that either model is currently callable from the Group's Google project, that free quota is guaranteed, that a live provider adapter is connected, that the pool is distributed across workers, or that TIA/AI Group has entered production operation.
+
+
+## Delegated implementation amendment — 14 December 2026
+
+The first concrete adapter increment is recorded in `docs/implementation/DEC-TIA-WPA-001_GEMINI_INTERACTIONS_ADAPTER.md`.
+
+- Use Google's **Interactions API** for the new adapter. Google's current documentation identifies it as the recommended interface for new projects and `generateContent` as legacy (while still supported). This updates the implementation API surface from the earlier `gemini.generateContent` placeholder to `gemini.interactions.create`; it does not create a second provider gateway.
+- Implement only the approved default target `gemini-3.5-flash-lite` in this increment. `gemini-3.6-flash` remains a secondary candidate in the model policy, but no adapter or fallback for it is enabled here; its project-specific Free-tier eligibility remains unproven.
+- Interactions are sent statelessly with `store=false`. This is a provider-retention minimization measure, not approval to transfer any classification of data. Existing FREE-tier classification restrictions and provider-transfer gates remain controlling.
+- The adapter is wrapped by `FoundationJITModelAdapter`; it receives exact Business-scoped `SecretMaterial` only at invocation time. It does not retain credentials or create an authenticated usage receipt.
+- `httpx` is an optional `gemini` extra, not a new core dependency. The HTTP transport and its lifecycle are explicitly owned by the runtime composition.
+- The adapter is not activated or composed into a live runtime by this amendment. No API key, live provider request, paid usage, external data transfer, production deployment or launch is authorized.
+
+The implementation's deterministic tests must be run on the exact PR head. Process-local model pools remain non-distributed, and provider receipt authenticity, production persistence, secret custody and W0/W1/TIA acceptance remain separate gates.

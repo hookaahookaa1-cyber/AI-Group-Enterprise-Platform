@@ -25322,3 +25322,11 @@
 - Merge commit: 805a5e80e5494875f95807dbfdf8deccf97de7c1
 
 <!-- activity-event:pull_request:closed:5814304443:f376a8207128c142cf528999b6294ece9327f473 -->
+
+## 2026-12-14T04:22:33.434Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `805a5e80e549` docs(governance): clarify unstaffed role substitution and Owner authority (#1508)
+
+<!-- activity-event:push:805a5e80e5494875f95807dbfdf8deccf97de7c1 -->

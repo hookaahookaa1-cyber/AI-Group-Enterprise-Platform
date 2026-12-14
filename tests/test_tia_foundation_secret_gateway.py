@@ -16,7 +16,7 @@ from tia.agents.secret_gateway import (
 from tia.agents.model_runtime import (
     ModelCancellationAcknowledgement, ModelExecutionTargetBinding, ModelRequest, ModelResponse,
 )
-from tia.agents.model_secret_adapter import FoundationJITModelAdapter
+from tia.agents.model_secret_adapter import FoundationJITModelAdapter, ModelSecretResolutionError
 
 
 class FakeFoundationAuthorizer:
@@ -132,7 +132,7 @@ class TIAFoundationSecretGatewayTests(unittest.TestCase):
             configuration_identity="configuration-hash",
             provider_account_id="google-account", provider_project_id="google-project",
             quota_scope_id="google-project", api_surface="gemini.generateContent",
-            secret_reference_id="mail-provider",
+            secret_reference_id="mail-provider", requesting_business_id="BUSINESS-1",
         )
         request = ModelRequest(
             task_id=self.task.task_id, role_id=self.task.role_id,
@@ -174,6 +174,7 @@ class TIAFoundationSecretGatewayTests(unittest.TestCase):
             contract_version="1.0.0", capabilities=("structured_output",),
             configuration_identity="configuration-hash", quota_scope_id="google-project",
             api_surface="gemini.generateContent", secret_reference_id="not-registered",
+            requesting_business_id="BUSINESS-1",
         )
         request = ModelRequest(
             task_id=self.task.task_id, role_id=self.task.role_id,
@@ -187,6 +188,44 @@ class TIAFoundationSecretGatewayTests(unittest.TestCase):
             asyncio.run(wrapped.generate(request, execution_context=self.context))
         self.assertEqual(adapter.calls, 0)
         self.assertEqual(self.authorizer.calls, [])
+
+    def test_model_adapter_rejects_business_mismatch_before_secret_lookup(self):
+        class SecretAwareAdapter:
+            def __init__(self):
+                self.calls = 0
+
+            async def assert_target(self, binding):
+                return True
+
+            async def generate_with_secret(self, request, *, secret_material):
+                self.calls += 1
+                raise AssertionError("provider must not be called")
+
+            async def cancel(self, attempt_id):
+                return ModelCancellationAcknowledgement(True, True)
+
+        adapter = SecretAwareAdapter()
+        wrapped = FoundationJITModelAdapter(adapter, self.gateway)
+        binding = ModelExecutionTargetBinding(
+            target_id="gemini-lite", provider_id="google", model_id="gemini-flash-lite",
+            contract_version="1.0.0", capabilities=("structured_output",),
+            configuration_identity="configuration-hash", quota_scope_id="google-project",
+            api_surface="gemini.generateContent", secret_reference_id="mail-provider",
+            requesting_business_id="BUSINESS-OTHER",
+        )
+        request = ModelRequest(
+            task_id=self.task.task_id, role_id=self.task.role_id,
+            correlation_id=self.task.correlation_id, system_instruction="Return JSON",
+            input_contract="ApprovedTradeRequest", input_payload={"request_id": "REQ-1"},
+            constraints=(), output_contract="RFQDraft", max_output_tokens=256,
+            deadline_at=self.task.deadline_at, target_binding=binding,
+            attempt_id="attempt-3", idempotency_key=self.task.idempotency_key,
+        )
+        with self.assertRaisesRegex(ModelSecretResolutionError, "Business identity"):
+            asyncio.run(wrapped.generate(request, execution_context=self.context))
+        self.assertEqual(adapter.calls, 0)
+        self.assertEqual(self.authorizer.calls, [])
+        self.assertEqual(self.audit.events, [])
 
     def test_material_is_redacted_and_audit_never_contains_value(self):
         material = asyncio.run(self.gateway.retrieve_for_adapter(self.context, "mail-provider"))

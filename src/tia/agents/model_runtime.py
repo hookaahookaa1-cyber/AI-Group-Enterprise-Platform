@@ -78,6 +78,7 @@ class ModelExecutionTargetBinding:
     quota_scope_id: str | None = None
     api_surface: str | None = None
     secret_reference_id: str | None = None
+    requesting_business_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("target_id", "provider_id", "model_id", "contract_version", "configuration_identity"):
@@ -100,6 +101,12 @@ class ModelExecutionTargetBinding:
                     raise ValueError(f"{name} must be non-empty text <=160 characters when provided")
             if not all((self.quota_scope_id, self.api_surface, self.secret_reference_id)):
                 raise ValueError("quota_scope_id, api_surface and secret_reference_id are required together")
+        if self.requesting_business_id is not None and (
+            not isinstance(self.requesting_business_id, str)
+            or not self.requesting_business_id.strip()
+            or len(self.requesting_business_id) > 160
+        ):
+            raise ValueError("requesting_business_id must be non-empty text <=160 characters when provided")
         capabilities = tuple(self.capabilities)
         if not capabilities or any(not isinstance(item, str) or not item.strip() for item in capabilities):
             raise ValueError("execution target capabilities must be explicit")

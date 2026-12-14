@@ -587,6 +587,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             quota_scope_id=selection.target.quota_scope_id,
             api_surface=selection.target.api_surface,
             secret_reference_id=selection.target.secret_reference_id,
+            requesting_business_id=context.task.scope.business_id,
         )
         usage_identity = None
         if self.model_usage_guard is not None:

@@ -24409,3 +24409,13 @@
 - `9fc93904f003` test(tia): cover stale-lease denial audit failure (#1498)
 
 <!-- activity-event:push:9fc93904f0034f1d8343ecabd478d014823aaa43 -->
+
+## 2026-12-14T03:21:03.033Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686454357
+- First line: Update (2026-12-14): PR #1498 merged successfully after exact-head CI passed. It adds `test_stale_lease_denial_audit_failure_keeps_adapter_unentered`, covering failure to append the stale-lease denial after atomic invocation-claim rejection
+
+<!-- activity-event:comment:7686454357 -->

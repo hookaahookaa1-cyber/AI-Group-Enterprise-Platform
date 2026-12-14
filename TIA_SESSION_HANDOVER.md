@@ -624,3 +624,26 @@ PR #1514 merged as 75066d9af251ff1f390fd04d73e9379b2d6e0181 (head b97ae143f99e8f
 Exact-head CI: Final Enterprise Batch #49303212516 — 1,054 passed, 0 failures, 0 errors, 0 skipped; W1 D05 AST Census #49303212246 succeeded; Project Activity Ledger #49303212327 succeeded after retry. The transient first Activity Ledger append attempt returned GitHub API 500 and was retried successfully.
 
 This retires six injected low-level AccessController callsites in this class. It does not prove a non-test production construction or external runtime flow. The 38 injected require_scope bindings remain unproven; all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Three direct FoundationApplication AccessController.require expressions remain trusted-context-derived. W0 active; W1/#521 open/blocking W2; W2–W7 not accepted; TIA production/#455 remains gated.
+
+
+## TIA WP-A trusted adapter execution-context bridge — 14 December 2026
+
+PR #1516 merged to `main` as `8faa4a88fa60f908f549fac63ad713d47a8b25f4`.
+
+- `ModelAdapter.generate` now accepts the validated `AgentExecutionContext` as a separate keyword-only argument.
+- `LLMRoleExecutor` forwards the exact execution context without adding it to `ModelRequest`.
+- `_TargetBoundAdapter` validates and forwards the context to the concrete adapter.
+- `PooledModelAdapter` preserves the same context across model-pool admission.
+- Focused tests assert context identity/forwarding across direct runtime, provider-registry and model-pool paths.
+
+Exact PR-head evidence (head `0193518a7de8f5a33a707f5a3bea559f3fa5dfef`):
+- TIA Agent Runtime run #49323342209: **230 passed**.
+- Final Enterprise Batch run #49323341613: **1,054 passed, 0 failures, 0 errors, 0 skipped**.
+- W1 D05 AST Census run #49323341843: **4 passed**, artifact uploaded.
+- Project Activity Ledger run #49323341533: succeeded.
+
+This is only the trusted-context interface bridge. No concrete Google adapter, secret alias grant, requester-project identity, provider account/project/quota/API-surface binding, live credential, external provider call, paid usage, schema migration or deployment was added. No claim is made that a concrete adapter has yet invoked `TIAFoundationSecretGateway`.
+
+**Next WP-A engineering increment:** identify the existing Group source-of-record and trusted boundary for consuming-project identity without repurposing D03 ResearchProject IDs; then add attempt-bound provider account/project/quota/API-surface and logical secret-reference binding, followed by concrete adapter JIT secret-gateway use and deterministic non-billable tests. No live key request or provider smoke test until those contracts and the harness are accepted.
+
+Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / #455 remains OPEN / gated.

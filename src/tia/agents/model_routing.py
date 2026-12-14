@@ -92,7 +92,7 @@ class ModelTarget:
 
     @property
     def has_provider_execution_identity(self) -> bool:
-        return self.provider_account_id is not None
+        return all((self.quota_scope_id, self.api_surface, self.secret_reference_id))
 
 
 @dataclass(frozen=True, slots=True)

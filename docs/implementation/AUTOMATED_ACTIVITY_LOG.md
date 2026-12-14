@@ -27031,3 +27031,11 @@
 - `b52a53418eda` test(tia): verify stateless Gemini Interactions adapter
 
 <!-- activity-event:push:b52a53418edad1b212e8be34d412159762d4d674 -->
+
+## 2026-12-14T16:39:51.406Z — Push to refs/heads/tia/wp-a-gemini-free-adapter-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c8efb9831db` build(tia): add optional Gemini HTTP transport dependency
+
+<!-- activity-event:push:2c8efb9831dbf346b608e1f5f765e563b6740af9 -->

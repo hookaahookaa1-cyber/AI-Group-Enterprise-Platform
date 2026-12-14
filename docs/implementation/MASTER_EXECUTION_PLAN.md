@@ -4,7 +4,7 @@
 **Version:** 4.02 — Integrated AI Group ↔ TIA MVP execution package and D01–D09 service-contract closure (2026-12-14)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this PR increment:** `2dd8fdfcc64dc9344166308609c8833c21b589b1` (2026-12-13; refreshed live before this documentation increment)
+**Current main HEAD before this PR increment:** `76c5c704f7438a86fb4e38ca3a1a9061fa15957d` (2026-12-14; exact base for this contract documentation increment)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

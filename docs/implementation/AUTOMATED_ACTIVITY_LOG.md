@@ -25257,3 +25257,11 @@
 - `7cddb2f658d9` docs(governance): register unstaffed-role substitution decision
 
 <!-- activity-event:push:7cddb2f658d96c184e0deca2537378b781a5d917 -->
+
+## 2026-12-14T04:18:00.526Z — Push to refs/heads/docs/owner-decision-unstaffed-interim-role-substitution: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e1080d17c0d4` docs(agents): restore DEC-AUTH-004 at startup
+
+<!-- activity-event:push:e1080d17c0d4807bc3c5cea5cb8d1b3dec3639f0 -->

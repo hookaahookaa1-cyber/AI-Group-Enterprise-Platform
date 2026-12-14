@@ -6,6 +6,7 @@ from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskStatus
 from tia.agents.execution import AgentExecutionContext
+from tia.agents.model_routing import DataClassification
 from tia.agents.model_runtime import (
     AgentPromptSpec,
     DEFAULT_PROMPTS,
@@ -28,6 +29,11 @@ class FakeModelAdapter:
         self.requests.append(request)
         self.execution_contexts.append(execution_context)
         return self.response
+
+
+class TestTaskClassificationResolver:
+    def resolve(self, task):
+        return task.data_classification
 
 
 class FakeOutputValidator:
@@ -93,10 +99,53 @@ class TIAModelRuntimeTests(unittest.TestCase):
         self.assertEqual(request.role_id, "tia.agent.discovery")
         self.assertIs(adapter.execution_contexts[0], context)
         self.assertEqual(request.output_contract, "SourcedCandidateSet")
+        self.assertEqual(request.data_classification, DataClassification.BUSINESS_CONFIDENTIAL)
         self.assertIn("search snippet is not verification", request.system_instruction)
         self.assertFalse(hasattr(request, "api_key"))
         self.assertFalse(hasattr(request, "tools"))
         self.assertEqual(validator.calls[0][2], context.task.scope)
+
+    def test_effective_classification_is_most_restrictive_of_task_and_prompt(self):
+        context = self._context()
+        internal_prompt = AgentPromptSpec(
+            role_id=context.role.role_id, version="1.0.0", system_instruction="Generic internal-only instruction",
+            input_contracts=("DiscoveryProfile",), output_contracts=("SourcedCandidateSet",),
+            data_classification=DataClassification.INTERNAL,
+        )
+        task = __import__("dataclasses").replace(
+            context.task, data_classification=DataClassification.PUBLIC,
+        )
+        context = AgentExecutionContext(task, context.role, context.authorized_capabilities)
+        adapter = FakeModelAdapter(self._response())
+        asyncio.run(LLMRoleExecutor(
+            adapter, FakeOutputValidator(), PromptRegistry((internal_prompt,)),
+            classification_resolver=TestTaskClassificationResolver(),
+        ).run(context))
+        self.assertEqual(adapter.requests[0].data_classification, DataClassification.INTERNAL)
+
+    def test_default_resolver_fails_closed_even_when_task_claims_public(self):
+        context = self._context()
+        task = __import__("dataclasses").replace(context.task, data_classification=DataClassification.PUBLIC)
+        context = AgentExecutionContext(task, context.role, context.authorized_capabilities)
+        internal_prompt = AgentPromptSpec(
+            role_id=context.role.role_id, version="1.0.0", system_instruction="Generic internal-only instruction",
+            input_contracts=("DiscoveryProfile",), output_contracts=("SourcedCandidateSet",),
+            data_classification=DataClassification.INTERNAL,
+        )
+        adapter = FakeModelAdapter(self._response())
+        asyncio.run(LLMRoleExecutor(adapter, FakeOutputValidator(), PromptRegistry((internal_prompt,))).run(context))
+        self.assertEqual(adapter.requests[0].data_classification, DataClassification.BUSINESS_CONFIDENTIAL)
+
+    def test_internal_prompt_cannot_lower_confidential_task_classification(self):
+        context = self._context()
+        internal_prompt = AgentPromptSpec(
+            role_id=context.role.role_id, version="1.0.0", system_instruction="Generic internal-only instruction",
+            input_contracts=("DiscoveryProfile",), output_contracts=("SourcedCandidateSet",),
+            data_classification=DataClassification.INTERNAL,
+        )
+        adapter = FakeModelAdapter(self._response())
+        asyncio.run(LLMRoleExecutor(adapter, FakeOutputValidator(), PromptRegistry((internal_prompt,))).run(context))
+        self.assertEqual(adapter.requests[0].data_classification, DataClassification.BUSINESS_CONFIDENTIAL)
 
     def test_incomplete_model_response_is_rejected(self):
         executor = LLMRoleExecutor(FakeModelAdapter(self._response(finish_reason="length")), FakeOutputValidator(), DEFAULT_PROMPTS)

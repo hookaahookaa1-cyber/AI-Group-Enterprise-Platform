@@ -900,7 +900,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         # The shipped TIA prompt catalogue defaults to BUSINESS_CONFIDENTIAL.
         # Free-tier routing must remain blocked for those prompts.
         default_prompt = DEFAULT_PROMPTS.get("tia.agent.discovery")
-        self.assertEqual("business_confidential", default_prompt.data_classification)
+        self.assertEqual(DataClassification.BUSINESS_CONFIDENTIAL, default_prompt.data_classification)
         available = registry.available_target_ids((target,))
         with self.assertRaises(NoEligibleModel):
             router.select(
@@ -912,7 +912,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         # This synthetic test uses a separately declared INTERNAL-only prompt;
         # it does not change or downgrade the shipped TIA prompt classification.
         safe_prompts = PromptRegistry((
-            replace(default_prompt, data_classification="internal"),
+            replace(default_prompt, data_classification=DataClassification.INTERNAL),
         ))
 
         guard = SQLiteModelUsageGuard(self.db)

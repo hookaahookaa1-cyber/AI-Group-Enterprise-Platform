@@ -16,6 +16,7 @@ from group_foundation.models import Scope
 from .catalog import TIA_ROLE_CATALOG
 from .contracts import AgentTaskResult, AgentTaskStatus
 from .execution import AgentExecutionContext, AgentExecutor
+from .model_routing import DataClassification
 
 
 class ModelRuntimeError(RuntimeError):
@@ -30,13 +31,15 @@ class AgentPromptSpec:
     input_contracts: tuple[str, ...]
     output_contracts: tuple[str, ...]
     max_output_tokens: int = 2048
-    data_classification: str = "business_confidential"
+    data_classification: DataClassification = DataClassification.BUSINESS_CONFIDENTIAL
 
     def __post_init__(self) -> None:
         if self.role_id not in {role.role_id for role in TIA_ROLE_CATALOG.list_roles()}:
             raise ValueError("Prompt role is not registered in the TIA role catalogue")
         if not self.version.strip() or not self.system_instruction.strip():
             raise ValueError("Prompt version and system instruction are required")
+        if not isinstance(self.data_classification, DataClassification):
+            raise ValueError("Prompt data_classification must be a DataClassification")
         role = TIA_ROLE_CATALOG.get_role(self.role_id)
         if not set(self.input_contracts).issubset(role.input_contracts):
             raise ValueError("Prompt input contracts exceed the role contract")
@@ -130,8 +133,11 @@ class ModelRequest:
     target_binding: ModelExecutionTargetBinding | None = None
     attempt_id: str | None = None
     idempotency_key: str | None = None
+    data_classification: DataClassification = DataClassification.BUSINESS_CONFIDENTIAL
 
     def __post_init__(self) -> None:
+        if not isinstance(self.data_classification, DataClassification):
+            raise ValueError("Model request data_classification must be a DataClassification")
         if not all((self.task_id, self.role_id, self.correlation_id, self.system_instruction, self.input_contract, self.output_contract)):
             raise ValueError("Model request identifiers and contracts are required")
         if self.max_output_tokens < 128 or self.max_output_tokens > 16384:
@@ -292,13 +298,31 @@ class StructuredOutputValidator(Protocol):
         ...
 
 
+class TaskClassificationResolver(Protocol):
+    """Resolve classification from trusted intake/evidence records, not caller labels."""
+
+    def resolve(self, task: object) -> DataClassification:
+        """Return the authoritative class for the exact task and its attached data."""
+
+
+class FailClosedTaskClassificationResolver:
+    """Default until a trusted, evidence-backed classification service is composed."""
+
+    def resolve(self, task: object) -> DataClassification:
+        return DataClassification.BUSINESS_CONFIDENTIAL
+
+
 class LLMRoleExecutor(AgentExecutor):
     """Execute one role through an injected model adapter and strict validator."""
 
-    def __init__(self, adapter: ModelAdapter, validator: StructuredOutputValidator, prompts: PromptRegistry):
+    def __init__(
+        self, adapter: ModelAdapter, validator: StructuredOutputValidator, prompts: PromptRegistry,
+        classification_resolver: TaskClassificationResolver | None = None,
+    ):
         self.adapter = adapter
         self.validator = validator
         self.prompts = prompts
+        self.classification_resolver = classification_resolver or FailClosedTaskClassificationResolver()
 
     async def run(self, context: AgentExecutionContext) -> AgentTaskResult:
         task = context.task
@@ -308,6 +332,25 @@ class LLMRoleExecutor(AgentExecutor):
         if task.expected_output_contract not in prompt.output_contracts:
             raise ModelRuntimeError("Task output contract is not supported by the active prompt")
         started = datetime.now(timezone.utc)
+        # Caller-supplied task labels are only a sensitivity floor. Free-tier
+        # eligibility requires an authoritative resolver backed by trusted intake
+        # and evidence records. The default resolver always fails closed.
+        try:
+            authoritative_classification = self.classification_resolver.resolve(task)
+        except Exception as exc:
+            raise ModelRuntimeError("Trusted task classification could not be resolved") from exc
+        if not isinstance(authoritative_classification, DataClassification):
+            raise ModelRuntimeError("Trusted task classification resolver returned an invalid classification")
+        classification_rank = {
+            DataClassification.PUBLIC: 0,
+            DataClassification.INTERNAL: 1,
+            DataClassification.BUSINESS_CONFIDENTIAL: 2,
+            DataClassification.RESTRICTED: 3,
+        }
+        effective_classification = max(
+            (task.data_classification, prompt.data_classification, authoritative_classification),
+            key=classification_rank.__getitem__,
+        )
         request = ModelRequest(
             task_id=task.task_id,
             role_id=task.role_id,
@@ -319,6 +362,7 @@ class LLMRoleExecutor(AgentExecutor):
             output_contract=task.expected_output_contract,
             max_output_tokens=prompt.max_output_tokens,
             deadline_at=task.deadline_at,
+            data_classification=effective_classification,
         )
         response = await self.adapter.generate(request, execution_context=context)
         if not isinstance(response, ModelResponse):

@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+from tia.agents.model_routing import DataClassification
 from tia.agents.contracts import (
     AgentTaskContractError,
     AgentTaskEnvelope,
@@ -54,6 +55,13 @@ class AgentTaskContractTests(unittest.TestCase):
         self.assertEqual(self.task.input_contract, "DiscoveryProfile")
         self.assertEqual(self.task.expected_output_contract, "SourcedCandidateSet")
         self.assertEqual(self.task.attempt_limit, 3)
+        self.assertEqual(self.task.data_classification, DataClassification.BUSINESS_CONFIDENTIAL)
+
+    def test_task_classification_requires_typed_trusted_value(self):
+        with self.assertRaises(AgentTaskContractError):
+            replace(self.task, data_classification="internal")
+        public_task = replace(self.task, data_classification=DataClassification.PUBLIC)
+        self.assertEqual(public_task.data_classification, DataClassification.PUBLIC)
 
     def test_execution_policy_is_bound_to_task_and_role_allowlist(self):
         policy = AgentExecutionPolicy(

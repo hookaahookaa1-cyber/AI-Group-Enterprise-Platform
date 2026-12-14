@@ -16,6 +16,7 @@ from typing import Mapping
 from group_foundation.models import Scope
 from .catalog import TIA_ROLE_CATALOG
 from .recovery import AgentExecutionPolicy
+from .model_routing import DataClassification
 
 
 class AgentTaskContractError(ValueError):
@@ -62,6 +63,8 @@ class AgentTaskEnvelope:
     constraints: tuple[str, ...] = ()
     requested_capabilities: tuple[str, ...] = ()
     execution_policy: AgentExecutionPolicy | None = None
+    # Set only by the trusted intake/classification boundary. Defaults conservatively.
+    data_classification: DataClassification = DataClassification.BUSINESS_CONFIDENTIAL
 
     def __post_init__(self) -> None:
         for field_name in (
@@ -95,6 +98,8 @@ class AgentTaskEnvelope:
             raise AgentTaskContractError("requested capabilities exceed the role capability profile")
         if len(set(self.requested_capabilities)) != len(self.requested_capabilities):
             raise AgentTaskContractError("requested_capabilities must be unique")
+        if not isinstance(self.data_classification, DataClassification):
+            raise AgentTaskContractError("data_classification must be assigned by the trusted intake classification boundary")
         if self.execution_policy is not None:
             if not isinstance(self.execution_policy, AgentExecutionPolicy):
                 raise AgentTaskContractError("execution_policy must be an AgentExecutionPolicy")

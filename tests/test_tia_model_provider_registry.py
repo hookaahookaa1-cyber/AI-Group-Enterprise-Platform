@@ -948,7 +948,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         self.assertIs(call["json"]["store"], False)
         self.assertEqual(GEMINI_FREE_MODEL_IDS[0], call["json"]["model"])
         self.assertNotIn("synthetic-provider-key", str(task.input_payload))
-        self.assertEqual("gemini-interaction-1", result.usage_metadata["provider_request_id"])
+        self.assertEqual("gemini-interaction-1", result.usage_metadata["provider_usage"]["provider_request_id"])
         self.assertEqual("gemini-free", result.usage_metadata["model_target_id"])
 
         attempt = self.ledger.list_attempts(

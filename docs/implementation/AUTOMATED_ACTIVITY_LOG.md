@@ -1782,3 +1782,14 @@
 - First line: ## Exact-head CI acceptance — 15 Dec 2026
 
 <!-- activity-event:comment:7716013403 -->
+
+## 2026-12-14T22:28:07.170Z — PR #1530 edited: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0b5a808f7d7cda5858b3cd366ae893af194baf80
+- Base: main
+- Merged: false
+- Merge commit: 64ef1b2d285874ff72a46446764b2f9c56b61931
+
+<!-- activity-event:pull_request:edited:5831687978:0b5a808f7d7cda5858b3cd366ae893af194baf80 -->

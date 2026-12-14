@@ -120,8 +120,10 @@ class ModelPoolManagerTests(unittest.TestCase):
             deadline_at=datetime.now(timezone.utc) + timedelta(minutes=1),
             target_binding=binding,
         )
+        execution_context = object()
         with self.assertRaises(ModelRateLimitError):
-            asyncio.run(pooled.generate(request, execution_context=object()))
+            asyncio.run(pooled.generate(request, execution_context=execution_context))
+        self.assertIs(adapter.execution_contexts[0], execution_context)
         self.assertEqual(adapter.calls, 1)
         self.assertFalse(self.manager.is_available(self.lite))
         self.assertTrue(self.manager.is_available(self.advanced))

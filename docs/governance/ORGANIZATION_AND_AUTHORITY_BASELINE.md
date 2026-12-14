@@ -7,12 +7,12 @@
 | Level | Role | Authority |
 |---|---|---|
 | L0 | Owner / Chairman | Final human authority; Owner-reserved strategic, institutional, financial, legal, structural and other reserved decisions |
-| L1 | AI Group CEO (AI agent) | Executive management within approved delegation; joint internal approval with the relevant Department Director for department task-definition/capability packages |
-| L2 | Department Directors (AI agents) | Department management, package ownership and joint internal approval with the active CEO |
-| L3 | Employees / Agents (AI agents in the current virtual model) | Execute assigned work within role permissions |
-| L4 | Reviewer / Approver | Functional review or approval control; not a management rank |
+| L1 | AI Group CEO (future human/AI role) | Executive management within approved delegation; current unstaffed routine decisions are handled under DEC-AUTH-004; future staffed approval acts require actual appointment and authority |
+| L2 | Department Directors (future human/AI roles) | Department management and package ownership; current unstaffed routine decisions are handled under DEC-AUTH-004; future staffed approval acts require actual appointment and authority |
+| L3 | Employees / Agents (future human/AI role-holders) | Execute assigned work within role permissions after explicit appointment/activation |
+| L4 | Reviewer / Approver (when appointed) | Functional review or approval control; not a management rank; genuine independent assurance requires a genuinely independent actor |
 
-No silent approval is recognized. Approval records must identify the approver, scope, decision, timestamp and supporting evidence. The Vice President holds broad delegated executive/commercial authority under DEC-GROUP-007, subject to binding Board decisions, approved strategy, budgets, applicable law and reserved institutional powers; this delegation is not inferred from an L-level label and does not automatically grant runtime permissions.
+No silent or fabricated approval is recognized. In the current unstaffed mode, the assistant performs routine internal role decisions under DEC-AUTH-004 and records that true authority basis; it does not fabricate CEO/Director/reviewer identities or independent review. Future role-based approval records must identify the actual appointed approver, scope, decision, timestamp and supporting evidence. The Vice President holds broad delegated executive/commercial authority under DEC-GROUP-007, subject to binding Board decisions, approved strategy, budgets, applicable law and reserved institutional powers; this delegation is not inferred from an L-level label and does not automatically grant runtime permissions.
 
 ## 2. Central Departments
 
@@ -43,7 +43,7 @@ A temporary combined assignment does not merge the departments or their control 
 | EMP-007 | عمر فؤاد | AI Research & Innovation Director |
 | EMP-008 | يوسف عادل | Technology & AI Systems Director |
 
-This is an approved workforce plan, not evidence that eight technical agents have been instantiated.
+This is an approved planned workforce/role roster, not evidence that eight technical agents or human employees have been instantiated or activated. Role titles and planned assignments are not current staffing evidence.
 
 ## 4. Explicit Structural Constraints
 
@@ -113,27 +113,28 @@ This section extends the organizational baseline; it does not claim that a full 
 
 ## 9. Virtual AI-Operated Company Model
 
-- The initial human operating pool consists of the Owner/President and the Vice President. Both are addressable human execution resources for suitable business tasks; either may accept a shared task request where eligible. CEO, department directors, specialists, reviewers and assistants are AI agents / virtual personal assistants assigned to defined roles unless separately designated as human roles.
-- The organization chart describes functional governance and execution; it does not imply human employees, independent legal personality for agents, or agent authority to sign contracts or represent a legal entity.
-- Routine department task-definition and capability-package approval requires independent review plus joint internal approval by the active AI Group CEO and the relevant Department Director. The Owner is not a routine catalog approver.
+- The Owner has clarified that the current program's human participants are the Owner and the Owner's partner. DEC-GROUP-008 separately defines the intended initial two-human execution pool and shared-task model; a relationship label alone does not establish a formal title, role appointment or authority assignment.
+- CEO, department directors, specialists, reviewers and assistants are organizational roles in the future-compatible structure. Their appearance in this baseline does not establish that human role-holders or production AI agents currently exist or are active.
+- Until explicit appointment/activation, the assistant performs routine internal CEO/Director/reviewer decision functions within the existing Owner delegation under DEC-AUTH-004. Do not fabricate multi-actor approvals or claim independent review; an internal functional challenge is not independent assurance.
+- In the current unstaffed mode, routine department task-definition and capability-package decisions may be made and recorded by the assistant under Owner-delegated interim decision-surrogate authority. The future staffed/agent-enabled model may use independent review and separate CEO/Department Director approval acts where distinct appointed actors and the applicable policy require them.
 - Owner-reserved legal, structural, material financial, external-commitment and production-launch decisions remain reserved to the Owner. An internal AI approval is not a legally effective human signature.
-- CEO and Department Director approvals must be separate acts by distinct active principals, bound to the exact package version and scope. Where one agent holds both roles, it cannot satisfy both approvals.
+- Actual runtime approval records must attribute actions to the principal who truly performed them. No assistant identity, employee record, role assignment or Foundation permission is created by DEC-AUTH-004.
 - Human-task execution is distinct from decision approval, statutory signature, payment authorization and external commitment. The shared-task distribution model is governed by DEC-GROUP-008 and does not itself authorize spending, procurement, legal representation, contract signature, incorporation, public publication or production launch.
 
-See `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` for the complete approved policy and acceptance requirements.
+See `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` for the current interim and future target approval modes. DEC-AUTH-004 is the canonical current-state rule.
 
 The Owner and Vice President must have separate human identities and dashboard access. Shared tasks appear in both eligible inboxes, are claimed once against the canonical task record, and return evidence to the originating workflow. The Vice President's broad executive authority and the two-human execution pool are governed separately by DEC-GROUP-007 and DEC-GROUP-008.
 
 
 ## 10. Interim Owner-Delegated Departmental Execution
 
-The Owner has confirmed an interim project-execution delegation across **all nine central departments**. The current project assistant may act as a functional decision surrogate for routine internal decisions required to continue an approved workstream, within the existing mandate of the relevant department. D02 and D04 were examples, not limits.
+The Owner has confirmed an interim project-execution delegation across **all nine central departments**. The current project assistant acts as the interim decision surrogate for routine internal decisions required to continue approved work across D01–D09, including routine CEO, Department Director and reviewer functions that are unstaffed, within the existing mandate and delegation. This is not a claim of independent assurance or a production-agent appointment. D02 and D04 were examples, not limits.
 
 The assistant must identify the accountable department, check cross-department impacts, make the smallest reversible evidence-supported decision within the approved baseline, record its rationale and acceptance criteria, and return to technical execution. Material dependencies require bounded review by the relevant department.
 
 This is not a human or statutory appointment, does not instantiate a production virtual officer, does not create an employee/role/permission, and does not transfer Owner/CEO reserved authority. Spending, paid services, credentials, privilege changes, legal commitments, external commercial commitments, human appointments, formal independent assurance, production deployment and launch remain subject to their existing approvals and gates.
 
-See `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`, `DECISION_REGISTER.md` (DEC-AUTH-001), and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
+See `docs/governance/DEC-AUTH-004_UNSTAFFED_ORGANIZATION_INTERIM_ROLE_SUBSTITUTION.md`, `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`, `DECISION_REGISTER.md`, and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
 
 
 ## 11. Vice President Executive Authority & Reserved Institutional Powers

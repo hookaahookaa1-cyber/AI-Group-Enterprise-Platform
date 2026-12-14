@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import unittest
 
@@ -109,6 +110,31 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
         )
         audit = self.store.list_audit("GROUP-1")
         self.assertEqual([item["action"] for item in audit], ["rollback:1", "save"])
+
+    def test_legacy_snapshot_without_provider_identity_remains_readable(self):
+        payload = {
+            "targets": [{
+                "target_id": "legacy-local",
+                "provider_id": "local",
+                "model_id": "legacy-model",
+                "tier": "local",
+                "allowed_classifications": ["public"],
+                "enabled": True,
+            }],
+            "routes": [{
+                "workload_id": "legacy-workload",
+                "primary_target_id": "legacy-local",
+                "fallback_target_ids": [],
+            }],
+        }
+        self.db.execute(
+            "INSERT INTO ai_model_config_versions VALUES (?,?,?,?,?,?,?)",
+            ("LEGACY", 1, json.dumps(payload), "2026-12-01T00:00:00+00:00",
+             "OWNER-1", "legacy snapshot", "save"),
+        )
+        snapshot = self.store.get_version("LEGACY", 1)
+        self.assertIsNone(snapshot.targets[0].quota_scope_id)
+        self.assertIsNone(snapshot.targets[0].secret_reference_id)
 
     def test_missing_scope_and_invalid_versions_fail_clearly(self):
         with self.assertRaises(ModelConfigurationNotFound):

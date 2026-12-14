@@ -22,9 +22,11 @@ class FakeModelAdapter:
     def __init__(self, response):
         self.response = response
         self.requests = []
+        self.execution_contexts = []
 
-    async def generate(self, request):
+    async def generate(self, request, *, execution_context):
         self.requests.append(request)
+        self.execution_contexts.append(execution_context)
         return self.response
 
 
@@ -89,6 +91,7 @@ class TIAModelRuntimeTests(unittest.TestCase):
         self.assertEqual(result.usage_metadata["input_tokens"], 120)
         request = adapter.requests[0]
         self.assertEqual(request.role_id, "tia.agent.discovery")
+        self.assertIs(adapter.execution_contexts[0], context)
         self.assertEqual(request.output_contract, "SourcedCandidateSet")
         self.assertIn("search snippet is not verification", request.system_instruction)
         self.assertFalse(hasattr(request, "api_key"))

@@ -147,5 +147,68 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
                 )
 
 
+    def test_rejects_non_string_required_and_optional_metadata_before_append(self):
+        required_fields = (
+            "actor_id", "task_id", "correlation_id", "tool_id",
+            "idempotency_key", "payload_digest", "outcome",
+        )
+        for field in required_fields:
+            for invalid_value in (None, 42, []):
+                with self.subTest(field=field, value=invalid_value):
+                    repository = InMemoryRegistryRepository()
+                    sink = FoundationRegistryToolAuditSink(repository)
+                    kwargs = dict(
+                        actor_id="tia.agent.discovery",
+                        task_id="TASK-AUDIT-TYPES",
+                        correlation_id="corr-audit-types",
+                        scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+                        tool_id="search-provider@1.0",
+                        idempotency_key="idem-audit-types",
+                        approval_ref=None,
+                        payload_digest="sha256:abc123",
+                        outcome="completed",
+                    )
+                    kwargs[field] = invalid_value
+                    with self.assertRaisesRegex(ValueError, field):
+                        asyncio.run(sink.record_attempt(**kwargs))
+                    self.assertEqual(
+                        repository.list_audit_events(
+                            correlation_id="corr-audit-types",
+                            resource_type="tia_tool_invocation",
+                            resource_id="TASK-AUDIT-TYPES",
+                        ),
+                        (),
+                    )
+
+        for field in ("approval_ref", "attempt_id"):
+            for invalid_value in (42, []):
+                with self.subTest(optional_field=field, value=invalid_value):
+                    repository = InMemoryRegistryRepository()
+                    sink = FoundationRegistryToolAuditSink(repository)
+                    kwargs = dict(
+                        actor_id="tia.agent.discovery",
+                        task_id="TASK-AUDIT-OPTIONAL-TYPES",
+                        correlation_id="corr-audit-optional-types",
+                        scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+                        tool_id="search-provider@1.0",
+                        idempotency_key="idem-audit-optional-types",
+                        approval_ref=None,
+                        payload_digest="sha256:abc123",
+                        outcome="completed",
+                        attempt_id=None,
+                    )
+                    kwargs[field] = invalid_value
+                    with self.assertRaisesRegex(ValueError, field):
+                        asyncio.run(sink.record_attempt(**kwargs))
+                    self.assertEqual(
+                        repository.list_audit_events(
+                            correlation_id="corr-audit-optional-types",
+                            resource_type="tia_tool_invocation",
+                            resource_id="TASK-AUDIT-OPTIONAL-TYPES",
+                        ),
+                        (),
+                    )
+
+
 if __name__ == "__main__":
     unittest.main()

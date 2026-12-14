@@ -1145,3 +1145,11 @@
 - `490433fc006f` feat(tia): add public-only discovery prompt pack
 
 <!-- activity-event:push:490433fc006f56a2cdfc7bf00f811d520741f180 -->
+
+## 2026-12-14T20:23:41.779Z — Push to refs/heads/feat/tia-gemini-free-mvp-classification-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8f197102d6c` test(tia): exercise public-only Gemini Free routing
+
+<!-- activity-event:push:e8f197102d6ccbb9a10c6bc76736fce1d4b86d35 -->

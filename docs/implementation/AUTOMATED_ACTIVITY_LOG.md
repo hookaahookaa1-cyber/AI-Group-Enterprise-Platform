@@ -25736,3 +25736,11 @@
 - `1477ba3e8837` docs(tia): reconcile merged provider and model pool work
 
 <!-- activity-event:push:1477ba3e8837ed0c83ad08dc2d94371c17ec4575 -->
+
+## 2026-12-14T13:54:52.756Z — Push to refs/heads/docs/tia-mvp-live-reconciliation-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8436a4c46a80` docs(plan): record live TIA shared gateway status
+
+<!-- activity-event:push:8436a4c46a803beecef999d44444bff5684dad2c -->

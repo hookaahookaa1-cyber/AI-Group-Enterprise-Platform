@@ -71,6 +71,8 @@ Primary references:
 
 ## 4. Execution authority and reserved decisions
 
+**Current staffing reality — DEC-AUTH-004:** The organizational chart, CEO/Director/reviewer roles, nine departments and HR function are future-compatible structure, not evidence of current staff or instantiated production agents. The current human participants are the Owner and the Owner's partner; the Owner is the final program authority. Until a role is explicitly appointed/activated, the assistant performs routine internal decision functions for that unstaffed role under the existing delegation. Never fabricate multi-actor approvals or independent review. The assistant may self-challenge from functional perspectives but must not call that independent assurance. The Owner may choose a disclosed-risk business course contrary to the assistant's recommendation; legal/professional, non-waivable safety, reserved external/financial acts and production gates remain intact. See DEC-AUTH-004.
+
 Within the current Owner delegation and repository protections, the technical lead may inspect and reconcile the repository, design architecture, implement bounded code/documentation, add tests, open integrated PRs and perform routine merges when all required checks and branch protections permit.
 
 The following remain Owner-reserved or separately gated; a conversation request to “proceed” does not silently grant them:

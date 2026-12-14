@@ -25548,3 +25548,11 @@
 - `fa867225cafa` test(foundation): exercise low-level access controller directly
 
 <!-- activity-event:push:fa867225cafad01b215a710382a2763a56681d04 -->
+
+## 2026-12-14T04:30:05.189Z — Push to refs/heads/fix/w1-remove-raw-actor-foundation-facade: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `64076736c086` docs(w1): record raw-actor Foundation facade retirement
+
+<!-- activity-event:push:64076736c0863c3e092dfd69ef025551ad3a6029 -->

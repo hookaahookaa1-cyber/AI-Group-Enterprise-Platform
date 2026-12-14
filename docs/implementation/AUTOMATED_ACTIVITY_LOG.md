@@ -25249,3 +25249,11 @@
 - `90f5fa87b5a4` docs(governance): record interim role-substitution authority
 
 <!-- activity-event:push:90f5fa87b5a44c0f2dfa06cb5e9b9dc6ec6197dc -->
+
+## 2026-12-14T04:17:52.010Z — Push to refs/heads/docs/owner-decision-unstaffed-interim-role-substitution: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7cddb2f658d9` docs(governance): register unstaffed-role substitution decision
+
+<!-- activity-event:push:7cddb2f658d96c184e0deca2537378b781a5d917 -->

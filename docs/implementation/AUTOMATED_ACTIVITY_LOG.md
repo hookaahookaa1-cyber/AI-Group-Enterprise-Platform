@@ -887,3 +887,14 @@
 - `191c0c037008` test(tia): cover model usage outbox delivery age
 
 <!-- activity-event:push:191c0c037008825bfea58eb448b0541d92dc0006 -->
+
+## 2026-12-14T20:11:46.412Z — PR #1526 opened: feat(tia): expose model usage outbox delivery age
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 191c0c037008825bfea58eb448b0541d92dc0006
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5829723567:191c0c037008825bfea58eb448b0541d92dc0006 -->

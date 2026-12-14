@@ -51,3 +51,11 @@ Exact-head Linux CI: TIA Agent Runtime #49326802456 **241 passed**; Final Enterp
 PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The selected attempt binding carries `requesting_business_id` from the trusted `AgentExecutionContext.task.scope`; `FoundationJITModelAdapter` checks exact match before secret resolution. This is the current TIA Business-level consumer identity and is separate from provider account/project/quota identity. No Project Registry is created and D03 ResearchProject IDs are not reused.
 
 Exact-head TIA Agent Runtime #49328361906: **242 passed**; Final Enterprise Batch #49328361877: **1,055 passed, 0 failures/errors/skips**; W1 D05 Census #49328361931: **4 passed**; Project Activity Ledger #49328361843 succeeded.
+
+## Gemini Interactions adapter increment — 14 December 2026
+
+Decision `DEC-TIA-WPA-001` records the delegated D02/D03/D05 review and integrated executive/programming decision. The new `GeminiInteractionsAdapter` uses `gemini.interactions.create` (the current recommended API) for `gemini-3.5-flash-lite` only, with `store=false` and the existing `FoundationJITModelAdapter` secret boundary. It does not create another registry, gateway, ledger, secret store or quota manager.
+
+The adapter uses an injected HTTP transport; `HttpxGeminiTransport` is available through the optional `gemini` dependency group and must be lifecycle-managed by the composition owner. Deterministic tests cover exact model/API/Business binding, JIT secret scope, response identity and usage, error classification, unknown outcome, cancellation and transport closure. The TIA Agent Runtime workflow explicitly includes the new test module.
+
+This is adapter implementation only. Runtime registration/composition, project-specific Free-tier eligibility, a provisioned secret, provider activation, live smoke test, provider receipt authenticity and production acceptance remain open. No live provider request or external data transfer was performed.

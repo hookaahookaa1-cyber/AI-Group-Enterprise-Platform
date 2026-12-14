@@ -25311,3 +25311,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49211336665:1:success -->
+
+## 2026-12-14T04:22:33.116Z — PR #1508 closed: docs(governance): clarify unstaffed role substitution and Owner authority
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f376a8207128c142cf528999b6294ece9327f473
+- Base: main
+- Merged: true
+- Merge commit: 805a5e80e5494875f95807dbfdf8deccf97de7c1
+
+<!-- activity-event:pull_request:closed:5814304443:f376a8207128c142cf528999b6294ece9327f473 -->

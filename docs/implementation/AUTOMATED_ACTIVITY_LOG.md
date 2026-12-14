@@ -26829,3 +26829,11 @@
 - `ccaae78a92b1` Assert exact trusted Business attribution on routed model binding
 
 <!-- activity-event:push:ccaae78a92b14b0fd0df2becba224306d2bac068 -->
+
+## 2026-12-14T15:56:18.866Z — Push to refs/heads/tia/wp-a-requesting-business-binding-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d691f0653eb2` Test exact requesting Business binding and fail-closed mismatch
+
+<!-- activity-event:push:d691f0653eb2ab38b9fb15cd892547f15ac31dfc -->

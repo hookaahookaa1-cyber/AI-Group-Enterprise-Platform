@@ -13,19 +13,21 @@ This document is a source-backed execution plan, not an acceptance decision by D
 
 ## 2. Exact current source behavior
 
-The current `ToolBroker.invoke` path in `src/tia/agents/tool_broker.py`:
+The following is the **12 December gate-baseline description**. It is retained as historical context; the post-merge current-main revalidation is recorded immediately below.
 
-1. Calls `invocation_ledger.mark_unknown(...)` after an adapter has been entered and its outcome is ambiguous.
-2. Proceeds only when the result is exactly `UnknownTransitionResult.TRANSITIONED`.
-3. Calls the adapter's optional `record_reconciliation_case` hook and awaits it.
-4. If that hook raises, raises `ToolBrokerError` immediately.
-5. Only after hook success/no-op does it attempt `audit_sink.record_attempt(..., outcome="outcome_unknown")`.
+At that baseline, `ToolBroker.invoke` called `invocation_ledger.mark_unknown(...)` after ambiguous adapter entry and proceeded only on `UnknownTransitionResult.TRANSITIONED`. It then called the optional `record_reconciliation_case` hook and raised immediately if the hook failed, so the terminal `outcome_unknown` audit attempt could be suppressed. The hook returned `None`, and the legacy Foundation sink had no typed receipt or stable per-transition event identity.
 
-Therefore hook failure suppresses the terminal UNKNOWN audit attempt. The terminal audit sink currently returns no typed receipt; the review also identifies random-per-call event identity in the legacy ToolBroker/Foundation path. The hook currently returns `None`, so successful creation, already-existing/no-op, not configured, unsupported failure, and ambiguous creation cannot be distinguished.
+### 2.1 Current-main revalidation — 2026-12-14
 
-When `mark_unknown` returns `ALREADY_UNKNOWN`, the current code suppresses both effects. This is intentionally retained: a state read-back does not establish whether either downstream attempt previously committed.
+The current `main` implementation has changed since the 12 December baseline:
 
-The relevant existing tests prove the exact ledger transition and a successful hook followed by audit. They do not prove that audit is attempted after hook failure, nor independently observable outcomes when both attempts fail.
+1. `ToolBroker.invoke` still proceeds only on a fresh exact `UnknownTransitionResult.TRANSITIONED` result.
+2. It now attempts the optional reconciliation hook and the terminal `audit_sink.record_attempt(..., outcome="outcome_unknown")` independently and sequentially. A hook exception no longer suppresses the audit attempt.
+3. If either attempt remains unresolved, the invocation remains UNKNOWN and non-replayable. When the ledger returns `ALREADY_UNKNOWN`, neither downstream effect is repeated automatically; operator reconciliation is required.
+4. This is an orchestration-order correction only. The hook still has no closed typed result contract, and its orchestration classification is not proof of durable exact-case creation.
+5. The terminal audit path still uses `FoundationRegistryToolAuditSink` and legacy `append_audit(AuditEvent) -> None`; it still creates a fresh random event ID per call and has no typed COMMITTED/REJECTED/UNKNOWN receipt or exact-event read-back.
+
+The current source/test revalidation is documented in the 14 December Issue #1358 comments covering the EC-08 producer map and A9 exact-transition behavior. The current-main implementation proves independent attempt ordering after fresh transition proof; it does **not** prove typed hook acknowledgement, stable EC-08 event identity, Foundation append durability, exact-event confirmation, immutable equality or outer-UoW resolution.
 
 ## 3. Non-negotiable safety invariants
 
@@ -115,7 +117,7 @@ Transaction-reference ownership and remote/replicated `NOT_FOUND_COMPLETE` evide
 
 ## 8. Gate and authorization
 
-- D01 independent hook/audit sequencing: current source is non-conformant; implementation is blocked pending the required bounded operational disposition.
+- D01 independent hook/audit sequencing: implemented in current-main ToolBroker after a fresh exact UNKNOWN transition; this is source-level sequencing evidence, not full operational acceptance of typed hook outcomes or durable reconciliation.
 - D02 hook result, typed append/commit receipt, deterministic identity and exact read-back: OPEN / NOT ACCEPTED.
 - D04 provider-reference lifecycle: OPEN.
 - D05 exact policy mapping: bounded EC-09 relay decision does not approve this A9 descriptor.
@@ -124,4 +126,4 @@ Transaction-reference ownership and remote/replicated `NOT_FOUND_COMPLETE` evide
 - W1/#521 remains OPEN / BLOCKING W2.
 - W2–W7 remain NOT ACCEPTED.
 
-No application code or tests are changed by this gate document. This is not W1 acceptance, W2 authorization, production readiness, or production deployment approval.
+This document is a historical gate plus current-main source revalidation; no application code or tests are changed by this documentation correction. This is not W1 acceptance, W2 authorization, production readiness, or production deployment approval.

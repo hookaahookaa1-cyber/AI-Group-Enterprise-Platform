@@ -2206,3 +2206,10 @@ PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. The provider-neut
 Exact-head checks: TIA Runtime 241 passed; Final Enterprise Batch 1,055 passed (0 failures/errors/skips); W1 D05 AST Census 4 passed; Project Activity Ledger succeeded.
 
 Remaining: no concrete provider adapter or approved secret grant/custody; no trusted requester-project identity source has been established; no deterministic non-billable provider transport harness. Do not request or use a live Google key. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.
+
+ 
+## Latest consumer identity checkpoint — 14 December 2026
+
+PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. Current TIA consumer attribution uses the trusted Group Business ID from `AgentExecutionContext.task.scope.business_id`; the immutable model attempt binding carries it and the Foundation JIT adapter checks exact match before secret lookup. This is not a separate project registry, and D03 ResearchProject IDs are not reused. Future multiple projects within one Business require a separately approved identity/mapping contract.
+
+Exact-head evidence: TIA Runtime 242 passed; Final Enterprise Batch 1,055 passed (0 failures/errors/skips); W1 D05 AST Census 4 passed; Activity Ledger succeeded. Remaining: concrete provider adapter, approved secret grant/custody, deterministic non-billable transport harness and provider-specific receipt trust. TIA production/#455 remains gated; W1/#521 blocks W2.

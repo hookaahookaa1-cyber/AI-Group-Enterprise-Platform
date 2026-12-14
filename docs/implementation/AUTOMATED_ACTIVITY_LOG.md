@@ -26599,3 +26599,11 @@
 - `d2681327a17c` Run TIA Foundation JIT adapter tests in focused runtime workflow
 
 <!-- activity-event:push:d2681327a17cb765a8adfacb3d6f158db25447bb -->
+
+## 2026-12-14T15:50:02.130Z — Push to refs/heads/tia/wp-a-foundation-jit-secret-adapter-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ccea8a173799` Document Foundation JIT secret adapter runtime test coverage
+
+<!-- activity-event:push:ccea8a17379915fd5b927f66af3e546f0b1e2b8b -->

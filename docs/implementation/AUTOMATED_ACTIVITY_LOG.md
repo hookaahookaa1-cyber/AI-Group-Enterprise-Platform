@@ -26339,3 +26339,11 @@
 - `65bd20d59997` Persist provider execution identity in model configuration versions
 
 <!-- activity-event:push:65bd20d5999793e19d2df212122eb5c7acdfdae3 -->
+
+## 2026-12-14T15:40:16.230Z — Push to refs/heads/tia/wp-a-provider-execution-identity-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26e08720215b` Expose provider execution identity in Owner model configuration API
+
+<!-- activity-event:push:26e08720215bc59b4e6574a46c316940608a2f5d -->

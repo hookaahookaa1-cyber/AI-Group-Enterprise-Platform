@@ -818,7 +818,7 @@ PR #1508 merged DEC-AUTH-004 at `805a5e80e5494875f95807dbfdf8deccf97de7c1`; PR #
 PR #1509 exact-head CI: Final Enterprise Batch run #49212214668 passed **1,054 tests, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run #49212214796 succeeded. This does not change phase gates: W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; TIA production / #455 remains gated. Continue W1 source-to-sink closure before W2 runtime work. See [DEC-AUTH-004](docs/governance/DEC-AUTH-004_UNSTAFFED_ORGANIZATION_INTERIM_ROLE_SUBSTITUTION.md) and the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md).
 
 
-## Latest W1 implementation — raw-actor Foundation facade retired — 14 December 2026
+## Prior W1 implementation — raw-actor Foundation facade retired — 14 December 2026
 
 PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`. Removed `FoundationApplication.check_business_access(actor_id, permission, business_id)`, which accepted a caller-supplied actor without a trusted request context. Trusted-context application entrypoints remain unchanged; low-level tests now exercise `AccessController.require` directly. Exact-head CI passed: Final Enterprise Batch **1,054**, PostgreSQL conformance **492**, W1 workload-auth tests, W1 EC-06 Owner Registry tests, W1 D05 AST census and Activity Ledger.
 
@@ -828,3 +828,8 @@ This is bounded actor-provenance hardening, not W1 acceptance. Three direct trus
 ## TIA shared AI Gateway — current implementation state — 14 December 2026
 
 PR #1481 (Supabase PostgreSQL TIA MVP provider decision) and PR #1482 (provider-neutral per-model pools/cooldowns) are merged. The pool manager is process-local; no live Google adapter, provider credential, or distributed quota coordinator exists. WP-A next requires trusted requester-project attribution, provider account/project/quota/API-surface binding and a JIT secret-resolution context bridge to Foundation. No Google key request or live provider smoke test is appropriate until deterministic adapter and non-billable harness acceptance. This parallel TIA track does not displace W1/#521 or change W0–W7/TIA production gates.
+
+
+## Latest W1 implementation — platform commands now use Foundation boundary — 14 December 2026
+
+PR #1514 merged as 75066d9af251ff1f390fd04d73e9379b2d6e0181. AuthorizedPlatformCommandService now requires FoundationApplication and routes all six Business authorization calls through check_business_access_as using the trusted request context. The real integration test uses FoundationApplication and RequestAuthenticationGuard. Exact-head Final Enterprise Batch passed 1,054 tests; W1 D05 AST census and Project Activity Ledger succeeded. This retires six injected low-level AccessController callsites but does not prove production construction. Thirty-eight injected require_scope bindings and all 11 D05 EC-02 rows remain open/UNKNOWN; W1/#521 still blocks W2.

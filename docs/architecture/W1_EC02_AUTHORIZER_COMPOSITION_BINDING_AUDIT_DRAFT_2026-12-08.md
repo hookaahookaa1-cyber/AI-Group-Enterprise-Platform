@@ -224,3 +224,10 @@ The three remaining direct FoundationApplication `AccessController.require` call
 The six `AuthorizedPlatformCommandService` expressions remain injected candidates with no proven non-test Foundation binding. The 38 injected `require_scope` bindings remain unproven. This hardening does not establish external runtime composition or ingress completeness, and it does not close D02 global R8 or any of the 11 D05 EC-02 rows. The low-level AccessController remains an internal component and must not be exposed directly as an untrusted application/API boundary.
 
 Canonical decision: `docs/implementation/W1_D02_EC02_RAW_ACTOR_FACADE_RETIREMENT_DECISION_2026-12-14.md`.
+
+
+## 4. Current-main supersession — AuthorizedPlatformCommandService — 14 December 2026
+
+PR #1514 merged at 75066d9af251ff1f390fd04d73e9379b2d6e0181. The six former `self.access.require` expressions were replaced by six `self.foundation.check_business_access_as` calls. The service constructor now requires an actual `FoundationApplication` instance; each call passes the exact TrustedRequestContext and Business ID to the Foundation facade. The bounded constructor search still finds only test constructions, so this proves the service's class-level Foundation binding but not production composition or external ingress.
+
+The prior ten-call `AccessController.require` census is historical. Current source has three direct `AccessController.require` expressions in FoundationApplication (including check_business_access_as); the six platform-command service operations are callers of that trusted facade, not direct AccessController callers. The separate 38 injected `require_scope` bindings remain unproven. No D05 row status or W1 gate is changed by this source hardening.

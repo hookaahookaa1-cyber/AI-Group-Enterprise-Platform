@@ -615,3 +615,12 @@ Three direct FoundationApplication `AccessController.require` calls remain, all 
 - WP-A remains incomplete. Current source lacks trusted requester-project attribution, provider account/project/quota/API-surface/secret-reference binding on the model target/attempt, and a proven bridge from ModelAdapter.generate(ModelRequest) to the Foundation-gated JIT secret resolver. D03 ResearchProject IDs are not consuming-project identities.
 - Next parallel TIA work: define and test an attempt-bound provider execution context using existing Foundation identity/secret contracts; do not create a duplicate registry/ledger or request a Google key before the deterministic adapter and non-billable smoke harness are ready.
 - Canonical priority remains W1/#521 source-to-sink closure. W0 active; W1 open/blocking W2; W2–W7 not accepted; TIA production/#455 remains gated.
+
+
+## W1 EC-02 — platform command Foundation boundary — 14 December 2026
+
+PR #1514 merged as 75066d9af251ff1f390fd04d73e9379b2d6e0181 (head b97ae143f99e8f17dcf5c52c802bced604f2fdef). AuthorizedPlatformCommandService now requires FoundationApplication and routes all six Business-scoped authorization calls through check_business_access_as with the TrustedRequestContext. The real integration fixture now authenticates through FoundationApplication + RequestAuthenticationGuard and exercises allowed, cross-Business denied and suspended-identity denied paths.
+
+Exact-head CI: Final Enterprise Batch #49303212516 — 1,054 passed, 0 failures, 0 errors, 0 skipped; W1 D05 AST Census #49303212246 succeeded; Project Activity Ledger #49303212327 succeeded after retry. The transient first Activity Ledger append attempt returned GitHub API 500 and was retried successfully.
+
+This retires six injected low-level AccessController callsites in this class. It does not prove a non-test production construction or external runtime flow. The 38 injected require_scope bindings remain unproven; all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Three direct FoundationApplication AccessController.require expressions remain trusted-context-derived. W0 active; W1/#521 open/blocking W2; W2–W7 not accepted; TIA production/#455 remains gated.

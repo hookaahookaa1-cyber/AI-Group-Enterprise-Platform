@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.02 — Integrated AI Group ↔ TIA MVP execution package and D01–D09 service-contract closure (2026-12-14)
+**Version:** 4.03 — DEC-AUTH-004 current organization model and W1 raw-actor facade hardening (2026-12-14)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this PR increment:** `80c09cd2297ac6c6528f0969f8c740523e7ee893` (2026-12-14; after DEC-AUTH-004 and current unstaffed-organization baseline reconciliation)
-**Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
+**Current main HEAD before this PR increment:** `1a849dd520472899c730fac2eaddac373f3c45ce` (2026-12-14; after DEC-AUTH-004, organization baseline reconciliation and W1 raw-actor facade retirement)
+**Latest application-code baseline:** `1a849dd520472899c730fac2eaddac373f3c45ce` (PR #1511 W1 Foundation raw-actor facade retirement; reference/test hardening only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -3789,3 +3789,22 @@ The next dependency-safe work is W1/#521 first, then the catalog approval projec
 **Phase status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / Issue #455 remains gated.
 
 **Next dependency-safe work:** continue W1/#521 producer-to-sink and source/composition closure. Specifically preserve the current 11 EC-02 D05 rows as UNKNOWN / NOT_PROVABLE until exact caller, actor, scope, catalogue and source-to-sink evidence exists; close D02 R8 for injected callers only with proven bindings (six injected `AccessController.require` calls and 38 injected `require_scope` bindings remain unproven); and implement/prove D01 durable denial-gap visibility only after the Owner-reserved failure-domain and trusted system-identity boundaries are legitimately resolved. Do not start W2 runtime/schema/queue work before W1 exit and the controlling gate. Continue bounded TIA non-production work only where its contracts permit.
+
+
+## 35. W1 EC-02 raw-actor application facade retirement — 2026-12-14
+
+PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`.
+
+**Delivered:** removed the public `FoundationApplication.check_business_access(actor_id, permission, business_id)` compatibility facade because it accepted a caller-supplied actor string without `TrustedRequestContext`. The bounded repository search found only test callers and no non-test source caller. Low-level authorization tests now call the application-owned `AccessController.require` component directly; a regression test ensures the unsafe facade is not reintroduced. Trusted-context Foundation application entrypoints are unchanged.
+
+**Exact-head validation:**
+- Final Enterprise Batch run #49212844019 — **1,054 passed, 0 failures, 0 errors, 0 skipped**.
+- TIA PostgreSQL Persistence Conformance run #49212843978 — succeeded (**492 passed**).
+- W1 FND-039–042 Workload Authentication Audit Tests run #49212843988 — succeeded.
+- W1 EC-06 Owner Registry Transaction Tests run #49212844018 — succeeded.
+- W1 D05 AST Audit Producer Census run #49212843929 — succeeded; artifact uploaded.
+- Project Activity Ledger run #49212843910 — succeeded.
+
+**W1 effect:** the bounded direct FoundationApplication `AccessController.require` call count is now three, and all three derive actor identity from `_trusted_employee_id(context)`. Six injected `AuthorizedPlatformCommandService` calls and 38 injected `require_scope` bindings remain unproven. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Global D02 R8, D01 durable denial-gap visibility, trusted system identity and Owner-reserved independent failure-domain topology remain open. This change does not establish production composition or close W1.
+
+**Phase status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / Issue #455 remains gated. Continue with the next dependency-safe W1 source-to-sink item; do not begin W2 runtime/schema/queue work before W1 exit and the controlling Owner gate.

@@ -25806,3 +25806,11 @@
 - `9789ffbfd507` test(w1): exercise Foundation application authorization boundary
 
 <!-- activity-event:push:9789ffbfd5076ce06925b75219a68ad9a50319e9 -->
+
+## 2026-12-14T13:57:23.982Z — Push to refs/heads/fix/w1-authorized-platform-foundation-boundary-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b685bfdab723` fix(w1): bind platform commands to Foundation application
+
+<!-- activity-event:push:b685bfdab7236e57aba27b718bdb0a4236317ac2 -->

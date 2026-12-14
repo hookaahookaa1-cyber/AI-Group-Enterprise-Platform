@@ -162,3 +162,25 @@ These are disposable PostgreSQL/SQLite and repository regression results only. T
 
 **Provider-specific validation still required:** verify Supabase publisher privileges/settings/IPv6/slot behavior and Neon subscriber permissions/connection behavior in a separately authorized non-production hosted exercise. Do not activate logical replication on the connected Neon project: Neon documents that enabling logical replication on a Neon project is an irreversible setting change and may restart computes; for this publisher-to-Neon-subscription direction, the Neon destination is the subscriber and its destination setup does not require enabling Neon as a publisher.
 
+
+
+## 10. Connected hosted-provider snapshot — read-only, 15 Dec 2026
+
+The connected projects were re-inspected read-only after the disposable CI test passed.
+
+| Provider | Selected resource | Engine/version | Current application state | Recovery-readiness note |
+|---|---|---|---|---|
+| Supabase | `AI-Group-Enterprise-Platform` (`tlgdzpxafariqvpbfnxo`) | PostgreSQL 17.12 | Healthy; no application tables in `public`; no application migrations reported | Selected primary target; schema not yet installed |
+| Supabase | `AI-Group-W1-Test` (`vbecvsoguniwydhselvt`) | PostgreSQL 17.12 | Separate W1 test project | Not repurposed as TIA MVP or DB3 replica |
+| Neon | Project `Ai-group` (`patient-mud-91971111`), branch `production` (`br-fragrant-darkness-bhz5s5yv`) | PostgreSQL 18 | Branch Ready; no application tables | Branch protection is currently disabled |
+
+PostgreSQL native logical replication supports cross-major-version publisher/subscriber configurations, and the proposed PG17 publisher → PG18 subscriber direction is technically plausible. This does not replace a hosted integration test against the actual managed services.
+
+**Readiness disposition:**
+- There is no existing TIA application schema or data to mirror today.
+- The reviewed TIA migration manifest must first be applied in an isolated disposable environment to both sides, with schema compatibility checked before subscription creation.
+- The W1 test project remains separate and is not used as a shortcut for the selected TIA MVP target.
+- The connected Neon `production` branch is not yet an accepted protected recovery target while branch protection is disabled.
+- No hosted branch protection, schema, migration, publication, replication slot, subscription, credential or data was changed.
+
+A dedicated disposable Supabase publisher and Neon destination (or another explicitly approved isolated hosted environment) is required for the next provider-specific exercise. Resource provisioning, branch protection changes, replication activation and any production cutover remain separate Owner-approved actions.

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ai_group_platform.schema_migrations import SchemaMigration
+
 
 from .models import TradeRequest
 from .codec import dump_trade_request, load_trade_request
@@ -114,3 +116,43 @@ class PostgreSQLTradeRequestRepository:
             )
             rows = cur.fetchall()
         return tuple(load_trade_request(row[0]) for row in rows)
+
+
+TRADE_REQUEST_POSTGRES_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="create_tia_trade_requests",
+        statements=(
+            """
+            CREATE TABLE tia_trade_requests (
+                request_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT NULL,
+                business_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL CHECK (version >= 1),
+                record_json TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE INDEX tia_trade_requests_business_request_idx
+                ON tia_trade_requests (business_id, request_id)
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*) = 7
+              FROM information_schema.columns
+             WHERE table_schema = current_schema()
+               AND table_name = 'tia_trade_requests'
+            """,
+            """
+            SELECT COUNT(*) = 1
+              FROM pg_indexes
+             WHERE schemaname = current_schema()
+               AND tablename = 'tia_trade_requests'
+               AND indexname = 'tia_trade_requests_business_request_idx'
+            """,
+        ),
+    ),
+)

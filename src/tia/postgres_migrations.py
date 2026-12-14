@@ -1,0 +1,118 @@
+"""Ordered PostgreSQL migration plan for TIA's accepted business persistence.
+
+Agent/Runtime stores are intentionally excluded while their transaction and
+Foundation audit boundary remains open. The plan is explicit and opt-in: it
+never runs during repository construction or application import.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+from ai_group_platform.schema_migrations import SchemaMigration, SchemaMigrationResult
+from tia.requests import TRADE_REQUEST_POSTGRES_MIGRATIONS
+from tia.companies import COUNTERPARTY_POSTGRES_MIGRATIONS
+from tia.discovery import DISCOVERY_POSTGRES_MIGRATIONS
+from tia.evidence import TIA_EVIDENCE_POSTGRES_MIGRATIONS
+from tia.offers import OFFER_POSTGRES_MIGRATIONS
+from tia.outreach import RFQ_POSTGRES_MIGRATIONS
+from tia.analysis.postgres_repository import (
+    ANALYSIS_POSTGRES_MIGRATIONS,
+    RISK_REVIEW_POSTGRES_MIGRATIONS,
+)
+from tia.analysis.operational_postgres_repository import OPERATIONAL_ASSESSMENT_POSTGRES_MIGRATIONS
+from tia.reporting import TIA_REPORT_POSTGRES_MIGRATIONS
+from tia.verification import VERIFICATION_POSTGRES_MIGRATIONS
+from tia.research_integration import TIA_D03_LINK_POSTGRES_MIGRATIONS
+
+
+_TIA_BUSINESS_TABLES = (
+    "tia_trade_requests",
+    "tia_counterparties",
+    "tia_discovery_candidates",
+    "tia_source_evidence",
+    "tia_claim_assessments",
+    "tia_supplier_offers",
+    "tia_rfq_drafts",
+    "tia_commercial_analyses",
+    "tia_offer_risk_reviews",
+    "tia_reports",
+    "tia_operational_assessments",
+    "tia_d03_research_project_links",
+    "tia_verification_checks",
+)
+
+TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="enable_rls_for_tia_business_tables",
+        statements=tuple(
+            f"ALTER TABLE {table_name} ENABLE ROW LEVEL SECURITY"
+            for table_name in _TIA_BUSINESS_TABLES
+        ) + (
+            # The shared migration ledger is in the same schema as the runner.
+            # It is internal metadata and must not be readable through the Data API.
+            "ALTER TABLE ai_group_schema_migrations ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=tuple(
+            f"""
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.{table_name}')
+            ), FALSE)
+            """
+            for table_name in _TIA_BUSINESS_TABLES
+        ) + (
+            """
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.ai_group_schema_migrations')
+            ), FALSE)
+            """,
+        ),
+    ),
+)
+
+# Component identifiers intentionally match the identifiers used by the
+# existing PostgreSQL conformance suites, preserving one history per store.
+TIA_BUSINESS_POSTGRES_MIGRATION_PLAN = (
+    ("tia.trade-requests", TRADE_REQUEST_POSTGRES_MIGRATIONS),
+    ("tia.counterparties", COUNTERPARTY_POSTGRES_MIGRATIONS),
+    ("tia.discovery", DISCOVERY_POSTGRES_MIGRATIONS),
+    ("tia.evidence-associations", TIA_EVIDENCE_POSTGRES_MIGRATIONS),
+    ("tia.offers", OFFER_POSTGRES_MIGRATIONS),
+    ("tia.rfq-drafts", RFQ_POSTGRES_MIGRATIONS),
+    ("tia.commercial-analysis", ANALYSIS_POSTGRES_MIGRATIONS),
+    ("tia.risk-review", RISK_REVIEW_POSTGRES_MIGRATIONS),
+    ("tia.reports", TIA_REPORT_POSTGRES_MIGRATIONS),
+    ("tia.operational-assessments", OPERATIONAL_ASSESSMENT_POSTGRES_MIGRATIONS),
+    ("tia.d03-project-links", TIA_D03_LINK_POSTGRES_MIGRATIONS),
+    ("tia.verification", VERIFICATION_POSTGRES_MIGRATIONS),
+    ("tia.business-security", TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS),
+)
+
+
+def apply_tia_business_postgres_migrations(connection: Any) -> tuple[SchemaMigrationResult, ...]:
+    """Apply accepted TIA business stores in dependency order on one database.
+
+    Each component is applied atomically by PostgresSchemaMigrationRunner.
+    The supplied connection must be idle and caller-owned. This function does
+    not close it, configure provider settings, seed data, or activate runtime
+    composition. Agent/Runtime persistence is deliberately not included.
+    """
+    runner = PostgresSchemaMigrationRunner(connection)
+    results: list[SchemaMigrationResult] = []
+    for component, migrations in TIA_BUSINESS_POSTGRES_MIGRATION_PLAN:
+        results.append(runner.apply(component, migrations))
+    return tuple(results)
+
+
+def verify_tia_business_postgres_migrations(connection: Any) -> tuple[SchemaMigrationResult, ...]:
+    """Read-only verification of every component in the accepted business plan."""
+    runner = PostgresSchemaMigrationRunner(connection)
+    results: list[SchemaMigrationResult] = []
+    for component, migrations in TIA_BUSINESS_POSTGRES_MIGRATION_PLAN:
+        results.append(runner.verify(component, migrations))
+    return tuple(results)

@@ -47,6 +47,8 @@ Commercial authority does not erase legal responsibility or convert an AI agent 
 
 ## 6. Interpretation and implementation
 
+**Current occupancy clarification — 14 December 2026:** The Vice President office is currently vacant and is intended to be occupied by a human when the Owner appoints one. No person or Agent currently exercises Vice President authority. The approved delegation below/above becomes operational for an appointed Vice President only after explicit appointment, identity, role and permission setup. This clarification does not reduce the approved authority of a future appointed Vice President.
+
 - Distinguish **executive/commercial authority** from **institutional sovereignty**, **Board authority**, **appointment/removal authority**, and **technical permission**.
 - The Vice President's broad role authority does not automatically create runtime permissions. Foundation identity, role assignment, exact-scope permissions, approval rules, audit and separation-of-duties must be explicitly designed, approved and implemented.
 - Existing Owner-only controls are superseded only to the extent expressly stated here: the Vice President may establish lawful companies/businesses and complete their required formation steps within the approved Board strategy, budget and delegated limits. Other Owner-reserved actions remain reserved unless separately amended.

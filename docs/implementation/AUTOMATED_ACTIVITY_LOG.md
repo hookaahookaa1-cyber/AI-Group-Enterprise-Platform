@@ -25556,3 +25556,11 @@
 - `64076736c086` docs(w1): record raw-actor Foundation facade retirement
 
 <!-- activity-event:push:64076736c0863c3e092dfd69ef025551ad3a6029 -->
+
+## 2026-12-14T04:30:15.973Z — Push to refs/heads/fix/w1-remove-raw-actor-foundation-facade: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `038cd861b145` docs(governance): register raw-actor facade retirement decision
+
+<!-- activity-event:push:038cd861b145d7ecdb821e875daabef4d81d9d53 -->

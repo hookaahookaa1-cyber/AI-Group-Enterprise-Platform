@@ -199,7 +199,7 @@ class GeminiInteractionsAdapter:
             and binding.api_surface == GEMINI_INTERACTIONS_API_SURFACE
             and binding.provider_account_id
             and binding.provider_project_id
-            and binding.quota_scope_id == binding.provider_project_id
+            and binding.quota_scope_id
             and binding.secret_reference_id
             and binding.requesting_business_id
             and "structured_output" in binding.capabilities

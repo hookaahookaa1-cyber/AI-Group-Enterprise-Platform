@@ -591,3 +591,18 @@ The EC-08 integration test execution plan was reconciled to mark the currently i
 - The catalog approval workflow's multi-principal runtime cannot be satisfied by inventing an assistant principal or attributing an assistant decision to the Owner. Interim decisions are recorded truthfully under DEC-AUTH-004; runtime catalog activation and downstream actions remain gated until an approved authority representation exists.
 - W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; TIA production / #455 remains gated.
 - Next: W1 source-to-sink closure — the 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE; six injected AccessController callers and 38 injected require_scope bindings remain unproven; D01 durable denial-gap runtime remains gated by trusted system identity and Owner-reserved failure-domain topology. Do not enter W2 early.
+
+
+## W1 EC-02 raw-actor facade retirement — 14 December 2026
+
+PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`. Removed the public `FoundationApplication.check_business_access(actor_id, permission, business_id)` facade, which accepted an actor string without `TrustedRequestContext`. The bounded search found only test callers; low-level tests now exercise `AccessController.require` directly and a regression test prevents the facade from returning.
+
+Exact-head evidence:
+- Final Enterprise Batch #49212844019: **1,054 passed, 0 failures, 0 errors, 0 skipped**.
+- TIA PostgreSQL Persistence Conformance #49212843978: **492 passed**.
+- W1 Workload Authentication #49212843988: succeeded.
+- W1 EC-06 Owner Registry #49212844018: succeeded.
+- W1 D05 AST Audit Producer Census #49212843929: succeeded.
+- Project Activity Ledger #49212843910: succeeded.
+
+Three direct FoundationApplication `AccessController.require` calls remain, all trusted-context-derived. Six injected AccessController calls and 38 injected `require_scope` bindings remain unproven; all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. W1/#521 remains OPEN / BLOCKING W2; no phase gate changed.

@@ -94,8 +94,12 @@ class ModelExecutionTargetBinding:
                 "api_surface", "secret_reference_id",
             )
             for name, value in zip(names, provider_identity):
-                if not isinstance(value, str) or not value.strip() or len(value) > 160:
-                    raise ValueError(f"{name} must be non-empty text <=160 characters when provider identity is configured")
+                if value is not None and (
+                    not isinstance(value, str) or not value.strip() or len(value) > 160
+                ):
+                    raise ValueError(f"{name} must be non-empty text <=160 characters when provided")
+            if not all((self.quota_scope_id, self.api_surface, self.secret_reference_id)):
+                raise ValueError("quota_scope_id, api_surface and secret_reference_id are required together")
         capabilities = tuple(self.capabilities)
         if not capabilities or any(not isinstance(item, str) or not item.strip() for item in capabilities):
             raise ValueError("execution target capabilities must be explicit")

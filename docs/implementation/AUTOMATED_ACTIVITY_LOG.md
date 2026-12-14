@@ -1079,3 +1079,13 @@
 - Merge commit: f5735928d889c0a4993af6560aff350277657768
 
 <!-- activity-event:pull_request:closed:5827620902:a4e273821bcc5ce1e417fd54d2f23132656b4514 -->
+
+## 2026-12-14T20:19:33.802Z — Issue #417 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7712636617
+- First line: PR #1524 has been squash-merged as `f5735928d889c0a4993af6560aff350277657768`. The routed model request now carries typed task-level classification; the effective class remains fail-closed through the default resolver, and caller-supplied P
+
+<!-- activity-event:comment:7712636617 -->

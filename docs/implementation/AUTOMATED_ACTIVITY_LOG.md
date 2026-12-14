@@ -24071,3 +24071,13 @@
 - First line: ## Foundation typed-append / TIA sink test-matrix refresh (current main: 4aba9ce261da902c7f866a432027f6828532f22d)
 
 <!-- activity-event:comment:7686155915 -->
+
+## 2026-12-14T03:07:27.665Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686219969
+- First line: ## EC-08 decision-boundary cross-check against current source records
+
+<!-- activity-event:comment:7686219969 -->

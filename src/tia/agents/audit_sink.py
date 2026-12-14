@@ -43,6 +43,15 @@ class FoundationRegistryToolAuditSink:
                 raise ValueError(f"{name} is required for TIA audit")
         if not isinstance(scope, Scope):
             raise TypeError("An exact Foundation Scope is required")
+        for name, value in (
+            ("scope.group_id", scope.group_id),
+            ("scope.company_id", scope.company_id),
+            ("scope.business_id", scope.business_id),
+        ):
+            if value is not None and (
+                not isinstance(value, str) or not value.strip()
+            ):
+                raise ValueError(f"{name} must be non-empty text when supplied")
         if approval_ref is not None and (
             not isinstance(approval_ref, str) or not approval_ref.strip()
         ):

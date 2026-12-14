@@ -3859,3 +3859,10 @@ This proves the class-level Foundation boundary, not a non-test production const
 PR #1517 merged as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`. `ModelTarget` and `ModelExecutionTargetBinding` now carry provider account/project identity, quota scope, API surface and logical secret-reference ID; the existing versioned model-configuration store/API preserve the metadata, and the model pool rejects quota-scope mismatch. FREE-tier provider targets cannot be resolved without quota scope, API surface and logical secret reference. Historical configuration snapshots remain readable.
 
 Exact-head checks on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Runtime **232 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. No provider credential, live adapter, paid use, schema migration or deployment. Requester-project identity and concrete JIT secret-gateway adapter use remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production/#455 remains gated.
+
+ 
+## TIA WP-A Foundation JIT secret adapter — 14 December 2026
+
+PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITModelAdapter` requires the immutable target binding, persisted invocation attempt ID and trusted `AgentExecutionContext`; resolves the binding's logical alias through `TIAFoundationSecretGateway`; checks exact Business scope; and passes `SecretMaterial` separately to a secret-aware provider adapter. The focused TIA Agent Runtime workflow now runs the gateway/adapter tests.
+
+Exact-head `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime **241 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. No concrete Google adapter, secret grant, live credential, provider call or production activation. Requester-project identity and non-billable provider transport conformance remain open. W0 ACTIVE; W1/#521 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.

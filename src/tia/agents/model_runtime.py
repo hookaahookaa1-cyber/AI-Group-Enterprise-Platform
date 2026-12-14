@@ -298,13 +298,31 @@ class StructuredOutputValidator(Protocol):
         ...
 
 
+class TaskClassificationResolver(Protocol):
+    """Resolve classification from trusted intake/evidence records, not caller labels."""
+
+    def resolve(self, task: object) -> DataClassification:
+        """Return the authoritative class for the exact task and its attached data."""
+
+
+class FailClosedTaskClassificationResolver:
+    """Default until a trusted, evidence-backed classification service is composed."""
+
+    def resolve(self, task: object) -> DataClassification:
+        return DataClassification.BUSINESS_CONFIDENTIAL
+
+
 class LLMRoleExecutor(AgentExecutor):
     """Execute one role through an injected model adapter and strict validator."""
 
-    def __init__(self, adapter: ModelAdapter, validator: StructuredOutputValidator, prompts: PromptRegistry):
+    def __init__(
+        self, adapter: ModelAdapter, validator: StructuredOutputValidator, prompts: PromptRegistry,
+        classification_resolver: TaskClassificationResolver | None = None,
+    ):
         self.adapter = adapter
         self.validator = validator
         self.prompts = prompts
+        self.classification_resolver = classification_resolver or FailClosedTaskClassificationResolver()
 
     async def run(self, context: AgentExecutionContext) -> AgentTaskResult:
         task = context.task
@@ -314,8 +332,15 @@ class LLMRoleExecutor(AgentExecutor):
         if task.expected_output_contract not in prompt.output_contracts:
             raise ModelRuntimeError("Task output contract is not supported by the active prompt")
         started = datetime.now(timezone.utc)
-        # The request inherits the most restrictive class across the trusted task
-        # classification and the active prompt. Neither layer may lower the other.
+        # Caller-supplied task labels are only a sensitivity floor. Free-tier
+        # eligibility requires an authoritative resolver backed by trusted intake
+        # and evidence records. The default resolver always fails closed.
+        try:
+            authoritative_classification = self.classification_resolver.resolve(task)
+        except Exception as exc:
+            raise ModelRuntimeError("Trusted task classification could not be resolved") from exc
+        if not isinstance(authoritative_classification, DataClassification):
+            raise ModelRuntimeError("Trusted task classification resolver returned an invalid classification")
         classification_rank = {
             DataClassification.PUBLIC: 0,
             DataClassification.INTERNAL: 1,
@@ -323,7 +348,7 @@ class LLMRoleExecutor(AgentExecutor):
             DataClassification.RESTRICTED: 3,
         }
         effective_classification = max(
-            (task.data_classification, prompt.data_classification),
+            (task.data_classification, prompt.data_classification, authoritative_classification),
             key=classification_rank.__getitem__,
         )
         request = ModelRequest(

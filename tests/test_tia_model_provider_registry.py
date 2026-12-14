@@ -150,6 +150,62 @@ class TIAProviderRegistryTests(unittest.TestCase):
         )
         return executor, guard
 
+    def test_routed_executor_composes_explicit_task_classification_resolver(self):
+        target = ModelTarget(
+            "target-internal", "provider-a", "model-a", ModelTier.LOCAL,
+            (DataClassification.INTERNAL,),
+        )
+        router = ConfiguredModelRouter(
+            targets=(target,), routes=(ModelRoute("tia.agent.discovery", "target-internal"),),
+        )
+        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+            readiness_check=lambda: True,
+        ),))
+        prompt = replace(
+            DEFAULT_PROMPTS.get("tia.agent.discovery"),
+            data_classification=DataClassification.INTERNAL,
+        )
+        task = replace(self.context.task, data_classification=DataClassification.INTERNAL)
+        context = replace(self.context, task=task)
+        class TrustedTestResolver:
+            def resolve(self, task):
+                return DataClassification.INTERNAL
+        executor = RoutedLLMRoleExecutor(
+            router=router, registry=registry, validator=Validator(),
+            prompts=PromptRegistry((prompt,)), invocation_ledger=self.ledger,
+            classification_resolver=TrustedTestResolver(),
+        )
+        asyncio.run(executor.run(context))
+        self.assertEqual(self.adapter_a.calls, 1)
+        self.assertEqual(self.adapter_a.requests[0].data_classification, DataClassification.INTERNAL)
+
+    def test_routed_executor_default_resolver_still_blocks_free_eligible_prompt(self):
+        target = ModelTarget(
+            "target-internal", "provider-a", "model-a", ModelTier.LOCAL,
+            (DataClassification.INTERNAL,),
+        )
+        router = ConfiguredModelRouter(
+            targets=(target,), routes=(ModelRoute("tia.agent.discovery", "target-internal"),),
+        )
+        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+            readiness_check=lambda: True,
+        ),))
+        prompt = replace(
+            DEFAULT_PROMPTS.get("tia.agent.discovery"),
+            data_classification=DataClassification.INTERNAL,
+        )
+        task = replace(self.context.task, data_classification=DataClassification.INTERNAL)
+        context = replace(self.context, task=task)
+        executor = RoutedLLMRoleExecutor(
+            router=router, registry=registry, validator=Validator(),
+            prompts=PromptRegistry((prompt,)), invocation_ledger=self.ledger,
+        )
+        with self.assertRaises(NoEligibleModel):
+            asyncio.run(executor.run(context))
+        self.assertEqual(self.adapter_a.calls, 0)
+
     def test_policy_bound_model_execution_fails_closed_until_usage_audit_binds_worker(self):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",

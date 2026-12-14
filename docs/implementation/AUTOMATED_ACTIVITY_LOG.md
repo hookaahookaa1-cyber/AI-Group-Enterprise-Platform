@@ -23708,3 +23708,14 @@
 - `869ce345f1eb` ci(tia): run real postgres workforce task claim integration
 
 <!-- activity-event:push:869ce345f1ebe7cabb0255ec8264307cb91d01d3 -->
+
+## 2026-12-14T00:14:41.771Z — PR #1491 opened: test(tia): verify governed PostgreSQL claims with real Foundation ports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 869ce345f1ebe7cabb0255ec8264307cb91d01d3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5811776415:869ce345f1ebe7cabb0255ec8264307cb91d01d3 -->

@@ -23426,3 +23426,14 @@
 - Merge commit: 8d96f713388cb553531c2ce240dce300b5888d82
 
 <!-- activity-event:pull_request:edited:5811582627:109f35dc5e924612b1c8bc09ec45df697b500325 -->
+
+## 2026-12-14T00:01:21.321Z — PR #1488 closed: feat(tia): add governed PostgreSQL Discovery candidate destination
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 109f35dc5e924612b1c8bc09ec45df697b500325
+- Base: main
+- Merged: true
+- Merge commit: 351ee45297701fa3f629031b25e0eb7e4db9c180
+
+<!-- activity-event:pull_request:closed:5811582627:109f35dc5e924612b1c8bc09ec45df697b500325 -->

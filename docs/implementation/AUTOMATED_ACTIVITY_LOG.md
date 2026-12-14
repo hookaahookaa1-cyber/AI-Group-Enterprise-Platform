@@ -23954,3 +23954,13 @@
 - First line: ## Foundation/TIA audit source-to-sink checkpoint — 2026-12-14
 
 <!-- activity-event:comment:7685644067 -->
+
+## 2026-12-14T02:48:32.885Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7685908333
+- First line: ## EC-08 ToolBroker actor/effect and transition cross-check — 2026-12-14
+
+<!-- activity-event:comment:7685908333 -->

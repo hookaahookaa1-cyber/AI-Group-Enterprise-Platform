@@ -651,3 +651,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49365001263:1:cancelled -->
+
+## 2026-12-14T18:50:30.724Z — Push to refs/heads/feat/tia-free-tier-data-handling-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4e273821bcc` docs(tia): clarify trusted resolver and fail-closed default
+
+<!-- activity-event:push:a4e273821bcc5ce1e417fd54d2f23132656b4514 -->

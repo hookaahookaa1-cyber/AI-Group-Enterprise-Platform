@@ -162,3 +162,9 @@ This creates a two-part source schedule: (1) caller map key / constant / manifes
 For the injected authorizer Protocol calls whose Foundation binding is unproven, this Foundation catalogue-validation behavior must not be assumed. The exact authorizer implementation and permission resolution must be established before treating the event action as an EC-02 Foundation permission ID.
 
 **D05 rule:** retain the exact permission ID value in the source event; do not replace it with the local key or a normalized alias. Require active catalogue membership on the Foundation-bound path. Enumerate runtime catalogue contents only from the authoritative repository snapshot when one is available.
+
+## 10. Current-main supersession — AccessController caller pass — 14 December 2026
+
+The Section 8 ten-call inventory is a historical 8 December snapshot. PR #1514 merged at 75066d9af251ff1f390fd04d73e9379b2d6e0181 and removed the six `self.access.require` expressions from `src/ai_group_platform/authorized_service.py`. That service now requires a concrete FoundationApplication and makes six calls to `FoundationApplication.check_business_access_as(context, permission=..., business_id=...)`. The helper validates the exact TrustedRequestContext through `_trusted_employee_id` before invoking its Foundation-owned AccessController.
+
+Current bounded source count: three direct `AccessController.require` expressions remain in FoundationApplication; six additional source callers now reach the trusted Business facade through AuthorizedPlatformCommandService. The class has only test constructions in the bounded repository search, so production composition/external ingress remains unproven. The 38 injected `require_scope` bindings and all 11 D05 EC-02 rows remain open/UNKNOWN. Do not infer W1 acceptance from this source-only binding improvement.

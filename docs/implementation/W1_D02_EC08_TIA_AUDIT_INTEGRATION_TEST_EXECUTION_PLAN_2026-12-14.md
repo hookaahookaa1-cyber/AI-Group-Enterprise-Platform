@@ -18,7 +18,7 @@ The target integration under eventual approved design is:
 
 This plan does not assume the current `FoundationRegistryToolAuditSink` is suitable for that target. Current implementation facts:
 - `src/tia/agents/audit_sink.py` requires legacy `append_audit`, creates `tia-audit:{uuid4()}` for every call, returns no typed receipt, and offers no exact lookup through its interface.
-- `tests/test_tia_foundation_audit_sink.py` covers normal payload-free mapping, attempt metadata, SQLite persistence across reopen and basic scope/metadata validation; it does not test retry identity or append ambiguity.
+- `tests/test_tia_foundation_audit_sink.py` now covers normal payload-free mapping, attempt metadata, SQLite persistence across reopen, blank/non-string required and optional metadata rejection, and invalid Group/Company/Business scope identifier rejection before append (PRs #1502–#1504). It still does not test retry identity or append ambiguity.
 - `tests/test_foundation_postgres_audit_store.py` covers typed Foundation store receipts, exact lookup, duplicate/conflict, caller-owned transaction refusal and UoW commit/rollback. Its tests are guarded by `TIA_POSTGRES_DSN` and psycopg; test presence is not proof that a particular CI run exercised them.
 - ToolBroker fake-sink tests cover execution sequencing and some append failure behavior, but do not prove the TIA sink ↔ PostgreSQL Foundation path.
 
@@ -43,10 +43,11 @@ A passing test cannot substitute for an unresolved owner decision.
 | A01 — start append failure | Covered by `test_start_audit_lost_ack_retains_claim_and_blocks_same_identity_replay` and `test_start_audit_definite_rejection_also_retains_claim_without_typed_ack_contract` | Retain claim; do not enter adapter; no blind replay. Existing tests use the current untyped sink contract. | Current behavior characterization |
 | A02 — terminal append failure after effect | Covered by `test_final_audit_failure_after_tool_execution_requires_reconciliation` | Execution remains completed; reconciliation required; no second adapter call. Existing fake sink is not Foundation durability proof. | Current behavior characterization |
 | A03 — ambiguous execution outcome | Covered by `test_adapter_timeout_is_recorded_as_unknown_side_effect_outcome`, `test_mark_unknown_requires_exact_single_transition_and_confirms_same_unknown_row`, and related lost-ack/conflicting-terminal tests | UNKNOWN remains non-replayable absent authoritative resolution; hook and terminal audit failure paths remain independently characterized. | Current behavior characterization |
-| A04 — denial audit failure | Partial adjacent coverage: stale lease/destination-fence denials and pre-provider diagnostic logger failures are tested (`test_stale_fencing_generation_blocks_adapter_entry_and_is_audited`, `test_policy_bound_effectful_adapter_without_destination_fence_is_denied_before_ledger_claim`, `test_pre_provider_denial_survives_diagnostic_logger_failure`). | Add a focused test where the audit sink itself fails on `not_executed_stale_lease` and/or fence-unavailable outcome; assert adapter is not entered and caller-visible failure is not misreported as durable audit success. | Current behavior characterization |
+| A04 — denial audit failure | Covered by `test_destination_fence_denial_audit_failure_keeps_adapter_unentered`, `test_stale_lease_denial_audit_failure_keeps_adapter_unentered`, `test_missing_atomic_lease_claim_denial_audit_failure_keeps_adapter_unentered`, and `test_post_claim_stale_lease_audit_failure_preserves_nonreplayable_denial` (PRs #1497–#1500). | Retain the denial/non-entry/non-replayable assertions. These remain current untyped-sink characterization, not proof of Foundation append durability or event identity. | Current behavior characterization |
 | A05 — READ_ONLY replay | Covered by `test_read_only_call_is_audited_and_completed_result_replays_without_second_call` | Adapter call count remains unchanged; preserve explicit uncertainty about whether repeated replay is a new event or state update until D02 decides. | D02 needed for final event identity semantics |
+| A06 — Foundation sink input validation | Covered by PRs #1502–#1504: blank required/optional metadata, non-string metadata, and invalid Group/Company/Business scope identifiers are rejected before append; tests assert no event is added. | Preserve validation-before-append behavior. This does not establish scope ancestry/authorization, bounded identifier grammars, stable event identity or typed append acknowledgement. | Current behavior characterization; D04/D05 still govern final semantics |
 
-The immediate WP-A gap is A04's denial-append failure case. The other rows are existing regression coverage to retain and re-run, not newly proposed duplicate tests. None proves Foundation typed append durability.
+WP-A's currently identified characterization rows A01–A06 are covered in source/tests. The denial-append failure gap was closed by PRs #1497–#1500; READ_ONLY replay append-failure behavior was added in #1501; sink input validation was added in #1502–#1504. This is code/test coverage, not a claim that every test was executed in one unified run. None proves the TIA sink ↔ Foundation typed append durability, stable identity or exact-event recovery.
 
 ### WP-B — TIA adapter contract tests (blocked on D02 + D04 + Foundation API acceptance)
 
@@ -118,7 +119,7 @@ Before proposing EC-08 closure, assemble:
 
 ## 6. Execution order and stop conditions
 
-1. Run/extend WP-A characterization tests on current behavior without changing the sink contract.
+1. WP-A current-behavior characterization is implemented for rows A01–A06; retain and re-run the focused tests in the relevant exact-head acceptance batch. Do not reopen covered cases without new source evidence.
 2. Obtain D02/D04/D05 and Foundation decisions; resolve conflicting or unselected points before writing final B/C assertions.
 3. Implement the approved TIA adapter contract only after the relevant decisions and Foundation API are accepted.
 4. Implement WP-B and WP-C against the accepted API, including deterministic failure injection.

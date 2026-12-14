@@ -3755,9 +3755,9 @@ Prove one internal operating loop: TIA is registered as a consuming project of A
 ### Current state and next action
 
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. No gate is changed by this package.
-- PR #1481 remains OPEN / UNMERGED at f19a075ae4676bab56b368f7f38e4359fa6765c1; exact-head Final Enterprise Batch Acceptance and Project Activity Ledger succeeded. No Supabase schema/credential/deployment change is implied.
-- PR #1482 remains OPEN / UNMERGED at a160a36bfbc6068e78c08c4e43dc9db8a44421ff; exact-head TIA Agent Runtime, TIA PostgreSQL Conformance, Final Enterprise Batch, W1 D05 AST Census and Project Activity Ledger workflows succeeded. Its pool manager is process-local; no live Google adapter/key or distributed pool is proven.
-- Immediate next implementation is a source-backed review/continuation of PR #1482 with provider account/project identity and adapter registration requirements, followed by the shared Gateway execution path and its EAS attribution contract. In parallel, map existing dashboard APIs/read models and the TIA project-authentication boundary. Do not start duplicate ledgers or a new dashboard.
+- PR #1481 merged as `68c55cf0ebfa9da3bad5409a67c047a546b8958e`; Supabase PostgreSQL is the selected first TIA MVP persistence target through generic PostgreSQL/psycopg adapters. No Supabase schema/credential/deployment change is implied.
+- PR #1482 merged as `bba08e0bda4e51d09faf21cb663a20f91dd95864`; provider-neutral per-model/per-quota-scope admission and cooldown are implemented as process-local reference behavior. No live Google adapter/key or distributed pool is proven.
+- PR #1516 merged the first WP-A JIT context bridge: the exact validated `AgentExecutionContext` is passed separately to the model adapter and preserved through the target-bound registry and process-local pool. Remaining next work: establish trusted requester-project attribution from an existing Group identity boundary; add provider account/project/quota/API-surface and logical secret-reference binding to the selected target/attempt; then implement the concrete adapter and deterministic non-billable harness. In parallel, continue mapping existing dashboard APIs/read models. Do not create duplicate registries, ledgers or dashboards.
 - The first Owner request is deferred until the Gemini adapter, server-side secret reference and non-billable smoke-test harness are ready. Then request one authorized Google AI Studio key via approved secret storage and project identifiers only if multiple legitimate quota projects are to be tested.
 - Railway/GCP/Supabase credentials and spending are requested only at their corresponding deployment/migration gates in the companion package.
 
@@ -3834,3 +3834,14 @@ Exact-head checks for b97ae143f99e8f17dcf5c52c802bced604f2fdef:
 - Additional append-event run 49303201515 — SUCCESS.
 
 **W1 effect and limits:** the six low-level injected AccessController callsites in this class are retired and its source-level Foundation boundary is explicit. The class still has no non-test production construction found in the bounded search; therefore no production event flow is claimed. The three direct FoundationApplication AccessController.require expressions remain trusted-context-derived. Thirty-eight injected require_scope bindings remain unproven. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, D01 durable denial-gap visibility, trusted system identity and Owner-reserved independent failure-domain topology remain open. W1/#521 remains OPEN / BLOCKING W2. Do not enter W2 early.
+
+
+## TIA WP-A trusted adapter execution-context bridge — 14 December 2026
+
+PR #1516 merged to `main` as `8faa4a88fa60f908f549fac63ad713d47a8b25f4`. The provider-neutral `ModelAdapter.generate` contract now receives the validated `AgentExecutionContext` as a separate keyword-only argument. `LLMRoleExecutor` passes the exact context; `_TargetBoundAdapter` and `PooledModelAdapter` preserve it. The context is not inserted into `ModelRequest` or model/task payload fields. This makes the Foundation JIT secret gateway context available to a concrete adapter but does not prove that any concrete adapter has retrieved a secret.
+
+Exact-head validation on PR head `0193518a7de8f5a33a707f5a3bea559f3fa5dfef`: TIA Agent Runtime run #49323342209 **230 passed**; Final Enterprise Batch run #49323341613 **1,054 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census run #49323341843 **4 passed**; Project Activity Ledger run #49323341533 succeeded.
+
+Remaining WP-A work: trusted requester-project attribution from an approved Group identity boundary; provider account/project/quota-scope/API-surface and logical secret-reference binding to the selected attempt; concrete provider adapter use of `TIAFoundationSecretGateway`; deterministic non-billable adapter/harness tests. No provider credential, live provider call, paid usage, production activation or deployment was performed or authorized.
+
+**Gate status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / #455 remains gated.

@@ -396,7 +396,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
         context = self._broker_context(task, worker, attempt, generation, store)
         broker, audit, spec = self._broker(adapter, ledger)
-        proxy.lose_on_commit_number = 2  # fenced claim commits first; destination commits second
+        proxy.lose_on_commit_number = 4  # preflight read, fenced claim, post-claim read, then destination commit
         with self.assertRaisesRegex(OSError, "lost commit acknowledgement"):
             asyncio.run(broker.invoke(
                 context, spec.tool_id, self._payload(request),

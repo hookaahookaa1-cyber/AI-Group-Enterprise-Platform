@@ -1206,3 +1206,11 @@
 - `e4a24cce6d60` fix(tia): resolve data classification before model routing
 
 <!-- activity-event:push:e4a24cce6d6047f2a2842af93c857ec3c6525133 -->
+
+## 2026-12-14T20:24:46.057Z — Push to refs/heads/feat/tia-gemini-free-mvp-classification-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a6aa25e85ba` fix(tia): enforce effective classification before target selection
+
+<!-- activity-event:push:7a6aa25e85ba4b2f9fa9a58d89c7fa894533e687 -->

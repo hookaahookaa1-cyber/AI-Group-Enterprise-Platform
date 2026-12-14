@@ -25572,3 +25572,11 @@
 - `467d9de709c1` docs(w1): revalidate EC-02 caller matrix after raw facade retirement
 
 <!-- activity-event:push:467d9de709c166fc55b279d00196a224f79af23a -->
+
+## 2026-12-14T04:30:41.057Z — Push to refs/heads/fix/w1-remove-raw-actor-foundation-facade: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8eaf9bd9470a` test(foundation): prevent raw actor facade regression
+
+<!-- activity-event:push:8eaf9bd9470ac0351c80dc7d846b88a5bf18d6b4 -->

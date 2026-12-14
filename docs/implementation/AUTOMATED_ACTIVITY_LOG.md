@@ -23415,3 +23415,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49182090870:1:success -->
+
+## 2026-12-14T00:01:17.947Z — PR #1488 edited: feat(tia): add governed PostgreSQL Discovery candidate destination
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 109f35dc5e924612b1c8bc09ec45df697b500325
+- Base: main
+- Merged: false
+- Merge commit: 8d96f713388cb553531c2ce240dce300b5888d82
+
+<!-- activity-event:pull_request:edited:5811582627:109f35dc5e924612b1c8bc09ec45df697b500325 -->

@@ -1440,3 +1440,11 @@
 - URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1529
 
 <!-- activity-event:issue:opened:7012635291:2026-12-14T22:14:13Z -->
+
+## 2026-12-14T22:14:58.157Z — Push to refs/heads/docs/tia-db-resilience-work-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fbd795acf44e` docs(tia): define Supabase-Neon resilience and adapter closure
+
+<!-- activity-event:push:fbd795acf44e4f4442877b4e7129e2d7f8bf62ec -->

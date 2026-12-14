@@ -1649,3 +1649,14 @@
 - `3e70fdede94b` test(tia): use SQL literals for replication DDL
 
 <!-- activity-event:push:3e70fdede94b1fd5b7e5b3c993a4395990d1965e -->
+
+## 2026-12-14T22:22:39.222Z — PR #1530 synchronize: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3e70fdede94b1fd5b7e5b3c993a4395990d1965e
+- Base: main
+- Merged: false
+- Merge commit: 0887bf4ddd999d299952111d8e0c21ab69963c1f
+
+<!-- activity-event:pull_request:synchronize:5831687978:3e70fdede94b1fd5b7e5b3c993a4395990d1965e -->

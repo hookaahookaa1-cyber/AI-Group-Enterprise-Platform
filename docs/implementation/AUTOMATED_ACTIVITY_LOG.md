@@ -927,3 +927,14 @@
 - `347579ac6da9` test(tia): tolerate persisted timestamp precision
 
 <!-- activity-event:push:347579ac6da9ee093669e8116e4a967a3d07c262 -->
+
+## 2026-12-14T20:13:14.059Z — PR #1526 synchronize: feat(tia): expose model usage outbox delivery age
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 347579ac6da9ee093669e8116e4a967a3d07c262
+- Base: main
+- Merged: false
+- Merge commit: 4db601cfe8f067abc44f28fe8178b1519b1a64ee
+
+<!-- activity-event:pull_request:synchronize:5829723567:347579ac6da9ee093669e8116e4a967a3d07c262 -->

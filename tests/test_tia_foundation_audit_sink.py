@@ -115,7 +115,7 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
                         resource_type="tia_tool_invocation",
                         resource_id="TASK-AUDIT-VALIDATION",
                     ),
-                    [],
+                    (),
                 )
 
         for field in ("approval_ref", "attempt_id"):
@@ -143,7 +143,7 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
                         resource_type="tia_tool_invocation",
                         resource_id="TASK-AUDIT-OPTIONAL",
                     ),
-                    [],
+                    (),
                 )
 
 

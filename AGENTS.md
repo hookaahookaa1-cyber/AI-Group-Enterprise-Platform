@@ -10,11 +10,11 @@ Before proposing or making changes, read and follow these repository sources in 
 1. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` — mandatory startup, multi-agent coordination, evidence refresh and closeout procedure.
 2. `docs/governance/DEC-AUTH-004_UNSTAFFED_ORGANIZATION_INTERIM_ROLE_SUBSTITUTION.md` — current unstaffed-role model, interim decision substitution and Owner supremacy.
 3. `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` — authoritative record of Owner-confirmed D01–D09 delegation, reserved boundaries and adaptive provider-bridge direction.
-5. `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical execution sequence, scope, dependencies and current baseline.
-3. `docs/implementation/PHASE_TRACKER.md` — accepted gates and actual phase status.
-4. `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` on branch `project-activity-ledger` — latest factual repository and workflow events (fetch this branch explicitly; do not read the stale bootstrap copy on `main`).
-5. `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md` — canonical D01–D09 service inputs/outputs, handoff acceptance and authority boundaries.
-6. The applicable approved source specification, architecture register, Owner decision, issue and relevant implementation/tests for the task.
+4. `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical execution sequence, scope, dependencies and current baseline.
+5. `docs/implementation/PHASE_TRACKER.md` — accepted gates and actual phase status.
+6. `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` on branch `project-activity-ledger` — latest factual repository and workflow events (fetch this branch explicitly; do not read the stale bootstrap copy on `main`).
+7. `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md` — canonical D01–D09 service inputs/outputs, handoff acceptance and authority boundaries.
+8. The applicable approved source specification, architecture register, Owner decision, issue and relevant implementation/tests for the task.
 
 The master plan is the canonical execution guide, not a replacement for approved source specifications or Owner decisions. If sources conflict, do not silently invent a resolution: identify the conflict and follow the latest explicit approved Owner decision.
 

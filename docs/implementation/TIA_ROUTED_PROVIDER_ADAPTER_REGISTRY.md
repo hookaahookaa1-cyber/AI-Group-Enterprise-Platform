@@ -37,3 +37,10 @@ On the current Windows worktree (Python 3.14):
 - `$env:PYTHONPATH='src;tests'; python -m tests.run_enterprise_department_acceptance` — **698 tests, 0 failures, 2 errors**. `test_relay_resume_preserves_pending_events_and_anchors_them_once` and `test_file_backed_runtime_survives_backup_restore_and_reopen` errored on Windows due to SQLite temp-file locking (`WinError 32`) and `os.fsync` on a read-only descriptor (`Bad file descriptor`). These failures are outside the changed files; the Linux CI acceptance run remains authoritative for that environment.
 
 Passing focused tests is not proof of cryptographic provider identity, external cancellation, paid-use authorization, production readiness, or merge approval. The PR description records the exact branch commit and local results.
+
+ 
+## Foundation JIT secret adapter increment — 14 December 2026
+
+PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITModelAdapter` wraps a secret-aware provider adapter, resolves the configured logical alias via `TIAFoundationSecretGateway` after attempt creation, validates exact Business scope, and passes `SecretMaterial` separately from `ModelRequest`. The focused workflow now includes `tests.test_tia_foundation_secret_gateway`.
+
+Exact-head Linux CI: TIA Agent Runtime #49326802456 **241 passed**; Final Enterprise Batch #49326802462 **1,055 passed, 0 failures/errors/skips**; W1 D05 Census #49326802490 **4 passed**; Project Activity Ledger #49326802400 succeeded. No concrete provider adapter, secret grant, live credential or provider execution was added; production readiness remains gated by #455.

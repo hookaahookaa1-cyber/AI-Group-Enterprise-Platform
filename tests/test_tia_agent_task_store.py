@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+from tia.agents.model_routing import DataClassification
 from tia.agents.task_store import (
     AgentTaskConflict, AgentTaskLeaseError, SQLiteAgentTaskStore, StoredTaskState,
 )
@@ -83,6 +84,19 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
                 },
             },
         )
+
+    def test_non_default_task_classification_roundtrips_without_changing_legacy_default(self):
+        internal = replace(self.task, data_classification=DataClassification.INTERNAL)
+        self.store.enqueue(internal, now=self.now)
+        stored = self.store.get(internal.task_id)
+        self.assertEqual(stored.task.data_classification, DataClassification.INTERNAL)
+        lease = self.store.claim(now=self.now)[0]
+        self.assertEqual(lease.task.data_classification, DataClassification.INTERNAL)
+
+        # Existing tasks without the field retain the conservative confidential default.
+        from tia.agents.task_store import _decode_task
+        legacy = _decode_task('{"task_id":"legacy","role_id":"tia.agent.discovery","scope":{"group_id":"G","company_id":"C","business_id":"B"},"correlation_id":"c","request_id":"r","input_contract":"DiscoveryProfile","input_payload":{},"expected_output_contract":"SourcedCandidateSet","idempotency_key":"i","created_at":"2026-11-27T12:00:00+00:00","deadline_at":"2026-11-27T13:00:00+00:00","attempt_limit":3,"constraints":[],"requested_capabilities":[]}')
+        self.assertEqual(legacy.data_classification, DataClassification.BUSINESS_CONFIDENTIAL)
 
     def test_enqueue_is_idempotent_for_identical_task(self):
         self.assertTrue(self.store.enqueue(self.task, now=self.now))

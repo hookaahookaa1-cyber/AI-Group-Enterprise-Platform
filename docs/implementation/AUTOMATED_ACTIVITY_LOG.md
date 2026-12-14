@@ -602,3 +602,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49364597275:1:success -->
+
+## 2026-12-14T18:49:59.108Z — Push to refs/heads/feat/tia-free-tier-data-handling-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c58554471dc6` feat(tia): require trusted classification resolver for free routing
+
+<!-- activity-event:push:c58554471dc60ed7d39e70b666481821b5a77188 -->

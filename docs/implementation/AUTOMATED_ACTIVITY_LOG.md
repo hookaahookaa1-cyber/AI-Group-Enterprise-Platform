@@ -25580,3 +25580,11 @@
 - `8eaf9bd9470a` test(foundation): prevent raw actor facade regression
 
 <!-- activity-event:push:8eaf9bd9470ac0351c80dc7d846b88a5bf18d6b4 -->
+
+## 2026-12-14T04:30:46.082Z — Push to refs/heads/fix/w1-remove-raw-actor-foundation-facade: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4b3f51df4016` docs(w1): record trusted actor facade hardening evidence
+
+<!-- activity-event:push:4b3f51df401673512d990e94549ddeba61957b47 -->

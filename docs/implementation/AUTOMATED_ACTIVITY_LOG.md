@@ -26323,3 +26323,11 @@
 - `aead29dd4378` Bind provider account project quota API and secret reference to selected attempt
 
 <!-- activity-event:push:aead29dd4378ce6c1220d6b44c0b42c7e6ddfdd5 -->
+
+## 2026-12-14T15:40:11.255Z — Push to refs/heads/tia/wp-a-provider-execution-identity-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bbfbb8e211f1` Enforce exact provider quota scope at model pool boundary
+
+<!-- activity-event:push:bbfbb8e211f1f67688c2e78310071def878b41a8 -->

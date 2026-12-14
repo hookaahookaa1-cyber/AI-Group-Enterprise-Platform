@@ -381,3 +381,10 @@ Branch `tia/wp-a-foundation-jit-secret-adapter-20261214` adds `FoundationJITMode
 - Rejects unknown aliases before the provider adapter is invoked.
 
 The existing gateway remains authoritative for fresh Foundation workload authorization and the second explicit SecretAccessService policy gate. This decorator does not create a provider implementation or a secret grant. Tests use the existing in-memory secret store and fake Foundation authorizer only; no external vault, credential, provider network call, paid usage or deployment is involved. A real Google adapter and a non-billable provider transport harness remain future work.
+
+ 
+PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITModelAdapter` now requires the persisted attempt ID, immutable target binding and trusted `AgentExecutionContext`; it resolves the logical alias through `TIAFoundationSecretGateway`, checks exact Business scope and passes `SecretMaterial` separately to a secret-aware provider adapter method. The TIA Agent Runtime workflow now includes `tests.test_tia_foundation_secret_gateway`.
+
+Exact-head evidence on `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Agent Runtime #49326802456 **241 passed**; Final Enterprise Batch #49326802462 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49326802490 **4 passed**; Project Activity Ledger #49326802400 succeeded.
+
+This closes the provider-neutral JIT secret-resolution decorator slice only. No concrete Google adapter, secret grant, live vault credential, external provider call, paid use, or production composition was added. Requester-project identity and non-billable provider transport conformance remain open.

@@ -24139,3 +24139,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49203801189:1:success -->
+
+## 2026-12-14T03:14:37.287Z — PR #1495 closed: docs(tia): propose EC-08 semantic transition contract matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e4b88fedfc6cf1aa859f419efdeac07695faeb7b
+- Base: main
+- Merged: true
+- Merge commit: 47125280da2e605c458fd8276dfc91321526c6ad
+
+<!-- activity-event:pull_request:closed:5813622858:e4b88fedfc6cf1aa859f419efdeac07695faeb7b -->

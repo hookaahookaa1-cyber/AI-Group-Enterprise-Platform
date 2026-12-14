@@ -23741,3 +23741,11 @@
 - Merge commit: e75e75afad86f6010036e6144506a7bae4cc489e
 
 <!-- activity-event:pull_request:synchronize:5811776415:764b5ccf37f38040ea7345be429f523f66de6d71 -->
+
+## 2026-12-14T00:16:00.836Z — Push to refs/heads/test/tia-postgres-workforce-claim-integration-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `764b5ccf37f3` test(tia): use discovery role-approved capability in resolver fixture
+
+<!-- activity-event:push:764b5ccf37f38040ea7345be429f523f66de6d71 -->

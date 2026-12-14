@@ -1964,3 +1964,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-primary-postgres-migration-plan:1fbc09598f5974e60a13f736141a573ec595e44a -->
+
+## 2026-12-14T23:02:14.936Z — Push to refs/heads/feat/tia-primary-postgres-migration-plan: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `482f099d906f` feat(tia): export trade request postgres migration descriptor
+
+<!-- activity-event:push:482f099d906f805dbc956885b43376b9c217ed8a -->

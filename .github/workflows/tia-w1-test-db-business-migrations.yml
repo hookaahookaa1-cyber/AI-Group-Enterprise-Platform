@@ -1,0 +1,121 @@
+name: TIA W1 Test Database Business Migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_project_ref:
+        description: "Type the exact Supabase project ref to authorize this run"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tia-w1-test-database-business-migrations
+  cancel-in-progress: false
+
+jobs:
+  apply-business-migrations:
+    if: ${{ inputs.target_project_ref == 'vbecvsoguniwydhselvt' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install TIA PostgreSQL migration dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[postgres]"
+      - name: Verify exact target and apply the ordered TIA business plan
+        env:
+          SUPABASE_W1_TEST_DB_URL: ${{ secrets.SUPABASE_W1_TEST_DB_URL }}
+          TARGET_PROJECT_REF: ${{ inputs.target_project_ref }}
+          PYTHONPATH: src
+        run: |
+          set +x
+          python - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+
+          import psycopg
+
+          from tia.postgres_migrations import (
+              apply_tia_business_postgres_migrations,
+              verify_tia_business_postgres_migrations,
+          )
+
+          expected_ref = "vbecvsoguniwydhselvt"
+          expected_host = f"db.{expected_ref}.supabase.co"
+          supplied_ref = os.environ.get("TARGET_PROJECT_REF", "")
+          dsn = os.environ.get("SUPABASE_W1_TEST_DB_URL", "")
+
+          if supplied_ref != expected_ref:
+              raise SystemExit("Refusing migration: explicit target project confirmation did not match.")
+          if not dsn:
+              raise SystemExit("Refusing migration: required database secret is unavailable.")
+
+          parsed = urlsplit(dsn)
+          if parsed.scheme not in ("postgres", "postgresql") or parsed.hostname != expected_host:
+              raise SystemExit("Refusing migration: database connection host does not match the approved project.")
+          if not parsed.username or not parsed.password:
+              raise SystemExit("Refusing migration: database URL must contain database credentials.")
+
+          # Connect only after validating the project-specific hostname.
+          with psycopg.connect(
+              dsn,
+              connect_timeout=20,
+              application_name="tia-approved-business-schema-migration",
+          ) as connection:
+              identity = connection.execute(
+                  """
+                  SELECT current_database(),
+                         current_user,
+                         current_schema(),
+                         current_setting('server_version_num')::integer
+                  """
+              ).fetchone()
+              database_name, database_user, schema_name, server_version = identity
+
+              if schema_name != "public":
+                  raise SystemExit("Refusing migration: connection search_path does not resolve to public.")
+              if server_version // 10000 != 17:
+                  raise SystemExit("Refusing migration: expected PostgreSQL 17.")
+
+              public_relations = connection.execute(
+                  """
+                  SELECT COUNT(*)
+                    FROM pg_class c
+                    JOIN pg_namespace n ON n.oid = c.relnamespace
+                   WHERE n.nspname = 'public'
+                     AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+                  """
+              ).fetchone()[0]
+              if public_relations != 0:
+                  raise SystemExit("Refusing migration: public schema is no longer empty; reconcile before applying.")
+
+              print("Target validation passed: approved Supabase project host, PostgreSQL 17, public schema.")
+              print("Applying the committed TIA business migration plan through the shared checksummed runner.")
+              results = apply_tia_business_postgres_migrations(connection)
+              verified = verify_tia_business_postgres_migrations(connection)
+
+              if len(results) != len(verified) or any(
+                  item.current_version != checked.current_version
+                  or checked.applied_versions
+                  for item, checked in zip(results, verified, strict=True)
+              ):
+                  raise SystemExit("Migration verification did not confirm the complete ordered plan.")
+
+              for result in results:
+                  applied = ",".join(map(str, result.applied_versions)) or "none"
+                  print(
+                      f"Verified component={result.component} "
+                      f"current_version={result.current_version} newly_applied={applied}"
+                  )
+              print("TIA business migrations applied and verified successfully.")
+          PY

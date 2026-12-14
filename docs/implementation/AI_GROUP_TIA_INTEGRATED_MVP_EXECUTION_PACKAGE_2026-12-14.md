@@ -351,3 +351,17 @@ Branch `tia/wp-a-execution-context-bridge-20261214` carries the first bounded im
 - Focused runtime, provider-registry and model-pool tests assert context identity/forwarding. The adapter still receives no secret material through task/model request state.
 
 This is an interface bridge only. It does **not** create a trusted requester-project identity, provider account/project/quota/API-surface binding, a Google adapter, a secret alias grant, or a production composition. It does not prove that an adapter has called `TIAFoundationSecretGateway`; concrete adapters must explicitly use the supplied context and the registered logical secret alias. No external credential, provider call, paid use, migration or deployment is authorized. PR #1516 merged as `8faa4a88fa60f908f549fac63ad713d47a8b25f4`; exact-head TIA Agent Runtime run #49323342209 passed 230 tests, Final Enterprise Batch run #49323341613 passed 1,054 tests with zero failures/errors/skips, W1 D05 AST Census run #49323341843 passed 4 tests, and Project Activity Ledger run #49323341533 succeeded. Phase gates are unchanged.
+
+
+### WP-A engineering checkpoint — provider execution identity binding — 14 December 2026
+
+Branch `tia/wp-a-provider-execution-identity-20261214` adds provider execution metadata to the existing model-target and attempt-binding contracts:
+
+- `ModelTarget` now carries optional provider account and provider project identity plus the required execution trio: quota scope, API surface and logical secret-reference ID.
+- Provider identity is validated as a complete execution trio; account/project identifiers remain provider-specific optional dimensions rather than falsely universal requirements.
+- `ModelProviderAdapterRegistry.resolve` rejects FREE-tier external targets without quota scope, API surface and logical secret reference.
+- `ModelExecutionTargetBinding` carries the same metadata into the selected adapter attempt; configuration identity hashes include it.
+- The existing Owner model-configuration API and versioned configuration store preserve these fields. Historical snapshots without the new keys remain readable.
+- `PooledModelAdapter` rejects a request whose bound quota scope differs from its configured `ModelPoolKey`.
+
+The secret field is an opaque logical reference only; no secret value is accepted, stored or exposed. No credential, provider call, paid usage, schema migration or deployment is part of this increment. The project-consumer identity remains unresolved and is not substituted with D03 ResearchProject IDs. The concrete adapter/JIT gateway call remains to be implemented and tested.

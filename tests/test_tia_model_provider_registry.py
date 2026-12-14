@@ -20,7 +20,7 @@ from tia.agents.model_routing import (
     ConfiguredModelRouter, DataClassification, ModelRoute, ModelTarget,
     NoEligibleModel, ModelTier,
 )
-from tia.agents.model_runtime import DEFAULT_PROMPTS, ModelResponse, ValidatedAgentOutput
+from tia.agents.model_runtime import DEFAULT_PROMPTS, ModelResponse, PromptRegistry, ValidatedAgentOutput
 from tia.agents.model_invocation_ledger import (
     ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
 )
@@ -897,6 +897,24 @@ class TIAProviderRegistryTests(unittest.TestCase):
         registry = ModelProviderAdapterRegistry((registration,))
         self.assertIs(registry.resolve(target), registration)
 
+        # The shipped TIA prompt catalogue defaults to BUSINESS_CONFIDENTIAL.
+        # Free-tier routing must remain blocked for those prompts.
+        default_prompt = DEFAULT_PROMPTS.get("tia.agent.discovery")
+        self.assertEqual("business_confidential", default_prompt.data_classification)
+        available = registry.available_target_ids((target,))
+        with self.assertRaises(NoEligibleModel):
+            router.select(
+                "tia.agent.discovery",
+                data_classification=DataClassification(default_prompt.data_classification),
+                available_target_ids=available,
+            )
+
+        # This synthetic test uses a separately declared INTERNAL-only prompt;
+        # it does not change or downgrade the shipped TIA prompt classification.
+        safe_prompts = PromptRegistry((
+            replace(default_prompt, data_classification="internal"),
+        ))
+
         guard = SQLiteModelUsageGuard(self.db)
         guard.add_policy(ModelUsagePolicy(
             policy_id="MODEL-POLICY-GEMINI",
@@ -913,7 +931,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             router=router,
             registry=registry,
             validator=Validator(),
-            prompts=DEFAULT_PROMPTS,
+            prompts=safe_prompts,
             invocation_ledger=self.ledger,
             model_usage_guard=guard,
             model_usage_policy_ids={

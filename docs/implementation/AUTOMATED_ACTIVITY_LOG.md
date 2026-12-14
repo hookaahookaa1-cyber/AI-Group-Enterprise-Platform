@@ -1671,3 +1671,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49407824002:1:skipped -->
+
+## 2026-12-14T22:23:44.079Z — Push to refs/heads/docs/tia-db-resilience-work-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `59805d110364` test(tia): clean up logical replication role grants
+
+<!-- activity-event:push:59805d110364ad1e65c3cb21115932a3624b368e -->

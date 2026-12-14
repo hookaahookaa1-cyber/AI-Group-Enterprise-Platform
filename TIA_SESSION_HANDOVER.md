@@ -677,3 +677,15 @@ PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`.
 Exact PR-head `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime **241 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded.
 
 No provider implementation, secret grant, live vault credential, external call, paid usage, deployment or production activation. Remaining: authoritative requester-project identity, concrete Google/provider adapter, approved secret grant/custody, and deterministic non-billable provider transport conformance. W0 active; W1/#521 blocks W2; W2–W7 not accepted; TIA production/#455 gated.
+
+ 
+## TIA WP-A trusted requester Business binding — 14 December 2026
+
+PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`.
+
+- `ModelExecutionTargetBinding.requesting_business_id` is populated only from the trusted task scope.
+- `FoundationJITModelAdapter` compares it to the Business ID in the same `AgentExecutionContext` and fails closed before secret lookup on mismatch.
+- Current TIA consumer attribution is the Group Business ID. This remains separate from provider account/project/quota identity; no new Project Registry is created and D03 ResearchProject IDs are not reused.
+- A future Business with multiple independently attributed projects needs an explicit Group identity/mapping contract.
+
+Exact PR-head `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Runtime **242 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. No live provider credential/call, paid use or production activation.

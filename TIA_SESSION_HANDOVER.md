@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `10cbd6b1fa8ceaa24ab51c2bc34eda9fbd72178b`
+**Main commit at latest handover update:** `7b517cb47c0d3eba5e78cfd62be4317201702378`
 
 ## 1. Purpose
 
@@ -719,3 +719,14 @@ Still not authorized or implemented: actual provider account/project/quota/secre
 The shipped `DEFAULT_PROMPTS` use `AgentPromptSpec.data_classification="business_confidential"` by default. The existing `ModelTarget` policy explicitly prohibits FREE-tier targets from `BUSINESS_CONFIDENTIAL` and `RESTRICTED` data. Therefore **the current default TIA agent prompts are not eligible to route to Gemini Free**. The adapter's routed-registration test now proves both sides: the default discovery prompt is rejected by the Free target, while a separate synthetic `INTERNAL`-only prompt can exercise the route with fake transport and fake secret material. This test does not alter or downgrade any shipped prompt.
 
 Gemini Free remains a capability for explicitly approved PUBLIC/INTERNAL-only work after task data minimization and classification; it is not the default model path for real TIA business records. Any prompt/data reclassification requires its own evidence-backed review and must not be used to evade the Free-tier boundary. Provider activation and live data transfer remain disabled.
+
+## WP-A implementation status after routed registration merge — 14 December 2026
+
+Merged implementation:
+- PR #1521 `ac9b49ae93ab10543b55b6c111dccb4d93c7badf`: injects a timezone-aware clock into `PostgreSQLAgentTaskStore` (runtime default remains UTC wall clock) and fixes deterministic lease validation in integration tests. PostgreSQL conformance passed 492/492; wider Issue #1358 remains open.
+- PR #1520 `10cbd6b1fa8ceaa24ab51c2bc34eda9fbd72178b`: concrete Gemini Interactions adapter for `gemini-3.5-flash-lite`, stateless `store=false`, Foundation JIT secret boundary, optional httpx transport and deterministic tests. Refreshed pre-merge gates passed TIA Agent Runtime 253, PostgreSQL 492, Final Enterprise Batch 1,055, D05 Census, Audit Witness and Activity Ledger.
+- PR #1522 `7b517cb47c0d3eba5e78cfd62be4317201702378`: composition helper returns a `ModelAdapterRegistration` wrapping the existing `FoundationJITModelAdapter`; routed synthetic test through `RoutedLLMRoleExecutor`, invocation ledger and Business usage guard. TIA Agent Runtime passed 255, Final Enterprise Batch 1,055, D05 Census and Activity Ledger passed.
+
+**Critical routing constraint:** the shipped `DEFAULT_PROMPTS` use `business_confidential` by default. Existing ModelTarget policy forbids FREE-tier targets from `business_confidential` and `restricted` data. The routed registration test confirms the default discovery prompt is rejected; only a separate synthetic `internal` prompt is used for the fake invocation. No shipped prompt classification was changed, and no default TIA role is eligible for Gemini Free today.
+
+Still not configured or authorized: real provider account/project/quota values, active Business-scoped secret grant, verified project/model Free-tier eligibility and production readiness callback. No live key, live provider call, real data transfer, paid fallback or production composition has occurred. The next work is to define the exact target/readiness configuration only after those prerequisites are evidenced. W0/W1/#521, TIA #455 and the wider DB2-L/#1358 remain open; no launch acceptance is implied.

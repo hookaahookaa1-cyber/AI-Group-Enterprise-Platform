@@ -26821,3 +26821,11 @@
 - `56ff0fee7bd6` Enforce exact requesting Business scope during JIT secret resolution
 
 <!-- activity-event:push:56ff0fee7bd6bd076454abeeba48ed14f66c362d -->
+
+## 2026-12-14T15:56:15.880Z — Push to refs/heads/tia/wp-a-requesting-business-binding-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ccaae78a92b1` Assert exact trusted Business attribution on routed model binding
+
+<!-- activity-event:push:ccaae78a92b14b0fd0df2becba224306d2bac068 -->

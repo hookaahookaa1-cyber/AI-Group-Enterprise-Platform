@@ -968,3 +968,14 @@
 - `cb76063cf9e0` fix(tia): align postgres model usage relay age metrics
 
 <!-- activity-event:push:cb76063cf9e005dad2c47b2b539981ae2e9cc1df -->
+
+## 2026-12-14T20:16:00.565Z — PR #1526 synchronize: feat(tia): expose model usage outbox delivery age
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cb76063cf9e005dad2c47b2b539981ae2e9cc1df
+- Base: main
+- Merged: false
+- Merge commit: e6e4980ffaeeb242f6029713393e4f093f1023ea
+
+<!-- activity-event:pull_request:synchronize:5829723567:cb76063cf9e005dad2c47b2b539981ae2e9cc1df -->

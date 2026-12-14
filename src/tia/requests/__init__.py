@@ -18,7 +18,7 @@ from .repository import (
     TradeRequestNotFound,
 )
 from .sqlite_repository import SQLiteTradeRequestRepository
-from .postgres_repository import PostgreSQLTradeRequestRepository
+from .postgres_repository import PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS
 
 __all__ = [
     "BuyerMode",
@@ -33,7 +33,7 @@ __all__ = [
     "TradeRequestValidationError",
     "TradeRequestRepository",
     "SQLiteTradeRequestRepository",
-    "PostgreSQLTradeRequestRepository",
+    "PostgreSQLTradeRequestRepository", "TRADE_REQUEST_POSTGRES_MIGRATIONS",
     "TradeRequestAlreadyExists",
     "TradeRequestConcurrencyConflict",
     "TradeRequestNotFound",

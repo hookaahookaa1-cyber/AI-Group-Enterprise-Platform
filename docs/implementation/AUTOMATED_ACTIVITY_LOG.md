@@ -25006,3 +25006,11 @@
 - `f8247d743ed5` docs(governance): record production-first delegated execution
 
 <!-- activity-event:push:f8247d743ed5318dd565ef1aeaea03d7f1654120 -->
+
+## 2026-12-14T03:55:42.682Z — Push to refs/heads/docs/dec-auth-003-production-first-risk-proportionate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c716e1bc3690` docs(governance): add DEC-AUTH-003 production-first policy
+
+<!-- activity-event:push:c716e1bc36906b1abd8dcb380925bc9f8396cffc -->

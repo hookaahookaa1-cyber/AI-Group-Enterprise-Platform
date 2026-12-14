@@ -3845,3 +3845,10 @@ Exact-head checks succeeded: Final Enterprise Batch **1,054 passed**; PostgreSQL
 - PR #1482 merged at bba08e0bda4e51d09faf21cb663a20f91dd95864; per-model/per-quota-scope pool admission and cooldown are implemented as process-local reference behavior, not distributed quota coordination.
 - WP-A is not complete: trusted requester-project attribution, provider account/project/quota binding, Google adapter and JIT secret-resolution context bridge remain to be implemented and tested. No live key/provider call is authorized or ready.
 - Gate status unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production/#455 remains gated.
+
+
+## W1 EC-02 — AuthorizedPlatformCommandService Foundation binding — 14 December 2026
+
+PR #1514 merged at 75066d9af251ff1f390fd04d73e9379b2d6e0181. Six injected low-level AccessController calls were replaced by six calls to FoundationApplication.check_business_access_as; constructor requires a concrete FoundationApplication. The schedule-control integration suite now uses a real FoundationApplication and RequestAuthenticationGuard. Exact-head Final Enterprise Batch run 49303212516 passed 1,054 tests with zero failures/errors/skips; W1 D05 AST Census 49303212246 and Project Activity Ledger 49303212327 succeeded.
+
+This proves the class-level Foundation boundary, not a non-test production construction or live external flow. The 38 injected require_scope bindings remain unproven; all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. D02 R8 and D01 durable denial-gap visibility remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.

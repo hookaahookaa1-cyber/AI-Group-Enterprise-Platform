@@ -23536,3 +23536,11 @@
 - `4284e7a4a5c2` test(tia): assert postgres attempt checks leave connection idle
 
 <!-- activity-event:push:4284e7a4a5c226766856fcfe0dc11c3f3be5c736 -->
+
+## 2026-12-14T00:05:38.838Z — Push to refs/heads/fix/tia-postgres-attempt-validator-read-transaction-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1559938a5cea` test(tia): exercise postgres discovery through tool broker
+
+<!-- activity-event:push:1559938a5ceabde85dab693e208846691ac55771 -->

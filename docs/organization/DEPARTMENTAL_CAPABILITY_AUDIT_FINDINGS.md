@@ -1,7 +1,8 @@
 # Departmental Capability Audit — Initial Repository Findings
 
-**As-of:** 28 November 2026  
-**Status:** Preliminary evidence report from current-main repository inspection and source documents  
+**Original audit baseline:** 28 November 2026  
+**Last update:** 14 December 2026  
+**Status:** Preliminary evidence report with dated current-main reconciliations and the AG-DSHC-001 contract-design closure  
 **Companion documents:** Departmental Capability Audit, Capability Register, D01–D09 DOS.
 
 ## 1. Executive finding

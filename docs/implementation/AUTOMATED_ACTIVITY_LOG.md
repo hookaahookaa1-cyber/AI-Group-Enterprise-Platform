@@ -26149,3 +26149,11 @@
 - `116b782dde73` Pass trusted execution context to TIA model adapters
 
 <!-- activity-event:push:116b782dde73433d8c4a3e4e049600da511d3f10 -->
+
+## 2026-12-14T15:33:47.015Z — Push to refs/heads/tia/wp-a-execution-context-bridge-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e9ef058bdf75` Type trusted TIA context at model pool boundary
+
+<!-- activity-event:push:e9ef058bdf750f6bc1d2da59a947cdb40482a4b1 -->

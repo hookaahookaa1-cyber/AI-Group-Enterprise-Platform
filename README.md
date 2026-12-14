@@ -838,3 +838,6 @@ PR #1514 merged as 75066d9af251ff1f390fd04d73e9379b2d6e0181. AuthorizedPlatformC
 
  
 PR #1518 merged the provider-neutral `FoundationJITModelAdapter`: it resolves the configured logical alias through the existing `TIAFoundationSecretGateway` at invocation time, validates exact Business scope and passes `SecretMaterial` separately to a secret-aware adapter. The TIA Agent Runtime workflow now executes the gateway/adapter tests. Exact-head TIA Runtime passed 241 tests; Final Enterprise Batch passed 1,055 tests with zero failures/errors/skips; W1 D05 Census passed 4 tests; Activity Ledger succeeded. No Google adapter, secret grant, live credential, provider call or production activation exists.
+
+ 
+PR #1519 merged trusted requester-Business attribution into the immutable model attempt binding. The binding receives `requesting_business_id` only from the verified task scope, and the JIT adapter rejects cross-Business mismatch before secret lookup. This is Business-level attribution for TIA as the first Group operating Business, not a new general Project Registry. Exact-head TIA Runtime passed 242 tests; Final Enterprise Batch passed 1,055 tests with zero failures/errors/skips; D05 Census passed 4 tests; Activity Ledger succeeded.

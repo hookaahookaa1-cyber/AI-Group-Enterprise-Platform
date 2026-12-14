@@ -818,7 +818,7 @@ PR #1508 merged DEC-AUTH-004 at `805a5e80e5494875f95807dbfdf8deccf97de7c1`; PR #
 PR #1509 exact-head CI: Final Enterprise Batch run #49212214668 passed **1,054 tests, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run #49212214796 succeeded. This does not change phase gates: W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; TIA production / #455 remains gated. Continue W1 source-to-sink closure before W2 runtime work. See [DEC-AUTH-004](docs/governance/DEC-AUTH-004_UNSTAFFED_ORGANIZATION_INTERIM_ROLE_SUBSTITUTION.md) and the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md).
 
 
-## Latest W1 implementation — raw-actor Foundation facade retired — 14 December 2026
+## Prior W1 implementation — raw-actor Foundation facade retired — 14 December 2026
 
 PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`. Removed `FoundationApplication.check_business_access(actor_id, permission, business_id)`, which accepted a caller-supplied actor without a trusted request context. Trusted-context application entrypoints remain unchanged; low-level tests now exercise `AccessController.require` directly. Exact-head CI passed: Final Enterprise Batch **1,054**, PostgreSQL conformance **492**, W1 workload-auth tests, W1 EC-06 Owner Registry tests, W1 D05 AST census and Activity Ledger.
 

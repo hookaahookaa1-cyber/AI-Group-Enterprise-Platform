@@ -63,6 +63,34 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             target_id="target-local", contract_version="contract-v1",
         )
 
+    def test_snapshot_reports_oldest_pending_delivery_age_for_monitoring(self):
+        self.reserve()
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, InMemoryRegistryRepository(), ActorResolver(),
+        )
+
+        observed_at = self.now + timedelta(minutes=5, seconds=12)
+        snapshot = relay.snapshot(observed_at=observed_at)
+
+        self.assertEqual(snapshot.pending_count, 1)
+        self.assertEqual(snapshot.delivered_count, 0)
+        self.assertEqual(snapshot.oldest_pending_at, self.now)
+        self.assertEqual(snapshot.oldest_pending_age_seconds, 312.0)
+
+        delivered = relay.relay_batch(limit=10)
+        self.assertEqual(delivered.delivered_count, 1)
+        healthy = relay.snapshot(observed_at=observed_at)
+        self.assertEqual(healthy.pending_count, 0)
+        self.assertIsNone(healthy.oldest_pending_at)
+        self.assertIsNone(healthy.oldest_pending_age_seconds)
+
+    def test_snapshot_requires_timezone_aware_observation_time(self):
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, InMemoryRegistryRepository(), ActorResolver(),
+        )
+        with self.assertRaisesRegex(ValueError, "timezone-aware"):
+            relay.snapshot(observed_at=datetime(2026, 12, 14, 12, 0, 0))
+
     def test_reservation_and_payload_free_outbox_are_committed_together(self):
         item = self.reserve()
         row = self.db.execute(

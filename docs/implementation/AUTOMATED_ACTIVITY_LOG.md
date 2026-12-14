@@ -871,3 +871,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-model-usage-relay-age-health:77802f8173fd9fd69825107955527da231324e03 -->
+
+## 2026-12-14T20:11:36.133Z — Push to refs/heads/feat/tia-model-usage-relay-age-health: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `97ae2aa412a5` feat(tia): expose model usage outbox delivery age
+
+<!-- activity-event:push:97ae2aa412a5fc7b0a35439ab32614d72280f440 -->

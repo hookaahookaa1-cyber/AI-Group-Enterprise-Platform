@@ -44,3 +44,10 @@ Passing focused tests is not proof of cryptographic provider identity, external 
 PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITModelAdapter` wraps a secret-aware provider adapter, resolves the configured logical alias via `TIAFoundationSecretGateway` after attempt creation, validates exact Business scope, and passes `SecretMaterial` separately from `ModelRequest`. The focused workflow now includes `tests.test_tia_foundation_secret_gateway`.
 
 Exact-head Linux CI: TIA Agent Runtime #49326802456 **241 passed**; Final Enterprise Batch #49326802462 **1,055 passed, 0 failures/errors/skips**; W1 D05 Census #49326802490 **4 passed**; Project Activity Ledger #49326802400 succeeded. No concrete provider adapter, secret grant, live credential or provider execution was added; production readiness remains gated by #455.
+
+ 
+## Trusted requester Business binding — 14 December 2026
+
+PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The selected attempt binding carries `requesting_business_id` from the trusted `AgentExecutionContext.task.scope`; `FoundationJITModelAdapter` checks exact match before secret resolution. This is the current TIA Business-level consumer identity and is separate from provider account/project/quota identity. No Project Registry is created and D03 ResearchProject IDs are not reused.
+
+Exact-head TIA Agent Runtime #49328361906: **242 passed**; Final Enterprise Batch #49328361877: **1,055 passed, 0 failures/errors/skips**; W1 D05 Census #49328361931: **4 passed**; Project Activity Ledger #49328361843 succeeded.

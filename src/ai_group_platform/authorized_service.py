@@ -17,7 +17,7 @@ class AuthorizedPlatformCommandService:
     DEAD_LETTER_READ_PERMISSION = "platform.dead_letter.read"
     SCHEDULE_AUDIT_READ_PERMISSION = "platform.schedule.audit.read"
 
-    def __init__(self, runtime, request_guard, foundation_application, *, clock=None):
+    def __init__(self, runtime, request_guard, foundation_application: FoundationApplication, *, clock=None):
         if runtime is None or request_guard is None:
             raise ValueError("runtime and request guard are required")
         if not isinstance(foundation_application, FoundationApplication):

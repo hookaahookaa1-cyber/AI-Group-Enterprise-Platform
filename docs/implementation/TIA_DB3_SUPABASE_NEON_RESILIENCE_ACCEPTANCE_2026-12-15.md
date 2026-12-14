@@ -149,7 +149,14 @@ The test asserts:
 - subsequent INSERT, UPDATE and DELETE operations arrive in publisher order;
 - the subscriber's identity sequence remains at its local start value, demonstrating why sequence reseeding is a mandatory promotion step.
 
-The workflow change adds a second disposable PostgreSQL service and the test module to the existing PostgreSQL Persistence Conformance workflow. It does not touch Supabase or Neon hosted projects. The CI result is pending until GitHub Actions reports the exact PR-head run.
+The workflow change adds a second disposable PostgreSQL service and the test module to the existing PostgreSQL Persistence Conformance workflow. It does not touch Supabase or Neon hosted projects.
+
+**Exact-head CI evidence (commit `c1a7bf0caf1faa7521156d2f699dbd15073e6aea`):**
+- TIA PostgreSQL Persistence Conformance: workflow run [49408563305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49408563305) — **495 passed**, including the logical-replication snapshot/DML/sequence-boundary test.
+- Final Enterprise Batch Acceptance: workflow run [49408563571](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49408563571) — **1,055 passed, 0 failures, 0 errors, 0 skips**.
+- Project Activity Ledger: workflow run [49408563254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49408563254) — success.
+
+These are disposable PostgreSQL/SQLite and repository regression results only. They do not prove managed Supabase → Neon compatibility or an operational failover.
 
 **Provider-specific validation still required:** verify Supabase publisher privileges/settings/IPv6/slot behavior and Neon subscriber permissions/connection behavior in a separately authorized non-production hosted exercise. Do not activate logical replication on the connected Neon project: Neon documents that enabling logical replication on a Neon project is an irreversible setting change and may restart computes; for this publisher-to-Neon-subscription direction, the Neon destination is the subscriber and its destination setup does not require enabling Neon as a publisher.
 

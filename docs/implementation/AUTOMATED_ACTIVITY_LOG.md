@@ -24590,3 +24590,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5813772959:80ddcf8e32d3312fb2bfa71d1881d94aa7d4cc91 -->
+
+## 2026-12-14T03:27:33.233Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686567523
+- First line: Follow-up batch candidate opened as PR #1501: parameterized coverage for `idempotent_replay` audit append failure in both definite-rejection and append-then-error/lost-ack modes. It verifies the cached read result is withheld, the adapter i
+
+<!-- activity-event:comment:7686567523 -->

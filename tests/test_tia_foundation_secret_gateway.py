@@ -16,7 +16,7 @@ from tia.agents.secret_gateway import (
 from tia.agents.model_runtime import (
     ModelCancellationAcknowledgement, ModelExecutionTargetBinding, ModelRequest, ModelResponse,
 )
-from tia.agents.model_secret_adapter import FoundationJITModelAdapter
+from tia.agents.model_secret_adapter import FoundationJITModelAdapter, ModelSecretResolutionError
 
 
 class FakeFoundationAuthorizer:

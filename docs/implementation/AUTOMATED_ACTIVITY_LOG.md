@@ -1478,3 +1478,14 @@
 - `226f96e35887` test(tia): cover native PostgreSQL logical replication
 
 <!-- activity-event:push:226f96e35887dac63049d82ced9b756561f17623 -->
+
+## 2026-12-14T22:19:05.330Z — PR #1530 synchronize: docs(tia): define Supabase-Neon resilience and adapter closure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 226f96e35887dac63049d82ced9b756561f17623
+- Base: main
+- Merged: false
+- Merge commit: 9c74a15f21aacfdc21a6a4fd84097bb782e6b5e8
+
+<!-- activity-event:pull_request:synchronize:5831687978:226f96e35887dac63049d82ced9b756561f17623 -->

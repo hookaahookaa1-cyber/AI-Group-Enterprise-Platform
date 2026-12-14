@@ -210,5 +210,40 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
                     )
 
 
+    def test_rejects_invalid_scope_identifiers_before_append(self):
+        invalid_scopes = (
+            Scope("", "COMPANY-1", "BUSINESS-TIA"),
+            Scope("   ", "COMPANY-1", "BUSINESS-TIA"),
+            Scope("GROUP-1", 42, "BUSINESS-TIA"),
+            Scope("GROUP-1", "   ", "BUSINESS-TIA"),
+            Scope("GROUP-1", "COMPANY-1", []),
+            Scope("GROUP-1", "COMPANY-1", "   "),
+        )
+        for scope in invalid_scopes:
+            with self.subTest(scope=scope):
+                repository = InMemoryRegistryRepository()
+                sink = FoundationRegistryToolAuditSink(repository)
+                with self.assertRaisesRegex(ValueError, "scope\\."):
+                    asyncio.run(sink.record_attempt(
+                        actor_id="tia.agent.discovery",
+                        task_id="TASK-AUDIT-SCOPE",
+                        correlation_id="corr-audit-scope",
+                        scope=scope,
+                        tool_id="search-provider@1.0",
+                        idempotency_key="idem-audit-scope",
+                        approval_ref=None,
+                        payload_digest="sha256:abc123",
+                        outcome="completed",
+                    ))
+                self.assertEqual(
+                    repository.list_audit_events(
+                        correlation_id="corr-audit-scope",
+                        resource_type="tia_tool_invocation",
+                        resource_id="TASK-AUDIT-SCOPE",
+                    ),
+                    (),
+                )
+
+
 if __name__ == "__main__":
     unittest.main()

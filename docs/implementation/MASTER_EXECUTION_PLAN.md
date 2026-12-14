@@ -3854,3 +3854,12 @@ PR #1517 merged to `main` as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`. Provide
 Exact-head CI on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Agent Runtime #49325264572 **232 passed**; Final Enterprise Batch #49325264901 **1,055 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census #49325264449 **4 passed**; Project Activity Ledger #49325264499 succeeded.
 
 Remaining WP-A: trusted requester-project identity from an existing/approved Group identity boundary; concrete adapter invocation of `TIAFoundationSecretGateway` with the logical reference and trusted context; provider adapter conformance and deterministic non-billable harness. No Google key, live provider call, paid use, deployment or production activation. Phase gates unchanged.
+
+ 
+## TIA WP-A Foundation JIT secret adapter — 14 December 2026
+
+PR #1518 merged to `main` as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITModelAdapter` resolves the selected target's logical secret alias only after a persisted invocation attempt exists and using the trusted `AgentExecutionContext`. The existing `TIAFoundationSecretGateway` performs fresh Foundation workload authorization plus the SecretAccessService policy check; the decorator additionally verifies exact Business scope and passes `SecretMaterial` separately to the provider adapter, never through request/task/prompt state. The TIA Agent Runtime workflow now executes the gateway/adapter test module.
+
+Exact-head validation on `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime #49326802456 **241 passed**; Final Enterprise Batch #49326802462 **1,055 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census #49326802490 **4 passed**; Project Activity Ledger #49326802400 succeeded.
+
+Remaining WP-A: trusted requester-project identity from a proven Group identity boundary; actual provider adapter implementation; explicit secret grant/credential lifecycle; deterministic non-billable provider transport harness; provider conformance and production gates. No live credential, external provider call, paid usage, deployment or production activation. W0/W1/W2–W7 and TIA #455 gates unchanged.

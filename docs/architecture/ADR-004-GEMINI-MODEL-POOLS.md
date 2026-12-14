@@ -80,3 +80,9 @@ The first concrete adapter increment is recorded in `docs/implementation/DEC-TIA
 - The adapter is not activated or composed into a live runtime by this amendment. No API key, live provider request, paid usage, external data transfer, production deployment or launch is authorized.
 
 The implementation's deterministic tests must be run on the exact PR head. Process-local model pools remain non-distributed, and provider receipt authenticity, production persistence, secret custody and W0/W1/TIA acceptance remain separate gates.
+
+## Data-classification constraint confirmed — 14 December 2026
+
+The shipped `DEFAULT_PROMPTS` use `AgentPromptSpec.data_classification="business_confidential"` by default. The existing `ModelTarget` policy explicitly prohibits FREE-tier targets from `BUSINESS_CONFIDENTIAL` and `RESTRICTED` data. Therefore **the current default TIA agent prompts are not eligible to route to Gemini Free**. The adapter's routed-registration test now proves both sides: the default discovery prompt is rejected by the Free target, while a separate synthetic `INTERNAL`-only prompt can exercise the route with fake transport and fake secret material. This test does not alter or downgrade any shipped prompt.
+
+Gemini Free remains a capability for explicitly approved PUBLIC/INTERNAL-only work after task data minimization and classification; it is not the default model path for real TIA business records. Any prompt/data reclassification requires its own evidence-backed review and must not be used to evade the Free-tier boundary. Provider activation and live data transfer remain disabled.

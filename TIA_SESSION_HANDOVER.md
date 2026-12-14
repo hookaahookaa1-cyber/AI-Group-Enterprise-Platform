@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `939986911369ef658ec048ee5c821acdd6fb174d`
+**Main commit at latest handover update:** `10cbd6b1fa8ceaa24ab51c2bc34eda9fbd72178b`
 
 ## 1. Purpose
 
@@ -703,3 +703,19 @@ The Interactions API is selected because current Google documentation marks it a
 ## WP-A Gemini adapter CI evidence — 14 December 2026
 
 On code head `59b6926bac691b9e15c8ed8ced7010df7467894d` (PR #1520): TIA Agent Runtime workflow #49338230764 **SUCCESS — 253 tests passed**; Final Enterprise Batch #49338230669 **SUCCESS — 1,055 tests passed**; W1 D05 AST Census #49338230725 **SUCCESS**; Audit Witness Conformance #49338231054 **SUCCESS**; Project Activity Ledger #49338230701 **SUCCESS**. PostgreSQL Persistence Conformance #49338230797 **FAILED — 8 failed / 484 passed**, with stale/expired worker-attempt lease rejections in PostgreSQL discovery-tool and governed-workforce integration tests. This failure is outside the PR's changed code paths and is separately recorded on Issue #1358; it remains a real acceptance blocker and is not waived. Local test execution was unavailable because this environment could not resolve GitHub DNS for a clone. No live provider or production action occurred.
+
+## WP-A Gemini routed registration — 14 December 2026
+
+After PR #1520 merged as `10cbd6b1fa8ceaa24ab51c2bc34eda9fbd72178b`, the next bounded increment is being implemented on branch `tia/wp-a-gemini-registration-20261214`: a small composition helper that wraps `GeminiInteractionsAdapter` with the existing `FoundationJITModelAdapter` and returns an ordinary `ModelAdapterRegistration` for the existing `ModelProviderAdapterRegistry`. It creates no new registry, gateway, secret store, router, usage ledger or runtime. Its provider-readiness callback is mandatory and supplied by the trusted composition; the helper does not probe Google or retrieve secrets.
+
+A routed-runtime test exercises the existing `RoutedLLMRoleExecutor`, model invocation ledger and Business-scoped usage guard using only a fake transport and synthetic JIT secret material. The discovery role already declares `secret.read`; the task must request it and Foundation must grant it in the actual runtime. No role capability is broadened by this increment. The test's fake gateway is not production authorization evidence; the existing `TIAFoundationSecretGateway` tests remain the authority for the real Foundation checks.
+
+The prior PostgreSQL test-clock failure was corrected and merged in PR #1521 as `ac9b49ae93ab10543b55b6c111dccb4d93c7badf`; exact-head PostgreSQL conformance passed 492/492. PR #1520 was refreshed on top of that merge and all exact-head gates passed: TIA Agent Runtime 253, PostgreSQL 492, Final Enterprise Batch 1,055, W1 D05 AST Census, Audit Witness and Activity Ledger. PR #1520 then merged as `10cbd6b1fa8ceaa24ab51c2bc34eda9fbd72178b`.
+
+Still not authorized or implemented: actual provider account/project/quota/secret alias values, active Google key, live provider call, production runtime composition, external data transfer, paid fallback or production launch. The next PR must keep provider readiness false until the exact project/model/quota eligibility and Owner-authorized secret grant are evidenced. W0/W1/#521, TIA #455 and the wider DB2-L/#1358 acceptance remain open.
+
+## Data-classification constraint confirmed — 14 December 2026
+
+The shipped `DEFAULT_PROMPTS` use `AgentPromptSpec.data_classification="business_confidential"` by default. The existing `ModelTarget` policy explicitly prohibits FREE-tier targets from `BUSINESS_CONFIDENTIAL` and `RESTRICTED` data. Therefore **the current default TIA agent prompts are not eligible to route to Gemini Free**. The adapter's routed-registration test now proves both sides: the default discovery prompt is rejected by the Free target, while a separate synthetic `INTERNAL`-only prompt can exercise the route with fake transport and fake secret material. This test does not alter or downgrade any shipped prompt.
+
+Gemini Free remains a capability for explicitly approved PUBLIC/INTERNAL-only work after task data minimization and classification; it is not the default model path for real TIA business records. Any prompt/data reclassification requires its own evidence-backed review and must not be used to evade the Free-tier boundary. Provider activation and live data transfer remain disabled.

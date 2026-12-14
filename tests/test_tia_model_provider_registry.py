@@ -453,6 +453,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         self.assertEqual(self.adapter_a.binding.quota_scope_id, "quota-a")
         self.assertEqual(self.adapter_a.binding.api_surface, "provider.generate")
         self.assertEqual(self.adapter_a.binding.secret_reference_id, "secret://group/test/provider-a")
+        self.assertEqual(self.adapter_a.binding.requesting_business_id, self.context.task.scope.business_id)
         self.assertEqual(self.adapter_a.requests[0].idempotency_key, self.context.task.idempotency_key)
         attempt = self.ledger.list_attempts(
             task_id=self.context.task.task_id,

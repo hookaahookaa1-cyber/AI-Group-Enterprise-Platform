@@ -101,7 +101,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
 
     def _seed_capability(self, *, max_concurrent_tasks=2):
         capability = AgentCapabilityEvidence(
-            "tia.trade.research", "suite:capability-v1", "run:capability-001",
+            "candidate.create", "suite:capability-v1", "run:capability-001",
             ("D03-EVIDENCE-001",), AgentEvidenceStatus.VERIFIED, NOW_TEXT, EXPIRES_TEXT,
         )
         competency = AgentCompetencyEvidence(
@@ -151,7 +151,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             idempotency_key=f"idem:{task_id}",
             created_at=NOW - timedelta(seconds=1),
             deadline_at=NOW + timedelta(minutes=5),
-            requested_capabilities=("tia.trade.research",),
+            requested_capabilities=("candidate.create",),
             execution_policy=policy,
         )
 

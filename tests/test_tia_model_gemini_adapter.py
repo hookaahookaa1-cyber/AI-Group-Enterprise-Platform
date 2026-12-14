@@ -198,6 +198,7 @@ class GeminiInteractionsAdapterTests(unittest.TestCase):
 
     def test_403_402_404_and_503_have_distinct_non_retrying_classes(self):
         cases = (
+            (401, GeminiAccessDenied),
             (403, GeminiAccessDenied),
             (402, GeminiBillingRequired),
             (404, GeminiModelUnavailable),
@@ -212,6 +213,21 @@ class GeminiInteractionsAdapterTests(unittest.TestCase):
                     asyncio.run(adapter.generate_with_secret(
                         self.request, secret_material=self.material,
                     ))
+
+    def test_provider_model_identity_mismatch_is_rejected(self):
+        transport = FakeTransport(response=FakeResponse(200, {
+            "id": "interaction-wrong-model",
+            "model": "gemini-3.6-flash",
+            "status": "completed",
+            "steps": [{
+                "type": "model_output",
+                "content": [{"type": "text", "text": '{"result":"ok"}'}],
+            }],
+            "usage": {"total_input_tokens": 1, "total_output_tokens": 1},
+        }))
+        adapter = GeminiInteractionsAdapter(transport)
+        with self.assertRaisesRegex(GeminiMalformedResponse, "model identity"):
+            asyncio.run(adapter.generate_with_secret(self.request, secret_material=self.material))
 
     def test_malformed_or_missing_usage_metadata_is_rejected_not_invented(self):
         transport = FakeTransport(response=FakeResponse(200, {

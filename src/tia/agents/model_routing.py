@@ -46,6 +46,11 @@ class ModelTarget:
     allowed_classifications: tuple[DataClassification, ...]
     enabled: bool = True
     adapter_contract_version: str = "1.0.0"
+    provider_account_id: str | None = None
+    provider_project_id: str | None = None
+    quota_scope_id: str | None = None
+    api_surface: str | None = None
+    secret_reference_id: str | None = None
 
     def __post_init__(self) -> None:
         for name, value in (("target_id", self.target_id), ("provider_id", self.provider_id), ("model_id", self.model_id)):
@@ -57,6 +62,18 @@ class ModelTarget:
             raise ValueError("enabled must be boolean")
         if not isinstance(self.adapter_contract_version, str) or not self.adapter_contract_version.strip() or len(self.adapter_contract_version) > 32:
             raise ValueError("adapter_contract_version must be non-empty text <=32 characters")
+        provider_identity = (
+            self.provider_account_id, self.provider_project_id, self.quota_scope_id,
+            self.api_surface, self.secret_reference_id,
+        )
+        if any(value is not None for value in provider_identity):
+            names = (
+                "provider_account_id", "provider_project_id", "quota_scope_id",
+                "api_surface", "secret_reference_id",
+            )
+            for name, value in zip(names, provider_identity):
+                if not isinstance(value, str) or not value.strip() or len(value) > 160:
+                    raise ValueError(f"{name} must be non-empty text <=160 characters when provider identity is configured")
         classifications = tuple(self.allowed_classifications)
         if not classifications or any(not isinstance(item, DataClassification) for item in classifications):
             raise ValueError("at least one valid data classification is required")
@@ -68,6 +85,10 @@ class ModelTarget:
         ):
             raise ValueError("free-tier targets cannot be approved for confidential or restricted data")
         object.__setattr__(self, "allowed_classifications", classifications)
+
+    @property
+    def has_provider_execution_identity(self) -> bool:
+        return self.provider_account_id is not None
 
 
 @dataclass(frozen=True, slots=True)

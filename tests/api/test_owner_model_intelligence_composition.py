@@ -182,6 +182,11 @@ def test_composed_owner_model_intelligence_app_enforces_identity_and_csrf():
                 "tier": "local",
                 "allowed_classifications": ["public"],
                 "enabled": True,
+                "provider_account_id": "test-account",
+                "provider_project_id": "test-project",
+                "quota_scope_id": "test-project",
+                "api_surface": "test.generate",
+                "secret_reference_id": "secret://group/test/model",
             }],
             "routes": [{
                 "workload_id": "integration-test",
@@ -223,6 +228,17 @@ def test_composed_owner_model_intelligence_app_enforces_identity_and_csrf():
             )
             assert csrf_valid.status_code == 200
             assert csrf_valid.json()["version"] == 1
+            config_response = client.get(
+                "/api/v1/ai/model-configurations/integration",
+                cookies={SESSION_COOKIE_NAME: owner_session.session_id},
+            )
+            assert config_response.status_code == 200
+            configured_target = config_response.json()["targets"][0]
+            assert configured_target["provider_account_id"] == "test-account"
+            assert configured_target["provider_project_id"] == "test-project"
+            assert configured_target["quota_scope_id"] == "test-project"
+            assert configured_target["api_surface"] == "test.generate"
+            assert configured_target["secret_reference_id"] == "secret://group/test/model"
 
             foundation.revoke_current_session_as(
                 owner_session, reason="integration test revocation"

@@ -1884,3 +1884,14 @@
 - First line: ## Final DB3 disposable-CI result — 15 Dec 2026
 
 <!-- activity-event:comment:7716126269 -->
+
+## 2026-12-14T22:32:46.792Z — PR #1530 edited: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5eb39b3563e5d07be9f7461c642a7007993c4df8
+- Base: main
+- Merged: false
+- Merge commit: ee20bb65c6d58bdf9a84b397115dcf8f96bc3ed5
+
+<!-- activity-event:pull_request:edited:5831687978:5eb39b3563e5d07be9f7461c642a7007993c4df8 -->

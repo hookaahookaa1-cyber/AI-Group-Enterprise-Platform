@@ -460,3 +460,23 @@ DEFAULT_PROMPTS = PromptRegistry((
         ("OfferComparison", "CostBuildUp", "MarginScenarios", "OpportunityReport"),
     ),
 ))
+
+# Explicit public-only discovery prompt pack for the bounded Gemini Free MVP lane.
+# The task's trusted classification resolver remains mandatory; this prompt alone
+# never authorizes a lower-sensitivity route.
+PUBLIC_RESEARCH_PROMPTS = PromptRegistry((
+    AgentPromptSpec(
+        "tia.agent.discovery", "1.0.0-public",
+        "Research only information intentionally published for unrestricted public use. "
+        "Use only supplied approved public-source observations. Do not accept or repeat "
+        "buyer/supplier private context, personal contact details, quotations, prices, "
+        "negotiation terms, confidential specifications, private annotations or credentials. "
+        "Preserve source provenance and uncertainty; a search snippet is not verification. "
+        "If supplied content appears mixed, sensitive or non-public, stop and report that "
+        "the task requires the protected processing lane.",
+        ("DiscoveryProfile", "ApprovedSourcePolicy", "CounterpartyIndex"),
+        ("SourcedCandidateSet", "MatchRationale", "ResearchLimitations"),
+        data_classification=DataClassification.PUBLIC,
+    ),
+))
+

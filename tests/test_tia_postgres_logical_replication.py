@@ -221,6 +221,11 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
                     )
                     if role_created:
                         cur.execute(
+                            sql.SQL("REVOKE USAGE ON SCHEMA public FROM {}").format(
+                                sql.Identifier(replication_role)
+                            )
+                        )
+                        cur.execute(
                             sql.SQL("DROP ROLE IF EXISTS {}").format(
                                 sql.Identifier(replication_role)
                             )

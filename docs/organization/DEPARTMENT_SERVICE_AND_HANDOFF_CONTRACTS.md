@@ -11,7 +11,7 @@
 
 This document closes the minimum common operating interfaces required for the nine central departments to work as one Group service organization. It defines who supplies a service, what the requester must provide, what the department must return, how the result is accepted, and where authority or specialist boundaries remain.
 
-These are **internal service and technical interface contracts**, not legal/commercial agreements. They do not sign contracts, appoint legal representatives, create employees or agents, grant permissions, approve spending, activate providers, authorize external communication, or authorize production deployment.
+These are **internal service and technical interface contracts**, not legal/commercial agreements. The `AG.D01...` through `AG.D09...` identifiers below are documentation-level contract references only; they do not claim registered runtime IDs, JSON Schemas, populated catalogue packages or enabled adapters. They do not sign contracts, appoint legal representatives, create employees or agents, grant permissions, approve spending, activate providers, authorize external communication, or authorize production deployment.
 
 The current assistant acts as the Owner-delegated interim decision surrogate across D01–D09 for routine internal design, coordination and reversible execution. This is not a claim that production department Agents exist or that a human department director reviewed this document. The authority basis is **Approved under Delegation**.
 

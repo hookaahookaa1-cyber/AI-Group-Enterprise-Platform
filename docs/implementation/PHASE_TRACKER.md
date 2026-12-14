@@ -3843,7 +3843,7 @@ Exact-head checks succeeded: Final Enterprise Batch **1,054 passed**; PostgreSQL
 
 - PR #1481 merged at 68c55cf0ebfa9da3bad5409a67c047a546b8958e; Supabase PostgreSQL is the selected first TIA MVP persistence target through generic PostgreSQL/psycopg adapters. No schema or credential change was made.
 - PR #1482 merged at bba08e0bda4e51d09faf21cb663a20f91dd95864; per-model/per-quota-scope pool admission and cooldown are implemented as process-local reference behavior, not distributed quota coordination.
-- WP-A is not complete: trusted requester-project attribution, provider account/project/quota binding, Google adapter and JIT secret-resolution context bridge remain to be implemented and tested. No live key/provider call is authorized or ready.
+- WP-A remains incomplete. PR #1516 merged the JIT secret-resolution context bridge: the trusted `AgentExecutionContext` now reaches adapters separately from `ModelRequest`, including through the provider registry and process-local pool. Exact-head TIA Runtime: 230 passed; Final Enterprise Batch: 1,054 passed, 0 failures/errors/skips; W1 D05 Census: 4 passed; Project Activity Ledger succeeded. Remaining: trusted requester-project attribution, provider account/project/quota/API-surface binding, a concrete adapter using `TIAFoundationSecretGateway`, and the deterministic non-billable adapter harness. No live key/provider call is authorized or ready.
 - Gate status unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production/#455 remains gated.
 
 

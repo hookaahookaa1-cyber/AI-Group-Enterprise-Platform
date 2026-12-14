@@ -33,7 +33,7 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
         suffix = uuid.uuid4().hex[:12]
         publication = f"tia_pub_{suffix}"
         subscription = f"tia_sub_{suffix}"
-        replication_role = f"tia_repl_{suffix}"
+        replication_role = "tia_repl"
         table = f"tia_replication_{suffix}"
 
         publisher = psycopg.connect(PUBLISHER_DSN, autocommit=True)
@@ -65,7 +65,7 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
                     sql.SQL("CREATE ROLE {} LOGIN REPLICATION PASSWORD %s").format(
                         sql.Identifier(replication_role)
                     ),
-                    (f"pw_{suffix}",),
+                    ("tia_repl",),
                 )
                 role_created = True
                 cur.execute(
@@ -187,10 +187,10 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
                 subscriber_next_value = cur.fetchone()[0]
 
             self.assertGreaterEqual(publisher_sequence_value, 2)
-            self.assertLess(
+            self.assertEqual(
                 subscriber_next_value,
-                publisher_sequence_value + 1,
-                "subscriber sequence unexpectedly advanced with replicated rows",
+                1,
+                "subscriber identity sequence should remain at its local start value",
             )
         finally:
             if subscription_created:

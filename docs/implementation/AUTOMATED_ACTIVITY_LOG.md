@@ -26403,3 +26403,11 @@
 - `23963f3fcdaf` Document TIA provider execution identity binding
 
 <!-- activity-event:push:23963f3fcdafa8ed22e427abb1c755f262edb2d9 -->
+
+## 2026-12-14T15:42:40.742Z — Push to refs/heads/tia/wp-a-provider-execution-identity-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17ad2a11fda4` Assert precise model pool quota-scope rejection
+
+<!-- activity-event:push:17ad2a11fda43c46d1ba19eb0fd6d7c97670199f -->

@@ -86,3 +86,12 @@ The implementation's deterministic tests must be run on the exact PR head. Proce
 The shipped `DEFAULT_PROMPTS` use `AgentPromptSpec.data_classification="business_confidential"` by default. The existing `ModelTarget` policy explicitly prohibits FREE-tier targets from `BUSINESS_CONFIDENTIAL` and `RESTRICTED` data. Therefore **the current default TIA agent prompts are not eligible to route to Gemini Free**. The adapter's routed-registration test now proves both sides: the default discovery prompt is rejected by the Free target, while a separate synthetic `INTERNAL`-only prompt can exercise the route with fake transport and fake secret material. This test does not alter or downgrade any shipped prompt.
 
 Gemini Free remains a capability for explicitly approved PUBLIC/INTERNAL-only work after task data minimization and classification; it is not the default model path for real TIA business records. Any prompt/data reclassification requires its own evidence-backed review and must not be used to evade the Free-tier boundary. Provider activation and live data transfer remain disabled.
+
+
+## Owner authorization for bounded TIA MVP activation — 14 December 2026
+
+Owner decision DEC-TIA-WPA-002 authorizes Gemini Free activation for a narrow TIA MVP lane. The initial live lane is limited to PUBLIC-only discovery tasks whose provider-bound content is intentionally public, source-terms-permitted, minimized, and free of confidential, personal, privileged or restricted material. The default TIA prompts and tasks remain BUSINESS_CONFIDENTIAL; no blanket downgrade or paid fallback is permitted.
+
+The runtime now exposes a dedicated `PUBLIC_RESEARCH_PROMPTS` pack and allows the routed executor to receive an explicitly composed trusted task-classification resolver. Task-store serialization preserves non-default classifications while legacy records remain BUSINESS_CONFIDENTIAL. Without a trusted resolver, the default resolver continues to fail closed and the Free target is not selected.
+
+Owner authorization does not fabricate the missing operational evidence. Live activation still requires an authoritative intake/source resolver, exact Google project/model Free-quota confirmation, Foundation-managed Business-scoped secret grant, source-terms/payload verification, and a successful non-sensitive smoke test. No live Google request or deployment is claimed by this code increment.

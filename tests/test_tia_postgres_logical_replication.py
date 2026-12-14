@@ -161,6 +161,34 @@ class PostgreSQLLogicalReplicationContractTests(unittest.TestCase):
                 "delete delivery",
             )
 
+            # Simulate subscriber lag while the subscription is paused, then
+            # prove that it resumes from its retained replication position.
+            with subscriber.cursor() as cur:
+                cur.execute(
+                    sql.SQL("ALTER SUBSCRIPTION {} DISABLE").format(
+                        sql.Identifier(subscription)
+                    )
+                )
+            with publisher.cursor() as cur:
+                cur.execute(
+                    sql.SQL("INSERT INTO public.{} (payload) VALUES (%s)").format(
+                        sql.Identifier(table)
+                    ),
+                    ("lagged-row",),
+                )
+            self.assertEqual(subscriber_rows(), [(1, "updated-row")])
+            with subscriber.cursor() as cur:
+                cur.execute(
+                    sql.SQL("ALTER SUBSCRIPTION {} ENABLE").format(
+                        sql.Identifier(subscription)
+                    )
+                )
+            wait_for(
+                lambda: subscriber_rows()
+                == [(1, "updated-row"), (3, "lagged-row")],
+                "catch-up after subscription pause",
+            )
+
             # PostgreSQL logical replication does not copy sequence state.
             # Prove that the subscriber's next identity value is not advanced
             # by replicated INSERTs; promotion must therefore reseed sequences.

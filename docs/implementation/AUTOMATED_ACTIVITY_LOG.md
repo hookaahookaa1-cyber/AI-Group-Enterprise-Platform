@@ -23622,3 +23622,14 @@
 - `7d3c74faace6` test(tia): close read transaction before retrying unknown invocation
 
 <!-- activity-event:push:7d3c74faace6d0fb04200c6c6bff5b453d263ce9 -->
+
+## 2026-12-14T00:10:59.302Z — PR #1490 synchronize: fix(tia): keep PostgreSQL attempt validation transaction-clean
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7d3c74faace6d0fb04200c6c6bff5b453d263ce9
+- Base: main
+- Merged: false
+- Merge commit: 35b5cd1b280ad35a498a159100eaa6717713d363
+
+<!-- activity-event:pull_request:synchronize:5811676024:7d3c74faace6d0fb04200c6c6bff5b453d263ce9 -->

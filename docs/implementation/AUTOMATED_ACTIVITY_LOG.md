@@ -1031,3 +1031,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49382681550:1:success -->
+
+## 2026-12-14T20:17:27.453Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ff3b41f4f86` feat(tia): expose model usage outbox delivery age
+
+<!-- activity-event:push:4ff3b41f4f865f64a296e5bfcfff9ac755825708 -->

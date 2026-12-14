@@ -25887,3 +25887,14 @@
 - `b97ae143f99e` test(w1): use real Foundation request context in schedule integration
 
 <!-- activity-event:push:b97ae143f99e8f17dcf5c52c802bced604f2fdef -->
+
+## 2026-12-14T13:59:10.176Z — PR #1514 synchronize: fix(w1): bind platform command authorization to Foundation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b97ae143f99e8f17dcf5c52c802bced604f2fdef
+- Base: main
+- Merged: false
+- Merge commit: 7c33eeeac66c7d539188e09eef87401b663705ba
+
+<!-- activity-event:pull_request:synchronize:5822918243:b97ae143f99e8f17dcf5c52c802bced604f2fdef -->

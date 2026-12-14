@@ -4,16 +4,18 @@ from datetime import datetime, timedelta, timezone
 
 from group_foundation.secrets import SecretMaterial, SecretReference
 from tia.agents.gemini_model_adapter import (
-    GEMINI_API_ROOT,
     GEMINI_FREE_MODEL_IDS,
+    GEMINI_INTERACTIONS_API_SURFACE,
+    GEMINI_INTERACTIONS_URL,
     GeminiAccessDenied,
     GeminiBillingRequired,
-    GeminiGenerateContentAdapter,
+    GeminiInteractionsAdapter,
     GeminiMalformedResponse,
     GeminiModelUnavailable,
     GeminiProviderUnavailable,
     GeminiQuotaExhausted,
     GeminiTargetRejected,
+    GeminiTransportOutcomeUnknown,
 )
 from tia.agents.model_pool import ModelRateLimitError
 from tia.agents.model_runtime import ModelExecutionTargetBinding, ModelRequest
@@ -32,16 +34,18 @@ class FakeResponse:
 class FakeTransport:
     def __init__(self, response=None, error=None):
         self.response = response or FakeResponse(body={
-            "responseId": "provider-request-1",
-            "candidates": [{
-                "finishReason": "STOP",
-                "content": {"parts": [{"text": '{"result":"ok"}'}]},
+            "id": "provider-interaction-1",
+            "model": GEMINI_FREE_MODEL_IDS[0],
+            "status": "completed",
+            "steps": [{
+                "type": "model_output",
+                "content": [{"type": "text", "text": '{"result":"ok"}'}],
             }],
-            "usageMetadata": {
-                "promptTokenCount": 11,
-                "candidatesTokenCount": 4,
-                "totalTokenCount": 15,
-                "thoughtsTokenCount": 2,
+            "usage": {
+                "total_input_tokens": 11,
+                "total_output_tokens": 4,
+                "total_thought_tokens": 2,
+                "total_tokens": 17,
             },
         })
         self.error = error
@@ -71,7 +75,7 @@ class BlockingTransport(FakeTransport):
         await asyncio.Future()
 
 
-class GeminiGenerateContentAdapterTests(unittest.TestCase):
+class GeminiInteractionsAdapterTests(unittest.TestCase):
     def setUp(self):
         self.binding = ModelExecutionTargetBinding(
             target_id="gemini-lite",
@@ -83,7 +87,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
             provider_account_id="google-account-1",
             provider_project_id="google-project-1",
             quota_scope_id="google-project-1",
-            api_surface="gemini.generateContent",
+            api_surface=GEMINI_INTERACTIONS_API_SURFACE,
             secret_reference_id="secret://group/tia/google-gemini",
             requesting_business_id="BUSINESS-TIA",
         )
@@ -111,7 +115,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
         )
 
     def test_target_requires_exact_google_model_api_and_quota_binding(self):
-        adapter = GeminiGenerateContentAdapter(FakeTransport())
+        adapter = GeminiInteractionsAdapter(FakeTransport())
         self.assertTrue(asyncio.run(adapter.assert_target(self.binding)))
 
         wrong_model = ModelExecutionTargetBinding(
@@ -119,7 +123,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
             contract_version="1.0.0", capabilities=("structured_output",),
             configuration_identity="x", provider_account_id="google-account-1",
             provider_project_id="google-project-1", quota_scope_id="google-project-1",
-            api_surface="gemini.generateContent", secret_reference_id="secret://x",
+            api_surface=GEMINI_INTERACTIONS_API_SURFACE, secret_reference_id="secret://x",
             requesting_business_id="BUSINESS-TIA",
         )
         self.assertFalse(asyncio.run(adapter.assert_target(wrong_model)))
@@ -129,40 +133,40 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
             contract_version="1.0.0", capabilities=("structured_output",),
             configuration_identity="x", provider_account_id="google-account-1",
             provider_project_id="google-project-1", quota_scope_id="google-project-1",
-            api_surface="gemini.interactions", secret_reference_id="secret://x",
+            api_surface="gemini.generateContent", secret_reference_id="secret://x",
             requesting_business_id="BUSINESS-TIA",
         )
         self.assertFalse(asyncio.run(adapter.assert_target(wrong_api)))
 
-    def test_generate_uses_jit_secret_only_in_header_and_normalizes_response(self):
+    def test_generate_uses_jit_secret_and_stateless_interactions_request(self):
         transport = FakeTransport()
-        adapter = GeminiGenerateContentAdapter(transport)
+        adapter = GeminiInteractionsAdapter(transport)
         response = asyncio.run(adapter.generate_with_secret(
             self.request, secret_material=self.material,
         ))
 
         call = transport.calls[0]
-        self.assertEqual(
-            f"{GEMINI_API_ROOT}/{GEMINI_FREE_MODEL_IDS[0]}:generateContent",
-            call["url"],
-        )
+        self.assertEqual(GEMINI_INTERACTIONS_URL, call["url"])
         self.assertEqual("synthetic-test-api-key", call["headers"]["x-goog-api-key"])
         self.assertNotIn("synthetic-test-api-key", str(call["json"]))
         self.assertEqual("application/json", call["headers"]["content-type"])
-        self.assertEqual("application/json", call["json"]["generationConfig"]["responseMimeType"])
-        self.assertEqual(512, call["json"]["generationConfig"]["maxOutputTokens"])
-        self.assertNotIn("temperature", call["json"]["generationConfig"])
+        self.assertEqual(GEMINI_FREE_MODEL_IDS[0], call["json"]["model"])
+        self.assertEqual("Return one JSON object only.", call["json"]["system_instruction"])
+        self.assertEqual(False, call["json"]["store"])
+        self.assertEqual({"type": "text", "mime_type": "application/json"}, call["json"]["response_format"])
+        self.assertEqual(512, call["json"]["generation_config"]["max_output_tokens"])
         self.assertEqual("stop", response.finish_reason)
         self.assertEqual({"result": "ok"}, dict(response.output_payload))
         self.assertEqual(11, response.input_tokens)
         self.assertEqual(4, response.output_tokens)
-        self.assertEqual("provider-request-1", response.usage_metadata["provider_request_id"])
-        self.assertNotIn("usage_receipt", response.usage_metadata)
+        self.assertEqual("provider-interaction-1", response.usage_metadata["provider_request_id"])
+        self.assertEqual("disabled", response.usage_metadata["provider_storage"])
+        self.assertIsNone(response.usage_receipt)
         self.assertNotIn("synthetic-test-api-key", repr(adapter))
 
     def test_wrong_business_secret_fails_before_transport(self):
         transport = FakeTransport()
-        adapter = GeminiGenerateContentAdapter(transport)
+        adapter = GeminiInteractionsAdapter(transport)
         wrong_scope = SecretMaterial(
             SecretReference("google-gemini-key", "business:BUSINESS-OTHER"),
             "version-1", b"synthetic-test-api-key", datetime.now(timezone.utc).isoformat(),
@@ -177,7 +181,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
             {"error": {"status": "RESOURCE_EXHAUSTED", "message": "Requests per minute limit exceeded"}},
             {"Retry-After": "7"},
         ))
-        adapter = GeminiGenerateContentAdapter(transport)
+        adapter = GeminiInteractionsAdapter(transport)
         with self.assertRaises(ModelRateLimitError) as caught:
             asyncio.run(adapter.generate_with_secret(self.request, secret_material=self.material))
         self.assertEqual(7.0, caught.exception.retry_after_seconds)
@@ -188,7 +192,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
             429,
             {"error": {"status": "RESOURCE_EXHAUSTED", "message": "Daily quota exhausted"}},
         ))
-        adapter = GeminiGenerateContentAdapter(transport)
+        adapter = GeminiInteractionsAdapter(transport)
         with self.assertRaises(GeminiQuotaExhausted):
             asyncio.run(adapter.generate_with_secret(self.request, secret_material=self.material))
 
@@ -201,7 +205,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
         )
         for status, error_type in cases:
             with self.subTest(status=status):
-                adapter = GeminiGenerateContentAdapter(FakeTransport(
+                adapter = GeminiInteractionsAdapter(FakeTransport(
                     response=FakeResponse(status, {"error": {"status": "ERROR"}}),
                 ))
                 with self.assertRaises(error_type):
@@ -211,18 +215,20 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
 
     def test_malformed_or_missing_usage_metadata_is_rejected_not_invented(self):
         transport = FakeTransport(response=FakeResponse(200, {
-            "candidates": [{
-                "finishReason": "STOP",
-                "content": {"parts": [{"text": '{"result":"ok"}'}]},
+            "id": "interaction-2",
+            "model": GEMINI_FREE_MODEL_IDS[0],
+            "status": "completed",
+            "steps": [{
+                "type": "model_output",
+                "content": [{"type": "text", "text": '{"result":"ok"}'}],
             }],
         }))
-        adapter = GeminiGenerateContentAdapter(transport)
+        adapter = GeminiInteractionsAdapter(transport)
         with self.assertRaises(GeminiMalformedResponse):
             asyncio.run(adapter.generate_with_secret(self.request, secret_material=self.material))
 
     def test_transport_failure_is_outcome_unknown_and_secret_is_not_retained(self):
-        adapter = GeminiGenerateContentAdapter(FakeTransport(error=OSError("connection reset")))
-        from tia.agents.gemini_model_adapter import GeminiTransportOutcomeUnknown
+        adapter = GeminiInteractionsAdapter(FakeTransport(error=OSError("connection reset")))
         with self.assertRaises(GeminiTransportOutcomeUnknown):
             asyncio.run(adapter.generate_with_secret(self.request, secret_material=self.material))
         self.assertNotIn("synthetic-test-api-key", repr(adapter))
@@ -230,7 +236,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
     def test_cancel_acknowledges_local_cancellation_without_claiming_non_execution(self):
         async def scenario():
             transport = BlockingTransport()
-            adapter = GeminiGenerateContentAdapter(transport)
+            adapter = GeminiInteractionsAdapter(transport)
             task = asyncio.create_task(adapter.generate_with_secret(
                 self.request, secret_material=self.material,
             ))
@@ -244,7 +250,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
 
     def test_transport_lifecycle_can_be_closed_by_composition_owner(self):
         transport = FakeTransport()
-        adapter = GeminiGenerateContentAdapter(transport)
+        adapter = GeminiInteractionsAdapter(transport)
         asyncio.run(adapter.aclose())
         self.assertTrue(transport.closed)
 

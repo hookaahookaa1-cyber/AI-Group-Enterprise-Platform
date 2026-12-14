@@ -25917,3 +25917,14 @@
 - `75066d9af251` fix(w1): bind platform authorization to Foundation
 
 <!-- activity-event:push:75066d9af251ff1f390fd04d73e9379b2d6e0181 -->
+
+## 2026-12-14T14:00:02.047Z — PR #1514 closed: fix(w1): bind platform command authorization to Foundation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b97ae143f99e8f17dcf5c52c802bced604f2fdef
+- Base: main
+- Merged: true
+- Merge commit: 75066d9af251ff1f390fd04d73e9379b2d6e0181
+
+<!-- activity-event:pull_request:closed:5822918243:b97ae143f99e8f17dcf5c52c802bced604f2fdef -->

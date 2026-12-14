@@ -24369,3 +24369,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5813686774:0bde2e5b638165bc7aa7d8a485a51c29624f77cf -->
+
+## 2026-12-14T03:19:27.960Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686426509
+- First line: Follow-up (2026-12-14): Opened PR #1498 (`tests/tia-ec08-stale-lease-denial-audit-failure`) for the remaining WP-A denial-path characterization. It tests audit-sink failure while recording `not_executed_stale_lease` after atomic invocation-
+
+<!-- activity-event:comment:7686426509 -->

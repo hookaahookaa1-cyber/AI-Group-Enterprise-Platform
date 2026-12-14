@@ -418,6 +418,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         ).fetchone()[0]
         self.assertEqual(status, "outcome_unknown")
         self.assertIn("outcome_unknown", [event["outcome"] for event in audit.events])
+        self.connection.commit()
         with self.assertRaises(ToolReconciliationRequired):
             asyncio.run(broker.invoke(
                 context, spec.tool_id, self._payload(request),

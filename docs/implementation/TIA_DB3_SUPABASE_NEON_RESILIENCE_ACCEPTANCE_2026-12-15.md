@@ -44,7 +44,7 @@ This is a **candidate for the data-copy/streaming layer**, not a complete HA or 
 - Supabase's direct replication connection, network/IPv6 reachability, role grants, publication table selection and provider-specific slot limits must be proven in a separately approved hosted exercise.
 - A one-way subscription does not itself promote Neon, fence Supabase, route application connections, or safely reverse replication for failback.
 
-The disposable CI test added with this package proves only the native PostgreSQL mechanics: initial snapshot, ordered INSERT/UPDATE/DELETE delivery, and the non-replication of identity-sequence state. It does not prove Supabase/Neon service compatibility or automated failover.
+The disposable CI test added with this package proves only the native PostgreSQL mechanics: initial snapshot, ordered INSERT/UPDATE/DELETE delivery, pause/resume catch-up after subscriber lag, and the non-replication of identity-sequence state; it also rehearses sequence reseeding before a promotion-style write. It does not prove Supabase/Neon service compatibility or automated failover.
 
 Do not represent independent commits to two PostgreSQL servers as one distributed transaction.
 
@@ -147,14 +147,16 @@ The package can be marked **operationally accepted** only after a separate Owner
 The test asserts:
 - the initial snapshot reaches the subscriber;
 - subsequent INSERT, UPDATE and DELETE operations arrive in publisher order;
-- the subscriber's identity sequence remains at its local start value, demonstrating why sequence reseeding is a mandatory promotion step.
+- a paused subscription catches up after writes accumulate at the publisher;
+- the subscriber's identity sequence remains at its local start value;
+- reseeding that sequence above the publisher's last allocated value allows the next promotion-style insert to use a safe new value.
 
 The workflow change adds a second disposable PostgreSQL service and the test module to the existing PostgreSQL Persistence Conformance workflow. It does not touch Supabase or Neon hosted projects.
 
-**Exact-head CI evidence (commit `c1a7bf0caf1faa7521156d2f699dbd15073e6aea`):**
-- TIA PostgreSQL Persistence Conformance: workflow run [49408563305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49408563305) — **495 passed**, including the logical-replication snapshot/DML/sequence-boundary test.
-- Final Enterprise Batch Acceptance: workflow run [49408563571](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49408563571) — **1,055 passed, 0 failures, 0 errors, 0 skips**.
-- Project Activity Ledger: workflow run [49408563254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49408563254) — success.
+**Exact-head CI evidence (code/test commit `834289607b22b791f1d2ef70e1af8f070c54c26b`):**
+- TIA PostgreSQL Persistence Conformance: workflow run [49409157101](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49409157101) — **495 passed**, including snapshot, DML, pause/resume catch-up and sequence-boundary coverage.
+- Final Enterprise Batch Acceptance: workflow run [49409157100](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49409157100) — **1,055 passed, 0 failures, 0 errors, 0 skips**.
+- Project Activity Ledger: workflow run [49409157099](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49409157099) — success.
 
 These are disposable PostgreSQL/SQLite and repository regression results only. They do not prove managed Supabase → Neon compatibility or an operational failover.
 

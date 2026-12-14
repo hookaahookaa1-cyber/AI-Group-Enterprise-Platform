@@ -4,7 +4,7 @@
 **Version:** 4.02 — Integrated AI Group ↔ TIA MVP execution package and D01–D09 service-contract closure (2026-12-14)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this PR increment:** `76c5c704f7438a86fb4e38ca3a1a9061fa15957d` (2026-12-14; exact base for this contract documentation increment)
+**Current main HEAD before this PR increment:** `80c09cd2297ac6c6528f0969f8c740523e7ee893` (2026-12-14; after DEC-AUTH-004 and current unstaffed-organization baseline reconciliation)
 **Latest application-code baseline:** `2d406c78032d767da5d4e6457fb3d0b23a384996` (PR #1075 W1 1A exact-byte backup restore hardening; PR #1076 was documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3775,3 +3775,17 @@ AG-DSHC-001 v1.0.0 is approved under delegated authority for internal interface 
 **What remains blocked/gated:** D01 packages remain Draft; D02–D09 catalogue seed coverage is not evidenced by the bounded inspection; catalog approval lacks an authoritative immutable Approved-catalog projection; Foundation W1/#521, W2, production persistence/evidence/scheduler/runtime and required permissions remain separate prerequisites. Handoff acceptance does not auto-assign/start the receiving task. W0–W7 and TIA #455 remain unchanged. No production, external side effect, paid provider, credential, legal/tax opinion or reserved action is authorized by this contract closure.
 
 The next dependency-safe work is W1/#521 first, then the catalog approval projection and nine department P0 package definitions, followed by integrated synthetic acceptance scenarios. See the canonical contract document for exact boundaries and sequence.
+
+
+## 34. Current unstaffed organization authority and continuation checkpoint — 2026-12-14
+
+**Verified main baseline before this checkpoint:** `80c09cd2297ac6c6528f0969f8c740523e7ee893`.
+
+- PR #1508 merged DEC-AUTH-004 as `805a5e80e5494875f95807dbfdf8deccf97de7c1`. The Owner clarified that the approved organization chart, CEO/Director/reviewer roles and HR function are future-compatible structure, not evidence of current staff or instantiated production Agents; current human participants are the Owner and the Owner's partner. The assistant substitutes for routine unstaffed internal role decisions under the existing delegation. The Owner is the final program authority.
+- PR #1509 merged as `80c09cd2297ac6c6528f0969f8c740523e7ee893`, reconciling `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` and `ORGANIZATION_AND_AUTHORITY_BASELINE.md` into current unstaffed and future staffed/agent-enabled modes. Exact-head Project Activity Ledger run #49212214796 succeeded; Final Enterprise Batch run #49212214668 succeeded with **1,054 passed, 0 failures, 0 errors, 0 skipped**. No runtime identity, agent, permission, catalog activation or production change was created.
+- Routine internal approval stages that only represent unstaffed CEO/Director/reviewer roles are fulfilled by the delegated decision-surrogate decision; do not fabricate multiple identities or independent assurance. Genuine independent assurance, qualified professional review, reserved Owner actions and production/security gates remain separate.
+- The catalog approval application still cannot truthfully persist an interim assistant decision by inventing a Foundation principal. Any runtime projection must preserve actual authority attribution and must not impersonate the Owner or create an unapproved system identity. Internal decisions can be made and recorded under DEC-AUTH-004; catalog activation, grants, task assignment/dispatch and external effects remain separately gated.
+
+**Phase status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / Issue #455 remains gated.
+
+**Next dependency-safe work:** continue W1/#521 producer-to-sink and source/composition closure. Specifically preserve the current 11 EC-02 D05 rows as UNKNOWN / NOT_PROVABLE until exact caller, actor, scope, catalogue and source-to-sink evidence exists; close D02 R8 for injected callers only with proven bindings (six injected `AccessController.require` calls and 38 injected `require_scope` bindings remain unproven); and implement/prove D01 durable denial-gap visibility only after the Owner-reserved failure-domain and trusted system-identity boundaries are legitimately resolved. Do not start W2 runtime/schema/queue work before W1 exit and the controlling gate. Continue bounded TIA non-production work only where its contracts permit.

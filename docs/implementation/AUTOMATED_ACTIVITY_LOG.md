@@ -27358,3 +27358,13 @@
 - `74102080ff04` test(tia): use deterministic PostgreSQL lease clock in workforce tests
 
 <!-- activity-event:push:74102080ff0464f555538bcde7498f511c9f47c8 -->
+
+## 2026-12-14T16:45:43.294Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7706606884
+- First line: ## Root-cause analysis of PostgreSQL lease failures — 14 December 2026
+
+<!-- activity-event:comment:7706606884 -->

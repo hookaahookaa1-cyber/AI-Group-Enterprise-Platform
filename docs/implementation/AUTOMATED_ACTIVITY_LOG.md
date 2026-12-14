@@ -1731,3 +1731,14 @@
 - `c1a7bf0caf1f` test(tia): verify identity sequence reseeding before promotion
 
 <!-- activity-event:push:c1a7bf0caf1faa7521156d2f699dbd15073e6aea -->
+
+## 2026-12-14T22:26:28.725Z — PR #1530 synchronize: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c1a7bf0caf1faa7521156d2f699dbd15073e6aea
+- Base: main
+- Merged: false
+- Merge commit: a9093a0cb52affc2eb5261ebf452f372946965ba
+
+<!-- activity-event:pull_request:synchronize:5831687978:c1a7bf0caf1faa7521156d2f699dbd15073e6aea -->

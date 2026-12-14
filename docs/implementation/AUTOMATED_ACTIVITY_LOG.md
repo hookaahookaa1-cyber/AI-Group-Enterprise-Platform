@@ -156,3 +156,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5826259572:03e0a699b747a99279606e52b772ede3cdca88e5 -->
+
+## 2026-12-14T16:52:56.157Z — Push to refs/heads/tia/wp-a-gemini-registration-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9b2ede2430b5` test(tia): enforce confidential prompt exclusion from Gemini Free
+
+<!-- activity-event:push:9b2ede2430b5e6769f21b628c53fe9cc9c4223d0 -->

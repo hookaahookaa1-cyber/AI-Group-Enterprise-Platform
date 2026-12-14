@@ -25588,3 +25588,14 @@
 - `4b3f51df4016` docs(w1): record trusted actor facade hardening evidence
 
 <!-- activity-event:push:4b3f51df401673512d990e94549ddeba61957b47 -->
+
+## 2026-12-14T04:31:04.803Z — PR #1511 opened: fix(w1): remove raw-actor Foundation authorization facade
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4b3f51df401673512d990e94549ddeba61957b47
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5814442181:4b3f51df401673512d990e94549ddeba61957b47 -->

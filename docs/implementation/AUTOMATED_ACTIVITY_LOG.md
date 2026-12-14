@@ -145,3 +145,14 @@
 - `03e0a699b747` docs(tia): refresh WP-A handover in TIA_SESSION_HANDOVER.md
 
 <!-- activity-event:push:03e0a699b747a99279606e52b772ede3cdca88e5 -->
+
+## 2026-12-14T16:52:09.315Z — PR #1522 opened: feat(tia): register Gemini adapter through Foundation JIT
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 03e0a699b747a99279606e52b772ede3cdca88e5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5826259572:03e0a699b747a99279606e52b772ede3cdca88e5 -->

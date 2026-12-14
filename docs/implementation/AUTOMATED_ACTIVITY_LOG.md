@@ -1679,3 +1679,14 @@
 - `59805d110364` test(tia): clean up logical replication role grants
 
 <!-- activity-event:push:59805d110364ad1e65c3cb21115932a3624b368e -->
+
+## 2026-12-14T22:23:48.360Z — PR #1530 synchronize: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59805d110364ad1e65c3cb21115932a3624b368e
+- Base: main
+- Merged: false
+- Merge commit: c1e0891aa58647c8497465823044b26648501525
+
+<!-- activity-event:pull_request:synchronize:5831687978:59805d110364ad1e65c3cb21115932a3624b368e -->

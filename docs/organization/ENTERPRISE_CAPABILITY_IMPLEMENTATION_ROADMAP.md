@@ -102,7 +102,7 @@ The existing minimum DOS/P0 sufficiency and Group-engine acceptance gates remain
 - The Owner explicitly accepts readiness and authorizes the applicable production integration/operational step.
 
 Passing these conditions does not itself authorize provider activation, paid usage, external outreach, deployment or production cutover; those retain their separate approvals.
-## 5. Not required before TIA resumption
+## 5. Not required before TIA production integration
 
 The following are not blockers unless the initial business model proves they are needed:
 - Fully automated HRIS/payroll for future human workforce.

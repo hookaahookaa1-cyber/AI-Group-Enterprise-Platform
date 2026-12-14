@@ -1753,3 +1753,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49408563571:1:success -->
+
+## 2026-12-14T22:28:02.912Z — Push to refs/heads/docs/tia-db-resilience-work-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b5a808f7d7c` docs(tia): record exact-head logical replication CI evidence
+
+<!-- activity-event:push:0b5a808f7d7cda5858b3cd366ae893af194baf80 -->

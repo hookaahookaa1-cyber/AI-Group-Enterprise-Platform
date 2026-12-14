@@ -662,3 +662,18 @@ PR #1517 merged as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`.
 Exact PR-head `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Agent Runtime **232 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded.
 
 No secret value, Google adapter, live provider call, paid use, schema migration, deployment or production activation. Remaining: trusted requester-project identity; concrete adapter use of the Foundation JIT secret gateway; adapter conformance and deterministic non-billable harness. Do not use D03 ResearchProject IDs as consuming-project identity. W0/W1/W2–W7 and TIA production gates unchanged.
+
+ 
+## TIA WP-A Foundation JIT secret adapter — 14 December 2026
+
+PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`.
+
+- `FoundationJITModelAdapter` requires a persisted model invocation attempt, immutable target binding and trusted execution context.
+- It resolves the binding's logical secret alias through `TIAFoundationSecretGateway.retrieve_for_adapter` at invocation time.
+- It verifies the returned `SecretMaterial` is scoped to the exact task Business and passes material separately to the provider adapter method.
+- The secret value is not placed in `ModelRequest`, task state, prompt input or usage metadata.
+- The TIA Agent Runtime workflow includes the gateway/adapter test module.
+
+Exact PR-head `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime **241 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded.
+
+No provider implementation, secret grant, live vault credential, external call, paid usage, deployment or production activation. Remaining: authoritative requester-project identity, concrete Google/provider adapter, approved secret grant/custody, and deterministic non-billable provider transport conformance. W0 active; W1/#521 blocks W2; W2–W7 not accepted; TIA production/#455 gated.

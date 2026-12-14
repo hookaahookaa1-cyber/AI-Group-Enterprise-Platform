@@ -24195,3 +24195,11 @@
 - First line: Update 2026-12-14:
 
 <!-- activity-event:comment:7686361208 -->
+
+## 2026-12-14T03:16:03.554Z — Push to refs/heads/docs/tia-ec08-integration-test-execution-plan: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2024a3ffa77` docs(tia): reconcile EC-08 test plan with existing ToolBroker coverage
+
+<!-- activity-event:push:a2024a3ffa77d9d15413de092138e2f132b42a80 -->

@@ -368,3 +368,16 @@ The secret field is an opaque logical reference only; no secret value is accepte
 
 
 PR #1517 merged as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`. Exact-head validation on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Agent Runtime run #49325264572 **232 passed**; Final Enterprise Batch run #49325264901 **1,055 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census run #49325264449 **4 passed**; Project Activity Ledger run #49325264499 succeeded. This closes only the provider identity metadata/binding slice. Requester-project identity, concrete JIT gateway use, adapter conformance and non-billable provider harness remain open.
+
+
+### WP-A engineering checkpoint — Foundation JIT secret adapter decorator — 14 December 2026
+
+Branch `tia/wp-a-foundation-jit-secret-adapter-20261214` adds `FoundationJITModelAdapter`, a provider-neutral decorator that:
+
+- Requires an immutable target binding, a persisted invocation attempt ID and the exact trusted `AgentExecutionContext`.
+- Resolves only the binding's registered logical secret alias through `TIAFoundationSecretGateway.retrieve_for_adapter` at invocation time.
+- Rechecks that returned `SecretMaterial` is scoped to the task's exact Business.
+- Passes `SecretMaterial` separately to a secret-aware provider adapter method; it is never copied into `ModelRequest`, task payload, prompt input or usage metadata.
+- Rejects unknown aliases before the provider adapter is invoked.
+
+The existing gateway remains authoritative for fresh Foundation workload authorization and the second explicit SecretAccessService policy gate. This decorator does not create a provider implementation or a secret grant. Tests use the existing in-memory secret store and fake Foundation authorizer only; no external vault, credential, provider network call, paid usage or deployment is involved. A real Google adapter and a non-billable provider transport harness remain future work.

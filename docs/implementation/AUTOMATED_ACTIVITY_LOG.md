@@ -26419,3 +26419,14 @@
 - `a5333b1cb3a4` Prove legacy model configuration snapshots remain readable
 
 <!-- activity-event:push:a5333b1cb3a4e09c90f85e84150326246e0eeee2 -->
+
+## 2026-12-14T15:43:02.880Z — PR #1517 opened: TIA WP-A: bind provider execution identity to model attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a5333b1cb3a4e09c90f85e84150326246e0eeee2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5824966481:a5333b1cb3a4e09c90f85e84150326246e0eeee2 -->

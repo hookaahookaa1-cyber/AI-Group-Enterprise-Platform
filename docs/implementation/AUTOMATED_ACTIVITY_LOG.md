@@ -23385,3 +23385,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49181977859:1:success -->
+
+## 2026-12-14T00:00:03.090Z — Push to refs/heads/feat/tia-postgres-discovery-candidate-destination-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `109f35dc5e92` test(tia): use exact company and business scope for task fixture
+
+<!-- activity-event:push:109f35dc5e924612b1c8bc09ec45df697b500325 -->

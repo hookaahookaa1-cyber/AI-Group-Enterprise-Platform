@@ -987,3 +987,14 @@
 - `76e0445f677d` test(tia): cover postgres outbox delivery age
 
 <!-- activity-event:push:76e0445f677dd44d517d5a62860826157714ac4f -->
+
+## 2026-12-14T20:16:15.148Z — PR #1526 synchronize: feat(tia): expose model usage outbox delivery age
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 76e0445f677dd44d517d5a62860826157714ac4f
+- Base: main
+- Merged: false
+- Merge commit: 8259141ab762deabb77a0caa32f002be670f4061
+
+<!-- activity-event:pull_request:synchronize:5829723567:76e0445f677dd44d517d5a62860826157714ac4f -->

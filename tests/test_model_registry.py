@@ -15,7 +15,10 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
         self.store = SQLiteModelConfigurationStore(self.db)
         self.targets = (
             ModelTarget("gemini", "google", "gemini-flash-lite", ModelTier.FREE,
-                        (DataClassification.PUBLIC, DataClassification.INTERNAL)),
+                        (DataClassification.PUBLIC, DataClassification.INTERNAL),
+                        provider_account_id="google-account-a", provider_project_id="google-project-a",
+                        quota_scope_id="google-project-a", api_surface="gemini.generateContent",
+                        secret_reference_id="secret://group/tia/google-gemini"),
             ModelTarget("gpt", "openai", "gpt-model", ModelTier.PAID,
                         (DataClassification.PUBLIC, DataClassification.INTERNAL, DataClassification.BUSINESS_CONFIDENTIAL)),
         )
@@ -71,6 +74,12 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
         self.assertEqual(current.version, 1)
         self.assertEqual(current.routes, self.routes)
         self.assertEqual(current.created_by, "OWNER-1")
+        target = current.targets[0]
+        self.assertEqual(target.provider_account_id, "google-account-a")
+        self.assertEqual(target.provider_project_id, "google-project-a")
+        self.assertEqual(target.quota_scope_id, "google-project-a")
+        self.assertEqual(target.api_surface, "gemini.generateContent")
+        self.assertEqual(target.secret_reference_id, "secret://group/tia/google-gemini")
 
     def test_optimistic_concurrency_rejects_stale_admin_screen(self):
         self.save()

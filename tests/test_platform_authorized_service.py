@@ -44,6 +44,10 @@ class AuthorizedPlatformCommandServiceTests(unittest.TestCase):
         self.runtime=Runtime()
         self.service=AuthorizedPlatformCommandService(self.runtime,self.guard,self.foundation)
         self.request=type("Request",(),{"actor_id":"ATTACKER-CONTROLLED"})()
+    def test_constructor_rejects_a_raw_access_controller(self):
+        with self.assertRaises(TypeError):
+            AuthorizedPlatformCommandService(self.runtime, self.guard, object())
+
     def test_publish_derives_actor_and_authorizes_exact_business_scope(self):
         event=EventEnvelope("trade.opportunity.created","BUS-001",{"id":"OP-1"},"corr-1")
         self.assertTrue(self.service.publish_event(self.request,event,idempotency_key="create:OP-1"))

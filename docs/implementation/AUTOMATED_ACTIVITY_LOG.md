@@ -949,3 +949,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49382051250:1:success -->
+
+## 2026-12-14T20:15:04.844Z — PR #1526 edited: feat(tia): expose model usage outbox delivery age
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 347579ac6da9ee093669e8116e4a967a3d07c262
+- Base: main
+- Merged: false
+- Merge commit: e6e4980ffaeeb242f6029713393e4f093f1023ea
+
+<!-- activity-event:pull_request:edited:5829723567:347579ac6da9ee093669e8116e4a967a3d07c262 -->

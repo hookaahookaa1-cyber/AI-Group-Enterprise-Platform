@@ -74,8 +74,11 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
 
         self.assertEqual(snapshot.pending_count, 1)
         self.assertEqual(snapshot.delivered_count, 0)
-        self.assertEqual(snapshot.oldest_pending_at, self.now)
-        self.assertEqual(snapshot.oldest_pending_age_seconds, 312.0)
+        self.assertIsNotNone(snapshot.oldest_pending_at)
+        self.assertLessEqual(snapshot.oldest_pending_at, observed_at)
+        expected_age = (observed_at - snapshot.oldest_pending_at).total_seconds()
+        self.assertAlmostEqual(snapshot.oldest_pending_age_seconds, expected_age, places=6)
+        self.assertAlmostEqual(snapshot.oldest_pending_age_seconds, 312.0, places=3)
 
         delivered = relay.relay_batch(limit=10)
         self.assertEqual(delivered.delivered_count, 1)

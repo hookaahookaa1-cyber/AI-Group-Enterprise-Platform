@@ -550,3 +550,11 @@
 - Merge commit: bd7e4dc25164605b5107b39e9b04bd4bfe0e7a5c
 
 <!-- activity-event:pull_request:ready_for_review:5827620902:ff9ec59ea8a3c382644fe219dc4743474dee184b -->
+
+## 2026-12-14T18:48:00.141Z — Push to refs/heads/feat/tia-free-tier-data-handling-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0aa2ff72deb` test(tia): use typed prompt classification in Gemini routing test
+
+<!-- activity-event:push:c0aa2ff72deb653feb5421ece4e6dfdac1be7f8d -->

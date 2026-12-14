@@ -24998,3 +24998,11 @@
 - `8c9c426b357c` docs(governance): record production-first delegated execution
 
 <!-- activity-event:push:8c9c426b357c14220bb8df95a26c7c07c18a9642 -->
+
+## 2026-12-14T03:55:40.158Z — Push to refs/heads/docs/dec-auth-003-production-first-risk-proportionate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8247d743ed5` docs(governance): record production-first delegated execution
+
+<!-- activity-event:push:f8247d743ed5318dd565ef1aeaea03d7f1654120 -->

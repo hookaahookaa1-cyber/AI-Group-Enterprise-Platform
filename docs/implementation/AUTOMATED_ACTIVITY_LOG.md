@@ -1980,3 +1980,11 @@
 - `773f3a422d18` ci(tia): include primary postgres migration conformance
 
 <!-- activity-event:push:773f3a422d188bb0ffe17a1dd84fc55c8c694d9d -->
+
+## 2026-12-14T23:02:27.352Z — Push to refs/heads/feat/tia-primary-postgres-migration-plan: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `651877248e97` feat(tia): add checksummed trade request migration descriptor
+
+<!-- activity-event:push:651877248e9720f3c00ad21304ce6ddaecec4ae4 -->

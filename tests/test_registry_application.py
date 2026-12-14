@@ -36,11 +36,11 @@ class RegistryApplicationTests(unittest.TestCase):
             grant_id="GRANT-TIA-READ", subject_id="EMP-002",
             permission="business:read", business_id="BUS-TIA", approved_by="OWNER",
         )
-        self.app.check_business_access(
+        self.app.access.require(
             actor_id="EMP-002", permission="business:read", business_id="BUS-TIA"
         )
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-002", permission="business:read", business_id="BUS-INV"
             )
 
@@ -51,7 +51,7 @@ class RegistryApplicationTests(unittest.TestCase):
         )
         self.app.revoke_business_access(grant_id="GRANT-INV-READ", actor_id="OWNER")
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-002", permission="business:read", business_id="BUS-INV"
             )
         events = self.app.repository.audit_events
@@ -65,7 +65,7 @@ class RegistryApplicationTests(unittest.TestCase):
         )
         with self.assertRaises(AccessDeniedError):
             self.app.revoke_business_access(grant_id="GRANT-INV-READ", actor_id="EMP-001")
-        self.app.check_business_access(
+        self.app.access.require(
             actor_id="EMP-002", permission="business:read", business_id="BUS-INV"
         )
 

@@ -24553,3 +24553,13 @@
 - `80d917b80b3f` test(tia): cover post-claim stale lease audit failure (#1500)
 
 <!-- activity-event:push:80d917b80b3fe5090951ecd316edd9f9f46e2e67 -->
+
+## 2026-12-14T03:26:36.821Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686551448
+- First line: PR #1500 was merged by squash after all four required exact-head workflows succeeded. Merge commit: `80d917b80b3fe5090951ecd316edd9f9f46e2e67`. The test-only case covers post-claim stale-lease detection before adapter entry when terminal `n
+
+<!-- activity-event:comment:7686551448 -->

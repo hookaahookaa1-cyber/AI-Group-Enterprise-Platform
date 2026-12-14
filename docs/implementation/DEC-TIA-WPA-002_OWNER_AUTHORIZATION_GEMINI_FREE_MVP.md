@@ -65,3 +65,21 @@ The adapter and synthetic routed invocation already exist. The implementation fo
 **Not yet evidenced / still required for live activation:** trusted production resolver backed by authoritative intake/source records; exact Google project/account and model-specific Free quota; Foundation secret reference and active Business-scoped grant; exact source-terms and payload review; successful live non-sensitive smoke test. No claim is made that a live Google request has occurred.
 
 **Decision status:** Owner-authorized for bounded Gemini Free MVP activation. Code/configuration and live provider readiness are tracked separately; this decision does not fabricate credentials or quota evidence.
+
+
+## 7. Vendor evidence snapshot — 14 December 2026
+
+The following is a dated evidence snapshot, not a promise that Google will preserve model availability, quota, terms or account eligibility. Recheck the official pages and the exact project immediately before enabling live traffic.
+
+- **Model price eligibility:** Google's current Gemini API pricing page lists `gemini-3.5-flash-lite` and shows Standard input and output as "Free of charge" in the Free Tier column. The same page marks Google Search and Maps grounding as unavailable on the Free Tier for this model. A zero token price does not prove that a particular Google account/project is eligible or has remaining quota.
+  - https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite
+- **Project-specific quota:** Google's rate-limit documentation says limits depend on factors including usage tier, are viewed in Google AI Studio, are applied per project rather than per API key, and are not guaranteed. Therefore, do not hardcode RPM/TPM/RPD figures from third-party reports; capture the actual target project's current dashboard evidence during readiness setup.
+  - https://ai.google.dev/gemini-api/docs/rate-limits
+- **Unpaid data handling:** Google's Additional Terms say unpaid Gemini API quota is an Unpaid Service; submitted content and generated responses may be used to improve/develop Google products and services, and human reviewers may read, annotate and process API inputs and outputs. The terms explicitly say not to submit sensitive, confidential or personal information to Unpaid Services.
+  - https://ai.google.dev/gemini-api/terms#data-use-unpaid
+- **Regional restriction:** Google's Additional Terms require Paid Services when making API Clients available to users in the European Economic Area, Switzerland or the United Kingdom. Any future TIA API Client audience or user access in those regions must therefore be checked before relying on the Free tier; the present bounded internal/public-research MVP decision does not override that restriction.
+  - https://ai.google.dev/gemini-api/terms#use-restrictions
+- **Age and business-use conditions:** The Additional Terms require API users to be at least 18 and describe the services as intended for developers building professional/business-purpose applications, not consumer use. Any future distribution or access model must remain within these terms.
+  - https://ai.google.dev/gemini-api/terms
+
+**Operational consequence:** Gemini Free remains suitable only for the explicitly approved, source-terms-compliant PUBLIC-only research lane after the trusted classification and payload checks. Do not use it for buyer/supplier confidential records, contact details, offers, quotes, negotiation context, or mixed/unassessed content. No billing link, paid fallback, grounding tool, live credential, or production deployment is authorized by this evidence snapshot.

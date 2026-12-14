@@ -22,11 +22,13 @@ class FakeAdapter:
     def __init__(self, *, error=None):
         self.error = error
         self.calls = 0
+        self.execution_contexts = []
 
     async def assert_target(self, binding):
         return True
 
-    async def generate(self, request):
+    async def generate(self, request, *, execution_context):
+        self.execution_contexts.append(execution_context)
         self.calls += 1
         if self.error is not None:
             raise self.error
@@ -119,7 +121,7 @@ class ModelPoolManagerTests(unittest.TestCase):
             target_binding=binding,
         )
         with self.assertRaises(ModelRateLimitError):
-            asyncio.run(pooled.generate(request))
+            asyncio.run(pooled.generate(request, execution_context=object()))
         self.assertEqual(adapter.calls, 1)
         self.assertFalse(self.manager.is_available(self.lite))
         self.assertTrue(self.manager.is_available(self.advanced))

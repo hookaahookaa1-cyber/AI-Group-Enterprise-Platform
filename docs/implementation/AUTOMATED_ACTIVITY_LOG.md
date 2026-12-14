@@ -1571,3 +1571,11 @@
 - Merge commit: 418b526d34858321160dfe2f11e24e6efabb46a9
 
 <!-- activity-event:pull_request:synchronize:5831687978:39aab649a2e6c6959d79506422837097a00ad61f -->
+
+## 2026-12-14T22:19:45.078Z — Push to refs/heads/docs/tia-db-resilience-work-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `39aab649a2e6` docs(tia): select logical replication candidate and refresh adapter status
+
+<!-- activity-event:push:39aab649a2e6c6959d79506422837097a00ad61f -->

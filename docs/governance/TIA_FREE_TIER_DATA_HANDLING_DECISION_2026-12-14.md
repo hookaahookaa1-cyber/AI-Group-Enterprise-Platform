@@ -82,7 +82,7 @@ A transformation does **not** itself reclassify the source. The derivative is Fr
 - Do not blanket-relabel DEFAULT_PROMPTS.
 - Review each shipped prompt's instruction text, input contracts, role purpose and actual task payload separately.
 - Generic prompt instructions may be assigned INTERNAL only through an explicit reviewed prompt record; this alone does not lower the task payload classification.
-- The present ModelRequest does not carry an explicit task-data classification. Therefore the runtime is not yet capable of safely determining effective task classification. Until the task-bound contract and enforcement tests are implemented, only existing synthetic tests and explicitly PUBLIC/INTERNAL test fixtures may exercise the Free route; no real TIA record is eligible by assumption.
+- The task envelope and ModelRequest now carry a typed classification field, but a caller-provided label is not authoritative evidence. `LLMRoleExecutor` therefore requires a `TaskClassificationResolver`; its default `FailClosedTaskClassificationResolver` always returns BUSINESS_CONFIDENTIAL. A future production resolver must read trusted intake/classification records and source/attachment evidence bound to the exact task, and must fail closed on missing or conflicting evidence. Until such a resolver is implemented and composed through an approved intake boundary, no real TIA record is eligible for Free routing. Synthetic tests may inject a test-only resolver; that is not production readiness.
 - Preserve the existing FREE-tier prohibition for BUSINESS_CONFIDENTIAL and RESTRICTED. No paid fallback is implied.
 
 ## 6. Required implementation work (not implemented by this document)

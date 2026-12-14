@@ -26331,3 +26331,11 @@
 - `bbfbb8e211f1` Enforce exact provider quota scope at model pool boundary
 
 <!-- activity-event:push:bbfbb8e211f1f67688c2e78310071def878b41a8 -->
+
+## 2026-12-14T15:40:14.170Z — Push to refs/heads/tia/wp-a-provider-execution-identity-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65bd20d59997` Persist provider execution identity in model configuration versions
+
+<!-- activity-event:push:65bd20d5999793e19d2df212122eb5c7acdfdae3 -->

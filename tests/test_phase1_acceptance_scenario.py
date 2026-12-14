@@ -58,11 +58,11 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 grant_id="GR-A", subject_id="EMP-002",
                 permission="business:read", business_id="BUS-A", approved_by="OWNER",
             )
-            app.check_business_access(
+            app.access.require(
                 actor_id="EMP-002", permission="business:read", business_id="BUS-A"
             )
             with self.assertRaises(AccessDeniedError):
-                app.check_business_access(
+                app.access.require(
                     actor_id="EMP-002", permission="business:read", business_id="BUS-B"
                 )
 
@@ -71,12 +71,12 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 grant_id="GR-B", subject_id="EMP-002",
                 permission="business:read", business_id="BUS-B", approved_by="OWNER",
             )
-            app.check_business_access(
+            app.access.require(
                 actor_id="EMP-002", permission="business:read", business_id="BUS-B"
             )
             app.revoke_business_access(grant_id="GR-B", actor_id="OWNER")
             with self.assertRaises(AccessDeniedError):
-                app.check_business_access(
+                app.access.require(
                     actor_id="EMP-002", permission="business:read", business_id="BUS-B"
                 )
 
@@ -86,7 +86,7 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 permission="finance.commit", business_id="BUS-A", approved_by="OWNER",
             )
             with self.assertRaises(AccessDeniedError):
-                app.check_business_access(
+                app.access.require(
                     actor_id="EMP-003", permission="finance.commit", business_id="BUS-A"
                 )
             app.create_approval_request(
@@ -98,7 +98,7 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 "APR-FIN", approver_id="OWNER", approved=True,
                 reason="Owner approved through governed workflow",
             )
-            app.check_business_access(
+            app.access.require(
                 actor_id="EMP-003", permission="finance.commit", business_id="BUS-A"
             )
 

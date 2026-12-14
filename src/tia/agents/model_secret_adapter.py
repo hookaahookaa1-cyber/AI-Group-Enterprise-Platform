@@ -59,7 +59,10 @@ class FoundationJITModelAdapter:
     async def assert_target(self, binding: ModelExecutionTargetBinding) -> bool:
         if not isinstance(binding, ModelExecutionTargetBinding):
             return False
-        if not binding.secret_reference_id or not binding.quota_scope_id or not binding.api_surface:
+        if (
+            not binding.secret_reference_id or not binding.quota_scope_id
+            or not binding.api_surface or not binding.requesting_business_id
+        ):
             return False
         return await self._adapter.assert_target(binding)
 
@@ -80,6 +83,8 @@ class FoundationJITModelAdapter:
         business_id = execution_context.task.scope.business_id
         if not isinstance(business_id, str) or not business_id.strip():
             raise ModelSecretResolutionError("an exact Business scope is required")
+        if binding.requesting_business_id != business_id:
+            raise ModelSecretResolutionError("model attempt Business identity does not match trusted execution scope")
 
         material = await self._secret_gateway.retrieve_for_adapter(
             execution_context, binding.secret_reference_id,

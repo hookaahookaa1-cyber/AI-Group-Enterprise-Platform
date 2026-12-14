@@ -365,3 +365,6 @@ Branch `tia/wp-a-provider-execution-identity-20261214` adds provider execution m
 - `PooledModelAdapter` rejects a request whose bound quota scope differs from its configured `ModelPoolKey`.
 
 The secret field is an opaque logical reference only; no secret value is accepted, stored or exposed. No credential, provider call, paid usage, schema migration or deployment is part of this increment. The project-consumer identity remains unresolved and is not substituted with D03 ResearchProject IDs. The concrete adapter/JIT gateway call remains to be implemented and tested.
+
+
+PR #1517 merged as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`. Exact-head validation on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Agent Runtime run #49325264572 **232 passed**; Final Enterprise Batch run #49325264901 **1,055 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census run #49325264449 **4 passed**; Project Activity Ledger run #49325264499 succeeded. This closes only the provider identity metadata/binding slice. Requester-project identity, concrete JIT gateway use, adapter conformance and non-billable provider harness remain open.

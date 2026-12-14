@@ -1414,3 +1414,12 @@
 - First line: ## Integrated TIA WP-A / Gemini Free status — 14 December 2026
 
 <!-- activity-event:comment:7713084773 -->
+
+## 2026-12-14T22:14:21.875Z — Issue #1529 labeled: TIA DB3: Supabase–Neon replication, restore and controlled failover acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: issues
+- State: open
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1529
+
+<!-- activity-event:issue:labeled:7012635291:2026-12-14T22:14:13Z -->

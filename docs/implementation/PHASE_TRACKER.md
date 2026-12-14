@@ -3828,3 +3828,12 @@ Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BL
 PR #1508 merged DEC-AUTH-004; PR #1509 reconciled the two canonical organizational governance documents. Current CEO, Department Director, reviewer, specialist and HR entries are future-compatible roles, not proof of active human staff or production Agents. The current human participants are the Owner and the Owner's partner. The assistant substitutes for routine unstaffed internal role decisions under existing delegation; no fictional multi-actor approval or independent review is recorded. The Owner remains final authority.
 
 This governance clarification does **not** change phase acceptance. W0 remains ACTIVE / NOT CLOSED; W1 / Issue #521 remains OPEN / BLOCKING W2; W2 remains BLOCKED / NOT ACCEPTED; W3–W7 remain NOT ACCEPTED. W1's 11 EC-02 D05 rows remain UNKNOWN / NOT_PROVABLE, injected caller composition remains unproven, and D01 durable denial-gap visibility still depends on trusted system identity and Owner-reserved failure-domain approval. See DEC-AUTH-004 and the current Master Execution Plan checkpoint.
+
+
+## W1 EC-02 raw-actor facade hardening — 14 December 2026
+
+PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`. The public `FoundationApplication.check_business_access(actor_id, permission, business_id)` raw-actor compatibility facade was removed; the bounded search found test-only callers. The three remaining direct FoundationApplication `AccessController.require` call expressions derive actors from trusted contexts. Low-level component tests now call `app.access.require` directly, with a regression test preventing the raw facade's return.
+
+Exact-head checks succeeded: Final Enterprise Batch **1,054 passed**; PostgreSQL conformance **492 passed**; W1 FND-039–042 workload authentication, W1 EC-06 Owner Registry, W1 D05 AST census and Project Activity Ledger all succeeded. This is a narrow actor-provenance hardening increment, not W1 acceptance.
+
+**Gate status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. Six injected AccessController callers, 38 injected require_scope bindings and all 11 D05 EC-02 rows remain unresolved/UNKNOWN. D01 durable denial-gap visibility still depends on trusted system identity and Owner-reserved failure-domain topology.

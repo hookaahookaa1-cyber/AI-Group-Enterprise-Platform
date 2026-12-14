@@ -23437,3 +23437,11 @@
 - Merge commit: 351ee45297701fa3f629031b25e0eb7e4db9c180
 
 <!-- activity-event:pull_request:closed:5811582627:109f35dc5e924612b1c8bc09ec45df697b500325 -->
+
+## 2026-12-14T00:01:21.469Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `351ee4529770` feat(tia): add governed PostgreSQL Discovery candidate destination (#1488)
+
+<!-- activity-event:push:351ee45297701fa3f629031b25e0eb7e4db9c180 -->

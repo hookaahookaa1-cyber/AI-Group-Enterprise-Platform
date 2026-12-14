@@ -1,4 +1,5 @@
 """PostgreSQL integration tests for the governed Discovery Candidate destination adapter."""
+import asyncio
 import hashlib
 import json
 import os
@@ -15,10 +16,13 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_foundation.models import Scope
+from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.execution import AgentExecutionContext
 from tia.agents.invocation_ledger import ToolReconciliationRequired
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from tia.agents.tool_broker import ToolBroker, ToolRegistry
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.companies.models import CounterpartyRole
 from tia.discovery import (
@@ -30,6 +34,7 @@ from tia.discovery.tool_adapter import (
     DISCOVERY_CANDIDATE_INPUT_CONTRACT,
     DISCOVERY_CANDIDATE_OUTPUT_CONTRACT,
     DISCOVERY_CANDIDATE_TOOL_ID,
+    discovery_candidate_tool_spec,
 )
 from tia.requests import (
     PostgreSQLTradeRequestRepository, TradeRequestLifecycle, TradeRequestStatus,
@@ -46,6 +51,8 @@ class _CommitAcknowledgementLossConnection:
     def __init__(self, connection):
         self._connection = connection
         self.lose_next_commit = False
+        self.commit_count = 0
+        self.lose_on_commit_number = None
 
     @property
     def info(self):
@@ -58,10 +65,27 @@ class _CommitAcknowledgementLossConnection:
     def transaction(self):
         with self._connection.transaction():
             yield
-        if self.lose_next_commit:
+        self.commit_count += 1
+        if self.lose_next_commit or self.commit_count == self.lose_on_commit_number:
             self.lose_next_commit = False
+            self.lose_on_commit_number = None
             raise OSError("simulated lost commit acknowledgement")
 
+
+
+
+class _PostgreSQLTestAuthorizer:
+    async def authorize_tool(self, context, capability):
+        if capability not in context.authorized_capabilities:
+            raise PermissionError("capability denied")
+
+
+class _PostgreSQLTestAudit:
+    def __init__(self):
+        self.events = []
+
+    async def record_attempt(self, **event):
+        self.events.append(event)
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
@@ -191,6 +215,10 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
     def test_fenced_invocation_creates_candidate_inside_exact_business_scope(self):
         request = self._make_request()
         task, worker, attempt, generation = self._make_task(request)
+        self.assertTrue(self.store.is_attempt_current(
+            task.task_id, worker, attempt, generation, now=self.now,
+        ))
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
         payload = self._payload(request)
         self._claim(task, worker, attempt, generation, payload, "candidate-pg-1")
         result = __import__("asyncio").run(
@@ -314,6 +342,92 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                 ).encode("utf-8")).hexdigest(),
                 allow_completed_replay=False,
             )
+
+
+    def _broker_context(self, task, worker, attempt, generation, store):
+        role = TIA_ROLE_CATALOG.get_role("tia.agent.discovery")
+        return AgentExecutionContext(
+            task=task, role=role,
+            authorized_capabilities=frozenset({"candidate.create"}),
+            fencing_generation=generation, lease_validator=store,
+            worker_id=worker, attempt_id=attempt, worker_identity_verified=True,
+        )
+
+    def _broker(self, adapter, ledger, audit=None):
+        spec = discovery_candidate_tool_spec()
+        audit = audit or _PostgreSQLTestAudit()
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {DISCOVERY_CANDIDATE_TOOL_ID: adapter},
+            capability_authorizer=_PostgreSQLTestAuthorizer(),
+            audit_sink=audit, invocation_ledger=ledger,
+        )
+        return broker, audit, spec
+
+    def test_tool_broker_completes_postgres_candidate_invocation(self):
+        request = self._make_request()
+        task, worker, attempt, generation = self._make_task(request)
+        payload = self._payload(request)
+        context = self._broker_context(task, worker, attempt, generation, self.store)
+        broker, audit, spec = self._broker(self.adapter, self.ledger)
+        result = asyncio.run(broker.invoke(
+            context, spec.tool_id, payload, idempotency_key="candidate-pg-broker-success",
+        ))
+        self.assertTrue(result.payload["created"])
+        tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
+        status = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            (task.task_id, tool_ref, "candidate-pg-broker-success"),
+        ).fetchone()[0]
+        self.assertEqual(status, "completed")
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed"])
+
+    def test_tool_broker_marks_unknown_after_committed_destination_loses_ack(self):
+        request = self._make_request()
+        task, worker, attempt, generation = self._make_task(request)
+        proxy = _CommitAcknowledgementLossConnection(self.connection)
+        store = PostgreSQLAgentTaskStore(proxy)
+        ledger = PostgreSQLTIAToolInvocationLedger(proxy)
+        request_repo = PostgreSQLTradeRequestRepository(proxy)
+        candidate_repo = PostgreSQLDiscoveryRepository(proxy)
+        adapter = PostgreSQLDiscoveryCandidateToolAdapter(
+            proxy, task_store=store, invocation_ledger=ledger,
+            request_repository=request_repo, candidate_repository=candidate_repo,
+        )
+        context = self._broker_context(task, worker, attempt, generation, store)
+        broker, audit, spec = self._broker(adapter, ledger)
+        self.assertEqual(proxy.info.transaction_status.name, "IDLE")
+        broker._assert_current_lease(context)
+        self.assertEqual(proxy.info.transaction_status.name, "IDLE")
+        proxy.lose_on_commit_number = proxy.commit_count + 4
+        with self.assertRaisesRegex(OSError, "lost commit acknowledgement"):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, self._payload(request),
+                idempotency_key="candidate-pg-broker-ack-loss",
+            ))
+
+        rows = self.candidates.list_for_request(
+            request.request_id, business_id=request.scope.business_id,
+        )
+        self.assertEqual(len(rows), 1)
+        tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
+        status = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            (task.task_id, tool_ref, "candidate-pg-broker-ack-loss"),
+        ).fetchone()[0]
+        self.assertEqual(status, "outcome_unknown")
+        self.assertIn("outcome_unknown", [event["outcome"] for event in audit.events])
+        self.connection.commit()
+        with self.assertRaises(ToolReconciliationRequired):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, self._payload(request),
+                idempotency_key="candidate-pg-broker-ack-loss",
+            ))
+        self.assertEqual(len(self.candidates.list_for_request(
+            request.request_id, business_id=request.scope.business_id,
+        )), 1)
+
 
 
 if __name__ == "__main__":

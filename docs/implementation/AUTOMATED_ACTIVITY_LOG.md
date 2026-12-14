@@ -25289,3 +25289,14 @@
 - `f376a8207128` docs(agents): correct mandatory source order and numbering
 
 <!-- activity-event:push:f376a8207128c142cf528999b6294ece9327f473 -->
+
+## 2026-12-14T04:18:30.235Z — PR #1508 opened: docs(governance): clarify unstaffed role substitution and Owner authority
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f376a8207128c142cf528999b6294ece9327f473
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5814304443:f376a8207128c142cf528999b6294ece9327f473 -->

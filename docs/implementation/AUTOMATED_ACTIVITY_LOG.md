@@ -24081,3 +24081,13 @@
 - First line: ## EC-08 decision-boundary cross-check against current source records
 
 <!-- activity-event:comment:7686219969 -->
+
+## 2026-12-14T03:07:41.841Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686223883
+- First line: ## ToolBroker EC-08 semantic-transition inventory — source/test cross-check
+
+<!-- activity-event:comment:7686223883 -->

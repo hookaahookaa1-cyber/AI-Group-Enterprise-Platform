@@ -1039,3 +1039,14 @@
 - `4ff3b41f4f86` feat(tia): expose model usage outbox delivery age
 
 <!-- activity-event:push:4ff3b41f4f865f64a296e5bfcfff9ac755825708 -->
+
+## 2026-12-14T20:17:32.651Z — PR #1526 closed: feat(tia): expose model usage outbox delivery age
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 76e0445f677dd44d517d5a62860826157714ac4f
+- Base: main
+- Merged: true
+- Merge commit: 4ff3b41f4f865f64a296e5bfcfff9ac755825708
+
+<!-- activity-event:pull_request:closed:5829723567:76e0445f677dd44d517d5a62860826157714ac4f -->

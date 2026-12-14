@@ -26569,3 +26569,14 @@
 - `5f55fcead596` Document TIA Foundation JIT adapter decorator
 
 <!-- activity-event:push:5f55fcead596863ba48c437cb3d59c67630abf4e -->
+
+## 2026-12-14T15:48:05.185Z — PR #1518 opened: TIA WP-A: resolve model adapter secrets through Foundation JIT gateway
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5f55fcead596863ba48c437cb3d59c67630abf4e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5825062165:5f55fcead596863ba48c437cb3d59c67630abf4e -->

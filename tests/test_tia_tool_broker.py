@@ -1157,6 +1157,54 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertEqual(len(adapter.calls), 1)
         self.assertEqual([x["outcome"] for x in audit.events], ["started", "completed", "idempotent_replay"])
 
+    def test_read_only_replay_audit_failure_blocks_cached_return_without_reinvocation(self):
+        for fail_before_append in (True, False):
+            with self.subTest(fail_before_append=fail_before_append):
+                context = self._context(
+                    "tia.agent.discovery", "DiscoveryProfile",
+                    "SourcedCandidateSet", "approved_source.search",
+                )
+                spec = ToolSpec(
+                    "tool-under-test", "approved_source.search",
+                    "DiscoveryProfile", "SourcedCandidateSet",
+                )
+                ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+                adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+                broker = build_broker(
+                    ToolRegistry((spec,)), {spec.tool_id: adapter},
+                    capability_authorizer=FakeCapabilityAuthorizer(),
+                    audit_sink=audit, invocation_ledger=ledger,
+                )
+                first = asyncio.run(broker.invoke(
+                    context, spec.tool_id, {"query": "same-query"},
+                    idempotency_key="replay-audit-failure",
+                ))
+                self.assertEqual(len(adapter.calls), 1)
+
+                audit.fail_outcome = "idempotent_replay"
+                audit.fail_before_append = fail_before_append
+                with self.assertRaisesRegex(
+                    ToolBrokerError, "Cached read result exists but replay audit failed",
+                ):
+                    asyncio.run(broker.invoke(
+                        context, spec.tool_id, {"query": "same-query"},
+                        idempotency_key="replay-audit-failure",
+                    ))
+
+                self.assertEqual(len(adapter.calls), 1)
+                self.assertEqual(
+                    ledger.connection.execute(
+                        "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+                        (context.task.task_id,),
+                    ).fetchone()[0],
+                    "completed",
+                )
+                replay_events = [
+                    event for event in audit.events
+                    if event["outcome"] == "idempotent_replay"
+                ]
+                self.assertEqual(len(replay_events), 0 if fail_before_append else 1)
+
     def test_reusing_invocation_key_with_different_payload_is_rejected(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")

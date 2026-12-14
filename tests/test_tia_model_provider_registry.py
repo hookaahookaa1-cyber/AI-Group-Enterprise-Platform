@@ -1,6 +1,7 @@
 import asyncio
 import sqlite3
 import unittest
+from group_foundation.secrets import SecretMaterial, SecretReference
 from datetime import datetime, timedelta, timezone
 from dataclasses import replace
 
@@ -29,6 +30,10 @@ from tia.agents.model_usage_governance import (
     SQLiteModelUsageGuard,
 )
 from tia.agents.model_provider_registry import ModelAdapterExecutionTimeout
+from tia.agents.gemini_model_adapter import (
+    GEMINI_FREE_MODEL_IDS, GEMINI_INTERACTIONS_API_SURFACE, GEMINI_INTERACTIONS_URL,
+)
+from tia.agents.gemini_provider_registration import build_gemini_interactions_registration
 
 
 class FakeAdapter:
@@ -800,6 +805,161 @@ class TIAProviderRegistryTests(unittest.TestCase):
             asyncio.run(executor.run(self.context))
         self.assertEqual(self.adapter_a.calls, 1)
 
+
+    def test_gemini_registration_routes_through_foundation_jit_and_shared_usage_controls(self):
+        now = datetime.now(timezone.utc)
+        task = replace(
+            self.context.task,
+            requested_capabilities=("approved_source.search", "secret.read"),
+            deadline_at=now + timedelta(minutes=1),
+        )
+        context = replace(
+            self.context,
+            task=task,
+            authorized_capabilities=frozenset(task.requested_capabilities),
+        )
+
+        class FakeGateway:
+            def __init__(self):
+                self.calls = []
+
+            async def retrieve_for_adapter(self, execution_context, alias):
+                self.calls.append((alias, execution_context.task.scope.business_id))
+                return SecretMaterial(
+                    SecretReference(alias, "business:BUSINESS-TIA"),
+                    "version-1",
+                    b"synthetic-provider-key",
+                    now.isoformat(),
+                )
+
+        class FakeResponse:
+            status_code = 200
+            headers = {}
+
+            @staticmethod
+            def json():
+                return {
+                    "id": "gemini-interaction-1",
+                    "model": GEMINI_FREE_MODEL_IDS[0],
+                    "status": "completed",
+                    "steps": [{
+                        "type": "model_output",
+                        "content": [{
+                            "type": "text",
+                            "text": '{"candidates":[{"name":"Example Ltd"}]}',
+                        }],
+                    }],
+                    "usage": {
+                        "total_input_tokens": 15,
+                        "total_output_tokens": 9,
+                        "total_thought_tokens": 2,
+                        "total_tokens": 26,
+                    },
+                }
+
+        class FakeTransport:
+            def __init__(self):
+                self.calls = []
+
+            async def post(self, url, *, headers, json, timeout):
+                self.calls.append({
+                    "url": url, "headers": dict(headers),
+                    "json": dict(json), "timeout": timeout,
+                })
+                return FakeResponse()
+
+            async def aclose(self):
+                return None
+
+        gateway = FakeGateway()
+        transport = FakeTransport()
+        registration = build_gemini_interactions_registration(
+            transport=transport,
+            secret_gateway=gateway,
+            readiness_check=lambda: True,
+        )
+        target = ModelTarget(
+            "gemini-free",
+            "google",
+            GEMINI_FREE_MODEL_IDS[0],
+            ModelTier.FREE,
+            (DataClassification.PUBLIC, DataClassification.INTERNAL),
+            provider_account_id="google-account-1",
+            provider_project_id="google-project-1",
+            quota_scope_id="google-free-pool",
+            api_surface=GEMINI_INTERACTIONS_API_SURFACE,
+            secret_reference_id="google-gemini-key",
+        )
+        router = ConfiguredModelRouter(
+            targets=(target,),
+            routes=(ModelRoute("tia.agent.discovery", "gemini-free"),),
+        )
+        registry = ModelProviderAdapterRegistry((registration,))
+        self.assertIs(registry.resolve(target), registration)
+
+        guard = SQLiteModelUsageGuard(self.db)
+        guard.add_policy(ModelUsagePolicy(
+            policy_id="MODEL-POLICY-GEMINI",
+            group_id="GROUP-1",
+            company_id="COMPANY-1",
+            business_id="BUSINESS-TIA",
+            provider_id="google",
+            model_id=GEMINI_FREE_MODEL_IDS[0],
+            window_start=now - timedelta(minutes=1),
+            window_end=now + timedelta(hours=1),
+            invocation_limit=2,
+        ))
+        executor = RoutedLLMRoleExecutor(
+            router=router,
+            registry=registry,
+            validator=Validator(),
+            prompts=DEFAULT_PROMPTS,
+            invocation_ledger=self.ledger,
+            model_usage_guard=guard,
+            model_usage_policy_ids={
+                ("BUSINESS-TIA", "google", GEMINI_FREE_MODEL_IDS[0]): "MODEL-POLICY-GEMINI",
+            },
+        )
+
+        result = asyncio.run(executor.run(context))
+        self.assertEqual(gateway.calls, [("google-gemini-key", "BUSINESS-TIA")])
+        self.assertEqual(len(transport.calls), 1)
+        call = transport.calls[0]
+        self.assertEqual(GEMINI_INTERACTIONS_URL, call["url"])
+        self.assertEqual("synthetic-provider-key", call["headers"]["x-goog-api-key"])
+        self.assertIs(call["json"]["store"], False)
+        self.assertEqual(GEMINI_FREE_MODEL_IDS[0], call["json"]["model"])
+        self.assertNotIn("synthetic-provider-key", str(task.input_payload))
+        self.assertEqual("gemini-interaction-1", result.usage_metadata["provider_request_id"])
+        self.assertEqual("gemini-free", result.usage_metadata["model_target_id"])
+
+        attempt = self.ledger.list_attempts(
+            task_id=task.task_id, task_idempotency_key=task.idempotency_key,
+        )[0]
+        reservation = guard.get_reservation(attempt.attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(attempt.status, "completed")
+        self.assertEqual(attempt.provider_request_id, "gemini-interaction-1")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.COUNTED)
+        self.assertEqual(
+            guard.snapshot("MODEL-POLICY-GEMINI", business_id="BUSINESS-TIA").invocations_committed,
+            1,
+        )
+
+    def test_gemini_registration_requires_explicit_readiness_policy(self):
+        class FakeGateway:
+            async def retrieve_for_adapter(self, execution_context, alias):
+                raise AssertionError("readiness validation must not retrieve a secret")
+
+        class FakeTransport:
+            async def post(self, url, *, headers, json, timeout):
+                raise AssertionError("readiness validation must not call Google")
+
+        with self.assertRaises(TypeError):
+            build_gemini_interactions_registration(
+                transport=FakeTransport(),
+                secret_gateway=FakeGateway(),
+                readiness_check=None,
+            )
 
 if __name__ == "__main__":
     unittest.main()

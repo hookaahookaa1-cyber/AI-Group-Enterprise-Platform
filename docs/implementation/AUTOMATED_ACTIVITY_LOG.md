@@ -24203,3 +24203,14 @@
 - `a2024a3ffa77` docs(tia): reconcile EC-08 test plan with existing ToolBroker coverage
 
 <!-- activity-event:push:a2024a3ffa77d9d15413de092138e2f132b42a80 -->
+
+## 2026-12-14T03:16:04.448Z — PR #1496 synchronize: docs(tia): add EC-08 audit integration test execution plan
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2024a3ffa77d9d15413de092138e2f132b42a80
+- Base: main
+- Merged: false
+- Merge commit: c8d3d4305fc52cd5f8d06ac771d26e6becb5721c
+
+<!-- activity-event:pull_request:synchronize:5813645383:a2024a3ffa77d9d15413de092138e2f132b42a80 -->

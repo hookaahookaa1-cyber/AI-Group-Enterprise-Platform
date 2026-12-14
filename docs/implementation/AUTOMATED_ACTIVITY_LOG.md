@@ -24158,3 +24158,11 @@
 - `47125280da2e` docs(tia): propose EC-08 semantic transition contract matrix (#1495)
 
 <!-- activity-event:push:47125280da2e605c458fd8276dfc91321526c6ad -->
+
+## 2026-12-14T03:14:49.500Z — Git ref create: branch docs/tia-ec08-integration-test-execution-plan
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-ec08-integration-test-execution-plan:47125280da2e605c458fd8276dfc91321526c6ad -->

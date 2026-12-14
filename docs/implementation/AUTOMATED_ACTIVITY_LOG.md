@@ -26607,3 +26607,14 @@
 - `ccea8a173799` Document Foundation JIT secret adapter runtime test coverage
 
 <!-- activity-event:push:ccea8a17379915fd5b927f66af3e546f0b1e2b8b -->
+
+## 2026-12-14T15:50:04.573Z — PR #1518 synchronize: TIA WP-A: resolve model adapter secrets through Foundation JIT gateway
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ccea8a17379915fd5b927f66af3e546f0b1e2b8b
+- Base: main
+- Merged: false
+- Merge commit: d0b0ba534150d80c37021f6661e0e630aa341de0
+
+<!-- activity-event:pull_request:synchronize:5825062165:ccea8a17379915fd5b927f66af3e546f0b1e2b8b -->

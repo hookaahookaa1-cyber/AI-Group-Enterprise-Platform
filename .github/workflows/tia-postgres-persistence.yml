@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - "src/tia/requests/**"
+      - "src/tia/postgres_migrations.py"
+      - "tests/test_tia_postgres_migrations.py"
       - "src/tia/companies/**"
       - "src/tia/discovery/**"
       - "src/tia/evidence/**"

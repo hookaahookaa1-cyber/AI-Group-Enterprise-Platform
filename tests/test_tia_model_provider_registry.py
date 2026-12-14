@@ -20,7 +20,7 @@ from tia.agents.model_routing import (
     ConfiguredModelRouter, DataClassification, ModelRoute, ModelTarget,
     NoEligibleModel, ModelTier,
 )
-from tia.agents.model_runtime import DEFAULT_PROMPTS, ModelResponse, PromptRegistry, ValidatedAgentOutput
+from tia.agents.model_runtime import DEFAULT_PROMPTS, PUBLIC_RESEARCH_PROMPTS, ModelResponse, PromptRegistry, ValidatedAgentOutput
 from tia.agents.model_invocation_ledger import (
     ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
 )
@@ -201,6 +201,65 @@ class TIAProviderRegistryTests(unittest.TestCase):
         executor = RoutedLLMRoleExecutor(
             router=router, registry=registry, validator=Validator(),
             prompts=PromptRegistry((prompt,)), invocation_ledger=self.ledger,
+        )
+        with self.assertRaises(NoEligibleModel):
+            asyncio.run(executor.run(context))
+        self.assertEqual(self.adapter_a.calls, 0)
+
+    def test_public_research_prompt_routes_to_free_only_with_trusted_public_classification(self):
+        target = ModelTarget(
+            "gemini-free-public", "provider-a", "model-a", ModelTier.FREE,
+            (DataClassification.PUBLIC,),
+            provider_account_id="google-account",
+            provider_project_id="google-project",
+            quota_scope_id="google-project",
+            api_surface="gemini.interactions.create",
+            secret_reference_id="secret://business/tia/google-gemini",
+        )
+        router = ConfiguredModelRouter(
+            targets=(target,), routes=(ModelRoute("tia.agent.discovery", "gemini-free-public"),),
+        )
+        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+            readiness_check=lambda: True,
+        ),))
+        task = replace(self.context.task, data_classification=DataClassification.PUBLIC)
+        context = replace(self.context, task=task)
+        class TrustedPublicTestResolver:
+            def resolve(self, task):
+                return DataClassification.PUBLIC
+        executor = RoutedLLMRoleExecutor(
+            router=router, registry=registry, validator=Validator(),
+            prompts=PUBLIC_RESEARCH_PROMPTS, invocation_ledger=self.ledger,
+            classification_resolver=TrustedPublicTestResolver(),
+        )
+        asyncio.run(executor.run(context))
+        self.assertEqual(self.adapter_a.calls, 1)
+        self.assertEqual(self.adapter_a.requests[0].data_classification, DataClassification.PUBLIC)
+        self.assertEqual(self.adapter_a.binding.api_surface, "gemini.interactions.create")
+
+    def test_public_research_prompt_does_not_bypass_fail_closed_default_resolver(self):
+        target = ModelTarget(
+            "gemini-free-public", "provider-a", "model-a", ModelTier.FREE,
+            (DataClassification.PUBLIC,),
+            provider_account_id="google-account",
+            provider_project_id="google-project",
+            quota_scope_id="google-project",
+            api_surface="gemini.interactions.create",
+            secret_reference_id="secret://business/tia/google-gemini",
+        )
+        router = ConfiguredModelRouter(
+            targets=(target,), routes=(ModelRoute("tia.agent.discovery", "gemini-free-public"),),
+        )
+        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+            readiness_check=lambda: True,
+        ),))
+        task = replace(self.context.task, data_classification=DataClassification.PUBLIC)
+        context = replace(self.context, task=task)
+        executor = RoutedLLMRoleExecutor(
+            router=router, registry=registry, validator=Validator(),
+            prompts=PUBLIC_RESEARCH_PROMPTS, invocation_ledger=self.ledger,
         )
         with self.assertRaises(NoEligibleModel):
             asyncio.run(executor.run(context))

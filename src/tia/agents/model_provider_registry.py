@@ -23,7 +23,7 @@ from .model_routing import ConfiguredModelRouter, DataClassification, ModelSelec
 from .model_runtime import (
     LLMRoleExecutor, ModelAdapter, ModelCancellationAcknowledgement,
     ModelExecutionTargetBinding, ModelRequest, ModelResponse, PromptRegistry,
-    StructuredOutputValidator,
+    StructuredOutputValidator, TaskClassificationResolver,
 )
 from .model_usage_governance import ModelUsageControlError, SQLiteModelUsageGuard
 
@@ -515,7 +515,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                  validator: StructuredOutputValidator, prompts: PromptRegistry,
                  invocation_ledger: ModelInvocationLedger,
                  model_usage_guard: SQLiteModelUsageGuard | None = None,
-                 model_usage_policy_ids: Mapping[tuple[str, str, str], str] | None = None):
+                 model_usage_policy_ids: Mapping[tuple[str, str, str], str] | None = None,
+                 classification_resolver: TaskClassificationResolver | None = None):
         if invocation_ledger is None:
             raise ValueError("a durable model invocation ledger is required")
         if (model_usage_guard is None) != (model_usage_policy_ids is None):
@@ -526,6 +527,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         self.validator, self.prompts = validator, prompts
         self.invocation_ledger = invocation_ledger
         self.model_usage_guard = model_usage_guard
+        self.classification_resolver = classification_resolver
         self.model_usage_policy_ids = MappingProxyType(dict(model_usage_policy_ids or {}))
         self._pending_adapter_tasks: set[asyncio.Task] = set()
 
@@ -623,7 +625,10 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             model_usage_guard=self.model_usage_guard,
             model_usage_identity=usage_identity,
         )
-        result = await LLMRoleExecutor(adapter, self.validator, self.prompts).run(context)
+        result = await LLMRoleExecutor(
+            adapter, self.validator, self.prompts,
+            classification_resolver=self.classification_resolver,
+        ).run(context)
         metadata = dict(result.usage_metadata or {})
         metadata.update({
             "model_target_id": selection.target.target_id,

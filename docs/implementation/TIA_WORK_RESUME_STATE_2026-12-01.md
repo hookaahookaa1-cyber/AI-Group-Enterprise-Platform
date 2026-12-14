@@ -2184,3 +2184,16 @@ The conditional contract direction is selected: TaskRecord is the sole WorkItem 
 Source review corrected payload ownership: TaskOutputRecord is a one-row-per-task current projection whose save can overwrite payload; TIA AgentTaskStore has one result_json slot per task. Neither preserves immutable per-run payload history. W2 v2 therefore requires immutable content-addressed ExecutionArtifact as the sole payload owner; ExecutionResult stores artifact refs/digests only; TaskOutputRecord v2 and AgentTaskResult v2 reference artifacts; ExecutionRun pins input ref/digest and stores no input_payload. No content-store provider or physical topology is selected.
 
 These are pre-freeze contract decisions only. W1/#521 remains OPEN / BLOCKING W2; no runtime/schema/migration/content store/queue/dashboard/live assignment/provider/deployment before W1 exit and Owner gate. Full decisions: `docs/architecture/ARCH_W2A_CONDITIONAL_CONTRACT_FREEZE_DECISION_2026-12-13.md` and `docs/architecture/ARCH_W2A_IMMUTABLE_EXECUTION_ARTIFACT_DECISION_2026-12-13.md`.
+
+
+## Current continuation pointer — 14 December 2026
+
+Use `TIA_SESSION_HANDOVER.md` and `docs/implementation/AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md` for the current TIA status; the dated sections above are historical checkpoints, not the latest execution state.
+
+Latest merged WP-A increments:
+- PR #1516 / merge `8faa4a88fa60f908f549fac63ad713d47a8b25f4`: trusted `AgentExecutionContext` is passed separately to model adapters and preserved through registry/pool.
+- PR #1517 / merge `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`: provider account/project/quota/API-surface/logical-secret-reference identity is bound to target/attempt and pool quota scope is enforced.
+
+Exact-head evidence for PR #1517: TIA Runtime 232 passed; Final Enterprise Batch 1,055 passed (0 failures/errors/skips); W1 D05 AST Census 4 passed; Activity Ledger succeeded.
+
+Next safe WP-A work: locate the authoritative Group consuming-project identity source without reusing D03 ResearchProject IDs; implement a concrete adapter that uses the Foundation JIT secret gateway with the supplied trusted context and logical secret reference; add deterministic non-billable conformance tests. No live provider credential or smoke test until those contracts/harness are accepted. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.

@@ -23592,3 +23592,14 @@
 - `52d1c1aab317` test(tia): verify broker preflight leaves postgres connection idle
 
 <!-- activity-event:push:52d1c1aab3170c566a06ffe72ab9d56c5e078f26 -->
+
+## 2026-12-14T00:08:33.504Z — PR #1490 synchronize: fix(tia): keep PostgreSQL attempt validation transaction-clean
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 52d1c1aab3170c566a06ffe72ab9d56c5e078f26
+- Base: main
+- Merged: false
+- Merge commit: f37939848b17e0508a93732317ca58191ad107ec
+
+<!-- activity-event:pull_request:synchronize:5811676024:52d1c1aab3170c566a06ffe72ab9d56c5e078f26 -->

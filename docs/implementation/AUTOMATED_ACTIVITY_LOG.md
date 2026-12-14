@@ -27368,3 +27368,14 @@
 - First line: ## Root-cause analysis of PostgreSQL lease failures — 14 December 2026
 
 <!-- activity-event:comment:7706606884 -->
+
+## 2026-12-14T16:45:51.232Z — PR #1521 opened: fix(tia): align PostgreSQL task lease clock in fenced claims
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 74102080ff0464f555538bcde7498f511c9f47c8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5826142586:74102080ff0464f555538bcde7498f511c9f47c8 -->

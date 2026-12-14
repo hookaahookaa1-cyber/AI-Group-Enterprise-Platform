@@ -1814,3 +1814,11 @@
 - First line: Final PR-head revalidation completed on `0b5a808f7d7cda5858b3cd366ae893af194baf80` (the last change after the tested code was documentation-only):
 
 <!-- activity-event:comment:7716043898 -->
+
+## 2026-12-14T22:29:39.765Z — Push to refs/heads/docs/tia-db-resilience-work-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `834289607b22` test(tia): cover logical replication lag and catch-up
+
+<!-- activity-event:push:834289607b22b791f1d2ef70e1af8f070c54c26b -->

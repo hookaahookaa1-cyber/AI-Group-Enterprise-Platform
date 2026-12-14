@@ -1,6 +1,6 @@
 import sqlite3
+import time
 import unittest
-from contextlib import contextmanager
 from datetime import datetime, timezone
 
 from ai_group_platform.authorized_service import AuthorizedPlatformCommandService
@@ -8,8 +8,10 @@ from ai_group_platform.contracts import EventContract, EventContractRegistry, Js
 from ai_group_platform.events import SQLiteEventOutbox
 from ai_group_platform.publisher import ContractAwarePublisher
 from ai_group_platform.scheduler import MisfirePolicy, RecurringSchedule, RecurringScheduler
-from group_foundation.access_control import AccessController
+from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError
+from group_foundation.request_boundary import RequestAuthenticationGuard
+from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Employee, Group,
     IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
@@ -18,16 +20,13 @@ from group_foundation.models import (
 from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant
 
 
-class TrustedContext:
-    class Principal:
-        employee_id = "EMP-OPS"
-    principal = Principal()
-
-
-class RequestGuard:
-    @contextmanager
-    def bind(self, request):
-        yield TrustedContext()
+class StubVerifier:
+    def __init__(self, claims):
+        self.claims = claims
+    def verify(self, credential):
+        if credential != "integration-test-credential":
+            raise ValueError("invalid credential")
+        return self.claims
 
 
 class FoundationScheduleControlIntegrationTests(unittest.TestCase):
@@ -64,6 +63,22 @@ class FoundationScheduleControlIntegrationTests(unittest.TestCase):
                 "GRANT-" + permission, "EMP-OPS", permission, "BUS-1", "OWNER", True,
             ))
 
+        now_epoch = int(time.time())
+        self.foundation_app = FoundationApplication(
+            self.foundation,
+            credential_verifier=StubVerifier(VerifiedIdentityClaims(
+                "https://issuer.example", "subject-ops", "platform-api",
+                now_epoch - 60, now_epoch + 3600, now_epoch - 30,
+            )),
+            expected_issuer="https://issuer.example",
+            expected_audience="platform-api",
+        )
+        self.foundation_app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-ops", "ID-OPS", "EMP-OPS",
+        ))
+        self.guard = RequestAuthenticationGuard(self.foundation_app)
+        self.request = self.guard.authenticate("integration-test-credential")
+
         self.db = sqlite3.connect(":memory:")
         outbox = SQLiteEventOutbox(self.db)
         contracts = EventContractRegistry()
@@ -72,12 +87,10 @@ class FoundationScheduleControlIntegrationTests(unittest.TestCase):
         ))
         scheduler = RecurringScheduler(ContractAwarePublisher(contracts, outbox))
         self.runtime = type("Runtime", (), {"scheduler": scheduler})()
-        self.access = AccessController(self.foundation, owner_id="OWNER")
         self.service = AuthorizedPlatformCommandService(
-            self.runtime, RequestGuard(), self.access,
+            self.runtime, self.guard, self.foundation_app,
             clock=lambda: datetime(2026, 11, 29, 12, tzinfo=timezone.utc),
         )
-        self.request = object()
         now = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
         for schedule_id, business_id in (("SCH-1", "BUS-1"), ("SCH-2", "BUS-2")):
             scheduler.create(RecurringSchedule(

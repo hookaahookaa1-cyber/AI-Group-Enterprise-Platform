@@ -46,7 +46,7 @@ class PermissionCatalogueTests(unittest.TestCase):
             grant_id="GR-1", subject_id="E-1", permission="business:read",
             business_id="B-1", approved_by="OWNER",
         )
-        self.app.check_business_access(
+        self.app.access.require(
             actor_id="E-1", permission="business:read", business_id="B-1",
         )
         with self.assertRaises(InvalidRecordError):
@@ -58,7 +58,7 @@ class PermissionCatalogueTests(unittest.TestCase):
             reason="Permission no longer required",
         )
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="E-1", permission="business:read", business_id="B-1",
             )
 
@@ -181,7 +181,7 @@ class PermissionCatalogueTests(unittest.TestCase):
             grant_id="GR-FIN", subject_id="E-1", permission="finance.commit",
             business_id="B-1", approved_by="OWNER",
         )
-        self.app.check_business_access(
+        self.app.access.require(
             actor_id="E-1", permission="finance.commit", business_id="B-1",
         )
 

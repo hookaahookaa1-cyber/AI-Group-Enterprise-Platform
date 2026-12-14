@@ -45,13 +45,13 @@ class IdentityLifecycleTests(unittest.TestCase):
             grant_id="GR-X", subject_id="EMP-X", permission="business:read",
             business_id="B-1", approved_by="OWNER",
         )
-        self.app.check_business_access(
+        self.app.access.require(
             actor_id="EMP-X", permission="business:read", business_id="B-1"
         )
         self.transition("suspended", reason="Security review")
         self.assertFalse(self.repository.grants["GR-X"].active)
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-X", permission="business:read", business_id="B-1"
             )
         self.transition("active")
@@ -79,7 +79,7 @@ class IdentityLifecycleTests(unittest.TestCase):
             "GR-STALE", "EMP-X", "business:read", "B-1", "OWNER",
         ))
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-X", permission="business:read", business_id="B-1",
             )
 
@@ -91,7 +91,7 @@ class IdentityLifecycleTests(unittest.TestCase):
 
         self.transition("provisioned")
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-X", permission="business:read", business_id="B-1",
             )
         with self.assertRaises(AccessDeniedError):

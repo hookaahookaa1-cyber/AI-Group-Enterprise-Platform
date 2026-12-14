@@ -210,3 +210,17 @@ The four `AuthorizedPlatformCommandService` constants recorded in §9 are a sepa
 - **Runtime catalogue/grants:** UNKNOWN. No deployed database or production runtime catalogue was inspected.
 
 **Disposition:** source fan-in refined; exact production permission inventory and runtime activation remain OPEN. No phase acceptance or runtime authorization follows from this addendum.
+
+
+## 10. Current-main actor-provenance hardening — 2026-12-14
+
+D02-W1-EC02-007 removes the legacy public `FoundationApplication.check_business_access(actor_id, permission, business_id)` facade. It accepted an arbitrary actor string and did not validate a `TrustedRequestContext`. The bounded repository search found only test callers; no non-test source caller was identified. Tests now call the application-owned low-level `AccessController.require` directly when characterizing the authorization component, and a regression test asserts that the raw-actor application facade is absent.
+
+The three remaining direct FoundationApplication `AccessController.require` call expressions are:
+- `check_business_access_as` — actor from `_trusted_employee_id(context)`;
+- `get_business_as` — actor from `_trusted_employee_id(context)`;
+- `transition_incident_as` — actor from `_trusted_employee_id(context)`.
+
+The six `AuthorizedPlatformCommandService` expressions remain injected candidates with no proven non-test Foundation binding. The 38 injected `require_scope` bindings remain unproven. This hardening does not establish external runtime composition or ingress completeness, and it does not close D02 global R8 or any of the 11 D05 EC-02 rows. The low-level AccessController remains an internal component and must not be exposed directly as an untrusted application/API boundary.
+
+Canonical decision: `docs/implementation/W1_D02_EC02_RAW_ACTOR_FACADE_RETIREMENT_DECISION_2026-12-14.md`.

@@ -34,7 +34,7 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
                     permission="business:read", business_id="B-E2E",
                     approved_by="OWNER",
                 )
-                app.check_business_access(
+                app.access.require(
                     actor_id="EMP-001", permission="business:read",
                     business_id="B-E2E",
                 )

@@ -73,7 +73,7 @@ class SQLitePersistenceTests(unittest.TestCase):
             self.assertTrue(any(event.action == "access.grant" for event in reopened.audit_events))
             self.assertTrue(any(event.action == "access.revoke" for event in reopened.audit_events))
             with self.assertRaises(AccessDeniedError):
-                FoundationApplication(reopened).check_business_access(
+                FoundationApplication(reopened).access.require(
                     actor_id="EMP-002", permission="business:read", business_id="BUS-TIA"
                 )
         finally:

@@ -77,17 +77,17 @@ class RolePermissionRegistryTests(unittest.TestCase):
             grant_id="GR-1", subject_id="EMP-1", permission="business:read",
             business_id="B-A", approved_by="OWNER",
         )
-        self.app.check_business_access(
+        self.app.access.require(
             actor_id="EMP-1", permission="business:read", business_id="B-A"
         )
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-1", permission="business:read", business_id="B-B"
             )
 
         self.app.revoke_role_permission(mapping_id="RPM-A-READ", actor_id="OWNER")
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-1", permission="business:read", business_id="B-A"
             )
         self.assertTrue(any(
@@ -117,7 +117,7 @@ class RolePermissionRegistryTests(unittest.TestCase):
         from group_foundation.errors import RecordNotFoundError
 
         with self.assertRaises(RecordNotFoundError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-1", permission="business:read",
                 business_id="B-NOT-REGISTERED",
             )
@@ -128,7 +128,7 @@ class RolePermissionRegistryTests(unittest.TestCase):
         self.assertEqual("Target business does not exist", missing_business_event.reason)
 
         with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
+            self.app.access.require(
                 actor_id="EMP-1", permission="unregistered:permission",
                 business_id="B-A",
             )

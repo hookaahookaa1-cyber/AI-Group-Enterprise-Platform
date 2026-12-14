@@ -27047,3 +27047,11 @@
 - `92bb7ebbad6f` fix(tia): keep provider project and quota scope independent
 
 <!-- activity-event:push:92bb7ebbad6fcf60c15a6a402385c2cd80db6441 -->
+
+## 2026-12-14T16:40:08.936Z — Push to refs/heads/tia/wp-a-gemini-free-adapter-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `977db02c7283` test(tia): assert independent Gemini quota scope binding
+
+<!-- activity-event:push:977db02c7283153c9504a94ef8c698bac67e5ea0 -->

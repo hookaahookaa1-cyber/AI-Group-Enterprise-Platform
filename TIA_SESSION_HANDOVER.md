@@ -647,3 +647,18 @@ This is only the trusted-context interface bridge. No concrete Google adapter, s
 **Next WP-A engineering increment:** identify the existing Group source-of-record and trusted boundary for consuming-project identity without repurposing D03 ResearchProject IDs; then add attempt-bound provider account/project/quota/API-surface and logical secret-reference binding, followed by concrete adapter JIT secret-gateway use and deterministic non-billable tests. No live key request or provider smoke test until those contracts and the harness are accepted.
 
 Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / #455 remains OPEN / gated.
+
+
+## TIA WP-A provider execution identity binding — 14 December 2026
+
+PR #1517 merged as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`.
+
+- `ModelTarget` carries provider account/project identifiers, quota scope, API surface and logical secret-reference ID.
+- Immutable `ModelExecutionTargetBinding` carries the same values into the selected attempt; configuration identity hashes include them.
+- The existing Owner model-configuration API and versioned store persist and return the fields; historical snapshots without the new fields still decode.
+- FREE-tier provider targets fail closed at registry resolution unless quota scope, API surface and logical secret-reference ID are present.
+- `PooledModelAdapter` rejects a request when its bound quota scope differs from the configured pool key.
+
+Exact PR-head `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Agent Runtime **232 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded.
+
+No secret value, Google adapter, live provider call, paid use, schema migration, deployment or production activation. Remaining: trusted requester-project identity; concrete adapter use of the Foundation JIT secret gateway; adapter conformance and deterministic non-billable harness. Do not use D03 ResearchProject IDs as consuming-project identity. W0/W1/W2–W7 and TIA production gates unchanged.

@@ -388,3 +388,16 @@ PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITMod
 Exact-head evidence on `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Agent Runtime #49326802456 **241 passed**; Final Enterprise Batch #49326802462 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49326802490 **4 passed**; Project Activity Ledger #49326802400 succeeded.
 
 This closes the provider-neutral JIT secret-resolution decorator slice only. No concrete Google adapter, secret grant, live vault credential, external provider call, paid use, or production composition was added. Requester-project identity and non-billable provider transport conformance remain open.
+
+
+### WP-A consumer identity disposition — 14 December 2026
+
+**Approved under Owner-delegated interim decision-surrogate authority for the current TIA consumer:**
+
+- TIA is the first Group operating Business. For current TIA model consumption, the requester identity is the exact `business_id` carried by the trusted `AgentExecutionContext.task.scope`.
+- The routed runtime's existing model-usage reservation/outbox already records the exact Group/Company/Business scope. `ModelExecutionTargetBinding` now also carries `requesting_business_id` for the selected attempt, populated only from that trusted execution context.
+- `FoundationJITModelAdapter` requires the binding's requester Business to match the trusted execution context before it resolves a secret alias. A mismatch is rejected before Foundation secret authorization or provider adapter entry.
+- This requester Business identity is separate from provider account ID, provider project ID, quota scope, API surface and secret alias. It is not the provider's project/quota identity.
+- No Group-wide consuming-project registry or separate TIA project record is introduced. D03 `ResearchProject.project_id` is not repurposed. If a future Business contains multiple independently attributed consuming projects, that future requirement needs an explicit Group identity contract/mapping before it is used.
+
+This is a current-TIA Business-level attribution decision, not a claim that arbitrary project-level attribution is implemented for every future multi-project Business.

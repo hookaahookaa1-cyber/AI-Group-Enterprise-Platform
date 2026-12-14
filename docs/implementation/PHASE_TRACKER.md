@@ -3852,3 +3852,10 @@ Exact-head checks succeeded: Final Enterprise Batch **1,054 passed**; PostgreSQL
 PR #1514 merged at 75066d9af251ff1f390fd04d73e9379b2d6e0181. Six injected low-level AccessController calls were replaced by six calls to FoundationApplication.check_business_access_as; constructor requires a concrete FoundationApplication. The schedule-control integration suite now uses a real FoundationApplication and RequestAuthenticationGuard. Exact-head Final Enterprise Batch run 49303212516 passed 1,054 tests with zero failures/errors/skips; W1 D05 AST Census 49303212246 and Project Activity Ledger 49303212327 succeeded.
 
 This proves the class-level Foundation boundary, not a non-test production construction or live external flow. The 38 injected require_scope bindings remain unproven; all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. D02 R8 and D01 durable denial-gap visibility remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.
+
+
+## TIA WP-A provider execution identity binding — 14 December 2026
+
+PR #1517 merged as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`. `ModelTarget` and `ModelExecutionTargetBinding` now carry provider account/project identity, quota scope, API surface and logical secret-reference ID; the existing versioned model-configuration store/API preserve the metadata, and the model pool rejects quota-scope mismatch. FREE-tier provider targets cannot be resolved without quota scope, API surface and logical secret reference. Historical configuration snapshots remain readable.
+
+Exact-head checks on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Runtime **232 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. No provider credential, live adapter, paid use, schema migration or deployment. Requester-project identity and concrete JIT secret-gateway adapter use remain open. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production/#455 remains gated.

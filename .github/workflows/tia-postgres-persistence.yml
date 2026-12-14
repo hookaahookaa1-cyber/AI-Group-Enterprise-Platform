@@ -206,6 +206,7 @@ jobs:
           TIA_PG_SUBSCRIPTION_CONNINFO: host=postgres-publisher port=5432 dbname=tia_pub user=tia_repl password=tia_repl
         run: |
           python -m pytest -v \
+            tests/test_tia_postgres_logical_replication.py \
             tests/test_tia_rfq_conformance.py \
             tests/test_tia_rfq_drafting.py \
             tests/test_tia_analysis_risk_conformance.py \

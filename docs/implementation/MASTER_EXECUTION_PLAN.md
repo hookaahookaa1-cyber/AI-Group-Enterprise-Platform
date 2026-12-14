@@ -3845,3 +3845,12 @@ Exact-head validation on PR head `0193518a7de8f5a33a707f5a3bea559f3fa5dfef`: TIA
 Remaining WP-A work: trusted requester-project attribution from an approved Group identity boundary; provider account/project/quota-scope/API-surface and logical secret-reference binding to the selected attempt; concrete provider adapter use of `TIAFoundationSecretGateway`; deterministic non-billable adapter/harness tests. No provider credential, live provider call, paid usage, production activation or deployment was performed or authorized.
 
 **Gate status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / #455 remains gated.
+
+
+## TIA WP-A provider execution identity binding — 14 December 2026
+
+PR #1517 merged to `main` as `2a4f51ad360a50b1d8c6d2648dad3f21e10f4048`. Provider account/project identity, quota scope, API surface and logical secret-reference ID are now represented on `ModelTarget` and immutable `ModelExecutionTargetBinding`; the existing model-configuration version store/API persist and expose them, and `PooledModelAdapter` checks exact quota-scope agreement with its configured `ModelPoolKey`. FREE-tier provider targets without the required execution trio fail closed at registry resolution. Legacy configuration snapshots remain readable.
+
+Exact-head CI on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Agent Runtime #49325264572 **232 passed**; Final Enterprise Batch #49325264901 **1,055 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census #49325264449 **4 passed**; Project Activity Ledger #49325264499 succeeded.
+
+Remaining WP-A: trusted requester-project identity from an existing/approved Group identity boundary; concrete adapter invocation of `TIAFoundationSecretGateway` with the logical reference and trusted context; provider adapter conformance and deterministic non-billable harness. No Google key, live provider call, paid use, deployment or production activation. Phase gates unchanged.

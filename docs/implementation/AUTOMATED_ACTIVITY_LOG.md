@@ -27039,3 +27039,11 @@
 - `2c8efb9831db` build(tia): add optional Gemini HTTP transport dependency
 
 <!-- activity-event:push:2c8efb9831dbf346b608e1f5f765e563b6740af9 -->
+
+## 2026-12-14T16:40:06.747Z — Push to refs/heads/tia/wp-a-gemini-free-adapter-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `92bb7ebbad6f` fix(tia): keep provider project and quota scope independent
+
+<!-- activity-event:push:92bb7ebbad6fcf60c15a6a402385c2cd80db6441 -->

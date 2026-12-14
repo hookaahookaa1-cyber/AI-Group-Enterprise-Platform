@@ -1,6 +1,7 @@
 """Business-scoped command facade for provider-neutral platform operations."""
 from .events import EventEnvelope
 from .scheduler import RecurringSchedule
+from group_foundation.application import FoundationApplication
 from datetime import datetime, timezone
 
 class AuthorizedPlatformCommandService:
@@ -16,28 +17,34 @@ class AuthorizedPlatformCommandService:
     DEAD_LETTER_READ_PERMISSION = "platform.dead_letter.read"
     SCHEDULE_AUDIT_READ_PERMISSION = "platform.schedule.audit.read"
 
-    def __init__(self, runtime, request_guard, access_controller, *, clock=None):
-        if runtime is None or request_guard is None or access_controller is None:
-            raise ValueError("runtime, request guard and access controller are required")
+    def __init__(self, runtime, request_guard, foundation_application, *, clock=None):
+        if runtime is None or request_guard is None:
+            raise ValueError("runtime and request guard are required")
+        if not isinstance(foundation_application, FoundationApplication):
+            raise TypeError("a FoundationApplication authorization boundary is required")
         self.runtime=runtime
         self.request_guard=request_guard
-        self.access=access_controller
+        self.foundation=foundation_application
         self.clock=clock or (lambda: datetime.now(timezone.utc))
 
     def publish_event(self, request, envelope: EventEnvelope, *, idempotency_key: str, available_at=None):
         if not isinstance(envelope,EventEnvelope):
             raise TypeError("an EventEnvelope is required")
         with self.request_guard.bind(request) as context:
-            actor_id=context.principal.employee_id
-            self.access.require(actor_id,self.EVENT_PUBLISH_PERMISSION,envelope.business_id)
+            self.foundation.check_business_access_as(
+                context, permission=self.EVENT_PUBLISH_PERMISSION,
+                business_id=envelope.business_id,
+            )
             return self.runtime.publish(envelope,idempotency_key=idempotency_key,available_at=available_at)
 
     def create_schedule(self, request, schedule: RecurringSchedule):
         if not isinstance(schedule,RecurringSchedule):
             raise TypeError("a RecurringSchedule is required")
         with self.request_guard.bind(request) as context:
-            actor_id=context.principal.employee_id
-            self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,schedule.business_id)
+            self.foundation.check_business_access_as(
+                context, permission=self.SCHEDULE_MANAGE_PERMISSION,
+                business_id=schedule.business_id,
+            )
             return self.runtime.scheduler.create(schedule)
 
     def set_schedule_enabled(self, request, schedule_id: str, business_id: str, *, enabled: bool, reason_code: str, idempotency_key: str):
@@ -60,7 +67,10 @@ class AuthorizedPlatformCommandService:
             raise ValueError("idempotency_key is required")
         with self.request_guard.bind(request) as context:
             actor_id=context.principal.employee_id
-            self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,business_id)
+            self.foundation.check_business_access_as(
+                context, permission=self.SCHEDULE_MANAGE_PERMISSION,
+                business_id=business_id,
+            )
             return self.runtime.scheduler.set_enabled_for_business(
                 schedule_id, business_id, enabled, actor_id=actor_id,
                 reason_code=reason_code, idempotency_key=idempotency_key,
@@ -74,8 +84,10 @@ class AuthorizedPlatformCommandService:
         if not isinstance(business_id, str) or not business_id.strip():
             raise ValueError("business_id is required")
         with self.request_guard.bind(request) as context:
-            actor_id=context.principal.employee_id
-            self.access.require(actor_id,self.SCHEDULE_AUDIT_READ_PERMISSION,business_id)
+            self.foundation.check_business_access_as(
+                context, permission=self.SCHEDULE_AUDIT_READ_PERMISSION,
+                business_id=business_id,
+            )
             return self.runtime.scheduler.get_schedule_status(schedule_id, business_id)
 
     def list_schedule_control_history(self, request, schedule_id: str, business_id: str, *, limit: int = 50):
@@ -88,7 +100,10 @@ class AuthorizedPlatformCommandService:
             raise ValueError("schedule control history limit must be between 1 and 100")
         with self.request_guard.bind(request) as context:
             actor_id=context.principal.employee_id
-            self.access.require(actor_id,self.SCHEDULE_AUDIT_READ_PERMISSION,business_id)
+            self.foundation.check_business_access_as(
+                context, permission=self.SCHEDULE_AUDIT_READ_PERMISSION,
+                business_id=business_id,
+            )
             return self.runtime.scheduler.list_control_actions(
                 schedule_id, business_id, limit=limit,
             )
@@ -101,5 +116,8 @@ class AuthorizedPlatformCommandService:
             raise ValueError("dead-letter limit must be between 1 and 500")
         with self.request_guard.bind(request) as context:
             actor_id=context.principal.employee_id
-            self.access.require(actor_id,self.DEAD_LETTER_READ_PERMISSION,business_id)
+            self.foundation.check_business_access_as(
+                context, permission=self.DEAD_LETTER_READ_PERMISSION,
+                business_id=business_id,
+            )
             return self.runtime.outbox.list_dead_letters(limit=limit,business_id=business_id)

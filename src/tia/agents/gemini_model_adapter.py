@@ -1,8 +1,7 @@
-"""Google Gemini GenerateContent adapter behind the TIA provider-neutral boundary.
+"""Google Gemini Interactions API adapter behind the TIA provider-neutral boundary.
 
-The adapter is intentionally credential-free at construction time. A Google API
-key is supplied per invocation as Foundation JIT SecretMaterial and is never
-stored on the adapter, request, task, or response.
+The adapter is credential-free at construction time. An API key is supplied
+per invocation as Foundation JIT SecretMaterial and is never retained.
 """
 from __future__ import annotations
 
@@ -12,11 +11,9 @@ import json
 import time
 from email.utils import parsedate_to_datetime
 from typing import Mapping, Protocol
-from urllib.parse import quote
 
 from group_foundation.secrets import SecretMaterial
 
-from .execution import AgentExecutionContext
 from .model_pool import ModelRateLimitError
 from .model_runtime import (
     ModelCancellationAcknowledgement,
@@ -27,8 +24,8 @@ from .model_runtime import (
 
 
 GEMINI_PROVIDER_ID = "google"
-GEMINI_GENERATE_CONTENT_API_SURFACE = "gemini.generateContent"
-GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
+GEMINI_INTERACTIONS_API_SURFACE = "gemini.interactions.create"
+GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_FREE_MODEL_IDS = ("gemini-3.5-flash-lite",)
 
 
@@ -45,11 +42,11 @@ class GeminiAccessDenied(GeminiAdapterError):
 
 
 class GeminiBillingRequired(GeminiAdapterError):
-    """The provider requires payment or reports a spend/billing restriction."""
+    pass
 
 
 class GeminiQuotaExhausted(GeminiAdapterError):
-    """A non-transient or ambiguous quota/eligibility restriction needs review."""
+    pass
 
 
 class GeminiModelUnavailable(GeminiAdapterError):
@@ -61,7 +58,7 @@ class GeminiInvalidRequest(GeminiAdapterError):
 
 
 class GeminiProviderUnavailable(GeminiAdapterError):
-    """The provider returned a server-side failure; execution may be uncertain."""
+    """Provider server-side failure; invocation outcome may be uncertain."""
 
 
 class GeminiTransportOutcomeUnknown(GeminiAdapterError):
@@ -89,7 +86,7 @@ class GeminiHttpTransport(Protocol):
 
 
 class HttpxGeminiTransport:
-    """Optional httpx transport. The caller owns and must close its lifecycle."""
+    """Optional httpx transport. The composition owner controls its lifecycle."""
 
     def __init__(self, client=None) -> None:
         try:
@@ -109,11 +106,11 @@ class HttpxGeminiTransport:
             await close()
 
 
-def _json_object(value: object) -> Mapping[str, object] | None:
+def _object(value: object) -> Mapping[str, object] | None:
     return value if isinstance(value, dict) else None
 
 
-def _retry_after_seconds(headers: Mapping[str, str], error: Mapping[str, object]) -> float | None:
+def _retry_after(headers: Mapping[str, str], error: Mapping[str, object]) -> float | None:
     for key, value in headers.items():
         if key.lower() == "retry-after" and isinstance(value, str):
             try:
@@ -129,7 +126,7 @@ def _retry_after_seconds(headers: Mapping[str, str], error: Mapping[str, object]
     details = error.get("details")
     if isinstance(details, list):
         for item in details:
-            detail = _json_object(item)
+            detail = _object(item)
             if detail and detail.get("@type") == "type.googleapis.com/google.rpc.RetryInfo":
                 delay = detail.get("retryDelay")
                 if isinstance(delay, str) and delay.endswith("s"):
@@ -141,47 +138,31 @@ def _retry_after_seconds(headers: Mapping[str, str], error: Mapping[str, object]
 
 
 def _raise_provider_error(status: int, body: object, headers: Mapping[str, str]) -> None:
-    root = _json_object(body) or {}
-    error = _json_object(root.get("error")) or {}
-    provider_status = error.get("status")
+    root = _object(body) or {}
+    error = _object(root.get("error")) or {}
     message = error.get("message")
-    details = error.get("details")
-    searchable = " ".join(
-        [str(provider_status or ""), str(message or ""),
-         json.dumps(details, ensure_ascii=True) if details is not None else ""]
-    ).lower()
-
+    provider_status = error.get("status")
+    searchable = " ".join((str(message or ""), str(provider_status or ""))).lower()
     if status in (401, 403):
         raise GeminiAccessDenied("Gemini rejected API/project access")
     if status == 402:
         raise GeminiBillingRequired("Gemini reported a payment or billing restriction")
     if status == 429:
-        retry_after = _retry_after_seconds(headers, error)
-        transient_terms = (
-            "per minute", "requests_per_minute", "tokens_per_minute",
-            "rate limit", "too many requests", "retryinfo",
-        )
-        permanent_terms = (
-            "per day", "requests_per_day", "daily quota", "quota exhausted",
-            "quota limit: 0", "project quota tier unavailable",
-        )
-        if retry_after is not None or any(term in searchable for term in transient_terms):
+        delay = _retry_after(headers, error)
+        rate_terms = ("per minute", "requests_per_minute", "tokens_per_minute", "rate limit", "too many requests")
+        if delay is not None or any(term in searchable for term in rate_terms):
             raise ModelRateLimitError(
                 "Gemini model/project rate limit reached",
-                retry_after_seconds=retry_after,
+                retry_after_seconds=delay,
                 confirmed_not_executed=False,
             )
-        if any(term in searchable for term in permanent_terms) or "quota" in searchable:
-            raise GeminiQuotaExhausted(
-                "Gemini quota or project eligibility is exhausted; inspect the project quota before resuming"
-            )
         raise GeminiQuotaExhausted(
-            "Gemini returned an unclassified 429; automatic retry is disabled pending quota inspection"
+            "Gemini returned a quota restriction; automatic retry is disabled pending project quota inspection"
         )
     if status == 404:
-        raise GeminiModelUnavailable("Gemini model or GenerateContent endpoint is unavailable")
+        raise GeminiModelUnavailable("Gemini model or Interactions endpoint is unavailable")
     if status == 400:
-        raise GeminiInvalidRequest("Gemini rejected the structured generation request")
+        raise GeminiInvalidRequest("Gemini rejected the structured interaction request")
     if status in (500, 502, 503, 504):
         raise GeminiProviderUnavailable(
             "Gemini service returned a server-side failure; invocation outcome may require reconciliation"
@@ -189,24 +170,24 @@ def _raise_provider_error(status: int, body: object, headers: Mapping[str, str])
     raise GeminiAdapterError(f"Gemini request failed with HTTP status {status}")
 
 
-class GeminiGenerateContentAdapter:
-    """Secret-aware adapter for the approved Gemini 3.5 Flash-Lite target.
+class GeminiInteractionsAdapter:
+    """Secret-aware adapter for the approved Gemini 3.5 Flash-Lite Free target.
 
-    It implements the existing ModelAdapter contract through
-    FoundationJITModelAdapter. It does not verify provider billing receipts and
-    therefore returns diagnostic token metadata only.
+    Uses stateless Interactions API requests (store=false). It returns diagnostic
+    usage metadata only; it does not create or verify an authenticated billing
+    receipt and cannot authorize settlement.
     """
 
     def __init__(
         self, transport: GeminiHttpTransport, *,
-        api_root: str = GEMINI_API_ROOT,
+        endpoint: str = GEMINI_INTERACTIONS_URL,
     ) -> None:
         if transport is None or not callable(getattr(transport, "post", None)):
             raise TypeError("an asynchronous Gemini HTTP transport is required")
-        if not isinstance(api_root, str) or not api_root.startswith("https://"):
-            raise ValueError("Gemini API root must be an HTTPS URL")
+        if not isinstance(endpoint, str) or not endpoint.startswith("https://"):
+            raise ValueError("Gemini Interactions endpoint must be HTTPS")
         self._transport = transport
-        self._api_root = api_root.rstrip("/")
+        self._endpoint = endpoint
         self._attempt_tasks: dict[str, asyncio.Task] = {}
         self._attempt_lock = asyncio.Lock()
 
@@ -215,7 +196,7 @@ class GeminiGenerateContentAdapter:
             isinstance(binding, ModelExecutionTargetBinding)
             and binding.provider_id == GEMINI_PROVIDER_ID
             and binding.model_id in GEMINI_FREE_MODEL_IDS
-            and binding.api_surface == GEMINI_GENERATE_CONTENT_API_SURFACE
+            and binding.api_surface == GEMINI_INTERACTIONS_API_SURFACE
             and binding.provider_account_id
             and binding.provider_project_id
             and binding.quota_scope_id == binding.provider_project_id
@@ -225,66 +206,54 @@ class GeminiGenerateContentAdapter:
         )
 
     @staticmethod
-    def _request_payload(request: ModelRequest) -> Mapping[str, object]:
-        user_input = {
+    def _request_payload(request: ModelRequest, model_id: str) -> Mapping[str, object]:
+        prompt = {
             "input_contract": request.input_contract,
             "input_payload": dict(request.input_payload),
             "constraints": list(request.constraints),
             "output_contract": request.output_contract,
         }
         return {
-            "systemInstruction": {"parts": [{"text": request.system_instruction}]},
-            "contents": [{
-                "role": "user",
-                "parts": [{
-                    "text": json.dumps(
-                        user_input, ensure_ascii=False, separators=(",", ":"), allow_nan=False,
-                    )
-                }],
-            }],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "maxOutputTokens": request.max_output_tokens,
-            },
+            "model": model_id,
+            "system_instruction": request.system_instruction,
+            "input": json.dumps(prompt, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+            "generation_config": {"max_output_tokens": request.max_output_tokens},
+            "response_format": {"type": "text", "mime_type": "application/json"},
+            "store": False,
         }
 
     @staticmethod
     def _extract_response(
         body: object, binding: ModelExecutionTargetBinding, latency_ms: int,
     ) -> ModelResponse:
-        root = _json_object(body)
+        root = _object(body)
         if root is None:
-            raise GeminiMalformedResponse("Gemini returned a non-object response")
-        candidates = root.get("candidates")
-        if not isinstance(candidates, list) or len(candidates) != 1:
-            raise GeminiMalformedResponse("Gemini must return exactly one structured candidate")
-        candidate = _json_object(candidates[0])
-        if candidate is None:
-            raise GeminiMalformedResponse("Gemini candidate is malformed")
-        finish = candidate.get("finishReason")
-        if not isinstance(finish, str) or not finish:
-            raise GeminiMalformedResponse("Gemini response has no finish reason")
-        finish_map = {
-            "STOP": "stop",
-            "MAX_TOKENS": "max_tokens",
-            "SAFETY": "safety",
-            "RECITATION": "recitation",
-            "OTHER": "other",
-        }
-        finish_reason = finish_map.get(finish, finish.lower())
-
-        content = _json_object(candidate.get("content"))
-        parts = content.get("parts") if content else None
-        if not isinstance(parts, list):
-            raise GeminiMalformedResponse("Gemini response has no content parts")
-        text_parts = []
-        for part in parts:
-            item = _json_object(part)
-            if item is None or not isinstance(item.get("text"), str):
-                raise GeminiMalformedResponse("Gemini returned a non-text part outside the structured-output contract")
-            text_parts.append(item["text"])
+            raise GeminiMalformedResponse("Gemini returned a non-object interaction")
+        if root.get("status") != "completed":
+            raise GeminiMalformedResponse("Gemini interaction did not complete successfully")
+        if root.get("model") != binding.model_id:
+            raise GeminiMalformedResponse("Gemini response model identity does not match the selected target")
+        steps = root.get("steps")
+        if not isinstance(steps, list):
+            raise GeminiMalformedResponse("Gemini interaction omitted execution steps")
+        text_parts: list[str] = []
+        for step in steps:
+            item = _object(step)
+            if item is None:
+                raise GeminiMalformedResponse("Gemini interaction step is malformed")
+            if item.get("type") == "model_output":
+                contents = item.get("content")
+                if not isinstance(contents, list):
+                    raise GeminiMalformedResponse("Gemini model output has no content list")
+                for content in contents:
+                    block = _object(content)
+                    if block is None or block.get("type") != "text" or not isinstance(block.get("text"), str):
+                        raise GeminiMalformedResponse("Gemini returned non-text content outside the output contract")
+                    text_parts.append(block["text"])
+            elif item.get("type") in {"function_call", "mcp_call", "tool_call"}:
+                raise GeminiMalformedResponse("Gemini attempted an undeclared tool call")
         if not text_parts:
-            raise GeminiMalformedResponse("Gemini returned empty structured output")
+            raise GeminiMalformedResponse("Gemini interaction returned no model text")
         try:
             output = json.loads("".join(text_parts))
         except (TypeError, ValueError) as exc:
@@ -292,35 +261,36 @@ class GeminiGenerateContentAdapter:
         if not isinstance(output, dict):
             raise GeminiMalformedResponse("Gemini structured output must be a JSON object")
 
-        usage = _json_object(root.get("usageMetadata"))
+        usage = _object(root.get("usage"))
         if usage is None:
-            raise GeminiMalformedResponse("Gemini response omitted usageMetadata")
-        prompt_tokens = usage.get("promptTokenCount")
-        output_tokens = usage.get("candidatesTokenCount")
-        for name, value in (("promptTokenCount", prompt_tokens), ("candidatesTokenCount", output_tokens)):
+            raise GeminiMalformedResponse("Gemini interaction omitted usage metadata")
+        input_tokens = usage.get("total_input_tokens")
+        output_tokens = usage.get("total_output_tokens")
+        for name, value in (("total_input_tokens", input_tokens), ("total_output_tokens", output_tokens)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise GeminiMalformedResponse(f"Gemini response has invalid {name}")
-        response_id = root.get("responseId")
-        normalized_usage: dict[str, object] = {
+                raise GeminiMalformedResponse(f"Gemini interaction has invalid {name}")
+        interaction_id = root.get("id")
+        metadata: dict[str, object] = {
             "provider_usage": {
                 key: value for key, value in usage.items()
                 if key in {
-                    "promptTokenCount", "candidatesTokenCount", "totalTokenCount",
-                    "cachedContentTokenCount", "thoughtsTokenCount",
+                    "total_input_tokens", "total_output_tokens", "total_thought_tokens",
+                    "total_cached_tokens", "total_tool_use_tokens", "total_tokens",
                 } and isinstance(value, (str, int, float, bool))
-            }
+            },
+            "provider_storage": "disabled",
         }
-        if isinstance(response_id, str) and response_id.strip():
-            normalized_usage["provider_request_id"] = response_id
+        if isinstance(interaction_id, str) and interaction_id.strip():
+            metadata["provider_request_id"] = interaction_id
         return ModelResponse(
             provider_id=binding.provider_id,
             model_id=binding.model_id,
-            finish_reason=finish_reason,
+            finish_reason="stop",
             output_payload=output,
-            input_tokens=prompt_tokens,
+            input_tokens=input_tokens,
             output_tokens=output_tokens,
             latency_ms=latency_ms,
-            usage_metadata=normalized_usage,
+            usage_metadata=metadata,
         )
 
     async def generate_with_secret(
@@ -331,7 +301,7 @@ class GeminiGenerateContentAdapter:
         binding = request.target_binding
         if not isinstance(binding, ModelExecutionTargetBinding) or not await self.assert_target(binding):
             raise GeminiTargetRejected("Gemini execution target is not approved by this adapter")
-        if not request.attempt_id or request.attempt_id.strip() == "":
+        if not request.attempt_id:
             raise GeminiTargetRejected("a persisted model attempt ID is required")
         if not isinstance(secret_material, SecretMaterial):
             raise GeminiTargetRejected("Foundation JIT SecretMaterial is required")
@@ -343,13 +313,10 @@ class GeminiGenerateContentAdapter:
             raise GeminiTargetRejected("Foundation provider credential must be non-empty ASCII bytes") from exc
         if not api_key or api_key.strip() != api_key or any(ord(char) < 33 or ord(char) > 126 for char in api_key):
             raise GeminiTargetRejected("Foundation provider credential has an invalid format")
-
         remaining = (request.deadline_at - datetime.now(timezone.utc)).total_seconds()
         if remaining <= 0:
             raise GeminiTransportOutcomeUnknown("model request deadline expired before Gemini transport entry")
-        url = f"{self._api_root}/{quote(binding.model_id, safe='-')}:generateContent"
-        headers = {"content-type": "application/json", "x-goog-api-key": api_key}
-        payload = self._request_payload(request)
+
         task = asyncio.current_task()
         if task is None:
             raise GeminiAdapterError("Gemini adapter requires an active asyncio task")
@@ -361,7 +328,10 @@ class GeminiGenerateContentAdapter:
         try:
             try:
                 response = await self._transport.post(
-                    url, headers=headers, json=payload, timeout=remaining,
+                    self._endpoint,
+                    headers={"content-type": "application/json", "x-goog-api-key": api_key},
+                    json=self._request_payload(request, binding.model_id),
+                    timeout=remaining,
                 )
             except asyncio.CancelledError:
                 raise
@@ -373,7 +343,7 @@ class GeminiGenerateContentAdapter:
             try:
                 body = response.json()
             except Exception as exc:
-                raise GeminiMalformedResponse("Gemini returned a non-JSON response") from exc
+                raise GeminiMalformedResponse("Gemini returned a non-JSON interaction response") from exc
             if not isinstance(response.status_code, int):
                 raise GeminiMalformedResponse("Gemini transport returned an invalid HTTP status")
             if response.status_code < 200 or response.status_code >= 300:
@@ -392,8 +362,7 @@ class GeminiGenerateContentAdapter:
             if task is None or task.done():
                 return ModelCancellationAcknowledgement(False, False)
             task.cancel()
-            # Cancelling the local HTTP coroutine cannot prove that Google did
-            # not receive or execute the request. Preserve OUTCOME_UNKNOWN.
+            # Local cancellation cannot prove Google did not execute the call.
             return ModelCancellationAcknowledgement(True, False)
 
     async def aclose(self) -> None:

@@ -24,7 +24,7 @@ These are illustrative task types, not a restriction or exhaustive list. The cap
 
 ## 3. Allocation and orchestration
 
-The Group task orchestrator should treat the Owner and Vice President as two distinct, addressable human resources in the workforce/capability model. A task suitable for either person is a shared request, not a pre-assignment to one person. For each human-required task, it should:
+After the Vice President is explicitly appointed and activated, the Group task orchestrator should treat the Owner and Vice President as two distinct, addressable human resources in the workforce/capability model. Until then, the Owner is the only active human resource; do not create a fictitious Vice President assignment or claim that a second human is available. Once both are active, a task suitable for either person is a shared request, not a pre-assignment to one person. For each human-required task, it should:
 - Identify the required human action, purpose, location, deadline, expected effort, skills/qualifications, safety considerations, evidence required and any approval prerequisites.
 - Determine whether the task is suitable for the Owner, the Vice President, either of them, or neither.
 - Assign based on competence, legal authority, availability, proximity/location, workload, urgency, cost and business priority—not solely on title or hierarchy.
@@ -36,7 +36,7 @@ The system must not assume that both humans are interchangeable for every task. 
 
 ### 3.1 Shared Human Task Request Distribution
 
-When a task can legitimately be performed by either human, publish one canonical **Shared Human Task Request** to both the Owner Dashboard and Vice President Dashboard at the same time. Do not create two independent copies. Owner-only, qualification-specific or otherwise restricted work is routed only to eligible people, with the eligibility reason recorded.
+When a task can legitimately be performed by either human and both the Owner and Vice President have been appointed/activated, publish one canonical **Shared Human Task Request** to both the Owner Dashboard and Vice President Dashboard at the same time. Until the Vice President is appointed, route eligible human-required work only to the Owner and do not represent a Vice President dashboard or claim as active. Do not create two independent copies. Owner-only, qualification-specific or otherwise restricted work is routed only to eligible people, with the eligibility reason recorded.
 
 The job description includes, as applicable: stable task/request ID; originating Group/Company/Business, department and workflow; purpose and context; expected outcome and detailed action/instructions; location/site and safe-access requirements; deadline, priority and estimated effort; required competencies, qualifications and legal authority; safety, privacy and other constraints; prerequisites and approvals; explicit out-of-scope actions; required evidence/deliverables and submission method; and completion criteria. An expense ceiling or reimbursement rule appears only when separately authorized; a task request does not itself grant spending authority.
 

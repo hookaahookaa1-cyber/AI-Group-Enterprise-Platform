@@ -38,15 +38,15 @@ A passing test cannot substitute for an unresolved owner decision.
 
 ### WP-A — Preserve current behavior and prevent regression (can proceed now)
 
-| Test ID | Proposed test | Setup / fault | Required assertion | Dependency |
-|---|---|---|---|---|
-| A01 | `test_toolbroker_start_audit_failure_retains_claim_and_does_not_enter_adapter` | Start audit sink raises before or after recording | Adapter is not entered; invocation claim is retained; same invocation is not blindly replayed | Current behavior characterization |
-| A02 | `test_toolbroker_terminal_audit_failure_preserves_completed_execution_state` | Adapter succeeds; terminal audit raises | Execution remains completed; reconciliation is required; adapter is not invoked again | Current behavior characterization |
-| A03 | `test_toolbroker_unknown_outcome_remains_non_replayable` | Adapter may have entered, then raises ambiguous error | Invocation remains UNKNOWN/non-replayable absent authoritative resolution | Current behavior characterization |
-| A04 | `test_toolbroker_denial_audit_failure_does_not_call_adapter` | Stale lease or missing destination fence; denial audit fails | Adapter is not entered; caller sees bookkeeping failure without a false successful denial receipt | Current behavior characterization |
-| A05 | `test_toolbroker_read_only_replay_is_distinguished_from_new_execution` | Completed READ_ONLY invocation claimed again | Cached result returned; adapter call count unchanged; replay audit behavior remains explicit | D02 needed for final event identity semantics |
+| Test ID | Current source coverage | Additional work / required assertion | Dependency |
+|---|---|---|---|
+| A01 — start append failure | Covered by `test_start_audit_lost_ack_retains_claim_and_blocks_same_identity_replay` and `test_start_audit_definite_rejection_also_retains_claim_without_typed_ack_contract` | Retain claim; do not enter adapter; no blind replay. Existing tests use the current untyped sink contract. | Current behavior characterization |
+| A02 — terminal append failure after effect | Covered by `test_final_audit_failure_after_tool_execution_requires_reconciliation` | Execution remains completed; reconciliation required; no second adapter call. Existing fake sink is not Foundation durability proof. | Current behavior characterization |
+| A03 — ambiguous execution outcome | Covered by `test_adapter_timeout_is_recorded_as_unknown_side_effect_outcome`, `test_mark_unknown_requires_exact_single_transition_and_confirms_same_unknown_row`, and related lost-ack/conflicting-terminal tests | UNKNOWN remains non-replayable absent authoritative resolution; hook and terminal audit failure paths remain independently characterized. | Current behavior characterization |
+| A04 — denial audit failure | Partial adjacent coverage: stale lease/destination-fence denials and pre-provider diagnostic logger failures are tested (`test_stale_fencing_generation_blocks_adapter_entry_and_is_audited`, `test_policy_bound_effectful_adapter_without_destination_fence_is_denied_before_ledger_claim`, `test_pre_provider_denial_survives_diagnostic_logger_failure`). | Add a focused test where the audit sink itself fails on `not_executed_stale_lease` and/or fence-unavailable outcome; assert adapter is not entered and caller-visible failure is not misreported as durable audit success. | Current behavior characterization |
+| A05 — READ_ONLY replay | Covered by `test_read_only_call_is_audited_and_completed_result_replays_without_second_call` | Adapter call count remains unchanged; preserve explicit uncertainty about whether repeated replay is a new event or state update until D02 decides. | D02 needed for final event identity semantics |
 
-These are regression/characterization cases. They do not prove Foundation append durability.
+The immediate WP-A gap is A04's denial-append failure case. The other rows are existing regression coverage to retain and re-run, not newly proposed duplicate tests. None proves Foundation typed append durability.
 
 ### WP-B — TIA adapter contract tests (blocked on D02 + D04 + Foundation API acceptance)
 

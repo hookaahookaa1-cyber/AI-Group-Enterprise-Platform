@@ -73,12 +73,29 @@ class ModelExecutionTargetBinding:
     contract_version: str
     capabilities: tuple[str, ...]
     configuration_identity: str
+    provider_account_id: str | None = None
+    provider_project_id: str | None = None
+    quota_scope_id: str | None = None
+    api_surface: str | None = None
+    secret_reference_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("target_id", "provider_id", "model_id", "contract_version", "configuration_identity"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
+        provider_identity = (
+            self.provider_account_id, self.provider_project_id, self.quota_scope_id,
+            self.api_surface, self.secret_reference_id,
+        )
+        if any(value is not None for value in provider_identity):
+            names = (
+                "provider_account_id", "provider_project_id", "quota_scope_id",
+                "api_surface", "secret_reference_id",
+            )
+            for name, value in zip(names, provider_identity):
+                if not isinstance(value, str) or not value.strip() or len(value) > 160:
+                    raise ValueError(f"{name} must be non-empty text <=160 characters when provider identity is configured")
         capabilities = tuple(self.capabilities)
         if not capabilities or any(not isinstance(item, str) or not item.strip() for item in capabilities):
             raise ValueError("execution target capabilities must be explicit")

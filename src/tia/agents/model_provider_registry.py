@@ -24,6 +24,7 @@ from .model_runtime import (
     LLMRoleExecutor, ModelAdapter, ModelCancellationAcknowledgement,
     ModelExecutionTargetBinding, ModelRequest, ModelResponse, PromptRegistry,
     StructuredOutputValidator, TaskClassificationResolver,
+    resolve_effective_data_classification,
 )
 from .model_usage_governance import ModelUsageControlError, SQLiteModelUsageGuard
 
@@ -553,13 +554,15 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             )
         prompt = self.prompts.get(context.role.role_id)
         try:
-            classification = DataClassification(prompt.data_classification)
-        except ValueError as exc:
-            raise ModelAdapterRegistryError("prompt data classification is not recognized by model routing") from exc
+            effective_classification = resolve_effective_data_classification(
+                context.task, prompt, self.classification_resolver,
+            )
+        except Exception as exc:
+            raise ModelAdapterRegistryError("effective task data classification could not be resolved") from exc
         targets = self.router.list_targets()
         available = self.registry.available_target_ids(targets)
         selection: ModelSelection = self.router.select(
-            context.role.role_id, data_classification=classification,
+            context.role.role_id, data_classification=effective_classification,
             available_target_ids=available,
         )
         registration = self.registry.resolve(selection.target)
@@ -628,7 +631,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         result = await LLMRoleExecutor(
             adapter, self.validator, self.prompts,
             classification_resolver=self.classification_resolver,
-        ).run(context)
+        ).run(context, effective_data_classification=effective_classification)
         metadata = dict(result.usage_metadata or {})
         metadata.update({
             "model_target_id": selection.target.target_id,

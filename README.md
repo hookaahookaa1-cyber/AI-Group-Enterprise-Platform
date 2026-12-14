@@ -828,3 +828,8 @@ This is bounded actor-provenance hardening, not W1 acceptance. Three direct trus
 ## TIA shared AI Gateway — current implementation state — 14 December 2026
 
 PR #1481 (Supabase PostgreSQL TIA MVP provider decision) and PR #1482 (provider-neutral per-model pools/cooldowns) are merged. The pool manager is process-local; no live Google adapter, provider credential, or distributed quota coordinator exists. WP-A next requires trusted requester-project attribution, provider account/project/quota/API-surface binding and a JIT secret-resolution context bridge to Foundation. No Google key request or live provider smoke test is appropriate until deterministic adapter and non-billable harness acceptance. This parallel TIA track does not displace W1/#521 or change W0–W7/TIA production gates.
+
+
+## Latest W1 implementation — platform commands now use Foundation boundary — 14 December 2026
+
+PR #1514 merged as 75066d9af251ff1f390fd04d73e9379b2d6e0181. AuthorizedPlatformCommandService now requires FoundationApplication and routes all six Business authorization calls through check_business_access_as using the trusted request context. The real integration test uses FoundationApplication and RequestAuthenticationGuard. Exact-head Final Enterprise Batch passed 1,054 tests; W1 D05 AST census and Project Activity Ledger succeeded. This retires six injected low-level AccessController callsites but does not prove production construction. Thirty-eight injected require_scope bindings and all 11 D05 EC-02 rows remain open/UNKNOWN; W1/#521 still blocks W2.

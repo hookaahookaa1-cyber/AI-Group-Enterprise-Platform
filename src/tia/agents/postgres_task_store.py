@@ -425,13 +425,23 @@ class PostgreSQLAgentTaskStore:
 
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
         instant = now or datetime.now(timezone.utc)
-        with self._connection.cursor() as cur:
-            cur.execute(
-                """SELECT 1 FROM tia_agent_tasks WHERE task_id=%s AND state='IN_PROGRESS'
-                   AND fencing_generation=%s AND lease_expires_at>%s""",
-                (task_id, fencing_generation, instant),
-            )
-            return cur.fetchone() is not None
+
+        def read_current():
+            with self._connection.cursor() as cur:
+                cur.execute(
+                    """SELECT 1 FROM tia_agent_tasks WHERE task_id=%s AND state='IN_PROGRESS'
+                       AND fencing_generation=%s AND lease_expires_at>%s""",
+                    (task_id, fencing_generation, instant),
+                )
+                return cur.fetchone() is not None
+
+        # A standalone lease check must not leave an implicit psycopg
+        # transaction open: the invocation ledger requires an idle connection
+        # before its atomic fenced claim. Inside a caller UoW, join it.
+        if self._connection.info.transaction_status == 0:
+            with self._connection.transaction():
+                return read_current()
+        return read_current()
 
     def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
         if not isinstance(task_id, str) or not task_id.strip():
@@ -443,14 +453,24 @@ class PostgreSQLAgentTaskStore:
         if isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int) or fencing_generation < 1:
             raise ValueError("fencing_generation must be a positive integer")
         instant = now or datetime.now(timezone.utc)
-        with self._connection.cursor() as cur:
-            cur.execute(
-                """SELECT 1 FROM tia_agent_tasks
-                   WHERE task_id=%s AND state='IN_PROGRESS' AND selected_worker_id=%s
-                     AND last_attempt_id=%s AND fencing_generation=%s AND lease_expires_at>%s""",
-                (task_id, worker_id, attempt_id, fencing_generation, instant),
-            )
-            return cur.fetchone() is not None
+
+        def read_current():
+            with self._connection.cursor() as cur:
+                cur.execute(
+                    """SELECT 1 FROM tia_agent_tasks
+                       WHERE task_id=%s AND state='IN_PROGRESS' AND selected_worker_id=%s
+                         AND last_attempt_id=%s AND fencing_generation=%s AND lease_expires_at>%s""",
+                    (task_id, worker_id, attempt_id, fencing_generation, instant),
+                )
+                return cur.fetchone() is not None
+
+        # Standalone checks own a short read transaction only when idle.
+        # Checks made by claim_fenced or a destination adapter join the
+        # existing caller transaction without committing it.
+        if self._connection.info.transaction_status == 0:
+            with self._connection.transaction():
+                return read_current()
+        return read_current()
 
     def get(self, task_id):
         with self._connection.cursor() as cur:

@@ -24476,3 +24476,13 @@
 - `903ced16bce9` test(tia): cover missing atomic claim audit failure (#1499)
 
 <!-- activity-event:push:903ced16bce93de527dcf317c1eaf446c6f0be29 -->
+
+## 2026-12-14T03:23:01.765Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7686489647
+- First line: Update (2026-12-14): PR #1499 merged after exact-head CI passed. Added `test_missing_atomic_lease_claim_denial_audit_failure_keeps_adapter_unentered`, covering a policy-bound invocation ledger that lacks `claim_fenced` and an audit sink tha
+
+<!-- activity-event:comment:7686489647 -->

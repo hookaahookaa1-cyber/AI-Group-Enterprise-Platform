@@ -3873,3 +3873,9 @@ Exact-head `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime **241 passed*
 PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The immutable `ModelExecutionTargetBinding` carries `requesting_business_id`, populated exclusively from the trusted `AgentExecutionContext.task.scope.business_id`. `FoundationJITModelAdapter` verifies exact equality with the trusted context before secret lookup/provider entry. Current TIA consumer attribution is Business-level; no new Project Registry or D03 ResearchProject ID reuse.
 
 Exact-head `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Runtime **242 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. Future multi-project Business attribution requires a distinct approved Group identity/mapping contract. TIA production/#455 remains gated; W0/W1/W2–W7 unchanged.
+
+## TIA WP-A Gemini Interactions adapter implementation — 14 December 2026
+
+Delegated decision `DEC-TIA-WPA-001` is recorded. A non-production implementation branch adds the Google Gemini Interactions adapter for `gemini-3.5-flash-lite`, Foundation JIT secret material, stateless requests (`store=false`), injected transport/optional `httpx`, deterministic conformance tests, and a focused workflow entry. The API surface is `gemini.interactions.create`, selected because Google currently recommends Interactions API for new integrations and marks `generateContent` as legacy.
+
+Status: implementation in PR review / exact-head CI pending at checkpoint. No key, live provider call, paid usage, external data transfer or production composition. The advanced 3.6 model remains unimplemented pending project-specific eligibility evidence. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; TIA #455 remains a production gate. Do not infer acceptance from code presence.

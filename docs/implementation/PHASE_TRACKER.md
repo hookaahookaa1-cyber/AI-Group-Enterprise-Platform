@@ -3866,3 +3866,10 @@ Exact-head checks on `a5333b1cb3a4e09c90f85e84150326246e0eeee2`: TIA Runtime **2
 PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `FoundationJITModelAdapter` requires the immutable target binding, persisted invocation attempt ID and trusted `AgentExecutionContext`; resolves the binding's logical alias through `TIAFoundationSecretGateway`; checks exact Business scope; and passes `SecretMaterial` separately to a secret-aware provider adapter. The focused TIA Agent Runtime workflow now runs the gateway/adapter tests.
 
 Exact-head `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime **241 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. No concrete Google adapter, secret grant, live credential, provider call or production activation. Requester-project identity and non-billable provider transport conformance remain open. W0 ACTIVE; W1/#521 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.
+
+ 
+## TIA WP-A trusted requester Business binding — 14 December 2026
+
+PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The immutable `ModelExecutionTargetBinding` carries `requesting_business_id`, populated exclusively from the trusted `AgentExecutionContext.task.scope.business_id`. `FoundationJITModelAdapter` verifies exact equality with the trusted context before secret lookup/provider entry. Current TIA consumer attribution is Business-level; no new Project Registry or D03 ResearchProject ID reuse.
+
+Exact-head `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Runtime **242 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. Future multi-project Business attribution requires a distinct approved Group identity/mapping contract. TIA production/#455 remains gated; W0/W1/W2–W7 unchanged.

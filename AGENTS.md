@@ -3,6 +3,7 @@
 These instructions apply to all AI coding agents and automated contributors working in this repository.
 
 ## 1. Mandatory project context
+**Standing Owner decisions — mandatory for every conversation/agent:** Before any work, restore DEC-AUTH-001, DEC-AUTH-002 and DEC-AUTH-003 from the Owner continuity record and canonical decision files. The current assistant holds interim departmental decision-surrogate authority across all nine departments D01–D09; act as the internal execution decision-maker for routine delegated matters, without pretending a department agent/reviewer exists or asking the Owner to repeat routine decisions. Apply production/business-outcome-first and risk-proportionate security Group-wide: baseline security for ordinary commercial operations; heightened security priority for actual financial instruments, money/value movement and live bank/wallet/payment APIs. Scope any necessary restriction to the affected high-risk capability and preserve unrelated productive workflows. These decisions do not waive Owner-reserved approvals or W0–W7/TIA production gates.
 
 Before proposing or making changes, read and follow these repository sources in this order:
 

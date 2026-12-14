@@ -3805,7 +3805,7 @@ PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`.
 - W1 D05 AST Audit Producer Census run #49212843929 — succeeded; artifact uploaded.
 - Project Activity Ledger run #49212843910 — succeeded.
 
-**W1 effect:** the bounded direct FoundationApplication `AccessController.require` call count is now three, and all three derive actor identity from `_trusted_employee_id(context)`. Six injected `AuthorizedPlatformCommandService` calls and 38 injected `require_scope` bindings remain unproven. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Global D02 R8, D01 durable denial-gap visibility, trusted system identity and Owner-reserved independent failure-domain topology remain open. This change does not establish production composition or close W1.
+**W1 effect:** the bounded direct FoundationApplication `AccessController.require` call count is now three, and all three derive actor identity from `_trusted_employee_id(context)`. PR #1514 subsequently replaced the six injected `AccessController.require` calls in `AuthorizedPlatformCommandService` with six calls to `FoundationApplication.check_business_access_as`, and its constructor now requires a concrete `FoundationApplication`. The class-level Foundation boundary is source-proven; no non-test production construction was found, so production composition remains unproven. The 38 injected `require_scope` bindings remain unproven. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Global D02 R8, D01 durable denial-gap visibility, trusted system identity and Owner-reserved independent failure-domain topology remain open. This change does not establish production composition or close W1.
 
 **Phase status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / Issue #455 remains gated. Continue with the next dependency-safe W1 source-to-sink item; do not begin W2 runtime/schema/queue work before W1 exit and the controlling Owner gate.
 
@@ -3819,3 +3819,18 @@ PR #1482 merged to main as bba08e0bda4e51d09faf21cb663a20f91dd95864 (head a160a3
 WP-A remains incomplete. Current source inspection confirms that ModelTarget/ModelExecutionTargetBinding lack provider account/project/quota/API-surface/secret-reference binding; ModelRequest lacks trusted requester-project attribution; no Group consuming-project identity registry was found; and the ModelAdapter request seam has no proven bridge to the Foundation-gated JIT secret resolver. D03 ResearchProject IDs are not substitutes for consuming-project identity. The next TIA increment is to design and test the attempt-bound provider execution context over existing Foundation identity/secret boundaries, without introducing a parallel registry or ledger. No key request or live smoke test is appropriate before that work and the non-billable harness are ready.
 
 Priority and gates: this bounded TIA work proceeds only in parallel with, and does not displace, the canonical W1/#521 source-to-sink closure. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production / #455 remains gated. No paid use, provider activation, external data transfer, production integration, deployment or launch is authorized.
+
+
+## 37. W1 EC-02 — AuthorizedPlatformCommandService Foundation binding — 14 December 2026
+
+PR #1514 merged to main as 75066d9af251ff1f390fd04d73e9379b2d6e0181 (head b97ae143f99e8f17dcf5c52c802bced604f2fdef). The six business authorization callsites in AuthorizedPlatformCommandService no longer receive/invoke an injected low-level AccessController. The constructor now requires a concrete FoundationApplication, and each operation passes the exact TrustedRequestContext and Business ID to FoundationApplication.check_business_access_as. The schedule-control path still derives actor_id from the same trusted context for its control record; authorization itself derives the actor again through FoundationApplication._trusted_employee_id.
+
+The integration test now authenticates through a real FoundationApplication and RequestAuthenticationGuard, then proves allowed/denied Business-scope behavior, suspended-identity denial, and no schedule mutation after denial. Unit tests reject raw AccessController injection and preserve denial-before-side-effect behavior.
+
+Exact-head checks for b97ae143f99e8f17dcf5c52c802bced604f2fdef:
+- Final Enterprise Batch run 49303212516 — SUCCESS, 1,054 tests, 0 failures, 0 errors, 0 skipped.
+- W1 D05 AST Audit Producer Census run 49303212246 — SUCCESS.
+- Project Activity Ledger run 49303212327 — SUCCESS after retry; an earlier append attempt returned a transient GitHub API 500 and was not treated as a code failure.
+- Additional append-event run 49303201515 — SUCCESS.
+
+**W1 effect and limits:** the six low-level injected AccessController callsites in this class are retired and its source-level Foundation boundary is explicit. The class still has no non-test production construction found in the bounded search; therefore no production event flow is claimed. The three direct FoundationApplication AccessController.require expressions remain trusted-context-derived. Thirty-eight injected require_scope bindings remain unproven. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8, D01 durable denial-gap visibility, trusted system identity and Owner-reserved independent failure-domain topology remain open. W1/#521 remains OPEN / BLOCKING W2. Do not enter W2 early.

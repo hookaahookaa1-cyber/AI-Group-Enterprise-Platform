@@ -520,3 +520,39 @@ The delegated engineering decision is recorded in `docs/implementation/TIA_MVP_P
 - No schema, data, key, credential, setting or deployment change was made in the Supabase project.
 
 W0/W1/W2 phase gates are unchanged. This decision authorizes parallel TIA MVP engineering and isolated provider integration work; it does not close W1, accept W2 runtime, authorize paid usage, live outreach or production cutover.
+
+
+## Live execution checkpoint — PostgreSQL TIA DB2-L vertical slices — 14 December 2026
+
+The following bounded implementation slices were merged after the 13 December handover. They are reference/provider-adapter work, not production deployment or W1 acceptance.
+
+### Provider selection and inventory reconciliation
+
+- PR #1481 selected Supabase PostgreSQL as the first managed persistence provider for the TIA MVP; merged as `68c55cf0ebfa9da3bad5409a67c047a546b8958e`. Selection does not imply schema application, credentials, data transfer or deployment.
+- PR #1485 reconciled the DB2-L direct-SQLite inventory against current main; merged as `ee0572d94e1db8fd71efe48fbe258a9fb269f796`.
+- PR #1486 documented the governed PostgreSQL Discovery write-path prerequisite; merged. Its later implementation status is superseded by PRs #1487–#1491 below.
+- PR #1489 updated the DB2-L implementation record with the merged task-claim and Discovery destination slices.
+- PR #1492 updated that record again with the ToolBroker connection-lifecycle fix and real Foundation workforce integration.
+
+### PostgreSQL governed task claim and Discovery destination
+
+- PR #1487 merged as `d03facf6685c5075023aae81d6e1c477e0c697f7`. `PostgreSQLAgentTaskStore` now composes the existing PostgreSQL Foundation workforce port and Group capability repository using exact-connection checks. Candidate revalidation, capacity reservation, task claim, selected worker, attempt ID, fencing generation and attempt history share the caller-owned transaction. Capacity is reconciled/released on retry, completion, terminal outcomes and lease expiry. Live attempt validation is implemented; initial alternate claims remain opt-in and disabled by default.
+- PR #1488 merged as `351ee45297701fa3f629031b25e0eb7e4db9c180`. Added explicit-injection `PostgreSQLDiscoveryCandidateToolAdapter`. It locks/revalidates task, worker/attempt/fence, immutable policy, started invocation/payload digest and exact Business-scoped IN_DISCOVERY TradeRequest before inserting via the existing natural key. Added caller-transaction-owned `get_for_business_for_update`; no schema change or second effect journal.
+- PR #1490 merged as `41e5620fe51081f3ae11f501735332ee5d18cf2f`. Standalone PostgreSQL lease/attempt checks now own a short read transaction only when idle and join an existing caller transaction otherwise. ToolBroker integration tests prove success/completion and lost destination commit acknowledgement -> outcome_unknown -> replay blocked.
+- PR #1491 merged as `55680c7870c045abe3a3fc0d714d7231e3b25f73`. Real Foundation/Group PostgreSQL integration tests use `PostgreSQLFoundationWorkforceRepository`, `PostgreSQLFoundationWorkforcePort`, `PostgreSQLAgentCapabilityRepository` and `TIAWorkforceCandidateResolver`. They prove exact Business assignment, active virtual identity, principal binding, capability evidence, capacity reservation, task lease/fencing and same-connection fenced invocation claim; retry releases capacity and wrong Business scope fails closed.
+- Exact-head PostgreSQL conformance progression: PR #1488 **488 passed**, PR #1490 **490 passed**, PR #1491 **492 passed**. Associated TIA Agent Runtime/Discovery, Final Enterprise Batch, Census and Project Activity Ledger checks succeeded as recorded in the respective PRs.
+
+### Current-main SQLite/PostgreSQL source inventory
+
+A current source search returns 21 TIA modules with direct `sqlite3` imports. Twenty domain/runtime-store modules have corresponding PostgreSQL implementations; the remaining direct-SQLite module without a PostgreSQL counterpart is `src/tia/agents/runtime.py`, the SQLite-specific composition root. PostgreSQL counterparts now include risk review, commercial analysis, operational analysis, discovery destination, research links, offers, requests, companies, evidence, outreach, reporting, verification, task/invocation/model-usage/reconciliation stores. Two `executescript` initializers remain in SQLite reference reconciliation/usage-overrun stores; PostgreSQL counterparts exist. This source-search inventory is not a complete indirect connection census or behavioral-parity proof.
+
+### Current blockers and operating boundaries
+
+- The PostgreSQL task-claim → real Foundation/Group resolver → fenced invocation ledger → ToolBroker → Discovery destination reference path is now tested. It is not a production runtime composition.
+- Remaining DB2-L acceptance is the Foundation/TIA audit and Unit-of-Work proof: trusted actor/role/employee binding, exact scope authorization, typed append acknowledgement, exact event-ID read-back/recovery, complete history/witness semantics, cross-store transaction ownership and independent failure-domain evidence.
+- `FoundationRegistryToolAuditSink` and the D05/D02/D04 audit decisions remain separate from the successful destination-write tests. Do not infer W1 audit closure from ToolBroker invocation-ledger tests.
+- PostgreSQL risk/commercial/operational-analysis repositories already exist; do not create duplicate adapters merely because SQLite reference modules remain.
+- W1 / Issue #521 remains OPEN / BLOCKING; TIA production gate / Issue #455 remains OPEN. Issue #1358 remains open until its full cross-store audit/UoW and runtime-composition acceptance criteria are satisfied.
+- No production ToolRegistry/runtime activation, Supabase schema application, credentials, live provider, paid usage, external transfer, supplier outreach, deployment or gate waiver was performed.
+
+**Next bounded direction:** continue source-to-sink Foundation audit/UoW characterization and reference composition design only within accepted contracts. Do not activate production runtime or cross W1/#521 and #455 gates.

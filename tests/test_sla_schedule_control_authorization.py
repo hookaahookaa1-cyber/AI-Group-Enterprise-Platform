@@ -9,6 +9,7 @@ from ai_group_platform.events import SQLiteEventOutbox
 from ai_group_platform.publisher import ContractAwarePublisher
 from ai_group_platform.scheduler import MisfirePolicy, RecurringSchedule, RecurringScheduler
 from group_foundation.errors import AccessDeniedError
+from group_foundation.application import FoundationApplication
 
 
 class Principal:
@@ -29,13 +30,14 @@ class RequestGuard:
         yield Context()
 
 
-class AccessController:
+class Foundation(FoundationApplication):
     def __init__(self, *, deny=False):
+        super().__init__()
         self.deny = deny
         self.calls = []
 
-    def require(self, actor_id, permission, business_id):
-        self.calls.append((actor_id, permission, business_id))
+    def check_business_access_as(self, context, *, permission, business_id):
+        self.calls.append((context.principal.employee_id, permission, business_id))
         if self.deny:
             raise AccessDeniedError("denied")
 
@@ -52,9 +54,9 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         scheduler = RecurringScheduler(publisher)
         self.runtime = type("Runtime", (), {"scheduler": scheduler})()
         self.guard = RequestGuard()
-        self.access = AccessController()
+        self.foundation = Foundation()
         self.service = AuthorizedPlatformCommandService(
-            self.runtime, self.guard, self.access,
+            self.runtime, self.guard, self.foundation,
         )
         self.request = type("Request", (), {"actor_id": "UNTRUSTED-SPOOF"})()
         now = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
@@ -85,11 +87,11 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
             reason_code="TEST_COMPLETE", idempotency_key="disable-1",
         ))
         self.assertEqual(self.enabled("SCH-1"), 0)
-        self.assertEqual(self.access.calls, [
+        self.assertEqual(self.foundation.calls, [
             ("EMP-TRUSTED", "platform.schedule.manage", "BUS-1"),
             ("EMP-TRUSTED", "platform.schedule.manage", "BUS-1"),
         ])
-        self.assertNotEqual(self.access.calls[0][0], self.request.actor_id)
+        self.assertNotEqual(self.foundation.calls[0][0], self.request.actor_id)
 
     def test_schedule_from_another_business_cannot_be_mutated(self):
         self.assertFalse(self.service.set_schedule_enabled(
@@ -100,7 +102,7 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.enabled("SCH-2"), 0)
 
     def test_denied_permission_prevents_schedule_state_change(self):
-        self.access.deny = True
+        self.foundation.deny = True
         with self.assertRaises(AccessDeniedError):
             self.service.set_schedule_enabled(
                 self.request, "SCH-1", "BUS-1", enabled=True,
@@ -120,7 +122,7 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
                 reason_code="INVALID", idempotency_key="invalid",
             )
         self.assertEqual(self.guard.calls, 0)
-        self.assertEqual(self.access.calls, [])
+        self.assertEqual(self.foundation.calls, [])
 
     def test_control_action_is_audited_and_idempotent(self):
         kwargs = dict(
@@ -197,17 +199,17 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         self.assertIsNone(self.service.get_schedule_status(
             self.request, "SCH-1", "BUS-2",
         ))
-        self.assertEqual(self.access.calls[-2:], [
+        self.assertEqual(self.foundation.calls[-2:], [
             ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-1"),
             ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-2"),
         ])
 
     def test_schedule_status_denial_prevents_store_read(self):
-        self.access.deny = True
+        self.foundation.deny = True
         with self.assertRaises(AccessDeniedError):
             self.service.get_schedule_status(self.request, "SCH-1", "BUS-1")
         self.assertEqual(self.guard.calls, 1)
-        self.assertEqual(self.access.calls, [
+        self.assertEqual(self.foundation.calls, [
             ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-1"),
         ])
 
@@ -229,24 +231,24 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
             ),
             (),
         )
-        self.assertEqual(self.access.calls[-2:], [
+        self.assertEqual(self.foundation.calls[-2:], [
             ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-1"),
             ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-2"),
         ])
 
     def test_schedule_control_history_denial_and_invalid_limit_fail_closed(self):
-        self.access.deny = True
+        self.foundation.deny = True
         with self.assertRaises(AccessDeniedError):
             self.service.list_schedule_control_history(
                 self.request, "SCH-1", "BUS-1", limit=10,
             )
-        self.access.deny = False
-        calls_before = len(self.access.calls)
+        self.foundation.deny = False
+        calls_before = len(self.foundation.calls)
         with self.assertRaises(ValueError):
             self.service.list_schedule_control_history(
                 self.request, "SCH-1", "BUS-1", limit=101,
             )
-        self.assertEqual(len(self.access.calls), calls_before)
+        self.assertEqual(len(self.foundation.calls), calls_before)
 
 
 if __name__ == "__main__":

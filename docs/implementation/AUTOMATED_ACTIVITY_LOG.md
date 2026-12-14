@@ -25281,3 +25281,11 @@
 - `54fef3b5f556` docs(tia): clarify interim role substitution in delegation
 
 <!-- activity-event:push:54fef3b5f55632579ed8a42342c794815b5764f8 -->
+
+## 2026-12-14T04:18:17.449Z — Push to refs/heads/docs/owner-decision-unstaffed-interim-role-substitution: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f376a8207128` docs(agents): correct mandatory source order and numbering
+
+<!-- activity-event:push:f376a8207128c142cf528999b6294ece9327f473 -->

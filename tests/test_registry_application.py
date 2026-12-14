@@ -31,6 +31,9 @@ class RegistryApplicationTests(unittest.TestCase):
         self.assertEqual({"BUS-TIA", "BUS-INV"}, {item.business_id for item in businesses})
         self.assertNotEqual(businesses[0].business_id, businesses[1].business_id)
 
+    def test_application_does_not_expose_raw_actor_authorization_facade(self):
+        self.assertFalse(hasattr(self.app, "check_business_access"))
+
     def test_user_granted_access_to_one_business_cannot_access_the_other(self):
         self.app.grant_business_access(
             grant_id="GRANT-TIA-READ", subject_id="EMP-002",

@@ -12,6 +12,7 @@ import threading
 import time
 from typing import Callable, Mapping
 
+from .execution import AgentExecutionContext
 from .model_runtime import (
     ModelAdapter,
     ModelCancellationAcknowledgement,
@@ -244,7 +245,7 @@ class PooledModelAdapter:
         return await self._adapter.assert_target(binding)
 
     async def generate(
-        self, request: ModelRequest, *, execution_context,
+        self, request: ModelRequest, *, execution_context: AgentExecutionContext,
     ) -> ModelResponse:
         binding = request.target_binding
         if binding is None or (binding.provider_id, binding.model_id) != (

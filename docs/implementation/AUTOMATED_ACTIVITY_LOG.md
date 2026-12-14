@@ -1761,3 +1761,14 @@
 - `0b5a808f7d7c` docs(tia): record exact-head logical replication CI evidence
 
 <!-- activity-event:push:0b5a808f7d7cda5858b3cd366ae893af194baf80 -->
+
+## 2026-12-14T22:28:06.511Z — PR #1530 synchronize: feat(tia): add DB3 logical replication CI and recovery baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0b5a808f7d7cda5858b3cd366ae893af194baf80
+- Base: main
+- Merged: false
+- Merge commit: 32ed45dafc65afff35d99f820e8d053705255efc
+
+<!-- activity-event:pull_request:synchronize:5831687978:0b5a808f7d7cda5858b3cd366ae893af194baf80 -->

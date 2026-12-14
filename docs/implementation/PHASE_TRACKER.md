@@ -3837,3 +3837,11 @@ PR #1511 merged as `1a849dd520472899c730fac2eaddac373f3c45ce`. The public `Found
 Exact-head checks succeeded: Final Enterprise Batch **1,054 passed**; PostgreSQL conformance **492 passed**; W1 FND-039–042 workload authentication, W1 EC-06 Owner Registry, W1 D05 AST census and Project Activity Ledger all succeeded. This is a narrow actor-provenance hardening increment, not W1 acceptance.
 
 **Gate status unchanged:** W0 ACTIVE / NOT CLOSED; W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED. Six injected AccessController callers, 38 injected require_scope bindings and all 11 D05 EC-02 rows remain unresolved/UNKNOWN. D01 durable denial-gap visibility still depends on trusted system identity and Owner-reserved failure-domain topology.
+
+
+## TIA shared AI MVP reconciliation — 14 December 2026
+
+- PR #1481 merged at 68c55cf0ebfa9da3bad5409a67c047a546b8958e; Supabase PostgreSQL is the selected first TIA MVP persistence target through generic PostgreSQL/psycopg adapters. No schema or credential change was made.
+- PR #1482 merged at bba08e0bda4e51d09faf21cb663a20f91dd95864; per-model/per-quota-scope pool admission and cooldown are implemented as process-local reference behavior, not distributed quota coordination.
+- WP-A is not complete: trusted requester-project attribution, provider account/project/quota binding, Google adapter and JIT secret-resolution context bridge remain to be implemented and tested. No live key/provider call is authorized or ready.
+- Gate status unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; TIA production/#455 remains gated.

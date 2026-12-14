@@ -78,6 +78,7 @@ on:
       - "tests/test_tia_model_usage_governance.py"
       - "tests/test_tia_postgres_model_usage_audit.py"
       - "tests/test_tia_postgres_reconciliation.py"
+      - "tests/test_tia_postgres_logical_replication.py"
       - "tests/test_platform_postgres_usage.py"
       - "tests/test_tia_postgres_agent_task_store.py"
       - "tests/test_tia_postgres_discovery_tool_adapter.py"
@@ -157,8 +158,22 @@ permissions:
 jobs:
   postgres-conformance:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     services:
+      postgres-publisher:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tia_pub
+          POSTGRES_PASSWORD: tia_pub
+          POSTGRES_DB: tia_pub
+          POSTGRES_INITDB_ARGS: "--set=wal_level=logical --set=max_replication_slots=10 --set=max_wal_senders=10"
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U tia_pub -d tia_pub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
       postgres:
         image: postgres:17
         env:
@@ -187,6 +202,8 @@ jobs:
           PYTHONPATH: src:tests
           TIA_POSTGRES_DSN: postgresql://tia_test:tia_test@localhost:5432/tia_test
           AI_GROUP_POSTGRES_DSN: postgresql://tia_test:tia_test@localhost:5432/tia_test
+          TIA_PG_PUBLISHER_DSN: postgresql://tia_pub:tia_pub@localhost:5433/tia_pub
+          TIA_PG_SUBSCRIPTION_CONNINFO: host=postgres-publisher port=5432 dbname=tia_pub user=tia_repl password=tia_repl
         run: |
           python -m pytest -v \
             tests/test_tia_rfq_conformance.py \

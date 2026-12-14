@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
-from typing import Any
+from typing import Any, Callable
 from uuid import uuid4
 
 from group_foundation.models import Scope
@@ -26,7 +26,10 @@ from .task_store import (
 class PostgreSQLAgentTaskStore:
     """PostgreSQL task store; caller owns the connection and transaction boundary."""
 
-    def __init__(self, connection: Any, *, lease_seconds: int = 60, max_attempts: int = 3):
+    def __init__(
+        self, connection: Any, *, lease_seconds: int = 60, max_attempts: int = 3,
+        clock: Callable[[], datetime] | None = None,
+    ):
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
             raise TypeError("a caller-managed psycopg connection is required")
         if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or lease_seconds < 1:
@@ -39,10 +42,19 @@ class PostgreSQLAgentTaskStore:
         self.allow_initial_alternate_claims = False
         self.lease_seconds = lease_seconds
         self.max_attempts = max_attempts
+        if clock is not None and not callable(clock):
+            raise TypeError("clock must be callable when supplied")
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
 
     @property
     def connection(self):
         return self._connection
+
+    def _instant(self, now: datetime | None = None) -> datetime:
+        instant = now if now is not None else self._clock()
+        if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
+            raise ValueError("task-store clock must return a timezone-aware datetime")
+        return instant
 
     @staticmethod
     def _json(value):
@@ -71,7 +83,7 @@ class PostgreSQLAgentTaskStore:
         limit = min(self.max_attempts if max_attempts is None else max_attempts, task.attempt_limit)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 10:
             raise ValueError("max_attempts must be between 1 and 10")
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
         if task.deadline_at <= instant:
             raise ValueError("cannot enqueue a task whose deadline has passed")
         raw = _encode_task(task)
@@ -181,7 +193,7 @@ class PostgreSQLAgentTaskStore:
             raise ValueError("claim limit must be between 1 and 100")
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
         leases = []
         with self._connection.transaction():
             with self._connection.cursor() as cur:
@@ -347,7 +359,7 @@ class PostgreSQLAgentTaskStore:
         return _decode_task(json.dumps(task_raw, ensure_ascii=False))
 
     def renew(self, task_id, claim_token, *, now=None, fencing_generation=None):
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 task = self._owned(cur, task_id, claim_token, instant, fencing_generation)
@@ -362,7 +374,7 @@ class PostgreSQLAgentTaskStore:
         return expiry
 
     def complete(self, task_id, claim_token, result, *, now=None, fencing_generation=None):
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 task = self._owned(cur, task_id, claim_token, instant, fencing_generation)
@@ -379,7 +391,7 @@ class PostgreSQLAgentTaskStore:
     def _terminal(self, task_id, claim_token, *, state, event_type, error_code, now=None, fencing_generation=None):
         if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
             raise ValueError("error_code must be non-empty text <=128 characters")
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 self._owned(cur, task_id, claim_token, instant, fencing_generation)
@@ -394,7 +406,7 @@ class PostgreSQLAgentTaskStore:
     def retry(self, task_id, claim_token, *, error_code, now=None, delay_seconds=0, fencing_generation=None):
         if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, int) or delay_seconds < 0:
             raise ValueError("delay_seconds must be a non-negative integer")
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 task = self._owned(cur, task_id, claim_token, instant, fencing_generation)
@@ -424,7 +436,7 @@ class PostgreSQLAgentTaskStore:
                        fencing_generation=fencing_generation)
 
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
 
         def read_current():
             with self._connection.cursor() as cur:
@@ -452,7 +464,7 @@ class PostgreSQLAgentTaskStore:
             raise ValueError("attempt_id must be non-empty text")
         if isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int) or fencing_generation < 1:
             raise ValueError("fencing_generation must be a positive integer")
-        instant = now or datetime.now(timezone.utc)
+        instant = self._instant(now)
 
         def read_current():
             with self._connection.cursor() as cur:

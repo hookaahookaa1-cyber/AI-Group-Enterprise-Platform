@@ -500,6 +500,50 @@ class ToolBrokerTests(unittest.TestCase):
             (context.task.task_id,),
         ).fetchone())
 
+    def test_destination_fence_denial_audit_failure_keeps_adapter_unentered(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-denial-audit-failure",
+            fencing_generation=11, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "candidate.create", "DiscoveryProfile",
+            "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
+        )
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        audit = FakeAudit(
+            fail_outcome="not_executed_destination_fence_unavailable",
+            fail_before_append=True,
+        )
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+
+        with self.assertRaisesRegex(
+            ToolBrokerError, "Destination fence is unavailable and its denial audit failed",
+        ):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {"candidate": "sentinel"},
+                idempotency_key="unfenced-write-audit-failure",
+            ))
+
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+        self.assertIsNone(ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
     def test_human_approval_does_not_replace_destination_fencing_for_governed_external_effect(self):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         policy = AgentExecutionPolicy(

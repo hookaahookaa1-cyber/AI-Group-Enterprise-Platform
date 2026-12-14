@@ -35,9 +35,6 @@ from tia.agents.workforce_candidates import (
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
-NOW = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
-NOW_TEXT = "2026-12-14T12:00:00+00:00"
-EXPIRES_TEXT = "2027-12-14T12:00:00+00:00"
 WORKER = "EMP-TIA-001"
 GROUP = "GRP-TIA-001"
 COMPANY = "CO-TIA-001"
@@ -61,7 +58,12 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.connection.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
         self.connection.commit()
 
-        self.task_store = PostgreSQLAgentTaskStore(self.connection, lease_seconds=30, max_attempts=3)
+        self.now = datetime.now(timezone.utc)
+        self.now_text = self.now.isoformat()
+        self.expires_text = (self.now + timedelta(days=365)).isoformat()
+        self.task_store = PostgreSQLAgentTaskStore(
+            self.connection, lease_seconds=30, max_attempts=3, clock=lambda: self.now,
+        )
         self.invocation_ledger = PostgreSQLTIAToolInvocationLedger(self.connection)
         self._seed_foundation()
         self._seed_capability()
@@ -71,7 +73,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             assignment_verifier=FoundationExactWorkforceAssignmentVerifier(self.workforce_port),
             profile_repository=self.capabilities,
             matching_engine=AgentCapabilityMatchingEngine(),
-            clock=lambda: NOW,
+            clock=lambda: self.now,
         )
         self.task_store.configure_workforce_candidate_resolution(self.resolver, required=True)
 
@@ -102,12 +104,12 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
     def _seed_capability(self, *, max_concurrent_tasks=2):
         capability = AgentCapabilityEvidence(
             "candidate.create", "suite:capability-v1", "run:capability-001",
-            ("D03-EVIDENCE-001",), AgentEvidenceStatus.VERIFIED, NOW_TEXT, EXPIRES_TEXT,
+            ("D03-EVIDENCE-001",), AgentEvidenceStatus.VERIFIED, self.now_text, self.expires_text,
         )
         competency = AgentCompetencyEvidence(
             "trade.research", ProficiencyLevel.BASIC, "suite:competency-v1",
             "run:competency-001", ("D03-EVIDENCE-002",),
-            AgentEvidenceStatus.VERIFIED, NOW_TEXT, EXPIRES_TEXT,
+            AgentEvidenceStatus.VERIFIED, self.now_text, self.expires_text,
         )
         profile = AgentCapabilityProfile(
             employee_id=WORKER,
@@ -119,8 +121,8 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             competencies=(competency,),
             supported_locales=("en", "ar"),
             max_concurrent_tasks=max_concurrent_tasks,
-            last_evaluated_at=NOW_TEXT,
-            updated_at=NOW_TEXT,
+            last_evaluated_at=self.now_text,
+            updated_at=self.now_text,
             model_profile_ref="model-profile:tia-discovery-v1",
             version=1,
         )
@@ -149,16 +151,16 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             input_payload={"product": "fish oil"},
             expected_output_contract="SourcedCandidateSet",
             idempotency_key=f"idem:{task_id}",
-            created_at=NOW - timedelta(seconds=1),
-            deadline_at=NOW + timedelta(minutes=5),
+            created_at=self.now - timedelta(seconds=1),
+            deadline_at=self.now + timedelta(minutes=5),
             requested_capabilities=("candidate.create",),
             execution_policy=policy,
         )
 
     def test_real_foundation_and_group_capability_ports_claim_atomically(self):
         task = self._task()
-        self.assertTrue(self.task_store.enqueue(task, now=NOW))
-        leases = self.task_store.claim(now=NOW, worker_id=WORKER)
+        self.assertTrue(self.task_store.enqueue(task, now=self.now))
+        leases = self.task_store.claim(now=self.now, worker_id=WORKER)
         self.assertEqual(len(leases), 1)
         lease = leases[0]
         self.assertEqual(lease.worker_id, WORKER)
@@ -166,7 +168,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertTrue(lease.attempt_id)
         self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 1)
         self.assertTrue(self.task_store.is_attempt_current(
-            task.task_id, WORKER, lease.attempt_id, lease.fencing_generation, now=NOW,
+            task.task_id, WORKER, lease.attempt_id, lease.fencing_generation, now=self.now,
         ))
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
@@ -191,20 +193,20 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
 
         self.task_store.retry(
             task.task_id, lease.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
-            now=NOW + timedelta(seconds=1), fencing_generation=lease.fencing_generation,
+            now=self.now + timedelta(seconds=1), fencing_generation=lease.fencing_generation,
         )
         self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)
         self.assertFalse(self.task_store.is_attempt_current(
             task.task_id, WORKER, lease.attempt_id, lease.fencing_generation,
-            now=NOW + timedelta(seconds=2),
+            now=self.now + timedelta(seconds=2),
         ))
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
     def test_wrong_business_assignment_fails_closed_without_capacity_reservation(self):
         wrong_scope = Scope(GROUP, company_id=COMPANY, business_id="BUS-OTHER")
         task = self._task(task_id="TIA-PG-GOV-WRONG-SCOPE", scope=wrong_scope)
-        self.assertTrue(self.task_store.enqueue(task, now=NOW))
-        leases = self.task_store.claim(now=NOW, worker_id=WORKER)
+        self.assertTrue(self.task_store.enqueue(task, now=self.now))
+        leases = self.task_store.claim(now=self.now, worker_id=WORKER)
         self.assertEqual(leases, ())
         self.assertEqual(self.capabilities.active_task_count(WORKER, wrong_scope), 0)
         stored = self.task_store.get(task.task_id)

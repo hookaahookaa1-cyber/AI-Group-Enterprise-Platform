@@ -2197,3 +2197,12 @@ Latest merged WP-A increments:
 Exact-head evidence for PR #1517: TIA Runtime 232 passed; Final Enterprise Batch 1,055 passed (0 failures/errors/skips); W1 D05 AST Census 4 passed; Activity Ledger succeeded.
 
 Next safe WP-A work: locate the authoritative Group consuming-project identity source without reusing D03 ResearchProject IDs; implement a concrete adapter that uses the Foundation JIT secret gateway with the supplied trusted context and logical secret reference; add deterministic non-billable conformance tests. No live provider credential or smoke test until those contracts/harness are accepted. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.
+
+ 
+## Latest WP-A checkpoint — 14 December 2026
+
+PR #1518 merged as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. The provider-neutral `FoundationJITModelAdapter` resolves the configured logical alias through `TIAFoundationSecretGateway` only at adapter invocation time, using the trusted `AgentExecutionContext` and persisted model attempt. It validates exact Business scope and passes `SecretMaterial` separately to the provider adapter. The focused TIA Agent Runtime workflow now includes the gateway/adapter test module.
+
+Exact-head checks: TIA Runtime 241 passed; Final Enterprise Batch 1,055 passed (0 failures/errors/skips); W1 D05 AST Census 4 passed; Project Activity Ledger succeeded.
+
+Remaining: no concrete provider adapter or approved secret grant/custody; no trusted requester-project identity source has been established; no deterministic non-billable provider transport harness. Do not request or use a live Google key. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; TIA production/#455 remains gated.

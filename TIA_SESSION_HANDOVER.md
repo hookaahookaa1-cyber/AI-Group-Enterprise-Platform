@@ -689,3 +689,17 @@ PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`.
 - A future Business with multiple independently attributed projects needs an explicit Group identity/mapping contract.
 
 Exact PR-head `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Runtime **242 passed**; Final Enterprise Batch **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census **4 passed**; Project Activity Ledger succeeded. No live provider credential/call, paid use or production activation.
+
+## TIA WP-A Gemini Interactions adapter — 14 December 2026
+
+A delegated engineering decision is recorded in `docs/implementation/DEC-TIA-WPA-001_GEMINI_INTERACTIONS_ADAPTER.md` and `docs/governance/DECISION_REGISTER.md`. The new branch `tia/wp-a-gemini-free-adapter-20261214` adds `GeminiInteractionsAdapter` for `gemini-3.5-flash-lite` through the current Interactions API (`gemini.interactions.create`), with stateless `store=false` requests. The adapter is designed to sit behind `FoundationJITModelAdapter`; it receives only exact Business-scoped `SecretMaterial` at invocation time and does not retain credentials.
+
+Changed paths: `src/tia/agents/gemini_model_adapter.py`, `tests/test_tia_model_gemini_adapter.py`, `pyproject.toml`, `.github/workflows/tia-agent-tests.yml`, `docs/architecture/ADR-004-GEMINI-MODEL-POOLS.md`, `docs/governance/DECISION_REGISTER.md`, `docs/implementation/DEC-TIA-WPA-001_GEMINI_INTERACTIONS_ADAPTER.md`, and the integrated execution/adapter documentation. The workflow explicitly runs the new focused test module. The optional `gemini` extra supplies `httpx`; it is not a core dependency.
+
+At this checkpoint no API key was provisioned, no live Google request or external data transfer occurred, no paid path was enabled, and the adapter is not wired into a production runtime. Exact-head GitHub Actions results are pending PR creation/review. Next: validate focused TIA Agent Runtime and Final Enterprise Batch on the exact PR head; then complete registry/runtime composition and provider eligibility/secret-grant gates without bypassing W0/W1/#521 or TIA #455.
+
+The Interactions API is selected because current Google documentation marks it as the recommended interface for new integrations and `generateContent` as legacy (though still supported). The advanced `gemini-3.6-flash` candidate remains unimplemented pending explicit project/model eligibility and quota evidence; it is not a fallback. `store=false` is not a data-transfer authorization.
+
+## WP-A Gemini adapter CI evidence — 14 December 2026
+
+On code head `59b6926bac691b9e15c8ed8ced7010df7467894d` (PR #1520): TIA Agent Runtime workflow #49338230764 **SUCCESS — 253 tests passed**; Final Enterprise Batch #49338230669 **SUCCESS — 1,055 tests passed**; W1 D05 AST Census #49338230725 **SUCCESS**; Audit Witness Conformance #49338231054 **SUCCESS**; Project Activity Ledger #49338230701 **SUCCESS**. PostgreSQL Persistence Conformance #49338230797 **FAILED — 8 failed / 484 passed**, with stale/expired worker-attempt lease rejections in PostgreSQL discovery-tool and governed-workforce integration tests. This failure is outside the PR's changed code paths and is separately recorded on Issue #1358; it remains a real acceptance blocker and is not waived. Local test execution was unavailable because this environment could not resolve GitHub DNS for a clone. No live provider or production action occurred.

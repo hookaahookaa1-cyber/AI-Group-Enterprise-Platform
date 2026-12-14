@@ -408,3 +408,15 @@ PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. `ModelExecutionTa
 Exact-head `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Agent Runtime #49328361906 **242 passed**; Final Enterprise Batch #49328361877 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49328361931 **4 passed**; Project Activity Ledger #49328361843 succeeded.
 
 The current TIA consumer identity is the trusted Business ID. Future separate projects inside a Business require a distinct approved Group identity/mapping contract. D03 ResearchProject IDs remain out of scope.
+
+## WP-A concrete Gemini Interactions adapter — 14 December 2026
+
+Delegated implementation decision `DEC-TIA-WPA-001` selects the current Gemini Interactions API (`gemini.interactions.create`) rather than the legacy `generateContent` surface for the new adapter. The implementation branch adds `GeminiInteractionsAdapter` for the approved default model `gemini-3.5-flash-lite`, stateless requests (`store=false`), exact Business-scoped Foundation JIT secret material, an injectable HTTP transport, optional `httpx` runtime extra, and deterministic tests. The advanced `gemini-3.6-flash` target remains a separate candidate; it is not enabled by this adapter and no fallback is introduced.
+
+The focused TIA Agent Runtime workflow was updated to run `tests.test_tia_model_gemini_adapter`. The PR must provide exact-head CI evidence before this increment is accepted. This code does not provision a key, activate the provider, perform a live call, transfer real TIA data, enable paid usage, or compose the adapter into production runtime. `store=false` is provider-retention minimization, not permission to send restricted data.
+
+The adapter normalizes 429 rate-limit responses separately from quota restrictions, maps 402 billing and 401/403 access failures distinctly, and preserves 5xx/transport/cancellation as uncertain outcomes. Provider usage metadata remains diagnostic; no authenticated usage receipt is emitted. Process-local pool coordination and all W0/W1/TIA production gates remain unchanged.
+
+## WP-A Gemini adapter CI evidence — 14 December 2026
+
+On code head `59b6926bac691b9e15c8ed8ced7010df7467894d` (PR #1520): TIA Agent Runtime workflow #49338230764 **SUCCESS — 253 tests passed**; Final Enterprise Batch #49338230669 **SUCCESS — 1,055 tests passed**; W1 D05 AST Census #49338230725 **SUCCESS**; Audit Witness Conformance #49338231054 **SUCCESS**; Project Activity Ledger #49338230701 **SUCCESS**. PostgreSQL Persistence Conformance #49338230797 **FAILED — 8 failed / 484 passed**, with stale/expired worker-attempt lease rejections in PostgreSQL discovery-tool and governed-workforce integration tests. This failure is outside the PR's changed code paths and is separately recorded on Issue #1358; it remains a real acceptance blocker and is not waived. Local test execution was unavailable because this environment could not resolve GitHub DNS for a clone. No live provider or production action occurred.

@@ -45,6 +45,7 @@ jobs:
         run: |
           python -m unittest -v \
             tests.test_tia_model_provider_registry \
+            tests.test_tia_model_gemini_adapter \
             tests.test_tia_model_invocation_ledger \
             tests.test_tia_model_routing \
             tests.test_tia_model_runtime \

@@ -26101,3 +26101,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/wp-a-execution-context-bridge-20261214:c5b8a3c31e45e804b98f8f9d2d2f45468a99f05d -->
+
+## 2026-12-14T15:33:07.612Z — Push to refs/heads/tia/wp-a-execution-context-bridge-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `34e96183a98b` Pass trusted execution context to TIA model adapters
+
+<!-- activity-event:push:34e96183a98b550655bd15d126e742e9f6608908 -->

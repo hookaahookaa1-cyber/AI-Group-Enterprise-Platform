@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from tia.agents.model_pool import (
     ModelPoolConfig,
+    ModelPoolConfigurationError,
     ModelPoolKey,
     ModelPoolManager,
     ModelPoolUnavailable,
@@ -147,7 +148,7 @@ class ModelPoolManagerTests(unittest.TestCase):
             max_output_tokens=128, deadline_at=datetime.now(timezone.utc) + timedelta(minutes=1),
             target_binding=binding,
         )
-        with self.assertRaisesRegex(Exception, "quota scope"):
+        with self.assertRaisesRegex(ModelPoolConfigurationError, "quota scope"):
             asyncio.run(pooled.generate(request, execution_context=object()))
         self.assertEqual(adapter.calls, 0)
 

@@ -71,6 +71,15 @@ class PostgreSQLTradeRequestRepository:
             (request_id, business_id),
         )
 
+    def get_for_business_for_update(self, request_id: str, *, business_id: str) -> TradeRequest:
+        """Read the exact Business request while holding its row lock in the caller transaction."""
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        return self._fetch_one(
+            "SELECT record_json FROM tia_trade_requests WHERE request_id = %s AND business_id = %s FOR UPDATE",
+            (request_id, business_id),
+        )
+
     def save(self, request: TradeRequest, *, expected_version: int) -> TradeRequest:
         if not isinstance(request, TradeRequest):
             raise TypeError("request must be a TradeRequest")

@@ -15,6 +15,7 @@ from tia.provider_registry import (
     ProviderContract, ProviderKind, ProviderRegistration, ProviderRegistryError,
     TIAProviderRegistry,
 )
+from .postgres_tool_adapter import PostgreSQLDiscoveryCandidateToolAdapter
 from .tool_adapter import (
     DISCOVERY_CANDIDATE_TOOL_ID,
     DISCOVERY_CANDIDATE_INPUT_CONTRACT,
@@ -31,7 +32,7 @@ __all__ = [
     "DISCOVERY_POSTGRES_MIGRATIONS",
     "DiscoveryCandidateDuplicate", "DiscoveryCandidateNotFound",
     "DISCOVERY_CANDIDATE_TOOL_ID", "DISCOVERY_CANDIDATE_INPUT_CONTRACT",
-    "DISCOVERY_CANDIDATE_OUTPUT_CONTRACT", "SQLiteDiscoveryCandidateToolAdapter",
+    "DISCOVERY_CANDIDATE_OUTPUT_CONTRACT", "SQLiteDiscoveryCandidateToolAdapter", "PostgreSQLDiscoveryCandidateToolAdapter",
     "discovery_candidate_tool_spec",
     "ProviderContract", "ProviderKind", "ProviderRegistration",
     "ProviderRegistryError", "TIAProviderRegistry",

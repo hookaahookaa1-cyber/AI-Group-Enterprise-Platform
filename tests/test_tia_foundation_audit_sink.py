@@ -86,5 +86,66 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
             ))
 
 
+    def test_rejects_blank_required_and_optional_metadata_before_append(self):
+        required_fields = (
+            "actor_id", "task_id", "correlation_id", "tool_id",
+            "idempotency_key", "payload_digest", "outcome",
+        )
+        for field in required_fields:
+            with self.subTest(field=field):
+                repository = InMemoryRegistryRepository()
+                sink = FoundationRegistryToolAuditSink(repository)
+                kwargs = dict(
+                    actor_id="tia.agent.discovery",
+                    task_id="TASK-AUDIT-VALIDATION",
+                    correlation_id="corr-audit-validation",
+                    scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+                    tool_id="search-provider@1.0",
+                    idempotency_key="idem-audit-validation",
+                    approval_ref=None,
+                    payload_digest="sha256:abc123",
+                    outcome="completed",
+                )
+                kwargs[field] = "   "
+                with self.assertRaisesRegex(ValueError, field):
+                    asyncio.run(sink.record_attempt(**kwargs))
+                self.assertEqual(
+                    repository.list_audit_events(
+                        correlation_id="corr-audit-validation",
+                        resource_type="tia_tool_invocation",
+                        resource_id="TASK-AUDIT-VALIDATION",
+                    ),
+                    [],
+                )
+
+        for field in ("approval_ref", "attempt_id"):
+            with self.subTest(optional_field=field):
+                repository = InMemoryRegistryRepository()
+                sink = FoundationRegistryToolAuditSink(repository)
+                kwargs = dict(
+                    actor_id="tia.agent.discovery",
+                    task_id="TASK-AUDIT-OPTIONAL",
+                    correlation_id="corr-audit-optional",
+                    scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+                    tool_id="search-provider@1.0",
+                    idempotency_key="idem-audit-optional",
+                    approval_ref=None,
+                    payload_digest="sha256:abc123",
+                    outcome="completed",
+                    attempt_id=None,
+                )
+                kwargs[field] = "   "
+                with self.assertRaisesRegex(ValueError, field):
+                    asyncio.run(sink.record_attempt(**kwargs))
+                self.assertEqual(
+                    repository.list_audit_events(
+                        correlation_id="corr-audit-optional",
+                        resource_type="tia_tool_invocation",
+                        resource_id="TASK-AUDIT-OPTIONAL",
+                    ),
+                    [],
+                )
+
+
 if __name__ == "__main__":
     unittest.main()

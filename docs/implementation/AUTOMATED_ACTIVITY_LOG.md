@@ -26837,3 +26837,11 @@
 - `d691f0653eb2` Test exact requesting Business binding and fail-closed mismatch
 
 <!-- activity-event:push:d691f0653eb2ab38b9fb15cd892547f15ac31dfc -->
+
+## 2026-12-14T15:56:26.592Z — Push to refs/heads/tia/wp-a-requesting-business-binding-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a46c063ba44` Import JIT adapter mismatch exception in test
+
+<!-- activity-event:push:9a46c063ba444cb2a274e4e94718a91f2eddbd63 -->

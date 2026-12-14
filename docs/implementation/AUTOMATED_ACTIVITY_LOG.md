@@ -1988,3 +1988,11 @@
 - `651877248e97` feat(tia): add checksummed trade request migration descriptor
 
 <!-- activity-event:push:651877248e9720f3c00ad21304ce6ddaecec4ae4 -->
+
+## 2026-12-14T23:02:43.510Z — Push to refs/heads/feat/tia-primary-postgres-migration-plan: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f9af74e5feb` feat(tia): add ordered business postgres migration plan
+
+<!-- activity-event:push:0f9af74e5febdb538909fdcce7c47e8b74b97b97 -->

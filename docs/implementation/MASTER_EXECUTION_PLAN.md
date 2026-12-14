@@ -3863,3 +3863,12 @@ PR #1518 merged to `main` as `e5f3a19e53dbb8eaadd870c30e3dd7a9c140d43f`. `Founda
 Exact-head validation on `ccea8a17379915fd5b927f66af3e546f0b1e2b8b`: TIA Runtime #49326802456 **241 passed**; Final Enterprise Batch #49326802462 **1,055 passed, 0 failures, 0 errors, 0 skipped**; W1 D05 AST Census #49326802490 **4 passed**; Project Activity Ledger #49326802400 succeeded.
 
 Remaining WP-A: trusted requester-project identity from a proven Group identity boundary; actual provider adapter implementation; explicit secret grant/credential lifecycle; deterministic non-billable provider transport harness; provider conformance and production gates. No live credential, external provider call, paid usage, deployment or production activation. W0/W1/W2–W7 and TIA #455 gates unchanged.
+
+ 
+## TIA WP-A trusted requester Business binding — 14 December 2026
+
+PR #1519 merged to `main` as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The immutable `ModelExecutionTargetBinding` now includes `requesting_business_id`, populated only from the trusted `AgentExecutionContext.task.scope.business_id`. `FoundationJITModelAdapter` rejects any mismatch with the execution context before JIT secret resolution or provider adapter entry. For current TIA, the consumer identity is the Group Business ID; this is distinct from provider account/project/quota identity and does not introduce a parallel Project Registry. D03 ResearchProject IDs are not reused. A future multi-project Business requires a separate approved identity/mapping contract.
+
+Exact-head CI on `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Agent Runtime #49328361906 **242 passed**; Final Enterprise Batch #49328361877 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49328361931 **4 passed**; Project Activity Ledger #49328361843 succeeded.
+
+Remaining WP-A: concrete provider adapter, approved secret grant/custody, deterministic non-billable provider transport conformance and provider-specific receipt trust. No live credential, external call, paid use, deployment or production activation. W0/W1/W2–W7 and #455 gates unchanged.

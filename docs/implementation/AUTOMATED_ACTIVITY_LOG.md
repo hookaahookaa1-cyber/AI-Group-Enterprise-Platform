@@ -275,3 +275,14 @@
 - `cdc4138637a0` test(tia): assert nested diagnostic provider usage metadata
 
 <!-- activity-event:push:cdc4138637a03a33ebedea92171ff6aaf9dc3061 -->
+
+## 2026-12-14T16:53:56.285Z — PR #1522 edited: feat(tia): register Gemini adapter through Foundation JIT
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cdc4138637a03a33ebedea92171ff6aaf9dc3061
+- Base: main
+- Merged: false
+- Merge commit: 93e0fd05bb8e174c1207652afa5e94a28c869f41
+
+<!-- activity-event:pull_request:edited:5826259572:cdc4138637a03a33ebedea92171ff6aaf9dc3061 -->

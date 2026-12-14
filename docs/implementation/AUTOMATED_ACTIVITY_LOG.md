@@ -26157,3 +26157,11 @@
 - `e9ef058bdf75` Type trusted TIA context at model pool boundary
 
 <!-- activity-event:push:e9ef058bdf750f6bc1d2da59a947cdb40482a4b1 -->
+
+## 2026-12-14T15:34:02.979Z — Push to refs/heads/tia/wp-a-execution-context-bridge-20261214: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dead32ad5105` Assert model pool forwards trusted execution context
+
+<!-- activity-event:push:dead32ad5105e3b973e8b2ee1c7ffaa8cae05518 -->

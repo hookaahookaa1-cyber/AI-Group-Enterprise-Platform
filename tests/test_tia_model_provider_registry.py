@@ -927,6 +927,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             self.context.task,
             requested_capabilities=("approved_source.search", "secret.read"),
             deadline_at=now + timedelta(minutes=1),
+            data_classification=DataClassification.INTERNAL,
         )
         context = replace(
             self.context,
@@ -1042,12 +1043,17 @@ class TIAProviderRegistryTests(unittest.TestCase):
             window_end=now + timedelta(hours=1),
             invocation_limit=2,
         ))
+        class TrustedSyntheticResolver:
+            def resolve(self, task):
+                return DataClassification.INTERNAL
+
         executor = RoutedLLMRoleExecutor(
             router=router,
             registry=registry,
             validator=Validator(),
             prompts=safe_prompts,
             invocation_ledger=self.ledger,
+            classification_resolver=TrustedSyntheticResolver(),
             model_usage_guard=guard,
             model_usage_policy_ids={
                 ("BUSINESS-TIA", "google", GEMINI_FREE_MODEL_IDS[0]): "MODEL-POLICY-GEMINI",

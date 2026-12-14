@@ -27379,3 +27379,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5826142586:74102080ff0464f555538bcde7498f511c9f47c8 -->
+
+## 2026-12-14T16:46:03.834Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7706617119
+- First line: The clock-consistency fix is now in [PR #1521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1521). It adds an injectable UTC clock to `PostgreSQLAgentTaskStore` (runtime default remains real UTC) and supplies a d
+
+<!-- activity-event:comment:7706617119 -->

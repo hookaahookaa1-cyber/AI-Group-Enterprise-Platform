@@ -1050,3 +1050,13 @@
 - Merge commit: 4ff3b41f4f865f64a296e5bfcfff9ac755825708
 
 <!-- activity-event:pull_request:closed:5829723567:76e0445f677dd44d517d5a62860826157714ac4f -->
+
+## 2026-12-14T20:17:45.771Z — Issue #417 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7712584226
+- First line: PR #1526 has been squash-merged as `4ff3b41f4f865f64a296e5bfcfff9ac755825708`. It exposes oldest-pending delivery age consistently through the SQLite and PostgreSQL model-usage outbox snapshots and relay batch results. Exact-head CI passed:
+
+<!-- activity-event:comment:7712584226 -->

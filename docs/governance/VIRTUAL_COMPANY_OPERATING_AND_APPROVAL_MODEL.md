@@ -2,7 +2,7 @@
 
 **Status:** Owner-approved operating policy baseline  
 **Applies to:** AI Group and its virtual operating businesses, including TIA  
-**Decision basis:** DEC-ORG-003
+**Decision basis:** DEC-ORG-003, as clarified for current unstaffed operation by DEC-AUTH-004
 
 ## 1. Operating model
 
@@ -83,11 +83,22 @@ Do not create a complex corporate structure or assume a separate subsidiary is r
 
 ## 6. Acceptance criteria
 
-Before enabling catalog approval in a deployed environment, prove that:
+### Current unstaffed interim mode
+
+Before treating an internal catalog decision as complete:
+- Bind the decision to the exact package ID/version, immutable fingerprint, department and scope.
+- Record the decision, rationale, evidence references, timestamp and DEC-AUTH-004 authority basis.
+- Attribute the decision to the actual delegated decision-surrogate authority; do not invent employee/agent principals, role assignments, signatures or separate CEO/Director/reviewer events.
+- Label any internal challenge as a decision-surrogate challenge, not independent assurance.
+- Keep runtime activation, task assignment/dispatch, permission grants, spending and external actions separately controlled.
+
+### Future staffed/agent-enabled mode
+
+Before enabling the multi-actor catalog approval workflow in a deployed environment, prove that:
 - The preparer cannot approve their own package as independent reviewer.
-- The reviewer is distinct from the preparer.
-- CEO and Department Director approvals are both required and bound to the same exact package version and scope.
-- One agent identity cannot satisfy both approver roles when roles overlap.
+- A genuinely independent reviewer is distinct from the preparer where independent review is required.
+- CEO and Department Director approval acts are separately performed by actual appointed principals where the future policy requires them, and are bound to the same exact package version and scope.
+- One agent identity cannot satisfy distinct approver roles when the applicable control requires distinct actors.
 - The Department Director may prepare the package but cannot act as its independent reviewer.
 - Revoked, inactive, stale, or out-of-scope assignments fail closed.
 - Missing Foundation grants or approval evidence fail closed.

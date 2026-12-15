@@ -62,3 +62,20 @@ def test_report_is_deterministic_and_explicit_about_limits(tmp_path):
     assert first == CENSUS.build_report(tmp_path)
     assert first["analysis"] == "static_ast_repository_bounded"
     assert any("external repositories" in item for item in first["limitations"])
+
+
+def test_current_repository_census_keeps_runtime_reference_and_production_gap_visible():
+    root = Path(__file__).resolve().parents[1]
+    report = CENSUS.build_report(root)
+    runtime = next(
+        item for item in report["consumers"]
+        if item["path"] == "src/tia/agents/runtime.py"
+    )
+    assert "sqlite3" in runtime["sqlite_imports"]
+    factory_sites = report["target_symbol_call_sites"].get("build_tia_agent_runtime", [])
+    assert factory_sites
+    assert all(site["kind"] == "test" for site in factory_sites)
+    postgres_task_sites = report["target_symbol_call_sites"].get("PostgreSQLAgentTaskStore", [])
+    assert postgres_task_sites
+    assert all(site["kind"] == "test" for site in postgres_task_sites)
+    assert report["analysis"] == "static_ast_repository_bounded"

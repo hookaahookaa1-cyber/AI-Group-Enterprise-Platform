@@ -108,6 +108,9 @@ jobs:
               sslmode="require",
               application_name="tia-approved-business-schema-migration",
           ) as connection:
+              # The runner owns each migration transaction. Keep psycopg from
+              # opening an implicit caller transaction for identity/preflight SELECTs.
+              connection.autocommit = True
               identity = connection.execute(
                   """
                   SELECT current_database(),

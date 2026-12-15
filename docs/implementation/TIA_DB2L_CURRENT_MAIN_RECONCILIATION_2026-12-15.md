@@ -150,11 +150,32 @@ The package `__init__.py` exports the PostgreSQL adapters, but exports are not r
 | Full production TIA runtime | Not composed / blocked | No production composition root, lifecycle manager or worker wiring for the complete PostgreSQL participant set was found. |
 | Foundation shared services | Separate bounded adapters/contracts | PostgreSQL workforce, authorization and audit stores exist, but TIA production wiring and the complete cross-store transaction/audit contract are not established by their independent presence. |
 
+### 7.4 Reproducible AST census implementation
+
+PR #1546 adds `scripts/tia_db2l_dependency_census.py`, a read-only standard-library AST scanner. It scans TIA, Foundation and Group workforce source plus repository tests and emits deterministic JSON.
+
+Run from the repository root:
+
+```bash
+python scripts/tia_db2l_dependency_census.py --output tia-db2l-dependency-census.json
+```
+
+The report records:
+- SQLite and psycopg import sites;
+- connection-like function/constructor parameters and assignments to `.connection` / `.db`;
+- calls to transaction/connection methods (`commit`, `rollback`, `transaction`, `execute`, `executemany`, `executescript`);
+- executable call sites for the named TIA runtime factories and persistence adapters, including directly imported aliases;
+- source-versus-test location for each call site.
+
+PR #1546 adds fixture tests for connection-consumer detection, aliased factory call sites and deterministic output. PR #1547 adds a current-repository integration test that confirms the runtime factory and PostgreSQL task-store constructor call sites remain test-only, while the runtime reference module remains SQLite-bound. Both PRs passed exact-head Final Enterprise Batch Acceptance.
+
+This is a repeatable static baseline, not a complete dependency-injection or execution graph. It does not resolve reflection, dynamic imports, runtime-generated factories, external repositories, runtime reachability, or whether two injected connection objects identify the same physical database session. Its connection-parameter and transaction-method matches are investigation leads, not transaction proofs.
+
 ### 7.4 Census confidence and limits
 
 - The search establishes a strong negative finding for the named symbols and repository call sites on this exact main snapshot: no production caller of `build_tia_agent_runtime` and no production constructor composition for the named PostgreSQL TIA adapters were found.
 - This is not a formal proof against dynamic imports, reflection, external deployment repositories, runtime-generated factories, or consumers outside this repository.
-- The direct SQLite module census plus the named factory/symbol call-site search is now a reproducible bounded source census; a complete dependency graph still needs automated import/AST and dependency-injection tracing.
+- The direct SQLite census, named factory/symbol call-site search and new AST scanner are now reproducible bounded source evidence. A complete dependency graph still needs resolution of dynamic dependency injection, reflection and external consumers.
 - Do not introduce a PostgreSQL runtime factory as a workaround for the still-open Foundation/W1 authority and audit gates. First close the approved architecture and transaction-owner decisions.
 
 ## 8. Remaining #1358 acceptance work
@@ -167,7 +188,7 @@ The package `__init__.py` exports the PostgreSQL adapters, but exports are not r
 
 The following remain open and must not be inferred complete from the evidence above:
 
-1. Complete the direct and indirect TIA Agent/Runtime persistence consumer census. Classify every store/callsite as PostgreSQL-ready, migrated, intentionally SQLite-bound/reference-only, or blocked by Foundation composition. Include connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
+1. Reconcile the new AST report with the manual inventory and classify every discovered store/callsite as PostgreSQL-ready, migrated, intentionally SQLite-bound/reference-only, or blocked by Foundation composition. Close remaining dynamic-import, dependency-injection and external-consumer uncertainty. Include connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
 2. Close the remaining participant edges not yet proven by the bounded matrix: Foundation identity/session and authorization, production workforce/capability/approval composition, audit storage topology, and the complete runtime root.
 3. Prove the cross-store audit/outbox contract, including append-before-ack, stable event identity, idempotent read-back, commit acknowledgement loss, restart recovery and no-blind-replay. Do not assume two physical databases share atomicity.
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
@@ -193,9 +214,11 @@ The current PostgreSQL test suite covers meaningful bounded failure paths. These
 ### Exact-head evidence update
 
 - PR #1539: PostgreSQL persistence conformance **496 passed** and Final Enterprise Batch Acceptance succeeded. It exercises the real PostgreSQL Foundation audit store from the TIA model-usage relay over separate connections in one disposable database.
-- PR #1542 merged as `dd73e0835df0982c10e390835dc4f32a1bd25a7a). PostgreSQL 17 conformance **497 passed**; Final Enterprise Batch Acceptance succeeded. The additional test reconstructs the relay and stores over fresh connections after source-ACK failure and verifies one exact Foundation event remains.
+- PR #1542 merged as `dd73e0835df0982c10e390835dc4f32a1bd25a7a`. PostgreSQL 17 conformance **497 passed**; Final Enterprise Batch Acceptance succeeded. The additional test reconstructs the relay and stores over fresh connections after source-ACK failure and verifies one exact Foundation event remains.
 - The test-only source-ACK fault is injected through a PostgreSQL trigger. It proves the durable source-pending / exact-read-back recovery sequence across fresh connections; it does not simulate loss of the entire process or storage node.
-- The PR #1544 commit-ACK fault is injected after the delegate PostgreSQL transaction commits. It exercises the real append-once exception/re-read-back branch, but is not a real network partition or server crash.
+- PR #1544 merged as `ca9fab1090c661c9dbc94ba7aeb51e35ed8dd5ea`. PostgreSQL 17 conformance **498 passed**; Final Enterprise Batch Acceptance succeeded. The commit-ACK fault is injected after the delegate PostgreSQL transaction commits. It exercises the real append-once exception/re-read-back branch, but is not a real network partition or server crash.
+- PR #1545 merged as `29087e2181def48a4474ad99e98655d8cac32cb1`, recording the bounded Foundation commit-ACK recovery evidence.
+- PR #1546 merged as `b1de3c89c5f39c280cb6b430a919554d7e9bfd0c`; PR #1547 merged as `e320fc26390da0bf75daf43a795a55231c1d0a26`. Both passed exact-head Final Enterprise Batch Acceptance and add the reproducible AST census plus current-repository guard.
 
 ### Recovery gaps that remain open
 
@@ -218,7 +241,7 @@ The current PostgreSQL test suite covers meaningful bounded failure paths. These
 
 ## 11. Next dependency-safe sequence
 
-1. Automate the source-to-test dependency graph using AST/import analysis and DI/factory tracing, then reconcile any dynamic or external consumers.
+1. Run `scripts/tia_db2l_dependency_census.py` on each governed main baseline; reconcile its report with the manual inventory, then trace dynamic DI/factory and external consumers not statically resolvable.
 2. Extend the failure/recovery matrix to the remaining Foundation identity/session, authorization, workforce/capability and approval participants; keep hard process-loss and real commit-ack-loss scenarios explicitly open until independently tested.
 3. Resolve only evidence gaps that do not require changing the W1 authority, audit topology, independent-assurance or production-provider decisions.
 4. Keep Agent/Runtime migrations, production composition and activation blocked until #521/W1 and TIA #455 are accepted through their required governance process.

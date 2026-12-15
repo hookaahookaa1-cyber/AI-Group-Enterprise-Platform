@@ -5902,3 +5902,14 @@
 - `0dc65cca728c` test(foundation): prove TIA requirements permission remains draft-only (#1581)
 
 <!-- activity-event:push:0dc65cca728c448c62375f2c251577514d6e7b8d -->
+
+## 2026-12-15T21:07:23.725Z — PR #1581 closed: test(foundation): keep TIA requirements permission draft-only
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: da195e9b5f977e84dfd52a8180bb4907f4ae3a35
+- Base: main
+- Merged: true
+- Merge commit: 0dc65cca728c448c62375f2c251577514d6e7b8d
+
+<!-- activity-event:pull_request:closed:5852374080:da195e9b5f977e84dfd52a8180bb4907f4ae3a35 -->

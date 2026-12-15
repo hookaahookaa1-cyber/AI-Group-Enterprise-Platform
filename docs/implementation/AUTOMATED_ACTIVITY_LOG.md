@@ -5161,3 +5161,14 @@
 - `6b3d56394a01` docs(tia): record per-version audit linkage acceptance (#1571)
 
 <!-- activity-event:push:6b3d56394a01e9d9dab5313df844f731c3064ef9 -->
+
+## 2026-12-15T20:05:37.028Z — PR #1571 closed: docs(tia): record per-version audit linkage acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2c3c29b871128eb29b46b631f5653704325783a5
+- Base: main
+- Merged: true
+- Merge commit: 6b3d56394a01e9d9dab5313df844f731c3064ef9
+
+<!-- activity-event:pull_request:closed:5851393605:2c3c29b871128eb29b46b631f5653704325783a5 -->

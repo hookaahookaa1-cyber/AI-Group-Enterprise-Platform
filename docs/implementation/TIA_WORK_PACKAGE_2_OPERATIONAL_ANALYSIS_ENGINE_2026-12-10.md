@@ -1,7 +1,7 @@
 # TIA Work Package 2 — Unified Operational Analysis Engine
 
 **Date:** 10 December 2026  
-**Status:** Implemented on a stacked branch; awaiting automated validation and review  
+**Status:** Merged to main in PR #1318; exact-head integrated operational acceptance passed in PR #1562 (46 tests).  
 **Depends on:** Work Package 1 — Request & Configuration (PR #1317)
 
 ## Design

@@ -1,6 +1,6 @@
 # TIA Work Package 4 — End-to-End Operational Acceptance
 
-**Status:** Acceptance coverage added on a feature branch; awaiting CI execution and review.  
+**Status:** Integrated acceptance coverage is on main; PR #1562 exact-head TIA Operational Acceptance passed (46 tests), Final Enterprise Batch passed (1,055 tests), and PostgreSQL conformance passed (504 tests).  
 **Dependency:** WP3 PR branch `feat/tia-operational-orchestration-reporting`, stacked on WP2 and WP1.
 
 ## Integration coverage

@@ -730,3 +730,25 @@ Merged implementation:
 **Critical routing constraint:** the shipped `DEFAULT_PROMPTS` use `business_confidential` by default. Existing ModelTarget policy forbids FREE-tier targets from `business_confidential` and `restricted` data. The routed registration test confirms the default discovery prompt is rejected; only a separate synthetic `internal` prompt is used for the fake invocation. No shipped prompt classification was changed, and no default TIA role is eligible for Gemini Free today.
 
 Still not configured or authorized: real provider account/project/quota values, active Business-scoped secret grant, verified project/model Free-tier eligibility and production readiness callback. No live key, live provider call, real data transfer, paid fallback or production composition has occurred. The next work is to define the exact target/readiness configuration only after those prerequisites are evidenced. W0/W1/#521, TIA #455 and the wider DB2-L/#1358 remain open; no launch acceptance is implied.
+
+
+## TIA operational MVP — concurrent assessment recovery — 15 December 2026
+
+PR #1562 merged as `b0804d8fe274f6165d793bb5cc77e29221715d4f`.
+
+- Operational assessment version collisions now trigger a bounded re-read/recompute loop (three attempts).
+- Identical concurrent inputs reuse the winning immutable assessment; differing module fingerprints advance from the winning version.
+- Repeated collisions fail explicitly with `OperationalAssessmentConcurrencyConflict`; no blind/infinite retry.
+- Deterministic tests cover both concurrent identical and changed inputs.
+
+Exact-head evidence on PR #1562:
+- TIA Operational Acceptance: 46 passed (run `49630286290`).
+- PostgreSQL 17 persistence conformance: 504 passed (run `49630286256`).
+- Final Enterprise Batch Acceptance: 1,055 passed, 0 failures/errors/skips (run `49630286225`).
+- TIA DB2-L AST Census succeeded (run `49630286311` and `49630286236`); Project Activity Ledger succeeded (run `49630286366`).
+
+No database schema/migration, provider, credential, external outreach, runtime activation, or production deployment was changed. This is deterministic concurrency-fault coverage, not load testing or production acceptance.
+
+Current verified main after the merge and WP3 evidence note: `2737417d76edfd3d6447bd1f8d0273dc2f4d8c22`.
+
+W0 remains active; W1/#521 blocks W2; DB2-L/#1358 and TIA production/#455 remain open. Gemini Free is not eligible for the shipped business-confidential prompts; no live provider route or credential activation is authorized.

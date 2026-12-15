@@ -175,28 +175,20 @@ def apply_requirement_updates(
         if (current := _current_requirement_value(request, key, existing)) is not None
         and current != value
     )
-    if changed_existing:
-        valid_reason = (
-            isinstance(change_reason, str) and bool(change_reason.strip())
-            and len(change_reason.strip()) <= 1000
-        )
-        valid_evidence = (
-            isinstance(evidence_reference, str) and bool(evidence_reference.strip())
-            and len(evidence_reference.strip()) <= 500
-        )
-        if not (valid_reason or valid_evidence):
-            raise ValueError(
-                "changing an existing requirement value requires change_reason or evidence_reference"
-            )
-    elif change_reason is not None and (
-        not isinstance(change_reason, str) or not change_reason.strip() or len(change_reason.strip()) > 1000
+    if change_reason is not None and (
+        not isinstance(change_reason, str) or not change_reason.strip()
+        or len(change_reason.strip()) > 1000
     ):
         raise ValueError("change_reason must be non-empty text of at most 1000 characters")
-    elif evidence_reference is not None and (
+    if evidence_reference is not None and (
         not isinstance(evidence_reference, str) or not evidence_reference.strip()
         or len(evidence_reference.strip()) > 500
     ):
         raise ValueError("evidence_reference must be non-empty text of at most 500 characters")
+    if changed_existing and change_reason is None and evidence_reference is None:
+        raise ValueError(
+            "changing an existing requirement value requires change_reason or evidence_reference"
+        )
     existing.update(normalized)
     retained = tuple(item for item in request.product.other_requirements
                      if not item.startswith(_PREFIX))

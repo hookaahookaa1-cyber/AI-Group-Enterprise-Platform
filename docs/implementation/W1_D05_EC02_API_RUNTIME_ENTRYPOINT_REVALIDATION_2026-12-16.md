@@ -1,0 +1,92 @@
+# W1 D05 EC-02 — API and runtime entrypoint revalidation
+
+**Review date:** 2026-12-16  
+**Baseline:** current `main` after PR #1584 merge  
+**Status:** BOUNDED SOURCE REVALIDATION — NOT A DEPLOYMENT OR RUNTIME WITNESS
+
+## 1. Purpose
+
+Revalidate whether the API/application entrypoints provide an in-repository path that constructs the 38 injected `require_scope` service authorizers and makes those services reachable from a non-test runtime. This is a continuation of the W1 EC-02 composition-binding audit, not an authorization to create missing runtime wiring.
+
+## 2. Current source facts
+
+### 2.1 FastAPI factory
+
+Current `src/ai_group_api/app.py` defines `create_app(...)` with optional injected `foundation_application`, TIA application, and individual business services.
+
+- It enforces that a supplied TIA application shares the exact supplied FoundationApplication object.
+- TIA request, commercial, outreach, analysis and reporting routes are registered only when a non-null `tia_application` is supplied.
+- Other domain routes are likewise opt-in and require their corresponding injected services.
+- The module-level ASGI object is exactly `app = create_app()`, with no Foundation application, TIA application, or optional business services.
+- Therefore the default ASGI object is the health/OpenAPI boundary; it does not register the TIA business routes or construct the Group OS services/38 authorizers.
+
+This is source-proven for the default module object. It says nothing about external hosts injecting services into a separately constructed app.
+
+### 2.2 Owner model-intelligence factory
+
+Current `src/ai_group_api/owner_model_intelligence.py` defines:
+- `build_owner_model_intelligence_services(runtime, foundation_application, owner_employee_id=...)`;
+- `create_owner_model_intelligence_app(runtime, foundation_application, owner_employee_id=..., **app_options)`.
+
+The helper validates that Foundation and PlatformRuntime share the exact SQLite connection and that the configured Owner employee matches the enrolled active Foundation identity. It then constructs Owner model-intelligence services and passes them to `create_app`.
+
+A current-main exact-name search for `create_owner_model_intelligence_app(` returned the source definition and `tests/api/test_owner_model_intelligence_composition.py`; no non-test caller was returned. This helper does not construct the 38 Group OS service authorizers and is not evidence of production reachability.
+
+### 2.3 TIA Agent runtime factory
+
+Current `src/tia/agents/runtime.py` defines `build_tia_agent_runtime(...)`. It explicitly constructs `FoundationAgentCapabilityAuthorizer` and injects it into the TIA worker and tool broker. However:
+- the factory is a caller-owned reference composition helper;
+- it requires SQLite stores/ledgers and exact SQLite connection sharing for selected participants;
+- it does not start the worker or own lifecycle;
+- the factory does not instantiate the 38 Group OS `ScopedTaskAuthorizer` ports;
+- prior current-main bounded searches and the TIA DB2-L reconciliation identify no non-test production TIA runtime/API composition caller or launcher.
+
+This is a separate TIA Agent authorization path and must not be counted as closing the Group OS EC-02 authorizer binding gap.
+
+### 2.4 Declared application launch surface
+
+Current `pyproject.toml` declares one console script:
+`ai-group-model-research = ai_group_platform.model_research_runner:main`.
+
+It does not declare an API launcher or TIA worker launcher. The research runner is a separate gated one-shot command, not a Group OS/TIA service composition root.
+
+## 3. Search results and limits
+
+Current-main exact-name searches:
+- `create_owner_model_intelligence_app(`: source definition plus one test caller.
+- `build_owner_model_intelligence_services(`: source definition and internal call from the app factory only.
+- `create_app(`: source factory/default module construction and numerous test constructions; no result establishes a production composition root for the 38 injected authorizers.
+- `uvicorn`, `gunicorn`, and `ai_group_api.app:app`: no source launcher result; matches were documentation references only.
+
+These are bounded indexed-source searches. They do not inspect a hosting provider, external deployment repository, container command injected by an operator, runtime process, reflection, generated code, or private environment variables. External wiring remains UNKNOWN.
+
+## 4. EC-02 disposition
+
+The API entrypoint revalidation does not change the prior classification:
+- 38 injected `require_scope` authorizer calls remain unbound source candidates for production Foundation audit-event purposes.
+- The one explicit `FoundationGroupToolAuthorizer` factory remains a concrete source adapter, but no non-test factory caller has been established.
+- The TIA Agent runtime's `FoundationAgentCapabilityAuthorizer` is a distinct explicit reference path, not a substitute for the Group OS authorizer Protocol bindings.
+- No production composition root currently proven in this bounded repository review constructs the full Group OS service graph and binds those 38 ports to Foundation.
+
+Do not infer a production negative beyond the search boundary. The correct classification is **NOT ESTABLISHED / UNKNOWN OUTSIDE THE REPOSITORY**, not “external deployment does not exist.”
+
+## 5. Governance and next dependency
+
+No new composition root, API launcher, runtime adapter, permission map, catalogue entry, role mapping, grant, migration, deployment, provider activation, or external contact is proposed or implemented here.
+
+The unresolved architectural dependency is an Owner-governed identification of the intended private runtime boundary and lifecycle owner. Only after that boundary is explicitly approved can a source-specific wiring review establish whether the 38 authorizer ports are bound and whether their Foundation producer, actor, exact permission, typed Scope, append/acknowledgement and transaction semantics satisfy EC-02/D02.
+
+**Disposition:** evidence-only revalidation. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap remain OPEN; W1 remains NOT ACCEPTED; W2 remains BLOCKED; Issue #521 remains OPEN / BLOCKING W2.
+
+
+## 6. Permission catalogue seed boundary — additional current-main search
+
+Exact searches for selected source-visible EC-02 permission IDs and `seed_permission_catalogue` returned:
+
+- `tests/permission_fixtures.py` defines `seed_permission_catalogue(app)`; its import/use results are test modules.
+- The fixture creates/activates a bounded set of permissions and authority rules for tests. It is not a production bootstrap or deployment seed.
+- Additional exact permission definitions and grants appear in dedicated tests, including tests for Group Tool audit reader/anchor, Operations adapters, SLA review, notifications and dead-letter governance.
+- Source declarations such as `operations.outbox.dead_letter.read`, `operations.notification.read`, `operations.sla.review.claim`, and `operations.incident.read` prove caller-side action strings only. Test-created ACTIVE definitions and grants prove only the corresponding test setup.
+- No current production permission-catalogue seed/activation path or live catalogue snapshot was established by these searches.
+
+Accordingly, permission identity and caller-side value can be source-proven in selected cases, but ACTIVE catalogue membership, role mapping, employee assignment and individual Business grant remain UNKNOWN outside test fixtures. This is a separate gap from the injected-authorizer composition binding and must not be conflated with it.

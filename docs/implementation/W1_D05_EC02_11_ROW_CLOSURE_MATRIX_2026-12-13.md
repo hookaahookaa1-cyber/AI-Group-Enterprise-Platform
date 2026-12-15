@@ -170,3 +170,59 @@ D02-W1-EC02-007 removes the public `FoundationApplication.check_business_access(
 **Updated bounded caller count:** three direct FoundationApplication `AccessController.require` facade expressions remain: `check_business_access_as`, `get_business_as`, and `transition_incident_as`. Each derives the actor through `_trusted_employee_id(context)`. Six injected `AuthorizedPlatformCommandService` calls remain unbound candidates. The 38 injected `require_scope` bindings remain unproven.
 
 This is a narrow actor-provenance hardening change. It does not establish external ingress completeness, production composition, active runtime permission-catalogue membership, durable denied-event visibility or same-event restart recovery. **All 11 D05 rows FND-003–011 and FND-028–029 remain UNKNOWN / NOT_PROVABLE.** D02 global R8 remains OPEN; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## 12. Current-main injected `require_scope` permission-configuration census — 2026-12-15
+
+**Purpose:** refine the source-level permission/action evidence for the 38 injected authorizer Protocol call expressions without treating constructor injection, unit tests, or service-local maps as a Foundation production binding.
+
+### 12.1 Method and limits
+
+The 43-call / 37-file candidate schedule in `W1_D05_EC02_REQUIRE_SCOPE_CALLSITE_SCHEDULE_DRAFT_2026-12-08.md` was cross-checked against current-main source for the listed callsite files. This is a bounded source inspection, not a new exhaustive AST census, runtime inspection, production deployment inspection, or composition-root proof.
+
+For each injected caller, the source may establish:
+- the actor expression passed to the Protocol (commonly `trusted.principal.employee_id`);
+- the typed `Scope` expression passed by the caller;
+- whether the permission is a fixed source literal, a service-local map value, a constructor-injected string/map, or a caller-supplied dynamic value.
+
+It does **not** establish that the injected object is a Foundation `ScopedAccessMixin`, that the permission exists and is ACTIVE in the authoritative runtime catalogue, or that the call is reachable in a production runtime.
+
+### 12.2 Source-visible exact permission IDs
+
+The following exact values are present in the inspected candidate source, rather than inferred from a test fixture or guessed from a service-local key:
+
+| Source | Exact permission IDs visible in source | Configuration boundary |
+|---|---|---|
+| `src/group_operating_systems/tasks/sla_dead_letter_governance.py` | `operations.outbox.dead_letter.read`; `operations.outbox.dead_letter.replay` | Class-level `PERMISSIONS` map; authorizer remains injected. |
+| `src/ai_group_platform/incident_workflow.py` | `operations.incident.read`; `operations.incident.acknowledge`; `operations.incident.mitigate`; `operations.incident.resolve`; `operations.incident.close` | Read literal plus class-level status-to-permission map; authorizer remains injected. |
+| `src/ai_group_platform/internal_notifications.py` | `operations.notification.read`; `operations.notification.acknowledge`; `operations.notification.resolve` | Class-level `PERMISSIONS` map; authorizer remains injected. |
+| `src/group_operating_systems/tools/audit.py` | `group.tool.audit.read` | Default constructor value, with a caller-overridable argument; authorizer remains injected. |
+| `src/group_operating_systems/tasks/sla_review_reporting.py` | `operations.sla.review.report` | Exact constructor default and runtime equality guard; authorizer remains injected. |
+| `src/group_operating_systems/tasks/sla_clock.py` | `sla.task.pause`; `sla.task.resume` | Exact constructor-injected map is validated against these two values; authorizer remains injected. |
+
+These are source literals only. They are not proof of authoritative permission-catalogue registration, ACTIVE state, role mapping, grant, production invocation, or Foundation binding.
+
+### 12.3 Constructor-injected or caller-dynamic permission values
+
+The remaining inspected candidate callers use one or more of these forms:
+- scalar constructor inputs such as `create_permission_ref`, `read_permission_ref`, `write_permission_ref`, `draft_creation_permission_ref`, or `audit_permission_ref`;
+- constructor-injected maps such as `permission_refs`, `transition_permission_refs`, or status/action keyed permission maps;
+- caller-dynamic values such as `permission`, `manifest.required_permission_ref`, or `permission_ref` passed through an operation.
+
+The source validates some map key sets and non-empty string values, but those checks establish configuration shape only. They do not reveal the exact runtime values where the values are supplied by a caller outside the inspected class, and they do not prove Foundation binding.
+
+Examples include the task-creation, HR, Legal, Operations query, Venture/Strategy, Finance, Knowledge, Research, Marketing, Technology, Invoice, Workforce, Task Output, Handoff, Assignment Lifecycle, SLA Review Workflow, and Foundation audit-witness authorizer paths. The source-level callsite inventory remains the authority for the exact 38 candidate expressions; this addendum does not collapse multiple expressions in one file or treat a map key (for example `pause`, `read`, `create`, or a lifecycle status) as the emitted audit action.
+
+### 12.4 Composition and D05 disposition
+
+- The current composition-binding audit still finds no in-repository non-test production composition root binding the 38 injected authorizer Protocols to Foundation.
+- The Group Tool builder that wires `FoundationGroupToolAuthorizer` remains test-invoked only in the bounded search; it is not counted as an active production binding.
+- Direct Foundation-owned `self.foundation.access` / `self.access` calls remain a distinct category and are not reclassified as injected Protocol calls.
+- The exact source literals above improve action-value characterization only. They do not resolve caller reachability, trusted actor provenance at the actual composition boundary, exact runtime scope provenance, active catalogue membership, or the Foundation append/read-back contract.
+- No new composition root, launcher, API, runtime wiring, permission seed/grant, schema, migration, or production operation is introduced by this census.
+
+**Disposition unchanged:** all 11 D05 EC-02 rows FND-003–011 and FND-028–029 remain UNKNOWN / NOT_PROVABLE; D02 R8 remains OPEN for injected callers, external ingress and production composition; D01 durable denied-event visibility remains OPEN; W1/#521 remains OPEN / BLOCKING W2; W2 remains BLOCKED / NOT ACCEPTED.
+
+### 12.5 Next safe evidence step
+
+Continue by tracing only existing non-test constructor callsites and exact permission-map suppliers for the listed services. If no in-repository non-test construction exists, retain that as a negative bounded finding and do not create one as an incidental D05 fix. External runtime binding remains UNKNOWN until its separately governed runtime boundary is identified and evidenced.

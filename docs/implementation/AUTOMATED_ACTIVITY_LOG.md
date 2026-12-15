@@ -5422,3 +5422,14 @@
 - `cc5ba1166159` fix(tia): render progressive report section with real line breaks
 
 <!-- activity-event:push:cc5ba1166159f47ca3c9adb10965af665e32b0d3 -->
+
+## 2026-12-15T20:26:25.888Z — PR #1576 synchronize: feat(tia): surface progressive product requirements in commercial reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cc5ba1166159f47ca3c9adb10965af665e32b0d3
+- Base: main
+- Merged: false
+- Merge commit: 861c60c04972b56eea542d118bfc13bfc797add8
+
+<!-- activity-event:pull_request:synchronize:5851732704:cc5ba1166159f47ca3c9adb10965af665e32b0d3 -->

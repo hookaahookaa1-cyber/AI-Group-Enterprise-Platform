@@ -5493,3 +5493,14 @@
 - `9339cc1ab5ea` feat(tia): surface progressive product requirements in commercial reports (#1576)
 
 <!-- activity-event:push:9339cc1ab5eac94154a5ce70c0c181fb6c83ae00 -->
+
+## 2026-12-15T20:28:49.609Z — PR #1576 closed: feat(tia): surface progressive product requirements in commercial reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59ad8b538ab67580204c6a64f38cc1945b15adce
+- Base: main
+- Merged: true
+- Merge commit: 9339cc1ab5eac94154a5ce70c0c181fb6c83ae00
+
+<!-- activity-event:pull_request:closed:5851732704:59ad8b538ab67580204c6a64f38cc1945b15adce -->

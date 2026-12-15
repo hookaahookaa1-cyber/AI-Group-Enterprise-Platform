@@ -786,3 +786,18 @@ No live database, schema migration, production provider, credential, external co
 
 Current verified main after PR #1566: `d17edcb7c7617c8ccb7bc94aea486796d8675aaa`.
 W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open.
+
+
+## TIA operational MVP — API progressive assessment history acceptance — 15 December 2026
+
+PR #1568 merged as `849a8fa57fd8c4de9cc9c8312d1b796c708c450d`.
+
+- Authenticated API acceptance now changes cargo quantity from 500 MT to 750 MT after version 1 and verifies version 2 is created, not reused.
+- Only SHIPPING_FEASIBILITY is marked changed; both immutable input snapshots and source references remain in history.
+- The unified commercial report contains both assessment IDs/versions and both source references.
+- Exact-head CI succeeded: TIA Operational Acceptance (run `49634399229`), Enterprise Batch Acceptance (run `49634399537`), DB2-L AST Census (run `49634399274`) and Activity Ledger/append-event (run `49634399380`).
+
+This is API/report integration acceptance using the in-memory Foundation/SQLite test composition, not production composition or live commercial-data verification. PostgreSQL two-connection same-input and different-input races are separately covered by PRs #1564 and #1566.
+
+Current verified main after PR #1568: `849a8fa57fd8c4de9cc9c8312d1b796c708c450d`.
+W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open.

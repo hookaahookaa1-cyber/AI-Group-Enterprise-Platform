@@ -46,3 +46,33 @@ Tests added/extended:
 - Existing WP2/WP3 suites remain in place for engine and incremental persistence behavior.
 
 No test is described as passing until an actual local or CI execution result is available.
+
+
+## API-level progressive assessment history acceptance — 15 December 2026
+
+PR #1568 adds an authenticated API-to-report regression for a request whose
+operational input changes after its first assessment. The test creates version
+1 with a 500 MT cargo quantity, then submits a 750 MT quantity through the
+same CSRF-protected assessment endpoint.
+
+The acceptance asserts:
+- The API returns version 1 and then version 2, without treating the changed
+  input as an idempotent reuse.
+- Only `shipping_feasibility` is identified as changed.
+- Both immutable versions remain queryable, each with its own exact
+  `cargo_quantity` snapshot and source reference.
+- The unified report includes both assessment IDs/versions and both source
+  references, rather than silently replacing the earlier history.
+
+Exact-head PR #1568 checks all succeeded:
+- TIA Operational Acceptance: success (run `49634399229`).
+- Final Enterprise Batch Acceptance: success (run `49634399537`).
+- TIA DB2-L AST Census: success (run `49634399274`).
+- Project Activity Ledger / append-event: success (run `49634399380`).
+
+Merge commit: `849a8fa57fd8c4de9cc9c8312d1b796c708c450d`.
+
+This verifies the authenticated API and unified-report path against the
+in-memory Foundation/SQLite test composition. PostgreSQL persistence race
+semantics are covered separately by PRs #1564 and #1566. It is not proof of
+production application composition or live external commercial data.

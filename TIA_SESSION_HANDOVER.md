@@ -856,3 +856,22 @@ The next implementation step is not to reuse `tia.request.transition` for produc
 The current endpoint is read-only. The metadata encoding remains transitional. Product taxonomy, numeric normalization and validation rules for product-specific commercial attributes require further domain review; no legal/customs certification or external product compliance is inferred.
 
 W0 remains active; W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open. The current work does not establish W1 acceptance, production readiness, or durable Foundation audit acceptance.
+
+
+## TIA operational MVP — progressive product requirements in unified reports — 15 December 2026
+
+PR #1576 merged as `9339cc1ab5eac94154a5ce70c0c181fb6c83ae00`.
+
+- Unified commercial report now includes a dedicated Progressive Product Requirements section.
+- Product Matching and Commercial Qualification are assessed independently for the existing crude fish oil, coal and apples profiles.
+- Missing fields and clarification questions are included in report open items, while initial discovery remains unblocked.
+- API acceptance verifies that crude fish oil report output surfaces missing TOTOX and origin-country requirements.
+- A brittle report test that selected the Verification Checks section by numeric index was corrected to select by stable heading after insertion of the new section.
+- Exact-head CI on `59ad8b538ab67580204c6a64f38cc1945b15adce` succeeded: Enterprise Batch Acceptance, TIA Operational Acceptance, PostgreSQL 17 Conformance, both AST Census workflows and Project Activity Ledger/append-event checks.
+- Merge commit: `9339cc1ab5eac94154a5ce70c0c181fb6c83ae00`.
+
+This is report/readiness visibility, not verification of actual product specifications, regulatory eligibility, HS classification, customs, tax, freight, route feasibility, supplier quotations or profitability. It does not add a request mutation, permission, audit action, schema migration, external provider, supplier communication or production deployment.
+
+Current verified main after PR #1576: `9339cc1ab5eac94154a5ce70c0c181fb6c83ae00`.
+
+The Owner decision in #1575 remains open. No product-requirement write API is authorized. W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open. No W1 acceptance, durable Foundation audit acceptance or production readiness is implied.

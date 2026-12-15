@@ -3184,3 +3184,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5848475375:90b222c40929d5b19296564495d8dc2f2f74c780 -->
+
+## 2026-12-15T17:13:09.794Z — Push to refs/heads/test/tia-db2l-ast-dependency-census: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93d8f48d5974` test(tia): resolve aliased persistence call sites
+
+<!-- activity-event:push:93d8f48d597497f72d34e5948675614d53cec550 -->

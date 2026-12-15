@@ -11,6 +11,8 @@ from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.offers.sqlite_repository import SQLiteOfferRepository
 from tia.outreach.repository import RFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.models import RequestStage
+from tia.requests.progressive_requirements import assess_product_requirements
 from tia.verification.repository import VerificationRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository
 from tia.analysis.risk_repository_port import RiskReviewRepository
@@ -141,6 +143,26 @@ class TIAReportService:
                 f"- Status: {request.status.value}",
             )),
         ))
+        product_requirement_lines = [
+            f"- Product family: {assess_product_requirements(request).product_family}",
+        ]
+        product_requirement_questions: list[str] = []
+        for stage in (RequestStage.PRODUCT_MATCHING, RequestStage.COMMERCIAL_QUALIFICATION):
+            assessment = assess_product_requirements(request, stage=stage)
+            state = "READY" if assessment.is_ready_for_stage else "INCOMPLETE"
+            product_requirement_lines.append(
+                f"- {stage.value}: {state}; missing fields: "
+                f"{', '.join(assessment.missing_fields) or 'none'}"
+            )
+            product_requirement_lines.extend(
+                f"  - Clarification: {question}"
+                for question in assessment.clarification_questions
+            )
+            product_requirement_questions.extend(assessment.clarification_questions)
+        sections.append(ReportSection(
+            "1A. Progressive Product Requirements",
+            "\n".join(product_requirement_lines),
+        ))
         candidate_body = "\n".join(
             f"- {item.legal_name} — {item.country}; roles: {', '.join(role.value for role in item.roles)}; source: {item.source_name} ({item.source_url})"
             for item in candidates
@@ -226,7 +248,11 @@ class TIAReportService:
             tuple(item.evidence_id for item in evidence_items),
         ))
 
-        open_items = list(request.open_questions) + list(additional_open_items)
+        open_items = (
+            list(request.open_questions)
+            + list(additional_open_items)
+            + product_requirement_questions
+        )
         for item in rfqs:
             open_items.extend(item.open_questions)
         for item in offers:

@@ -1483,7 +1483,12 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(report["risk_review_ids"], [risk_review["review_id"]])
         self.assertEqual(report["evidence_ids"], [evidence_id])
         self.assertIn("Confirm buyer's TOTOX requirement.", report["open_items"])
+        self.assertIn("Please confirm the buyer's maximum TOTOX requirement, if applicable.", report["open_items"])
+        self.assertTrue(any("origin countries are acceptable" in item for item in report["open_items"]))
         self.assertIn("Confirm Chinese import eligibility and HS code.", report["open_items"])
+        self.assertIn("1A. Progressive Product Requirements", report["markdown"])
+        self.assertIn("totox_max", report["markdown"])
+        self.assertIn("origin_countries", report["markdown"])
         self.assertIn(f"{offer['offer_id']}: Obtain a live factory audit and current production records.", report["open_items"])
         self.assertIn("not a legal or regulatory certification", report["markdown"])
 

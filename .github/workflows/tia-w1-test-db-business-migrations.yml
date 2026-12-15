@@ -99,17 +99,59 @@ jobs:
               if server_version // 10000 != 17:
                   raise SystemExit("Refusing migration: expected PostgreSQL 17.")
 
-              public_relations = connection.execute(
+              expected_relations = {
+                  "ai_group_schema_migrations",
+                  "tia_trade_requests",
+                  "tia_counterparties",
+                  "tia_discovery_candidates",
+                  "tia_source_evidence",
+                  "tia_claim_assessments",
+                  "tia_supplier_offers",
+                  "tia_rfq_drafts",
+                  "tia_commercial_analyses",
+                  "tia_offer_risk_reviews",
+                  "tia_reports",
+                  "tia_operational_assessments",
+                  "tia_d03_research_project_links",
+                  "tia_verification_checks",
+              }
+              relation_rows = connection.execute(
                   """
-                  SELECT COUNT(*)
+                  SELECT c.relname
                     FROM pg_class c
                     JOIN pg_namespace n ON n.oid = c.relnamespace
                    WHERE n.nspname = 'public'
-                     AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+                     AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+                   ORDER BY c.relname
                   """
-              ).fetchone()[0]
-              if public_relations != 0:
-                  raise SystemExit("Refusing migration: public schema is no longer empty; reconcile before applying.")
+              ).fetchall()
+              public_relations = {row[0] for row in relation_rows}
+
+              if not public_relations:
+                  print("Initial database state confirmed: public schema is empty.")
+              else:
+                  unexpected_relations = public_relations - expected_relations
+                  if unexpected_relations:
+                      names = ", ".join(sorted(unexpected_relations))
+                      raise SystemExit(
+                          "Refusing migration: public schema contains unrecognized relations: "
+                          + names
+                      )
+                  if "ai_group_schema_migrations" not in public_relations:
+                      raise SystemExit(
+                          "Refusing migration: TIA relations exist without the shared migration ledger."
+                      )
+                  ledger_rows = connection.execute(
+                      "SELECT COUNT(*) FROM public.ai_group_schema_migrations"
+                  ).fetchone()[0]
+                  if ledger_rows < 1:
+                      raise SystemExit(
+                          "Refusing migration: migration ledger is empty while TIA relations already exist."
+                      )
+                  print(
+                      "Managed migration state detected: only recognized TIA business relations "
+                      "and a non-empty shared migration ledger are present."
+                  )
 
               print("Target validation passed: approved Supabase project host, PostgreSQL 17, public schema.")
               print("Applying the committed TIA business migration plan through the shared checksummed runner.")

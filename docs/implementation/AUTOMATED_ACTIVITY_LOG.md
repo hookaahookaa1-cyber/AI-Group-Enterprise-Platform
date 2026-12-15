@@ -4410,3 +4410,14 @@
 - `0d27ba3be57f` test: correct mock usage in restore cleanup regression
 
 <!-- activity-event:push:0d27ba3be57f98dabfff77ae1c3a0774ac14d9fe -->
+
+## 2026-12-15T18:53:16.957Z — PR #1560 synchronize: test: cover backup and restore integrity-failure cleanup
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0d27ba3be57f98dabfff77ae1c3a0774ac14d9fe
+- Base: main
+- Merged: false
+- Merge commit: bc0b2e734919630788b9d6b58a013721a64ac40c
+
+<!-- activity-event:pull_request:synchronize:5850199327:0d27ba3be57f98dabfff77ae1c3a0774ac14d9fe -->

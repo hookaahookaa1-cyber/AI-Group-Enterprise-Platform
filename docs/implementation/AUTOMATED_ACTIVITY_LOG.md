@@ -3203,3 +3203,11 @@
 - Merge commit: b59ca4fb2f1bd9e824e08bab449c2809abbe8a78
 
 <!-- activity-event:pull_request:synchronize:5848475375:93d8f48d597497f72d34e5948675614d53cec550 -->
+
+## 2026-12-15T17:13:15.847Z — Push to refs/heads/test/tia-db2l-ast-dependency-census: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `585e5f813f28` test(tia): cover aliased runtime factory call sites
+
+<!-- activity-event:push:585e5f813f2825e1fd4a9cd2eea440ad7d8388a9 -->

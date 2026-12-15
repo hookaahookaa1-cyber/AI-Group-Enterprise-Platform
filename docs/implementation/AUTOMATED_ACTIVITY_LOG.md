@@ -5118,3 +5118,11 @@
 - Merge commit: d009fb1da57323c3e6b1286d332ab7f487f245bd
 
 <!-- activity-event:pull_request:closed:5851368614:1d7ab143ac069211576c612ac03d2d64cc4887d3 -->
+
+## 2026-12-15T20:05:05.837Z — Push to refs/heads/docs/tia-assessment-version-audit-evidence-20261215: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a15307141b7` docs(tia): record per-version audit linkage acceptance
+
+<!-- activity-event:push:4a15307141b7c3b8274f433ad9921ea26fad9699 -->

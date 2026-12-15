@@ -5207,3 +5207,14 @@
 - `f85e92a4468c` test(tia): cover product-specific progressive requirements
 
 <!-- activity-event:push:f85e92a4468cf78fa2a73e36842ae36818e3c220 -->
+
+## 2026-12-15T20:14:19.300Z — PR #1572 opened: feat(tia): add progressive product-specific requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f85e92a4468cf78fa2a73e36842ae36818e3c220
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5851542788:f85e92a4468cf78fa2a73e36842ae36818e3c220 -->

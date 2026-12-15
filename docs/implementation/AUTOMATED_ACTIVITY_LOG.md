@@ -4543,3 +4543,14 @@
 - `1dc5e4f9f07f` test(tia): cover concurrent operational assessment retries
 
 <!-- activity-event:push:1dc5e4f9f07f7a567568fff8ba0b7bb44c2c6e37 -->
+
+## 2026-12-15T19:41:38.982Z — PR #1562 opened: fix(tia): handle concurrent operational assessment versions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1dc5e4f9f07f7a567568fff8ba0b7bb44c2c6e37
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5851005142:1dc5e4f9f07f7a567568fff8ba0b7bb44c2c6e37 -->

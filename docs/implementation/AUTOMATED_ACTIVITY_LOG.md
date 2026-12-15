@@ -5872,3 +5872,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49647190216:1:skipped -->
+
+## 2026-12-15T21:05:51.401Z — PR #1581 ready_for_review: test(foundation): keep TIA requirements permission draft-only
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: da195e9b5f977e84dfd52a8180bb4907f4ae3a35
+- Base: main
+- Merged: false
+- Merge commit: d107b3824258296866ef17f641587600c97a39fe
+
+<!-- activity-event:pull_request:ready_for_review:5852374080:da195e9b5f977e84dfd52a8180bb4907f4ae3a35 -->

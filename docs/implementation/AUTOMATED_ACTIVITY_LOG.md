@@ -5989,3 +5989,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49648840746:1:success -->
+
+## 2026-12-15T21:19:10.819Z — PR #1582 closed: docs(w1): add injected require_scope permission census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cad4669ee8d5b7d08ad551262e370589dec51134
+- Base: main
+- Merged: true
+- Merge commit: ac0c5b259bdbc0890575410633f66eabd4e684ca
+
+<!-- activity-event:pull_request:closed:5852503352:cad4669ee8d5b7d08ad551262e370589dec51134 -->

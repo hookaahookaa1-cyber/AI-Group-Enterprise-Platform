@@ -155,13 +155,14 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertEqual(receipt.status, AuditAppendStatus.COMMITTED)
         self.assertEqual(receipt.result_code, "ACK_LOSS_CONFIRMED")
         self.assertEqual(receipt.event_id, event.event_id)
+        self.assertEqual(self.connection.info.transaction_status, 0)
         self.assertEqual(
             1, self.connection.execute(
                 "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
                 (event.event_id,),
             ).fetchone()[0],
         )
-        self.assertEqual(self.connection.info.transaction_status, 0)
+        self.connection.commit()
 
     def test_append_once_refuses_caller_owned_transaction_without_mutation(self):
         store = PostgreSQLFoundationAuditStore(self.connection)

@@ -2333,3 +2333,14 @@
 - `2c4e2b0e3093` fix(tia): fail closed on foreign-schema owned sequences
 
 <!-- activity-event:push:2c4e2b0e3093096e2e8e864d9c5151800a923dc6 -->
+
+## 2026-12-15T00:29:15.027Z — PR #1534 closed: fix(tia): fail closed on foreign-schema owned sequences
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 530ca585c4346ae04acf33092f223374b9690443
+- Base: main
+- Merged: true
+- Merge commit: 2c4e2b0e3093096e2e8e864d9c5151800a923dc6
+
+<!-- activity-event:pull_request:closed:5833392595:530ca585c4346ae04acf33092f223374b9690443 -->

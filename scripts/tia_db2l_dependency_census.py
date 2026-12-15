@@ -48,13 +48,18 @@ def _files(root: Path, roots: Iterable[Path]) -> list[Path]:
 
 def _scan(path: Path, root: Path, kind: str) -> dict:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    imports, connection_functions, transaction_calls = set(), [], []
+    imports, aliases, connection_functions, transaction_calls = set(), {}, [], []
     assignments, symbol_calls = [], []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             imports.update(alias.name for alias in node.names)
+            for alias in node.names:
+                aliases[alias.asname or alias.name.split(".")[0]] = alias.name
         elif isinstance(node, ast.ImportFrom):
-            imports.add("." * node.level + (node.module or ""))
+            module = "." * node.level + (node.module or "")
+            imports.add(module)
+            for alias in node.names:
+                aliases[alias.asname or alias.name] = f"{module}.{alias.name}"
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             args = list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)
             params = [
@@ -83,10 +88,17 @@ def _scan(path: Path, root: Path, kind: str) -> dict:
                     })
         if isinstance(node, ast.Call):
             called = _name(node.func)
-            if called and called.rsplit(".", 1)[-1] in TARGET_SYMBOLS:
-                symbol_calls.append({
-                    "symbol": called.rsplit(".", 1)[-1], "expression": called, "line": node.lineno,
-                })
+            if called:
+                parts = called.split(".")
+                resolved = aliases.get(parts[0], parts[0]) + (
+                    "." + ".".join(parts[1:]) if len(parts) > 1 else ""
+                )
+                symbol = resolved.rsplit(".", 1)[-1]
+                if symbol in TARGET_SYMBOLS:
+                    symbol_calls.append({
+                        "symbol": symbol, "expression": called, "resolved": resolved,
+                        "line": node.lineno,
+                    })
     return {
         "path": path.relative_to(root).as_posix(), "kind": kind,
         "imports": sorted(imports),

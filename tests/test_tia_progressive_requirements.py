@@ -1,0 +1,102 @@
+"""Acceptance tests for progressive product-family requirements."""
+from dataclasses import replace
+from decimal import Decimal
+import unittest
+
+from tia.requests.models import ProductRequirements, RequestStage
+from tia.requests.progressive_requirements import (
+    apply_requirement_updates,
+    assess_product_requirements,
+    identify_product_family,
+)
+from tests.test_tia_trade_requests import sample_request
+
+
+class ProgressiveProductRequirementTests(unittest.TestCase):
+    def test_initial_discovery_never_waits_for_product_family_details(self):
+        for name in ("Crude Fish Oil", "Thermal Coal", "Polish Apples"):
+            request = sample_request(product=ProductRequirements(name))
+            result = assess_product_requirements(request, stage=RequestStage.INITIAL_DISCOVERY)
+            self.assertTrue(result.is_ready_for_stage)
+            self.assertEqual(result.missing_fields, ())
+            self.assertEqual(result.clarification_questions, ())
+
+    def test_fish_oil_matching_requests_quality_inputs_without_blocking_discovery(self):
+        request = sample_request(product=ProductRequirements("Crude Fish Oil"))
+        result = assess_product_requirements(request, stage=RequestStage.PRODUCT_MATCHING)
+        self.assertEqual(result.product_family, "crude_fish_oil")
+        self.assertEqual(
+            result.missing_fields,
+            ("grade_or_intended_use", "epa_dha_min_pct", "ffa_max_pct", "totox_max"),
+        )
+        self.assertEqual(len(result.clarification_questions), 4)
+
+    def test_coal_matching_and_qualification_have_separate_requirements(self):
+        request = sample_request(
+            product=ProductRequirements("Thermal Coal"),
+            destination_country=None,
+        )
+        matching = assess_product_requirements(request, stage=RequestStage.PRODUCT_MATCHING)
+        qualification = assess_product_requirements(request, stage=RequestStage.COMMERCIAL_QUALIFICATION)
+        self.assertEqual(
+            matching.missing_fields,
+            ("grade_or_intended_use", "gross_calorific_value", "sulfur_max_pct", "ash_max_pct", "moisture_max_pct"),
+        )
+        self.assertEqual(qualification.missing_fields, ("destination_country",))
+
+    def test_apples_require_variety_grade_packaging_and_season_only_at_matching(self):
+        request = sample_request(product=ProductRequirements("Polish Apples"))
+        result = assess_product_requirements(request, stage=RequestStage.PRODUCT_MATCHING)
+        self.assertEqual(
+            result.missing_fields,
+            ("variety", "grade_or_intended_use", "packaging", "harvest_season"),
+        )
+
+    def test_unknown_product_family_does_not_receive_invented_profile(self):
+        request = sample_request(product=ProductRequirements("Industrial Mineral X"))
+        result = assess_product_requirements(request, stage=RequestStage.PRODUCT_MATCHING)
+        self.assertEqual(result.product_family, "general")
+        self.assertTrue(result.is_ready_for_stage)
+
+    def test_requirement_update_creates_next_immutable_version(self):
+        request = sample_request(product=ProductRequirements("Polish Apples"))
+        updated = apply_requirement_updates(
+            request,
+            expected_version=1,
+            changes={"variety": "Gala", "packaging": "18 kg cartons"},
+            occurred_at="2026-12-15T22:00:00Z",
+        )
+        self.assertEqual(request.version, 1)
+        self.assertEqual(updated.version, 2)
+        self.assertEqual(updated.updated_at, "2026-12-15T22:00:00Z")
+        self.assertIn("tia.requirement.variety=Gala", updated.product.other_requirements)
+        self.assertIn("tia.requirement.packaging=18 kg cartons", updated.product.other_requirements)
+        matching = assess_product_requirements(updated, stage=RequestStage.PRODUCT_MATCHING)
+        self.assertEqual(matching.missing_fields, ("grade_or_intended_use", "harvest_season"))
+
+    def test_stale_or_unsupported_requirement_changes_fail_closed(self):
+        request = sample_request(product=ProductRequirements("Polish Apples"))
+        with self.assertRaisesRegex(ValueError, "stale"):
+            apply_requirement_updates(
+                request, expected_version=2, changes={"variety": "Gala"},
+                occurred_at="2026-12-15T22:00:00Z",
+            )
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            apply_requirement_updates(
+                request, expected_version=1, changes={"epa_dha_min_pct": "25"},
+                occurred_at="2026-12-15T22:00:00Z",
+            )
+
+    def test_existing_product_specifications_remain_authoritative(self):
+        request = sample_request(
+            product=ProductRequirements(
+                "Crude Fish Oil", grade_or_intended_use="Food-grade",
+                epa_dha_min_pct=Decimal("25"), ffa_max_pct=Decimal("10"),
+            ),
+        )
+        result = assess_product_requirements(request, stage=RequestStage.PRODUCT_MATCHING)
+        self.assertEqual(result.missing_fields, ("totox_max",))
+
+
+if __name__ == "__main__":
+    unittest.main()

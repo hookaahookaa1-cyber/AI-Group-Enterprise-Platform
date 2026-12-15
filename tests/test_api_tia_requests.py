@@ -434,6 +434,84 @@ class TIARequestApiTests(unittest.TestCase):
             self.assertEqual(event.scope_key, "business:BUS-TIA")
             self.assertEqual(event.outcome, "completed")
 
+
+    def test_operational_assessment_api_versions_changed_inputs_and_reports_full_history(self):
+        created = self.client.post(
+            "/api/v1/tia/requests", headers=self.headers,
+            json={
+                "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                "title": "Fish oil shipping assessment history",
+                "trade_type": "cross_trade",
+                "product": {"product_name": "Crude Fish Oil"},
+                "selected_operational_modules": ["shipping_feasibility", "tax"],
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        endpoint = f"/api/v1/tia/requests/{request_id}/operational-assessments"
+        first_payload = {"inputs": [
+            {"key": "origin_port", "value": "Callao"},
+            {"key": "destination_port", "value": "Shenzhen"},
+            {"key": "cargo_description", "value": "Crude fish oil"},
+            {"key": "cargo_quantity", "value": "500 MT", "source_reference": "SRC-QTY-V1"},
+            {"key": "ready_date", "value": "2027-01-15"},
+            {"key": "transport_mode", "value": "ocean"},
+        ]}
+        first = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json=first_payload,
+        )
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(first.json()["version"], 1)
+        self.assertFalse(first.json()["reused"])
+
+        second_payload = {"inputs": [
+            *first_payload["inputs"][:3],
+            {"key": "cargo_quantity", "value": "750 MT", "source_reference": "SRC-QTY-V2"},
+            *first_payload["inputs"][4:],
+        ]}
+        second = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json=second_payload,
+        )
+        self.assertEqual(second.status_code, 200, second.text)
+        second_body = second.json()
+        self.assertEqual(second_body["version"], 2)
+        self.assertFalse(second_body["reused"])
+        self.assertEqual(second_body["changed_modules"], ["shipping_feasibility"])
+
+        history = self.operational_assessments.list_for_request(
+            request_id, business_id="BUS-TIA",
+        )
+        self.assertEqual([item.version for item in history], [2, 1])
+        self.assertEqual(history[0].assessment_id, second_body["assessment_id"])
+        self.assertEqual(history[1].assessment_id, first.json()["assessment_id"])
+        self.assertEqual(
+            next(item.value for item in history[0].inputs if item.key == "cargo_quantity"),
+            "750 MT",
+        )
+        self.assertEqual(
+            next(item.value for item in history[1].inputs if item.key == "cargo_quantity"),
+            "500 MT",
+        )
+
+        report = self.client.post(
+            "/api/v1/tia/reports", params={"business_id": "BUS-TIA"},
+            headers=self.headers, json={"request_id": request_id},
+        )
+        self.assertEqual(report.status_code, 201, report.text)
+        markdown = report.json()["markdown"]
+        self.assertIn(
+            f"Assessment {first.json()['assessment_id']} v1",
+            markdown,
+        )
+        self.assertIn(
+            f"Assessment {second_body['assessment_id']} v2",
+            markdown,
+        )
+        self.assertIn("SRC-QTY-V1", markdown)
+        self.assertIn("SRC-QTY-V2", markdown)
+
     def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
         created = self.client.post(
             "/api/v1/tia/requests",

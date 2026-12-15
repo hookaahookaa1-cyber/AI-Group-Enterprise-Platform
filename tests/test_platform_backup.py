@@ -1,4 +1,5 @@
 import os, sqlite3, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 from ai_group_platform.backup import BackupError, SQLiteBackupManager
 
@@ -69,5 +70,29 @@ class SQLiteBackupTests(unittest.TestCase):
         finally:
             replaced_db.close()
         self.assertEqual(replaced_value,"replacement")
+
+
+    def test_backup_integrity_failure_cleans_temporary_file(self):
+        destination=self.root/"snapshot.sqlite"
+        with unittest.mock.patch.object(
+            self.manager,"_integrity",side_effect=BackupError("injected integrity failure")
+        ):
+            with self.assertRaises(BackupError):
+                self.manager.create_backup(self.source,destination)
+        self.assertFalse(destination.exists())
+        self.assertEqual(list(self.root.glob(".snapshot.sqlite.*.tmp")),[])
+
+    def test_restore_integrity_failure_cleans_temporary_files(self):
+        backup=self.root/"snapshot.sqlite"
+        manifest=self.manager.create_backup(self.source,backup)
+        destination=self.root/"restored.sqlite"
+        with unittest.mock.patch.object(
+            self.manager,"_integrity",side_effect=["ok",BackupError("injected restore integrity failure")]
+        ):
+            with self.assertRaises(BackupError):
+                self.manager.restore_backup(backup,destination,expected_sha256=manifest.sha256)
+        self.assertFalse(destination.exists())
+        self.assertEqual(list(self.root.glob(".restored.sqlite.*.tmp")),[])
+        self.assertEqual(list(self.root.glob(".restored.sqlite.verified-source.*.tmp")),[])
 
 if __name__=="__main__": unittest.main()

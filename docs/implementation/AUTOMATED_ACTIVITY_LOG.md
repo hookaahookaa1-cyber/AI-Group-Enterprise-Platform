@@ -2849,3 +2849,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49595824019:1:success -->
+
+## 2026-12-15T16:57:58.685Z — Push to refs/heads/test/tia-postgres-model-usage-relay-restart-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c594fd284a8d` test(tia): harden relay recovery fault injection cleanup
+
+<!-- activity-event:push:c594fd284a8d8f5023834bcc57e6cf4eac899366 -->

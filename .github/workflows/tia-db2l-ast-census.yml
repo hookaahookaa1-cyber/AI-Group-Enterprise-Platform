@@ -25,6 +25,8 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Compile census implementation and tests
+        run: python -m compileall -q scripts/tia_db2l_dependency_census.py tests/test_tia_db2l_dependency_census.py
       - name: Generate deterministic census report
         run: |
           mkdir -p artifacts
@@ -36,20 +38,34 @@ jobs:
           from pathlib import Path
 
           report = json.loads(Path("artifacts/tia-db2l-dependency-census.json").read_text())
+          consumers = report["consumers"]
+          source_consumers = [item for item in consumers if item["kind"] == "source"]
+          test_consumers = [item for item in consumers if item["kind"] == "test"]
+          sqlite_files = [item for item in consumers if item["sqlite_imports"]]
+          postgres_files = [item for item in consumers if item["postgres_imports"]]
           print(f"Analysis: {report['analysis']}")
-          print(f"Source files: {report['source_file_count']}")
-          print(f"Test files: {report['test_file_count']}")
+          print(f"Source files scanned: {report['source_file_count']}")
+          print(f"Test files scanned: {report['test_file_count']}")
           print(f"Consumer files: {report['consumer_file_count']}")
-          for kind in ("source", "test"):
-              rows = [item for item in report["consumers"] if item["kind"] == kind]
-              print(f"{kind.title()} consumer files: {len(rows)}")
-          print(f"Target symbols with call sites: {len(report['target_symbol_call_sites'])}")
+          print(f"Source consumer files: {len(source_consumers)}")
+          print(f"Test consumer files: {len(test_consumers)}")
+          print(f"Files importing SQLite: {len(sqlite_files)}")
+          print(f"Files importing psycopg: {len(postgres_files)}")
+          print("Source SQLite import paths:")
+          for item in sqlite_files:
+              if item["kind"] == "source":
+                  print(f"- {item['path']}")
+          print("Target symbol call sites:")
+          for symbol, sites in sorted(report["target_symbol_call_sites"].items()):
+              print(f"- {symbol}: {len(sites)}")
+              for site in sites:
+                  print(f"  {site['kind']}: {site['path']}:{site['line']}")
           print("Limitations:")
           for limitation in report["limitations"]:
               print(f"- {limitation}")
           PY
       - name: Upload machine-readable census
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: tia-db2l-dependency-census
           path: artifacts/tia-db2l-dependency-census.json

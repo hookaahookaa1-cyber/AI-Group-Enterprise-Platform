@@ -245,8 +245,8 @@ class TIAReportServiceTests(unittest.TestCase):
                     if item.heading == "1A. Progressive Product Requirements"
                 )
                 self.assertIn(f"Product family: {family}", section.body)
-                self.assertIn("PRODUCT_MATCHING: INCOMPLETE", section.body)
-                self.assertIn("COMMERCIAL_QUALIFICATION: INCOMPLETE", section.body)
+                self.assertIn("product_matching: INCOMPLETE", section.body)
+                self.assertIn("commercial_qualification: INCOMPLETE", section.body)
                 for field in matching_fields:
                     self.assertIn(field, section.body)
                 self.assertIn(qualification_field, section.body)

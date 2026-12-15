@@ -5824,3 +5824,13 @@
 - `90da9e6181db` docs(tia): record requirement update audit action disposition
 
 <!-- activity-event:push:90da9e6181db5dbaf01597aa9009184a48030f6f -->
+
+## 2026-12-15T21:03:03.217Z — Issue #1575 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1575#issuecomment-7749731966
+- First line: The Owner-approved exact EC-08 disposition is now recorded as D05-W1-FND062-003 and merged via PR #1580 (`90da9e6181db5dbaf01597aa9009184a48030f6f`). It classifies only `tia.request.requirements.update` as EC-08 / FOUNDATION_ONLY for exact 
+
+<!-- activity-event:comment:7749731966 -->

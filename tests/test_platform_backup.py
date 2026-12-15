@@ -74,7 +74,7 @@ class SQLiteBackupTests(unittest.TestCase):
 
     def test_backup_integrity_failure_cleans_temporary_file(self):
         destination=self.root/"snapshot.sqlite"
-        with unittest.mock.patch.object(
+        with mock.patch.object(
             self.manager,"_integrity",side_effect=BackupError("injected integrity failure")
         ):
             with self.assertRaises(BackupError):

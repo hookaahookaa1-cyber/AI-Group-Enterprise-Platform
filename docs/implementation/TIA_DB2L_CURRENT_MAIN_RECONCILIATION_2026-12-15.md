@@ -1,7 +1,7 @@
 # TIA DB2-L current-main reconciliation — 15 December 2026
 
 **Parent:** Issue #1358 (TIA DB2-L); persistence rollout #1329  
-**Baseline:** `main` at `0daadb4b05042c979bd232acef85f48298f3b791`  
+**Baseline:** `main` at `aa93cf6624ef2482e8dea58a59052b9c9d30e38e`  
 **Disposition:** Current-main evidence reconciliation. No runtime activation, production cutover, new database migration, or W1 waiver.
 
 ## 1. Executive result
@@ -88,23 +88,46 @@ The bounded direct-import review therefore finds PostgreSQL adapter code for the
 
 - It updates the stale 14 December statement that the PostgreSQL Discovery destination adapter was missing; PR #1488 supplies that adapter.
 - PR #1491 proves one real PostgreSQL test composition across Foundation workforce, Group capability, task store and fenced tool-invocation ledger on one connection. It is test composition, not a production runtime root.
+- PR #1539 adds exact-head PostgreSQL conformance using `PostgreSQLModelUsageAuditOutboxRelay` and the real `PostgreSQLFoundationAuditStore` over separate psycopg connections and an isolated Foundation schema. The source ACK is confirmed only after exact event read-back. Both connections are in the same disposable database; this does not prove an independent failure domain.
 - The PostgreSQL model-usage relay uses append-or-confirm and acknowledges its source outbox only after exact Foundation event confirmation. This is a two-boundary protocol, not a distributed transaction.
 - PostgreSQL reconciliation/overrun adapters enforce exact connection identity among their TIA-side participants and optional Foundation approval revalidator. This does not prove every Foundation audit, identity, session, permission and runtime participant is composed into one accepted production UoW.
 - The census is bounded to direct SQLite imports and named adapters. The indirect connection-consumer graph, all composition roots, migration ownership for every Agent/Runtime table, and end-to-end cross-store failure/recovery matrix remain to be accepted.
 
-## 5. Remaining #1358 acceptance work
+## 5. Transaction participant and cross-store matrix
+
+| State machine / operation | Exact participants and transaction boundary | Evidence and remaining limit |
+|---|---|---|
+| Governed Agent task claim | `PostgreSQLAgentTaskStore` composes Foundation workforce repository/read port and Group capability repository on one exact caller-owned connection. Eligibility revalidation, capacity reservation, lease/fencing and attempt history join the same transaction. | PR #1491 test uses real Foundation workforce and capability ports. Test composition only; no production runtime root. |
+| Fenced tool invocation claim | `PostgreSQLTIAToolInvocationLedger.claim_fenced` requires the exact same connection as the task-store lease validator, verifies worker/attempt/fencing generation, then claims the invocation in one transaction. | PRs #1487/#1491 and PostgreSQL conformance. A stale lease or mismatched connection fails closed. |
+| Discovery Candidate INTERNAL_WRITE | PostgreSQL Discovery adapter requires exact connection identity across task store, invocation ledger, TradeRequest repository and Discovery repository; it revalidates the task, policy, fence, invocation digest and request lifecycle before insertion. | PR #1488 and exact-head PostgreSQL conformance. This is an internal destination adapter, not external discovery/provider activation. |
+| Model invocation lifecycle | `PostgreSQLModelInvocationLedger` owns its lifecycle transactions and serializes the task/idempotency pair with a transaction-scoped advisory lock. It remains a distinct state machine from tool invocation. | PostgreSQL model-invocation conformance exists. No production runtime composition proves its connection topology with task execution. |
+| LOCAL/FREE model usage reservation | `PostgreSQLModelUsageGuard` owns each quota/reservation/lifecycle/outbox transition transaction. It is distinct from provider billing/settlement usage. | PostgreSQL model-usage conformance exists. No accepted production runtime root wires all model lifecycle participants. |
+| Model-usage Foundation audit relay | Source outbox read and ACK are separate source transactions. Foundation append-or-confirm and exact read-back occur between them; source ACK follows confirmation. Lost/unknown outcomes remain pending or quarantined, never blindly acknowledged. | PR #1539 proves the relay against the real PostgreSQL Foundation audit store over two connections in one disposable database; 496 PostgreSQL conformance tests passed. This is not an independent failure domain or production two-database proof. |
+| Provider reconciliation / usage overrun | `PostgreSQLTIAReconciliationStore` composes TIA invocation ledger, provider usage guard and optional live Foundation approval revalidator on the exact same connection. Case, invocation, usage and TIA reconciliation outbox transitions share one TIA transaction. | PostgreSQL reconciliation tests prove exact-connection guards, rollback and standard settlement. Owner-approved overrun fails closed without a live Foundation approval participant. |
+| Production runtime composition | No PostgreSQL production composition root is accepted. `src/tia/agents/runtime.py` remains the SQLite reference helper. | No production ToolRegistry, worker, model adapter, audit relay or provider-usage runtime activation is claimed. #521/W1 and #455 remain gates. |
+
+### Transaction-topology conclusions
+
+- The exact-connection guarantees above apply only to the named bounded operations; they do not establish one global transaction across all Foundation identity/session, authorization, audit, capability, approval, TIA task, tool/model invocation and usage state machines.
+- The model-usage audit relay is an append-or-confirm + source-ACK protocol, not a distributed transaction. The PostgreSQL test uses two connections but one test database; independent storage/failure domains remain unproven.
+- Tool invocation, model invocation, LOCAL/FREE quota, provider usage, reconciliation and usage-overrun must remain separate state machines. Do not flatten them into one generic ledger or infer shared commit semantics.
+- No Agent/Runtime schema migration is included in the 13-component business plan. The adapters' presence and PostgreSQL tests do not authorize runtime migration or activation.
+
+## 6. Remaining #1358 acceptance work
+
+
 
 
 
 The following remain open and must not be inferred complete from the evidence above:
 
 1. Complete the direct and indirect TIA Agent/Runtime persistence consumer census. Classify every store/callsite as PostgreSQL-ready, migrated, intentionally SQLite-bound/reference-only, or blocked by Foundation composition. Include connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
-2. Review the exact transaction participants for Foundation identity/session, authorization, workforce/capability, approval, audit, task leases, tool/model invocation and usage/reconciliation state machines.
+2. Close the remaining participant edges not yet proven by the bounded matrix: Foundation identity/session and authorization, production workforce/capability/approval composition, audit storage topology, and the complete runtime root.
 3. Prove the cross-store audit/outbox contract, including append-before-ack, stable event identity, idempotent read-back, commit acknowledgement loss, restart recovery and no-blind-replay. Do not assume two physical databases share atomicity.
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
 5. Only after the above are accepted, define any remaining bounded adapters/migrations and run the complete PostgreSQL 17 plus SQLite conformance matrix.
 
-## 6. Unchanged gates and safety boundaries
+## 7. Unchanged gates and safety boundaries
 
 - W0 remains ACTIVE / NOT CLOSED.
 - W1 / Issue #521 remains OPEN and blocks W2.
@@ -113,9 +136,9 @@ The following remain open and must not be inferred complete from the evidence ab
 - The `AI-Group-W1-Test` database is a non-production test target. No production Supabase project, Neon project, production schema, live runtime, paid provider, external data transfer, supplier outreach or deployment is authorized by these changes.
 - The 13-component business migration does not include Agent/Runtime tables. No Agent/Runtime migration was run in Run #49590142340.
 
-## 7. Next dependency-safe sequence
+## 8. Next dependency-safe sequence
 
-1. Refresh the full source-to-test direct/indirect SQLite consumer inventory against this exact main baseline.
-2. Build a participant/connection/transaction/audit-event matrix for the remaining runtime stores, using existing Foundation and TIA contracts; do not create a second journal or generic CRUD abstraction for distinct state machines.
-3. Close only evidence gaps that can be resolved without changing the W1 authority, audit, independent assurance or production-provider decisions.
-4. Keep runtime migration and activation blocked until #521/W1 and the TIA #455 gate are accepted through their required governance process.
+1. Complete the indirect connection-consumer and composition-root graph that is not covered by the 21-module direct SQLite census.
+2. Extend the transaction failure/recovery matrix across all remaining Foundation and TIA participants, including commit acknowledgement loss, restart recovery, duplicate delivery, quarantine and UNKNOWN outcomes.
+3. Resolve only evidence gaps that do not require changing the W1 authority, audit topology, independent-assurance or production-provider decisions.
+4. Keep Agent/Runtime migrations, production composition and activation blocked until #521/W1 and TIA #455 are accepted through their required governance process.

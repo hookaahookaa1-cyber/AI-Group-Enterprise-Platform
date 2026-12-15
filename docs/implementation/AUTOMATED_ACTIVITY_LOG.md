@@ -4383,3 +4383,11 @@
 - `aa9d594ae3af` test: cover backup and restore integrity-failure cleanup
 
 <!-- activity-event:push:aa9d594ae3afb45d16f43a9750bcaa040ba34c9f -->
+
+## 2026-12-15T18:53:02.063Z — Push to refs/heads/test/platform-backup-restore-failure-cleanup: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a28b707d86bd` test: use explicit mock import in backup cleanup tests
+
+<!-- activity-event:push:a28b707d86bd66aef6e3cfc202a609c3a21f8dd8 -->

@@ -6042,3 +6042,14 @@
 - `ea06abb5eaf2` docs(w1): correct exact service constructor trace
 
 <!-- activity-event:push:ea06abb5eaf2aed8754c090b3f0c845469984ffd -->
+
+## 2026-12-15T21:26:37.473Z — PR #1583 opened: docs(w1): trace injected require_scope construction sites
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea06abb5eaf2aed8754c090b3f0c845469984ffd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5852709005:ea06abb5eaf2aed8754c090b3f0c845469984ffd -->

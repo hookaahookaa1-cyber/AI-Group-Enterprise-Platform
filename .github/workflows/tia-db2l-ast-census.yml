@@ -8,6 +8,7 @@ on:
       - "src/group_operating_systems/**"
       - "tests/**"
       - "scripts/tia_db2l_dependency_census.py"
+      - "docs/implementation/TIA_DB2L_CURRENT_MAIN_RECONCILIATION_2026-12-15.md"
       - ".github/workflows/tia-db2l-ast-census.yml"
   workflow_dispatch:
 

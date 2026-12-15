@@ -35,6 +35,7 @@ class CommitAckDropProxy:
         self.port = port
         self.commit_seen = threading.Event()
         self.commit_response_dropped = threading.Event()
+        self._audit_insert_seen = threading.Event()
         self._closed = threading.Event()
         self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -90,8 +91,12 @@ class CommitAckDropProxy:
                             break
                         payload = bytes(buffer[5:1 + length])
                         del buffer[:1 + length]
-                        if message_type == b"Q" and self._query_is_commit(payload):
-                            self.commit_seen.set()
+                        if message_type == b"Q":
+                            normalized = payload.rstrip(b"\\x00").upper()
+                            if b"INSERT INTO AUDIT_EVENTS" in normalized:
+                                self._audit_insert_seen.set()
+                            elif self._query_is_commit(payload) and self._audit_insert_seen.is_set():
+                                self.commit_seen.set()
                 self._close_sockets()
 
             def server_to_client():
@@ -536,8 +541,6 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             setup_connection = psycopg.connect(DSN)
             setup_connection.execute(f'CREATE SCHEMA "{schema}"')
             setup_connection.commit()
-            setup_connection.close()
-            setup_connection = None
 
             proxy_dsn = make_conninfo(
                 DSN, host="127.0.0.1", port=proxy.local_port, sslmode="disable",
@@ -546,8 +549,9 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             foundation_connection.execute(f'SET search_path TO "{schema}"')
             foundation_connection.commit()
             foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
-            # The schema migration and search_path setup complete before the
-            # proxy is armed by observing the relay's first COMMIT response.
+            # The proxy ignores setup and read-only transaction commits. It
+            # only drops the ReadyForQuery response to the COMMIT following
+            # INSERT INTO audit_events.
             relay = PostgreSQLModelUsageAuditOutboxRelay(
                 self.connection, foundation_store, ActorResolver(),
             )
@@ -592,21 +596,16 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             self.assertEqual(relay.pending(), ())
         finally:
             proxy.close()
-            if setup_connection is not None:
-                setup_connection.close()
             if foundation_connection is not None and not foundation_connection.closed:
                 foundation_connection.close()
             if verify_connection is not None:
-                verify_connection.rollback()
-                verify_connection.execute("SET search_path TO public")
-                verify_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
-                verify_connection.commit()
                 verify_connection.close()
-            elif foundation_connection is not None and not foundation_connection.closed:
-                foundation_connection.rollback()
-                foundation_connection.execute("SET search_path TO public")
-                foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
-                foundation_connection.commit()
+            if setup_connection is not None and not setup_connection.closed:
+                setup_connection.rollback()
+                setup_connection.execute("DROP SCHEMA IF EXISTS " + chr(34) + schema + chr(34) + " CASCADE")
+                setup_connection.commit()
+                setup_connection.close()
+
 
     def test_hard_process_exit_after_actor_freeze_recovers_without_resolving_actor_again(self):
         item = self.relay.pending()[0]

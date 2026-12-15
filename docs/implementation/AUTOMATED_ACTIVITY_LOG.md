@@ -4565,3 +4565,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49630286225:1:success -->
+
+## 2026-12-15T19:42:39.978Z — PR #1562 closed: fix(tia): handle concurrent operational assessment versions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1dc5e4f9f07f7a567568fff8ba0b7bb44c2c6e37
+- Base: main
+- Merged: true
+- Merge commit: b0804d8fe274f6165d793bb5cc77e29221715d4f
+
+<!-- activity-event:pull_request:closed:5851005142:1dc5e4f9f07f7a567568fff8ba0b7bb44c2c6e37 -->

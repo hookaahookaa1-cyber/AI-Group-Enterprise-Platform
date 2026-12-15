@@ -2238,3 +2238,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49425419993:1:success -->
+
+## 2026-12-15T00:12:19.818Z — Push to refs/heads/fix/tia-w1-repeatable-business-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b463f7e5c70` fix(tia): validate owned sequences in repeatable migration guard
+
+<!-- activity-event:push:2b463f7e5c7081ae059695cae88d5b6e92a60a57 -->

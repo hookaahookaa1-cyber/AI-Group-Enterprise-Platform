@@ -13,7 +13,10 @@ from .operational import (
     OperationalAnalysisEngine, OperationalInput,
 )
 from .operational_records import OperationalAssessmentRecord
-from .operational_repository_port import OperationalAssessmentRepository
+from .operational_repository_port import (
+    OperationalAssessmentAlreadyExists,
+    OperationalAssessmentRepository,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,8 +26,14 @@ class OperationalAssessmentRun:
     changed_modules: tuple[OperationalModule, ...]
 
 
+class OperationalAssessmentConcurrencyConflict(RuntimeError):
+    """Assessment history kept changing beyond the bounded retry window."""
+
+
 class OperationalAssessmentService:
     """Persists readiness only; it does not perform live operational calculations."""
+
+    MAX_CONCURRENCY_ATTEMPTS = 3
 
     def __init__(
         self, *,
@@ -74,39 +83,56 @@ class OperationalAssessmentService:
             raise ValueError("Operational input keys must be unique")
         if not isinstance(assessed_at, str) or not assessed_at.strip():
             raise ValueError("assessed_at is required")
+
         fingerprints = self._module_fingerprints(inputs, request.selected_operational_modules)
         fingerprint_map = dict(fingerprints)
-        previous = self.assessments.latest_for_request(request_id, business_id=business_id)
-        if previous is not None and previous.scope != request.scope:
-            raise ValueError("Assessment history must match the exact request scope")
-        changed = tuple(
-            module for module in OperationalModule
-            if previous is None
-            or dict(previous.module_fingerprints).get(module.value) != fingerprint_map[module.value]
-        )
-        if previous is not None and not changed:
-            return OperationalAssessmentRun(previous, True, ())
 
-        fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
-        if previous is not None:
-            old_results = {item.module: item for item in previous.results}
-            fresh = replace(
-                fresh,
-                results=tuple(
-                    fresh_result if fresh_result.module in changed
-                    else old_results[fresh_result.module]
-                    for fresh_result in fresh.results
-                ),
+        # The unique (business, request, version) constraint is the final arbiter
+        # when two callers assess the same request concurrently. Re-read after a
+        # collision: identical work is reused; changed work advances from the
+        # winner's version. Retries are deliberately bounded and never blind.
+        for attempt in range(self.MAX_CONCURRENCY_ATTEMPTS):
+            previous = self.assessments.latest_for_request(request_id, business_id=business_id)
+            if previous is not None and previous.scope != request.scope:
+                raise ValueError("Assessment history must match the exact request scope")
+            changed = tuple(
+                module for module in OperationalModule
+                if previous is None
+                or dict(previous.module_fingerprints).get(module.value) != fingerprint_map[module.value]
             )
-        record = OperationalAssessmentRecord(
-            assessment_id=f"OPS-{uuid4().hex}",
-            request_id=request_id,
-            scope=request.scope,
-            version=previous.version + 1 if previous else 1,
-            assessed_at=assessed_at,
-            inputs=tuple(sorted(inputs, key=lambda item: item.key)),
-            results=fresh.results,
-            module_fingerprints=fingerprints,
-            input_fingerprint=self._digest(fingerprints),
+            if previous is not None and not changed:
+                return OperationalAssessmentRun(previous, True, ())
+
+            fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
+            if previous is not None:
+                old_results = {item.module: item for item in previous.results}
+                fresh = replace(
+                    fresh,
+                    results=tuple(
+                        fresh_result if fresh_result.module in changed
+                        else old_results[fresh_result.module]
+                        for fresh_result in fresh.results
+                    ),
+                )
+            record = OperationalAssessmentRecord(
+                assessment_id=f"OPS-{uuid4().hex}",
+                request_id=request_id,
+                scope=request.scope,
+                version=previous.version + 1 if previous else 1,
+                assessed_at=assessed_at,
+                inputs=tuple(sorted(inputs, key=lambda item: item.key)),
+                results=fresh.results,
+                module_fingerprints=fingerprints,
+                input_fingerprint=self._digest(fingerprints),
+            )
+            try:
+                return OperationalAssessmentRun(self.assessments.add(record), False, changed)
+            except OperationalAssessmentAlreadyExists as exc:
+                if attempt + 1 == self.MAX_CONCURRENCY_ATTEMPTS:
+                    raise OperationalAssessmentConcurrencyConflict(
+                        "Operational assessment history changed during all bounded retry attempts"
+                    ) from exc
+
+        raise OperationalAssessmentConcurrencyConflict(
+            "Operational assessment could not be persisted after bounded retries"
         )
-        return OperationalAssessmentRun(self.assessments.add(record), False, changed)

@@ -30,12 +30,13 @@ DSN = os.environ.get("TIA_POSTGRES_DSN")
 class CommitAckDropProxy:
     """TCP proxy that drops the PostgreSQL COMMIT response after ReadyForQuery."""
 
-    def __init__(self, host: str, port: int):
+    def __init__(self, host: str, port: int, target_statement: bytes = b"INSERT INTO AUDIT_EVENTS"):
         self.host = host
         self.port = port
+        self.target_statement = target_statement.upper()
         self.commit_seen = threading.Event()
         self.commit_response_dropped = threading.Event()
-        self._audit_insert_seen = threading.Event()
+        self._target_statement_seen = threading.Event()
         self._closed = threading.Event()
         self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -92,9 +93,9 @@ class CommitAckDropProxy:
                         del buffer[:1 + length]
                         if message_type in (b"Q", b"P"):
                             normalized = payload.upper()
-                            if b"INSERT INTO AUDIT_EVENTS" in normalized:
-                                self._audit_insert_seen.set()
-                            elif message_type == b"Q" and self._query_is_commit(payload) and self._audit_insert_seen.is_set():
+                            if self.target_statement in normalized:
+                                self._target_statement_seen.set()
+                            elif message_type == b"Q" and self._query_is_commit(payload) and self._target_statement_seen.is_set():
                                 self.commit_seen.set()
                     upstream.sendall(data)
                 self._close_sockets()
@@ -606,6 +607,121 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
                 setup_connection.commit()
                 setup_connection.close()
 
+
+    def test_real_tcp_loss_after_source_ack_commit_recovers_as_delivered_without_duplicate(self):
+        from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+        item = self.relay.pending()[0]
+        foundation_connection = psycopg.connect(DSN)
+        source_connection = None
+        verify_source_connection = None
+        verify_foundation_connection = None
+        setup_connection = None
+        schema = "foundation_model_usage_source_ack_tcp_loss_" + uuid4().hex
+        dsn_fields = conninfo_to_dict(DSN)
+        target_host = dsn_fields.get("host") or "localhost"
+        if target_host in ("localhost", "127.0.0.1", "::1"):
+            target_host = "127.0.0.1"
+        self.assertFalse(
+            target_host.startswith("/"),
+            "transport fault test requires the disposable CI PostgreSQL TCP service",
+        )
+        target_port = int(dsn_fields.get("port") or 5432)
+        proxy = CommitAckDropProxy(
+            target_host, target_port,
+            target_statement=b"SET DELIVERY_STATE='DELIVERED'",
+        )
+        try:
+            setup_connection = psycopg.connect(DSN)
+            setup_connection.execute(f'CREATE SCHEMA "{schema}"')
+            setup_connection.commit()
+
+            foundation_connection.execute(f'SET search_path TO "{schema}"')
+            foundation_connection.commit()
+            foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
+            proxy_dsn = make_conninfo(
+                DSN, host="127.0.0.1", port=proxy.local_port, sslmode="disable",
+            )
+            source_connection = psycopg.connect(proxy_dsn)
+            relay = PostgreSQLModelUsageAuditOutboxRelay(
+                source_connection, foundation_store, ActorResolver(),
+            )
+
+            # Foundation append commits normally. The proxy only drops the
+            # source transaction's COMMIT response after the DELIVERED update.
+            with self.assertRaises(psycopg.OperationalError):
+                relay.relay_one(item.outbox_id)
+            self.assertTrue(proxy.commit_seen.wait(5), "proxy never observed the source ACK COMMIT")
+            self.assertTrue(
+                proxy.wait_for_drop(5),
+                "proxy did not drop the source ACK ReadyForQuery response",
+            )
+
+            verify_source_connection = psycopg.connect(DSN)
+            source_state = verify_source_connection.execute(
+                "SELECT delivery_state,foundation_event_id,delivered_at "
+                "FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(source_state[0:2], ("DELIVERED", item.outbox_id))
+            self.assertIsNotNone(source_state[2])
+
+            verify_foundation_connection = psycopg.connect(DSN)
+            verify_foundation_connection.execute(f'SET search_path TO "{schema}"')
+            verify_foundation_connection.commit()
+            verify_store = PostgreSQLFoundationAuditStore(verify_foundation_connection)
+            expected = AuditEvent(
+                event_id=item.outbox_id,
+                actor_id="foundation-actor-a",
+                action=self.relay._ACTIONS[item.event_type],
+                resource_type="tia_model_usage",
+                resource_id=item.reservation_id,
+                scope_key=self.relay._scope_key(item),
+                outcome=item.lifecycle_status,
+                reason=self.relay._reason(item),
+                occurred_at=item.event_time.isoformat(),
+                correlation_id=item.correlation_id,
+            )
+            self.assertEqual(
+                verify_store.lookup_audit_event(expected).status,
+                AuditEventLookupStatus.FOUND_EXACT,
+            )
+            self.assertEqual(
+                verify_foundation_connection.execute(
+                    "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
+                    (item.outbox_id,),
+                ).fetchone()[0],
+                1,
+            )
+
+            # A fresh relay observes the committed DELIVERED state and does
+            # not append again, even though the original caller lost its ACK.
+            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+                verify_source_connection, verify_store, ActorResolver(),
+            )
+            self.assertFalse(recovery_relay.relay_one(item.outbox_id))
+            self.assertEqual(
+                verify_foundation_connection.execute(
+                    "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
+                    (item.outbox_id,),
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            proxy.close()
+            if source_connection is not None and not source_connection.closed:
+                source_connection.close()
+            if verify_source_connection is not None:
+                verify_source_connection.close()
+            if verify_foundation_connection is not None:
+                verify_foundation_connection.close()
+            if foundation_connection is not None and not foundation_connection.closed:
+                foundation_connection.close()
+            if setup_connection is not None and not setup_connection.closed:
+                setup_connection.rollback()
+                setup_connection.execute("DROP SCHEMA IF EXISTS " + chr(34) + schema + chr(34) + " CASCADE")
+                setup_connection.commit()
+                setup_connection.close()
 
     def test_hard_process_exit_after_actor_freeze_recovers_without_resolving_actor_again(self):
         item = self.relay.pending()[0]

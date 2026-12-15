@@ -112,6 +112,25 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
         )
         self.assertEqual(with_evidence.version, 2)
 
+        with self.assertRaisesRegex(ValueError, "evidence_reference must be non-empty"):
+            apply_requirement_updates(
+                request, expected_version=1, changes={"variety": "Fuji"},
+                occurred_at="2026-12-15T22:00:00Z",
+                change_reason="Buyer revised the specification.",
+                evidence_reference="   ",
+            )
+
+    def test_existing_base_product_field_revision_also_requires_rationale(self):
+        request = sample_request(product=ProductRequirements(
+            "Crude Fish Oil", grade_or_intended_use="Food-grade",
+        ))
+        with self.assertRaisesRegex(ValueError, "requires change_reason or evidence_reference"):
+            apply_requirement_updates(
+                request, expected_version=1,
+                changes={"grade_or_intended_use": "Feed-grade"},
+                occurred_at="2026-12-15T22:00:00Z",
+            )
+
     def test_existing_product_specifications_remain_authoritative(self):
         request = sample_request(
             product=ProductRequirements(

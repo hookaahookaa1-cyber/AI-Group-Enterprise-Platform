@@ -372,6 +372,134 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             foundation_connection.close()
 
 
+
+    def test_hard_process_exit_after_actor_freeze_recovers_without_resolving_actor_again(self):
+        item = self.relay.pending()[0]
+        foundation_connection = psycopg.connect(DSN)
+        recovery_source_connection = None
+        recovery_foundation_connection = None
+        schema = "foundation_model_usage_actor_freeze_exit_" + uuid4().hex
+        try:
+            foundation_connection.execute(f'CREATE SCHEMA "{schema}"')
+            foundation_connection.execute(f'SET search_path TO "{schema}"')
+            foundation_connection.commit()
+            foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
+
+            child_script = r"""
+import os
+import psycopg
+from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
+from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
+
+class ActorResolver:
+    def resolve_actor_id(self, *, actor_role_id, scope):
+        if (actor_role_id, scope.business_id) != ("researcher", "BUSINESS-A"):
+            raise ValueError("unexpected role or scope")
+        return "foundation-actor-a"
+
+    def resolve_actor_id_for_worker(self, *, worker_id, actor_role_id, scope):
+        if (worker_id, actor_role_id, scope.business_id) != ("EMP-1", "researcher", "BUSINESS-A"):
+            raise ValueError("unexpected worker binding")
+        return worker_id
+
+source = psycopg.connect(os.environ["TIA_POSTGRES_DSN"])
+foundation = psycopg.connect(os.environ["TIA_POSTGRES_DSN"])
+foundation.execute(f'SET search_path TO "{os.environ["TIA_TEST_FOUNDATION_SCHEMA"]}"')
+foundation.commit()
+store = PostgreSQLFoundationAuditStore(foundation)
+relay = PostgreSQLModelUsageAuditOutboxRelay(source, store, ActorResolver())
+freeze_actor = relay._freeze_actor
+
+def freeze_then_terminate(item):
+    freeze_actor(item)
+    os._exit(74)
+
+relay._freeze_actor = freeze_then_terminate
+relay.relay_one(os.environ["TIA_TEST_OUTBOX_ID"])
+os._exit(75)
+"""
+            environment = os.environ.copy()
+            environment["TIA_TEST_FOUNDATION_SCHEMA"] = schema
+            environment["TIA_TEST_OUTBOX_ID"] = item.outbox_id
+            child = subprocess.run(
+                [sys.executable, "-c", child_script],
+                cwd=Path(__file__).resolve().parents[1],
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(
+                child.returncode, 74,
+                msg=f"child did not terminate after the committed actor-freeze boundary: {child.stderr}",
+            )
+
+            frozen = self.connection.execute(
+                "SELECT foundation_actor_id,delivery_state FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(frozen, ("foundation-actor-a", "PENDING"))
+            expected = AuditEvent(
+                event_id=item.outbox_id,
+                actor_id="foundation-actor-a",
+                action=self.relay._ACTIONS[item.event_type],
+                resource_type="tia_model_usage",
+                resource_id=item.reservation_id,
+                scope_key=self.relay._scope_key(item),
+                outcome=item.lifecycle_status,
+                reason=self.relay._reason(item),
+                occurred_at=item.event_time.isoformat(),
+                correlation_id=item.correlation_id,
+            )
+            absent = foundation_store.lookup_audit_event(expected)
+            self.assertEqual(absent.status, AuditEventLookupStatus.NOT_FOUND_COMPLETE)
+
+            class MustNotResolveActor:
+                def resolve_actor_id(self, *, actor_role_id, scope):
+                    raise AssertionError("recovery must use the committed frozen actor")
+
+                def resolve_actor_id_for_worker(self, *, worker_id, actor_role_id, scope):
+                    raise AssertionError("recovery must use the committed frozen worker actor")
+
+            recovery_source_connection = psycopg.connect(DSN)
+            recovery_foundation_connection = psycopg.connect(DSN)
+            recovery_foundation_connection.execute(f'SET search_path TO "{schema}"')
+            recovery_foundation_connection.commit()
+            recovery_store = PostgreSQLFoundationAuditStore(recovery_foundation_connection)
+            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+                recovery_source_connection, recovery_store, MustNotResolveActor(),
+            )
+            self.assertTrue(recovery_relay.relay_one(item.outbox_id))
+            self.assertEqual(recovery_relay.pending(), ())
+            self.assertEqual(
+                recovery_store.lookup_audit_event(expected).status,
+                AuditEventLookupStatus.FOUND_EXACT,
+            )
+            self.assertEqual(
+                recovery_foundation_connection.execute(
+                    "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
+                    (item.outbox_id,),
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                recovery_source_connection.execute(
+                    "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                    (item.outbox_id,),
+                ).fetchone(),
+                ("DELIVERED", item.outbox_id),
+            )
+        finally:
+            for connection in (recovery_source_connection, recovery_foundation_connection):
+                if connection is not None:
+                    connection.close()
+            foundation_connection.rollback()
+            foundation_connection.execute("SET search_path TO public")
+            foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+            foundation_connection.commit()
+            foundation_connection.close()
+
     def test_hard_process_exit_after_foundation_commit_recovers_before_source_ack(self):
         item = self.relay.pending()[0]
         actor_id = self.relay._freeze_actor(item)

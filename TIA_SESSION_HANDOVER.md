@@ -752,3 +752,22 @@ No database schema/migration, provider, credential, external outreach, runtime a
 Current verified main after the merge and WP3 evidence note: `2737417d76edfd3d6447bd1f8d0273dc2f4d8c22`.
 
 W0 remains active; W1/#521 blocks W2; DB2-L/#1358 and TIA production/#455 remain open. Gemini Free is not eligible for the shipped business-confidential prompts; no live provider route or credential activation is authorized.
+
+
+## TIA operational MVP — PostgreSQL two-connection concurrency proof — 15 December 2026
+
+PR #1564 merged as `2c2e2ec75b40f49fecd3de308a511d5d19729223`.
+
+- Operational assessment service now depends on the provider-neutral TradeRequestRepository port.
+- Added a real PostgreSQL 17 integration test with two separate connections synchronized so both initially observe no assessment.
+- One connection commits version 1; the second collides on the unique version constraint, re-reads the winner and returns it as reused.
+- The database history contains exactly one version-1 assessment after both calls complete.
+
+Exact-head CI:
+- PostgreSQL 17 persistence conformance: **505 passed** (run `49631176204`).
+- TIA Operational Acceptance, Final Enterprise Batch Acceptance, both AST Census workflows and Project Activity Ledger: succeeded.
+
+No live DB, schema migration workflow, production DB, provider, credential, external communication, or runtime activation was changed. This is deterministic two-connection coverage, not load/stress testing.
+
+Current main at this checkpoint: `2c2e2ec75b40f49fecd3de308a511d5d19729223`.
+W0 remains active; W1/#521 blocks W2; DB2-L/#1358 and TIA production/#455 remain open.

@@ -314,7 +314,7 @@ The current PostgreSQL test suite covers meaningful bounded failure paths. These
 
 ### Recovery gaps that remain open
 
-1. PRs #1552/#1553 cover real client-process termination after actor freeze and after Foundation commit/before source ACK. PR #1557 covers real TCP loss after the source ACK commit has succeeded. Process termination after Foundation response but before source ACK, PostgreSQL server crash, and power/storage loss remain untested.
+1. PR #1553 covers real client-process termination after actor freeze; PR #1552 terminates the client after Foundation COMMIT returns successfully but before source ACK. PR #1557 covers real TCP loss of the source ACK response after its server-side COMMIT succeeds. A PostgreSQL server crash, power/storage loss, and process termination during the source ACK commit itself remain untested.
 2. PR #1555 demonstrates real TCP loss of the Foundation COMMIT acknowledgement. Fresh authoritative read-back proves the exact event committed once, but the source remains terminally quarantined. This is consistent with accepted D01/D02: no automatic release/replay; any same-identity reconciliation/release capability requires separate approval. PR #1557 separately demonstrates successful source-ACK commit with a lost client acknowledgement.
 3. Independent Foundation/TIA databases, independent administrative/failure domains, backup/restore ordering and failover consistency are not proven by two connections or two schemas in one PostgreSQL test database.
 4. Quarantined rows remain terminal and read-only by accepted FND-079 D01/D02 design. PR #1555 demonstrates fresh authoritative evidence may later resolve the destination fact, but it does not grant authority to release the source hold; do not bypass terminal guards.

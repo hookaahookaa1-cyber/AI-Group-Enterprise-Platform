@@ -1,0 +1,152 @@
+"""Progressive product-specific trade requirements and clarification drafting.
+
+Initial discovery remains permissive. Product-family requirements are evaluated
+only when matching/qualification work is requested. Structured attributes use
+stable key=value entries in ProductRequirements.other_requirements to preserve
+the current request codec and existing persisted records.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import Mapping
+
+from .models import ProductRequirements, RequestStage, TradeRequest
+
+
+@dataclass(frozen=True, slots=True)
+class ProductRequirement:
+    key: str
+    question: str
+    stages: tuple[RequestStage, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ProductRequirementsAssessment:
+    product_family: str
+    stage: RequestStage
+    missing_fields: tuple[str, ...]
+    clarification_questions: tuple[str, ...]
+
+    @property
+    def is_ready_for_stage(self) -> bool:
+        return not self.missing_fields
+
+
+_PROFILES = (
+    ("crude_fish_oil", ("crude fish oil", "fish oil"), (
+        ProductRequirement("grade_or_intended_use", "Confirm the required grade and intended use.", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("epa_dha_min_pct", "What minimum EPA+DHA percentage is required?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("ffa_max_pct", "What maximum FFA percentage is permitted?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("totox_max", "Please confirm the buyer's maximum TOTOX requirement, if applicable.", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("origin_countries", "Which goods-origin countries are acceptable? Keep origin distinct from supplier location.", (RequestStage.COMMERCIAL_QUALIFICATION,)),
+    )),
+    ("coal", ("coal", "thermal coal", "steam coal"), (
+        ProductRequirement("grade_or_intended_use", "Confirm coal grade and intended use (for example, thermal or industrial).", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("gross_calorific_value", "What gross calorific value is required, and on which basis?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("sulfur_max_pct", "What is the maximum sulfur percentage and test basis?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("ash_max_pct", "What is the maximum ash percentage and test basis?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("moisture_max_pct", "What is the maximum total moisture percentage and test basis?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("destination_country", "Which destination country or market should discovery target?", (RequestStage.COMMERCIAL_QUALIFICATION,)),
+    )),
+    ("apples", ("apple", "apples"), (
+        ProductRequirement("variety", "Which apple variety or acceptable varieties are required?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("grade_or_intended_use", "Confirm the required grade, size range and intended use.", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("packaging", "What packaging format, pack weight and labeling are required?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("harvest_season", "Which harvest and shipment window is acceptable?", (RequestStage.PRODUCT_MATCHING,)),
+        ProductRequirement("destination_country", "Confirm the destination country and receiving market.", (RequestStage.COMMERCIAL_QUALIFICATION,)),
+    )),
+)
+_PREFIX = "tia.requirement."
+
+
+def identify_product_family(product_name: str) -> str:
+    normalized = " ".join(product_name.casefold().replace("-", " ").split())
+    for family, terms, _requirements in _PROFILES:
+        if any(term in normalized for term in terms):
+            return family
+    return "general"
+
+
+def _attributes(product: ProductRequirements) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for item in product.other_requirements:
+        if item.startswith(_PREFIX) and "=" in item:
+            key, value = item[len(_PREFIX):].split("=", 1)
+            if key and value.strip():
+                result[key] = value.strip()
+    return result
+
+
+def _has_value(request: TradeRequest, key: str, attributes: Mapping[str, str]) -> bool:
+    if key in attributes:
+        return True
+    if key == "grade_or_intended_use":
+        return bool(request.product.grade_or_intended_use)
+    if key == "epa_dha_min_pct":
+        return request.product.epa_dha_min_pct is not None
+    if key == "ffa_max_pct":
+        return request.product.ffa_max_pct is not None
+    if key == "origin_countries":
+        return bool(request.origin_countries)
+    if key == "destination_country":
+        return bool(request.destination_country)
+    return False
+
+
+def assess_product_requirements(
+    request: TradeRequest, *, stage: RequestStage = RequestStage.INITIAL_DISCOVERY,
+) -> ProductRequirementsAssessment:
+    """Assess only the selected stage; unknown product families remain unblocked."""
+    if not isinstance(request, TradeRequest):
+        raise TypeError("request must be a TradeRequest")
+    if not isinstance(stage, RequestStage):
+        raise TypeError("stage must be a RequestStage")
+    family = identify_product_family(request.product.product_name)
+    if stage == RequestStage.INITIAL_DISCOVERY or family == "general":
+        return ProductRequirementsAssessment(family, stage, (), ())
+    profile = next(item[2] for item in _PROFILES if item[0] == family)
+    attributes = _attributes(request.product)
+    missing = tuple(item for item in profile
+                    if stage in item.stages and not _has_value(request, item.key, attributes))
+    return ProductRequirementsAssessment(
+        family, stage, tuple(item.key for item in missing),
+        tuple(item.question for item in missing),
+    )
+
+
+def apply_requirement_updates(
+    request: TradeRequest, *, expected_version: int,
+    changes: Mapping[str, str], occurred_at: str,
+) -> TradeRequest:
+    """Create the next immutable request snapshot; caller persists and audits it.
+
+    This function never communicates externally or approves commercial terms.
+    The caller must persist with expected_version and append its scoped audit
+    event in the same supported transaction boundary.
+    """
+    if not isinstance(request, TradeRequest):
+        raise TypeError("request must be a TradeRequest")
+    if isinstance(expected_version, bool) or expected_version != request.version:
+        raise ValueError("stale trade request version")
+    if not isinstance(occurred_at, str) or not occurred_at.strip():
+        raise ValueError("occurred_at is required")
+    if not isinstance(changes, Mapping) or not changes:
+        raise ValueError("at least one requirement change is required")
+    family = identify_product_family(request.product.product_name)
+    profile = next((item[2] for item in _PROFILES if item[0] == family), ())
+    allowed = {item.key for item in profile}
+    normalized: dict[str, str] = {}
+    for key, value in changes.items():
+        if key not in allowed:
+            raise ValueError(f"unsupported requirement key: {key}")
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{key} must be non-empty text")
+        normalized[key] = value.strip()
+    existing = _attributes(request.product)
+    existing.update(normalized)
+    retained = tuple(item for item in request.product.other_requirements
+                     if not item.startswith(_PREFIX))
+    updated_attributes = tuple(f"{_PREFIX}{key}={value}"
+                               for key, value in sorted(existing.items()))
+    updated_product = replace(request.product, other_requirements=retained + updated_attributes)
+    return replace(request, product=updated_product, version=request.version + 1, updated_at=occurred_at)

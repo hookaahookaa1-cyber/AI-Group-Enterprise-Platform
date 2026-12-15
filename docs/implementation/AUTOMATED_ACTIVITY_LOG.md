@@ -4229,3 +4229,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49609678304:1:success -->
+
+## 2026-12-15T18:02:26.560Z — Push to refs/heads/docs/tia-db2l-source-ack-transport-loss: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1d2bf616305` docs(tia): align quarantine notes with accepted FND-079 decisions
+
+<!-- activity-event:push:b1d2bf61630584367101fad022d984350bf11711 -->

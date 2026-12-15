@@ -2439,3 +2439,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49589795402:1:success -->
+
+## 2026-12-15T16:30:19.062Z — PR #1536 closed: fix(tia): keep migration runner connection transaction-idle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ba2324d8c517c3117f533719edd53de289398c59
+- Base: main
+- Merged: true
+- Merge commit: fc164e85927dcefdd3af6f0861ec0e12f70c08a6
+
+<!-- activity-event:pull_request:closed:5847677503:ba2324d8c517c3117f533719edd53de289398c59 -->

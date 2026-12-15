@@ -56,6 +56,7 @@ on:
       - "tests/test_postgres_agent_capability_repository.py"
       - "tests/test_postgres_foundation_workforce_port.py"
       - "tests/test_postgres_foundation_workforce_repository.py"
+      - "tests/test_foundation_postgres_audit_store.py"
       - "tests/test_postgres_foundation_governance_store.py"
       - "tests/test_postgres_foundation_evidence_decision_policy.py"
       - "tests/test_postgres_foundation_provider_usage_overrun.py"

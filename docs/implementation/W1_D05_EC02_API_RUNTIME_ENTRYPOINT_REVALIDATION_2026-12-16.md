@@ -77,3 +77,16 @@ No new composition root, API launcher, runtime adapter, permission map, catalogu
 The unresolved architectural dependency is an Owner-governed identification of the intended private runtime boundary and lifecycle owner. Only after that boundary is explicitly approved can a source-specific wiring review establish whether the 38 authorizer ports are bound and whether their Foundation producer, actor, exact permission, typed Scope, append/acknowledgement and transaction semantics satisfy EC-02/D02.
 
 **Disposition:** evidence-only revalidation. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap remain OPEN; W1 remains NOT ACCEPTED; W2 remains BLOCKED; Issue #521 remains OPEN / BLOCKING W2.
+
+
+## 6. Permission catalogue seed boundary — additional current-main search
+
+Exact searches for selected source-visible EC-02 permission IDs and `seed_permission_catalogue` returned:
+
+- `tests/permission_fixtures.py` defines `seed_permission_catalogue(app)`; its import/use results are test modules.
+- The fixture creates/activates a bounded set of permissions and authority rules for tests. It is not a production bootstrap or deployment seed.
+- Additional exact permission definitions and grants appear in dedicated tests, including tests for Group Tool audit reader/anchor, Operations adapters, SLA review, notifications and dead-letter governance.
+- Source declarations such as `operations.outbox.dead_letter.read`, `operations.notification.read`, `operations.sla.review.claim`, and `operations.incident.read` prove caller-side action strings only. Test-created ACTIVE definitions and grants prove only the corresponding test setup.
+- No current production permission-catalogue seed/activation path or live catalogue snapshot was established by these searches.
+
+Accordingly, permission identity and caller-side value can be source-proven in selected cases, but ACTIVE catalogue membership, role mapping, employee assignment and individual Business grant remain UNKNOWN outside test fixtures. This is a separate gap from the injected-authorizer composition binding and must not be conflated with it.

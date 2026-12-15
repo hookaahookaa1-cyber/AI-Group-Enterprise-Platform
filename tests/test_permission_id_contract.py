@@ -193,5 +193,65 @@ class PermissionIdContractTests(unittest.TestCase):
         self.assertEqual(repository.role_permissions, {})
 
 
+    def test_tia_requirements_update_permission_registration_is_draft_and_not_authorizing(self):
+        repository, access = seeded_access()
+        permission_id = "tia.request.requirements.update"
+
+        definition = access.create_permission_definition(
+            permission_id=permission_id,
+            description="Update editable progressive product requirements on a TradeRequest.",
+            owner_reserved=False,
+            actor_id=OWNER,
+        )
+
+        self.assertEqual(definition.permission_id, permission_id)
+        self.assertEqual(PermissionStatus(definition.status), PermissionStatus.DRAFT)
+        self.assertIs(repository.get_permission_definition(permission_id), definition)
+        self.assertEqual(repository.audit_events[-1].action, "permission_catalog.create")
+        self.assertEqual(repository.audit_events[-1].outcome, "draft")
+
+        with self.assertRaisesRegex(AccessDeniedError, "active permission catalogue"):
+            access.require(ACTOR, permission_id, BUSINESS_ID)
+
+        self.assertEqual(
+            repository.audit_events[-1].outcome,
+            "denied",
+        )
+        self.assertEqual(repository.audit_events[-1].action, permission_id)
+
+    def test_tia_requirements_update_draft_permission_cannot_receive_role_mapping_or_grant(self):
+        repository, access = seeded_access()
+        permission_id = "tia.request.requirements.update"
+        access.create_permission_definition(
+            permission_id=permission_id,
+            description="Update editable progressive product requirements on a TradeRequest.",
+            owner_reserved=False,
+            actor_id=OWNER,
+        )
+
+        with self.assertRaisesRegex(AccessDeniedError, "active permission catalogue"):
+            access.grant_role_permission(RolePermissionGrant(
+                "RPM-TIA-REQUIREMENTS-UPDATE",
+                "ROLE-001",
+                permission_id,
+                Scope("GRP-001", "CO-001", BUSINESS_ID),
+                OWNER,
+                True,
+            ))
+
+        with self.assertRaisesRegex(AccessDeniedError, "active permission catalogue"):
+            access.grant_business_access(PermissionGrant(
+                "GRANT-TIA-REQUIREMENTS-UPDATE",
+                ACTOR,
+                permission_id,
+                BUSINESS_ID,
+                OWNER,
+                True,
+            ))
+
+        self.assertNotIn("RPM-TIA-REQUIREMENTS-UPDATE", repository.role_permissions)
+        self.assertNotIn("GRANT-TIA-REQUIREMENTS-UPDATE", repository.grants)
+
+
 if __name__ == "__main__":
     unittest.main()

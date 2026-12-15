@@ -173,7 +173,40 @@ The following remain open and must not be inferred complete from the evidence ab
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
 5. Only after the above are accepted, define any remaining bounded adapters/migrations and run the complete PostgreSQL 17 plus SQLite conformance matrix.
 
-## 9. Unchanged gates and safety boundaries
+## 9. Failure, UNKNOWN-outcome and recovery conformance matrix
+
+The current PostgreSQL test suite covers meaningful bounded failure paths. These results must be kept distinct from full production/disaster-recovery acceptance.
+
+| Failure / transition | Existing evidence | Proven behavior | Remaining limit |
+|---|---|---|---|
+| Foundation append duplicate with exact immutable content | `tests/test_foundation_postgres_audit_store.py::test_append_once_confirms_exact_duplicate_and_reports_content_conflict` | Same event ID and same content returns COMMITTED / `ALREADY_COMMITTED`; same ID with changed immutable content returns CONFLICT. | Does not establish an independent audit witness or a second database. |
+| Foundation append/read while caller owns a transaction | `test_append_once_refuses_caller_owned_transaction_without_mutation`; `test_exact_lookup_inside_caller_transaction_is_unknown_and_does_not_take_ownership` | Returns UNKNOWN / incomplete evidence without taking ownership or mutating; caller transaction remains caller-owned. | Does not prove a multi-store production UoW. |
+| Foundation append outcome / exact lookup uncertainty | Typed `AuditAppendReceipt` and `AuditEventLookupResult` in `src/group_foundation/postgres_audit_store.py`; exact primary event-ID lookup and read-replica rejection | UNKNOWN is distinct from REJECTED; exact immutable event identity is required for positive confirmation. | A hard network partition or actual server/driver commit-ack-loss test is not established by the relay reconstruction test below. |
+| Foundation append succeeded, source ACK failed | `tests/test_tia_postgres_model_usage_audit.py::test_lost_source_ack_recovers_after_relay_reconstruction_with_same_event_id` (PR #1542) | First relay leaves source PENDING after ACK failure; a newly constructed relay and stores on fresh PostgreSQL connections confirm the same Foundation event ID, ACK the source, and prove exactly one destination event. | Fresh object/connection reconstruction models restart; it is not a hard process-kill, power-loss or independent-database failure-domain test. |
+| Append/transport error after destination write | `test_append_then_transport_error_is_confirmed_without_duplicate` | Exact append-or-confirm reuses the original event identity and avoids a duplicate. | The injected repository is a deterministic test double, not a real network fault. |
+| Foundation unavailable, incomplete read-back or event conflict | `test_foundation_unavailable_quarantines_source_and_stops_scheduler_retry`; `test_incomplete_exact_lookup_is_quarantined_without_append`; `test_conflicting_or_ambiguous_foundation_event_is_never_acknowledged`; `test_quarantine_is_terminal_and_does_not_block_unrelated_pending_rows` | Affected source record is durably QUARANTINED, excluded from ordinary pending selection, direct relay fails closed, and unrelated pending records remain eligible. | There is no automatic release/reconciliation capability; quarantine resolution remains separately gated. |
+| TIA reconciliation outbox insertion fails | `tests/test_tia_postgres_reconciliation.py::test_outbox_failure_rolls_back_case_usage_and_invocation_together` | Case, usage reservation, invocation and outbox transition share the named TIA transaction: injected outbox failure leaves case OPEN, reservation RESERVED and invocation `outcome_unknown`. | Only the named PostgreSQL TIA transaction participants are covered. |
+| Model invocation outcome uncertain | `tests/test_tia_postgres_model_invocation_ledger.py::test_uncertain_outcome_blocks_retry` | Uncertain provider/model effect blocks a new attempt; no blind retry. | Does not prove runtime worker orchestration or provider-side idempotency. |
+| LOCAL/FREE model usage outcome uncertain | `tests/test_tia_postgres_model_usage_governance.py::test_uncertain_consumes_quota_and_paid_tier_is_rejected` | Uncertain outcome consumes quota and PAID tier remains rejected. | This is model quota governance, not provider billing/settlement evidence. |
+| Provider usage overrun without live Foundation approval participant | `tests/test_tia_postgres_reconciliation.py::test_overrun_case_is_recorded_but_cannot_settle_without_foundation_participant` | Overrun remains OPEN and reservation moves to `RECONCILIATION_REQUIRED`; settlement fails closed. | Does not authorize financial settlement or establish production approval composition. |
+
+### Exact-head evidence update
+
+- PR #1539: PostgreSQL persistence conformance **496 passed** and Final Enterprise Batch Acceptance succeeded. It exercises the real PostgreSQL Foundation audit store from the TIA model-usage relay over separate connections in one disposable database.
+- PR #1542 merged as `dd73e0835df0982c10e390835dc4f32a1bd25a7a). PostgreSQL 17 conformance **497 passed**; Final Enterprise Batch Acceptance succeeded. The additional test reconstructs the relay and stores over fresh connections after source-ACK failure and verifies one exact Foundation event remains.
+- The test-only source-ACK fault is injected through a PostgreSQL trigger. It proves the durable source-pending / exact-read-back recovery sequence across fresh connections; it does not simulate loss of the entire process or storage node at the instant of commit acknowledgement.
+
+### Recovery gaps that remain open
+
+1. A hard process termination/power-loss test at each boundary (before Foundation append, after Foundation commit but before response, after response before source ACK, during source ACK commit) has not been demonstrated by PR #1542.
+2. A real network/connection fault that makes the Foundation COMMIT acknowledgement ambiguous, followed by authoritative exact-ID reconciliation, remains distinct from the deterministic append/transport and source-ACK trigger tests.
+3. Independent Foundation/TIA databases, independent administrative/failure domains, backup/restore ordering and failover consistency are not proven by two connections or two schemas in one PostgreSQL test database.
+4. Quarantined rows remain terminal and read-only. No automatic release, replay, or operator reconciliation endpoint is introduced.
+5. The cross-store audit relay is not a distributed transaction. TIA source-state atomicity and Foundation append commit remain separate durable boundaries.
+
+## 10. Unchanged gates and safety boundaries
+
+
 
 - W0 remains ACTIVE / NOT CLOSED.
 - W1 / Issue #521 remains OPEN and blocks W2.
@@ -182,9 +215,9 @@ The following remain open and must not be inferred complete from the evidence ab
 - The `AI-Group-W1-Test` database is a non-production test target. No production Supabase project, Neon project, production schema, live runtime, paid provider, external data transfer, supplier outreach or deployment is authorized by these changes.
 - The 13-component business migration does not include Agent/Runtime tables. No Agent/Runtime migration was run in Run #49590142340.
 
-## 10. Next dependency-safe sequence
+## 11. Next dependency-safe sequence
 
 1. Automate the source-to-test dependency graph using AST/import analysis and DI/factory tracing, then reconcile any dynamic or external consumers.
-2. Extend the transaction failure/recovery matrix across all remaining Foundation and TIA participants, including commit acknowledgement loss, restart recovery, duplicate delivery, quarantine and UNKNOWN outcomes.
+2. Extend the failure/recovery matrix to the remaining Foundation identity/session, authorization, workforce/capability and approval participants; keep hard process-loss and real commit-ack-loss scenarios explicitly open until independently tested.
 3. Resolve only evidence gaps that do not require changing the W1 authority, audit topology, independent-assurance or production-provider decisions.
 4. Keep Agent/Runtime migrations, production composition and activation blocked until #521/W1 and TIA #455 are accepted through their required governance process.

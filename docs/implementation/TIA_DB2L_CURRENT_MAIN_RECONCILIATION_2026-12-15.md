@@ -245,6 +245,21 @@ This resolves the naming ambiguity: PostgreSQL Foundation identity/session/workf
 
 Do not adapt the SQLite `FoundationApplication` to a collection of PostgreSQL stores or create a parallel ad-hoc authorizer to bypass this gap. Any full PostgreSQL Foundation application/workload-authorization composition remains subject to #521/W1, the approved Foundation transaction/audit boundary and architecture review.
 
+### 7.9 Real client-process termination recovery evidence — 15 December 2026
+
+PRs #1552 and #1553 add two distinct PostgreSQL integration tests that terminate a real child process with `os._exit` at durable relay boundaries. Both run against the disposable `TIA_POSTGRES_DSN` PostgreSQL test service, not a live or production database.
+
+| Boundary | Test | Recovery invariant | Exact-head evidence |
+|---|---|---|---|
+| Source actor freeze committed; Foundation append not started | `test_hard_process_exit_after_actor_freeze_recovers_without_resolving_actor_again` (PR #1553) | Source remains PENDING with the frozen actor; Foundation event is absent; recovery uses the frozen actor without calling the resolver again, appends exactly once, then ACKs. | PostgreSQL 17 conformance **500 passed**, run `49605802494`; Final Enterprise Batch Acceptance success, run `49605802446`. |
+| Foundation append committed; source ACK not started | `test_hard_process_exit_after_foundation_commit_recovers_before_source_ack` (PR #1552) | Foundation contains the exact immutable event once; source remains PENDING; reconstructed relay confirms the existing event and ACKs without duplicate append or model-invocation replay. | PostgreSQL 17 conformance **499 passed**, run `49605206244`; Final Enterprise Batch Acceptance success, run `49605206221`. |
+
+Both tests reconstruct source and Foundation participants on fresh connections after process termination and assert the final event/source state. PRs #1552/#1553 are merged; the current `main` includes both tests.
+
+These tests establish client-process loss recovery at exactly these two boundaries only. They do **not** simulate PostgreSQL server crash, power loss, network partition, uncertain server-side COMMIT outcome due to a real transport failure, independent failure domain, cross-database atomicity, or production runtime operation. The deterministic commit-ack fault-injection evidence from PR #1544 remains separate and must not be described as a real network failure.
+
+Remaining failure work includes real transport failure at commit acknowledgement, process loss around the source ACK commit/response boundary, restore/recovery ordering, and any server-side failure-domain evidence. Do not activate or modify replication/Neon as part of these tests.
+
 ## 8. Remaining #1358 acceptance work
 
 

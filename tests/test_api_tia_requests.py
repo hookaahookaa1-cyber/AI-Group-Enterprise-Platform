@@ -238,6 +238,60 @@ class TIARequestApiTests(unittest.TestCase):
         self.client.close()
         self.connection.close()
 
+    def test_product_requirements_endpoint_is_progressive_and_read_only(self):
+        scenarios = (
+            ("Crude Fish Oil", "product_matching",
+             ["grade_or_intended_use", "epa_dha_min_pct", "ffa_max_pct", "totox_max"]),
+            ("Thermal Coal", "product_matching",
+             ["grade_or_intended_use", "gross_calorific_value", "sulfur_max_pct", "ash_max_pct", "moisture_max_pct"]),
+            ("Polish Apples", "product_matching",
+             ["variety", "grade_or_intended_use", "packaging", "harvest_season"]),
+        )
+        for product_name, stage, expected_missing in scenarios:
+            with self.subTest(product=product_name):
+                created = self.client.post(
+                    "/api/v1/tia/requests", headers=self.headers,
+                    json={
+                        "scope": {"group_id": "GRP-TIA", "company_id": "CO-TIA", "business_id": "BUS-TIA"},
+                        "title": f"Progressive intake: {product_name}",
+                        "product": {"product_name": product_name},
+                    },
+                )
+                self.assertEqual(created.status_code, 201, created.text)
+                request_id = created.json()["request_id"]
+
+                initial = self.client.get(
+                    f"/api/v1/tia/requests/{request_id}/product-requirements",
+                    params={"business_id": "BUS-TIA"},
+                )
+                self.assertEqual(initial.status_code, 200, initial.text)
+                self.assertTrue(initial.json()["is_ready_for_stage"])
+                self.assertEqual(initial.json()["missing_fields"], [])
+
+                matching = self.client.get(
+                    f"/api/v1/tia/requests/{request_id}/product-requirements",
+                    params={"business_id": "BUS-TIA", "stage": stage},
+                )
+                self.assertEqual(matching.status_code, 200, matching.text)
+                payload = matching.json()
+                self.assertEqual(payload["product_family"], {
+                    "Crude Fish Oil": "crude_fish_oil",
+                    "Thermal Coal": "coal",
+                    "Polish Apples": "apples",
+                }[product_name])
+                self.assertEqual(payload["request_version"], 1)
+                self.assertEqual(payload["missing_fields"], expected_missing)
+                self.assertEqual(len(payload["clarification_questions"]), len(expected_missing))
+                self.assertFalse(payload["is_ready_for_stage"])
+                self.assertEqual(
+                    self.repository.get_for_business(request_id, business_id="BUS-TIA").version,
+                    1,
+                )
+
+        actions = [event.action for event in self.foundation.repository.audit_events]
+        self.assertIn("tia.request.read", actions)
+        self.assertNotIn("tia.request.requirements.update", actions)
+
     def test_research_coverage_endpoint_returns_descriptive_unknown_evidence(self):
         created = self.client.post(
             "/api/v1/tia/requests", headers=self.headers,

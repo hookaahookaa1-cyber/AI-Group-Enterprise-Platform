@@ -1,5 +1,6 @@
 """PostgreSQL Foundation audit participant tests."""
 import os
+from contextlib import contextmanager
 import unittest
 from uuid import uuid4
 
@@ -124,6 +125,42 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertEqual(len(receipt.content_sha256), 64)
         lookup = store.lookup_audit_event(event)
         self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
+        self.assertEqual(self.connection.info.transaction_status, 0)
+
+    def test_append_once_confirms_commit_after_lost_commit_acknowledgement(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.event("commit-ack-loss-event")
+
+        class CommitAckLossConnection:
+            def __init__(self, connection):
+                self._connection = connection
+                self.info = connection.info
+                self._raise_after_commit = True
+
+            def execute(self, *args, **kwargs):
+                return self._connection.execute(*args, **kwargs)
+
+            @contextmanager
+            def transaction(self):
+                with self._connection.transaction():
+                    yield
+                if self._raise_after_commit:
+                    self._raise_after_commit = False
+                    raise ConnectionError("simulated lost COMMIT acknowledgement")
+
+        # The delegate commits successfully; only the caller's acknowledgement
+        # is lost. The store must use authoritative exact-ID read-back.
+        store._connection = CommitAckLossConnection(self.connection)
+        receipt = store.append_audit_once(event)
+        self.assertEqual(receipt.status, AuditAppendStatus.COMMITTED)
+        self.assertEqual(receipt.result_code, "ACK_LOSS_CONFIRMED")
+        self.assertEqual(receipt.event_id, event.event_id)
+        self.assertEqual(
+            1, self.connection.execute(
+                "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
+                (event.event_id,),
+            ).fetchone()[0],
+        )
         self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_append_once_refuses_caller_owned_transaction_without_mutation(self):

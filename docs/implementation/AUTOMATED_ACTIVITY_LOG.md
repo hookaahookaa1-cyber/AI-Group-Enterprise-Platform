@@ -5698,3 +5698,14 @@
 - `9e09d83f8e38` test(tia): reject invalid rationale and base-field rewrites
 
 <!-- activity-event:push:9e09d83f8e38d2aa955d1273f64a9c7f6fa6cdb4 -->
+
+## 2026-12-15T20:59:52.857Z — PR #1579 opened: feat(tia): require rationale for existing requirement revisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e09d83f8e38d2aa955d1273f64a9c7f6fa6cdb4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5852284068:9e09d83f8e38d2aa955d1273f64a9c7f6fa6cdb4 -->

@@ -73,8 +73,31 @@ jobs:
               raise SystemExit("Refusing migration: required database secret is unavailable.")
 
           parsed = urlsplit(dsn)
-          if parsed.scheme not in ("postgres", "postgresql") or parsed.hostname != expected_host:
-              raise SystemExit("Refusing migration: database connection host does not match the approved project.")
+          try:
+              port = parsed.port or 5432
+          except ValueError as exc:
+              raise SystemExit("Refusing migration: database URL contains an invalid port.") from exc
+
+          direct_connection = (
+              parsed.hostname == expected_host
+              and parsed.username == "postgres"
+              and port == 5432
+          )
+          shared_session_pooler = (
+              bool(parsed.hostname)
+              and parsed.hostname.endswith(".pooler.supabase.com")
+              and parsed.username == f"postgres.{expected_ref}"
+              and port == 5432
+          )
+          if parsed.scheme not in ("postgres", "postgresql") or not (
+              direct_connection or shared_session_pooler
+          ):
+              raise SystemExit(
+                  "Refusing migration: database endpoint is not the approved project's "
+                  "direct endpoint or its project-scoped Supabase session pooler."
+              )
+          if parsed.path != "/postgres":
+              raise SystemExit("Refusing migration: database name must be postgres.")
           if not parsed.username or not parsed.password:
               raise SystemExit("Refusing migration: database URL must contain database credentials.")
 
@@ -82,6 +105,7 @@ jobs:
           with psycopg.connect(
               dsn,
               connect_timeout=20,
+              sslmode="require",
               application_name="tia-approved-business-schema-migration",
           ) as connection:
               identity = connection.execute(

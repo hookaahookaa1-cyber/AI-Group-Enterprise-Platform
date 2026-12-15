@@ -107,3 +107,33 @@ A follow-up current-main search for concrete Foundation authorizer construction 
 - No result was returned for the simple injection pattern `require_scope=self.`. This is only a query-specific negative result and does not prove that no wrapper, alias, attribute assignment, closure, or external adapter exists.
 
 This strengthens the bounded finding that the source contains a deliberate Foundation-bound Group Tool adapter/factory, while the broad service Protocol population still lacks proven production concrete bindings in the repository search. It does not establish that an external composition does not exist.
+
+
+## 8. Current-main authorizer implementation inventory (follow-up)
+
+A separate source-code search for `def require_scope(self`, common assignment/injection forms, `ScopedTaskAuthorizer`, `GroupToolAuthorizer`, and `FoundationGroupToolAuthorizer` returned the following relevant source definitions:
+
+| Source location | Definition kind | What it establishes |
+|---|---|---|
+| `src/group_operating_systems/tasks/application.py::ScopedTaskAuthorizer` | Protocol | Declares the required method contract; it is not an implementation or binding. |
+| `src/group_operating_systems/tools/broker.py::GroupToolAuthorizer` | Protocol | Declares the Group Tool authorizer contract; it is not an implementation or binding. |
+| `src/group_operating_systems/tools/foundation_context.py::FoundationGroupToolAuthorizer` | Concrete adapter | Holds a supplied `FoundationApplication` and delegates `require_scope` to `foundation.access.require_scope`. Its only bounded source construction is within `build_foundation_group_tool_broker`; no non-test factory caller was found. |
+| Test-local `Authorizer` / `_Authorizer` classes | Test doubles | Provide allow/deny behavior or capture arguments for tests; they do not prove Foundation production authorization. |
+| `src/group_foundation/scoped_access.py::ScopedAccessMixin.require_scope` | Producer implementation | The shared Foundation producer that emits authorization audit events; it is not itself a concrete injected service adapter. |
+
+The bounded code search did not return any other source-level `require_scope(self, ...)` implementation. This is a search result over the indexed default-branch source, not an exhaustive AST or runtime composition proof. It cannot exclude a class with a different method shape, inherited implementation, wrapper/decorator, dynamic proxy, attribute alias, external package, or deployment-only binding.
+
+### 8.1 Strongest source conclusion
+
+- The 38 service callers are typed against injected authorizer Protocols or untyped authorizer ports. The Protocol declarations do not force the supplied object to be Foundation-backed.
+- The source tree contains one explicit concrete adapter, `FoundationGroupToolAuthorizer`, but its factory reachability beyond tests is not established.
+- The source search therefore does not provide a production concrete binding for the 38 injected service calls. This remains UNKNOWN rather than a proven global absence.
+- No source-level result here closes D02 R8 or qualifies any D05 EC-02 row as accepted.
+
+### 8.2 Additional exact permission literals confirmed
+
+Further exact-value checks confirmed:
+- `SLAReviewCaseWorkflowService` requires the exact map `claim → operations.sla.review.claim` and `decide → operations.sla.review.decide`; it rejects a different map.
+- `SLAReviewOperationalReportService` defaults to `operations.sla.review.report` and enforces equality, so the value cannot be overridden to a different permission.
+- `AuditChainAnchorCoordinator` has constructor defaults `group.tool.audit.anchor` and `group.tool.audit.integrity.read`, but these are caller-overridable and remain injected-authorizer calls.
+- These source literals/guards do not prove catalogue ACTIVE state, role mappings, grants, or that the injected object is Foundation-bound.

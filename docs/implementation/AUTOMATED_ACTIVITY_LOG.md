@@ -6208,3 +6208,11 @@
 - Merge commit: 1775d7449cbe73b91d7382b6ed21acefa7488557
 
 <!-- activity-event:pull_request:synchronize:5853405523:25a3b84501a0df771d7dc23e361e44361d2a15ff -->
+
+## 2026-12-15T22:13:16.076Z — Push to refs/heads/docs/w1-ec02-api-entrypoint-revalidation-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25a3b84501a0` docs(w1): clarify permission catalogue seed boundary
+
+<!-- activity-event:push:25a3b84501a0df771d7dc23e361e44361d2a15ff -->

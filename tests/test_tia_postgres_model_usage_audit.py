@@ -300,14 +300,12 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
             self.connection.execute("""
                 CREATE OR REPLACE FUNCTION reject_model_usage_source_ack()
-                RETURNS trigger LANGUAGE plpgsql AS $
-                BEGIN
-                    IF NEW.delivery_state='DELIVERED' THEN
-                        RAISE EXCEPTION 'source ack unavailable';
+                RETURNS trigger LANGUAGE plpgsql AS 'BEGIN
+                    IF NEW.delivery_state=''DELIVERED'' THEN
+                        RAISE EXCEPTION ''source ack unavailable'';
                     END IF;
                     RETURN NEW;
-                END;
-                $
+                END;'
             """)
             self.connection.execute("""
                 CREATE TRIGGER reject_model_usage_ack
@@ -354,6 +352,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             ).fetchone()[0]
             self.assertEqual(count, 1)
         finally:
+            self.connection.rollback()
             self.connection.execute(
                 "DROP TRIGGER IF EXISTS reject_model_usage_ack ON tia_model_usage_audit_outbox"
             )

@@ -71,7 +71,6 @@ class CommitAckDropProxy:
                     data = client.recv(65536)
                     if not data:
                         break
-                    upstream.sendall(data)
                     buffer.extend(data)
                     while True:
                         if startup:
@@ -91,12 +90,13 @@ class CommitAckDropProxy:
                             break
                         payload = bytes(buffer[5:1 + length])
                         del buffer[:1 + length]
-                        if message_type == b"Q":
-                            normalized = payload.rstrip(b"\\x00").upper()
+                        if message_type in (b"Q", b"P"):
+                            normalized = payload.upper()
                             if b"INSERT INTO AUDIT_EVENTS" in normalized:
                                 self._audit_insert_seen.set()
-                            elif self._query_is_commit(payload) and self._audit_insert_seen.is_set():
+                            elif message_type == b"Q" and self._query_is_commit(payload) and self._audit_insert_seen.is_set():
                                 self.commit_seen.set()
+                    upstream.sendall(data)
                 self._close_sockets()
 
             def server_to_client():

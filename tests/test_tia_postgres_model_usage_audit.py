@@ -491,6 +491,7 @@ os._exit(75)
                 ("DELIVERED", item.outbox_id),
             )
         finally:
+            self.connection.rollback()
             for connection in (recovery_source_connection, recovery_foundation_connection):
                 if connection is not None:
                     connection.close()

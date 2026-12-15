@@ -4443,3 +4443,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49620363382:1:success -->
+
+## 2026-12-15T18:54:29.048Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b2d90a15206e` test: cover backup and restore integrity-failure cleanup (#1560)
+
+<!-- activity-event:push:b2d90a15206ebccfe891927b7b35916d8c424dcc -->

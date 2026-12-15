@@ -1,4 +1,4 @@
-"""Conformance tests for the bounded TIA DB2-L AST census."""
+""""Conformance tests for the bounded TIA DB2-L AST census."""
 import importlib.util
 from pathlib import Path
 
@@ -13,21 +13,21 @@ def test_census_finds_connection_consumers_and_transaction_calls(tmp_path):
     source = tmp_path / "src" / "tia" / "agents"
     source.mkdir(parents=True)
     (source / "store.py").write_text(
-        "from psycopg import Connection\n"
-        "class Store:\n"
-        "    def __init__(self, connection: Connection):\n"
-        "        self.connection = connection\n"
-        "    def save(self):\n"
-        "        self.connection.execute('SELECT 1')\n"
-        "        self.connection.commit()\n",
+        "from psycopg import Connection\\n"
+        "class Store:\\n"
+        "    def __init__(self, connection: Connection):\\n"
+        "        self.connection = connection\\n"
+        "    def save(self):\\n"
+        "        self.connection.execute('SELECT 1')\\n"
+        "        self.connection.commit()\\n",
         encoding="utf-8",
     )
     tests = tmp_path / "tests"
     tests.mkdir()
     (tests / "test_store.py").write_text(
-        "from tia.agents.store import Store\n"
-        "def test_store(connection):\n"
-        "    Store(connection)\n",
+        "from tia.agents.store import Store\\n"
+        "def test_store(connection):\\n"
+        "    Store(connection)\\n",
         encoding="utf-8",
     )
     report = CENSUS.build_report(tmp_path)
@@ -41,18 +41,19 @@ def test_census_maps_runtime_factory_call_sites(tmp_path):
     source = tmp_path / "src" / "tia" / "agents"
     source.mkdir(parents=True)
     (source / "runtime.py").write_text(
-        "def build_tia_agent_runtime():\n    return object()\n", encoding="utf-8",
+        "def build_tia_agent_runtime():\\n    return object()\\n", encoding="utf-8",
     )
     tests = tmp_path / "tests"
     tests.mkdir()
     (tests / "test_runtime.py").write_text(
-        "from tia.agents.runtime import build_tia_agent_runtime as build_runtime\n"
-        "runtime = build_runtime()\n", encoding="utf-8",
+        "from tia.agents.runtime import build_tia_agent_runtime as build_runtime\\n"
+        "runtime = build_runtime()\\n", encoding="utf-8",
     )
     sites = CENSUS.build_report(tmp_path)["target_symbol_call_sites"]["build_tia_agent_runtime"]
     assert sites == [{
         "path": "tests/test_runtime.py", "kind": "test",
-        "line": 2, "expression": "build_runtime",\n        "resolved": "tia.agents.runtime.build_tia_agent_runtime",
+        "line": 2, "expression": "build_runtime",
+        "resolved": "tia.agents.runtime.build_tia_agent_runtime",
     }]
 
 
@@ -79,3 +80,4 @@ def test_current_repository_census_keeps_runtime_reference_and_production_gap_vi
     assert postgres_task_sites
     assert all(site["kind"] == "test" for site in postgres_task_sites)
     assert report["analysis"] == "static_ast_repository_bounded"
+"

@@ -819,3 +819,40 @@ PR #1570 merged as `d009fb1da57323c3e6b1286d332ab7f487f245bd`.
   Foundation audit and production composition remain open.
 
 Current verified main after PR #1570: `d009fb1da57323c3e6b1286d332ab7f487f245bd`.
+
+
+## TIA operational MVP — assessment version audit-linkage documentation — 15 December 2026
+
+PR #1571 merged as `6b3d56394a01e9d9dab5313df844f731c3064ef9`.
+
+- Documents the per-version audit linkage acceptance from PR #1570.
+- Explicitly distinguishes the in-memory reference audit test from W1 durable Foundation audit acceptance.
+- No production composition, live database or provider state is implied.
+
+## TIA operational MVP — progressive product-family requirements — 15 December 2026
+
+PR #1572 merged as `74e5e60cff9d23bee8249fc21e58c75baf1cb422`.
+
+- Adds progressive requirement profiles for crude fish oil, coal and apples.
+- Initial discovery remains unblocked; product-specific missing fields and clarification questions are evaluated at product-matching or commercial-qualification stages.
+- Requirement changes produce a new immutable TradeRequest snapshot with optimistic expected-version validation. The current profile attributes use a backward-compatible `tia.requirement.*` encoding in `other_requirements`; this is a compatibility bridge, not a canonical product master.
+- Exact-head CI succeeded: TIA PostgreSQL Persistence Conformance (run `49636980479`), TIA Operational Acceptance (run `49636980541`), Final Enterprise Batch Acceptance (run `49636980612`), TIA DB2-L AST Census (run `49636980352`), W1 D05 AST Audit Producer Census (run `49636980382`) and Project Activity Ledger (run `49636980462`).
+- The domain update helper does not itself persist or append audit events. No API write route, new permission/action, schema migration, external communication or production change is included.
+
+## TIA operational MVP — authenticated progressive requirement assessment API — 15 December 2026
+
+PR #1573 merged as `414ae257073e164f0f7a77b0465eaf5c5c435c77`.
+
+- Adds read-only `GET /api/v1/tia/requests/{request_id}/product-requirements?business_id=...&stage=...`.
+- The endpoint returns request version, product family, stage readiness, missing fields and clarification questions.
+- It reuses the existing Business-scoped `tia.request.read` authorization/audit path. No new permission or audit action was introduced.
+- API acceptance covers crude fish oil, thermal coal and Polish apples. Initial discovery remains ready despite missing product-specific details, and assessment leaves the request version unchanged.
+- Exact-head checks succeeded: TIA Operational Acceptance (run `49637876116`), Final Enterprise Batch Acceptance (run `49637876126`), TIA DB2-L AST Census (run `49637876013`), W1 D05 AST Audit Producer Census (run `49637876027`) and Project Activity Ledger (run `49637875888`).
+
+### Remaining requirement-change gate
+
+The next implementation step is not to reuse `tia.request.transition` for product-specification edits. A requirement update is a distinct business mutation. Before exposing a write endpoint, obtain the exact Owner-governed permission/action and accepted durable Foundation audit contract for that mutation, then implement the API write path with optimistic version checks, atomic persistence/audit semantics where supported, authorization-denial and append-failure tests, and immutable version readback. No live DB migration is authorized by this handover.
+
+The current endpoint is read-only. The metadata encoding remains transitional. Product taxonomy, numeric normalization and validation rules for product-specific commercial attributes require further domain review; no legal/customs certification or external product compliance is inferred.
+
+W0 remains active; W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open. The current work does not establish W1 acceptance, production readiness, or durable Foundation audit acceptance.

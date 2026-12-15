@@ -1,11 +1,13 @@
 """Integrated acceptance tests for persistent, incremental operational orchestration."""
 import sqlite3
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.analysis.operational import OperationalAnalysisStatus, OperationalInput
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
+from tia.analysis.operational_repository_port import OperationalAssessmentAlreadyExists
 from tia.requests import (
     BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
 )
@@ -100,6 +102,43 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             OperationalAnalysisStatus.READY_FOR_ANALYST,
         )
 
+
+    def test_concurrent_identical_assessment_reuses_the_winning_version(self):
+        racing = RacingAssessmentRepository(self.repository)
+        service = OperationalAssessmentService(requests=self.requests, assessments=racing)
+
+        result = service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=input_set(), assessed_at="2026-12-10T11:00:00Z",
+        )
+
+        self.assertTrue(result.reused)
+        self.assertEqual(result.record.assessment_id, "OPS-CONCURRENT-WINNER")
+        self.assertEqual(result.record.version, 1)
+        self.assertEqual(result.changed_modules, ())
+        self.assertEqual(len(self.repository.list_for_request(
+            "REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+        )), 1)
+
+    def test_concurrent_different_assessment_advances_from_winning_version(self):
+        racing = RacingAssessmentRepository(
+            self.repository, winner_has_different_inputs=True,
+        )
+        service = OperationalAssessmentService(requests=self.requests, assessments=racing)
+
+        result = service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=input_set(), assessed_at="2026-12-10T12:00:00Z",
+        )
+
+        self.assertFalse(result.reused)
+        self.assertEqual(result.record.version, 2)
+        self.assertEqual(result.changed_modules, (OperationalModule.SHIPPING_FEASIBILITY,))
+        history = self.repository.list_for_request(
+            "REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+        )
+        self.assertEqual(tuple(item.version for item in history), (2, 1))
+
     def test_history_round_trip_and_business_boundary(self):
         run = self.service.assess(
             request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
@@ -117,6 +156,45 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 request_id="REQ-OPS-HISTORY-001", business_id="BUS-OTHER",
                 inputs=input_set(), assessed_at="2026-12-10T12:00:00Z",
             )
+
+
+
+class RacingAssessmentRepository:
+    """Injects one concurrent winner before the caller's first insert."""
+
+    def __init__(self, repository, *, winner_has_different_inputs=False):
+        self.repository = repository
+        self.winner_has_different_inputs = winner_has_different_inputs
+        self.injected = False
+
+    def add(self, item):
+        if not self.injected:
+            self.injected = True
+            winner = replace(item, assessment_id="OPS-CONCURRENT-WINNER")
+            if self.winner_has_different_inputs:
+                fingerprints = tuple(
+                    (key, "concurrent-shipping-fingerprint" if key == OperationalModule.SHIPPING_FEASIBILITY.value else value)
+                    for key, value in item.module_fingerprints
+                )
+                winner_inputs = tuple(
+                    replace(value, value="900") if value.key == "cargo_quantity" else value
+                    for value in item.inputs
+                )
+                winner = replace(
+                    winner,
+                    inputs=winner_inputs,
+                    module_fingerprints=fingerprints,
+                    input_fingerprint="concurrent-winner-fingerprint",
+                )
+            self.repository.add(winner)
+            raise OperationalAssessmentAlreadyExists(item.assessment_id)
+        return self.repository.add(item)
+
+    def latest_for_request(self, request_id, *, business_id):
+        return self.repository.latest_for_request(request_id, business_id=business_id)
+
+    def list_for_request(self, request_id, *, business_id, limit=100):
+        return self.repository.list_for_request(request_id, business_id=business_id, limit=limit)
 
 
 if __name__ == "__main__":

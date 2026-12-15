@@ -114,11 +114,38 @@ def assess_product_requirements(
     )
 
 
+def _current_requirement_value(
+    request: TradeRequest, key: str, attributes: Mapping[str, str],
+) -> str | None:
+    """Return the currently authoritative value without changing its source."""
+    if key in attributes:
+        return attributes[key]
+    if key == "grade_or_intended_use":
+        return request.product.grade_or_intended_use
+    if key == "epa_dha_min_pct" and request.product.epa_dha_min_pct is not None:
+        return str(request.product.epa_dha_min_pct)
+    if key == "ffa_max_pct" and request.product.ffa_max_pct is not None:
+        return str(request.product.ffa_max_pct)
+    if key == "origin_countries" and request.origin_countries:
+        return ", ".join(request.origin_countries)
+    if key == "destination_country":
+        return request.destination_country
+    return None
+
+
 def apply_requirement_updates(
     request: TradeRequest, *, expected_version: int,
     changes: Mapping[str, str], occurred_at: str,
+    change_reason: str | None = None,
+    evidence_reference: str | None = None,
 ) -> TradeRequest:
     """Create the next immutable request snapshot; caller persists and audits it.
+
+    Changing an already populated value requires a non-empty reason or an
+    evidence reference. Those provenance values are validated here but are
+    deliberately not copied into product payloads or audit payloads; the future
+    durable update workflow must retain them in its separately approved
+    provenance record before enabling writes.
 
     This function never communicates externally or approves commercial terms.
     The caller must persist with expected_version and append its scoped audit
@@ -143,6 +170,25 @@ def apply_requirement_updates(
             raise ValueError(f"{key} must be non-empty text")
         normalized[key] = value.strip()
     existing = _attributes(request.product)
+    changed_existing = tuple(
+        key for key, value in normalized.items()
+        if (current := _current_requirement_value(request, key, existing)) is not None
+        and current != value
+    )
+    if change_reason is not None and (
+        not isinstance(change_reason, str) or not change_reason.strip()
+        or len(change_reason.strip()) > 1000
+    ):
+        raise ValueError("change_reason must be non-empty text of at most 1000 characters")
+    if evidence_reference is not None and (
+        not isinstance(evidence_reference, str) or not evidence_reference.strip()
+        or len(evidence_reference.strip()) > 500
+    ):
+        raise ValueError("evidence_reference must be non-empty text of at most 500 characters")
+    if changed_existing and change_reason is None and evidence_reference is None:
+        raise ValueError(
+            "changing an existing requirement value requires change_reason or evidence_reference"
+        )
     existing.update(normalized)
     retained = tuple(item for item in request.product.other_requirements
                      if not item.startswith(_PREFIX))

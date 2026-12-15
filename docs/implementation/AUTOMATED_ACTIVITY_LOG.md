@@ -6297,3 +6297,13 @@
 - First line: ## 38-authorizer construction boundary — source-specific result (2026-12-16)
 
 <!-- activity-event:comment:7751776181 -->
+
+## 2026-12-15T22:35:03.631Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7752104584
+- First line: ## Follow-up: exact service-entry reachability for three injected authorizer callers (2026-12-16)
+
+<!-- activity-event:comment:7752104584 -->

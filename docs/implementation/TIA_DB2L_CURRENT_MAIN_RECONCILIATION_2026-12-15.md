@@ -220,6 +220,31 @@ Bounded dynamic-loading checks returned no matches for `importlib.import_module`
 
 **Reconciliation result:** the direct TIA SQLite import count matches the manual 21-module inventory, and named PostgreSQL constructor/runtime/API composition call sites remain test-only in the scanned repository. This closes the bounded static reconciliation portion of acceptance item 1, but not the full direct/indirect consumer graph, physical connection identity, transaction ownership, or external composition inventory. #1358 therefore remains OPEN.
 
+### 7.8 PostgreSQL Foundation identity/session and workload-authorization boundary — 15 December 2026
+
+The PostgreSQL Foundation work is more advanced than a simple missing-store gap, but its storage adapters must not be conflated with the Foundation authorization application boundary required by TIA.
+
+| Component | Source contract | Established boundary | Remaining gap |
+|---|---|---|---|
+| `PostgreSQLIdentityBindingStore` / `PostgreSQLIdentitySessionStore` | `src/group_foundation/postgres_identity_stores.py` | PostgreSQL CRUD adapters for external identity bindings and sessions; methods do not own commit/rollback. | They are storage participants, not the service that authenticates a workload, resolves active identity/assignment, issues a trusted context and coordinates session audit. |
+| `PostgreSQLFoundationScopedAuthorizationStore` | `src/group_foundation/postgres_authorization_read_store.py` | Read-only scoped authorization snapshot plus same-connection audit participant. Its module explicitly says it is not a full `RegistryRepository` or `FoundationApplication`. | It does not implement the TIA workload authorization port's authenticate/check/revoke lifecycle. |
+| `PostgreSQLFoundationWorkforcePort` | `src/tia/agents/postgres_foundation_workforce_port.py` | Read-only employee, identity and exact-scope active-assignment lookup; joins an existing caller transaction without committing it. | It does not authenticate workload credentials, create/revoke Foundation sessions, or perform the full scoped permission decision. |
+| `PostgreSQLFoundationWorkforceRepository` | `src/group_foundation/postgres_workforce_repository.py` | Bounded write participant assembling scoped authorization, governance, evidence-governance, audit, usage-overrun approval, identity-binding and identity-session stores on one caller-managed connection. | Its module explicitly states it is not the full `RegistryRepository` or `FoundationApplication`; `workload_replay_store` is currently `None`. |
+| `FoundationAgentCapabilityAuthorizer` | `src/tia/agents/foundation_authorizer.py` | Requires a `FoundationWorkloadAuthorizationPort` with `authenticate_virtual_agent`, `check_scope_access_as` and `revoke_current_session_as`; it uses a caller-injected workload credential provider. | Current-main exact source search found those three methods implemented by `FoundationApplication`, not by a PostgreSQL Foundation authorization application/adapter. |
+
+### Existing PostgreSQL integration evidence — bounded meaning
+
+- `tests/test_postgres_foundation_workforce_port.py` verifies exact worker identity/assignment reads, caller-transaction participation, and one-connection UoW composition of the Foundation workforce port, Group capability repository and Foundation audit store. It does not exercise TIA's workload credential authentication/session lifecycle.
+- `tests/test_tia_postgres_governed_workforce_integration.py` verifies the PostgreSQL task store with the Foundation workforce read port and Group capability repository on the same connection for governed claim, capacity reservation, lease/fencing and attempt history. This is a task-claim/workforce integration test, not a complete Foundation workload authorization or production runtime test.
+- `PostgreSQLFoundationAuditStore` and identity/session stores expose caller-owned transaction participation. Their presence does not itself compose successful/denied authentication, session creation/revocation and the corresponding audit events into a complete Foundation application service.
+- The Foundation authorization read adapter's staged audit capability is bounded to a caller-owned transaction on the same connection. It is not an independent audit witness or a cross-database atomicity guarantee.
+
+### Acceptance impact
+
+This resolves the naming ambiguity: PostgreSQL Foundation identity/session/workforce/authorization *storage components* exist and selected participants have same-connection integration evidence. The TIA-required PostgreSQL Foundation workload-authentication/session *application boundary* remains unimplemented/unaccepted in the inspected repository. No test currently establishes the complete sequence of credential verification, external identity binding, active virtual-agent and exact role/scope assignment, trusted-context issuance, per-capability authorization, session revocation, and corresponding audit outcome through a PostgreSQL-backed Foundation workload-authorization implementation.
+
+Do not adapt the SQLite `FoundationApplication` to a collection of PostgreSQL stores or create a parallel ad-hoc authorizer to bypass this gap. Any full PostgreSQL Foundation application/workload-authorization composition remains subject to #521/W1, the approved Foundation transaction/audit boundary and architecture review.
+
 ## 8. Remaining #1358 acceptance work
 
 
@@ -231,7 +256,7 @@ Bounded dynamic-loading checks returned no matches for `importlib.import_module`
 The following remain open and must not be inferred complete from the evidence above:
 
 1. Bounded static reconciliation is recorded in §7.5–§7.7: the 21-module TIA SQLite direct-import count matches the manual inventory, and named PostgreSQL/runtime/API construction sites remain test-only. Still trace unresolved indirect connection consumers, reflection/generated factories and external host/deployment composition. Complete classification with physical connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
-2. Close the remaining participant edges not yet proven by the bounded matrix: Foundation identity/session and authorization, production workforce/capability/approval composition, audit storage topology, and the complete runtime root.
+2. Close the remaining participant edges not yet proven by the bounded matrix: a PostgreSQL-backed Foundation workload-authentication/session and authorization application boundary, production workforce/capability/approval composition, audit storage topology, and the complete runtime root. Storage adapters and same-connection test composition are not substitutes.
 3. Prove the cross-store audit/outbox contract, including append-before-ack, stable event identity, idempotent read-back, commit acknowledgement loss, restart recovery and no-blind-replay. Do not assume two physical databases share atomicity.
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
 5. Only after the above are accepted, define any remaining bounded adapters/migrations and run the complete PostgreSQL 17 plus SQLite conformance matrix.

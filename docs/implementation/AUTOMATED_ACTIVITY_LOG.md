@@ -5617,3 +5617,14 @@
 - `ab8329f0764d` test(tia): match report requirement status labels
 
 <!-- activity-event:push:ab8329f0764de0125c596facc62851613941d8be -->
+
+## 2026-12-15T20:54:50.500Z — PR #1578 synchronize: test(tia): cover progressive report requirements for pilot families
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ab8329f0764de0125c596facc62851613941d8be
+- Base: main
+- Merged: false
+- Merge commit: 6b7e659a4f90ed17408212291e979232b2298bbb
+
+<!-- activity-event:pull_request:synchronize:5851982390:ab8329f0764de0125c596facc62851613941d8be -->

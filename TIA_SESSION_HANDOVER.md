@@ -801,3 +801,21 @@ This is API/report integration acceptance using the in-memory Foundation/SQLite 
 
 Current verified main after PR #1568: `849a8fa57fd8c4de9cc9c8312d1b796c708c450d`.
 W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open.
+
+
+## TIA operational MVP — per-version audit linkage acceptance — 15 December 2026
+
+PR #1570 merged as `d009fb1da57323c3e6b1286d332ab7f487f245bd`.
+
+- Progressive assessment API acceptance now asserts two completed
+  `tia.operational_analysis.run` audit events, each linked to its exact
+  assessment ID, `operational_assessment` resource type and
+  `business:BUS-TIA` scope.
+- Exact-head checks succeeded: TIA Operational Acceptance (run
+  `49634802245`), Enterprise Batch Acceptance (run `49634802275`),
+  DB2-L AST Census (run `49634802460`) and Activity Ledger/append-event
+  (run `49634802281`).
+- This is reference-composition audit-linkage coverage only; W1/#521 durable
+  Foundation audit and production composition remain open.
+
+Current verified main after PR #1570: `d009fb1da57323c3e6b1286d332ab7f487f245bd`.

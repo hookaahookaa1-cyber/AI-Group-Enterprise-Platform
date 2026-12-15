@@ -305,10 +305,42 @@ The current PostgreSQL test suite covers meaningful bounded failure paths. These
 ### Recovery gaps that remain open
 
 1. A hard process termination/power-loss test at each boundary (before Foundation append, after Foundation commit but before response, after response before source ACK, during source ACK commit) has not been demonstrated by PR #1542.
-2. A real network/connection fault that makes the Foundation COMMIT acknowledgement ambiguous, followed by authoritative exact-ID reconciliation, remains distinct from the deterministic append/transport and source-ACK trigger tests.
+2. PR #1555 now demonstrates real TCP loss of the Foundation COMMIT acknowledgement. The fresh authoritative read-back proves the exact event committed once, but the source remains terminally quarantined; a governed reconciliation operation that safely resolves this liveness gap is still absent.
 3. Independent Foundation/TIA databases, independent administrative/failure domains, backup/restore ordering and failover consistency are not proven by two connections or two schemas in one PostgreSQL test database.
-4. Quarantined rows remain terminal and read-only. No automatic release, replay, or operator reconciliation endpoint is introduced.
+4. Quarantined rows remain terminal and read-only. PR #1555 demonstrates that fresh authoritative evidence may later resolve an UNKNOWN append, but current code has no governed transition to consume this evidence; do not bypass terminal guards.
 5. The cross-store audit relay is not a distributed transaction. TIA source-state atomicity and Foundation append commit remain separate durable boundaries.
+
+### 7.10 Real TCP loss of Foundation COMMIT acknowledgement — 15 December 2026
+
+PR #1555 adds `test_real_tcp_loss_after_foundation_commit_ack_quarantines_until_authoritative_reconciliation` to `tests/test_tia_postgres_model_usage_audit.py`.
+
+The test runs against the disposable PostgreSQL 17 CI service. A loopback TCP proxy parses PostgreSQL frontend/backend messages, observes the Foundation `INSERT INTO audit_events` and its subsequent `COMMIT`, then drops the backend `ReadyForQuery` response after the server has processed the COMMIT. The proxy does not modify SQL, server state or any external connection.
+
+Observed exact-head behavior:
+1. The original Foundation client connection loses transport before receiving the COMMIT acknowledgement.
+2. `PostgreSQLFoundationAuditStore.append_audit_once` cannot perform authoritative read-back over the broken connection and returns `UNKNOWN / COMMIT_OUTCOME_UNKNOWN`.
+3. The TIA relay fails closed: the source outbox becomes `QUARANTINED / FOUNDATION_OUTCOME_UNKNOWN`; it is not marked DELIVERED and is not blindly retried.
+4. A fresh direct connection to the authoritative primary finds the exact immutable Foundation event, and a row count confirms exactly one event.
+5. The source row remains quarantined and excluded from pending delivery even though fresh read-back now proves the Foundation commit succeeded.
+
+Exact-head CI for PR #1555:
+- PostgreSQL 17 persistence conformance: **501 passed** (run `49608478652`); includes the new real TCP COMMIT-ack-loss test and both prior child-process termination tests.
+- Final Enterprise Batch Acceptance: success (run `49608478765`).
+- TIA AST Census: success.
+- Activity Ledger: success.
+- PR #1555 merged as `827b72ba1cf428740e42c12c5ac0d2887baee225`.
+
+This is the first real transport interruption in this TIA relay test suite at the post-server-COMMIT / pre-client-ack boundary. It is not a PostgreSQL server crash, storage/power failure, independent failure-domain test, or cross-database atomicity proof.
+
+### 7.11 Recovery/liveness consequence exposed by the real transport test
+
+The test confirms a deliberate safety property and a separate liveness gap:
+
+- Safety: an ambiguous append is not falsely acknowledged; the source is quarantined while the broken client cannot establish the commit result.
+- Later knowledge: authoritative read-back on a fresh connection can prove that the exact Foundation event exists once.
+- Liveness gap: the current quarantine state is terminal. The relay does not consume that later exact read-back to transition the source row to DELIVERED, and there is no governed reconciliation/release endpoint in this slice.
+
+Do not manually update quarantined rows or weaken terminal-state guards. A recovery design must be specified as a separate governed operation: authoritative primary lookup by exact immutable event ID/content fingerprint; explicit outcomes for exact match, absent, conflict and incomplete lookup; actor/source preimage preservation; idempotent compare-and-set transition; durable operator/audit record; and tests for races, repeated reconciliation, and unavailable Foundation. This design must preserve no-blind-replay and must not create a general-purpose quarantine bypass.
 
 ## 10. Unchanged gates and safety boundaries
 

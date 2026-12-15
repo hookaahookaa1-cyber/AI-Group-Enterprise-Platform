@@ -1,0 +1,97 @@
+# W1 D05 EC-02 — injected require_scope construction trace (bounded addendum)
+
+**Review date:** 2026-12-15  
+**Base:** current `main` following PR #1582  
+**Status:** BOUNDED CONSTRUCTION SEARCH — NOT EXHAUSTIVE / NOT AN ACCEPTANCE WITNESS  
+**Purpose:** extend the 43-call / 37-file source schedule with exact-constructor-name searches for selected injected-authorizer callers and record what those searches do and do not establish.
+
+## 1. Scope and method
+
+The source schedule identifies 43 actual `require_scope` call expressions across 37 source files: four direct Foundation access-controller delegations, one GroupToolBroker call created by a source factory, and 38 calls through injected authorizer Protocols.
+
+This addendum follows the injected callers by:
+- inspecting the caller's service constructor and the authorizer/permission/scope expressions;
+- searching the current default branch for the exact service-constructor expression;
+- classifying returned callsites as tests, source factory, documentation, or no exact result;
+- recording the limits of exact-name search.
+
+A result confined to tests means only that the bounded exact-name search found test construction. It does not prove that no alias, factory, dependency container, reflection path, external package, deployment wiring, or unindexed construction exists. A no-result search is weaker still and remains UNKNOWN.
+
+No runtime database, deployed process, external composition, active permission catalogue, or production dependency container was inspected. No production authorizer binding is inferred from Protocol compatibility, constructor parameter names, test doubles, or class-level permission maps.
+
+## 2. Construction-search results
+
+| Caller/service | Source permission input | Actor and scope at call | Exact constructor search result | Binding disposition |
+|---|---|---|---|---|
+| `TaskCreationApplicationService` (`tasks/application.py`) | Required scalar `create_permission_ref`; non-empty validation only | `principal.employee_id`; `envelope.scope` | `tests/test_task_creation_application_service.py`, `tests/test_d01_integrated_task_cycle.py`, `tests/test_venture_approved_draft_task_creation.py` | Test construction found; injected authorizer's concrete type not established in production |
+| `HumanTalentProfileService` (`hr/service.py`) | Required scalar read/write refs; non-empty validation only | `trusted.principal.employee_id`; profile's typed `Scope` | `tests/test_human_talent_registry.py` | Test construction found; production binding unknown |
+| `GroupToolBroker` / `build_foundation_group_tool_broker` | Broker call uses `manifest.required_permission_ref`; factory separately accepts `audit_permission_ref` | `trusted.principal.employee_id`; `task.scope` | Direct broker construction in tests; source factory is the only bounded source construction found | Factory explicitly constructs `FoundationGroupToolAuthorizer(foundation_application)`, but no non-test caller of the factory was found; not an established production binding |
+| `FoundationAuditAppendWitnessAuthorizer` | Factory-supplied `audit_permission_ref`; constructor stores explicit scalar | Verified Foundation session employee; typed `Scope` built from event/envelope Group/Company/Business | Source factory plus tests | Its internal call is explicitly Foundation-bound inside the factory; factory reachability in production remains unproven |
+| `SQLiteGroupToolAuditReader` (`tools/audit.py`) | Scalar `permission_ref`, default `group.tool.audit.read`, caller-overridable | Verified trusted employee; caller-supplied typed `Scope` | `tests/test_group_tool_audit_reader.py` | Test construction passes `self.foundation.access`; no production construction found by bounded exact search |
+| `AuditChainAnchorCoordinator` (`tools/audit_anchor.py`) | `anchor_permission` default `group.tool.audit.anchor`; `verify_permission` default `group.tool.audit.integrity.read` | Verified trusted employee; `Scope(self.group_id)` | `tests/test_group_tool_audit_anchor.py` | Test construction found; authorizer is injected; production binding unknown |
+| `LegalGovernanceApplicationService` | Required 13-key permission map; key-set validation, values supplied by caller | `trusted.principal.employee_id`; record's typed `Scope` | `tests/test_legal_governance_workflows.py` | Test construction found; map values and production authorizer binding unknown |
+| `OperationsQueryApplicationService` | Required four-key map (`task.read`, `handoff.read`, `service.catalog.read`, `operations.report.read`); values caller-supplied | `trusted.principal.employee_id`; typed `Scope` | `tests/test_operations_query_service.py` | Test construction found; production authorizer binding unknown |
+| `VentureIntakeApplicationService` | Permission refs injected; exact values not established by constructor shape | Trusted employee; typed intake scope | `tests/test_api_venture_intake.py`, `tests/test_strategy_venture_intake.py`, `tests/test_api_company_blueprints.py`, `tests/test_api_venture_evaluation.py`, `tests/test_strategy_venture_classification.py` | Test construction found; production binding unknown |
+| `SLAIncidentDeadLetterGovernanceService` | Class-level exact map: `operations.outbox.dead_letter.read`, `operations.outbox.dead_letter.replay` | Trusted employee; exact Business `Scope` required | `tests/test_sla_dead_letter_governance.py` | Permission IDs source-visible; authorizer construction only found in tests |
+| `CompanyBlueprintApplicationService` | Permission refs injected; exact values not established here | Trusted employee; typed scope | `tests/test_api_company_blueprints.py`, `tests/test_strategy_company_blueprint.py` | Test construction found; production binding unknown |
+| `VentureEvaluationApplicationService` | Permission refs injected; exact values not established here | Trusted employee; typed scope | `tests/test_strategy_venture_evaluation_persistence.py`, `tests/test_api_venture_evaluation.py` | Test construction found; production binding unknown |
+| `VentureClassificationApplicationService` | Permission refs injected; exact values not established here | Trusted employee; typed scope | `tests/test_api_company_blueprints.py`, `tests/test_api_venture_evaluation.py`, `tests/test_strategy_venture_classification.py` | Test construction found; production binding unknown |
+| `VentureEvaluationReportApplicationService` | Permission refs injected; exact values not established here | Trusted employee; typed scope | `tests/test_api_venture_evaluation.py`, `tests/test_strategy_venture_evaluation_report.py` | Test construction found; production binding unknown |
+| `VentureApprovedDraftTaskCreationService` | Delegates through nested task-creation authorizer and permission ref | Trusted employee; proposal scope | `tests/test_venture_approved_draft_task_creation.py` | Test construction found; production binding unknown |
+| `IncidentWorkflowService` (schedule names `incident_workflow.py`) | Caller-dynamic `permission` | `trusted.principal.employee_id`; `scope` | No exact result for this guessed class name | UNKNOWN; class/alias name and indirect construction require further tracing |
+| `SLATaskClockControlService` | Exact equality-validated map: `pause` → `sla.task.pause`; `resume` → `sla.task.resume` | `trusted.principal.employee_id`; `record.scope` | `tests/test_sla_clock_pause_resume.py` | Exact source permission values proven; injected authorizer construction only found in tests |
+| `SQLiteAccountingApplicationService` | Exact required keys, values caller-supplied | Trusted employee; record scope | `tests/test_finance_double_entry_ledger.py` | Test construction found; key-set validation does not prove exact permission IDs or production binding |
+| `TaxEvidenceApplicationService` | Exact required keys, values caller-supplied | Trusted employee; record scope | `tests/test_finance_tax_evidence.py` | Test construction found; production binding unknown |
+| `InternalNotificationService` | Class-level permission map; source values are `operations.notification.read`, `operations.notification.acknowledge`, `operations.notification.resolve` | Trusted employee; exact notification Business scope | `tests/test_internal_notification_inbox_and_incident_workflow.py` | Source permission values proven; authorizer construction only found in tests |
+| `BudgetApplicationService` | Exact required keys, values caller-supplied | Trusted employee; plan scope | `tests/test_finance_budget_service.py` | Test construction found; production binding unknown |
+| `KnowledgeApplicationService` | Exact six-key map; values caller-supplied | Trusted employee; record scope | `tests/test_knowledge_learning_management.py` | Test construction found; production binding unknown |
+| `TaskSLAApplicationService` | Exact required keys, values caller-supplied | Trusted employee; record scope | `tests/test_task_sla_workflows.py`, `tests/test_sla_breach_incident_linkage.py` | Test construction found; production binding unknown |
+| `TaskHandoffApplicationService` | Caller-supplied permission map | Trusted employee; source/target typed scopes | `tests/test_task_handoff_workflow.py`, `tests/test_d01_integrated_task_cycle.py` | Test construction found; production binding unknown |
+| `AgentCapabilityProfileService` | Caller-configured permission references | Trusted employee; profile scope | `tests/test_agent_capability_registry.py` | Test construction found; keep distinct from human talent profile service; production binding unknown |
+| `TaskOutputApplicationService` | Permission inputs injected; exact values not established in this search | Trusted employee; task scope | `tests/test_task_output_application_service.py`, `tests/test_d01_integrated_task_cycle.py` | Test construction found; production binding unknown |
+| `ResearchIntelligenceApplicationService` | Exact 13-key map; values caller-supplied | Trusted employee; source/project/evidence scope | `tests/test_research_jurisdiction_context.py`, `tests/test_research_authorized_reads.py`, `tests/test_research_intelligence_workflows.py` | Test construction found; production binding unknown |
+| `StrategyApplicationService` | Exact 13-key map; values caller-supplied | Trusted employee; record scope | `tests/test_strategy_business_development_workflows.py` | Test construction found; production binding unknown |
+| `SLAReviewOperationalReportService` (schedule path `sla_review_reporting.py`) | Constructor name not confirmed by exact search | Trusted employee; report scope | No exact result for the initially searched name | UNKNOWN; inspect actual class name and any indirect construction |
+| `MarketingApplicationService` | Exact 20-key map; values caller-supplied | Trusted employee; record scope | `tests/test_marketing_communications_workflows.py` | Test construction found; production binding unknown |
+| `TechnologyOperationsApplicationService` | Exact 25-key map; values caller-supplied | Trusted employee; record scope | `tests/test_technology_operations_workflows.py` | Test construction found; production binding unknown |
+| `InvoiceApplicationService` | Exact eight-key map; values caller-supplied | Trusted employee; invoice/settlement scope | `tests/test_finance_invoice_lifecycle.py` | Test construction found; production binding unknown |
+| `HRLifecycleApplicationService` | Exact 16-key map; values caller-supplied | Trusted employee; lifecycle record scope | `tests/test_hr_lifecycle_workflows.py` | Test construction found; production binding unknown |
+| `SLAReviewWorkflowService` (schedule path `sla_review_workflow.py`) | Constructor name not confirmed by exact search | Trusted employee; review-case scope | No exact result for the initially searched name | UNKNOWN; inspect actual class name and any indirect construction |
+| `TaskLifecycleApplicationService` | Caller-supplied transition permission map | Trusted employee; task scope | `tests/test_human_talent_registry.py`, `tests/test_agent_capability_registry.py`, `tests/test_d01_integrated_task_cycle.py`, `tests/test_task_lifecycle_application_service.py` | Test construction found; production binding unknown |
+| `LearningManagementApplicationService` | Exact 14-key map; values caller-supplied | Trusted employee; learning record scope | `tests/test_knowledge_learning_management.py` | Test construction found; production binding unknown |
+
+## 3. Permission-input findings
+
+1. Exact source-visible permission IDs were confirmed for:
+   - SLA dead-letter governance: `operations.outbox.dead_letter.read`, `operations.outbox.dead_letter.replay`.
+   - SLA clock control: `sla.task.pause`, `sla.task.resume`, enforced by exact map equality.
+   - Internal notifications: `operations.notification.read`, `operations.notification.acknowledge`, `operations.notification.resolve`.
+   - Group Tool audit reader default: `group.tool.audit.read`, but constructor allows caller override.
+   - Group Tool anchor defaults: `group.tool.audit.anchor`, `group.tool.audit.integrity.read`, but both are constructor-overridable.
+2. Exact map key sets in accounting, tax, budget, knowledge, research, strategy, legal, operations, marketing, technology, invoice, HR lifecycle and other services validate shape only. Where values are supplied by the caller, this source review does not establish the runtime permission IDs.
+3. A local map key such as `pause`, `read`, `task.read` or `invoice.create` is not itself proof of the Foundation permission ID. The value passed to `require_scope` is the candidate event action only if the concrete authorizer is proven to be Foundation.
+4. A caller-dynamic `permission` or `permission_ref` remains unexpanded until every upstream caller and composition input is identified.
+5. No active permission-catalogue snapshot or role/grant mapping was inspected. Source literals do not prove active catalogue membership.
+
+## 4. Actor and scope findings
+
+- Most injected callers derive the actor from `trusted.principal.employee_id` after invoking an injected context verifier. This is source evidence of the expression used at the call boundary, not proof that the injected verifier is a production Foundation session verifier.
+- Task lifecycle/application callers use a trusted principal employee reference and a typed Foundation `Scope` carried by the task/envelope/record.
+- The Group Tool factory's Foundation authorizer calls Foundation with the trusted employee ID and the typed `Scope` supplied by the broker task.
+- Direct Foundation calls in `foundation_context.py` are concretely bound through a supplied `FoundationApplication`; they are not evidence that the containing factory or broker is production-reachable.
+- No opaque scope-string parsing was found or inferred. The source schedule's Scope-derived resource mapping remains the applicable producer contract.
+
+## 5. Transaction, audit and acceptance limits
+
+These constructor searches do not prove that the authorization producer's Foundation AuditEvent append shares a transaction with the caller's domain write, that the injected audit sink is durable, or that the caller has a production transaction participant. Several services use a caller-supplied transaction context for their own repository and audit-sink calls; the service constructor generally does not prove the sink's concrete backing connection. Do not conflate those domain audit sinks with the Foundation `require_scope` authorization event.
+
+No source result here closes D02 R8, D01 durable denial-gap visibility, the 38 injected Foundation authorizer bindings, active catalogue membership, external ingress, stable identity across restart, or the 11 D05 EC-02 rows. All 11 rows remain UNKNOWN / NOT_PROVABLE; W1 remains NOT ACCEPTED and W2 remains BLOCKED.
+
+## 6. Next evidence steps
+
+1. Inspect the exact class names and caller graph for `incident_workflow.py`, `sla_review_reporting.py`, and `sla_review_workflow.py`; do not treat the initial no-result constructor searches as evidence of absence.
+2. Trace aliases, factory functions and application entry points around the test-only constructors, especially the Group Tool factory and adapter authorizers.
+3. Expand caller-configured permission values only where a concrete call path supplies them; separately establish active catalogue membership from an authoritative snapshot if authorized and available.
+4. Continue the bounded source-to-composition audit without creating a production composition root or changing runtime behavior merely to make the evidence appear.
+
+**Disposition:** evidence addendum only. No permission activation/grant, schema change, migration, production binding, provider selection, deployment, external communication, or W1 acceptance is authorized or implied.

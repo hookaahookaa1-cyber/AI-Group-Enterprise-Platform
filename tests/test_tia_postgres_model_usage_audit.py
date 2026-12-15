@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import unittest
+from uuid import uuid4
 
 try:
     import psycopg
@@ -11,7 +12,8 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.errors import DuplicateRecordError
-from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.repository import AuditEvent, AuditEventLookupStatus, InMemoryRegistryRepository
+from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from tia.agents.model_usage_governance import ModelUsagePolicy
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
@@ -106,6 +108,45 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.relay = PostgreSQLModelUsageAuditOutboxRelay(
             self.connection, self.repository, ActorResolver(),
         )
+
+    def test_relay_uses_real_postgres_foundation_store_before_source_ack(self):
+        foundation_connection = psycopg.connect(DSN)
+        schema = "foundation_model_usage_relay_" + uuid4().hex
+        try:
+            foundation_connection.execute(f'CREATE SCHEMA "{schema}"')
+            foundation_connection.execute(f'SET search_path TO "{schema}"')
+            foundation_connection.commit()
+            foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
+            relay = PostgreSQLModelUsageAuditOutboxRelay(
+                self.connection, foundation_store, ActorResolver(),
+            )
+            item = relay.pending()[0]
+            expected = AuditEvent(
+                event_id=item.outbox_id,
+                actor_id=relay._freeze_actor(item),
+                action=relay._ACTIONS[item.event_type],
+                resource_type="tia_model_usage",
+                resource_id=item.reservation_id,
+                scope_key=relay._scope_key(item),
+                outcome=item.lifecycle_status,
+                reason=relay._reason(item),
+                occurred_at=item.event_time.isoformat(),
+                correlation_id=item.correlation_id,
+            )
+
+            self.assertTrue(relay.relay_one(item.outbox_id))
+            lookup = foundation_store.lookup_audit_event(expected)
+            self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
+            self.assertEqual(lookup.event_id, item.outbox_id)
+            self.assertEqual(relay.pending(), ())
+            self.assertEqual(foundation_connection.info.transaction_status, 0)
+            self.assertEqual(self.connection.info.transaction_status, 0)
+        finally:
+            foundation_connection.rollback()
+            foundation_connection.execute("SET search_path TO public")
+            foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+            foundation_connection.commit()
+            foundation_connection.close()
 
     def test_snapshot_reports_oldest_pending_age_and_relay_batch_carries_it(self):
         pending = self.relay.pending()

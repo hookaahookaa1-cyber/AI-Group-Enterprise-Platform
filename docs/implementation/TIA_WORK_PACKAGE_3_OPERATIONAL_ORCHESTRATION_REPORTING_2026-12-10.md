@@ -72,3 +72,27 @@ Merge commit: `b0804d8fe274f6165d793bb5cc77e29221715d4f`.
 This proves bounded application-level recovery under deterministic injected
 concurrency. It is not a load/stress test, a production runtime composition
 proof, or acceptance of W1/#521, DB2-L/#1358 or TIA production/#455.
+
+
+## Two-connection PostgreSQL concurrency verification — 15 December 2026
+
+PR #1564 verifies the collision-recovery path against a disposable PostgreSQL 17
+database using two independent psycopg connections. A barrier synchronizes both
+callers after their initial request read and before their first assessment-history
+read, so both initially observe an empty history. One commits version 1; the
+other encounters the unique-version collision, re-reads the winner and returns
+the same immutable assessment as reused. The test asserts one history row only.
+
+The service now types its request dependency against the provider-neutral
+`TradeRequestRepository` protocol rather than the SQLite implementation.
+
+Exact-head evidence for PR #1564:
+- PostgreSQL 17 persistence conformance: **505 passed** (run `49631176204`).
+- TIA Operational Acceptance: success.
+- Final Enterprise Batch Acceptance: success.
+- TIA DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger: success.
+
+Merge commit: `2c2e2ec75b40f49fecd3de308a511d5d19729223`.
+
+This is a deterministic two-connection concurrency test, not a load/stress
+test and not proof of production runtime composition or W1/DB2-L acceptance.

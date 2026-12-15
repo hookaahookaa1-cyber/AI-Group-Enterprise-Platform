@@ -163,12 +163,13 @@ class PostgreSQLOperationalAssessmentConformanceTests(OperationalAssessmentConfo
                     self.first_read = True
 
                 def latest_for_request(self, request_id, *, business_id):
+                    result = self.repository.latest_for_request(
+                        request_id, business_id=business_id,
+                    )
                     if self.first_read:
                         self.first_read = False
                         barrier.wait(timeout=10)
-                    return self.repository.latest_for_request(
-                        request_id, business_id=business_id,
-                    )
+                    return result
 
                 def add(self, item):
                     return self.repository.add(item)
@@ -203,6 +204,97 @@ class PostgreSQLOperationalAssessmentConformanceTests(OperationalAssessmentConfo
             )
             self.assertEqual(len(history), 1)
             self.assertEqual(history[0].version, 1)
+        finally:
+            for connection in connections:
+                connection.close()
+
+
+    def test_two_postgres_connections_concurrent_different_inputs_preserve_both_versions(self):
+        connections = []
+        try:
+            for _ in range(2):
+                connection = psycopg.connect(DSN)
+                connection.execute(f'SET search_path TO "{self.schema}"')
+                connection.commit()
+                connections.append(connection)
+
+            barrier = Barrier(2)
+
+            class BarrierAfterInitialRead:
+                def __init__(self, repository):
+                    self.repository = repository
+                    self.first_read = True
+
+                def latest_for_request(self, request_id, *, business_id):
+                    result = self.repository.latest_for_request(
+                        request_id, business_id=business_id,
+                    )
+                    if self.first_read:
+                        self.first_read = False
+                        barrier.wait(timeout=10)
+                    return result
+
+                def add(self, item):
+                    return self.repository.add(item)
+
+                def list_for_request(self, request_id, *, business_id, limit=100):
+                    return self.repository.list_for_request(
+                        request_id, business_id=business_id, limit=limit,
+                    )
+
+            quantities = ("500", "750")
+
+            def run_assessment(connection, quantity):
+                request_repository = PostgreSQLTradeRequestRepository(connection)
+                assessment_repository = BarrierAfterInitialRead(
+                    PostgreSQLOperationalAssessmentRepository(connection),
+                )
+                service = OperationalAssessmentService(
+                    requests=request_repository, assessments=assessment_repository,
+                )
+                result = service.assess(
+                    request_id="REQ-OPS-001", business_id="BUS-A",
+                    inputs=input_set(quantity=quantity),
+                    assessed_at=f"2026-12-10T11:{'00' if quantity == '500' else '01'}:00Z",
+                )
+                connection.commit()
+                return result
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                futures = [
+                    executor.submit(run_assessment, connection, quantity)
+                    for connection, quantity in zip(connections, quantities)
+                ]
+                results = [future.result(timeout=20) for future in futures]
+
+            self.assertEqual(sorted(result.record.version for result in results), [1, 2])
+            version_one = next(result for result in results if result.record.version == 1)
+            version_two = next(result for result in results if result.record.version == 2)
+            self.assertFalse(version_one.reused)
+            self.assertFalse(version_two.reused)
+            self.assertEqual(
+                version_two.changed_modules,
+                (OperationalModule.SHIPPING_FEASIBILITY,),
+            )
+            self.assertNotEqual(
+                next(item.value for item in version_one.record.inputs if item.key == "cargo_quantity"),
+                next(item.value for item in version_two.record.inputs if item.key == "cargo_quantity"),
+            )
+
+            version_one_results = {item.module: item for item in version_one.record.results}
+            version_two_results = {item.module: item for item in version_two.record.results}
+            self.assertEqual(
+                version_two_results[OperationalModule.LANDED_COST],
+                version_one_results[OperationalModule.LANDED_COST],
+            )
+
+            history = self.repository.list_for_request(
+                "REQ-OPS-001", business_id="BUS-A",
+            )
+            self.assertEqual(len(history), 2)
+            self.assertEqual([item.version for item in history], [2, 1])
+            self.assertEqual(history[0], version_two.record)
+            self.assertEqual(history[1], version_one.record)
         finally:
             for connection in connections:
                 connection.close()

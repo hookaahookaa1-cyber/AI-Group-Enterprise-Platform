@@ -6,6 +6,9 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+import socket
+import struct
+import threading
 from uuid import uuid4
 
 try:
@@ -22,6 +25,129 @@ from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutbo
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+class CommitAckDropProxy:
+    """TCP proxy that drops the PostgreSQL COMMIT response after ReadyForQuery."""
+
+    def __init__(self, host: str, port: int):
+        self.host = host
+        self.port = port
+        self.commit_seen = threading.Event()
+        self.commit_response_dropped = threading.Event()
+        self._closed = threading.Event()
+        self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._listener.bind(("127.0.0.1", 0))
+        self._listener.listen(1)
+        self.local_port = self._listener.getsockname()[1]
+        self._client = None
+        self._upstream = None
+        self._accept_thread = threading.Thread(target=self._serve, daemon=True)
+        self._accept_thread.start()
+
+    @staticmethod
+    def _query_is_commit(payload: bytes) -> bool:
+        try:
+            query = payload.rstrip(b"\x00").decode("utf-8").strip().rstrip(";")
+        except UnicodeDecodeError:
+            return False
+        return query.upper() == "COMMIT"
+
+    def _serve(self):
+        try:
+            client, _ = self._listener.accept()
+            self._client = client
+            upstream = socket.create_connection((self.host, self.port), timeout=5)
+            self._upstream = upstream
+            client.settimeout(None)
+            upstream.settimeout(None)
+
+            def client_to_server():
+                buffer = bytearray()
+                startup = True
+                while not self._closed.is_set():
+                    data = client.recv(65536)
+                    if not data:
+                        break
+                    upstream.sendall(data)
+                    buffer.extend(data)
+                    while True:
+                        if startup:
+                            if len(buffer) < 4:
+                                break
+                            length = struct.unpack("!I", buffer[:4])[0]
+                            if len(buffer) < length:
+                                break
+                            del buffer[:length]
+                            startup = False
+                            continue
+                        if len(buffer) < 5:
+                            break
+                        message_type = buffer[0:1]
+                        length = struct.unpack("!I", buffer[1:5])[0]
+                        if len(buffer) < 1 + length:
+                            break
+                        payload = bytes(buffer[5:1 + length])
+                        del buffer[:1 + length]
+                        if message_type == b"Q" and self._query_is_commit(payload):
+                            self.commit_seen.set()
+                self._close_sockets()
+
+            def server_to_client():
+                buffer = bytearray()
+                while not self._closed.is_set():
+                    data = upstream.recv(65536)
+                    if not data:
+                        break
+                    buffer.extend(data)
+                    drop = False
+                    while len(buffer) >= 5:
+                        message_type = buffer[0:1]
+                        length = struct.unpack("!I", buffer[1:5])[0]
+                        if len(buffer) < 1 + length:
+                            break
+                        del buffer[:1 + length]
+                        if message_type == b"Z" and self.commit_seen.is_set():
+                            drop = True
+                            break
+                    if drop:
+                        self.commit_response_dropped.set()
+                        self._close_sockets()
+                        return
+                    client.sendall(data)
+                self._close_sockets()
+
+            a = threading.Thread(target=client_to_server, daemon=True)
+            b = threading.Thread(target=server_to_client, daemon=True)
+            a.start()
+            b.start()
+            a.join()
+            b.join()
+        except OSError:
+            self._close_sockets()
+
+    def _close_sockets(self):
+        if self._closed.is_set():
+            return
+        self._closed.set()
+        for sock in (self._client, self._upstream, self._listener):
+            if sock is not None:
+                try:
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+
+    def wait_for_drop(self, timeout=5):
+        return self.commit_response_dropped.wait(timeout)
+
+    def close(self):
+        self._close_sockets()
+        self._accept_thread.join(timeout=2)
 
 
 class ActorResolver:
@@ -372,6 +498,106 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             foundation_connection.close()
 
 
+
+    def test_real_tcp_loss_after_foundation_commit_ack_quarantines_until_authoritative_reconciliation(self):
+        from psycopg.conninfo import conninfo_to_dict, make_conninfo
+        from tia.agents.model_usage_audit import ModelUsageAuditRelayError
+
+        item = self.relay.pending()[0]
+        actor_id = self.relay._freeze_actor(item)
+        expected = AuditEvent(
+            event_id=item.outbox_id,
+            actor_id=actor_id,
+            action=self.relay._ACTIONS[item.event_type],
+            resource_type="tia_model_usage",
+            resource_id=item.reservation_id,
+            scope_key=self.relay._scope_key(item),
+            outcome=item.lifecycle_status,
+            reason=self.relay._reason(item),
+            occurred_at=item.event_time.isoformat(),
+            correlation_id=item.correlation_id,
+        )
+
+        dsn_fields = conninfo_to_dict(DSN)
+        target_host = dsn_fields.get("host") or "localhost"
+        if target_host in ("localhost", "127.0.0.1", "::1"):
+            target_host = "127.0.0.1"
+        self.assertFalse(
+            target_host.startswith("/"),
+            "transport fault test requires the disposable CI PostgreSQL TCP service",
+        )
+        target_port = int(dsn_fields.get("port") or 5432)
+        proxy = CommitAckDropProxy(target_host, target_port)
+        foundation_connection = None
+        verify_connection = None
+        schema = "foundation_model_usage_tcp_ack_loss_" + uuid4().hex
+        try:
+            proxy_dsn = make_conninfo(
+                DSN, host="127.0.0.1", port=proxy.local_port, sslmode="disable",
+            )
+            foundation_connection = psycopg.connect(proxy_dsn)
+            foundation_connection.execute(f'SET search_path TO "{schema}"')
+            foundation_connection.commit()
+            foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
+            # The schema migration and search_path setup complete before the
+            # proxy is armed by observing the relay's first COMMIT response.
+            relay = PostgreSQLModelUsageAuditOutboxRelay(
+                self.connection, foundation_store, ActorResolver(),
+            )
+
+            with self.assertRaisesRegex(ModelUsageAuditRelayError, "outcome is unknown"):
+                relay.relay_one(item.outbox_id)
+
+            self.assertTrue(proxy.commit_seen.wait(5), "proxy never observed a COMMIT query")
+            self.assertTrue(
+                proxy.wait_for_drop(5),
+                "proxy did not drop the backend ReadyForQuery acknowledgement",
+            )
+            self.assertTrue(foundation_connection.closed)
+
+            # The client saw a transport error, so the append receipt must not
+            # be treated as committed. The relay fails closed and quarantines.
+            source_state = self.connection.execute(
+                "SELECT delivery_state,hold_code FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(
+                source_state, ("QUARANTINED", "FOUNDATION_OUTCOME_UNKNOWN"),
+            )
+
+            # A new direct connection to the authoritative primary resolves
+            # what actually happened on the server: COMMIT succeeded once,
+            # but the original client never received its acknowledgement.
+            verify_connection = psycopg.connect(DSN)
+            verify_connection.execute(f'SET search_path TO "{schema}"')
+            verify_connection.commit()
+            verify_store = PostgreSQLFoundationAuditStore(verify_connection)
+            lookup = verify_store.lookup_audit_event(expected)
+            self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
+            self.assertEqual(
+                verify_connection.execute(
+                    "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
+                    (item.outbox_id,),
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(relay.snapshot().quarantined_count, 1)
+            self.assertEqual(relay.pending(), ())
+        finally:
+            proxy.close()
+            if foundation_connection is not None and not foundation_connection.closed:
+                foundation_connection.close()
+            if verify_connection is not None:
+                verify_connection.rollback()
+                verify_connection.execute("SET search_path TO public")
+                verify_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+                verify_connection.commit()
+                verify_connection.close()
+            elif foundation_connection is not None and not foundation_connection.closed:
+                foundation_connection.rollback()
+                foundation_connection.execute("SET search_path TO public")
+                foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+                foundation_connection.commit()
 
     def test_hard_process_exit_after_actor_freeze_recovers_without_resolving_actor_again(self):
         item = self.relay.pending()[0]

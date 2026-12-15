@@ -4391,3 +4391,14 @@
 - `a28b707d86bd` test: use explicit mock import in backup cleanup tests
 
 <!-- activity-event:push:a28b707d86bd66aef6e3cfc202a609c3a21f8dd8 -->
+
+## 2026-12-15T18:53:05.768Z — PR #1560 opened: test: cover backup and restore integrity-failure cleanup
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a28b707d86bd66aef6e3cfc202a609c3a21f8dd8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5850199327:a28b707d86bd66aef6e3cfc202a609c3a21f8dd8 -->

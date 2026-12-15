@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from uuid import uuid4
 
 from tia.requests.models import OperationalModule
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.repository import TradeRequestRepository
 
 from .operational import (
     OperationalAnalysisEngine, OperationalInput,
@@ -37,7 +37,7 @@ class OperationalAssessmentService:
 
     def __init__(
         self, *,
-        requests: SQLiteTradeRequestRepository,
+        requests: TradeRequestRepository,
         assessments: OperationalAssessmentRepository,
     ) -> None:
         self.requests = requests

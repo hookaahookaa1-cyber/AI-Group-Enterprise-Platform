@@ -528,10 +528,17 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         )
         target_port = int(dsn_fields.get("port") or 5432)
         proxy = CommitAckDropProxy(target_host, target_port)
+        setup_connection = None
         foundation_connection = None
         verify_connection = None
         schema = "foundation_model_usage_tcp_ack_loss_" + uuid4().hex
         try:
+            setup_connection = psycopg.connect(DSN)
+            setup_connection.execute(f'CREATE SCHEMA "{schema}"')
+            setup_connection.commit()
+            setup_connection.close()
+            setup_connection = None
+
             proxy_dsn = make_conninfo(
                 DSN, host="127.0.0.1", port=proxy.local_port, sslmode="disable",
             )
@@ -585,6 +592,8 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             self.assertEqual(relay.pending(), ())
         finally:
             proxy.close()
+            if setup_connection is not None:
+                setup_connection.close()
             if foundation_connection is not None and not foundation_connection.closed:
                 foundation_connection.close()
             if verify_connection is not None:

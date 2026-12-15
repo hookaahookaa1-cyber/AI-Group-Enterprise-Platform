@@ -5403,3 +5403,14 @@
 - `0c9baad0c2ae` test(tia): assert progressive requirements in commercial report
 
 <!-- activity-event:push:0c9baad0c2ae70883662f2e907ecf641059e0607 -->
+
+## 2026-12-15T20:25:58.642Z — PR #1576 opened: feat(tia): surface progressive product requirements in commercial reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0c9baad0c2ae70883662f2e907ecf641059e0607
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5851732704:0c9baad0c2ae70883662f2e907ecf641059e0607 -->

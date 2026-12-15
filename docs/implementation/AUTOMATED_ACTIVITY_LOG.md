@@ -5142,3 +5142,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-assessment-version-audit-evidence-20261215:d009fb1da57323c3e6b1286d332ab7f487f245bd -->
+
+## 2026-12-15T20:05:16.951Z — PR #1571 opened: docs(tia): record per-version audit linkage acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2c3c29b871128eb29b46b631f5653704325783a5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5851393605:2c3c29b871128eb29b46b631f5653704325783a5 -->

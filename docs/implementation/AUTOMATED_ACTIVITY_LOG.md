@@ -5850,3 +5850,14 @@
 - `da195e9b5f97` test(foundation): prove TIA requirements permission remains draft-only
 
 <!-- activity-event:push:da195e9b5f977e84dfd52a8180bb4907f4ae3a35 -->
+
+## 2026-12-15T21:05:25.729Z — PR #1581 opened: test(foundation): keep TIA requirements permission draft-only
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: da195e9b5f977e84dfd52a8180bb4907f4ae3a35
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5852374080:da195e9b5f977e84dfd52a8180bb4907f4ae3a35 -->

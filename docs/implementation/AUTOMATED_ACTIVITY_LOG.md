@@ -4402,3 +4402,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5850199327:a28b707d86bd66aef6e3cfc202a609c3a21f8dd8 -->
+
+## 2026-12-15T18:53:13.311Z — Push to refs/heads/test/platform-backup-restore-failure-cleanup: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0d27ba3be57f` test: correct mock usage in restore cleanup regression
+
+<!-- activity-event:push:0d27ba3be57f98dabfff77ae1c3a0774ac14d9fe -->

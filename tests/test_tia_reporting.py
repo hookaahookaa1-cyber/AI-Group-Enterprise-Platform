@@ -211,6 +211,62 @@ class TIAReportServiceTests(unittest.TestCase):
         self.assertIn("HOLD_FOR_CLARIFICATION", report.markdown.upper())
         self.assertIn("not a legal or regulatory certification", report.markdown)
 
+    def test_progressive_product_requirements_are_reported_for_all_pilot_families(self):
+        from dataclasses import replace
+
+        cases = (
+            ("REQ-REPORT-FISH", "Crude Fish Oil", "crude_fish_oil",
+             ("epa_dha_min_pct", "ffa_max_pct", "totox_max"), "origin_countries"),
+            ("REQ-REPORT-COAL", "Thermal Coal", "coal",
+             ("gross_calorific_value", "sulfur_max_pct", "ash_max_pct", "moisture_max_pct"),
+             "destination_country"),
+            ("REQ-REPORT-APPLES", "Polish Apples", "apples",
+             ("variety", "grade_or_intended_use", "packaging", "harvest_season"),
+             "destination_country"),
+        )
+
+        for request_id, product_name, family, matching_fields, qualification_field in cases:
+            with self.subTest(product_family=family):
+                request = replace(
+                    self.request,
+                    request_id=request_id,
+                    title=f"{product_name} pilot request",
+                    product=ProductRequirements(product_name),
+                )
+                self.requests.create(request)
+                report = self.service.generate(
+                    request_id=request_id,
+                    business_id="BUS-TIA",
+                    generated_by="EMP-001",
+                    generated_at="2026-12-15T21:00:00Z",
+                )
+                section = next(
+                    item for item in report.sections
+                    if item.heading == "1A. Progressive Product Requirements"
+                )
+                self.assertIn(f"Product family: {family}", section.body)
+                self.assertIn("PRODUCT_MATCHING: INCOMPLETE", section.body)
+                self.assertIn("COMMERCIAL_QUALIFICATION: INCOMPLETE", section.body)
+                for field in matching_fields:
+                    self.assertIn(field, section.body)
+                self.assertIn(qualification_field, section.body)
+                self.assertTrue(any(
+                    question in report.open_items
+                    for question in (
+                        "What minimum EPA+DHA percentage is required?",
+                        "What gross calorific value is required, and on which basis?",
+                        "Which apple variety or acceptable varieties are required?",
+                    )
+                ))
+                if family != "crude_fish_oil":
+                    self.assertNotIn("totox_max", section.body)
+                if family == "crude_fish_oil":
+                    self.assertNotIn("gross_calorific_value", section.body)
+                elif family == "coal":
+                    self.assertNotIn("harvest_season", section.body)
+                else:
+                    self.assertNotIn("sulfur_max_pct", section.body)
+
     def test_unverified_criteria_are_explicit_open_items_without_evidence(self):
         check = self.verification_service.record(
             business_id="BUS-TIA",

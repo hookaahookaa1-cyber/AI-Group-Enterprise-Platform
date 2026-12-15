@@ -271,6 +271,104 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertEqual(len(self.repository.audit_events), 1)
         self.assertEqual(self.relay.pending(), ())
 
+    def test_lost_source_ack_recovers_after_relay_reconstruction_with_same_event_id(self):
+        foundation_connection = psycopg.connect(DSN)
+        recovery_source_connection = None
+        recovery_foundation_connection = None
+        schema = "foundation_model_usage_restart_" + uuid4().hex
+        try:
+            foundation_connection.execute(f'CREATE SCHEMA "{schema}"')
+            foundation_connection.execute(f'SET search_path TO "{schema}"')
+            foundation_connection.commit()
+            foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
+            first_relay = PostgreSQLModelUsageAuditOutboxRelay(
+                self.connection, foundation_store, ActorResolver(),
+            )
+            item = first_relay.pending()[0]
+            expected = AuditEvent(
+                event_id=item.outbox_id,
+                actor_id=first_relay._freeze_actor(item),
+                action=first_relay._ACTIONS[item.event_type],
+                resource_type="tia_model_usage",
+                resource_id=item.reservation_id,
+                scope_key=first_relay._scope_key(item),
+                outcome=item.lifecycle_status,
+                reason=first_relay._reason(item),
+                occurred_at=item.event_time.isoformat(),
+                correlation_id=item.correlation_id,
+            )
+
+            self.connection.execute("""
+                CREATE OR REPLACE FUNCTION reject_model_usage_source_ack()
+                RETURNS trigger LANGUAGE plpgsql AS 'BEGIN
+                    IF NEW.delivery_state=''DELIVERED'' THEN
+                        RAISE EXCEPTION ''source ack unavailable'';
+                    END IF;
+                    RETURN NEW;
+                END;'
+            """)
+            self.connection.execute("""
+                CREATE TRIGGER reject_model_usage_ack
+                BEFORE UPDATE OF delivery_state ON tia_model_usage_audit_outbox
+                FOR EACH ROW EXECUTE FUNCTION reject_model_usage_source_ack()
+            """)
+            self.connection.commit()
+
+            with self.assertRaises(psycopg.errors.RaiseException):
+                first_relay.relay_one(item.outbox_id)
+            self.assertEqual(len(first_relay.pending()), 1)
+            self.assertEqual(
+                foundation_store.lookup_audit_event(expected).status,
+                AuditEventLookupStatus.FOUND_EXACT,
+            )
+
+            self.connection.execute(
+                "DROP TRIGGER reject_model_usage_ack ON tia_model_usage_audit_outbox"
+            )
+            self.connection.commit()
+
+            # Reconstruct both relay and store on fresh connections, as after a
+            # process restart. Recovery must confirm the exact event, not append
+            # a second event or replay the model invocation.
+            recovery_source_connection = psycopg.connect(DSN)
+            recovery_foundation_connection = psycopg.connect(DSN)
+            recovery_foundation_connection.execute(f'SET search_path TO "{schema}"')
+            recovery_foundation_connection.commit()
+            recovery_foundation_store = PostgreSQLFoundationAuditStore(
+                recovery_foundation_connection,
+            )
+            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+                recovery_source_connection, recovery_foundation_store, ActorResolver(),
+            )
+            self.assertTrue(recovery_relay.relay_one(item.outbox_id))
+            self.assertEqual(recovery_relay.pending(), ())
+            self.assertEqual(
+                recovery_foundation_store.lookup_audit_event(expected).status,
+                AuditEventLookupStatus.FOUND_EXACT,
+            )
+            count = recovery_foundation_connection.execute(
+                "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
+                (item.outbox_id,),
+            ).fetchone()[0]
+            self.assertEqual(count, 1)
+        finally:
+            self.connection.rollback()
+            self.connection.execute(
+                "DROP TRIGGER IF EXISTS reject_model_usage_ack ON tia_model_usage_audit_outbox"
+            )
+            self.connection.execute(
+                "DROP FUNCTION IF EXISTS reject_model_usage_source_ack()"
+            )
+            self.connection.commit()
+            for connection in (recovery_source_connection, recovery_foundation_connection):
+                if connection is not None:
+                    connection.close()
+            foundation_connection.rollback()
+            foundation_connection.execute("SET search_path TO public")
+            foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+            foundation_connection.commit()
+            foundation_connection.close()
+
     def test_conflicting_or_ambiguous_foundation_event_is_never_acknowledged(self):
         item = self.relay.pending()[0]
         from group_foundation.repository import AuditEvent, AuditEventLookupResult, AuditEventLookupStatus

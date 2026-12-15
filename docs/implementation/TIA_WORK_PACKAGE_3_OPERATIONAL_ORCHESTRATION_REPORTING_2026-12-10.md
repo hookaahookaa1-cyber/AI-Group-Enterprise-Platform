@@ -96,3 +96,32 @@ Merge commit: `2c2e2ec75b40f49fecd3de308a511d5d19729223`.
 
 This is a deterministic two-connection concurrency test, not a load/stress
 test and not proof of production runtime composition or W1/DB2-L acceptance.
+
+
+## Different-input PostgreSQL concurrency verification — 15 December 2026
+
+PR #1566 adds a second real PostgreSQL 17 two-connection race using two distinct
+cargo-quantity input fingerprints. Both callers complete their initial empty
+history read before proceeding. The unique-version constraint serializes the
+winner and loser; the loser re-reads the committed version 1 and creates
+version 2 rather than overwriting or dropping the changed request.
+
+The test verifies:
+- Both calls return distinct, non-reused immutable assessment versions 1 and 2.
+- Version 2 records only `SHIPPING_FEASIBILITY` as changed.
+- The unchanged landed-cost result is carried forward from version 1.
+- The database retains exactly two ordered history rows, matching both
+  returned records and their respective input snapshots.
+
+Exact-head CI for PR #1566 (commit `ebd9949312926ae4ce1d0b5d1048ff64ce30695d`):
+- PostgreSQL 17 persistence conformance: success (run `49633183566`).
+- Final Enterprise Batch Acceptance: success (run `49633183592`).
+- TIA DB2-L AST Census: success (run `49633183649`).
+- Project Activity Ledger / append-event checks: success (run `49633183542`).
+
+Merge commit: `d17edcb7c7617c8ccb7bc94aea486796d8675aaa`.
+
+Together with PR #1564, this covers same-input reuse and different-input
+version advancement under deterministic two-connection PostgreSQL races. It
+does not constitute load/stress testing, production runtime composition
+acceptance, or closure of W1/#521, DB2-L/#1358 or TIA production/#455.

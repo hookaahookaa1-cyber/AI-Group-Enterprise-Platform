@@ -771,3 +771,18 @@ No live DB, schema migration workflow, production DB, provider, credential, exte
 
 Current main at this checkpoint: `2c2e2ec75b40f49fecd3de308a511d5d19729223`.
 W0 remains active; W1/#521 blocks W2; DB2-L/#1358 and TIA production/#455 remain open.
+
+
+## TIA operational MVP — PostgreSQL concurrent different-input recovery — 15 December 2026
+
+PR #1566 merged as `d17edcb7c7617c8ccb7bc94aea486796d8675aaa`.
+
+- Added a real PostgreSQL 17 test using two separate psycopg connections and different cargo-quantity fingerprints.
+- Both connections first observe empty assessment history. One persists version 1; the competing call handles the unique-version collision, rereads version 1 and creates version 2.
+- The test verifies both immutable history records remain, version 2 changes only SHIPPING_FEASIBILITY, and unchanged LANDED_COST results carry forward.
+- Exact-head checks succeeded: PostgreSQL conformance (run `49633183566`), Final Enterprise Batch Acceptance (run `49633183592`), TIA DB2-L AST Census (run `49633183649`), and Activity Ledger/append-event (run `49633183542`).
+
+No live database, schema migration, production provider, credential, external communication, runtime activation or deployment was changed. This is deterministic two-connection coverage, not load/stress testing.
+
+Current verified main after PR #1566: `d17edcb7c7617c8ccb7bc94aea486796d8675aaa`.
+W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open.

@@ -113,7 +113,53 @@ The bounded direct-import review therefore finds PostgreSQL adapter code for the
 - Tool invocation, model invocation, LOCAL/FREE quota, provider usage, reconciliation and usage-overrun must remain separate state machines. Do not flatten them into one generic ledger or infer shared commit semantics.
 - No Agent/Runtime schema migration is included in the 13-component business plan. The adapters' presence and PostgreSQL tests do not authorize runtime migration or activation.
 
-## 6. Remaining #1358 acceptance work
+## 7. Indirect connection-consumer and composition-root census
+
+The direct SQLite import census is now supplemented by repository-wide symbol/call-site searches on the current main baseline.
+
+### 7.1 Runtime composition call sites
+
+| Symbol / entry point | Source references | Current finding |
+|---|---|---|
+| `build_tia_agent_runtime` | Definition in `src/tia/agents/runtime.py`; package export in `src/tia/agents/__init__.py`; one executable call site in `tests/test_tia_runtime_composition.py`; remaining matches are documentation | No production application/worker call site was found in the repository search. |
+| `TIAAgentRuntime` | Constructed only by the factory in `src/tia/agents/runtime.py` | No separate production runtime constructor/composition root found. |
+| `build_sqlite_tia_usage_overrun_service` | Definition/export plus test `tests/test_tia_usage_overrun.py`; remaining matches are documentation | Explicitly SQLite-named composition helper; no PostgreSQL production counterpart. |
+| PostgreSQL Agent/Runtime adapter constructors | Search for `PostgreSQLAgentTaskStore`, `PostgreSQLTIAToolInvocationLedger`, `PostgreSQLModelInvocationLedger`, `PostgreSQLModelUsageGuard`, `PostgreSQLTIAReconciliationStore` and `PostgreSQLDiscoveryCandidateToolAdapter` | Executable constructor references are in PostgreSQL integration/conformance tests; production source exports the classes but no production composition factory constructs the full set. |
+| `PostgreSQLFoundationAuditStore` | Used by Foundation PostgreSQL adapters and integration tests | Foundation store availability does not wire it into a TIA production runtime. |
+
+### 7.2 The existing TIA runtime factory is concretely SQLite-bound
+
+The source implementation of `src/tia/agents/runtime.py::build_tia_agent_runtime` is not provider-neutral:
+- Its required task-store annotation is `SQLiteAgentTaskStore`.
+- It composes the SQLite `ToolInvocationLedger` and SQLite `ModelInvocationLedger` contracts from their reference modules.
+- The routed model-usage guard is required to share the exact SQLite connection exposed by the model-invocation ledger; its failure message explicitly identifies the SQLite connection.
+- It creates `SQLiteModelUsageAuditOutboxRelay` using that same connection and `foundation.repository`.
+- Optional Foundation workforce and capability repositories are required to expose the exact same SQLite connection as the task store.
+- The adjacent usage-overrun factory constructs `SQLiteTIAReconciliationStore` and is explicitly named `build_sqlite_tia_usage_overrun_service`.
+
+The package `__init__.py` exports the PostgreSQL adapters, but exports are not runtime composition. No factory currently accepts a PostgreSQL connection and constructs the complete governed TIA runtime across task store, tool invocation, model invocation, model usage, audit relay, Discovery tool destination, Foundation identity/authorization/workforce/capability and approval ports.
+
+### 7.3 Connection-consumer classification
+
+| Consumer/callsite class | Classification | What is established |
+|---|---|---|
+| SQLite repository modules and reference runtime | SQLite-bound/reference | Direct imports and explicit SQLite composition contracts. |
+| PostgreSQL Agent/Runtime adapters | PostgreSQL-ready bounded adapters | Constructors and exact-connection guards exist; exercised through focused integration/conformance tests. |
+| PostgreSQL package exports | Discoverability only | Public imports do not establish construction, lifecycle ownership or application use. |
+| PostgreSQL test composition | Test-only | Tests inject caller-managed connections and compose selected participants; no production callsite found. |
+| Full production TIA runtime | Not composed / blocked | No production composition root, lifecycle manager or worker wiring for the complete PostgreSQL participant set was found. |
+| Foundation shared services | Separate bounded adapters/contracts | PostgreSQL workforce, authorization and audit stores exist, but TIA production wiring and the complete cross-store transaction/audit contract are not established by their independent presence. |
+
+### 7.4 Census confidence and limits
+
+- The search establishes a strong negative finding for the named symbols and repository call sites on this exact main snapshot: no production caller of `build_tia_agent_runtime` and no production constructor composition for the named PostgreSQL TIA adapters were found.
+- This is not a formal proof against dynamic imports, reflection, external deployment repositories, runtime-generated factories, or consumers outside this repository.
+- The direct SQLite module census plus the named factory/symbol call-site search is now a reproducible bounded source census; a complete dependency graph still needs automated import/AST and dependency-injection tracing.
+- Do not introduce a PostgreSQL runtime factory as a workaround for the still-open Foundation/W1 authority and audit gates. First close the approved architecture and transaction-owner decisions.
+
+## 8. Remaining #1358 acceptance work
+
+
 
 
 
@@ -127,7 +173,7 @@ The following remain open and must not be inferred complete from the evidence ab
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
 5. Only after the above are accepted, define any remaining bounded adapters/migrations and run the complete PostgreSQL 17 plus SQLite conformance matrix.
 
-## 7. Unchanged gates and safety boundaries
+## 9. Unchanged gates and safety boundaries
 
 - W0 remains ACTIVE / NOT CLOSED.
 - W1 / Issue #521 remains OPEN and blocks W2.
@@ -136,9 +182,9 @@ The following remain open and must not be inferred complete from the evidence ab
 - The `AI-Group-W1-Test` database is a non-production test target. No production Supabase project, Neon project, production schema, live runtime, paid provider, external data transfer, supplier outreach or deployment is authorized by these changes.
 - The 13-component business migration does not include Agent/Runtime tables. No Agent/Runtime migration was run in Run #49590142340.
 
-## 8. Next dependency-safe sequence
+## 10. Next dependency-safe sequence
 
-1. Complete the indirect connection-consumer and composition-root graph that is not covered by the 21-module direct SQLite census.
+1. Automate the source-to-test dependency graph using AST/import analysis and DI/factory tracing, then reconcile any dynamic or external consumers.
 2. Extend the transaction failure/recovery matrix across all remaining Foundation and TIA participants, including commit acknowledgement loss, restart recovery, duplicate delivery, quarantine and UNKNOWN outcomes.
 3. Resolve only evidence gaps that do not require changing the W1 authority, audit topology, independent-assurance or production-provider decisions.
 4. Keep Agent/Runtime migrations, production composition and activation blocked until #521/W1 and TIA #455 are accepted through their required governance process.

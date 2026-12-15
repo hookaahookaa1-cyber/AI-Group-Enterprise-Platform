@@ -117,11 +117,21 @@ jobs:
               }
               relation_rows = connection.execute(
                   """
-                  SELECT c.relname
+                  SELECT c.relname,
+                         c.relkind,
+                         owner.relname AS owning_table
                     FROM pg_class c
                     JOIN pg_namespace n ON n.oid = c.relnamespace
+                    LEFT JOIN pg_depend d
+                      ON d.classid = 'pg_class'::regclass
+                     AND d.objid = c.oid
+                     AND d.refclassid = 'pg_class'::regclass
+                     AND d.deptype IN ('a', 'i')
+                    LEFT JOIN pg_class owner ON owner.oid = d.refobjid
+                    LEFT JOIN pg_namespace owner_ns ON owner_ns.oid = owner.relnamespace
                    WHERE n.nspname = 'public'
                      AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+                     AND (owner_ns.nspname = 'public' OR owner_ns.oid IS NULL)
                    ORDER BY c.relname
                   """
               ).fetchall()
@@ -130,11 +140,22 @@ jobs:
               if not public_relations:
                   print("Initial database state confirmed: public schema is empty.")
               else:
-                  unexpected_relations = public_relations - expected_relations
+                  unexpected_relations = {
+                      name
+                      for name, relation_kind, owning_table in relation_rows
+                      if (
+                          relation_kind == "S"
+                          and owning_table not in expected_relations
+                      )
+                      or (
+                          relation_kind != "S"
+                          and name not in expected_relations
+                      )
+                  }
                   if unexpected_relations:
                       names = ", ".join(sorted(unexpected_relations))
                       raise SystemExit(
-                          "Refusing migration: public schema contains unrecognized relations: "
+                          "Refusing migration: public schema contains unrecognized or unowned relations: "
                           + names
                       )
                   if "ai_group_schema_migrations" not in public_relations:

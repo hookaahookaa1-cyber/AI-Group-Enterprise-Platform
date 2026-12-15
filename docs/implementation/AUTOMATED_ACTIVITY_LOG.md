@@ -4269,3 +4269,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49609905639:1:success -->
+
+## 2026-12-15T18:03:27.721Z — PR #1558 closed: docs(tia): record source ACK commit-ack transport loss
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1d2bf61630584367101fad022d984350bf11711
+- Base: main
+- Merged: true
+- Merge commit: 52d508012fe11b7a6aecaeeabb2c9807218a06b9
+
+<!-- activity-event:pull_request:closed:5849337432:b1d2bf61630584367101fad022d984350bf11711 -->

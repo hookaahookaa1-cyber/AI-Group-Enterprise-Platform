@@ -5414,3 +5414,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5851732704:0c9baad0c2ae70883662f2e907ecf641059e0607 -->
+
+## 2026-12-15T20:26:19.952Z — Push to refs/heads/feat/tia-report-progressive-requirement-readiness-20261215: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc5ba1166159` fix(tia): render progressive report section with real line breaks
+
+<!-- activity-event:push:cc5ba1166159f47ca3c9adb10965af665e32b0d3 -->

@@ -122,7 +122,7 @@ The bounded direct-import review therefore finds PostgreSQL adapter code for the
 The following remain open and must not be inferred complete from the evidence above:
 
 1. Complete the direct and indirect TIA Agent/Runtime persistence consumer census. Classify every store/callsite as PostgreSQL-ready, migrated, intentionally SQLite-bound/reference-only, or blocked by Foundation composition. Include connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
-2. Review the exact transaction participants for Foundation identity/session, authorization, workforce/capability, approval, audit, task leases, tool/model invocation and usage/reconciliation state machines.
+2. Close the remaining participant edges not yet proven by the bounded matrix: Foundation identity/session and authorization, production workforce/capability/approval composition, audit storage topology, and the complete runtime root.
 3. Prove the cross-store audit/outbox contract, including append-before-ack, stable event identity, idempotent read-back, commit acknowledgement loss, restart recovery and no-blind-replay. Do not assume two physical databases share atomicity.
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
 5. Only after the above are accepted, define any remaining bounded adapters/migrations and run the complete PostgreSQL 17 plus SQLite conformance matrix.
@@ -138,7 +138,7 @@ The following remain open and must not be inferred complete from the evidence ab
 
 ## 8. Next dependency-safe sequence
 
-1. Refresh the full source-to-test direct/indirect SQLite consumer inventory against this exact main baseline.
-2. Build a participant/connection/transaction/audit-event matrix for the remaining runtime stores, using existing Foundation and TIA contracts; do not create a second journal or generic CRUD abstraction for distinct state machines.
-3. Close only evidence gaps that can be resolved without changing the W1 authority, audit, independent assurance or production-provider decisions.
-4. Keep runtime migration and activation blocked until #521/W1 and the TIA #455 gate are accepted through their required governance process.
+1. Complete the indirect connection-consumer and composition-root graph that is not covered by the 21-module direct SQLite census.
+2. Extend the transaction failure/recovery matrix across all remaining Foundation and TIA participants, including commit acknowledgement loss, restart recovery, duplicate delivery, quarantine and UNKNOWN outcomes.
+3. Resolve only evidence gaps that do not require changing the W1 authority, audit topology, independent-assurance or production-provider decisions.
+4. Keep Agent/Runtime migrations, production composition and activation blocked until #521/W1 and TIA #455 are accepted through their required governance process.

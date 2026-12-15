@@ -197,6 +197,29 @@ The JSON artifact and log are reproducible static evidence, not a complete DI/ru
 - The direct SQLite census, named factory/symbol call-site search and new AST scanner are now reproducible bounded source evidence. A complete dependency graph still needs resolution of dynamic dependency injection, reflection and external consumers.
 - Do not introduce a PostgreSQL runtime factory as a workaround for the still-open Foundation/W1 authority and audit gates. First close the approved architecture and transaction-owner decisions.
 
+### 7.7 Dynamic DI/factory and API reachability revalidation — 15 December 2026
+
+This bounded follow-up revalidated the named runtime and API composition seams against `main` at `65f09f20ed68d36057a7c9ed8aa5238451db5602`, after the executed AST census.
+
+| Search / source seam | Current-main result | Disposition |
+|---|---|---|
+| `TIAApplication(` | Exact constructor matches are in TIA/API test modules; no non-test constructor caller was returned. | TIA application construction remains test-only in the repository search. |
+| `tia_application=` | API test composition and documentation only; no production source caller was returned. | API injection capability exists; production injection is not established. |
+| `build_tia_agent_runtime` | Definition and package export; executable call sites remain in runtime-composition tests. | Reference factory is not called by a production source composition found in this repository. |
+| `build_provider_tool_bindings(` | Definition in `src/tia/provider_tool_adapters.py`; call in the governed-provider integration test. | Provider adapter binding is test-composed in the inspected repository. |
+| `TIAProviderRegistry(` / `ProviderRegistration(` | Executable construction matches are in provider-registry and governed-provider tests. | No production registration caller was established. |
+| PostgreSQL Agent/Runtime adapter constructors | The AST census reports test-only call sites for all seven named PostgreSQL adapter symbols. | PostgreSQL adapter construction is test-only in the scanned repository snapshot. |
+| `AgentWorkloadCredentialProvider` | Protocol definition and injection into the SQLite reference runtime; no concrete production implementation was found. | The credential issuer/provider remains an external composition dependency, not a concrete repository service. |
+
+Source inspection confirms:
+- `src/ai_group_api/app.py` accepts optional `tia_application`, validates that it shares the same `FoundationApplication`, and registers TIA routes only when it is non-null. The module-level `app = create_app()` supplies no TIA application.
+- `src/tia/agents/runtime.py` requires `SQLiteAgentTaskStore`, composes SQLite invocation/model ledgers and `SQLiteModelUsageAuditOutboxRelay`, and enforces exact SQLite connection identity for the named participants. It does not construct the PostgreSQL adapter set.
+- `pyproject.toml` declares only the one-shot `ai-group-model-research` console script; no API or TIA worker launcher is declared there.
+
+Bounded dynamic-loading checks returned no matches for `importlib.import_module`, `entry_points(`, `dependency_injector` or `injector.Container`. The repository does contain `__import__` calls, including in `src/tia/analysis/commercial_codec.py`; the inspected TIA use resolves the standard-library `decimal` module for Decimal decoding, not a plugin, provider or runtime factory. Searches for `uvicorn` and `gunicorn` returned documentation references, not source launchers. These checks reduce, but do not eliminate, uncertainty: reflection, generated factories, unindexed/dynamic paths, external deployment repositories and host-level injection remain outside this evidence.
+
+**Reconciliation result:** the direct TIA SQLite import count matches the manual 21-module inventory, and named PostgreSQL constructor/runtime/API composition call sites remain test-only in the scanned repository. This closes the bounded static reconciliation portion of acceptance item 1, but not the full direct/indirect consumer graph, physical connection identity, transaction ownership, or external composition inventory. #1358 therefore remains OPEN.
+
 ## 8. Remaining #1358 acceptance work
 
 
@@ -207,7 +230,7 @@ The JSON artifact and log are reproducible static evidence, not a complete DI/ru
 
 The following remain open and must not be inferred complete from the evidence above:
 
-1. Reconcile the new AST report with the manual inventory and classify every discovered store/callsite as PostgreSQL-ready, migrated, intentionally SQLite-bound/reference-only, or blocked by Foundation composition. Close remaining dynamic-import, dependency-injection and external-consumer uncertainty. Include connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
+1. Bounded static reconciliation is recorded in §7.5–§7.7: the 21-module TIA SQLite direct-import count matches the manual inventory, and named PostgreSQL/runtime/API construction sites remain test-only. Still trace unresolved indirect connection consumers, reflection/generated factories and external host/deployment composition. Complete classification with physical connection identity, schema owner, transaction owner, commit/rollback behavior, audit event class, retry/idempotency and UNKNOWN outcome.
 2. Close the remaining participant edges not yet proven by the bounded matrix: Foundation identity/session and authorization, production workforce/capability/approval composition, audit storage topology, and the complete runtime root.
 3. Prove the cross-store audit/outbox contract, including append-before-ack, stable event identity, idempotent read-back, commit acknowledgement loss, restart recovery and no-blind-replay. Do not assume two physical databases share atomicity.
 4. Keep `src/tia/agents/runtime.py` as the SQLite reference composition until the complete Foundation transaction and W1 authorization/audit gate is accepted. Do not create a production PostgreSQL runtime composition as a substitute for that gate.
@@ -260,7 +283,7 @@ The current PostgreSQL test suite covers meaningful bounded failure paths. These
 
 ## 11. Next dependency-safe sequence
 
-1. Run `scripts/tia_db2l_dependency_census.py` on each governed main baseline; reconcile its report with the manual inventory, then trace dynamic DI/factory and external consumers not statically resolvable.
+1. Re-run the census on each governed main baseline; continue tracing indirect connection consumers, reflection/generated factories and external host/deployment composition not statically resolvable.
 2. Extend the failure/recovery matrix to the remaining Foundation identity/session, authorization, workforce/capability and approval participants; keep hard process-loss and real commit-ack-loss scenarios explicitly open until independently tested.
 3. Resolve only evidence gaps that do not require changing the W1 authority, audit topology, independent-assurance or production-provider decisions.
 4. Keep Agent/Runtime migrations, production composition and activation blocked until #521/W1 and TIA #455 are accepted through their required governance process.

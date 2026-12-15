@@ -76,3 +76,24 @@ This verifies the authenticated API and unified-report path against the
 in-memory Foundation/SQLite test composition. PostgreSQL persistence race
 semantics are covered separately by PRs #1564 and #1566. It is not proof of
 production application composition or live external commercial data.
+
+
+## Audit linkage for progressive assessment versions — 15 December 2026
+
+PR #1570 extends the API-level progressive-history test to assert that each
+created immutable assessment version has a corresponding completed
+`tia.operational_analysis.run` audit event. The test checks both exact
+assessment resource IDs, `operational_assessment` resource type, the exact
+Business scope key, and completed outcome.
+
+Exact-head PR #1570 checks succeeded:
+- TIA Operational Acceptance (run `49634802245`).
+- Final Enterprise Batch Acceptance (run `49634802275`).
+- TIA DB2-L AST Census (run `49634802460`).
+- Project Activity Ledger / append-event (run `49634802281`).
+
+Merge commit: `d009fb1da57323c3e6b1286d332ab7f487f245bd`.
+
+This verifies audit linkage in the in-memory Foundation/SQLite acceptance
+composition. It does not close the separate W1/#521 durable Foundation audit,
+identity, permission or production composition gates.

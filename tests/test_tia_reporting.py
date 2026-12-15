@@ -236,7 +236,8 @@ class TIAReportServiceTests(unittest.TestCase):
             "CP-REPORT-001: criterion production_capacity is unverified; collect and review source evidence.",
             report.open_items,
         )
-        self.assertIn("production_capacity: unverified", report.sections[3].body)
+        verification_section = next(section for section in report.sections if section.heading == "4. Verification Checks")
+        self.assertIn("production_capacity: unverified", verification_section.body)
 
     def test_report_round_trip_and_business_scope(self):
         report = self.service.generate(

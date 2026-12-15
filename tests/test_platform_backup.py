@@ -86,7 +86,7 @@ class SQLiteBackupTests(unittest.TestCase):
         backup=self.root/"snapshot.sqlite"
         manifest=self.manager.create_backup(self.source,backup)
         destination=self.root/"restored.sqlite"
-        with unittest.mock.patch.object(
+        with mock.patch.object(
             self.manager,"_integrity",side_effect=["ok",BackupError("injected restore integrity failure")]
         ):
             with self.assertRaises(BackupError):

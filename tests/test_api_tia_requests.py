@@ -512,6 +512,22 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertIn("SRC-QTY-V1", markdown)
         self.assertIn("SRC-QTY-V2", markdown)
 
+        run_events = [
+            event for event in self.foundation.repository.audit_events
+            if event.action == "tia.operational_analysis.run"
+        ]
+        self.assertEqual(len(run_events), 2)
+        self.assertEqual(
+            {event.resource_id for event in run_events},
+            {first.json()["assessment_id"], second_body["assessment_id"]},
+        )
+        self.assertTrue(all(
+            event.resource_type == "operational_assessment"
+            and event.scope_key == "business:BUS-TIA"
+            and event.outcome == "completed"
+            for event in run_events
+        ))
+
     def test_progressive_export_intake_accepts_unknown_market_volume_and_grade(self):
         created = self.client.post(
             "/api/v1/tia/requests",

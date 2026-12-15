@@ -6034,3 +6034,11 @@
 - `df639c061ed8` docs(w1): add bounded require_scope construction trace
 
 <!-- activity-event:push:df639c061ed895ef0a5d2a069e8a7361a7cd8d61 -->
+
+## 2026-12-15T21:26:31.547Z — Push to refs/heads/docs/w1-ec02-authorizer-construction-trace-20261215: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea06abb5eaf2` docs(w1): correct exact service constructor trace
+
+<!-- activity-event:push:ea06abb5eaf2aed8754c090b3f0c845469984ffd -->

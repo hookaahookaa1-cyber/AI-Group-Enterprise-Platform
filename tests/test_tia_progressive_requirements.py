@@ -87,6 +87,31 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
                 occurred_at="2026-12-15T22:00:00Z",
             )
 
+    def test_changing_an_existing_requirement_requires_reason_or_evidence_reference(self):
+        request = sample_request(product=ProductRequirements(
+            "Polish Apples", other_requirements=("tia.requirement.variety=Gala",),
+        ))
+        with self.assertRaisesRegex(ValueError, "requires change_reason or evidence_reference"):
+            apply_requirement_updates(
+                request, expected_version=1, changes={"variety": "Fuji"},
+                occurred_at="2026-12-15T22:00:00Z",
+            )
+
+        with_reason = apply_requirement_updates(
+            request, expected_version=1, changes={"variety": "Fuji"},
+            occurred_at="2026-12-15T22:00:00Z",
+            change_reason="Buyer revised the required variety.",
+        )
+        self.assertIn("tia.requirement.variety=Fuji", with_reason.product.other_requirements)
+        self.assertEqual(request.product.other_requirements, ("tia.requirement.variety=Gala",))
+
+        with_evidence = apply_requirement_updates(
+            request, expected_version=1, changes={"variety": "Fuji"},
+            occurred_at="2026-12-15T22:00:00Z",
+            evidence_reference="evidence://buyer-specification/revision-2",
+        )
+        self.assertEqual(with_evidence.version, 2)
+
     def test_existing_product_specifications_remain_authoritative(self):
         request = sample_request(
             product=ProductRequirements(

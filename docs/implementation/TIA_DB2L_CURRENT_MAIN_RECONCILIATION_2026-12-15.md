@@ -304,8 +304,8 @@ The current PostgreSQL test suite covers meaningful bounded failure paths. These
 
 ### Recovery gaps that remain open
 
-1. A hard process termination/power-loss test at each boundary (before Foundation append, after Foundation commit but before response, after response before source ACK, during source ACK commit) has not been demonstrated by PR #1542.
-2. PR #1555 now demonstrates real TCP loss of the Foundation COMMIT acknowledgement. The fresh authoritative read-back proves the exact event committed once, but the source remains terminally quarantined; a governed reconciliation operation that safely resolves this liveness gap is still absent.
+1. PRs #1552/#1553 cover real client-process termination after actor freeze and after Foundation commit/before source ACK. PR #1557 covers real TCP loss after the source ACK commit has succeeded. Process termination after Foundation response but before source ACK, PostgreSQL server crash, and power/storage loss remain untested.
+2. PR #1555 demonstrates real TCP loss of the Foundation COMMIT acknowledgement. Fresh authoritative read-back proves the exact event committed once, but the source remains terminally quarantined; a governed reconciliation operation that safely resolves this liveness gap is still absent. PR #1557 separately demonstrates successful source-ACK commit with a lost client acknowledgement.
 3. Independent Foundation/TIA databases, independent administrative/failure domains, backup/restore ordering and failover consistency are not proven by two connections or two schemas in one PostgreSQL test database.
 4. Quarantined rows remain terminal and read-only. PR #1555 demonstrates that fresh authoritative evidence may later resolve an UNKNOWN append, but current code has no governed transition to consume this evidence; do not bypass terminal guards.
 5. The cross-store audit relay is not a distributed transaction. TIA source-state atomicity and Foundation append commit remain separate durable boundaries.
@@ -340,7 +340,30 @@ The test confirms a deliberate safety property and a separate liveness gap:
 - Later knowledge: authoritative read-back on a fresh connection can prove that the exact Foundation event exists once.
 - Liveness gap: the current quarantine state is terminal. The relay does not consume that later exact read-back to transition the source row to DELIVERED, and there is no governed reconciliation/release endpoint in this slice.
 
-Do not manually update quarantined rows or weaken terminal-state guards. A recovery design must be specified as a separate governed operation: authoritative primary lookup by exact immutable event ID/content fingerprint; explicit outcomes for exact match, absent, conflict and incomplete lookup; actor/source preimage preservation; idempotent compare-and-set transition; durable operator/audit record; and tests for races, repeated reconciliation, and unavailable Foundation. This design must preserve no-blind-replay and must not create a general-purpose quarantine bypass.
+This is consistent with the already accepted FND-079 bounded decisions, not an authorization to treat quarantine as a defect or add a release path in this work package. D01-W1-EC09-003 explicitly excludes held rows from ordinary relay until a separately approved same-identity reconciliation process resolves them; D02-W1-EC09-004 states that quarantined rows are read-only until a separately approved reconciliation/release capability exists and that no automatic release or replay is included.
+
+Do not manually update quarantined rows or weaken terminal-state guards. Any future resolution capability requires its own reviewed authority and must perform authoritative-primary lookup by exact immutable event ID/content fingerprint; distinguish exact match, definitive complete absence, conflict and incomplete lookup; preserve actor/source preimage and original hold evidence; use an idempotent compare-and-set transition; retain a durable operator/audit record; and test races, repeated reconciliation and Foundation unavailability. It must preserve no-blind-replay and must not create a general-purpose quarantine bypass.
+
+### 7.12 Real TCP loss of source-ACK COMMIT acknowledgement — 15 December 2026
+
+PR #1557 adds `test_real_tcp_loss_after_source_ack_commit_recovers_as_delivered_without_duplicate` to the same disposable PostgreSQL 17 integration suite. It reuses the local PostgreSQL wire-protocol proxy, this time targeting the source outbox `UPDATE ... SET delivery_state='DELIVERED'` and dropping the backend `ReadyForQuery` response to the following source `COMMIT`.
+
+Observed exact-head behavior:
+1. Foundation append/confirmation completes normally.
+2. The source ACK transaction updates the outbox to `DELIVERED` and PostgreSQL processes its COMMIT.
+3. The proxy drops the source connection's COMMIT acknowledgement; the original caller receives `psycopg.OperationalError`.
+4. A fresh source connection confirms the durable `DELIVERED` state, exact `foundation_event_id`, and non-null `delivered_at`.
+5. A fresh Foundation connection confirms the exact immutable event exists once.
+6. A reconstructed relay observes `DELIVERED`, returns without another append, and the Foundation event count remains one.
+
+Exact-head CI for PR #1557:
+- PostgreSQL 17 persistence conformance: **502 passed** (run `49609222130`), including both real TCP commit-ack-loss tests and the two child-process termination tests.
+- Final Enterprise Batch Acceptance: success (run `49609222111`).
+- TIA AST Census: success (run `49609222116`).
+- Activity Ledger: success (run `49609222535`).
+- PR #1557 merged as `27e05508abf05b09323a0fac3073b4a528290a1a`.
+
+This demonstrates recovery from a lost client acknowledgement after the **source ACK commit actually succeeded**. It does not simulate a server crash, power loss, or independent failure domain.
 
 ## 10. Unchanged gates and safety boundaries
 

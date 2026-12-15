@@ -161,7 +161,7 @@ class TIAReportService:
             product_requirement_questions.extend(assessment.clarification_questions)
         sections.append(ReportSection(
             "1A. Progressive Product Requirements",
-            "\\n".join(product_requirement_lines),
+            "\n".join(product_requirement_lines),
         ))
         candidate_body = "\n".join(
             f"- {item.legal_name} — {item.country}; roles: {', '.join(role.value for role in item.roles)}; source: {item.source_name} ({item.source_url})"

@@ -6061,3 +6061,14 @@
 - `ad86ba14f850` docs(w1): record concrete authorizer wiring search
 
 <!-- activity-event:push:ad86ba14f850da32a15985fd8c35b7cf0835d0c2 -->
+
+## 2026-12-15T21:26:57.812Z — PR #1583 synchronize: docs(w1): trace injected require_scope construction sites
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad86ba14f850da32a15985fd8c35b7cf0835d0c2
+- Base: main
+- Merged: false
+- Merge commit: 21982d66446e95e764b0d190db006eccc888215a
+
+<!-- activity-event:pull_request:synchronize:5852709005:ad86ba14f850da32a15985fd8c35b7cf0835d0c2 -->

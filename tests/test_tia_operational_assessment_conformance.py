@@ -2,6 +2,8 @@
 import os
 import sqlite3
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from dataclasses import replace
 from uuid import uuid4
 
@@ -13,9 +15,13 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_foundation.models import Scope
-from tia.requests import BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType
+from tia.requests import (
+    BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
+    PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
+)
 from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput
 from tia.analysis.operational_records import OperationalAssessmentRecord
+from tia.analysis.operational_service import OperationalAssessmentService
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_repository_port import OperationalAssessmentRepository, OperationalAssessmentAlreadyExists
 from tia.analysis.operational_postgres_repository import (
@@ -124,15 +130,82 @@ class PostgreSQLOperationalAssessmentConformanceTests(OperationalAssessmentConfo
         self.connection = psycopg.connect(DSN)
         self.connection.execute(f'SET search_path TO "{self.schema}"')
         self.connection.commit()
-        PostgresSchemaMigrationRunner(self.connection).apply(
+        runner = PostgresSchemaMigrationRunner(self.connection)
+        runner.apply("tia.trade-requests", TRADE_REQUEST_POSTGRES_MIGRATIONS)
+        runner.apply(
             "tia.operational-assessments", OPERATIONAL_ASSESSMENT_POSTGRES_MIGRATIONS,
         )
+        self.request_repository = PostgreSQLTradeRequestRepository(self.connection)
+        self.request_repository.create(make_request())
+        self.connection.commit()
         self.repository = PostgreSQLOperationalAssessmentRepository(self.connection)
 
     def tearDown(self):
         self.connection.close()
         with psycopg.connect(DSN) as admin:
             admin.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
+
+
+    def test_two_postgres_connections_concurrent_same_inputs_create_one_version(self):
+        connections = []
+        try:
+            for _ in range(2):
+                connection = psycopg.connect(DSN)
+                connection.execute(f'SET search_path TO "{self.schema}"')
+                connection.commit()
+                connections.append(connection)
+
+            barrier = Barrier(2)
+
+            class BarrierFirstRead:
+                def __init__(self, repository):
+                    self.repository = repository
+                    self.first_read = True
+
+                def latest_for_request(self, request_id, *, business_id):
+                    if self.first_read:
+                        self.first_read = False
+                        barrier.wait(timeout=10)
+                    return self.repository.latest_for_request(
+                        request_id, business_id=business_id,
+                    )
+
+                def add(self, item):
+                    return self.repository.add(item)
+
+                def list_for_request(self, request_id, *, business_id, limit=100):
+                    return self.repository.list_for_request(
+                        request_id, business_id=business_id, limit=limit,
+                    )
+
+            def run_assessment(connection):
+                request_repository = PostgreSQLTradeRequestRepository(connection)
+                assessment_repository = BarrierFirstRead(
+                    PostgreSQLOperationalAssessmentRepository(connection),
+                )
+                service = OperationalAssessmentService(
+                    requests=request_repository, assessments=assessment_repository,
+                )
+                result = service.assess(
+                    request_id="REQ-OPS-001", business_id="BUS-A",
+                    inputs=input_set(), assessed_at="2026-12-10T11:00:00Z",
+                )
+                connection.commit()
+                return result
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                futures = [executor.submit(run_assessment, connection) for connection in connections]
+                results = [future.result(timeout=20) for future in futures]
+
+            self.assertEqual(sorted(result.reused for result in results), [False, True])
+            history = self.repository.list_for_request(
+                "REQ-OPS-001", business_id="BUS-A",
+            )
+            self.assertEqual(len(history), 1)
+            self.assertEqual(history[0].version, 1)
+        finally:
+            for connection in connections:
+                connection.close()
 
     def transaction_is_active(self):
         return self.connection.info.transaction_status.name in ("INTRANS", "INERROR")

@@ -15,8 +15,9 @@ from tia.analysis.operational_repository import OperationalAssessmentAlreadyExis
 from tia.application import TIAResearchIntegrationError
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
-    TradeRequest, TradeRequestStatus, TradeType,
+    RequestStage, TradeRequest, TradeRequestStatus, TradeType,
 )
+from tia.requests.progressive_requirements import assess_product_requirements
 from tia.discovery.models import CandidateSeed
 from tia.discovery.sqlite_repository import DiscoveryCandidateNotFound
 from tia.companies.models import CounterpartyRole
@@ -247,6 +248,35 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}", get_trade_request,
         methods=["GET"], tags=["tia-requests"],
+    )
+
+    async def get_product_requirements(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        stage: RequestStage = Query(default=RequestStage.INITIAL_DISCOVERY),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            record = tia_application.get_trade_request_as(
+                context, request_id=request_id, business_id=business_id,
+            )
+            assessment = assess_product_requirements(record, stage=stage)
+            return {
+                "request_id": record.request_id,
+                "request_version": record.version,
+                "product_family": assessment.product_family,
+                "stage": assessment.stage.value,
+                "is_ready_for_stage": assessment.is_ready_for_stage,
+                "missing_fields": list(assessment.missing_fields),
+                "clarification_questions": list(assessment.clarification_questions),
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/product-requirements",
+        get_product_requirements, methods=["GET"], tags=["tia-requests"],
     )
 
     async def get_research_coverage(

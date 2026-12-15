@@ -1,6 +1,6 @@
 # TIA Work Package 3 — Operational Orchestration & Unified Reporting
 
-**Status:** Implemented on a feature branch; awaiting PR review and CI execution.  
+**Status:** Implemented on main; concurrency recovery increment merged 15 December 2026 (PR #1562).  
 **Dependency:** Work Package 2 / PR #1318, stacked on Work Package 1 / PR #1317.
 
 ## Scope delivered
@@ -42,3 +42,33 @@ The integrated acceptance test covers:
 - History round-trip and Business-scope isolation.
 
 Tests have been added but are not claimed as passed until an execution result is available from CI or a verified local run.
+
+
+## Concurrent assessment version handling — 15 December 2026
+
+PR #1562 adds bounded collision recovery around the existing unique
+`(business_id, request_id, version)` history constraint:
+
+- After an `OperationalAssessmentAlreadyExists` collision, the service re-reads
+  the latest Business-scoped assessment before deciding what to do.
+- If the concurrent winner has identical module fingerprints, the caller
+  reuses that immutable assessment and creates no duplicate history row.
+- If the caller's module fingerprints differ, it recomputes changed modules
+  against the winning version and attempts the next version.
+- Retries are bounded to three attempts. Repeated collisions produce the
+  explicit `OperationalAssessmentConcurrencyConflict`; the service does not
+  blindly replay indefinitely.
+
+Deterministic tests inject both identical-input and changed-input concurrent
+winners. Exact-head PR #1562 validation:
+- TIA Operational Acceptance: **46 passed** (run `49630286290`).
+- PostgreSQL 17 persistence conformance: **504 passed** (run `49630286256`).
+- Final Enterprise Batch Acceptance: **1,055 passed, 0 failures, 0 errors,
+  0 skipped** (run `49630286225`).
+- TIA DB2-L AST Census and Project Activity Ledger succeeded.
+
+Merge commit: `b0804d8fe274f6165d793bb5cc77e29221715d4f`.
+
+This proves bounded application-level recovery under deterministic injected
+concurrency. It is not a load/stress test, a production runtime composition
+proof, or acceptance of W1/#521, DB2-L/#1358 or TIA production/#455.

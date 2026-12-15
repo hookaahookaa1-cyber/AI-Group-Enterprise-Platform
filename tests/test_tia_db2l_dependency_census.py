@@ -52,7 +52,8 @@ def test_census_maps_runtime_factory_call_sites(tmp_path):
     sites = CENSUS.build_report(tmp_path)["target_symbol_call_sites"]["build_tia_agent_runtime"]
     assert sites == [{
         "path": "tests/test_runtime.py", "kind": "test",
-        "line": 2, "expression": "build_runtime",\n        "resolved": "tia.agents.runtime.build_tia_agent_runtime",
+        "line": 2, "expression": "build_runtime",
+        "resolved": "tia.agents.runtime.build_tia_agent_runtime",
     }]
 
 

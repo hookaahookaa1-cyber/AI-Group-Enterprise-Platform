@@ -1,0 +1,74 @@
+name: TIA DB2-L AST Census
+
+on:
+  pull_request:
+    paths:
+      - "src/tia/**"
+      - "src/group_foundation/**"
+      - "src/group_operating_systems/**"
+      - "tests/**"
+      - "scripts/tia_db2l_dependency_census.py"
+      - "docs/implementation/TIA_DB2L_CURRENT_MAIN_RECONCILIATION_2026-12-15.md"
+      - ".github/workflows/tia-db2l-ast-census.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile census implementation and tests
+        run: python -m compileall -q scripts/tia_db2l_dependency_census.py tests/test_tia_db2l_dependency_census.py
+      - name: Generate deterministic census report
+        run: |
+          mkdir -p artifacts
+          python scripts/tia_db2l_dependency_census.py --output artifacts/tia-db2l-dependency-census.json
+      - name: Summarize census
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("artifacts/tia-db2l-dependency-census.json").read_text())
+          consumers = report["consumers"]
+          source_consumers = [item for item in consumers if item["kind"] == "source"]
+          test_consumers = [item for item in consumers if item["kind"] == "test"]
+          sqlite_files = [item for item in consumers if item["sqlite_imports"]]
+          postgres_files = [item for item in consumers if item["postgres_imports"]]
+          print(f"Analysis: {report['analysis']}")
+          print(f"Source files scanned: {report['source_file_count']}")
+          print(f"Test files scanned: {report['test_file_count']}")
+          print(f"Consumer files: {report['consumer_file_count']}")
+          print(f"Source consumer files: {len(source_consumers)}")
+          print(f"Test consumer files: {len(test_consumers)}")
+          print(f"Files importing SQLite: {len(sqlite_files)}")
+          print(f"Files importing psycopg: {len(postgres_files)}")
+          print("Source SQLite import paths:")
+          for item in sqlite_files:
+              if item["kind"] == "source":
+                  print(f"- {item['path']}")
+          print("Target symbol call sites:")
+          for symbol, sites in sorted(report["target_symbol_call_sites"].items()):
+              print(f"- {symbol}: {len(sites)}")
+              for site in sites:
+                  print(f"  {site['kind']}: {site['path']}:{site['line']}")
+          print("Limitations:")
+          for limitation in report["limitations"]:
+              print(f"- {limitation}")
+          PY
+      - name: Upload machine-readable census
+        uses: actions/upload-artifact@v6
+        with:
+          name: tia-db2l-dependency-census
+          path: artifacts/tia-db2l-dependency-census.json
+          if-no-files-found: error
+          retention-days: 14

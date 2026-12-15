@@ -171,7 +171,26 @@ PR #1546 adds fixture tests for connection-consumer detection, aliased factory c
 
 This is a repeatable static baseline, not a complete dependency-injection or execution graph. It does not resolve reflection, dynamic imports, runtime-generated factories, external repositories, runtime reachability, or whether two injected connection objects identify the same physical database session. Its connection-parameter and transaction-method matches are investigation leads, not transaction proofs.
 
-### 7.4 Census confidence and limits
+### 7.5 First executed AST census snapshot — 15 December 2026
+
+PR #1549 adds a least-privilege GitHub Actions workflow at `.github/workflows/tia-db2l-ast-census.yml`. It runs on relevant pull requests or manual dispatch, writes the complete deterministic JSON report as a 14-day artifact, and prints a bounded classification summary. The workflow uses read-only repository permissions and no database/provider secrets.
+
+First successful execution:
+- Workflow run: `49602695600` (pull-request event; exact baseline `main` SHA `7bf5edd1aa288f3dc310658ad0ac6513b66074e7`).
+- Artifact: `tia-db2l-dependency-census`, artifact ID `16909079636`.
+- Scanner: `static_ast_repository_bounded`.
+- Files scanned: **351 source** and **350 test** files.
+- Files with one or more scanner indicators: **408** (**166 source**, **242 test**). This is a broad heuristic count, not a count of TIA persistence consumers.
+- Files importing SQLite: **292**; files importing psycopg: **36** (source and tests combined).
+- TIA-specific SQLite reconciliation: **21 source files under `src/tia` import SQLite**, matching the bounded manual 21-module inventory recorded in this document. This confirms the direct-import count only; it does not prove the completeness of indirect connection consumers.
+- The scanner reported **14 named target symbols** and **162 call sites**. All seven named PostgreSQL Agent/Runtime adapter symbols had test-only call sites. The only source call sites among the named runtime/SQLite symbols were in `src/tia/agents/runtime.py`: `TIAAgentRuntime`, `SQLiteModelUsageAuditOutboxRelay`, and `SQLiteTIAReconciliationStore`.
+- `build_tia_agent_runtime` and `PostgreSQLAgentTaskStore` remain test-only call-site findings.
+
+The first workflow attempt exposed a malformed line-continuation escape in `tests/test_tia_db2l_dependency_census.py`. PR #1549 corrects the test syntax; the successful run includes a `compileall` check of the scanner and its test module before report generation.
+
+The JSON artifact and log are reproducible static evidence, not a complete DI/runtime graph. Counts are tied to this PR run and must be regenerated against each governed main baseline. No dynamic-import, reflection, external-consumer, physical-session-identity, transaction-owner, production-reachability or runtime-activation proof is implied.
+
+### 7.6 Census confidence and limits
 
 - The search establishes a strong negative finding for the named symbols and repository call sites on this exact main snapshot: no production caller of `build_tia_agent_runtime` and no production constructor composition for the named PostgreSQL TIA adapters were found.
 - This is not a formal proof against dynamic imports, reflection, external deployment repositories, runtime-generated factories, or consumers outside this repository.

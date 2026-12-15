@@ -95,3 +95,15 @@ No source result here closes D02 R8, D01 durable denial-gap visibility, the 38 i
 4. Continue the bounded source-to-composition audit without creating a production composition root or changing runtime behavior merely to make the evidence appear.
 
 **Disposition:** evidence addendum only. No permission activation/grant, schema change, migration, production binding, provider selection, deployment, external communication, or W1 acceptance is authorized or implied.
+
+
+## 7. Additional concrete-authorizer wiring search
+
+A follow-up current-main search for concrete Foundation authorizer construction and common injection forms found:
+
+- `FoundationGroupToolAuthorizer(` appears in `src/group_operating_systems/tools/foundation_context.py` inside `build_foundation_group_tool_broker`, and in `tests/test_foundation_group_tool_audit_adapter.py`. The source factory explicitly delegates to the supplied `FoundationApplication.access.require_scope`; the bounded search still found no non-test caller of that factory.
+- `authorizer=foundation.access` appears in `tests/test_operations_tool_adapters.py`. This is a test broker construction, not a production binding.
+- No `FoundationScopedTaskAuthorizer(` constructor result was returned. `ScopedTaskAuthorizer` is a Protocol declaration in `tasks/application.py`, not a concrete adapter.
+- No result was returned for the simple injection pattern `require_scope=self.`. This is only a query-specific negative result and does not prove that no wrapper, alias, attribute assignment, closure, or external adapter exists.
+
+This strengthens the bounded finding that the source contains a deliberate Foundation-bound Group Tool adapter/factory, while the broad service Protocol population still lacks proven production concrete bindings in the repository search. It does not establish that an external composition does not exist.

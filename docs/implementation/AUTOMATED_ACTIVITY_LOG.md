@@ -4535,3 +4535,11 @@
 - `8342df73d80b` fix(tia): retry concurrent operational assessment versions
 
 <!-- activity-event:push:8342df73d80b6454b601a5a8a0a629bd5e065089 -->
+
+## 2026-12-15T19:41:24.784Z — Push to refs/heads/fix/tia-operational-assessment-concurrency-20261215: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1dc5e4f9f07f` test(tia): cover concurrent operational assessment retries
+
+<!-- activity-event:push:1dc5e4f9f07f7a567568fff8ba0b7bb44c2c6e37 -->

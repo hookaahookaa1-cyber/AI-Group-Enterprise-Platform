@@ -5690,3 +5690,11 @@
 - `4b649b0e9a55` fix(tia): validate supplied update rationale strictly
 
 <!-- activity-event:push:4b649b0e9a5555d7c14e65eaa15a42637f20ce07 -->
+
+## 2026-12-15T20:59:49.864Z — Push to refs/heads/feat/tia-requirement-update-domain-guard-20261215: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e09d83f8e38` test(tia): reject invalid rationale and base-field rewrites
+
+<!-- activity-event:push:9e09d83f8e38d2aa955d1273f64a9c7f6fa6cdb4 -->

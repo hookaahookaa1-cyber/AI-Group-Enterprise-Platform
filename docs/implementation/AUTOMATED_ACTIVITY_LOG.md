@@ -2450,3 +2450,11 @@
 - Merge commit: fc164e85927dcefdd3af6f0861ec0e12f70c08a6
 
 <!-- activity-event:pull_request:closed:5847677503:ba2324d8c517c3117f533719edd53de289398c59 -->
+
+## 2026-12-15T16:30:19.486Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc164e85927d` fix(tia): keep migration runner connection transaction-idle (#1536)
+
+<!-- activity-event:push:fc164e85927dcefdd3af6f0861ec0e12f70c08a6 -->

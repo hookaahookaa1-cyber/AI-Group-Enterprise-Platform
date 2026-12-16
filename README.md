@@ -8,15 +8,16 @@ This repository contains the implementation baseline for the AI Group digital en
 
 ## Governing Sources
 
-The authoritative specifications and decisions are maintained in the ChatGPT Project TIA. This repository is the source of truth for implementation code, version history, tests, and build evidence.
+The original five project documents were the inception seed set. They have since been elaborated and superseded for current execution by the maintained repository successor records; they are retained as historical lineage, not as files that must be restored to continue W0.
 
-- Implementation Master Blueprint
-- Architecture Master Register (AD-001 through AD-073)
-- [Master Execution Plan — canonical living roadmap and current status](docs/implementation/MASTER_EXECUTION_PLAN.md)
-- [Implementation Dependency Map — shared capability ownership, dependency order and acceptance gates](docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md)
-- Master Project Specification
-- AI Group Organizational & Leadership Manual
-- Appendix A — TIA Expanded Business Vision
+Current governing repository records (apply the latest accepted revision and explicit Owner decisions):
+- [Decision Register](docs/governance/DECISION_REGISTER.md), [Owner Decisions & Continuity Record](docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md), [Organization & Authority Baseline](docs/governance/ORGANIZATION_AND_AUTHORITY_BASELINE.md), and [Source Reconciliation & Conflict Log](docs/governance/SOURCE_RECONCILIATION_AND_CONFLICT_LOG.md).
+- [Architecture Baseline](docs/architecture/ARCHITECTURE_BASELINE.md), [Owner-Directed Enterprise Capability Reconciliation](docs/implementation/OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md), and [Department-to-Architecture Traceability](docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md) for AD-001–AD-073.
+- [Requirements Traceability Matrix](docs/requirements/TRACEABILITY_MATRIX.md), nine departmental DOS files, Departmental Capability Register/Audit, service and handoff contracts, and cross-department acceptance scenarios.
+- [AI Group Engine Completion Program](docs/implementation/AI_GROUP_ENGINE_COMPLETION_PROGRAM.md), [Master Execution Plan — canonical living roadmap and current status](docs/implementation/MASTER_EXECUTION_PLAN.md), [Phase Tracker](docs/implementation/PHASE_TRACKER.md), [Implementation Dependency Map](docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md), and [W0 evidence register](docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
+- TIA's current WP1–WP5 source-to-code reconciliations, commercial-domain decisions, D03 research contracts, data-domain ownership register and [integrated MVP execution package](docs/implementation/AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md).
+
+The historical source-reconciliation/conflict log preserves original wording and approved overrides. The W0 evidence register defines the successor mapping and flags any requirement not yet traceably represented. This repository is the source of truth for implementation code, version history, tests and build evidence.
 
 ## Current W0–W7 Gate Status
 

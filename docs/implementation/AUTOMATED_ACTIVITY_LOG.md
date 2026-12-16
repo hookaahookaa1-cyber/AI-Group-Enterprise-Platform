@@ -10610,3 +10610,14 @@
 - `05b0e4496256` fix(tia): harden layered research DAG input contracts (#1617)
 
 <!-- activity-event:push:05b0e4496256a2ff660c55a479c79309cd2671ae -->
+
+## 2026-12-16T15:16:25.841Z — PR #1617 closed: fix(tia): harden layered research DAG input contracts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cf0cba5830f666b563b07a748ae95ea5b5da09b4
+- Base: main
+- Merged: true
+- Merge commit: 05b0e4496256a2ff660c55a479c79309cd2671ae
+
+<!-- activity-event:pull_request:closed:5867963520:cf0cba5830f666b563b07a748ae95ea5b5da09b4 -->

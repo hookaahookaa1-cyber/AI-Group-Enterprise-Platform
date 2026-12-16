@@ -321,3 +321,8 @@ The W0 source register's supplemental current-main findings are recorded in `doc
 ## W0 domain decision records consolidated — 16 December 2026
 
 The current-main baseline now preserves three delegated internal design/policy records from stale draft branches: D05/D06 read completeness, TIA source freshness/offer validity, and read-only third-party stock observation. Their exact semantics and limits are linked from the W0 exit checklist and source-register addendum. They do not authorize implementation or production operation. Numeric freshness thresholds, cursor/page schema, source-specific legal rules, classification/retention, and stock allocation authority remain open.
+
+---
+## AD-001–AD-015 evidence freshness review — 16 December 2026
+
+The per-AD source/test evidence records for AD-001..AD-015 contain 91 path references; current-main blob comparison shows 80 unchanged references and 11 changed references, with no missing paths. Deduplication is required because shared test files appear under multiple ADs; the unique changed-file set is listed in the W0 baseline register. Historical PR #1264–#1269 CI remains tied to those PR heads. Current PR #1627 exact-head Final Enterprise Batch passed 1,055 D01–D09/shared enterprise tests, but explicitly excludes TIA tests and does not prove all AD-specific tests ran.

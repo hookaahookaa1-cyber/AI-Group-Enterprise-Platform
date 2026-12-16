@@ -16,7 +16,7 @@
 - [x] Confirmed the Department-to-Architecture Traceability document contains 73 unique AD identifiers across its nine department rows and supplemental cross-functional rows.
 - [x] Confirmed the original matrix contained 74 rows / 68 unique keys because TR-BASE-051..056 were each duplicated as byte-identical rows; duplicate integrity review found no intentional split. One canonical row per key is retained.
 - [x] Added four source-grounded internal trace keys (TR-BASE-069..072) from Owner-approved AD-037/042/043/044 specifications; the corrected matrix now has 72 rows / 72 unique keys.
-- [x] Direct architecture mapping increased from 60/73 to 64/73. Nine AD IDs remain without a direct TR-BASE row and are explicitly dispositioned in §5.1; their detailed requirement wording is not inferred.
+- [x] Direct architecture mapping increased from 60/73 to 65/73. Eight AD IDs remain without a direct TR-BASE row and are explicitly dispositioned in §5.1; their detailed requirement wording is not inferred. AD-049 is directly mapped by TR-BASE-071 for energy/resource-efficiency scope, but no dedicated AD-049 operating system is evidenced.
 - [x] Confirmed W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
 - [ ] Complete exact successor-record/requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance traceability for all 73 ADs.
 - [ ] Recalculate programme progress from that evidence; the 25% / 42% / 32% figures remain provisional management estimates only.
@@ -154,18 +154,17 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 | Corrected base matrix rows | 72 | One row per unique internal trace key |
 | Unique TR-BASE identifiers | 72 | Sequential coverage TR-BASE-001–072 |
 | Exact duplicate rows removed | 6 | TR-BASE-051..056 were byte-identical duplicates; one canonical row retained for each |
-| Unique AD IDs directly referenced | 64 | Four newly traceable approved architectures: AD-037, AD-042, AD-043 and AD-044 |
-| AD IDs without direct TR-BASE mapping | 9 | AD-049, AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072 |
+| Unique AD IDs directly referenced | 65 | Four newly traceable approved architectures: AD-037, AD-042, AD-043 and AD-044; TR-BASE-071 also maps AD-049 energy/resource-efficiency scope |
+| AD IDs without direct TR-BASE mapping | 8 | AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072 |
 | AD IDs in department architecture map | 73 | Full architecture-to-department relevance map; relevance is not implementation |
 | AD IDs in Owner capability register | 73 | Complete catalogue-level inventory |
 
 ### 5.1 Explicit disposition of the nine remaining direct-AD gaps
 
-The following are not silently treated as N/A. Each remains an architecture-level requirement-elaboration gap until an approved detailed source/decision is available and a source-grounded TR row can be written. Existing functional mappings are preserved; mapping is not an implementation or data-owner appointment.
+The following eight are not silently treated as N/A. Each remains an architecture-level requirement-elaboration gap until an approved detailed source/decision is available and a source-grounded TR row can be written. AD-049 is directly mapped by TR-BASE-071 for its energy/resource-efficiency scope, but its operating implementation remains unevidenced. Existing functional mappings are preserved; mapping is not an implementation or data-owner appointment.
 
 | AD | Functional owner mapping | Current evidence / successor record | W0 disposition |
 |---|---|---|---|
-| AD-049 Energy, Utilities, Sustainability & Resource Efficiency | D06, D03, D01, D02 | Not evidenced in inspected paths; department map §2.1; no current Group utility/energy system or assets are implied | Conditional/unknown architecture scope; no direct TR row until detailed requirement source is approved. Do not infer facilities, consumption baseline or disclosure duties. |
 | AD-059 Fraud Prevention, Financial Crime, AML & Trade-Based Financial Crime | D05, D06 | Not evidenced as a complete specialist system; funding/capital intelligence reuses the architecture but does not establish screening/clearance | Requirement-elaboration gap; preserve activity/jurisdiction-specific applicability and do not claim production AML/sanctions screening or clearance. |
 | AD-061 Responsible Business Conduct, Human Rights & Supply Chain Due Diligence | D05 | Not evidenced in inspected paths; related human-rights/supply-chain scope appears in AD-043 but does not replace this distinct architecture | Requirement-elaboration gap; preserve AD-061 as separate scope; no complete supplier human-rights due-diligence workflow is claimed. |
 | AD-062 Intellectual Property, Intangible Assets & Innovation Rights | D05, D08 | Not evidenced as a dedicated operating system; brand/IP references are not ownership/licensing/assignment records | Requirement-elaboration gap; no IP ownership, licensing, assignment or intangible-asset system is claimed. |
@@ -476,4 +475,4 @@ The five original project documents are historical inception seed lineage and ar
 ---
 ## W0 traceability integrity checkpoint — 16 December 2026
 
-Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. Six duplicate copies of TR-BASE-051..056 were removed after byte-identical comparison; four source-grounded rows TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 64/73; nine remaining IDs are explicitly dispositioned in §5.1 as architecture-level requirement-elaboration gaps, not N/A. No implementation or gate acceptance is claimed.
+Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. Six duplicate copies of TR-BASE-051..056 were removed after byte-identical comparison; four source-grounded rows TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 65/73; eight remaining IDs are explicitly dispositioned in §5.1 as architecture-level requirement-elaboration gaps, not N/A. AD-049 is mapped by TR-BASE-071 but remains unevidenced operationally. No implementation or gate acceptance is claimed.

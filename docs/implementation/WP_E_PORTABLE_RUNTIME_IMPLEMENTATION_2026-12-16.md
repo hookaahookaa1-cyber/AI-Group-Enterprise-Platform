@@ -73,6 +73,6 @@ After this slice passes, the next safe WP-E work is to add a local synthetic API
 
 ## Post-merge follow-up — Cloud Run shutdown budget
 
-PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. A follow-up hardening patch bounds Uvicorn graceful shutdown to 8 seconds by default and 9 seconds maximum, because Cloud Run documents a 10-second SIGTERM grace period before SIGKILL. The follow-up is being validated separately; it does not change the scope or acceptance of the merged WP-E package.
+PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. Follow-up PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`; Uvicorn graceful shutdown defaults to 8 seconds and is bounded to 1–9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM grace period before SIGKILL. This does not change the scope or acceptance of the merged WP-E package.
 
 This remains local/CI packaging only. No production factory, Cloud Run resource, IAM/secret binding, credential, billing, provider activation or deployment is included.

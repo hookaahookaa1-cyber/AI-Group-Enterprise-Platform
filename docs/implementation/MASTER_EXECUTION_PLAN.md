@@ -3881,8 +3881,15 @@ See `TIA_CONTINUATION_RECONCILIATION_2026-12-16.md` for the current-main evidenc
  
 ## WP-E portable runtime increment — 16 December 2026
 
-PR #1587 is open on branch `tia/wp-e-portable-runtime-20261216`, based on verified main `fbb047cad88b2a37bfa6362f3564f873e5097004`. Current PR head at this checkpoint: `09a97586bc921ad6db0358147532af80a9bc324f`.
+PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`; follow-up shutdown-budget PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`.
 
 The implementation adds one non-root OCI image, explicit factory-based API and TIA worker commands, bounded environment configuration, JSON metadata logging/redaction, graceful API shutdown, worker batch-boundary SIGTERM/SIGINT drain, mandatory managed-runtime close, 15 focused tests and a dedicated Docker-build CI workflow. Exact-head focused workflow #49683967629 passed 15 tests and built the OCI image; Final Enterprise Batch #49683967525 passed 1,055 tests; PostgreSQL conformance #49683967636 passed 506 tests; TIA Agent Runtime #49683967570, Audit Witness #49683967798, DB2-L AST Census #49683967836, D05 Census #49683967480 and Activity Ledger #49683967484 succeeded.
 
 No production API/worker factory is supplied. The existing TIA worker builder remains SQLite/reference-only; #1358 remains open. This increment does not close #521/W1, promote any D05 row, authorize GCP resources/credentials/billing/deployment, or change W0–W7/TIA gates. See `docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md`.
+
+ 
+## Cloud Run shutdown-budget hardening — PR #1588 — 16 December 2026
+
+PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`. The API runner now defaults Uvicorn graceful shutdown to 8 seconds and rejects values above 9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM period before SIGKILL. Exact-head validation on `55fb6cc29781e868534fe69506f5da00ff680180`: TIA Portable Runtime #49684586483 passed 16 tests and Docker build; Final Enterprise Batch #49684586569 passed 1,055/1,055; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded.
+
+This is lifecycle hardening only. It does not instantiate production API/worker factories or authorize deployment, GCP resources, IAM/secret bindings, credentials, billing or provider activation. W0/W1/DB2-L/TIA production gates remain unchanged.

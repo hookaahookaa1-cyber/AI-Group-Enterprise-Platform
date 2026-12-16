@@ -845,9 +845,9 @@ PR #1519 merged trusted requester-Business attribution into the immutable model 
  
 ## Current project continuation — 16 December 2026
 
-- Current verified main baseline: `cdea11025d35bb75efb107d4356cb0900e1c3e30` (PR #1587 merged).
+- Current verified main baseline: `51faca97709d394cda36cce463eda429c546dc7d` (PR #1588 merged).
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 - TIA DB2-L/#1358 and production/#455 remain open; product-requirement write decision #1575 pending.
 - Cloud Run is already the approved initial runtime target under ADR-003. D02 owns technical composition/lifecycle; D01 owns operational readiness; Foundation owns identity/authorization/approvals/secrets.
-- WP-E portable API/worker packaging merged in [PR #1587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587) as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. Exact-head CI on `e38e37e2420637a21bd520cc13b5070d6b5fcb19`: 15 focused tests + Docker build passed; Final Enterprise Batch 1,055/1,055; PostgreSQL conformance 506/506; TIA Agent Runtime, Audit Witness, both AST Census workflows and Activity Ledger passed. Follow-up patch bounds API graceful shutdown to Cloud Run's 10-second SIGTERM window.
+- WP-E portable API/worker packaging merged in [PR #1587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587) as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. Exact-head CI on `e38e37e2420637a21bd520cc13b5070d6b5fcb19`: 15 focused tests + Docker build passed; Final Enterprise Batch 1,055/1,055; PostgreSQL conformance 506/506; TIA Agent Runtime, Audit Witness, both AST Census workflows and Activity Ledger passed. Follow-up PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`; API graceful shutdown defaults to 8 seconds and is bounded to 1–9 seconds, within Cloud Run's documented 10-second SIGTERM window.
 - Resume from [TIA session handover](TIA_SESSION_HANDOVER.md), [current reconciliation](docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md), and [WP-E implementation note](docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md). Historical checkpoints above are not newer than live repository evidence.

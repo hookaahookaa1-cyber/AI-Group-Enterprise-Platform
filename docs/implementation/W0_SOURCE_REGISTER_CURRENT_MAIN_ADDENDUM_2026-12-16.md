@@ -147,3 +147,9 @@ Current repository `main`: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. PR #1636 
 ## 9. AD-061–072 source/test evidence refresh — 16 December 2026
 
 Current main before this batch: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded source/test evidence for the seven remaining direct AD gaps. Partial D05 legal, D08 marketing-rights, D03 research-provenance, D07 business-case and TIA RFQ/offer workflows are not full AD-061/062/063/068/072 implementations. Bounded inspection found no dedicated AD-070 franchise or AD-071 institutional-relations service/test lifecycle. No new TR-BASE row was invented. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## 10. W0 Owner decision gap register — 16 December 2026
+
+Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven unresolved direct AD scopes are consolidated in [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). This is a decision brief, not an approved architecture decision; no requirements or N/A dispositions are inferred. W0 remains ACTIVE / NOT CLOSED.

@@ -14805,3 +14805,14 @@
 - `6a32a8cea7fb` docs: append post-1636 W0 checklist checkpoint
 
 <!-- activity-event:push:6a32a8cea7fbe3e2f78dfd6cc50d35bc78eca157 -->
+
+## 2026-12-16T20:04:10.378Z — PR #1637 opened: docs: link W0 trace keys to source register and refresh main checkpoint
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6a32a8cea7fbe3e2f78dfd6cc50d35bc78eca157
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5873142687:6a32a8cea7fbe3e2f78dfd6cc50d35bc78eca157 -->

@@ -1067,12 +1067,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001",
             criterion_key="legal_identity",
-            outcome=VerificationOutcome.PASS,
+            outcome=VerificationOutcome.CONFIRMED,
             evidence_ids=(legal_evidence.evidence_id,),
             rationale="Company identity is supported by the captured company profile.",
             reviewed_at=NOW,
         )
-        self.assertEqual(VerificationOutcome.PASS, verification.outcome)
+        self.assertEqual(VerificationOutcome.CONFIRMED, verification.outcome)
 
         rfq = tia.create_rfq_as(context, RFQDraft(
             rfq_id="RFQ-TIA-PG-001",

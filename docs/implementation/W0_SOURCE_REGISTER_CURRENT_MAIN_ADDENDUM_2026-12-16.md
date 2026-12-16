@@ -73,4 +73,4 @@ The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 
 ---
 ## Current repository pointer after PR #1627
 
-Main now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 was documentation-only; the application source tree compared in the AD-001..AD-0015 evidence freshness audit remains the same as the `3f7b13344ad4e51128137176c5ce5f26b5a744f8` source baseline.
+Main now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 was documentation-only; the application source tree compared in the AD-001..AD-015 evidence freshness audit remains the same as the `3f7b13344ad4e51128137176c5ce5f26b5a744f8` source baseline.

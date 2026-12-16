@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.06 — W0 traceability integrity and AD disposition (2026-12-16)
+**Version:** 4.07 — W0 post-1636 source cross-reference and main checkpoint (2026-12-16)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before W0 traceability batch:** `0f67adafc59de51366c268598ee55d2353cc191f` (2026-12-16; after PR #1635 execution-document synchronization)
+**Current main HEAD:** `0c997ec2d0dedf072cafd9abe89c3150f69bdccb` (2026-12-16; after PR #1636 W0 traceability integrity batch)
 **Latest application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -4079,3 +4079,9 @@ The next W0 work is a requirements/architecture/owner/system-of-record/code/test
 Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The TRACEABILITY_MATRIX now contains 73 rows / 73 unique internal trace keys. TR-BASE-051..056 duplicate copies were removed only after byte-identical comparison; five new keys TR-BASE-069..073 derive from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 scope. Direct AD mapping is 66/73. Seven remaining AD IDs (AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit architecture-level requirement-elaboration dispositions in W0 §5.1; AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. No requirement text was invented and none was marked N/A.
 
 This is documentation/traceability work only. It does not alter architecture scope, implementation status, source code, runtime, or gate acceptance. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+---
+## Post-PR #1636 W0 current-main checkpoint — 16 December 2026
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The source register now cross-references TR-BASE-069..073 at the applicable AD scope sections and preserves seven explicit unmapped AD gaps. Matrix status: 73 rows / 73 unique keys; 66/73 AD mappings; seven requirement-elaboration gaps (AD-061/062/063/068/070/071/072). Exact-head Enterprise Batch and Project Activity Ledger checks for PR #1636 passed; no post-merge push runs were returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

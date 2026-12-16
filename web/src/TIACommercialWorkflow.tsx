@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import {
   tiaCommercialApi, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
 } from "./api";
+import TIAOfferAnalysisWorkflow from "./TIAOfferAnalysisWorkflow";
 
 const split = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
 
@@ -185,5 +186,10 @@ export default function TIACommercialWorkflow(props: Props) {
         {rfq.status === "draft" && <button className="refresh" onClick={() => void submitForApproval()} disabled={loading}>Submit for approval</button>}
       </div>}
     </div>
+    <TIAOfferAnalysisWorkflow
+      requestId={props.requestId} counterpartyId={props.counterpartyId}
+      groupId={props.groupId} companyId={props.companyId} businessId={props.businessId}
+      evidence={evidence}
+    />
   </section>;
 }

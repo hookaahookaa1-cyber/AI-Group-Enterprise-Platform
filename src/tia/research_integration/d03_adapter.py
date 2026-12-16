@@ -180,7 +180,12 @@ class D03ResearchApplicationServiceAdapter:
             trusted_context, project_id, scope=scope, purpose=purpose,
             correlation_id=correlation_id,
         )
-        return self._map_page(page, scope=scope, mapper=self._project)
+        mapped = self._map_page(page, scope=scope, mapper=self._project)
+        if any(item.project_id != project_id for item in mapped.items):
+            raise D03ResearchAdapterError(
+                "D03 project record does not belong to the requested project"
+            )
+        return mapped
 
     def list_project_evidence(
         self, trusted_context, *, scope, purpose, correlation_id, project_id,

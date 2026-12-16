@@ -188,10 +188,11 @@ def build_service():
             tests.mkdir()
             (tests / "test_service.py").write_text(
                 """
-from service import ScopedService
+from service import ScopedService, build_service
 
 def test_service():
-    return ScopedService(authorizer=object())
+    ScopedService(authorizer=object())
+    return build_service()
 """,
                 encoding="utf-8",
             )

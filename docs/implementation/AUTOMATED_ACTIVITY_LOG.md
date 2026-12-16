@@ -12136,3 +12136,14 @@
 - Merge commit: 175974c3659c2352db3b63eb9e65c5b8fc1af4cd
 
 <!-- activity-event:pull_request:synchronize:5869890009:f98e3837d18c336806379f0ed663e3d35d763217 -->
+
+## 2026-12-16T16:59:17.755Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49852907842
+- Head SHA: 88fa9e07e9f90b41a407a29b7fce4d794322e580
+- Branch: tia/foundation-scoped-authz-audit-uow-20261216
+- Event: pull_request
+
+<!-- activity-event:workflow_run:49852907842:1:cancelled -->

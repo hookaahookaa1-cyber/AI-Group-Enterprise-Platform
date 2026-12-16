@@ -210,3 +210,8 @@ Exact main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Detailed regist
 - W0 remains active; W1 remains open/blocking W2; W2–W7 not accepted; DB2-L #1358 open; TIA production #455 gated.
 
 The previous 25% / 42% / 32% figures remain provisional and low–medium confidence until work-package weights and exact evidence links are completed.
+
+---
+## W1 D02 standalone authorization correction pending — 16 December 2026
+
+PR #1625 fixed the trusted identity implicit read transaction, but the standalone facade still uses its own transaction and STAGED opt-in. PR #1629 is the current correction; do not claim committed-only standalone semantics until its exact-head checks pass and it merges.

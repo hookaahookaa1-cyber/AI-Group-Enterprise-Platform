@@ -879,7 +879,7 @@ The Owner decision in #1575 remains open. No product-requirement write API is au
 
 ## Continuation reconciliation — 16 December 2026
 
-The current continuation checkpoint is `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`. Verified `main` baseline at this checkpoint is `25240f7b358c1f00acd7d2ce0fcf160b74e19164` (PR #1590 merged). The 16-Dec W1 D05 EC-02 revalidation is evidence-only: default ASGI app has no injected Foundation/TIA/services; TIA routes are opt-in; the TIA agent runtime is a SQLite reference composition without lifecycle ownership; the 38 Group OS `require_scope` ports remain unbound in the bounded source review; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External hosting wiring remains UNKNOWN, not disproven.
+The current continuation checkpoint is `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`. Verified `main` baseline at this checkpoint is `5d42155afc7b89ee52b9882c2edfe485eddfa69d` (PR #1591 documentation checkpoint). The 16-Dec W1 D05 EC-02 revalidation is evidence-only: default ASGI app has no injected Foundation/TIA/services; TIA routes are opt-in; the TIA agent runtime is a SQLite reference composition without lifecycle ownership; the 38 Group OS `require_scope` ports remain unbound in the bounded source review; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External hosting wiring remains UNKNOWN, not disproven.
 
 W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 remain open. The product-requirement assessment API is read-only and the Owner decision #1575 remains pending. WP-E must not default to the empty health/OpenAPI-only ASGI app. Local/CI packaging is permitted under ADR-003; explicit trusted factories are required, and no production composition or deployment is claimed. No production composition, migration, credential, provider call, external data transfer or deployment is authorized. See the reconciliation document for source-backed details and next sequence.
 
@@ -911,3 +911,13 @@ PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposa
 Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
 
 This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.
+
+ 
+## W1 D05 incident/SLA authorizer source trace — 16 December 2026
+
+The bounded source trace now records three additional injected-authorizer service contracts:
+- IncidentApplicationService: operations.incident.read plus status-specific acknowledge/mitigate/resolve/close permissions; verified employee actor; caller-supplied exact Business Scope.
+- SLAReviewOperationalReportService: fixed operations.sla.review.report permission; verified employee actor; caller-supplied Group/Business Scope checked against stored SLA record/profile; case/workflow/SLA repositories share one SQLite connection.
+- SLAReviewCaseWorkflowService: exact claim/decide permission map; verified employee actor; Scope reconstructed from the stored case Group/Company/Business tuple; case/workflow repositories share one SQLite connection.
+
+Exact-name construction searches find test constructors only. Service-specific authorizers, reviewer/evidence verifiers and audit sinks remain injected; no production Foundation binding, authoritative ACTIVE catalogue entry, role mapping or Business grant is proven. This is evidence refinement only: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE, 38 injected bindings remain unproven, D02 R8 and D01 durable-denial gap remain open, W1/#521 blocks W2.

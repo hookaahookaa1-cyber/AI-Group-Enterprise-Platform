@@ -15,7 +15,7 @@
 - [x] Confirmed 73 architecture IDs (AD-001–AD-073) are represented in the Owner-Directed Enterprise Capability Reconciliation Register.
 - [x] Confirmed the Department-to-Architecture Traceability document contains 73 unique AD identifiers across its nine department rows and supplemental cross-functional rows.
 - [x] Confirmed the original matrix contained 74 rows / 68 unique keys because TR-BASE-051..056 were each duplicated as byte-identical rows; duplicate integrity review found no intentional split. One canonical row per key is retained.
-- [x] Added four source-grounded internal trace keys (TR-BASE-069..072) from Owner-approved AD-037/042/043/044 specifications; the corrected matrix now has 72 rows / 72 unique keys.
+- [x] Added five source-grounded internal trace keys (TR-BASE-069..073): four from Owner-approved AD-037/042/043/044 specifications and one from the Owner-approved AD-059 risk-indicator scope; the corrected matrix now has 73 rows / 73 unique keys.
 - [x] Direct architecture mapping increased from 60/73 to 66/73. Seven AD IDs remain without a direct TR-BASE row and are explicitly dispositioned in §5.1; their detailed requirement wording is not inferred. AD-049 is mapped by TR-BASE-071 for energy/resource-efficiency scope and AD-059 by TR-BASE-073 for its approved risk-indicator scope; neither mapping proves operating implementation.
 - [x] Confirmed W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
 - [ ] Complete exact successor-record/requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance traceability for all 73 ADs.
@@ -61,7 +61,7 @@ An approved design, document or repository commit is not evidence that a compone
 | W0 source register | `078dad1a793d34f1b2a1fc2ad4c9c09b65560a44` | 5,401 lines; latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec 2026) |
 | W0 exit checklist | `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` | Older 7 Dec checklist; must be reconciled to source register §§6.139–6.150 and later main work |
 | Department architecture traceability | `2359d5c08a5292aa233189fe627fe2857b573e0b` | 73 unique AD IDs represented |
-| Base traceability matrix | `fb9a743491dea5a0086dff492a1637da09d44f67` | 72 entries / 72 unique TR IDs after duplicate audit and four approved-spec mappings |
+| Base traceability matrix | `db9ebca9670211d2a245b4aabb92a0a90e4c19e8` | 73 entries / 73 unique TR IDs after duplicate audit and five source-grounded mappings |
 | Living execution roadmap | `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md` | Controlling checklist, must be updated after this review |
 | Master Execution Plan | `docs/implementation/MASTER_EXECUTION_PLAN.md` | Historical detail plus owner-approved addendum; exact main checkpoint now advanced |
 
@@ -474,4 +474,4 @@ The five original project documents are historical inception seed lineage and ar
 ---
 ## W0 traceability integrity checkpoint — 16 December 2026
 
-Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. Six duplicate copies of TR-BASE-051..056 were removed after byte-identical comparison; four source-grounded rows TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 66/73; seven remaining IDs are explicitly dispositioned in §5.1 as architecture-level requirement-elaboration gaps, not N/A. AD-049 and AD-059 are mapped by TR-BASE-071 and TR-BASE-073 respectively, but neither has proven operating implementation. No implementation or gate acceptance is claimed.
+Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys. Six duplicate copies of TR-BASE-051..056 were removed after byte-identical comparison; five source-grounded rows TR-BASE-069..073 were added from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 scope. Direct AD mapping is 66/73; seven remaining IDs are explicitly dispositioned in §5.1 as architecture-level requirement-elaboration gaps, not N/A. AD-049 and AD-059 are mapped by TR-BASE-071 and TR-BASE-073 respectively, but neither has proven operating implementation. No implementation or gate acceptance is claimed.

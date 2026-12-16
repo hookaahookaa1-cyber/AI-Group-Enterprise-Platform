@@ -10836,3 +10836,11 @@
 - `9b6e8b793c00` feat(tia): add scoped request and discovery API client
 
 <!-- activity-event:push:9b6e8b793c00669dbcfcf288cd05e6eede3e7213 -->
+
+## 2026-12-16T16:16:51.244Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9375d4162057` feat(tia): add scoped owner request workspace
+
+<!-- activity-event:push:9375d4162057de4bff74a98679c344fbbb765693 -->

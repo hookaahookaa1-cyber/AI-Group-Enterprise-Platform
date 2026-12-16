@@ -7,7 +7,9 @@ import sys
 from datetime import datetime, timezone
 
 _BEARER = re.compile(r"(?i)\\bbearer\\s+[A-Za-z0-9._~+/-]+=*")
-_SECRET_FIELD = re.compile(r"(?i)\\b(authorization|access_token|refresh_token|api[_-]?key|password|secret)\\b(\\s*[:=]\\s*)([^\\s,;]+)")
+_SECRET_FIELD = re.compile(
+    r"(?i)\\b(authorization|access_token|refresh_token|api[_-]?key|password|secret)\\b(\\s*[:=]\\s*)([^\\s,;]+)"
+)
 
 
 class SafeJsonFormatter(logging.Formatter):
@@ -28,6 +30,10 @@ class SafeJsonFormatter(logging.Formatter):
         for field in ("correlation_id", "invocation_id", "outcome"):
             value = getattr(record, field, None)
             if isinstance(value, str) and value and len(value) <= 160:
+                payload[field] = value
+        for field in ("claimed", "succeeded", "retried", "dead_lettered"):
+            value = getattr(record, field, None)
+            if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
                 payload[field] = value
         latency = getattr(record, "latency_ms", None)
         if isinstance(latency, (int, float)) and not isinstance(latency, bool) and latency >= 0:

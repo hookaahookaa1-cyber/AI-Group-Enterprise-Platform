@@ -7572,3 +7572,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5855376390:4c3f3d95a32d83505d80182fb3fe5746a16e70ca -->
+
+## 2026-12-16T00:44:26.658Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7754923729
+- First line: DB3 logical-replication mechanics are now merged in PR #1590 / commit `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. Exact-head c65913edd5ba914ffbbe97fad1ab7d134af53d96 passed PostgreSQL conformance 507/507 and Final Enterprise Batch 1,055/1,0
+
+<!-- activity-event:comment:7754923729 -->

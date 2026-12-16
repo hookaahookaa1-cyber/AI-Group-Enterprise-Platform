@@ -1,9 +1,9 @@
 # AI Group + TIA — Master Review & Integrated Execution Roadmap
 
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
-**Version:** 1.3 — W0 seven-AD source/test evidence refresh  
+**Version:** 1.4 — W0 Owner decision gap register and post-1638 main  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `922571cee68457f29c30a75c0e8de55cb8ca2c95` (post-PR #1637 main)  
+**Repository baseline reviewed:** `fa63f6def654f442325e26879084fde331215b19` (post-PR #1638 main)  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -435,3 +435,9 @@ Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The W0 source register
 ## Post-PR #1637 source/test evidence checkpoint — 16 December 2026
 
 Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded code/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. Existing D05 legal, D08 marketing-rights, D03 research-provenance, D07 business-case and TIA RFQ/offer primitives do not constitute the complete corresponding architectures. Seven direct AD requirement-elaboration gaps remain; no new TR row was invented. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 Owner decision gate — 16 December 2026
+
+Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven direct AD gaps (AD-061/062/063/068/070/071/072) now have a consolidated [Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). No Owner decision is made by the register. Do not create requirement rows or implementation work for these scopes until their source requirements and acceptance criteria are approved. W0 remains ACTIVE / NOT CLOSED.

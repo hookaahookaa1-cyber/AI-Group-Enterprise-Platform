@@ -218,34 +218,47 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 - Missing commercial costs, source authenticity, product specifications and jurisdictional facts remain UNKNOWN/INCOMPLETE, not guessed.
 - Synthetic tests, browser fixtures, SQLite reference adapters and CI green do not prove production operation.
 
-## 8. Open PR inventory and rework disposition
+## 8. Open PR inventory and rework disposition — refreshed after PR #1627
 
-**Active W1 correction:**
-- #1623 — prior standalone-authorization fix attempt; PostgreSQL conformance failed and is superseded by the corrected approach in #1625. Do not merge #1623.
-- #1625 — current trusted-identity read transaction correction; preserve committed-only standalone audit semantics and wait for exact-head PostgreSQL/Enterprise/required checks.
+### Closed/merged dispositions
 
-**Open draft documentation/design PRs requiring explicit triage, not wholesale merge:**
-- #1261 source freshness/offer validity decision baseline.
-- #1218 progressive research/country-specific verification.
-- #1258 D05/D06 read-completeness contract.
-- #1259 W0 exit readiness refresh.
-- #1260 third-party inventory design review.
-- #1254 Telegram CEO conversation integration contract.
-- #1067 W1 D02/D05 current-main reconciliation.
-- #1068 shadow-only creative lab proposal.
-- #1246 Telegram integration reconciliation/UI blueprint.
-- #958 and #950 W1 Copilot findings/test-plan records.
-- #910 TIA EC-12 test plan.
-- #904 intentionally red EC-05 probe; must not merge while red.
-- #169 AIMO owner-review proposal.
+| PR | Current state | Canonical disposition |
+|---|---|---|
+| #1623 | CLOSED unmerged | Superseded by #1625; do not merge |
+| #1625 | MERGED | Fixed PostgreSQL trusted identity read transaction leak; narrow W1 defect fix only |
+| #1626 | MERGED | Published W0 baseline and synchronized planning documents |
+| #1627 | MERGED | Ported D05/D06 read completeness, source freshness/offer validity and third-party inventory design records |
+| #1258 | CLOSED unmerged | Full decision ported to `W0_D05_D06_READ_COMPLETENESS_DECISION_2026-12-09.md` |
+| #1260 | CLOSED unmerged | Full design review ported to `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md` |
+| #1261 | CLOSED unmerged | Full policy baseline ported to `TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_DECISION_2026-12-09.md` |
+| #1259 | CLOSED unmerged | Useful 9 Dec W0 status and D02 conditional reviews ported into the current W0 checklist/addendum |
 
-For each open PR:
-- [ ] Rebase/compare with current main.
-- [ ] Identify overlapping files and whether a later merged PR supersedes it.
-- [ ] Confirm decision authority and any required department/Owner review.
-- [ ] Preserve unique useful findings in canonical docs before closing a superseded PR.
-- [ ] Merge only if non-duplicative, dependency-safe, approved within remit and required CI passes.
-- [ ] Close intentionally red or superseded PRs only after the replacement/evidence is recorded.
+### Remaining 10 open draft PRs
+
+| PR | Scope | Disposition / next action |
+|---|---|---|
+| #1218 | Progressive research and country-specific source verification | Draft explicitly requires Owner review; retain as proposed design, no runtime/provider authorization |
+| #1254 | Telegram CEO conversation integration contract | Interface handoff only, not Architecture/Security acceptance; retain pending integration scope review |
+| #1067 | W1 D02/D05 audit ports and GAP-06/GAP-07 reconciliation | 55 files / 124 commits / 7,300 additions, stale base; do not merge wholesale. Reconcile unique findings against current W1 source and decision records, then port only missing evidence |
+| #1068 | Unconventional Creative Intelligence Lab | Owner-approved DEC-GROUP-016 concept, deferred Shadow Mode only; retain as deferred/non-production, no spend/provider/runtime |
+| #1246 | Telegram implementation reconciliation and UI blueprint | Related to #1254; compare overlap and preserve one canonical implementation blueprint before any future merge |
+| #958 | W1 F-01–F-07 targeted verification plan | Stale design-only test plan; reconcile against #1067 and current W1 code/tests, then port missing cases or close |
+| #950 | W1 Copilot findings verification register | Stale verification register; reconcile with #958/#1067/current W1 evidence before any merge |
+| #910 | TIA EC-12 ToolBroker→Secret gateway test plan | Draft test design; revalidate against current W1 audit/secret contracts and current source before implementation |
+| #904 | EC-05 exact-scope evidence authorization probe | Intentionally red acceptance probe; do not merge while red. Use as a tracked failing acceptance case until protected evidence registration is fixed |
+| #169 | AIMO shared-domain proposal | Proposed architecture requiring Owner review; no implementation or provider activation |
+
+**PR inventory control:** these 10 PRs are all stale draft branches with old base SHAs and GitHub currently reports them non-mergeable. Their presence does not mean they are approved or part of the active execution path. Do not bulk-rebase or merge. First compare changed files and decisions against current main; port only unique, still-valid findings into canonical documents; close superseded drafts after preservation.
+
+### Rework-prevention checklist
+
+- [x] Ported and closed #1258/#1260/#1261/#1259 after preserving their useful content.
+- [x] Closed superseded #1623 after #1625 merged.
+- [ ] Reconcile #1067, #958 and #950 as one W1 evidence family; avoid duplicate audits.
+- [ ] Resolve #1246/#1254 overlap into one Telegram contract/blueprint before implementation.
+- [ ] Keep #1218 and #169 in proposal status until their required Owner decisions are explicit.
+- [ ] Keep #904 red until the runtime authorization gap is actually fixed; do not mask the failure.
+- [ ] Defer #1068 Shadow Lab implementation until the Group MVP gates and Owner priority permit it.
 
 ## 9. Progress percentages — provisional and confidence-limited
 
@@ -362,3 +375,61 @@ The **9 unique changed paths** requiring refreshed source/test evidence are:
 The PR #1627 exact-head Final Enterprise Batch run `49879655575` completed **1,055 passed, 0 failures, 0 errors, 0 skipped** across the D01–D09/shared enterprise acceptance suite; the log explicitly states **TIA tests are excluded**. Project Activity Ledger run `49879655661` passed. These are exact PR-head documentation-batch checks; they do not establish all 91 path references were individually executed, nor TIA acceptance or W0 closure.
 
 **Next evidence step:** [ ] Reconcile the 8 unique changed paths to the commits/PRs that changed them; [ ] identify exact current-head test modules actually executed; [ ] run missing focused modules where the canonical enterprise runner does not include them; [ ] keep TIA-specific tests separate from D01–D09 batch evidence.
+
+---
+### Current-main pointer after W0 decision consolidation
+
+The repository main branch now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after documentation-only PR #1627. The source/code comparison in this register was performed against `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; PR #1627 changed documentation only, so the application source tree used for the AD-001..AD-015 blob comparison is unchanged. Use `b5b718fa776c8091578d7d5e7154f9f3f40d1353` as the current repository checkpoint for subsequent work.
+
+---
+## W1 D02 standalone authorization correction status — 16 December 2026
+
+**Important clarification:** PR #1625 fixed the implicit PostgreSQL transaction leak in `_trusted_employee_id()`; it did not by itself restore the full standalone authorization contract. Current-main `FoundationApplication.check_scope_access_as()` still opens its own repository transaction and passes `allow_staged=True`, although it does not execute the protected business write. This is broader than D02-W1-EC02-004.
+
+PR #1629 is open to remove that facade-owned transaction, retain the idle-connection guard, and call `require_scope()` with default `allow_staged=False`, requiring durable COMMITTED audit for standalone authorization. Its exact-head checks are pending. Until #1629 passes and merges, the standalone COMMITTED-only boundary is **not yet implemented**. STAGED remains reserved for a separate caller-owned UoW that contains the protected operation itself.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+**Current main:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
+
+PR #1625 fixed the PostgreSQL implicit transaction leak in `_trusted_employee_id()`. PR #1629 then restored the D02 boundary in `check_scope_access_as()`: standalone authorization rejects caller-owned transactions, does not open a facade-owned transaction, and calls `require_scope()` with default `allow_staged=False`, requiring a durable COMMITTED audit receipt. The PostgreSQL regression test makes the staged append method unavailable during standalone authorization and confirms exactly one persisted allowed event.
+
+Exact-head PR #1629 checks on `b0b7b22318d7232630cfe7f748b73cc273a466dc`:
+- PostgreSQL Conformance: 519 passed — `49881699151`
+- Final Enterprise Batch: 1,055 passed, 0 failures/errors/skips — `49881699559` (D01–D09/shared; TIA tests excluded)
+- Project Activity Ledger — `49881699185`
+- DB2-L AST Census — `49881699339`
+- W1 D05 AST Census — `49881699182`
+- W1 Workload Authentication Audit — `49881699278`
+- W1 EC-06 Owner Registry — `49881699198`
+
+Post-merge:
+- W1 D05 AST Census `49882275792`: SUCCESS
+- Project Activity Ledger `49882275641`: SUCCESS
+
+PR #1623 is closed unmerged; #1625 and #1629 are merged. **W1 remains OPEN / BLOCKING W2.** This corrects standalone authorization only; no production protected-operation UoW, production-reachable composition, all 38 injected bindings, 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery is claimed.
+
+---
+## W1 production composition and protected-operation UoW evidence — 16 December 2026
+
+The current W1 D05 AST/source census v5 provides a more precise explanation for why W1 remains open:
+
+- 43 source-level `require_scope(...)` call expressions across 37 source files; 38 are through injected authorizer Protocols.
+- The constructor reachability scan covered 425 source Python files and 353 test/reference Python files with zero parse errors.
+- Across the 38 `require_scope`-bearing classes it found 194 direct-name constructor-call candidates; all 38 have test/reference construction candidates.
+- Only three classes have direct constructor candidates in `src/`: `FoundationAuditAppendWitnessAuthorizer`, `FoundationGroupToolAuthorizer` and `GroupToolBroker`. All three occur inside `build_foundation_group_tool_broker`, which has zero non-test source callers and one direct test caller.
+- 35/38 classes have no direct-name constructor candidate in source. `FoundationApplication` itself has test/reference constructor calls only; no direct source constructor candidate was found.
+- Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE.
+
+Post-merge W1 D05 AST Census run `49882275792` succeeded. These are static source/AST findings, not proof that no external loader exists; however, the repository does not currently demonstrate a production-reachable Foundation authorization composition root for these services.
+
+**Protected-operation UoW gap:** after PR #1629, no production source callsite opts into `allow_staged=True`. The STAGED adapter methods and adapter tests exist, but no proven production operation currently executes both the protected business write and its Foundation authorization audit event in the same caller-owned Workforce UoW. Do not invent a generic callback API or mark this complete until a concrete protected operation, canonical repository owner, transaction boundary, audit identity and failure/recovery protocol are selected and tested.
+
+Next W1 batch must therefore be a single integrated outcome:
+1. identify the production API/worker composition root for Group services;
+2. map all 38 injected authorizer ports and six AccessController callers to concrete Foundation implementations and exact permission IDs;
+3. verify active catalogue entries, role mappings, grants, scope and identity at runtime;
+4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
+5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
+6. only then expand the same proven composition pattern to the remaining services.

@@ -947,3 +947,31 @@ The approved planning weight is AI Group 60% / TIA 40%. Current provisional esti
 Current main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. See [W0 Source-to-Code Baseline Reconciliation](docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
 
 The review verifies 73/73 architecture IDs in the Owner capability register and Department-to-Architecture map. The base traceability matrix has 74 rows / 68 unique requirement IDs, six repeated IDs (TR-BASE-051..056), and 13 AD IDs without direct base-matrix references. W0 remains open pending primary-source restoration and exact source-to-code/test/operational evidence. PR #1625 fixed one PostgreSQL trusted-identity read transaction defect; W1 remains open and blocks W2. No production gate was closed.
+
+---
+## Current-main PR stack disposition — 16 December 2026
+
+W0 decision consolidation merged as PR #1627; stale PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported. Superseded #1623 was closed after #1625 merged. Ten older draft PRs remain open/non-mergeable and are not approved work. See the W0 baseline reconciliation §8 before acting on any old branch.
+
+---
+## W1 D02 standalone authorization status — 16 December 2026
+
+PR #1625 fixed the PostgreSQL trusted-identity read transaction leak. A separate D02 boundary correction is still pending: standalone `check_scope_access_as()` must not open its own transaction or accept STAGED. PR #1629 is open to require a durable COMMITTED receipt. W1 remains open and blocks W2.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
+
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+
+#1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.
+
+---
+## W1 production composition and protected-operation UoW evidence — 16 December 2026
+
+The current W1 D05 AST/source census v5 records 43 source-level `require_scope` calls across 37 files, including 38 injected authorizer Protocol calls. Its constructor scan covered 425 source files and 353 test/reference files with zero parse errors; it found 194 direct-name constructor candidates across the 38 classes, but only three source constructor candidates, all inside `build_foundation_group_tool_broker`, which has no non-test source caller. All 38 classes have test/reference constructor candidates; 35 have no direct source constructor candidate in `src/`. `FoundationApplication` itself has test/reference construction only. Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Post-merge W1 D05 census `49882275792` passed.
+
+No production source callsite currently opts into `allow_staged=True`; the staged adapter methods/tests exist, but no proven production protected operation combines its write and Foundation audit event in the same caller-owned Workforce UoW. This is a composition and transaction-boundary gap, not a missing unit test.
+
+The next integrated W1 batch must establish the real Group API/worker composition root, bind the 38 injected authorizers and six AccessController callers to concrete Foundation implementations and active permission IDs, select one concrete protected operation with a same-connection UoW, and prove committed/staged/denial/lost-ack/rollback/restart/recovery semantics. No generic callback API or blanket staged permission should be introduced.

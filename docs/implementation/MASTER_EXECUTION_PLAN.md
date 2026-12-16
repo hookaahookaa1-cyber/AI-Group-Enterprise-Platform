@@ -4007,3 +4007,46 @@ Batch 0 repository review established:
 This corrects one transaction-lifecycle defect only. W1/#521 remains OPEN/BLOCKING W2; the production-reachable Foundation composition, 38 injected authorizer bindings, protected-operation authorization UoW, durable independent audit witness/recovery and all formal W1 acceptance criteria remain open. DB2-L #1358 and production #455 remain open/gated.
 
 **Next:** restore primary Project specifications; resolve TR-BASE duplicate and missing AD mappings; refresh W0 per-AD code/test/CI/composition evidence; then build the integrated W1 protected-operation UoW and independent audit/recovery acceptance batch.
+
+---
+## PR stack disposition after W0 consolidation — 16 December 2026
+
+Main baseline: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 decision consolidation merged as PR #1627. PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported to canonical documents. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open/non-mergeable and require targeted current-main comparison; no bulk rebase/merge. See `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §8 for the itemized disposition.
+
+---
+## W1 D02 correction pending — 16 December 2026
+
+Clarification to the #1625 entry: it fixed the implicit PostgreSQL transaction leak in `_trusted_employee_id()`, but the standalone `check_scope_access_as()` facade still opens its own transaction and passes `allow_staged=True`. This is outside D02-W1-EC02-004 because the facade does not execute the protected write. PR #1629 is open to require idle connection and default `allow_staged=False` / COMMITTED receipt. Do not claim the standalone authorization boundary is corrected until #1629 passes and merges.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
+
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+
+#1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.
+
+---
+## W1 production composition and protected-operation UoW evidence — 16 December 2026
+
+The current W1 D05 AST/source census v5 provides a more precise explanation for why W1 remains open:
+
+- 43 source-level `require_scope(...)` call expressions across 37 source files; 38 are through injected authorizer Protocols.
+- The constructor reachability scan covered 425 source Python files and 353 test/reference Python files with zero parse errors.
+- Across the 38 `require_scope`-bearing classes it found 194 direct-name constructor-call candidates; all 38 have test/reference construction candidates.
+- Only three classes have direct constructor candidates in `src/`: `FoundationAuditAppendWitnessAuthorizer`, `FoundationGroupToolAuthorizer` and `GroupToolBroker`. All three occur inside `build_foundation_group_tool_broker`, which has zero non-test source callers and one direct test caller.
+- 35/38 classes have no direct-name constructor candidate in source. `FoundationApplication` itself has test/reference constructor calls only; no direct source constructor candidate was found.
+- Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE.
+
+Post-merge W1 D05 AST Census run `49882275792` succeeded. These are static source/AST findings, not proof that no external loader exists; however, the repository does not currently demonstrate a production-reachable Foundation authorization composition root for these services.
+
+**Protected-operation UoW gap:** after PR #1629, no production source callsite opts into `allow_staged=True`. The STAGED adapter methods and adapter tests exist, but no proven production operation currently executes both the protected business write and its Foundation authorization audit event in the same caller-owned Workforce UoW. Do not invent a generic callback API or mark this complete until a concrete protected operation, canonical repository owner, transaction boundary, audit identity and failure/recovery protocol are selected and tested.
+
+Next W1 batch must therefore be a single integrated outcome:
+1. identify the production API/worker composition root for Group services;
+2. map all 38 injected authorizer ports and six AccessController callers to concrete Foundation implementations and exact permission IDs;
+3. verify active catalogue entries, role mappings, grants, scope and identity at runtime;
+4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
+5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
+6. only then expand the same proven composition pattern to the remaining services.

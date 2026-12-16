@@ -3927,7 +3927,7 @@ Still not configured or authorized: real provider account/project/quota values, 
  
 ## WP-E portable runtime — 16 December 2026
 
-- PR #1587 open; current exact head `09a97586bc921ad6db0358147532af80a9bc324f`.
+- PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`; PR #1588 shutdown-budget hardening merged as `51faca97709d394cda36cce463eda429c546dc7d`.
 - Focused portable runtime workflow #49683967629: PASS — 15 tests and Docker image build.
 - TIA Agent Runtime #49683967570: PASS; Audit Witness #49683967798: PASS; D05 Census #49683967480: PASS; DB2-L AST Census #49683967836: PASS; Activity Ledger #49683967484: PASS.
 - Final Enterprise Batch #49683967525: PASS — 1,055 tests; PostgreSQL conformance #49683967636: PASS — 506 tests.

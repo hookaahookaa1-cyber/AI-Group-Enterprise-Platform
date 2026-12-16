@@ -47,7 +47,7 @@ from group_operating_systems.workforce.agent_models import (
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
-from tia.application import TIAApplication
+from tia.application import TIAApplication, TIAAuthorizationError
 from tia.requests.postgres_repository import (
     PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
 )
@@ -846,7 +846,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         wrong_scope_request = replace(
             request, scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-OTHER"),
         )
-        with self.assertRaises(RecordNotFoundError):
+        with self.assertRaises(TIAAuthorizationError):
             tia.create_trade_request_as(context, wrong_scope_request)
         with self.assertRaises(TradeRequestNotFound):
             requests.get(request.request_id)

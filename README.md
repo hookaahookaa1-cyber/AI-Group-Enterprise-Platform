@@ -952,3 +952,8 @@ The review verifies 73/73 architecture IDs in the Owner capability register and 
 ## Current-main PR stack disposition — 16 December 2026
 
 W0 decision consolidation merged as PR #1627; stale PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported. Superseded #1623 was closed after #1625 merged. Ten older draft PRs remain open/non-mergeable and are not approved work. See the W0 baseline reconciliation §8 before acting on any old branch.
+
+---
+## W1 D02 standalone authorization status — 16 December 2026
+
+PR #1625 fixed the PostgreSQL trusted-identity read transaction leak. A separate D02 boundary correction is still pending: standalone `check_scope_access_as()` must not open its own transaction or accept STAGED. PR #1629 is open to require a durable COMMITTED receipt. W1 remains open and blocks W2.

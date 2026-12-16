@@ -15,9 +15,13 @@ The existing W0 source register currently ends its AD-specific source/test incre
 
 These are structural coverage counts, not implementation completion.
 
-## 2. Source availability
+## 2. Source lineage and current authority
 
-The repository README declares five primary sources in the ChatGPT Project TIA: Master Project Specification, Appendix A, Organizational & Leadership Manual, Implementation Master Blueprint and Architecture Master Register. They were not available as readable Project Files in the 16 December review session. The register's historical source review is preserved, but a fresh primary-source audit requires those files to be restored.
+Owner clarification (16 December 2026): the five original project documents were the seed set at project inception. The maintained repository records have since elaborated, decomposed and superseded them for current execution. The seed files are historical lineage, not current delivery prerequisites; they do not need to be restored to Project Files and their absence is not a W0 blocker.
+
+Current successor authorities are mapped in §2 of `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`: the requirements traceability matrix and TIA WP1–WP5 reconciliations; governance/Owner decision registers and nine department DOS/service contracts; AD-001–AD-073 capability and department traceability; and the current Master Execution Plan, Engine Completion Program, Phase Tracker, Dependency Map and gate-specific reconciliations.
+
+The source-reconciliation/conflict log remains historical lineage and records explicit overrides. W0 must test completeness and consistency across the successor records; any requirement not represented in a successor remains a traceability gap, not a request to reattach the seed files.
 
 ## 3. Current W1 transaction and standalone-audit corrections
 
@@ -29,8 +33,8 @@ This corrects the standalone authorization path only. It does not close W1/#521,
 
 ## 4. W0 continuation checklist
 
-- [ ] Restore the five primary Project source files to Project Files.
-- [ ] Reconcile the six repeated TR-BASE IDs against primary requirements.
+- [x] Treat the five original project documents as historical seed lineage; current repository successor records govern execution (Owner clarification, 16 Dec 2026).
+- [ ] Reconcile the six repeated TR-BASE IDs against current successor requirements and preserved historical lineage.
 - [ ] Give the 13 AD IDs without direct base-matrix references an explicit requirement mapping or justified disposition.
 - [ ] Refresh AD-specific code/test/CI evidence for AD-016..073 and revalidate earlier rows after current-main changes.
 - [ ] Record exact test names, exact commit SHA, workflow run IDs, post-merge checks, integration callers and production reachability separately.

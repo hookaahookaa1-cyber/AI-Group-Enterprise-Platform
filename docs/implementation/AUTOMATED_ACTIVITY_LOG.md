@@ -15891,3 +15891,11 @@
 - Merge commit: 9e6e6cbb67ebb3683830301496aefd1aebd6cef7
 
 <!-- activity-event:pull_request:synchronize:5874270740:d3dc6bd42e843f19a8ded2e68270e8bdb2ea2ccc -->
+
+## 2026-12-16T21:26:14.729Z — Push to refs/heads/tia/driver-neutral-service-contracts-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `92e0b55b97b9` fix(tia): normalize missing Foundation scope to authorization denial
+
+<!-- activity-event:push:92e0b55b97b985bda0d38aaaf14b5b41cb2b3546 -->

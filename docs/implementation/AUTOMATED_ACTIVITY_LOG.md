@@ -11394,3 +11394,11 @@
 - Merge commit: ae0518c37c416a01a8cf306144b5fed031e35491
 
 <!-- activity-event:pull_request:synchronize:5869346357:c9e202c92300a10585ddba2182cda0b0b650c5d1 -->
+
+## 2026-12-16T16:35:24.424Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b81389ec9111` fix(tia): align risk inputs with domain enums
+
+<!-- activity-event:push:b81389ec9111d009820503180ffd518b4947f5a8 -->

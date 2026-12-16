@@ -706,6 +706,7 @@ class TIARequestApiTests(unittest.TestCase):
             website_url="https://supplier.example",
         )
         self.discovery_repository.add(candidate)
+        self.connection.commit()
 
         listed = self.client.get(
             f"/api/v1/tia/requests/{request_id}/discovery-candidates",
@@ -981,6 +982,7 @@ class TIARequestApiTests(unittest.TestCase):
             website_url="https://supplier.example",
         )
         self.discovery_repository.add(candidate)
+        self.connection.commit()
         path = f"/api/v1/tia/requests/{request_id}/discovery-candidates/{candidate.candidate_id}/decision"
         accepted = self.client.post(
             path, params={"business_id": "BUS-TIA"},
@@ -1032,6 +1034,7 @@ class TIARequestApiTests(unittest.TestCase):
             discovered_at="2026-12-09T12:05:00Z",
         )
         self.discovery_repository.add(rejected_candidate)
+        self.connection.commit()
         rejected = self.client.post(
             f"/api/v1/tia/requests/{request_id}/discovery-candidates/{rejected_candidate.candidate_id}/decision",
             params={"business_id": "BUS-TIA"},

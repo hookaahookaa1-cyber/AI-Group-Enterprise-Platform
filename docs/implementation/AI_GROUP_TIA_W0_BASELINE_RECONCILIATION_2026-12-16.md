@@ -17,40 +17,39 @@
 - [x] Confirmed the base traceability matrix has 74 table entries but 68 unique requirement IDs (TR-BASE-001–TR-BASE-068); TR-BASE-051 through TR-BASE-056 each appear twice. The duplicate pairs require an explicit intentional-split/duplicate check, not silent deletion.
 - [x] Confirmed the base traceability matrix references 60 of 73 AD IDs; 13 AD IDs are not directly referenced in that matrix. They are represented in the separate department architecture map, but requirement-level traceability still needs explicit disposition.
 - [x] Confirmed W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
-- [ ] Complete exact source-specification → requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance traceability for all 73 ADs.
+- [ ] Complete exact successor-record/requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance traceability for all 73 ADs.
 - [ ] Recalculate programme progress from that evidence; the 25% / 42% / 32% figures remain provisional management estimates only.
 
-## 2. Source availability and authority
+## 2. Current authority, source lineage and supersession
 
-### 2.1 Repository-declared authority
+### 2.1 Historical seed documents — retained as lineage, not current delivery prerequisites
 
-The repository README states that the approved authoritative specifications and decisions are maintained in the ChatGPT Project TIA, while the Git repository is the source of truth for implementation code, version history, tests and build evidence.
+The five early documents listed in the original README and the historical source-reconciliation log were the seed set used to start the project. They established initial intent and were reviewed at project inception. Per the Owner's clarification on 16 December 2026, they have since been elaborated, decomposed, reconciled and superseded for current execution by the maintained repository governance, architecture, requirements, departmental operating, decision, implementation and acceptance records.
 
-The repository identifies these controlling sources:
-1. `01_MASTER_PROJECT_SPEC.md`
-2. `Appendix_A_TIA_Expanded_Business_Vision-1.md`
-3. `AI Group – Organizational & Leadership Manual.md`
-4. `Implementation_Master_Blueprint.md`
-5. `Architecture_Master_Register.md` (AD-001–AD-073)
+They are **not required to be reattached** to continue or close W0. Their historical references remain useful for lineage and conflict interpretation, but current implementation decisions and acceptance must be grounded in the successor records below. Do not treat missing copies of the seed files as a blocker.
 
-### 2.2 What was actually available in the current Project Files listing
+### 2.2 Current repository successor set
 
-At this review checkpoint, the available conversation/project file listing contains:
-- `TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md`
-- `AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP_DRAFT.md` (generated draft)
+| Seed-document responsibility | Current maintained successor records (non-exhaustive; use latest accepted revision) |
+|---|---|
+| Original TIA functional/technical specification and workflow | `docs/requirements/TRACEABILITY_MATRIX.md`; `docs/implementation/TIA_CAPABILITY_GAP_ASSESSMENT_2026-12-10.md`; WP1–WP5 source-to-code reconciliations and integrated acceptance readiness; TIA commercial domain owner decision packet; TIA integrated MVP execution package |
+| Expanded TIA commercial vision, network, business models and future capability | TIA product/service, counterparty capability, opportunity intake, commercial structure, D03 research and WP1–WP5 reconciliation records; `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md` |
+| Group identity, legal boundaries, executive authority, departments and workforce governance | `docs/governance/ORGANIZATION_AND_AUTHORITY_BASELINE.md`; `OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`; `DECISION_REGISTER.md`; nine department DOS files; `docs/organization/DEPARTMENTAL_CAPABILITY_REGISTER.md`, `DEPARTMENTAL_CAPABILITY_AUDIT.md`, `DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md` and `CROSS_DEPARTMENT_ACCEPTANCE_SCENARIOS.md` |
+| AD-001–AD-073 architecture catalogue and boundaries | `docs/implementation/OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md`; `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md`; `docs/architecture/ARCHITECTURE_BASELINE.md`; individual AD/ADR/architecture contracts; governance and implementation decision registers |
+| Original implementation sequence, requirements method and phase gates | `docs/implementation/AI_GROUP_ENGINE_COMPLETION_PROGRAM.md`; `MASTER_EXECUTION_PLAN.md`; `PHASE_TRACKER.md`; `IMPLEMENTATION_DEPENDENCY_MAP.md`; W0/W1/W2 and DB2-L current-main reconciliations; current gate/acceptance matrices |
 
-The five source documents above were not available as readable Project Files in this review session. The W0 source register records them as Owner-supplied source materials previously reviewed, but I cannot independently re-open their full text in this session.
+This table identifies successor responsibility, not automatic one-to-one equivalence. The source-reconciliation/conflict log preserves historical conflicts and explicit overrides. Where a specific requirement has not yet been carried into a successor record, it remains a traceability gap to resolve from the historical register and accepted decisions—not a reason to resurrect a superseded seed file.
 
-**Required action:** [ ] Reattach or restore the five authoritative source documents and the current department DOS / appendices to the Project Files. Do not upload secrets or credentials. Until then, mark source-derived details that cannot be independently checked as SOURCE-REFERENCED / NOT RE-VERIFIED.
+### 2.3 Authority and evidence hierarchy
 
-### 2.3 Authority hierarchy
+1. Latest explicit Owner decisions and amendments, within their approved scope.
+2. Current accepted architecture and governance decisions/contracts, including the AD-001–AD-073 boundaries.
+3. Current canonical requirements, departmental DOS/service contracts, capability registers and source-to-code reconciliations.
+4. Master Execution Plan, Phase Tracker, Dependency Map and living W0 evidence register for execution status.
+5. Code, tests and CI evidence at exact commits for implementation claims.
+6. Historical seed documents, old phase plans, drafts, PR descriptions and generated summaries provide lineage only where superseded; they do not override current accepted records.
 
-1. Explicit Owner decisions and amendments in the Project.
-2. Approved primary specifications and architecture decisions within their stated scope.
-3. Canonical repository decision registers and current accepted implementation contracts.
-4. Master Execution Plan, Phase Tracker, Dependency Map and this evidence register for execution status.
-5. Code/tests/CI evidence at exact commits for implementation claims.
-6. Drafts, PR descriptions, historical snapshots and generated summaries are not approvals or acceptance.
+An approved design, document or repository commit is not evidence that a component has been implemented, tested, deployed or accepted.
 
 ## 3. Exact baseline and evidence freshness
 

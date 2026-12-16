@@ -7851,3 +7851,14 @@
 - `19d5c5f29363` test(w1): cover Foundation tool adapter classification
 
 <!-- activity-event:push:19d5c5f293636e6d90e024c9d9c3f5f87cab6824 -->
+
+## 2026-12-16T00:52:46.063Z — PR #1593 synchronize: feat(w1): add require_scope source census to D05 audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 19d5c5f293636e6d90e024c9d9c3f5f87cab6824
+- Base: main
+- Merged: false
+- Merge commit: 43b8675438e4a8e6396a82219f9c00fc25124fdc
+
+<!-- activity-event:pull_request:synchronize:5855465358:19d5c5f293636e6d90e024c9d9c3f5f87cab6824 -->

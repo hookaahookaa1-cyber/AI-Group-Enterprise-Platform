@@ -10917,3 +10917,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49844134340:1:success -->
+
+## 2026-12-16T16:19:19.127Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6d2bf6ab8699` test(tia): cover owner workspace request and candidate review
+
+<!-- activity-event:push:6d2bf6ab86997c5b8c6de0be05c8a395bd192b0f -->

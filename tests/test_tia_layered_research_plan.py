@@ -186,5 +186,113 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
             )
 
 
+class TIALayeredResearchPilotAcceptanceTests(unittest.TestCase):
+    """Pilot fixtures prove explicit-input handling, not commercial conclusions."""
+
+    def setUp(self):
+        self.coverage_builder = TIAResearchCoveragePlanBuilder()
+        self.layered_builder = TIALayeredResearchPlanBuilder()
+
+    def build(self, **overrides):
+        return self.layered_builder.build(
+            self.coverage_builder.build(request(**overrides))
+        )
+
+    def assert_planning_only(self, plan):
+        self.assertTrue(plan.is_blocked)
+        self.assertFalse(plan.execution_enabled)
+        self.assertTrue(all(task.disposition.value == "draft" for task in plan.tasks))
+        self.assertTrue(all(task.execution_enabled is False for task in plan.tasks))
+        self.assertTrue(all(task.source_ids == () for task in plan.tasks))
+        frontier = plan.next_planning_frontier()
+        self.assertTrue(all(task.disposition.value == "draft" for task in frontier))
+        self.assertTrue(all(task.execution_enabled is False for task in frontier))
+
+    def test_crude_fish_oil_cross_trade_keeps_explicit_roles_and_adds_no_transit(self):
+        plan = self.build(
+            request_id="REQ-PILOT-FISH-OIL",
+            product=ProductRequirements(product_name="Crude Fish Oil"),
+            target_countries=("China",),
+            supplier_countries=("Peru", "Morocco", "Mauritania"),
+            origin_countries=("Peru", "Morocco", "Mauritania"),
+            buyer_country="China",
+            destination_country="China",
+            destination_ports=("Shenzhen", "Shanghai"),
+            transit_countries=(),
+        )
+        geography = {
+            (task.geography_role, task.country)
+            for task in plan.tasks
+            if task.layer is ResearchLayer.COVERAGE_GAP_ASSESSMENT
+        }
+        self.assertEqual(geography, {
+            ("target_market", "China"),
+            ("supplier", "Peru"),
+            ("supplier", "Morocco"),
+            ("supplier", "Mauritania"),
+            ("origin", "Peru"),
+            ("origin", "Morocco"),
+            ("origin", "Mauritania"),
+            ("buyer", "China"),
+            ("destination", "China"),
+        })
+        self.assertNotIn(("transit", "Egypt"), geography)
+        self.assertNotIn(("transit", "Panama"), geography)
+        self.assertTrue(all(task.product_name == "Crude Fish Oil" for task in plan.tasks))
+        self.assert_planning_only(plan)
+
+    def test_egyptian_coal_does_not_invent_target_market_or_origin(self):
+        plan = self.build(
+            request_id="REQ-PILOT-EGYPTIAN-COAL",
+            title="Egyptian Coal export",
+            product=ProductRequirements(product_name="Egyptian Coal"),
+            target_countries=(),
+            supplier_countries=("Egypt",),
+            origin_countries=(),
+            buyer_country=None,
+            destination_country=None,
+            destination_ports=(),
+            transit_countries=(),
+        )
+        geography = {
+            (task.geography_role, task.country)
+            for task in plan.tasks
+            if task.layer is ResearchLayer.COVERAGE_GAP_ASSESSMENT
+        }
+        self.assertEqual(geography, {("supplier", "Egypt")})
+        self.assertTrue(plan.blocking_gaps)
+        self.assertTrue(all(task.product_name == "Egyptian Coal" for task in plan.tasks))
+        self.assert_planning_only(plan)
+
+    def test_polish_apples_preserves_missing_grade_and_does_not_conflate_supplier_origin(self):
+        product = ProductRequirements(product_name="Polish Apples")
+        plan = self.build(
+            request_id="REQ-PILOT-POLISH-APPLES",
+            title="Polish Apples import",
+            product=product,
+            target_countries=(),
+            supplier_countries=("Poland",),
+            origin_countries=(),
+            buyer_country="Egypt",
+            destination_country="Egypt",
+            destination_ports=(),
+            transit_countries=(),
+        )
+        geography = {
+            (task.geography_role, task.country)
+            for task in plan.tasks
+            if task.layer is ResearchLayer.COVERAGE_GAP_ASSESSMENT
+        }
+        self.assertEqual(geography, {
+            ("supplier", "Poland"),
+            ("buyer", "Egypt"),
+            ("destination", "Egypt"),
+        })
+        self.assertIsNone(product.grade_or_intended_use)
+        self.assertEqual(product.other_requirements, ())
+        self.assertTrue(all(task.product_name == "Polish Apples" for task in plan.tasks))
+        self.assert_planning_only(plan)
+
+
 if __name__ == "__main__":
     unittest.main()

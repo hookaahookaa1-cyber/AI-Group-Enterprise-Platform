@@ -103,6 +103,28 @@ class TIALayeredResearchPlanDraft:
         known = set(ids)
         if any(dependency not in known for task in self.tasks for dependency in task.depends_on):
             raise ValueError("every dependency must reference a task in this plan")
+
+        # The public immutable draft can be constructed independently of the
+        # builder, so validate the graph invariant here rather than relying on
+        # the builder's current topological construction order.
+        dependencies_by_task = {task.task_id: task.depends_on for task in self.tasks}
+        visiting: set[str] = set()
+        visited: set[str] = set()
+
+        def visit(task_id: str) -> None:
+            if task_id in visiting:
+                raise ValueError("task dependencies must form an acyclic DAG")
+            if task_id in visited:
+                return
+            visiting.add(task_id)
+            for dependency in dependencies_by_task[task_id]:
+                visit(dependency)
+            visiting.remove(task_id)
+            visited.add(task_id)
+
+        for task_id in ids:
+            visit(task_id)
+
         if not isinstance(self.blocking_gaps, tuple) or any(not isinstance(gap, str) or not gap for gap in self.blocking_gaps):
             raise ValueError("blocking_gaps must contain non-empty strings")
         if any(task.execution_enabled or task.source_ids for task in self.tasks):

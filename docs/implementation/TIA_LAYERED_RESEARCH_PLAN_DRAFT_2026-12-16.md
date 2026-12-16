@@ -50,6 +50,7 @@ Each task ID is a deterministic SHA-256 digest over request ID/version, exact Gr
 - planning-frontier calculation without execution readiness;
 - missing-geography blockers;
 - rejection of selected source IDs and execution-enabled tasks;
-- invalid/duplicate completion references.
+- invalid/duplicate completion references;
+- rejection of self-referential and cyclic dependency graphs, including manually constructed drafts.
 
 Full repository and exact-head CI are required before merge. This increment does not close #1313, #521, #1358 or #455 and does not change any phase gate.

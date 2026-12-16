@@ -877,3 +877,22 @@ Reuse TIA source/offer/verification timestamps and the third-party inventory con
 AG-DSHC-001 v1.0.0 is now the canonical internal service/interface contract set for D01–D09. It defines the common WorkItem/TaskExecutionEnvelope use, nine department service input/output/acceptance boundaries, explicit HandoffRecord protocol, six existing cross-department scenario bindings, specialist ownership and Owner-reserved actions. Contract design is **APPROVED UNDER DELEGATION**; see `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md`.
 
 This closes the interface-definition gap only. It does not close W1, authorize W2, approve/activate department catalogues, seed Foundation grants, instantiate agents, connect production persistence/evidence/scheduler/runtime, or resume TIA production integration. Current-main evidence still shows D01 catalogue packages Draft, no boundedly identified D02–D09 seed builders, and no authoritative approval-case-to-immutable-Approved-catalog projection. Follow the contract document's dependency-safe implementation order and preserve W0–W7, Issue #521 and TIA Issue #455.
+
+---
+## Owner-approved Group ↔ TIA ownership and dependency update — 2026-12-16
+
+The Owner confirmed that AI Group must remain a complete enterprise platform for multiple Group companies. TIA is intended to be **created, governed and managed by AI Group**, not treated as a standalone product that precedes or replaces the Group engine. TIA is the first operating business/use case proving the Group's shared capabilities. Other future companies must be able to consume the same shared departments and Foundation services without duplicating them.
+
+Dependency implications:
+1. W1 Foundation identity, authorization, exact-scope isolation, audit and authority are prerequisites to trusted company/business operation.
+2. W2 canonical execution/workforce/services are prerequisites to consistent Group-managed operating workflows.
+3. W3 nine departmental P0 capabilities supply shared professional services to TIA and later companies.
+4. W4 Company Factory governs company classification, blueprint, preflight and gated provisioning; platform records are not legal incorporation.
+5. W5/W6 prove cross-department operation, security, observability and continuity.
+6. W7 accepts the Group engine; only then may TIA production composition and operational acceptance pass the Group production dependency gates.
+
+Bounded TIA non-production development may run in parallel where it does not create a competing system of record or bypass W1/DB2-L/W7. TIA production remains gated.
+
+**Approved programme weights:** Group 60%, TIA 40%. Provisional estimates are Group 25%, TIA product 55%, TIA operational readiness 10%, TIA composite ~42%, overall ~32%; do not treat these as gate statuses.
+
+**Controlling execution dashboard:** `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md`. Existing service ownership remains unchanged: D03 owns canonical research records; D05 legal/rights; D06 finance/remuneration; D07 opportunity identity/lifecycle. Do not create parallel masters.

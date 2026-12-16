@@ -489,3 +489,9 @@ The current TRACEABILITY_MATRIX has 73 rows / 73 unique keys, no duplicate IDs, 
 ## AD-061–072 bounded source/test evidence refresh — post-PR #1637 main
 
 Current main before this batch: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. The W0 source register §6.151 now records exact code and test paths for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. The evidence confirms partial D05/D08/D03/D07/TIA primitives only; it does not close any of the seven direct requirement-elaboration gaps. Test-file inspection is not a claim of local test execution. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 Owner decision gap register — post-PR #1638 main
+
+Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven direct-AD requirement-elaboration gaps are consolidated in [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). It is a decision brief only; it makes no Owner decisions and does not create requirement rows. W0 remains ACTIVE / NOT CLOSED pending explicit Owner dispositions and the full implementation/evidence crosswalk. PR #1638 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned.

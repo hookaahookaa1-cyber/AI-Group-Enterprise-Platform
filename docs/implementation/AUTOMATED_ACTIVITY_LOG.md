@@ -9174,3 +9174,11 @@
 - Merge commit: 31f1f58f9bfdd84c83f4b7146bafd35f72be2264
 
 <!-- activity-event:pull_request:closed:5857417094:7e41ee031d2dabf651c718f85c7bd35d6e62c69d -->
+
+## 2026-12-16T03:47:30.664Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `31f1f58f9bfd` docs(tia): reconcile capability-led intake against current source
+
+<!-- activity-event:push:31f1f58f9bfdd84c83f4b7146bafd35f72be2264 -->

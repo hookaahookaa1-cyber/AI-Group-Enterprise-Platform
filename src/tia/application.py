@@ -542,7 +542,8 @@ class TIAApplication:
         if item.status.value == "ready_for_approval" and item.approval_request_id:
             return item
         approval_id = f"APR-RFQ-{item.rfq_id}"
-        existing = self.foundation.repository.get_approval_request(approval_id)
+        with self.foundation.repository.transaction():
+            existing = self.foundation.repository.get_approval_request(approval_id)
         if existing is None:
             self.foundation.create_approval_request_as(
                 context,

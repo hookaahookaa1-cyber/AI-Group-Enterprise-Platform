@@ -4046,3 +4046,8 @@ Provisional progress unchanged: AI Group 25%; TIA product 55%; TIA operational r
 ## PR stack disposition after W0 consolidation — 16 December 2026
 
 Main baseline: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. Four stale W0 draft PRs (#1258, #1260, #1261, #1259) were closed unmerged after their useful content was ported through #1626/#1627. Superseded #1623 was closed after #1625 merged. Ten older draft PRs remain open/non-mergeable and are not accepted execution work; see the W0 baseline register §8 for individual disposition. Do not bulk-rebase/merge.
+
+---
+## W1 D02 correction pending — 16 December 2026
+
+PR #1625 fixed the trusted identity read transaction leak only. Standalone `check_scope_access_as()` still opens a facade-owned transaction and opts into STAGED, contrary to D02-W1-EC02-004. PR #1629 is open to require committed-only standalone audit. W1 remains OPEN/BLOCKING W2.

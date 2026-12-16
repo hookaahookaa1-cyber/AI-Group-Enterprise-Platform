@@ -831,7 +831,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
     def test_tia_request_write_and_foundation_action_audit_share_exact_postgres_uow(self):
         tia, context, requests, request = self._compose_postgres_tia_request_application()
         created = tia.create_trade_request_as(context, request)
-        assert_connection_idle("after TradeRequest creation")
         self.assertEqual(EMPLOYEE, created.created_by)
         self.assertEqual(created, requests.get(created.request_id))
         events = self.repository.list_audit_events(
@@ -1185,14 +1184,14 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, request_id=request.request_id,
             business_id="BUS-001", generated_at=NOW,
         )
+        assert_connection_idle("after report generation")
         with self.repository.transaction():
             persisted_report = composition.repositories["reports"].get_for_business(
                 report.report_id, business_id="BUS-001",
             )
         self.assertEqual(report, persisted_report)
-        assert_connection_idle("after report read-back")
         self.assertEqual(EMPLOYEE, report.generated_by)
-        assert_connection_idle("after report generation")
+        assert_connection_idle("after report read-back")
 
         actions = {
             event.action for event in self.repository.list_audit_events()

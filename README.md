@@ -994,3 +994,9 @@ Base main before this W0 traceability batch: `0f67adafc59de51366c268598ee55d2353
 ## Latest W0 current-main checkpoint — after PR #1636
 
 Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys, no duplicate IDs, and 66/73 direct AD mappings. Seven architecture-level requirement-elaboration gaps remain (AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072). The W0 source register now links TR-BASE-069..073 to the corresponding approved architecture scopes and records explicit no-inference dispositions for the remaining seven. PR #1636 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push workflow runs were returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+---
+## Latest W0 current-main checkpoint — after PR #1637
+
+Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. The W0 source register §6.151 now records bounded code/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. D05 legal, D08 marketing-rights, D03 research-provenance, D07 business-case and TIA RFQ/offer primitives are partial only; none closes the seven remaining direct AD gaps. The matrix remains 73 rows / 73 unique keys and 66/73 direct AD mappings. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push workflow run was returned. W0 remains ACTIVE / NOT CLOSED.

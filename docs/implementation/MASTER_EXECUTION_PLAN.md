@@ -1812,7 +1812,7 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 ## W0 remaining work after source/read-path and workflow mapping — 2026-12-06
 
 - W0 repository/source/read-path mapping and buyer-to-opportunity traceability matrix are now recorded in the canonical source register. The register explicitly corrects the D07 OpportunityRecord inventory and identifies current service authorization limits.
-- DEC-TIA-DATA-001 and its relationship to DEC-GROUP-004 are merged in PR #1000. PR #1002's read/audit and functional ownership/classification mapping and PR #1003's buyer-to-opportunity traceability matrix are also merged. Exact-head Final Enterprise Batch Acceptance runs for PRs #1000, #1002 and #1003 each passed with 983 tests, 0 failures, 0 errors and 0 skipped; TIA tests are excluded from that batch.
+- DEC-TIA-DATA-001 and its relationship to DEC-GROUP-004 are merged in PR #1000. PR #1002's read/audit and functional ownership/classification mapping and PR #1003's buyer-to-opportunity traceability matrix are also merged. Exact-head Final Enterprise Batch Acceptance runs for PRs #1000, #1002 and #1003 each passed with 983 tests, 0 failures, 0 errors and 0 skipped; the final one-shot D01–D09 acceptance sub-suite excludes TIA; the overall Final Enterprise Batch includes selected TIA API/schema/contract tests from that batch.
 - Remaining W0 work is now bounded to: (1) confirm any manual/external physical asset/warehouse source or confirm the implementation gap; (2) scan Company Factory/Blueprint/digital-asset records for reusable resource sources; (3) complete D06 finance-control and D05 contract/document read paths; (4) finish source freshness/completeness and evidence requirements; (5) reconcile all read/search/bulk producer paths against D02 audit and exact-scope tests; and (6) preserve OPEN status for named Data Owner/Steward/Custodian and sensitivity policy until the authorized process resolves them.
 - No runtime changes are authorized by this W0 documentation work. W1 remains OPEN / BLOCKING W2.
 
@@ -2318,7 +2318,7 @@ W0 §6.122 now maps named source files and tests against both Owner-approved spe
 
 - **AD-047:** generic governed task/workforce and finance components exist. The task model and lifecycle support one assignee; no Owner+VP dual-dashboard publication with atomic one-claim primitive is evidenced in the inspected implementation. No dedicated travel/visit/itinerary/field-operation domain lifecycle or dedicated AD-047 test suite was identified. Reusable foundations are partial only.
 - **AD-057:** TIA source-evidence, claim-assessment, counterparty and offer records/tests exist. They do not implement product/lot/unit identity, serialization, genealogy, custody events/transfers or product-level traceability reconciliation. No dedicated AD-057 test suite was identified.
-- Exact named code/test paths, bounded dispositions and inspection limits are in W0 §6.122. The Enterprise Batch run at PR #1039 exact head passed 995 D01–D09/shared-foundation tests; TIA tests are excluded, so this does not provide AD-057 test evidence or AD-specific acceptance.
+- Exact named code/test paths, bounded dispositions and inspection limits are in W0 §6.122. The Enterprise Batch run at PR #1039 exact head passed 995 D01–D09/shared-foundation tests; the final one-shot D01–D09 acceptance sub-suite excludes TIA; the overall Final Enterprise Batch includes selected TIA API/schema/contract tests, so this does not provide AD-057 test evidence or AD-specific acceptance.
 
 Next W0 step is to assess whether the missing domain lifecycles are required for current TIA scope or can be staged/deferred under the approved architecture, without silently inventing new scope or creating duplicate task/evidence systems. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
@@ -4023,7 +4023,7 @@ Clarification to the #1625 entry: it fixed the implicit PostgreSQL transaction l
 
 Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
 
-Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, selected TIA API/schema/contract modules included; final one-shot D01–D09 sub-suite excludes TIA); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
 
 #1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.
 
@@ -4050,3 +4050,24 @@ Next W1 batch must therefore be a single integrated outcome:
 4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
 5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
 6. only then expand the same proven composition pattern to the remaining services.
+
+---
+## TIA candidate-promotion authorization ordering — PR #1631 merged
+
+Current main code commit: `a38e4c97a163139524a197c31ff9355147f3e514`.
+
+PR #1631 moved the `tia.counterparty.create` standalone Foundation authorization check in `TIAApplication.decide_discovery_candidate_as()` before the candidate-promotion write transaction. The candidate status transition, counterparty creation and TIA audit write remain inside the same write UoW. The API test Foundation double now rejects authorization when its SQLite connection is already in a transaction; test fixtures commit manually seeded candidates before a new request.
+
+Exact-head PR #1631 evidence:
+- TIA Operational Acceptance: 49 passed — `49884929968`
+- Final Enterprise Batch: 1,055 passed — `49884929985`
+- PostgreSQL Conformance: 519 passed — `49884930437`
+- TIA DB2-L AST: `49884930507`
+- W1 D05 AST: `49884930075`
+- Project Activity Ledger: `49884930244`
+- Post-merge W1 D05 AST: `49885281893`
+- Post-merge Activity Ledger: `49885281905`
+
+**Test-scope clarification:** the 1,055-test Final Enterprise Batch includes selected TIA API/schema/contract modules as well as shared Group tests. Its final one-shot D01–D09 acceptance sub-suite explicitly excludes TIA; do not describe the entire batch as excluding all TIA tests. The dedicated TIA Operational Acceptance workflow separately passed 49 tests. This still does not include live provider/market research or supplier contact.
+
+This is an internal authorization-ordering correction, not TIA production activation. W1/#521, DB2-L/#1358 and TIA production/#455 remain open/gated.

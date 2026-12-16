@@ -82,6 +82,7 @@ on:
       - "tests/test_tia_postgres_model_usage_audit.py"
       - "tests/test_tia_postgres_reconciliation.py"
       - "tests/test_tia_postgres_logical_replication.py"
+      - "docs/implementation/TIA_DB3_SUPABASE_NEON_RESILIENCE_ACCEPTANCE_2026-12-15.md"
       - "tests/test_platform_postgres_usage.py"
       - "tests/test_tia_postgres_agent_task_store.py"
       - "tests/test_tia_postgres_discovery_tool_adapter.py"

@@ -103,7 +103,7 @@ This checkpoint is a reconciliation artifact, not a phase exit, production appro
 
 ### PR #1530 freshness check
 
-PR #1530 has historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` (PostgreSQL conformance 495; Enterprise Batch 1,055; Activity Ledger success). Comparison with current main `cdea11025d35bb75efb107d4356cb0900e1c3e30` is DIVERGED: the PR head is 13 commits ahead and 79 commits behind. Its diff remains limited to the disposable logical-replication test, PostgreSQL workflow and DB3 documentation, but it must be rebased/refreshed and exact-head checks rerun before merge. A review comment was posted on PR #1530; it remains open and unmerged.
+PR #1530 had historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` (PostgreSQL conformance 495; Enterprise Batch 1,055; Activity Ledger success). Comparison with current main `25240f7b358c1f00acd7d2ce0fcf160b74e19164` was DIVERGED: 13 commits ahead / 82 behind. The stale PR was closed as superseded (not merged); its bounded test/workflow/doc slice was freshly ported and merged through PR #1590.
 
 
 ## 10. Post-merge current-main checkpoint — 16 December 2026

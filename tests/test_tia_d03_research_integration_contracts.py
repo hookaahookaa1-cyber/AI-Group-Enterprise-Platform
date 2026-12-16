@@ -51,6 +51,40 @@ class D03ReadContractTests(unittest.TestCase):
                 {}, "coverage-v1",
             )
 
+    def test_source_coverage_metadata_is_deeply_immutable_and_detached(self):
+        original = {
+            "countries": ["Peru", "Morocco"],
+            "details": {"products": ["crude fish oil"]},
+        }
+        source = ResearchSourceMetadata(
+            "SRC-1", 1, "approved", self.scope, "tier_1", "research",
+            original, "source-v1",
+        )
+
+        original["countries"].append("China")
+        original["details"]["products"].append("coal")
+        self.assertEqual(source.coverage["countries"], ("Peru", "Morocco"))
+        self.assertEqual(source.coverage["details"]["products"], ("crude fish oil",))
+        with self.assertRaises(TypeError):
+            source.coverage["new"] = "value"
+        with self.assertRaises(TypeError):
+            source.coverage["details"]["new"] = "value"
+
+    def test_source_coverage_metadata_rejects_opaque_mutable_values(self):
+        class MutableValue:
+            pass
+
+        with self.assertRaisesRegex(ValueError, "unsupported mutable or opaque value"):
+            ResearchSourceMetadata(
+                "SRC-1", 1, "approved", self.scope, "tier_1", "research",
+                {"opaque": MutableValue()}, "source-v1",
+            )
+        with self.assertRaisesRegex(ValueError, "mapping keys must be strings"):
+            ResearchSourceMetadata(
+                "SRC-1", 1, "approved", self.scope, "tier_1", "research",
+                {1: "not-json-like"}, "source-v1",
+            )
+
     def test_version_fields_require_positive_integers_not_booleans_or_floats(self):
         with self.assertRaisesRegex(ValueError, "source_version must be a positive integer"):
             ResearchSourceMetadata(

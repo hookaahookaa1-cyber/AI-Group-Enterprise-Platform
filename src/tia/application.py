@@ -15,7 +15,7 @@ from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 
 from tia.companies.models import CounterpartyProfile
-from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
+from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
@@ -24,7 +24,6 @@ from tia.evidence.repository import TIAEvidenceRepository
 from tia.requests.models import TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.repository import TradeRequestRepository, TradeRequestConcurrencyConflict
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.verification.service import CounterpartyVerificationService
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionService
@@ -70,7 +69,7 @@ class TIAApplication:
         foundation,
         *,
         trade_requests: TradeRequestRepository,
-        counterparties: SQLiteCounterpartyRepository,
+        counterparties: CounterpartyRepository,
         evidence: TIAEvidenceRepository,
         discovery: DiscoveryIngestionService,
         verification: CounterpartyVerificationService,

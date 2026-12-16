@@ -16177,3 +16177,14 @@
 - Merge commit: 4c5213fec3d15be3bd05e4cf56cad3665e848593
 
 <!-- activity-event:pull_request:edited:5874623059:bdc77a41b52bf4f938b1ed9ae3a706a4ed2f8ed7 -->
+
+## 2026-12-16T21:38:08.909Z — PR #1644 closed: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 95bf7741df95e3da5ff70d7f7bfd29cc877da2a8
+- Base: main
+- Merged: true
+- Merge commit: 796aadf07e7c6ec19d9749ea577b6617285bbfe0
+
+<!-- activity-event:pull_request:closed:5874270740:95bf7741df95e3da5ff70d7f7bfd29cc877da2a8 -->

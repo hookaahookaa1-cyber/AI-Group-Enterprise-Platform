@@ -914,3 +914,8 @@ Dependencies remain:
 5. TIA production composition and operational acceptance after Group gates.
 
 AI Group remains the full multi-company platform; TIA is an AI Group-created and managed operating business consuming shared services. Do not reverse this dependency or narrow the platform to TIA.
+
+---
+## Current-main PR stack disposition — 16 December 2026
+
+The current main baseline is `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 decision PR #1627 ported three delegated design baselines and preserved the W0 checklist update. Four stale W0 drafts (#1258/#1260/#1261/#1259) and superseded W1 PR #1623 were closed unmerged after preservation/correction. Ten older drafts remain non-mergeable and are not dependencies or accepted scope. Reconcile only unique current findings; no bulk rebase/merge. Itemized statuses are in the W0 baseline register §8.

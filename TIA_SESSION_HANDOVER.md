@@ -1056,3 +1056,9 @@ W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2
 ## Latest W0/TIA handover checkpoint — after PR #1636
 
 Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1636 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge push workflow runs were returned. The corrected matrix has 73 rows / 73 unique keys, 66/73 direct AD mappings and seven remaining source-backed requirement-elaboration gaps: AD-061/062/063/068/070/071/072. The W0 source register links TR-BASE-069..073 to their exact successor-source sections. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no production readiness is implied.
+
+
+---
+## Latest W0/TIA handover checkpoint — after PR #1637
+
+Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push workflow run was returned. W0 source register §6.151 records bounded source/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. Partial D05 legal, D08 creative-asset rights, D03 research provenance, D07 venture/business-case and TIA RFQ/offer primitives do not establish full architecture implementations. Seven direct AD requirement-elaboration gaps remain. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no production readiness is implied.

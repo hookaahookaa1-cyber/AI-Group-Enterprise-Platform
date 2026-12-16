@@ -12454,3 +12454,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/foundation-trusted-identity-read-uow-20261216:752b651efb23a743f76f5ebd82fd8127b3b143b8 -->
+
+## 2026-12-16T18:49:44.465Z — Push to refs/heads/fix/foundation-trusted-identity-read-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7c5bccbea9d` fix: close trusted identity reads within Foundation unit of work
+
+<!-- activity-event:push:f7c5bccbea9d816f911d7a91096e16e0cd9b179c -->

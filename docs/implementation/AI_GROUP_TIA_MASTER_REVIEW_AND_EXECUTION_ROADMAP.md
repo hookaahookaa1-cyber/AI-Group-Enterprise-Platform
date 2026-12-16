@@ -338,3 +338,8 @@ Four stale W0 PRs (#1258/#1260/#1261/#1259) were closed unmerged after their use
 ## Current repository checkpoint after W0 consolidation
 
 Current main is `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after PR #1627. That PR changed documentation only; the source-code baseline for the AD-001..AD-015 blob freshness audit remains `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The latest current-main PR stack disposition is in W0 baseline register §8.
+
+---
+## W1 D02 standalone authorization correction pending — 16 December 2026
+
+PR #1625 fixes the implicit PostgreSQL read transaction in trusted identity validation, but the standalone `check_scope_access_as()` facade still opens its own transaction and opts into STAGED. D02 permits STAGED only when the protected operation itself is in the same caller-owned UoW. PR #1629 is open to restore COMMITTED-only standalone authorization; do not treat W1 as corrected or accepted until its exact-head checks pass and it merges.

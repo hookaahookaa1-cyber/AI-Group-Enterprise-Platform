@@ -13953,3 +13953,13 @@
 - First line: ## TIA authorization-ordering regression fixed — PR #1631 merged
 
 <!-- activity-event:comment:7783130981 -->
+
+## 2026-12-16T19:31:44.805Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7783134181
+- First line: TIA integration follow-up: PR #1631 merged as `a38e4c97a163139524a197c31ff9355147f3e514`. It moved the `tia.counterparty.create` standalone Foundation authorization check out of the candidate-promotion write transaction, preserving the #162
+
+<!-- activity-event:comment:7783134181 -->

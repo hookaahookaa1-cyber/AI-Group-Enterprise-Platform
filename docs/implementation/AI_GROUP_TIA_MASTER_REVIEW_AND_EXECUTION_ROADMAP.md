@@ -353,7 +353,7 @@ PR #1625 fixed the PostgreSQL implicit transaction leak in `_trusted_employee_id
 
 Exact-head PR #1629 checks on `b0b7b22318d7232630cfe7f748b73cc273a466dc`:
 - PostgreSQL Conformance: 519 passed — `49881699151`
-- Final Enterprise Batch: 1,055 passed, 0 failures/errors/skips — `49881699559` (D01–D09/shared; TIA tests excluded)
+- Final Enterprise Batch: 1,055 passed, 0 failures/errors/skips — `49881699559` (1,055 total tests; selected TIA API/schema/contract modules included; the final one-shot D01–D09 sub-suite excludes TIA)
 - Project Activity Ledger — `49881699185`
 - DB2-L AST Census — `49881699339`
 - W1 D05 AST Census — `49881699182`
@@ -389,3 +389,24 @@ Next W1 batch must therefore be a single integrated outcome:
 4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
 5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
 6. only then expand the same proven composition pattern to the remaining services.
+
+---
+## TIA candidate-promotion authorization ordering — PR #1631 merged
+
+Current main code commit: `a38e4c97a163139524a197c31ff9355147f3e514`.
+
+PR #1631 moved the `tia.counterparty.create` standalone Foundation authorization check in `TIAApplication.decide_discovery_candidate_as()` before the candidate-promotion write transaction. The candidate status transition, counterparty creation and TIA audit write remain inside the same write UoW. The API test Foundation double now rejects authorization when its SQLite connection is already in a transaction; test fixtures commit manually seeded candidates before a new request.
+
+Exact-head PR #1631 evidence:
+- TIA Operational Acceptance: 49 passed — `49884929968`
+- Final Enterprise Batch: 1,055 passed — `49884929985`
+- PostgreSQL Conformance: 519 passed — `49884930437`
+- TIA DB2-L AST: `49884930507`
+- W1 D05 AST: `49884930075`
+- Project Activity Ledger: `49884930244`
+- Post-merge W1 D05 AST: `49885281893`
+- Post-merge Activity Ledger: `49885281905`
+
+**Test-scope clarification:** the 1,055-test Final Enterprise Batch includes selected TIA API/schema/contract modules as well as shared Group tests. Its final one-shot D01–D09 acceptance sub-suite explicitly excludes TIA; do not describe the entire batch as excluding all TIA tests. The dedicated TIA Operational Acceptance workflow separately passed 49 tests. This still does not include live provider/market research or supplier contact.
+
+This is an internal authorization-ordering correction, not TIA production activation. W1/#521, DB2-L/#1358 and TIA production/#455 remain open/gated.

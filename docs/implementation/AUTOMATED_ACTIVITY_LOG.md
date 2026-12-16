@@ -9778,3 +9778,14 @@
 - `a146b6f6801d` fix(tia): enforce dependency-closed planning frontier
 
 <!-- activity-event:push:a146b6f6801d1e9423a2a781eac6eeef7d9d4dfb -->
+
+## 2026-12-16T06:51:58.615Z — PR #1608 closed: fix(tia): enforce dependency-closed planning frontier completions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 097f1cbe7f2f09f584c38277fe13539dbc83d9e0
+- Base: main
+- Merged: true
+- Merge commit: a146b6f6801d1e9423a2a781eac6eeef7d9d4dfb
+
+<!-- activity-event:pull_request:closed:5859566400:097f1cbe7f2f09f584c38277fe13539dbc83d9e0 -->

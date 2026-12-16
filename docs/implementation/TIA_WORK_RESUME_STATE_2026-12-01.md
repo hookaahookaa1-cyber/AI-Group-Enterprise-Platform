@@ -2217,13 +2217,13 @@ Exact-head evidence: TIA Runtime 242 passed; Final Enterprise Batch 1,055 passed
  
 ## Current continuation checkpoint — 16 December 2026
 
-This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585 merged).
+This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `51faca97709d394cda36cce463eda429c546dc7d` (PR #1588 merged).
 
 - W0 ACTIVE / NOT CLOSED.
 - W1/#521 OPEN / BLOCKING W2. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 durable denial-gap remain OPEN. W2–W7 NOT ACCEPTED.
 - TIA DB2-L/#1358 OPEN; TIA production/#455 OPEN/GATED; product-requirement write decision #1575 pending. Existing product-requirement assessment API remains read-only.
 - ADR-003 already approves Cloud Run as the initial runtime target. D02 owns technical runtime/API/worker composition; D01 owns operational coordination/readiness; Foundation owns identity/authorization/approvals/governed secrets. Actual external GCP environment and deployed composition remain UNKNOWN.
-- WP-E local/CI packaging merged in PR #1587 as `cdea11025d35bb75efb107d4356cb0900e1c3e30`; implementation head `e38e37e2420637a21bd520cc13b5070d6b5fcb19`. Exact-head focused workflow #49683967629 passed 15 tests and Docker build; Final Enterprise Batch #49683967525 passed 1,055 tests; PostgreSQL conformance #49683967636 passed 506 tests; TIA Agent Runtime, Audit Witness, both AST Census workflows and Activity Ledger succeeded.
+- WP-E local/CI packaging merged in PR #1587 as `cdea11025d35bb75efb107d4356cb0900e1c3e30`; follow-up Cloud Run shutdown-budget hardening merged in PR #1588 as `51faca97709d394cda36cce463eda429c546dc7d`. PR #1588 exact-head #49684586483 passed 16 focused tests + Docker build; Final Enterprise Batch #49684586569 passed 1,055 tests; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded. API shutdown is now 8 seconds default / 9 seconds maximum.
 - The new API/worker commands require explicit trusted factory injection. No production factory, PostgreSQL TIA worker composition, cloud resource, credential, billing, IAM grant, provider activation or deployment is included.
 - PR #1530 remains open but diverged: 13 commits ahead / 77 behind current main; do not merge before refresh/rebase and exact-head CI.
 - Canonical reconciliation: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`; WP-E note: `docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md`.

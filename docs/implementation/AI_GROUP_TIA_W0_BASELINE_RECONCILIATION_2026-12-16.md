@@ -475,3 +475,11 @@ The five original project documents are historical inception seed lineage and ar
 ## W0 traceability integrity checkpoint — 16 December 2026
 
 Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys. Six duplicate copies of TR-BASE-051..056 were removed after byte-identical comparison; five source-grounded rows TR-BASE-069..073 were added from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 scope. Direct AD mapping is 66/73; seven remaining IDs are explicitly dispositioned in §5.1 as architecture-level requirement-elaboration gaps, not N/A. AD-049 and AD-059 are mapped by TR-BASE-071 and TR-BASE-073 respectively, but neither has proven operating implementation. No implementation or gate acceptance is claimed.
+
+
+---
+## Post-PR #1636 exact-main checkpoint — 16 December 2026
+
+Current repository `main`: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb` (PR #1636 squash merge). PR #1636 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` workflow runs were returned for the merge SHA, so no post-merge CI pass is claimed.
+
+The current TRACEABILITY_MATRIX has 73 rows / 73 unique keys, no duplicate IDs, and 66/73 direct AD mappings. TR-BASE-069..072 map the Owner-approved AD-037/042/043/044 specifications; TR-BASE-073 maps the Owner-approved AD-059 bounded scope. Seven direct-AD requirement-elaboration gaps remain: AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 and AD-072. AD-049 and AD-059 mappings do not establish operating implementation. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.

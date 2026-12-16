@@ -12683,3 +12683,11 @@
 - `c1b0072b81f4` docs: add current-main W0 source register addendum
 
 <!-- activity-event:push:c1b0072b81f49a1badb143f070676f7d737d0414 -->
+
+## 2026-12-16T18:59:29.092Z — Push to refs/heads/docs/w0-baseline-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `303502d0d2df` docs: record W0 evidence baseline in W0_EXIT_READINESS_CHECKLIST_2026-12-07.md
+
+<!-- activity-event:push:303502d0d2dfcacb9280efed500d76573ec4ec5f -->

@@ -103,9 +103,9 @@ The current-main review found: legal due-obligations and invoice lists use fixed
 - [ ] Complete exact source → requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational evidence mapping.
 
 ### Source and evidence freshness
-- [ ] Restore the five primary Project source documents named in README (Master Project Specification, Appendix A, Organizational & Leadership Manual, Implementation Master Blueprint, Architecture Master Register) to the current Project Files listing.
+- [x] Owner clarification (16 Dec 2026): the five original project documents are inception seed lineage superseded by maintained repository successor records; restoration is not required and their absence is not a W0 blocker.
 - [ ] Refresh the W0 source register beyond its latest AD-specific source/test addendum §6.150 (AD-015, 10 Dec 2026).
-- [ ] Reconcile this 7 Dec checklist against all later current-main changes and the new W0 evidence register.
+- [x] Reconcile this historical 7 Dec checklist against the 16 Dec current-main W0 baseline and current-main addendum; later evidence supersedes stale checklist wording.
 - [ ] Recalculate progress from evidence-grade work packages; prior percentages remain provisional.
 
 ### Current W1 correction
@@ -146,3 +146,9 @@ The current W1 D05 AST/source census v5 records 43 source-level `require_scope` 
 No production source callsite currently opts into `allow_staged=True`; the staged adapter methods/tests exist, but no proven production protected operation combines its write and Foundation audit event in the same caller-owned Workforce UoW. This is a composition and transaction-boundary gap, not a missing unit test.
 
 The next integrated W1 batch must establish the real Group API/worker composition root, bind the 38 injected authorizers and six AccessController callers to concrete Foundation implementations and active permission IDs, select one concrete protected operation with a same-connection UoW, and prove committed/staged/denial/lost-ack/rollback/restart/recovery semantics. No generic callback API or blanket staged permission should be introduced.
+
+
+---
+## Current-main W0 traceability correction — 16 December 2026
+
+This 7 December checklist is retained as historical lineage and is superseded by the 16 December W0 baseline register and current-main addendum where wording conflicts. The five inception seed documents do not need restoration. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys; duplicate copies of TR-BASE-051..056 were removed only after confirming byte-identical text. Four approved architecture specifications have direct trace keys TR-BASE-069..072, and the Owner-approved AD-059 scope has TR-BASE-073. Seven AD IDs remain explicit requirement-elaboration gaps, not N/A: AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 and AD-072. AD-049 and AD-059 are mapped for bounded scope but their operating implementations remain unevidenced. W0 remains ACTIVE / NOT CLOSED.

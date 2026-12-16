@@ -16122,3 +16122,14 @@
 - `bdc77a41b52b` test(tia): reject split research-link database in PostgreSQL composition
 
 <!-- activity-event:push:bdc77a41b52bf4f938b1ed9ae3a706a4ed2f8ed7 -->
+
+## 2026-12-16T21:35:10.433Z — PR #1645 synchronize: feat(tia): add explicit PostgreSQL HTTP composition factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bdc77a41b52bf4f938b1ed9ae3a706a4ed2f8ed7
+- Base: main
+- Merged: false
+- Merge commit: 01ff8d4ea7461ab4e294d8e7482601c6ec99e61e
+
+<!-- activity-event:pull_request:synchronize:5874623059:bdc77a41b52bf4f938b1ed9ae3a706a4ed2f8ed7 -->

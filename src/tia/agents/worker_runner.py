@@ -85,12 +85,6 @@ def main() -> int:
     worker_id = os.environ.get("AI_GROUP_WORKER_ID", "").strip()
     if not worker_id or len(worker_id) > 160:
         raise RuntimeConfigurationError("AI_GROUP_WORKER_ID must be set to a non-empty value <=160 characters")
-    factory = load_factory(
-        os.environ.get("AI_GROUP_TIA_WORKER_FACTORY"),
-        setting_name="AI_GROUP_TIA_WORKER_FACTORY",
-    )
-    runtime = factory()
-    validate_managed_runtime(runtime)
     batch_size = env_int(
         "AI_GROUP_WORKER_BATCH_SIZE", os.environ.get("AI_GROUP_WORKER_BATCH_SIZE"),
         default=1, minimum=1, maximum=100,
@@ -99,6 +93,26 @@ def main() -> int:
         "AI_GROUP_WORKER_POLL_SECONDS", os.environ.get("AI_GROUP_WORKER_POLL_SECONDS"),
         default=2.0, minimum=0.1, maximum=300.0,
     )
+    factory = load_factory(
+        os.environ.get("AI_GROUP_TIA_WORKER_FACTORY"),
+        setting_name="AI_GROUP_TIA_WORKER_FACTORY",
+    )
+    runtime = factory()
+    try:
+        validate_managed_runtime(runtime)
+    except Exception:
+        close = getattr(runtime, "close", None)
+        if callable(close):
+            try:
+                result = close()
+                if inspect.isawaitable(result):
+                    asyncio.run(result)
+            except Exception:
+                logger.error(
+                    "worker factory cleanup failed",
+                    extra={"event": "tia.worker.factory.cleanup_failed", "outcome": "error"},
+                )
+        raise
     asyncio.run(_serve(runtime, worker_id=worker_id, batch_size=batch_size, poll_seconds=poll_seconds))
     return 0
 

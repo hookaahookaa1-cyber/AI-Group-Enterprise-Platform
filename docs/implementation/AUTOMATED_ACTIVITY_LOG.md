@@ -15804,3 +15804,11 @@
 - `c16096627897` test(tia): correct repository-port and split-connection fixtures
 
 <!-- activity-event:push:c160966278970a7a4e0c6189d5e6c7767144fada -->
+
+## 2026-12-16T21:24:18.593Z — Push to refs/heads/tia/driver-neutral-service-contracts-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `66e38a1b769e` test(api): expose Foundation business lookup port on test double
+
+<!-- activity-event:push:66e38a1b769e09b9392759c110dd82e3c59ff358 -->

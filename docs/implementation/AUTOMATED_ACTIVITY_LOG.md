@@ -15812,3 +15812,14 @@
 - `66e38a1b769e` test(api): expose Foundation business lookup port on test double
 
 <!-- activity-event:push:66e38a1b769e09b9392759c110dd82e3c59ff358 -->
+
+## 2026-12-16T21:24:20.713Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3346ad79d1cf99d527aa6cde6d0d2b1ccfd8b6f8
+- Base: main
+- Merged: false
+- Merge commit: da79ee4c3197762d38a13efc25d8c7e5604330a6
+
+<!-- activity-event:pull_request:synchronize:5874270740:3346ad79d1cf99d527aa6cde6d0d2b1ccfd8b6f8 -->

@@ -2,6 +2,12 @@ import { FormEvent, useState } from "react";
 import { tiaApi, TIADiscoveryCandidate, TIATradeRequest, TIATradeRequestInput } from "./api";
 
 const split = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
+const safeHttpUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
+  } catch { return null; }
+};
 
 export default function TIAWorkspace() {
   const [groupId, setGroupId] = useState("");
@@ -146,7 +152,7 @@ export default function TIAWorkspace() {
           {discovery.map(item => <tr key={item.candidate_id}>
             <td><b>{item.legal_name}</b><small>{item.candidate_id}</small></td>
             <td>{item.country}<small>{item.roles.join(", ")}</small></td>
-            <td><a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name}</a></td>
+            <td>{safeHttpUrl(item.source_url) ? <a href={safeHttpUrl(item.source_url) ?? undefined} target="_blank" rel="noopener noreferrer">{item.source_name}</a> : item.source_name}</td>
             <td><span className="pill">{item.status}</span></td>
             <td>{item.status.toLowerCase() === "pending" || item.status.toLowerCase() === "discovered"
               ? <div className="tia-actions"><button className="text-button" disabled={loading} onClick={() => void decide(item, "accept")}>Accept</button><button className="text-button" disabled={loading} onClick={() => void decide(item, "reject")}>Reject</button></div>

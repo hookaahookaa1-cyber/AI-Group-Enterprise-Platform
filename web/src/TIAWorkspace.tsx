@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { tiaApi, TIADiscoveryCandidate, TIATradeRequest, TIATradeRequestInput } from "./api";
+import TIACommercialWorkflow from "./TIACommercialWorkflow";
 
 const split = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
 const safeHttpUrl = (value: string) => {
@@ -16,6 +17,8 @@ export default function TIAWorkspace() {
   const [requests, setRequests] = useState<TIATradeRequest[]>([]);
   const [selected, setSelected] = useState<TIATradeRequest | null>(null);
   const [discovery, setDiscovery] = useState<TIADiscoveryCandidate[]>([]);
+  const [counterpartyId, setCounterpartyId] = useState<string | null>(null);
+  const [counterpartyName, setCounterpartyName] = useState("");
   const [title, setTitle] = useState("");
   const [productName, setProductName] = useState("");
   const [grade, setGrade] = useState("");
@@ -40,7 +43,7 @@ export default function TIAWorkspace() {
       const result = await tiaApi.requests(business);
       setRequests(result.items);
       if (selected && !result.items.some(item => item.request_id === selected.request_id)) {
-        setSelected(null); setDiscovery([]);
+        setSelected(null); setDiscovery([]); setCounterpartyId(null); setCounterpartyName("");
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to load TIA requests.");
@@ -67,7 +70,7 @@ export default function TIAWorkspace() {
       setTitle(""); setProductName(""); setGrade(""); setSupplierCountries("");
       setOriginCountries(""); setTargetCountries(""); setTransitCountries("");
       setBuyerCountry(""); setDestinationCountry(""); setDestinationPorts("");
-      setSelected(created); setDiscovery([]);
+      setSelected(created); setDiscovery([]); setCounterpartyId(null); setCounterpartyName("");
       const result = await tiaApi.requests(businessId.trim());
       setRequests(result.items);
       setNotice(`Request ${created.request_id} created in Foundation-authorized Business scope.`);
@@ -77,7 +80,7 @@ export default function TIAWorkspace() {
   }
 
   async function openRequest(item: TIATradeRequest) {
-    setSelected(item); setDiscovery([]); setError(""); setNotice("");
+    setSelected(item); setDiscovery([]); setCounterpartyId(null); setCounterpartyName(""); setError(""); setNotice("");
     setLoading(true);
     try {
       const result = await tiaApi.discoveryCandidates(item.request_id, item.scope.business_id);
@@ -96,6 +99,10 @@ export default function TIAWorkspace() {
       const result = await tiaApi.decideCandidate(selected.request_id, item.candidate_id, selected.scope.business_id, decision);
       setDiscovery(current => current.map(candidate => candidate.candidate_id === item.candidate_id
         ? { ...candidate, status: result.status } : candidate));
+      if (decision === "accept" && result.counterparty_id) {
+        setCounterpartyId(result.counterparty_id);
+        setCounterpartyName(item.legal_name);
+      }
       setNotice(decision === "accept"
         ? `Candidate accepted. Counterparty: ${result.counterparty_id ?? "not returned"}.`
         : "Candidate rejected.");
@@ -169,5 +176,10 @@ export default function TIAWorkspace() {
           </tr>)}
         </tbody></table></div>}
     </div>}
+    {selected && counterpartyId && <TIACommercialWorkflow
+      requestId={selected.request_id} counterpartyId={counterpartyId}
+      groupId={selected.scope.group_id} companyId={selected.scope.company_id}
+      businessId={selected.scope.business_id} counterpartyName={counterpartyName}
+    />}
   </section>;
 }

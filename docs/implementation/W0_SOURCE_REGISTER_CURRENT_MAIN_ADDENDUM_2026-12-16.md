@@ -141,3 +141,9 @@ Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Correct
 ## 8. Post-PR #1636 current-main checkpoint — 16 December 2026
 
 Current repository `main`: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. PR #1636 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` runs were returned. The matrix now has 73 rows / 73 unique keys, no duplicates, 66/73 direct AD mappings and seven explicit source-backed requirement-elaboration gaps: AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 and AD-072. TR-BASE-073 maps only the Owner-approved AD-059 risk-indicator/evidence/escalation scope; no production screening or investigation is implied. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## 9. AD-061–072 source/test evidence refresh — 16 December 2026
+
+Current main before this batch: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded source/test evidence for the seven remaining direct AD gaps. Partial D05 legal, D08 marketing-rights, D03 research-provenance, D07 business-case and TIA RFQ/offer workflows are not full AD-061/062/063/068/072 implementations. Bounded inspection found no dedicated AD-070 franchise or AD-071 institutional-relations service/test lifecycle. No new TR-BASE row was invented. W0 remains ACTIVE / NOT CLOSED.

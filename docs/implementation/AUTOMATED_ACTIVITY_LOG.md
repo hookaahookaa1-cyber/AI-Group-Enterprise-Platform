@@ -11571,3 +11571,11 @@
 - Merge commit: 607794721938e412a0ccfa4b80237db80ea9733b
 
 <!-- activity-event:pull_request:synchronize:5869346357:49dc1068c3416b6ffc892e8e5c81ecddd8b6d78e -->
+
+## 2026-12-16T16:37:27.829Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c40a6d4aac1b` docs(tia): document full internal commercial workspace
+
+<!-- activity-event:push:c40a6d4aac1b797c4c7b5d3eb65e6e2aff7c1776 -->

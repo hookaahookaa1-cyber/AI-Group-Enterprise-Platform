@@ -986,7 +986,7 @@ A developer-only runner and runbook now expose the existing deterministic Crude 
 
 - PR #1620 merged to main: `c24ef55b762fede3dc142f2ce139f3bb0c249b8a`; exact PR head `23ee1493b9ff15cfb0149b3a6f7379f69347baa4`.
 - Added the commercial continuation after PR #1619: structured manual offer intake linked to evidence, explicit-input landed-cost/margin scenario, manual evidence-linked risk review, and persisted report generation/display. Existing evidence/verification and internal RFQ approval handoff remain in the same journey.
-- Exact-head dashboard E2E, dashboard build, Final Enterprise Batch and Project Activity Ledger checks all succeeded. Post-merge Project Activity Ledger succeeded. Post-merge build/E2E runs were still in progress when recorded.
+- Exact-head dashboard E2E, dashboard build, Final Enterprise Batch and Project Activity Ledger checks all succeeded. Post-merge Project Activity Ledger succeeded. Post-merge dashboard build and E2E both passed (runs `49849660069` and `49849659770`); post-merge Activity Ledger also passed (`49849659844`).
 - E2E uses browser fixtures; it is not evidence of live DB persistence or production service. Supplier/source authenticity is not inferred; FX and costs are operator inputs; incomplete costs stay incomplete; no supplier dispatch occurs.
 - The older reconciliation note below stating that the Owner Dashboard has no commercial workspace is superseded by PRs #1619/#1620. The safe production-composition boundary remains unchanged.
 - W1/#521 and DB2-L/#1358 remain blockers; production/#455 remains gated. No live provider, external messaging, credential/spend, migration, cutover or deployment was authorized.

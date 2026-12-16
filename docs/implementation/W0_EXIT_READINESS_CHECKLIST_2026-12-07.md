@@ -152,3 +152,9 @@ The next integrated W1 batch must establish the real Group API/worker compositio
 ## Current-main W0 traceability correction — 16 December 2026
 
 This 7 December checklist is retained as historical lineage and is superseded by the 16 December W0 baseline register and current-main addendum where wording conflicts. The five inception seed documents do not need restoration. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys; duplicate copies of TR-BASE-051..056 were removed only after confirming byte-identical text. Four approved architecture specifications have direct trace keys TR-BASE-069..072, and the Owner-approved AD-059 scope has TR-BASE-073. Seven AD IDs remain explicit requirement-elaboration gaps, not N/A: AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 and AD-072. AD-049 and AD-059 are mapped for bounded scope but their operating implementations remain unevidenced. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Post-PR #1636 current-main addendum — 16 December 2026
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The five inception seed documents remain historical lineage and do not require restoration. The corrected matrix has 73 rows / 73 unique keys; 66/73 AD IDs are directly mapped; seven source-backed requirement-elaboration gaps remain (AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072). TR-BASE-069..073 are linked from the W0 source register to their source sections. W0 remains ACTIVE / NOT CLOSED; exact-head checks passed on PR #1636, but no post-merge push workflow run was returned.

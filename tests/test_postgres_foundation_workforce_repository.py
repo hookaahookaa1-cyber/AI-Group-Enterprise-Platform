@@ -354,7 +354,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIs(app.sessions, self.repository.identity_session_store)
         self.assertEqual(0, self.connection.info.transaction_status)
 
-    def test_foundation_application_authenticates_authorizes_and_revokes_on_postgres(self):
+    def test_foundation_application_authenticates_fails_closed_without_audit_receipt_and_revokes_on_postgres(self):
         self.seed_workforce()
         self.seed_permission()
         issuer = "https://workload.example"
@@ -392,7 +392,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual("IDENT-001", context.principal.principal_id)
         self.assertIsNotNone(context.session_id)
 
-        app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
         app.revoke_current_session_as(
             context, reason="postgres_workload_authorization_acceptance",
         )
@@ -402,7 +403,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertFalse(session.active)
         actions = [event.action for event in self.repository.list_audit_events()]
         self.assertIn("identity.workload.authentication.success", actions)
-        self.assertIn(PERMISSION, actions)
+        self.assertNotIn(PERMISSION, actions)
         self.assertIn("identity_session.revoke_self", actions)
 
         with self.assertRaises(AuthenticationError):

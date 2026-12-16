@@ -676,8 +676,15 @@ class FoundationApplication:
         self, context: TrustedRequestContext, *, permission: str, scope: Scope,
     ) -> None:
         """Authorize a trusted principal against an exact Group/Company/Business scope."""
-        employee_id = self._trusted_employee_id(context)
-        self.access.require_scope(employee_id, permission, scope)
+        # Keep the authorization snapshot and its audit receipt in one atomic
+        # repository unit of work. PostgreSQL reports the receipt as staged until
+        # this transaction commits; the controller accepts that only for a
+        # repository that explicitly guarantees staged-append atomicity.
+        with self.repository.transaction():
+            employee_id = self._trusted_employee_id(context)
+            self.access.require_scope(
+                employee_id, permission, scope, allow_staged=True,
+            )
 
     def grant_scoped_permission_as_owner(
         self, context: TrustedRequestContext, *, grant_id: str,

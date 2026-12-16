@@ -1006,3 +1006,9 @@ Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. The W0 source register
 ## W0 Owner decision gaps — after PR #1638
 
 Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven unresolved direct AD scopes are summarized in [W0 Owner Decision Gap Register](docs/implementation/W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). This is a decision brief only; no architecture decision or requirement is invented. W0 remains ACTIVE / NOT CLOSED pending explicit Owner dispositions and the complete source-to-code/test/CI/operations crosswalk.
+
+
+---
+## W0 governance decision check — after PR #1639
+
+Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The W0 Owner Decision Gap Register records that a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD found no explicit decision reference for AD-061/062/063/068/070/071/072. Broader decisions may still apply and require Owner confirmation; no requirements are inferred. W0 remains ACTIVE / NOT CLOSED.

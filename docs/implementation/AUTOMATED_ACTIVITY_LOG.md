@@ -14179,3 +14179,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49888077894:1:success -->
+
+## 2026-12-16T19:46:21.560Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffd75714caa8` docs: clarify successor records supersede seed specifications (#1634)
+
+<!-- activity-event:push:ffd75714caa809c690f76771c40aba3763b37d18 -->

@@ -179,9 +179,8 @@ class ScopedService:
     def authorize(self, actor_id, permission, scope):
         self.authorizer.require_scope(actor_id, permission, scope)
 
-class Factory:
-    def build(self):
-        return ScopedService(authorizer=object())
+def build_service():
+    return ScopedService(authorizer=object())
 """,
                 encoding="utf-8",
             )

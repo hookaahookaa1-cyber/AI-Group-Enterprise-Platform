@@ -158,3 +158,9 @@ This 7 December checklist is retained as historical lineage and is superseded by
 ## Post-PR #1636 current-main addendum — 16 December 2026
 
 Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The five inception seed documents remain historical lineage and do not require restoration. The corrected matrix has 73 rows / 73 unique keys; 66/73 AD IDs are directly mapped; seven source-backed requirement-elaboration gaps remain (AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072). TR-BASE-069..073 are linked from the W0 source register to their source sections. W0 remains ACTIVE / NOT CLOSED; exact-head checks passed on PR #1636, but no post-merge push workflow run was returned.
+
+
+---
+## Post-PR #1637 current-main addendum — 16 December 2026
+
+Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded source/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. Partial D05/D08/D03/D07/TIA primitives do not close the seven remaining direct AD requirement-elaboration gaps. PR #1637 exact-head checks passed; no post-merge push workflow run was returned. W0 remains ACTIVE / NOT CLOSED.

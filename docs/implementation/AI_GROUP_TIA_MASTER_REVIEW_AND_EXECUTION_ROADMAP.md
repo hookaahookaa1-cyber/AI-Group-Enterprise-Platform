@@ -91,21 +91,23 @@ Known assets to reuse rather than rebuild:
 - Existing PostgreSQL adapters and tests are partial evidence, not a complete production Foundation/TIA composition.
 - Existing Company Factory classification/blueprint/preflight assets must be reconciled and extended, not recreated.
 
-### Current PR #1623 blocker
+### Superseded PR #1623 and completed standalone-audit corrections
 
-PR #1623 was open at exact head `e1954ba1d0d5913d26122d3be65f94248bc3903d`. Exact-head checks: Project Activity Ledger, W1 workload-auth tests, W1 D05 census, DB2-L AST census, W1 EC-06 and Final Enterprise Batch passed; PostgreSQL Conformance failed (518 passed, 1 failed) in `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`, raising `AuditAppendNotConfirmedError`.
+PR #1623 was closed unmerged and superseded. Its PostgreSQL failure was traced to trusted identity/session reads leaving an implicit PostgreSQL transaction active before the audit append. PR #1625 corrected the trusted-read transaction boundary; PR #1629 then restored the accepted D02 distinction by making standalone `check_scope_access_as()` require a durable COMMITTED receipt and reject caller-owned transactions.
 
-- [ ] Correct the failed PostgreSQL authorization/audit path.
-- [ ] Preserve the accepted D02 rule: STAGED receipt is permitted only when the protected operation itself remains in the same caller-owned Workforce UoW; standalone authorization requires durable COMMITTED audit.
-- [ ] Rerun every required check on the final exact PR head.
-- [ ] Verify post-merge Activity Ledger and relevant W1 census separately if merged.
+PR #1629 merged as `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. Its exact-head checks passed: PostgreSQL Conformance 519; Final Enterprise Batch 1,055 passed (D01–D09/shared suite; TIA tests excluded); Project Activity Ledger; DB2-L AST; W1 D05 AST; W1 workload-auth audit; W1 EC-06 Owner Registry. Post-merge W1 D05 census and Activity Ledger also passed.
+
+- [x] Correct the standalone PostgreSQL authorization/audit path through #1625 and #1629.
+- [x] Preserve the D02 rule: STAGED is restricted to the same caller-owned Foundation Workforce UoW that contains the protected write; standalone authorization requires COMMITTED.
+- [x] Verify exact-head checks and post-merge Activity Ledger/W1 D05 census.
+- [ ] Implement and prove a concrete production protected-operation UoW; no production source callsite currently opts into STAGED.
 - [ ] Do not claim W1 closure.
 
 ## 6. Dependency-ordered integrated execution plan
 
 ### Batch 0 — W0: establish the single source of truth
 - [ ] Freeze current main SHA, branches, open PRs, issues, checks and merge relationships.
-- [ ] Reconcile PRs #1598–#1623 as merged, open, corrected, superseded or blocked.
+- [ ] Reconcile PRs #1598–#1629 as merged, open, corrected, superseded or blocked.
 - [ ] Build the AD-001–AD-073 → requirement → owner/SoR → implementation → tests → operational evidence crosswalk from the actual primary Project sources.
 - [ ] Mark every item DONE / PARTIAL / BLOCKED / NOT STARTED / SUPERSEDED / N/A.
 - [ ] Refresh Master Execution Plan, Phase Tracker and Dependency Map to one exact checkpoint.
@@ -271,7 +273,7 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 
 ## 10. Immediate next actions
 
-1. [ ] Correct PR #1623 PostgreSQL conformance failure while preserving D02 staged/committed audit boundaries.
+1. [x] Correct the PR #1623 PostgreSQL failure through merged PRs #1625 and #1629; continue with the remaining production protected-operation UoW and Foundation composition gaps.
 2. [ ] Complete Batch 0: reconcile all active/merged PRs and source documents, especially AD-001–AD-073.
 3. [ ] Refresh Master Execution Plan, Phase Tracker and Dependency Map to one exact checkpoint.
 4. [ ] Build W1 closure batch around production-reachable Foundation composition and protected-operation UoW.
@@ -295,14 +297,14 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 ---
 ## Batch 0 — repository evidence findings, 16 December 2026
 
-**Current main baseline:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`.  
+**Latest repository main checkpoint:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. **Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.  
 **Detailed evidence register:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 - [x] 73/73 AD IDs confirmed in Owner capability register.
 - [x] 73/73 AD IDs confirmed in Department-to-Architecture Traceability.
 - [x] 74 traceability rows and 68 unique TR-BASE IDs counted; TR-BASE-051..056 appear twice.
 - [x] 60/73 AD IDs are directly referenced in the base traceability matrix; 13 need requirement-level disposition.
-- [x] Main repository baseline refreshed after PR #1625 merge.
+- [x] Main repository and planning documents refreshed through PR #1629; latest documentation checkpoint is `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`.
 - [ ] Restore the five primary Project source specifications named in README to the current Project Files listing.
 - [ ] Reconcile the six repeated TR rows and 13 missing direct AD mappings.
 - [ ] Refresh the per-AD source/test/CI inventory beyond W0 §6.150 (AD-015, 10 Dec).
@@ -347,7 +349,7 @@ PR #1625 fixes the implicit PostgreSQL read transaction in trusted identity vali
 ---
 ## Final W1 D02 standalone authorization status — 16 December 2026
 
-**Current main:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
+**Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. **Latest repository main checkpoint:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`.
 
 PR #1625 fixed the PostgreSQL implicit transaction leak in `_trusted_employee_id()`. PR #1629 then restored the D02 boundary in `check_scope_access_as()`: standalone authorization rejects caller-owned transactions, does not open a facade-owned transaction, and calls `require_scope()` with default `allow_staged=False`, requiring a durable COMMITTED audit receipt. The PostgreSQL regression test makes the staged append method unavailable during standalone authorization and confirms exactly one persisted allowed event.
 
@@ -389,3 +391,13 @@ Next W1 batch must therefore be a single integrated outcome:
 4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
 5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
 6. only then expand the same proven composition pattern to the remaining services.
+
+
+---
+## Repository checkpoint after PR #1629 documentation synchronization — 16 December 2026
+
+- Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentation synchronization commit).
+- Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 merge).
+- PR #1623: CLOSED unmerged / SUPERSEDED. PR #1625 and #1629: MERGED.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
+- The next W1 engineering outcome is the concrete production-reachable Foundation composition and protected-operation UoW, not another standalone authorization patch.

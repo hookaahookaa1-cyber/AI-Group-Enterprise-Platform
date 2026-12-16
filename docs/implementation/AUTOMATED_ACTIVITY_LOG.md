@@ -12887,3 +12887,11 @@
 - Merge commit: f59f54c89d4e1ec8ce630af6cfb481f006357490
 
 <!-- activity-event:pull_request:synchronize:5872088518:4cbb6eb63485d7997724189b26ece4cdb0164db8 -->
+
+## 2026-12-16T19:07:09.914Z — Push to refs/heads/docs/w0-delegated-domain-decisions-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d9e25db1ab3` docs: correct AD evidence blob drift counts
+
+<!-- activity-event:push:1d9e25db1ab387cc4afa64a40d9df6785bc342fd -->

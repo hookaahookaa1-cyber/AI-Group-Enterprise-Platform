@@ -26,3 +26,28 @@
 .coverage-gaps small{font-size:10px;color:#c5ad7f}
 @media(max-width:900px){.coverage-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.coverage-query{grid-template-columns:1fr}.coverage-query .refresh{width:100%}.coverage-summary{grid-template-columns:1fr 1fr}.coverage-source-head{align-items:flex-start;flex-direction:column}}
+
+.tia-scope-form,.tia-intake-form{display:grid;gap:11px;padding:16px;background:#142033;border:1px solid #263750;border-radius:10px;margin:14px 0 20px}
+.tia-scope-form{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}
+.tia-intake-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tia-scope-form label,.tia-intake-form label{display:flex;flex-direction:column;gap:7px;color:#91a3bc;font-size:11px;min-width:0}
+.tia-scope-form input,.tia-intake-form input,.tia-intake-form select{width:100%;min-width:0;background:#0f1a2a;border:1px solid #30435e;color:#e8edf6;padding:10px 11px;border-radius:7px;font:inherit;font-size:12px}
+.tia-scope-form input:focus,.tia-intake-form input:focus,.tia-intake-form select:focus{outline:2px solid #4c88ed;outline-offset:1px}
+.tia-intake-form button{grid-column:1/-1;justify-self:start}
+.tia-workspace-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.tia-request-list{display:grid;gap:8px;max-height:560px;overflow:auto}
+.tia-request-card{display:flex;flex-direction:column;gap:7px;text-align:left;padding:13px;background:#121e30;border:1px solid #263750;border-radius:9px;color:#c4d0e0;cursor:pointer;font:inherit}
+.tia-request-card:hover,.tia-request-card.selected{border-color:#4c88ed;background:#172a43}
+.tia-request-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tia-request-card-top b{font-size:12px;color:#edf3fc}
+.tia-request-card small{font-size:10px;color:#8295ae}
+.tia-detail{margin-top:28px}
+.tia-request-facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.tia-request-facts span{font-size:10px;color:#b8c7dc;padding:8px 10px;background:#142033;border:1px solid #263750;border-radius:7px}
+.tia-candidate-table{min-width:780px}
+.tia-candidate-table a{color:#8eb8ff;text-decoration:none}
+.tia-candidate-table a:hover{text-decoration:underline}
+.tia-actions{display:flex;gap:8px;align-items:center}
+.tia-success{padding:12px 14px;margin:12px 0;background:#17352f;border:1px solid #28604f;border-radius:8px;color:#a7e4ce;font-size:11px}
+@media(max-width:1000px){.tia-workspace-grid{grid-template-columns:1fr}.tia-scope-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.tia-scope-form,.tia-intake-form{grid-template-columns:1fr}.tia-scope-form button,.tia-intake-form button{width:100%}.tia-intake-form button{grid-column:auto}}

@@ -80,3 +80,93 @@ export const api = {
       },
     ),
 };
+
+
+export type TIATradeRequest = {
+  request_id: string;
+  scope: { group_id: string; company_id: string | null; business_id: string };
+  title: string;
+  buyer_mode: string;
+  product: { product_name: string; grade_or_intended_use: string | null; other_requirements: string[] };
+  target_countries: string[];
+  annual_quantity_tonnes: string | null;
+  destination_ports: string[];
+  trade_type: string;
+  supplier_countries: string[];
+  origin_countries: string[];
+  buyer_country: string | null;
+  destination_country: string | null;
+  transit_countries: string[];
+  selected_operational_modules: string[];
+  open_questions: string[];
+  status: string;
+  version: number;
+  created_at: string;
+  completeness: { missing_fields: string[]; open_questions: string[] };
+};
+
+export type TIADiscoveryCandidate = {
+  candidate_id: string; request_id: string; legal_name: string; country: string;
+  roles: string[]; source_url: string; source_name: string; discovered_at: string;
+  website_url: string | null; status: string;
+};
+
+export type TIATradeRequestInput = {
+  scope: { group_id: string; company_id?: string | null; business_id: string };
+  title: string;
+  buyer_mode: "buyer_first";
+  product: { product_name: string; grade_or_intended_use?: string | null };
+  trade_type: "export" | "import" | "cross_trade" | "unspecified";
+  supplier_countries: string[];
+  origin_countries: string[];
+  target_countries: string[];
+  transit_countries: string[];
+  buyer_country?: string | null;
+  destination_country?: string | null;
+  destination_ports: string[];
+};
+
+function csrfToken(): string {
+  const prefix = "__Host-ai_group_csrf=";
+  const cookie = document.cookie.split(";").map(item => item.trim()).find(item => item.startsWith(prefix));
+  if (!cookie) throw new Error("A valid Foundation session and CSRF cookie are required for this action.");
+  return decodeURIComponent(cookie.slice(prefix.length));
+}
+
+async function post<T>(path: string, body: unknown, statusMessages: Partial<Record<number, string>> = {}): Promise<T> {
+  const token = csrfToken();
+  const response = await fetch(path, {
+    method: "POST", credentials: "same-origin", cache: "no-store",
+    headers: { Accept: "application/json", "Content-Type": "application/json", "x-csrf-token": token },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    if (statusMessages[response.status]) throw new Error(statusMessages[response.status]);
+    if (response.status === 401) throw new Error("Sign in with an authorized Foundation account to continue.");
+    if (response.status === 403) throw new Error("Foundation denied this action or its CSRF check failed.");
+    if (response.status === 404) throw new Error("The TIA API is not mounted in this environment.");
+    if (response.status === 409) throw new Error("The record changed or conflicts with an existing record. Refresh and retry.");
+    throw new Error(`Request failed (${response.status}). Please review the supplied fields.`);
+  }
+  return response.json() as Promise<T>;
+}
+
+export const tiaApi = {
+  requests: (businessId: string) =>
+    get<{ items: TIATradeRequest[]; count: number }>(
+      `/api/v1/tia/requests?business_id=${encodeURIComponent(businessId)}&limit=200`,
+      { 401: "Sign in with an authorized Foundation session to view TIA requests.", 403: "The current session cannot read this Business scope.", 503: "Foundation identity or TIA composition is unavailable." },
+    ),
+  createRequest: (payload: TIATradeRequestInput) =>
+    post<TIATradeRequest>("/api/v1/tia/requests", payload),
+  discoveryCandidates: (requestId: string, businessId: string) =>
+    get<{ items: TIADiscoveryCandidate[]; count: number }>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/discovery-candidates?business_id=${encodeURIComponent(businessId)}&limit=200`,
+      { 401: "Sign in with an authorized Foundation session to view discovery candidates.", 403: "The current session cannot read this request or Business scope.", 404: "The TIA request or discovery-candidate API was not found.", 503: "Foundation identity or TIA composition is unavailable." },
+    ),
+  decideCandidate: (requestId: string, candidateId: string, businessId: string, decision: "accept" | "reject") =>
+    post<{ candidate_id: string; request_id: string; status: string; counterparty_id: string | null }>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/discovery-candidates/${encodeURIComponent(candidateId)}/decision?business_id=${encodeURIComponent(businessId)}`,
+      { decision },
+    ),
+};

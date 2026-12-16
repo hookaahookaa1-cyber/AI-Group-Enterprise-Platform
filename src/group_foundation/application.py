@@ -676,6 +676,19 @@ class FoundationApplication:
         self, context: TrustedRequestContext, *, permission: str, scope: Scope,
     ) -> None:
         """Authorize a trusted principal against an exact Group/Company/Business scope."""
+        # A staged receipt is safe only when this method owns the outermost
+        # transaction. A caller-owned transaction could still roll back after
+        # this method returned an allowed decision.
+        connection = getattr(self.repository, "connection", None)
+        connection_info = getattr(connection, "info", None)
+        if (
+            connection_info is not None
+            and getattr(connection_info, "transaction_status", 0) != 0
+        ):
+            raise AuditAppendNotConfirmedError(
+                "Scoped authorization requires an idle repository connection"
+            )
+
         # Keep the authorization snapshot and its audit receipt in one atomic
         # repository unit of work. PostgreSQL reports the receipt as staged until
         # this transaction commits; the controller accepts that only for a

@@ -170,3 +170,75 @@ export const tiaApi = {
       { decision },
     ),
 };
+
+
+export type TIAEvidenceRecord = {
+  evidence_id: string; subject_type: string; subject_id: string; claim_key: string;
+  source_url: string; source_name: string; collected_at: string; observation: string;
+  polarity: string; source_published_at: string | null; source_context: string;
+};
+export type TIAVerificationRecord = {
+  check_id: string; counterparty_id: string; criterion_key: string; outcome: string;
+  evidence_ids: string[]; rationale: string; reviewed_by: string; reviewed_at: string;
+};
+export type TIARFQRecord = {
+  rfq_id: string; request_id: string; counterparty_id: string; subject: string;
+  body: string; status: string; approval_request_id: string | null;
+  requested_quantity_tonnes: string; requested_delivery_terms: string; destination_port: string;
+};
+
+export type TIAEvidenceInput = {
+  scope: { group_id: string; company_id?: string | null; business_id: string };
+  subject_type: "counterparty";
+  subject_id: string;
+  claim_key: string;
+  source_url: string;
+  source_name: string;
+  collected_at: string;
+  observation: string;
+  polarity: "supports" | "contradicts" | "neutral";
+};
+export type TIAVerificationInput = {
+  criterion_key: string;
+  outcome: "confirmed" | "not_confirmed" | "inconclusive";
+  evidence_ids: string[];
+  rationale: string;
+};
+export type TIARFQInput = {
+  scope: { group_id: string; company_id?: string | null; business_id: string };
+  request_id: string;
+  counterparty_id: string;
+  subject: string;
+  body: string;
+  requested_quantity_tonnes: string;
+  requested_delivery_terms: string;
+  destination_port: string;
+  requested_documents: string[];
+};
+
+export const tiaCommercialApi = {
+  listEvidence: (counterpartyId: string, businessId: string) =>
+    get<{ items: TIAEvidenceRecord[]; count: number }>(
+      `/api/v1/tia/counterparties/${encodeURIComponent(counterpartyId)}/evidence?business_id=${encodeURIComponent(businessId)}&limit=200`,
+      { 401: "Sign in with an authorized Foundation session to view counterparty evidence.", 403: "The current session cannot read this counterparty or Business scope.", 404: "The counterparty was not found in this Business scope." },
+    ),
+  addEvidence: (payload: TIAEvidenceInput) =>
+    post<TIAEvidenceRecord>("/api/v1/tia/evidence", payload),
+  listVerifications: (counterpartyId: string, businessId: string) =>
+    get<{ items: TIAVerificationRecord[]; count: number }>(
+      `/api/v1/tia/counterparties/${encodeURIComponent(counterpartyId)}/verifications?business_id=${encodeURIComponent(businessId)}&limit=200`,
+      { 401: "Sign in with an authorized Foundation session to view verification checks.", 403: "The current session cannot read this counterparty or Business scope.", 404: "The counterparty was not found in this Business scope." },
+    ),
+  recordVerification: (counterpartyId: string, businessId: string, payload: TIAVerificationInput) =>
+    post<TIAVerificationRecord>(
+      `/api/v1/tia/counterparties/${encodeURIComponent(counterpartyId)}/verifications?business_id=${encodeURIComponent(businessId)}`,
+      payload,
+    ),
+  createRFQ: (payload: TIARFQInput) =>
+    post<TIARFQRecord>("/api/v1/tia/rfqs", payload),
+  submitRFQForApproval: (rfqId: string, businessId: string) =>
+    post<TIARFQRecord>(
+      `/api/v1/tia/rfqs/${encodeURIComponent(rfqId)}/submit-for-approval?business_id=${encodeURIComponent(businessId)}`,
+      {},
+    ),
+};

@@ -54,7 +54,7 @@ These are internal design/decision records only. They do not authorize runtime, 
 ---
 ## AD-001–AD-015 evidence blob freshness check — 16 December 2026
 
-A current-main recursive Git tree comparison against the 12 per-AD evidence records for AD-001..AD-015 found 91 source/test path references: 80 references still match their recorded blob SHA, 11 references point to changed blobs, and none of the referenced paths are missing. After deduplicating shared path references, the changed set is 8 unique files:
+A current-main recursive Git tree comparison against the 12 per-AD evidence records for AD-001..AD-015 found 91 source/test path references: 81 references still match their recorded blob SHA, 10 references point to changed blobs, and none of the referenced paths are missing. After deduplicating shared path references, the changed set is 9 unique files:
 
 - `src/group_foundation/repository.py`
 - `src/group_foundation/sqlite_repository.py`
@@ -66,6 +66,6 @@ A current-main recursive Git tree comparison against the 12 per-AD evidence reco
 - `tests/test_platform_unit_of_work.py`
 - `tests/test_approval_workflow.py`
 
-Correction: the evidence-reference count is not the unique-file count; `tests/test_platform_backup.py` appears in AD-006 and AD-013. The changed unique-file set therefore contains 9 listed paths, with shared references deduplicated. (The per-AD evidence crosswalk records the exact references.)
+The difference between 10 changed references and 9 unique files is that `tests/test_platform_backup.py` appears in both AD-006 and AD-013.
 
 The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 D01–D09/shared enterprise tests; TIA tests are excluded. Project Activity Ledger `49879655661` passed. This does not claim all changed files or all AD-specific modules were individually exercised.

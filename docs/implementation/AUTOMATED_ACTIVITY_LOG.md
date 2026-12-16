@@ -12675,3 +12675,11 @@
 - `3e614970bff7` docs: reconcile OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md with W0 baseline
 
 <!-- activity-event:push:3e614970bff78a4230436344ccca9f644ac6cff2 -->
+
+## 2026-12-16T18:59:13.346Z — Push to refs/heads/docs/w0-baseline-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c1b0072b81f4` docs: add current-main W0 source register addendum
+
+<!-- activity-event:push:c1b0072b81f49a1badb143f070676f7d737d0414 -->

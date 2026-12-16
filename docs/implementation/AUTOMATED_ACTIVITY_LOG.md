@@ -6999,3 +6999,13 @@
 - First line: WP-E local/CI packaging has advanced under the Owner clarification and ADR-003 (Cloud Run target already approved; D02 technical runtime/API/worker ownership; D01 operational readiness; Foundation retains identity/authorization/secrets). PR
 
 <!-- activity-event:comment:7754662547 -->
+
+## 2026-12-16T00:32:15.330Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7754664047
+- First line: WP-E PR #1587 adds only a portable process/lifecycle shell for the TIA worker: an explicit injected factory must return `worker.run_once(...)` plus `close()`, with bounded batches, SIGTERM/SIGINT batch-boundary drain and managed-resource cl
+
+<!-- activity-event:comment:7754664047 -->

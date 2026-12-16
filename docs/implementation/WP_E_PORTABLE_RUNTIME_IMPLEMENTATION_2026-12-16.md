@@ -2,7 +2,7 @@
 
 **Branch:** \`tia/wp-e-portable-runtime-20261216\`  
 **Base:** \`fbb047cad88b2a37bfa6362f3564f873e5097004\`  
-**Status:** PR #1587 open; exact-head local/CI acceptance passed (not production acceptance)  
+**Status:** PR #1587 merged; local/CI acceptance passed (not production acceptance)  
 **Scope:** local/CI packaging and process lifecycle only; no deployed composition or cloud resource.
 
 ## 1. Governing decisions and ownership
@@ -42,7 +42,7 @@ This is a process/lifecycle contract, not a production TIA worker composition. C
 ## 4. Runtime behavior
 
 - API host defaults to \`0.0.0.0\`; port defaults to 8080 and honors explicit \`AI_GROUP_API_PORT\` before platform \`PORT\`.
-- API graceful shutdown defaults to 30 seconds and is bounded to 1–600 seconds.
+- API graceful shutdown defaults to 8 seconds and is bounded to 1–9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM-to-SIGKILL window. See https://docs.cloud.google.com/run/docs/container-contract.
 - Worker batch size is bounded to 1–100; poll interval is bounded to 0.1–300 seconds.
 - Worker identity is an explicit operational lease label (\`AI_GROUP_WORKER_ID\`), not an authentication credential or Foundation principal.
 - SIGTERM/SIGINT sets a stop event. An in-flight \`run_once\` batch is allowed to complete; the loop does not start another batch and closes the managed runtime. A host hard-kill still relies on the underlying lease-expiry/recovery contract.
@@ -71,6 +71,8 @@ Exact-head CI must pass:
 After this slice passes, the next safe WP-E work is to add a local synthetic API factory and managed worker harness only if it reuses existing reference services without implying production composition. Actual TIA service composition remains dependent on #521 and #1358. The production Cloud Run deployment is a separate Owner approval gate.
 
 
-## Post-reconciliation validation note
+## Post-merge follow-up — Cloud Run shutdown budget
 
-After the above code-snapshot checks passed, PR #1586 was merged and its documentation reconciliation was merged into this branch through a two-parent sync commit. No runtime source, tests, Dockerfile or package configuration changed in that sync. The current PR head must still complete its own required checks before merge; the successful code-snapshot runs above are not represented as checks on a later head.
+PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. A follow-up hardening patch bounds Uvicorn graceful shutdown to 8 seconds by default and 9 seconds maximum, because Cloud Run documents a 10-second SIGTERM grace period before SIGKILL. The follow-up is being validated separately; it does not change the scope or acceptance of the merged WP-E package.
+
+This remains local/CI packaging only. No production factory, Cloud Run resource, IAM/secret binding, credential, billing, provider activation or deployment is included.

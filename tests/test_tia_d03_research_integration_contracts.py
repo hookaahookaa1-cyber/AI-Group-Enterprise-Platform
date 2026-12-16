@@ -4,7 +4,14 @@ import unittest
 
 from group_foundation.models import Scope
 from tia.research_integration.contracts import (
-    ResearchReadOutcome, ResearchReadPage, ResearchSourceMetadata, SourceCoverageQuery,
+    D03EvidenceStatus,
+    ResearchCoverageAssertionReference,
+    ResearchEvidenceReference,
+    ResearchProjectReference,
+    ResearchReadOutcome,
+    ResearchReadPage,
+    ResearchSourceMetadata,
+    SourceCoverageQuery,
 )
 from tia.research_integration.link_repository import (
     ResearchProjectLink, ResearchProjectLinkConflict, SQLiteResearchProjectLinkRepository,
@@ -42,6 +49,48 @@ class D03ReadContractTests(unittest.TestCase):
             ResearchSourceMetadata(
                 "SRC-1", 1, "draft", self.scope, "tier_1", "research",
                 {}, "coverage-v1",
+            )
+
+    def test_version_fields_require_positive_integers_not_booleans_or_floats(self):
+        with self.assertRaisesRegex(ValueError, "source_version must be a positive integer"):
+            ResearchSourceMetadata(
+                "SRC-1", True, "approved", self.scope, "tier_1", "research",
+                {}, "source-v1",
+            )
+        with self.assertRaisesRegex(ValueError, "project_version must be a positive integer"):
+            ResearchProjectReference("PROJ-1", 1.5, "active", self.scope)
+        with self.assertRaisesRegex(ValueError, "version must be a positive integer"):
+            ResearchEvidenceReference(
+                "EVD-1", "PROJ-1", "SRC-1", False, D03EvidenceStatus.CAPTURED,
+                self.scope, "https://example.test", "object://evidence/1",
+                "a" * 64, "source-v1", "Publisher", "Title",
+                "2026-12-01", "2026-12-02T00:00:00Z",
+            )
+
+    def test_coverage_assertion_evidence_refs_require_non_empty_unique_string_ids(self):
+        values = dict(
+            assertion_id="COV-1", source_id="SRC-1", source_version=1,
+            assertion_version=1, scope=self.scope, dimension="geography",
+            coverage_disposition="supported", claim_label="Country coverage",
+            freshness_state="unknown", status="approved", version=1,
+        )
+        with self.assertRaisesRegex(ValueError, "non-empty string IDs"):
+            ResearchCoverageAssertionReference(**values, evidence_refs=("EVD-1", " "))
+        with self.assertRaisesRegex(ValueError, "non-empty string IDs"):
+            ResearchCoverageAssertionReference(**values, evidence_refs=("EVD-1", 7))
+        with self.assertRaisesRegex(ValueError, "must be unique"):
+            ResearchCoverageAssertionReference(**values, evidence_refs=("EVD-1", "EVD-1"))
+
+    def test_read_page_requires_boolean_terminal_proof_and_valid_optional_tokens(self):
+        with self.assertRaisesRegex(ValueError, "terminal_page must be boolean"):
+            ResearchReadPage(
+                ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1", None,
+                None, "false", "cursor-2", (),
+            )
+        with self.assertRaisesRegex(ValueError, "next_cursor must be non-empty text"):
+            ResearchReadPage(
+                ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1", None,
+                None, False, " ", (),
             )
 
     def test_coverage_query_rejects_empty_or_duplicate_values(self):

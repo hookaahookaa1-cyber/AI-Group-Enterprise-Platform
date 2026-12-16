@@ -57,8 +57,12 @@ class ResearchLayerTask:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if not isinstance(self.depends_on, tuple) or len(set(self.depends_on)) != len(self.depends_on):
-            raise ValueError("depends_on must be a unique immutable tuple")
+        if (
+            not isinstance(self.depends_on, tuple)
+            or any(not isinstance(item, str) or not item.strip() for item in self.depends_on)
+            or len(set(self.depends_on)) != len(self.depends_on)
+        ):
+            raise ValueError("depends_on must be a unique immutable tuple of non-empty task IDs")
         if self.source_ids:
             raise ValueError("the planning-only layer planner cannot select source IDs")
         if self.disposition is not ResearchTaskDisposition.DRAFT:
@@ -160,7 +164,9 @@ class TIALayeredResearchPlanDraft:
         for task_id in ids:
             visit(task_id)
 
-        if not isinstance(self.blocking_gaps, tuple) or any(not isinstance(gap, str) or not gap for gap in self.blocking_gaps):
+        if not isinstance(self.blocking_gaps, tuple) or any(
+            not isinstance(gap, str) or not gap.strip() for gap in self.blocking_gaps
+        ):
             raise ValueError("blocking_gaps must contain non-empty strings")
         if any(task.execution_enabled or task.source_ids for task in self.tasks):
             raise ValueError("a planning draft cannot enable execution or select sources")

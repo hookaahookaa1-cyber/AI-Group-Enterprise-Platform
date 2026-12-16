@@ -413,7 +413,7 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
   await expect(page.getByText(/Evidence recorded: EVD-COMM-1/)).toBeVisible();
 
   await page.locator(".tia-evidence-item input").check();
-  await page.getByLabel("Rationale").fill("Synthetic evidence only; further independent authority is required.");
+  await page.getByLabel("Rationale", { exact: true }).first().fill("Synthetic evidence only; further independent authority is required.");
   await page.getByRole("button", { name: "Record verification" }).click();
   await expect(page.getByText(/Verification recorded: CHK-COMM-1/)).toBeVisible();
 

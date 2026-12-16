@@ -1093,9 +1093,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             business_id="BUS-001", occurred_at=NOW,
         )
         self.assertEqual(RFQStatus.READY_FOR_APPROVAL, submitted_rfq.status)
-        approval = self.repository.get_approval_request(
-            submitted_rfq.approval_request_id,
-        )
+        with self.repository.transaction():
+            approval = self.repository.get_approval_request(
+                submitted_rfq.approval_request_id,
+            )
         self.assertEqual(ApprovalRequestStatus.SUBMITTED, approval.status)
 
         offer = tia.receive_offer_as(context, Offer(

@@ -13752,3 +13752,11 @@
 - Merge commit: 2020f7989ea6756d458aacff1801fae2a6ac1cfa
 
 <!-- activity-event:pull_request:synchronize:5872496637:2474036d46ba7449bba578d2b919448c8583c9aa -->
+
+## 2026-12-16T19:27:53.775Z — Push to refs/heads/fix/tia-candidate-acceptance-auth-before-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2474036d46ba` test: initialize authorization checks on Foundation facade
+
+<!-- activity-event:push:2474036d46ba7449bba578d2b919448c8583c9aa -->

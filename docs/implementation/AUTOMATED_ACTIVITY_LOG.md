@@ -16537,3 +16537,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49914399190:1:success -->
+
+## 2026-12-16T21:56:07.774Z — Push to refs/heads/tia/postgres-full-journey-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4172609b7971` test(tia): keep journey repository reads inside Foundation UoW
+
+<!-- activity-event:push:4172609b79716d05d6f7e2f0ba9fada3f1a28249 -->

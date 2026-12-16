@@ -274,7 +274,7 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 ## 10. Immediate next actions
 
 1. [x] Correct the PR #1623 PostgreSQL failure through merged PRs #1625 and #1629; continue with the remaining production protected-operation UoW and Foundation composition gaps.
-2. [ ] Complete Batch 0: reconcile all active/merged PRs and source documents, especially AD-001–AD-073.
+2. [ ] Complete Batch 0: reconcile all active/merged PRs and current successor records, especially AD-001–AD-073.
 3. [ ] Refresh Master Execution Plan, Phase Tracker and Dependency Map to one exact checkpoint.
 4. [ ] Build W1 closure batch around production-reachable Foundation composition and protected-operation UoW.
 5. [ ] Complete DB2-L persistence/outbox/recovery inventory before runtime cutover.
@@ -305,7 +305,7 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 - [x] 74 traceability rows and 68 unique TR-BASE IDs counted; TR-BASE-051..056 appear twice.
 - [x] 60/73 AD IDs are directly referenced in the base traceability matrix; 13 need requirement-level disposition.
 - [x] Main repository and planning documents refreshed through PR #1629; latest documentation checkpoint is `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`.
-- [ ] Restore the five primary Project source specifications named in README to the current Project Files listing.
+- [x] Confirm the five inception documents are historical seed lineage superseded by current repository successor records; no restoration is required.
 - [ ] Reconcile the six repeated TR rows and 13 missing direct AD mappings.
 - [ ] Refresh the per-AD source/test/CI inventory beyond W0 §6.150 (AD-015, 10 Dec).
 - [ ] Produce exact source→requirement→AD→SoR→code→test→CI→integration→operations evidence for every applicable architecture.
@@ -342,9 +342,9 @@ Four stale W0 PRs (#1258/#1260/#1261/#1259) were closed unmerged after their use
 Current main is `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after PR #1627. That PR changed documentation only; the source-code baseline for the AD-001..AD-015 blob freshness audit remains `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The latest current-main PR stack disposition is in W0 baseline register §8.
 
 ---
-## W1 D02 standalone authorization correction pending — 16 December 2026
+## Historical W1 D02 standalone authorization checkpoint — superseded by merged PR #1629
 
-PR #1625 fixes the implicit PostgreSQL read transaction in trusted identity validation, but the standalone `check_scope_access_as()` facade still opens its own transaction and opts into STAGED. D02 permits STAGED only when the protected operation itself is in the same caller-owned UoW. PR #1629 is open to restore COMMITTED-only standalone authorization; do not treat W1 as corrected or accepted until its exact-head checks pass and it merges.
+This section records the pre-#1629 state only. It is superseded by the final W1 D02 standalone authorization status immediately below. PR #1629 subsequently merged and restored COMMITTED-only standalone authorization. The remaining W1 protected-operation UoW and production-composition gaps remain open.
 
 ---
 ## Final W1 D02 standalone authorization status — 16 December 2026

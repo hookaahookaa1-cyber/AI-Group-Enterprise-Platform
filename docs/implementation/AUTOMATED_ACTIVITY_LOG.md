@@ -7832,3 +7832,14 @@
 - `346fc65d4f9c` fix(w1): classify Foundation tool adapters as direct access
 
 <!-- activity-event:push:346fc65d4f9cdc0fa9c9d1569a391b27166b7218 -->
+
+## 2026-12-16T00:52:39.769Z — PR #1593 synchronize: feat(w1): add require_scope source census to D05 audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 346fc65d4f9cdc0fa9c9d1569a391b27166b7218
+- Base: main
+- Merged: false
+- Merge commit: ac144d8840afc70fd878184081493900f0c77eab
+
+<!-- activity-event:pull_request:synchronize:5855465358:346fc65d4f9cdc0fa9c9d1569a391b27166b7218 -->

@@ -8116,3 +8116,14 @@
 - `5fb6968a4eb0` docs(w1): persist require_scope callsite register
 
 <!-- activity-event:push:5fb6968a4eb06c905d85ef49c8a9b40e0b207574 -->
+
+## 2026-12-16T00:57:26.141Z — PR #1594 closed: docs(w1): persist complete require_scope source register
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83ff58c00c7c0db08d4692161acd8bd7121be9d5
+- Base: main
+- Merged: true
+- Merge commit: 5fb6968a4eb06c905d85ef49c8a9b40e0b207574
+
+<!-- activity-event:pull_request:closed:5855514029:83ff58c00c7c0db08d4692161acd8bd7121be9d5 -->

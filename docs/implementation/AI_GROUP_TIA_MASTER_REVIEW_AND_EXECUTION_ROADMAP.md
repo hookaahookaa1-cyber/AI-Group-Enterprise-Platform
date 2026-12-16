@@ -1,9 +1,9 @@
 # AI Group + TIA — Master Review & Integrated Execution Roadmap
 
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
-**Version:** 1.0 — Owner-approved direction; execution baseline under reconciliation  
+**Version:** 1.1 — W0 traceability integrity and successor-source checkpoint  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `ffd75714caa809c690f76771c40aba3763b37d18`  
+**Repository baseline reviewed:** `0f67adafc59de51366c268598ee55d2353cc191f` (base main before W0 traceability batch)  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -302,11 +302,12 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 
 - [x] 73/73 AD IDs confirmed in Owner capability register.
 - [x] 73/73 AD IDs confirmed in Department-to-Architecture Traceability.
-- [x] 74 traceability rows and 68 unique TR-BASE IDs counted; TR-BASE-051..056 appear twice.
-- [x] 60/73 AD IDs are directly referenced in the base traceability matrix; 13 need requirement-level disposition.
-- [x] Main repository and planning documents refreshed through PR #1629; latest documentation checkpoint is `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`.
-- [x] Confirm the five inception documents are historical seed lineage superseded by current repository successor records; no restoration is required.
-- [ ] Reconcile the six repeated TR rows and 13 missing direct AD mappings.
+- [x] Corrected TRACEABILITY_MATRIX contains 72 rows / 72 unique TR-BASE IDs after duplicate audit and four approved-spec additions.
+- [x] Six repeated TR-BASE-051..056 pairs were byte-identical; one canonical row per key retained.
+- [x] 64/73 AD IDs are directly mapped; nine remaining AD IDs have explicit conditional/requirement-elaboration dispositions in W0 §5.1.
+- [x] The five inception documents are historical seed lineage superseded by current repository successor records; no restoration is required.
+- [x] PR #1634 and #1635 synchronized source authority and execution plans; PR #1635 exact-head checks passed and post-merge Activity Ledger `49889166173` passed.
+- [ ] Resolve the nine architecture-level requirement-elaboration gaps from approved source/decision wording; do not infer requirements.
 - [ ] Refresh the per-AD source/test/CI inventory beyond W0 §6.150 (AD-015, 10 Dec).
 - [ ] Produce exact source→requirement→AD→SoR→code→test→CI→integration→operations evidence for every applicable architecture.
 - [ ] Recalculate progress using weighted business outcomes rather than AD/PR counts.
@@ -416,3 +417,9 @@ The five original project documents were the inception seed set. The maintained 
 - The five original project documents are inception seed lineage superseded for current execution by maintained repository successor records. They do not need restoration. W0 now concerns completeness and conflict-free traceability across successor records.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
 - Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`; PR #1634 changed documentation only.
+
+
+---
+## W0 traceability integrity update — 16 December 2026
+
+Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The six exact duplicate copies in TR-BASE-051..056 were removed after comparison; one canonical row remains for each. Four internal trace keys (TR-BASE-069..072) were added from Owner-approved AD-037/042/043/044 specifications. The matrix now has 72 rows / 72 unique keys, with 64/73 AD IDs directly mapped. Nine remaining AD IDs are explicitly dispositioned as source-backed requirement-elaboration gaps in the W0 baseline register §5.1. This does not close W0 or change any gate.

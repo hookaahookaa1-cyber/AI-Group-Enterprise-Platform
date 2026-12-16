@@ -11323,3 +11323,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49846650972:1:success -->
+
+## 2026-12-16T16:31:13.733Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93719354919e` test(tia): target RFQ identifier exactly
+
+<!-- activity-event:push:93719354919ea15146bb360cd72c5473d1eb327d -->

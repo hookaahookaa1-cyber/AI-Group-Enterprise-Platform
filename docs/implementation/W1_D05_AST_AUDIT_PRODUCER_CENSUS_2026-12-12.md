@@ -90,3 +90,17 @@ Exact-head evidence on e29c895ac3fec9e056b8f2fefe4331413df53754:
 - Project Activity Ledger #49688899822 — PASS.
 
 Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production Foundation binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## Import-alias-aware constructor reachability census v5 — 16 December 2026
+
+The scanner now resolves simple `from module import Symbol as Alias` bindings when identifying constructor and source-factory call candidates. This closes one known blind spot in the v4 direct-name scan without treating an alias candidate as proof of runtime composition.
+
+- Constructor candidates preserve the source spelling and also record the resolved imported symbol.
+- Factory caller candidates likewise match imported aliases of source-defined factory functions.
+- Module-qualified constructor calls continue to be matched by their class leaf and remain candidates, not resolved import or runtime bindings.
+- Local assignment aliases, re-export chains, reflection, `getattr`, decorators, dynamic dispatch, external loaders and runtime dependency containers remain outside this bounded static analysis.
+
+The fixture suite adds source and test cases for aliased service constructors and aliased factory imports. The reviewed repository baseline remains the existing 43 `require_scope` calls / 38 target classes / 194 direct-name constructor candidates unless exact-head execution demonstrates a changed count. Schema version is now v5.
+
+This extension is source evidence only. It does not establish active permission catalogue membership, grants, production reachability, Foundation-bound authorizer composition, durable audit/denial acknowledgement, or promotion of any D05 EC-02 row. All 11 rows remain UNKNOWN / NOT_PROVABLE pending the required evidence.

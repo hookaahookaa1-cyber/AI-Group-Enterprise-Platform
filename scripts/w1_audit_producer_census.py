@@ -32,9 +32,10 @@ def _dotted_name(node: ast.AST) -> str:
     return ""
 
 
-def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str, bool]], dict[str, str]]:
+def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str, bool]], dict[str, str], dict[str, str]]:
     event_aliases: dict[str, tuple[str, str, bool]] = {}
     module_aliases: dict[str, str] = {}
+    symbol_aliases: dict[str, str] = {}
     in_foundation_package = "group_foundation" in path.parts
 
     for node in ast.walk(tree):
@@ -45,6 +46,8 @@ def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str
             )
             for alias in node.names:
                 bound = alias.asname or alias.name
+                if alias.name != "*":
+                    symbol_aliases[bound] = alias.name
                 if alias.name.endswith("AuditEvent"):
                     event_aliases[bound] = (module, alias.name, foundation_module and alias.name == "AuditEvent")
                 if alias.name == "models" and module == "group_foundation":
@@ -61,7 +64,7 @@ def _import_maps(tree: ast.Module, path: Path) -> tuple[dict[str, tuple[str, str
     ):
         event_aliases.setdefault("AuditEvent", ("", "AuditEvent", True))
 
-    return event_aliases, module_aliases
+    return event_aliases, module_aliases, symbol_aliases
 
 
 def _is_foundation_audit_constructor(
@@ -109,11 +112,13 @@ class _SourceVisitor(ast.NodeVisitor):
         relative_path: str,
         event_aliases: dict[str, tuple[str, str, bool]],
         module_aliases: dict[str, str],
+        symbol_aliases: dict[str, str],
     ) -> None:
         self.source = source
         self.relative_path = relative_path
         self.event_aliases = event_aliases
         self.module_aliases = module_aliases
+        self.symbol_aliases = symbol_aliases
         self.class_stack: list[str] = []
         self.callable_stack: list[str] = []
         self.callable_line_stack: list[int] = []
@@ -173,6 +178,7 @@ class _SourceVisitor(ast.NodeVisitor):
         class_path, callable_path = self._context()
         call_name = _dotted_name(node.func)
         leaf = call_name.rsplit(".", 1)[-1]
+        resolved_leaf = self.symbol_aliases.get(leaf, leaf) if isinstance(node.func, ast.Name) else leaf
 
         if isinstance(node.func, ast.Attribute) and node.func.attr == "require_scope":
             receiver = _dotted_name(node.func.value)
@@ -246,6 +252,7 @@ class _SourceVisitor(ast.NodeVisitor):
                 "line": node.lineno,
                 "call": call_name,
                 "leaf": leaf,
+                "resolved_leaf": resolved_leaf,
                 "enclosing_class": class_path,
                 "enclosing_callable": callable_path,
             }
@@ -293,12 +300,13 @@ def build_census(
             })
             continue
 
-        event_aliases, module_aliases = _import_maps(tree, path)
+        event_aliases, module_aliases, symbol_aliases = _import_maps(tree, path)
         visitor = _SourceVisitor(
             source=source,
             relative_path=relative,
             event_aliases=event_aliases,
             module_aliases=module_aliases,
+            symbol_aliases=symbol_aliases,
         )
         visitor.visit(tree)
         foundation.extend(visitor.foundation_constructors)
@@ -335,6 +343,7 @@ def build_census(
     def collect_constructor_candidates(calls: list[dict[str, Any]], caller_root: str) -> None:
         for call in calls:
             target_class = call["leaf"]
+            target_class = call.get("resolved_leaf", target_class)
             if target_class not in target_class_names:
                 continue
             constructor_call_candidates.append({
@@ -369,12 +378,13 @@ def build_census(
                     "message": str(exc),
                 })
                 continue
-            event_aliases, module_aliases = _import_maps(tree, reference_path)
+            event_aliases, module_aliases, symbol_aliases = _import_maps(tree, reference_path)
             visitor = _SourceVisitor(
                 source=source,
                 relative_path=relative,
                 event_aliases=event_aliases,
                 module_aliases=module_aliases,
+                symbol_aliases=symbol_aliases,
             )
             visitor.visit(tree)
             reference_calls_all.extend(visitor.calls)
@@ -404,10 +414,11 @@ def build_census(
 
     def collect_factory_candidates(calls: list[dict[str, Any]], caller_root: str) -> None:
         for call in calls:
-            if call["leaf"] not in source_factory_names:
+            resolved_factory = call.get("resolved_leaf", call["leaf"])
+            if resolved_factory not in source_factory_names:
                 continue
             factory_call_candidates.append({
-                "factory_name": call["leaf"],
+                "factory_name": resolved_factory,
                 "caller_root": caller_root,
                 "caller_path": call["path"],
                 "caller_line": call["line"],
@@ -456,7 +467,7 @@ def build_census(
     helper_callers: list[dict[str, Any]] = []
     for helper in helper_definitions:
         for call in all_calls:
-            if call["leaf"] != helper["helper"]:
+            if call.get("resolved_leaf", call["leaf"]) != helper["helper"]:
                 continue
             if helper["enclosing_class"]:
                 if call["enclosing_class"] != helper["enclosing_class"]:
@@ -497,7 +508,7 @@ def build_census(
     parse_errors.sort(key=lambda item: (item["path"], item["line"] or 0))
 
     return {
-        "schema_version": 4,
+        "schema_version": 5,
         "source_root": Path(root).as_posix(),
         "files_scanned": len(files),
         "parse_error_count": len(parse_errors),
@@ -545,8 +556,8 @@ def build_census(
             "Non-Foundation audit models and ports are reported separately and are not included in the Foundation constructor count.",
             "require_scope callsites are static syntax records; classification is based on source path and receiver shape, not evaluated runtime binding.",
             "The require_scope census does not prove active permission catalogue membership, grants, session validity, runtime reachability or durable denial evidence.",
-            "Constructor call candidates are direct-name AST matches only; import aliases, reflection, decorators and dynamic dispatch may be unresolved.",
-            "Factory call candidates are direct-name AST matches to source-defined factory functions; aliases and indirect reachability may be unresolved.",
+            "Constructor and factory call candidates resolve direct names and from-import symbol aliases; local assignment aliases, reflection, decorators and dynamic dispatch may remain unresolved.",
+            "Module-qualified constructor calls are matched by their class leaf; this is a candidate match, not a resolved import or runtime binding.",
             "A source-root constructor candidate is not proof that the containing factory is itself reachable from a production entrypoint.",
         ],
     }

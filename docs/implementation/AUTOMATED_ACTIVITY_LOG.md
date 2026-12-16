@@ -13741,3 +13741,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49884462490:1:failure -->
+
+## 2026-12-16T19:27:52.537Z — PR #1631 synchronize: fix(tia): authorize candidate promotion before write transaction
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2474036d46ba7449bba578d2b919448c8583c9aa
+- Base: main
+- Merged: false
+- Merge commit: 2020f7989ea6756d458aacff1801fae2a6ac1cfa
+
+<!-- activity-event:pull_request:synchronize:5872496637:2474036d46ba7449bba578d2b919448c8583c9aa -->

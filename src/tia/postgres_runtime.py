@@ -72,6 +72,13 @@ def build_postgres_tia_composition(
         raise TypeError("A FoundationApplication with a PostgreSQL repository is required")
     if getattr(foundation_repository, "connection", None) is not connection:
         raise ValueError("Foundation and TIA must share the exact PostgreSQL connection")
+    if research_project_links is not None and getattr(
+        research_project_links, "connection", None,
+    ) is not connection:
+        raise ValueError(
+            "TIA research project links must share the exact PostgreSQL connection; "
+            "a separate SQLite or independently managed store is not accepted"
+        )
 
     repositories = {
         "trade_requests": PostgreSQLTradeRequestRepository(connection),

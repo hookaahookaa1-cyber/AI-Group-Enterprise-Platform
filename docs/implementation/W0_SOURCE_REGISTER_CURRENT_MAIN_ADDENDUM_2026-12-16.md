@@ -1,6 +1,6 @@
 # W0 Source Register — Current-Main Addendum (16 December 2026)
 
-**Current main:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`  
+**Current main:** `ffd75714caa809c690f76771c40aba3763b37d18`  
 **Parent:** `W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md`  
 **Status:** Supplemental reconciliation; does not close W0.
 
@@ -116,6 +116,14 @@ No production source callsite opts into STAGED. The adapters and tests exist, bu
 
 ## 5. Repository checkpoint after documentation synchronization
 
-Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. The `f0b1330` commit is documentation-only.
+Latest repository main: `ffd75714caa809c690f76771c40aba3763b37d18`. Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 (`ffd7571`) is documentation-only.
 
 W0 remains ACTIVE / NOT CLOSED. The source-specification crosswalk, duplicate TR-BASE dispositions, 13 unmapped AD dispositions, and per-AD source/test/CI/operational refresh remain outstanding. W1 remains OPEN/BLOCKING W2; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN/GATED.
+
+
+---
+## 6. PR #1634 current-main authority checkpoint — 16 December 2026
+
+PR #1634 merged as `ffd75714caa809c690f76771c40aba3763b37d18`. Exact-head Enterprise Batch and Project Activity Ledger checks passed. No post-merge `push` workflow runs were returned for the merge SHA. The README, source-reconciliation log and W0 baseline now consistently classify the five original project documents as inception seed lineage superseded by maintained successor records; restoration is not required.
+
+W0 remains ACTIVE / NOT CLOSED and is limited to successor-record traceability/evidence gaps: duplicate TR-BASE keys, 13 AD IDs without direct base-matrix mapping, stale per-AD source/test/CI evidence, owner/system-of-record mapping and operational acceptance dispositions. W1 remains OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.

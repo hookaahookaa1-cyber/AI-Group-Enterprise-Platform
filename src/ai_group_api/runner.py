@@ -20,6 +20,15 @@ def build_configured_app() -> Any:
     return app
 
 
+def graceful_shutdown_seconds() -> int:
+    """Stay within Cloud Run's 10-second SIGTERM grace period."""
+    return env_int(
+        "AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS",
+        os.environ.get("AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS"),
+        default=8, minimum=1, maximum=9,
+    )
+
+
 def main() -> int:
     configure_json_logging(os.environ.get("AI_GROUP_LOG_LEVEL", "INFO"))
     try:
@@ -32,11 +41,7 @@ def main() -> int:
         raise RuntimeConfigurationError("AI_GROUP_API_HOST must be non-empty")
     raw_port = os.environ.get("AI_GROUP_API_PORT", os.environ.get("PORT"))
     port = env_int("AI_GROUP_API_PORT", raw_port, default=8080, minimum=1, maximum=65535)
-    graceful = env_int(
-        "AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS",
-        os.environ.get("AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS"),
-        default=30, minimum=1, maximum=600,
-    )
+    graceful = graceful_shutdown_seconds()
     uvicorn.run(
         app, host=host, port=port, access_log=False, log_config=None,
         timeout_graceful_shutdown=graceful,

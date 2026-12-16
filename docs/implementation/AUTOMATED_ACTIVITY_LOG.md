@@ -7138,3 +7138,14 @@
 - Merge commit: 09dc74b1b90f8b033efc710ce8ef0bef59c0fc5c
 
 <!-- activity-event:pull_request:edited:5855252964:55fb6cc29781e868534fe69506f5da00ff680180 -->
+
+## 2026-12-16T00:35:15.698Z — PR #1588 closed: fix(runtime): bound API shutdown to Cloud Run grace period
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 55fb6cc29781e868534fe69506f5da00ff680180
+- Base: main
+- Merged: true
+- Merge commit: 51faca97709d394cda36cce463eda429c546dc7d
+
+<!-- activity-event:pull_request:closed:5855252964:55fb6cc29781e868534fe69506f5da00ff680180 -->

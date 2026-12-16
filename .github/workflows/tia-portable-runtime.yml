@@ -1,0 +1,47 @@
+name: TIA Portable Runtime
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "src/ai_group_platform/runtime_entrypoints.py"
+      - "src/ai_group_platform/structured_logging.py"
+      - "src/ai_group_api/runner.py"
+      - "src/tia/agents/worker_runner.py"
+      - "tests/test_portable_runtime.py"
+      - "docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md"
+      - ".github/workflows/tia-portable-runtime.yml"
+  push:
+    branches: [main, tia/wp-e-portable-runtime-20261216]
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "src/ai_group_platform/runtime_entrypoints.py"
+      - "src/ai_group_platform/structured_logging.py"
+      - "src/ai_group_api/runner.py"
+      - "src/tia/agents/worker_runner.py"
+      - "tests/test_portable_runtime.py"
+      - ".github/workflows/tia-portable-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  portable-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test and server extras
+        run: python -m pip install -e ".[test,server]" "pytest>=8,<9"
+      - name: Portable runtime lifecycle tests
+        run: python -m pytest -q tests/test_portable_runtime.py
+      - name: Build OCI image
+        run: docker build --pull --tag ai-group-platform:ci .

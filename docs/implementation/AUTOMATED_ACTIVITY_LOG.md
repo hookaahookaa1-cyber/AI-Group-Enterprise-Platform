@@ -6378,3 +6378,11 @@
 - First line: Continuation review on 2026-12-16: this PR is not safe to merge against current main yet. Its head `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` has historical exact-head checks (PostgreSQL 495 and Enterprise Batch 1,055), but comparison with 
 
 <!-- activity-event:comment:7754392305 -->
+
+## 2026-12-16T00:19:23.323Z — Push to refs/heads/tia/continuation-reconcile-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94d793633cfd` docs(tia): record stale DB3 PR merge gate
+
+<!-- activity-event:push:94d793633cfd81686a62f1b645ccee8d699775af -->

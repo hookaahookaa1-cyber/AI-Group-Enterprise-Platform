@@ -163,7 +163,15 @@ class D03ResearchApplicationServiceAdapter:
             cursor=cursor,
             page_size=page_size,
         )
-        return self._map_page(page, scope=scope, mapper=self._coverage_assertion)
+        mapped = self._map_page(page, scope=scope, mapper=self._coverage_assertion)
+        if any(
+            (item.source_id, item.source_version) not in source_refs
+            for item in mapped.items
+        ):
+            raise D03ResearchAdapterError(
+                "D03 coverage assertion does not match a requested source version"
+            )
+        return mapped
 
     def read_active_project(
         self, trusted_context, *, scope, purpose, correlation_id, project_id,
@@ -182,4 +190,9 @@ class D03ResearchApplicationServiceAdapter:
             trusted_context, project_id=project_id, scope=scope, purpose=purpose,
             correlation_id=correlation_id, cursor=cursor, page_size=page_size,
         )
-        return self._map_page(page, scope=scope, mapper=self._evidence)
+        mapped = self._map_page(page, scope=scope, mapper=self._evidence)
+        if any(item.project_id != project_id for item in mapped.items):
+            raise D03ResearchAdapterError(
+                "D03 evidence record does not belong to the requested project"
+            )
+        return mapped

@@ -391,6 +391,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(EMPLOYEE, context.principal.employee_id)
         self.assertEqual("IDENT-001", context.principal.principal_id)
         self.assertIsNotNone(context.session_id)
+        # Close the authentication write before testing the independent
+        # authorization UoW and its committed audit receipt.
+        self.connection.commit()
 
         app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
         self.assertEqual(0, self.connection.info.transaction_status)

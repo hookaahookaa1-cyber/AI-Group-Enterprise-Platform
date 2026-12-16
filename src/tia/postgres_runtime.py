@@ -1,0 +1,175 @@
+"""Explicit PostgreSQL composition for the TIA HTTP application.
+
+This factory composes caller-managed PostgreSQL repositories with the supplied
+Foundation application. It does not apply migrations, start workers, activate
+external providers, or perform outbound commercial actions. The deployment
+owns connection lifetime, schema preparation, and authentication configuration.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Mapping
+
+from ai_group_api.app import create_app
+from fastapi import FastAPI
+
+from tia.application import TIAApplication
+from tia.analysis.operational_postgres_repository import (
+    PostgreSQLOperationalAssessmentRepository,
+)
+from tia.analysis.operational_service import OperationalAssessmentService
+from tia.analysis.postgres_repository import (
+    PostgreSQLCommercialAnalysisRepository,
+    PostgreSQLRiskReviewRepository,
+)
+from tia.analysis.risk import RiskReviewService
+from tia.analysis.service import CommercialAnalysisService
+from tia.companies.postgres_repository import PostgreSQLCounterpartyRepository
+from tia.discovery.ingestion import DiscoveryIngestionService
+from tia.discovery.postgres_repository import PostgreSQLDiscoveryRepository
+from tia.evidence.postgres_repository import PostgreSQLTIAEvidenceRepository
+from tia.offers.intake import OfferIntakeService
+from tia.offers.postgres_repository import PostgreSQLOfferRepository
+from tia.outreach.postgres_repository import PostgreSQLRFQRepository
+from tia.reporting.postgres_repository import PostgreSQLTIAReportRepository
+from tia.reporting.service import TIAReportService
+from tia.requests.postgres_repository import PostgreSQLTradeRequestRepository
+from tia.verification.postgres_repository import PostgreSQLVerificationRepository
+from tia.verification.service import CounterpartyVerificationService
+from tia.website_intelligence.inspection import WebsiteInspectionService
+
+
+@dataclass(frozen=True, slots=True)
+class PostgreSQLTIAComposition:
+    """Composed API and TIA application; connection lifecycle remains caller-owned."""
+
+    api_app: FastAPI
+    tia_application: TIAApplication
+    repositories: Mapping[str, object]
+
+
+def build_postgres_tia_composition(
+    connection,
+    *,
+    foundation_application,
+    google_oidc_service=None,
+    health_registry=None,
+    research_read_port=None,
+    research_project_links=None,
+) -> PostgreSQLTIAComposition:
+    """Build all TIA business services and HTTP routes over one exact connection.
+
+    All required schemas must already be prepared and verified by the caller.
+    Every PostgreSQL adapter is caller-transaction-managed and must receive the
+    exact connection used by Foundation. This function never commits, closes,
+    or migrates that connection.
+    """
+    if not callable(getattr(connection, "cursor", None)):
+        raise TypeError("A caller-managed PostgreSQL connection is required")
+    foundation_repository = getattr(foundation_application, "repository", None)
+    if foundation_repository is None:
+        raise TypeError("A FoundationApplication with a PostgreSQL repository is required")
+    if getattr(foundation_repository, "connection", None) is not connection:
+        raise ValueError("Foundation and TIA must share the exact PostgreSQL connection")
+    if research_project_links is not None and getattr(
+        research_project_links, "connection", None,
+    ) is not connection:
+        raise ValueError(
+            "TIA research project links must share the exact PostgreSQL connection; "
+            "a separate SQLite or independently managed store is not accepted"
+        )
+
+    repositories = {
+        "trade_requests": PostgreSQLTradeRequestRepository(connection),
+        "counterparties": PostgreSQLCounterpartyRepository(connection),
+        "evidence": PostgreSQLTIAEvidenceRepository(connection),
+        "discovery": PostgreSQLDiscoveryRepository(connection),
+        "verifications": PostgreSQLVerificationRepository(connection),
+        "offers": PostgreSQLOfferRepository(connection),
+        "rfqs": PostgreSQLRFQRepository(connection),
+        "commercial_analyses": PostgreSQLCommercialAnalysisRepository(connection),
+        "risk_reviews": PostgreSQLRiskReviewRepository(connection),
+        "operational_assessments": PostgreSQLOperationalAssessmentRepository(connection),
+        "reports": PostgreSQLTIAReportRepository(connection),
+    }
+    for name, repository in repositories.items():
+        if getattr(repository, "connection", None) is not connection:
+            raise ValueError(f"{name} repository did not retain the shared PostgreSQL connection")
+
+    requests = repositories["trade_requests"]
+    counterparties = repositories["counterparties"]
+    evidence = repositories["evidence"]
+    discovery = repositories["discovery"]
+    verifications = repositories["verifications"]
+    offers = repositories["offers"]
+    rfqs = repositories["rfqs"]
+    analyses = repositories["commercial_analyses"]
+    risk_reviews = repositories["risk_reviews"]
+    operational_assessments = repositories["operational_assessments"]
+    reports = repositories["reports"]
+
+    discovery_service = DiscoveryIngestionService(discovery)
+    verification_service = CounterpartyVerificationService(evidence, verifications)
+    website_inspection_service = WebsiteInspectionService(evidence)
+    offer_intake = OfferIntakeService(
+        requests=requests,
+        counterparties=counterparties,
+        evidence=evidence,
+        offers=offers,
+    )
+    commercial_analysis = CommercialAnalysisService(
+        offers=offers,
+        analyses=analyses,
+    )
+    risk_review_service = RiskReviewService(
+        offers=offers,
+        evidence=evidence,
+        reviews=risk_reviews,
+    )
+    operational_assessment_service = OperationalAssessmentService(
+        requests=requests,
+        assessments=operational_assessments,
+    )
+    reporting_service = TIAReportService(
+        requests=requests,
+        discovery=discovery,
+        counterparties=counterparties,
+        evidence=evidence,
+        verifications=verifications,
+        offers=offers,
+        analyses=analyses,
+        risk_reviews=risk_reviews,
+        rfqs=rfqs,
+        reports=reports,
+        operational_assessments=operational_assessments,
+    )
+    tia_application = TIAApplication(
+        foundation_application,
+        trade_requests=requests,
+        counterparties=counterparties,
+        evidence=evidence,
+        discovery=discovery_service,
+        verification=verification_service,
+        website_inspection=website_inspection_service,
+        rfqs=rfqs,
+        offer_intake=offer_intake,
+        offers=offers,
+        commercial_analysis=commercial_analysis,
+        risk_reviews=risk_review_service,
+        reporting=reporting_service,
+        operational_assessment=operational_assessment_service,
+        research_read_port=research_read_port,
+        research_project_links=research_project_links,
+    )
+    api_app = create_app(
+        health_registry=health_registry,
+        google_oidc_service=google_oidc_service,
+        foundation_application=foundation_application,
+        tia_application=tia_application,
+    )
+    return PostgreSQLTIAComposition(
+        api_app=api_app,
+        tia_application=tia_application,
+        repositories=MappingProxyType(repositories),
+    )

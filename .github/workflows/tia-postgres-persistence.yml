@@ -72,6 +72,8 @@ on:
       - "src/ai_group_platform/postgres_usage.py"
       - "src/ai_group_platform/__init__.py"
       - "src/tia/application.py"
+      - "src/tia/postgres_runtime.py"
+      - "tests/test_tia_application.py"
       - "db/migrations/tia/**"
       - "db/migrations/platform/**"
       - "tests/test_tia_postgres_repository.py"
@@ -237,6 +239,7 @@ jobs:
             tests/test_platform_schema_migrations.py \
             tests/test_platform_unit_of_work.py \
             tests/test_platform_postgres_schema_migrations.py \
+            tests/test_tia_application.py \
             tests/test_tia_trade_requests.py \
             tests/test_tia_postgres_repository.py \
             tests/test_foundation_postgres_workload_replay.py \

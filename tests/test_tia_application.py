@@ -121,6 +121,33 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
         self.assertIn("tia.request.create", actions)
         self.assertIn("tia.request.read", actions)
 
+    def test_business_scope_lookup_uses_repository_port_not_concrete_mapping(self):
+        businesses = self.foundation_repo.businesses
+        del self.foundation_repo.businesses
+        try:
+            actor = self.tia._authorize_business(
+                self.context, "tia.request.read", "BUS-TIA",
+            )
+        finally:
+            self.foundation_repo.businesses = businesses
+        self.assertEqual(actor, "EMP-001")
+
+    def test_request_write_rejects_split_foundation_connection_before_authorization(self):
+        foundation_connection = object()
+        tia_connection = object()
+        self.foundation_repo.connection = foundation_connection
+        self.tia.trade_requests.connection = tia_connection
+        with self.assertRaisesRegex(
+            TIAAuthorizationError, "exact database connection",
+        ):
+            self.tia.create_trade_request_as(self.context, self.request())
+        self.assertEqual(
+            self.tia.trade_requests.list_for_business("BUS-TIA"),
+            (),
+        )
+        del self.foundation_repo.connection
+        del self.tia.trade_requests.connection
+
     def test_forged_context_is_rejected_before_tia_write(self):
         from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
         forged = TrustedRequestContext(

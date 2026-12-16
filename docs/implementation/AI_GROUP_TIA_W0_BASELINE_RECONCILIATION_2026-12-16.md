@@ -501,3 +501,11 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## Post-PR #1639 governance checkpoint — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md) now records a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD: no explicit AD-061/062/063/068/070/071/072 decision reference was found. This does not exclude a broader decision; Owner confirmation is required before requirements are written. PR #1639 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Post-PR #1640 exact-main checkpoint — 16 December 2026
+
+Current repository `main`: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch (`49894653828`) and Project Activity Ledger (`49894652772`) checks passed. Post-merge Project Activity Ledger (`49894846710`) also passed; no post-merge Enterprise Batch run was returned.
+
+The seven direct-AD requirement-elaboration gaps remain AD-061/062/063/068/070/071/072 and are consolidated in the Owner Decision Gap Register. The current DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD contain no explicit decision reference for these seven; broader decisions may still apply and require Owner confirmation. No requirements or N/A dispositions are inferred. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.

@@ -69,3 +69,8 @@ Exact-head CI must pass:
 4. Project Activity Ledger.
 
 After this slice passes, the next safe WP-E work is to add a local synthetic API factory and managed worker harness only if it reuses existing reference services without implying production composition. Actual TIA service composition remains dependent on #521 and #1358. The production Cloud Run deployment is a separate Owner approval gate.
+
+
+## Post-reconciliation validation note
+
+After the above code-snapshot checks passed, PR #1586 was merged and its documentation reconciliation was merged into this branch through a two-parent sync commit. No runtime source, tests, Dockerfile or package configuration changed in that sync. The current PR head must still complete its own required checks before merge; the successful code-snapshot runs above are not represented as checks on a later head.

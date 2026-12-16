@@ -10868,3 +10868,11 @@
 - `fdbc46e36e7a` test(tia): verify scoped workspace mutation security
 
 <!-- activity-event:push:fdbc46e36e7afc2435038f6bb460b5210bc9469d -->
+
+## 2026-12-16T16:17:56.272Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f66d0183e718` fix(tia): keep model refresh outside trade workspace
+
+<!-- activity-event:push:f66d0183e7189b6a940be1f57b5a01f663794a22 -->

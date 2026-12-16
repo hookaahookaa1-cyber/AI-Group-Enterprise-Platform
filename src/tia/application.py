@@ -104,13 +104,13 @@ class TIAApplication:
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
         foundation_connection = getattr(self.foundation.repository, "connection", None)
+        if foundation_connection is None:
+            return
         for repository in repositories:
             repository_connection = getattr(repository, "connection", None)
-            if (
-                foundation_connection is not None
-                and repository_connection is not None
-                and repository_connection is not foundation_connection
-            ):
+            if repository_connection is None:
+                repository_connection = getattr(repository, "db", None)
+            if repository_connection is not foundation_connection:
                 raise TIAAuthorizationError(
                     "TIA business writes and Foundation audit must share the exact database connection"
                 )

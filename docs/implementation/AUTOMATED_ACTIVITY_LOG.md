@@ -7447,3 +7447,13 @@
 - Merge commit: 25240f7b358c1f00acd7d2ce0fcf160b74e19164
 
 <!-- activity-event:pull_request:closed:5855317504:c65913edd5ba914ffbbe97fad1ab7d134af53d96 -->
+
+## 2026-12-16T00:42:31.390Z — Issue #1529 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1529#issuecomment-7754887125
+- First line: Fresh-main DB3 progress merged via PR #1590 / commit `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. Added a disposable PostgreSQL 17 publisher/subscriber integration test covering initial snapshot, ordered INSERT/UPDATE/DELETE delivery, paused
+
+<!-- activity-event:comment:7754887125 -->

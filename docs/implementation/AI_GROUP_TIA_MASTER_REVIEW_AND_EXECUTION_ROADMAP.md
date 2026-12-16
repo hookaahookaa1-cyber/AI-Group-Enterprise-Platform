@@ -1,9 +1,9 @@
 # AI Group + TIA — Master Review & Integrated Execution Roadmap
 
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
-**Version:** 1.2 — W0 post-1636 traceability and source cross-reference checkpoint  
+**Version:** 1.3 — W0 seven-AD source/test evidence refresh  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `0c997ec2d0dedf072cafd9abe89c3150f69bdccb` (post-PR #1636 main)  
+**Repository baseline reviewed:** `922571cee68457f29c30a75c0e8de55cb8ca2c95` (post-PR #1637 main)  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -429,3 +429,9 @@ Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The six
 ## Post-PR #1636 exact-main checkpoint — 16 December 2026
 
 Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The W0 source register now links the new trace keys to the relevant AD-037/042/043/044/049/059 source sections and explicitly records why AD-061/062/063/068/070/071/072 remain unmapped. Matrix status: 73/73 unique TR rows, 66/73 direct AD mappings, seven source-backed requirement-elaboration gaps. PR #1636 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push runs were returned. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Post-PR #1637 source/test evidence checkpoint — 16 December 2026
+
+Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded code/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. Existing D05 legal, D08 marketing-rights, D03 research-provenance, D07 business-case and TIA RFQ/offer primitives do not constitute the complete corresponding architectures. Seven direct AD requirement-elaboration gaps remain; no new TR row was invented. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned. W0 remains ACTIVE / NOT CLOSED.

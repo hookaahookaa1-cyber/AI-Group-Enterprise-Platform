@@ -4131,3 +4131,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## W0 governance decision check — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. No explicit decision reference for AD-061/062/063/068/070/071/072 was found in the current DECISION_REGISTER or OWNER_DECISIONS_AND_CONTINUITY_RECORD. Broader decisions may apply; Owner confirmation is required. No requirement or architecture scope is inferred. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 post-PR #1640 checkpoint — 16 December 2026
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. Seven direct AD gaps remain pending explicit Owner disposition; no architecture or requirement scope is inferred. W0 remains ACTIVE / NOT CLOSED.

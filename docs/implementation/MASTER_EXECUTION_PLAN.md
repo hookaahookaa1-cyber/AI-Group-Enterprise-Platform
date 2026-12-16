@@ -4012,3 +4012,8 @@ This corrects one transaction-lifecycle defect only. W1/#521 remains OPEN/BLOCKI
 ## PR stack disposition after W0 consolidation — 16 December 2026
 
 Main baseline: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 decision consolidation merged as PR #1627. PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported to canonical documents. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open/non-mergeable and require targeted current-main comparison; no bulk rebase/merge. See `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §8 for the itemized disposition.
+
+---
+## W1 D02 correction pending — 16 December 2026
+
+Clarification to the #1625 entry: it fixed the implicit PostgreSQL transaction leak in `_trusted_employee_id()`, but the standalone `check_scope_access_as()` facade still opens its own transaction and passes `allow_staged=True`. This is outside D02-W1-EC02-004 because the facade does not execute the protected write. PR #1629 is open to require idle connection and default `allow_staged=False` / COMMITTED receipt. Do not claim the standalone authorization boundary is corrected until #1629 passes and merges.

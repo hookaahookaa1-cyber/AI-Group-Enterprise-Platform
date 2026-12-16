@@ -12500,3 +12500,14 @@
 - `c2e15805fe5f` test: validate trusted identity read after auth transaction commit
 
 <!-- activity-event:push:c2e15805fe5ffbd1138fce790e70130455251792 -->
+
+## 2026-12-16T18:52:03.001Z — PR #1625 synchronize: fix(foundation): close trusted identity reads within the repository UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c2e15805fe5ffbd1138fce790e70130455251792
+- Base: main
+- Merged: false
+- Merge commit: 0a74f77d2ec155465481251505b34f6e3b949274
+
+<!-- activity-event:pull_request:synchronize:5871855103:c2e15805fe5ffbd1138fce790e70130455251792 -->

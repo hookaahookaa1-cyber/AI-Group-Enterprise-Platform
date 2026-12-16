@@ -10182,3 +10182,14 @@
 - `9ad2f34a83f5` fix(tia): fail closed on malformed D03 read pages
 
 <!-- activity-event:push:9ad2f34a83f5bbee2571bda07ddc0895794666c3 -->
+
+## 2026-12-16T08:28:15.325Z — PR #1612 closed: fix(tia): fail closed on malformed D03 read pages
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 30cd364a58ca3d2d8df02ddb50ac79afe47a7ee1
+- Base: main
+- Merged: true
+- Merge commit: 9ad2f34a83f5bbee2571bda07ddc0895794666c3
+
+<!-- activity-event:pull_request:closed:5860807953:30cd364a58ca3d2d8df02ddb50ac79afe47a7ee1 -->

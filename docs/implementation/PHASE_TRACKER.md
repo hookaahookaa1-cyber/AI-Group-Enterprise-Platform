@@ -4041,3 +4041,22 @@ Next accepted transition requires evidence and authority sign-off, not merely gr
 - This is a narrow W1 correction, not W1 closure. W0 ACTIVE; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.
 
 Provisional progress unchanged: AI Group 25%; TIA product 55%; TIA operational readiness 10%; TIA composite ~42%; total programme ~32%. Confidence low–medium pending evidence-grade package weighting.
+
+---
+## PR stack disposition after W0 consolidation — 16 December 2026
+
+Main baseline: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. Four stale W0 draft PRs (#1258, #1260, #1261, #1259) were closed unmerged after their useful content was ported through #1626/#1627. Superseded #1623 was closed after #1625 merged. Ten older draft PRs remain open/non-mergeable and are not accepted execution work; see the W0 baseline register §8 for individual disposition. Do not bulk-rebase/merge.
+
+---
+## W1 D02 correction pending — 16 December 2026
+
+PR #1625 fixed the trusted identity read transaction leak only. Standalone `check_scope_access_as()` still opens a facade-owned transaction and opts into STAGED, contrary to D02-W1-EC02-004. PR #1629 is open to require committed-only standalone audit. W1 remains OPEN/BLOCKING W2.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
+
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+
+#1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.

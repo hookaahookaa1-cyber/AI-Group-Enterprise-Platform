@@ -3,9 +3,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
 from typing import Any, Mapping
 
 from group_foundation.models import Scope
+
+
+def _freeze_metadata_value(value: Any) -> Any:
+    """Copy nested metadata containers into immutable consumer-side values."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze_metadata_value(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_metadata_value(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(_freeze_metadata_value(item) for item in value)
+    if isinstance(value, bytearray):
+        return bytes(value)
+    return value
 
 
 class ResearchReadOutcome(StrEnum):
@@ -69,6 +83,7 @@ class ResearchSourceMetadata:
             raise ValueError("exact Foundation scope is required")
         if not isinstance(self.coverage, Mapping):
             raise ValueError("coverage must be a mapping")
+        object.__setattr__(self, "coverage", _freeze_metadata_value(self.coverage))
         if self.status != "approved":
             raise ValueError("TIA may consume only D03 APPROVED source metadata")
 

@@ -16188,3 +16188,30 @@
 - Merge commit: 796aadf07e7c6ec19d9749ea577b6617285bbfe0
 
 <!-- activity-event:pull_request:closed:5874270740:95bf7741df95e3da5ff70d7f7bfd29cc877da2a8 -->
+
+## 2026-12-16T21:38:28.013Z — Push to refs/heads/main: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e1de13cd2a5e` refactor(tia): decouple offer intake from SQLite repositories
+- `2f0a29b0211b` refactor(tia): use evidence repository port for website inspection
+- `831a08b005e3` refactor(tia): make report aggregation repository-agnostic
+- `2fc58eb32bb2` test(tia): assert PostgreSQL adapters satisfy service repository ports
+- `38dd2a170fb9` test(tia): exercise PostgreSQL service ports in operational acceptance
+- `4f11e735a462` test(tia): consolidate repository port conformance in operational suite
+- `54db918745f8` fix(tia): enforce shared Foundation connection for request writes
+- `0a5a57607d89` fix(tia): fail closed on unshared Foundation write connection
+- `9577aeff064a` test(tia): cover provider-neutral scope lookup and shared UoW guard
+- `21ad19ddee64` test(tia): prove Foundation-audited PostgreSQL request unit of work
+- `c16096627897` test(tia): correct repository-port and split-connection fixtures
+- `66e38a1b769e` test(api): expose Foundation business lookup port on test double
+- `3346ad79d1cf` test(governance): account for added Foundation test composition
+- `38fd6a1986ef` test(tia): align D03 Foundation fake with business lookup port
+- `d3dc6bd42e84` test(tia): assert fail-closed missing Business scope outcome
+- `92e0b55b97b9` fix(tia): normalize missing Foundation scope to authorization denial
+- `ccbbeeae252a` test(tia): assert normalized Business-scope authorization denial
+- `a565a6a37e52` refactor(tia): use Foundation approval request repository port
+- `95bf7741df95` test(api): expose Foundation approval lookup repository port
+- `796aadf07e7c` refactor(tia): decouple business services from SQLite repositories
+
+<!-- activity-event:push:796aadf07e7c6ec19d9749ea577b6617285bbfe0 -->

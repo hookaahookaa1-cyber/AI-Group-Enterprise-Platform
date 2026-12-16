@@ -63,8 +63,8 @@ class ResearchSourceMetadata:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if self.source_version < 1:
-            raise ValueError("source_version must be positive")
+        if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
+            raise ValueError("source_version must be a positive integer")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
         if not isinstance(self.coverage, Mapping):
@@ -118,6 +118,8 @@ class ResearchCoverageAssertionReference:
             raise ValueError("unsupported coverage freshness state")
         if not isinstance(self.evidence_refs, tuple) or not 1 <= len(self.evidence_refs) <= 50:
             raise ValueError("coverage evidence references must be a non-empty tuple of at most 50 IDs")
+        if any(not isinstance(ref, str) or not ref.strip() for ref in self.evidence_refs):
+            raise ValueError("coverage evidence references must contain non-empty string IDs")
         if len(set(self.evidence_refs)) != len(self.evidence_refs):
             raise ValueError("coverage evidence references must be unique")
         taxonomy_values = (self.canonical_ref, self.taxonomy_id, self.taxonomy_version)
@@ -136,8 +138,8 @@ class ResearchProjectReference:
     def __post_init__(self) -> None:
         if not isinstance(self.project_id, str) or not self.project_id.strip():
             raise ValueError("project_id is required")
-        if self.project_version < 1:
-            raise ValueError("project_version must be positive")
+        if isinstance(self.project_version, bool) or not isinstance(self.project_version, int) or self.project_version < 1:
+            raise ValueError("project_version must be a positive integer")
         if self.status != "active":
             raise ValueError("TIA may consume only ACTIVE D03 project references")
         if not isinstance(self.scope, Scope):
@@ -168,8 +170,8 @@ class ResearchEvidenceReference:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if self.version < 1:
-            raise ValueError("version must be positive")
+        if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
+            raise ValueError("version must be a positive integer")
         if not isinstance(self.status, D03EvidenceStatus):
             object.__setattr__(self, "status", D03EvidenceStatus(self.status))
         if not isinstance(self.scope, Scope):
@@ -203,6 +205,12 @@ class ResearchReadPage:
             raise ValueError("query_fingerprint is required")
         if not isinstance(self.items, tuple):
             raise ValueError("items must be an immutable tuple")
+        if not isinstance(self.terminal_page, bool):
+            raise ValueError("terminal_page must be boolean")
+        for name in ("snapshot_ref", "ordering", "next_cursor"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be non-empty text when supplied")
         if self.outcome == ResearchReadOutcome.COMPLETE:
             if not self.snapshot_ref or not self.ordering or not self.terminal_page:
                 raise ValueError("COMPLETE requires snapshot, deterministic ordering and terminal-page proof")

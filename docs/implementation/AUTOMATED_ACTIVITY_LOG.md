@@ -8808,3 +8808,11 @@
 - Merge commit: 4ace5336efc201720bb00a7896f5fcdb8132f6c8
 
 <!-- activity-event:pull_request:synchronize:5855938650:ea911a26303ebc9319def9b47e8179dafabf14bf -->
+
+## 2026-12-16T01:44:16.343Z — Push to refs/heads/tia/layered-research-plan-draft-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea911a26303e` TIA: export layered research planning API
+
+<!-- activity-event:push:ea911a26303ebc9319def9b47e8179dafabf14bf -->

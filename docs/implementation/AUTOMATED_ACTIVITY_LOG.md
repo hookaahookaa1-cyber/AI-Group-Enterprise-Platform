@@ -11209,3 +11209,11 @@
 - `d9325500e503` feat(tia): add evidence verification and RFQ approval workflow
 
 <!-- activity-event:push:d9325500e5036c4e58a3bc312a2f1c610df3b57c -->
+
+## 2026-12-16T16:25:53.357Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aee1fdee6574` style(tia): add responsive evidence and RFQ workflow
+
+<!-- activity-event:push:aee1fdee6574e6f5f2f20c0fa49b76f26cca6e15 -->

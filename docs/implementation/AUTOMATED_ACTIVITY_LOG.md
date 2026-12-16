@@ -7892,3 +7892,11 @@
 - `e1df3f698646` docs(w1): document require_scope AST census extension
 
 <!-- activity-event:push:e1df3f6986462fa4543db7194e55208a75414e7e -->
+
+## 2026-12-16T00:53:08.788Z — Push to refs/heads/w1/require-scope-ast-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2203d198ed43` ci(w1): trigger census when its evidence note changes
+
+<!-- activity-event:push:2203d198ed43b3bdf405b0c9ba570af395445a12 -->

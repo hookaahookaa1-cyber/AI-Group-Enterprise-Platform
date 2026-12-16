@@ -9718,3 +9718,14 @@
 - `d03cffd536b5` test(tia): isolate completeness prerequisite regression
 
 <!-- activity-event:push:d03cffd536b531283658eb48fca4f232767196d5 -->
+
+## 2026-12-16T06:48:49.442Z — PR #1608 opened: fix(tia): enforce dependency-closed planning frontier completions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d03cffd536b531283658eb48fca4f232767196d5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5859566400:d03cffd536b531283658eb48fca4f232767196d5 -->

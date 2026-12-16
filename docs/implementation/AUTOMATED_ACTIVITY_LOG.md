@@ -9560,3 +9560,14 @@
 - URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1313
 
 <!-- activity-event:issue:closed:6920925666:2026-12-16T06:30:07Z -->
+
+## 2026-12-16T06:30:18.217Z — PR #1606 closed: fix(tia): enforce acyclic layered research plan DAGs
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e179a5ea2e7e3d050f8075048a38934b3aab3da4
+- Base: main
+- Merged: true
+- Merge commit: cdc21a152c49bf3dcfc67f04cf3449a91b906978
+
+<!-- activity-event:pull_request:closed:5858806423:e179a5ea2e7e3d050f8075048a38934b3aab3da4 -->

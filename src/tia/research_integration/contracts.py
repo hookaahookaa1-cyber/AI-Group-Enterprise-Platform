@@ -10,8 +10,13 @@ from group_foundation.models import Scope
 
 
 def _freeze_metadata_value(value: Any) -> Any:
-    """Copy nested metadata containers into immutable consumer-side values."""
+    """Copy supported metadata values into immutable consumer-side values.
+
+    Reject opaque objects rather than retaining a potentially mutable reference.
+    """
     if isinstance(value, Mapping):
+        if any(not isinstance(key, str) for key in value):
+            raise ValueError("coverage metadata mapping keys must be strings")
         return MappingProxyType({key: _freeze_metadata_value(item) for key, item in value.items()})
     if isinstance(value, (list, tuple)):
         return tuple(_freeze_metadata_value(item) for item in value)
@@ -19,7 +24,9 @@ def _freeze_metadata_value(value: Any) -> Any:
         return frozenset(_freeze_metadata_value(item) for item in value)
     if isinstance(value, bytearray):
         return bytes(value)
-    return value
+    if value is None or isinstance(value, (str, int, float, bool, bytes)):
+        return value
+    raise ValueError("coverage metadata contains an unsupported mutable or opaque value")
 
 
 class ResearchReadOutcome(StrEnum):

@@ -12790,3 +12790,11 @@
 - `b2a2f9ca8225` docs: preserve W0 delegated decisions in W0_EXIT_READINESS_CHECKLIST_2026-12-07.md
 
 <!-- activity-event:push:b2a2f9ca8225ba407d6cfaa91fcb5f9ca37cf114 -->
+
+## 2026-12-16T19:03:54.158Z — Push to refs/heads/docs/w0-delegated-domain-decisions-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3960a9394716` docs: preserve W0 delegated decisions in W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md
+
+<!-- activity-event:push:3960a9394716d8314ded05b51cce9659e4e92fe8 -->

@@ -90,3 +90,15 @@ Exact searches for selected source-visible EC-02 permission IDs and `seed_permis
 - No current production permission-catalogue seed/activation path or live catalogue snapshot was established by these searches.
 
 Accordingly, permission identity and caller-side value can be source-proven in selected cases, but ACTIVE catalogue membership, role mapping, employee assignment and individual Business grant remain UNKNOWN outside test fixtures. This is a separate gap from the injected-authorizer composition binding and must not be conflated with it.
+
+ 
+## Follow-up caller-map evidence — 16 December 2026
+
+The injected authorizer source map is refined by a direct read of:
+- src/ai_group_platform/incident_workflow.py (IncidentApplicationService, lines 15–64);
+- src/group_operating_systems/tasks/sla_review_reporting.py (SLAReviewOperationalReportService, lines 50–105);
+- src/group_operating_systems/tasks/sla_review_workflow.py (SLAReviewCaseWorkflowService, lines 124–176).
+
+Exact permission inputs and actor/scope lineage are recorded in W1_D05_EC02_INJECTED_REQUIRE_SCOPE_CONSTRUCTION_TRACE_2026-12-15.md section 8.3. Exact-name construction searches found test constructors only. No production service factory, Foundation-bound authorizer, active permission catalogue snapshot, role mapping or Business grant is proven.
+
+This narrows source-level permission-input uncertainty for three services but does not reduce the 38 unproven injected bindings, promote any of the 11 D05 EC-02 rows, or close D02 R8 / D01 denial-gap. W1/#521 remains OPEN / BLOCKING W2.

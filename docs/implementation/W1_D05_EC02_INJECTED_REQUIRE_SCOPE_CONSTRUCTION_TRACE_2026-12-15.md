@@ -89,9 +89,9 @@ No source result here closes D02 R8, D01 durable denial-gap visibility, the 38 i
 
 ## 6. Next evidence steps
 
-1. Continue from the now-confirmed class names `IncidentApplicationService`, `SLAReviewOperationalReportService`, and `SLAReviewCaseWorkflowService`; trace aliases and application-entry-point reachability beyond their test constructors.
-2. Trace aliases, factory functions and application entry points around the test-only constructors, especially the Group Tool factory and adapter authorizers.
-3. Expand caller-configured permission values only where a concrete call path supplies them; separately establish active catalogue membership from an authoritative snapshot if authorized and available.
+1. The exact permission inputs, trusted actor and scope lineage for IncidentApplicationService, SLAReviewOperationalReportService and SLAReviewCaseWorkflowService are now source-mapped in section 8.3. The remaining work is to trace aliases, factories and application-entry-point reachability beyond their test constructors.
+2. Trace the Group Tool factory and adapter authorizers, including whether the existing FoundationGroupToolAuthorizer has any non-test construction path.
+3. Establish authoritative ACTIVE catalogue membership, role mapping and employee/Business grants only from an authorized source; source literals and test fixtures are insufficient.
 4. Continue the bounded source-to-composition audit without creating a production composition root or changing runtime behavior merely to make the evidence appear.
 
 **Disposition:** evidence addendum only. No permission activation/grant, schema change, migration, production binding, provider selection, deployment, external communication, or W1 acceptance is authorized or implied.
@@ -137,3 +137,23 @@ Further exact-value checks confirmed:
 - `SLAReviewOperationalReportService` defaults to `operations.sla.review.report` and enforces equality, so the value cannot be overridden to a different permission.
 - `AuditChainAnchorCoordinator` has constructor defaults `group.tool.audit.anchor` and `group.tool.audit.integrity.read`, but these are caller-overridable and remain injected-authorizer calls.
 - These source literals/guards do not prove catalogue ACTIVE state, role mappings, grants, or that the injected object is Foundation-bound.
+
+ 
+### 8.3 Incident and SLA review permission-input expansion — 16 December 2026
+
+A direct read of the three services and exact-name construction search refines the caller map:
+
+| Service | Permission passed to injected require_scope | Actor and scope at authorization | Source-level conclusion |
+|---|---|---|---|
+| IncidentApplicationService — src/ai_group_platform/incident_workflow.py:15–64 | get/list_active: operations.incident.read; transition map: operations.incident.acknowledge, operations.incident.mitigate, operations.incident.resolve, operations.incident.close | _trusted verifies TrustedRequestContext, then uses trusted.principal.employee_id; requires typed Scope with business_id. Scope is supplied by caller, not reconstructed from the stored incident. | Permission literals and status map are source-visible. No ACTIVE catalogue/grant or Foundation authorizer binding is proven. |
+| SLAReviewOperationalReportService — src/group_operating_systems/tasks/sla_review_reporting.py:50–105 | Constructor default operations.sla.review.report; rejects any other value. | Verified trusted.principal.employee_id; caller supplies Scope requiring Group and Business. The service checks the stored SLA record and SLA profile match that exact Scope. | Exact permission is source-enforced. Case/workflow/SLA repositories must share one SQLite connection. Audit sink is separately injected. |
+| SLAReviewCaseWorkflowService — src/group_operating_systems/tasks/sla_review_workflow.py:124–176 | Exact constructor map: claim → operations.sla.review.claim; decide → operations.sla.review.decide. | Verified trusted.principal.employee_id; Scope is reconstructed from the stored case Group/Company/Business tuple. | Exact permission map is source-enforced. Case/workflow repositories share one SQLite connection; reviewer/evidence verifiers, authorizer and audit sink remain injected. |
+
+The exact-name construction search for all three classes finds test constructors only:
+- IncidentApplicationService: tests/test_internal_notification_inbox_and_incident_workflow.py.
+- SLAReviewOperationalReportService: tests/test_sla_review_operational_reporting.py.
+- SLAReviewCaseWorkflowService: tests/test_sla_review_case_workflow.py.
+
+The audit sinks above are service-specific injected ports. Their presence does not prove a Foundation audit append, durable acknowledgement, read-back, quarantine or recovery path. Likewise, caller-side permission literals and test fixtures do not prove authoritative ACTIVE catalogue membership, role mappings, employee assignments, Business grants, or a Foundation-bound authorizer.
+
+**Disposition unchanged:** no D05 row is promoted; all 11 rows remain UNKNOWN / NOT_PROVABLE; 38 injected bindings remain unproven; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains open and W2 blocked. Evidence-only update; no runtime, database or external state change.

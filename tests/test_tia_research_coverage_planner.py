@@ -125,8 +125,6 @@ class TIAResearchCoveragePlanBuilderTests(unittest.TestCase):
             )
 
     def test_plan_rejects_mutable_blocking_gaps(self):
-        with self.assertRaisesRegex(ValueError, "blocking_gaps must be an immutable tuple"):
-            self.builder.build(request(target_countries=()))
         base = self.builder.build(request(target_countries=()))
         with self.assertRaisesRegex(ValueError, "blocking_gaps must be an immutable tuple"):
             type(base)(

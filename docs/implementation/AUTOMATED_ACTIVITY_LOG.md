@@ -13703,3 +13703,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-candidate-acceptance-auth-before-uow-20261216:f0b1330080401e2b9c6e71620bc3bd96f98f43a4 -->
+
+## 2026-12-16T19:26:43.037Z — Push to refs/heads/fix/tia-candidate-acceptance-auth-before-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e30757591b98` fix: authorize candidate promotion before write transaction
+
+<!-- activity-event:push:e30757591b98043963f117467982f5482a6388d9 -->

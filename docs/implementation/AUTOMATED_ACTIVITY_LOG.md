@@ -6483,3 +6483,11 @@
 - `54803dbcc1a5` build(runtime): add non-root portable OCI image
 
 <!-- activity-event:push:54803dbcc1a58afc4560d90a33a0320c3a8441d4 -->
+
+## 2026-12-16T00:23:13.164Z — Push to refs/heads/tia/wp-e-portable-runtime-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e0113aa654bb` build(runtime): exclude secrets and dev artifacts
+
+<!-- activity-event:push:e0113aa654bbc6041c086f9b01d365f3de89cf17 -->

@@ -12109,3 +12109,11 @@
 - First line: PR #1622 first validation cycle exposed two test-only integration effects, now corrected on latest head 88fa9e07e9f90b41a407a29b7fce4d794322e580:
 
 <!-- activity-event:comment:7778836577 -->
+
+## 2026-12-16T16:58:54.640Z — Push to refs/heads/tia/foundation-scoped-authz-audit-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fdac08e2e989` fix(foundation): reject caller-owned auth audit transactions
+
+<!-- activity-event:push:fdac08e2e9898f0d93e62d502ba13a639a783d2d -->

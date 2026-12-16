@@ -65,7 +65,6 @@ class _FoundationRepository:
         self.businesses = _Businesses()
         self.audit_events = []
         self.approval_requests = {}
-        self.authorization_checks = []
 
     @contextmanager
     def transaction(self):
@@ -83,6 +82,7 @@ class _FoundationRepository:
 class _Foundation:
     def __init__(self, connection):
         self.repository = _FoundationRepository(connection)
+        self.authorization_checks = []
 
     def resume_session(self, session_id):
         if session_id != "s" * 32:

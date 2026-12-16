@@ -326,3 +326,10 @@ The current-main baseline now preserves three delegated internal design/policy r
 ## AD-001–AD-015 evidence freshness review — 16 December 2026
 
 The per-AD source/test evidence records for AD-001..AD-015 contain 91 path references; current-main blob comparison shows 81 unchanged references and 10 changed references, with no missing paths. After deduplicating shared test-file references, nine unique files have changed; their paths are listed in the W0 baseline register. Historical PR #1264–#1269 CI remains tied to those PR heads. Current PR #1627 exact-head Final Enterprise Batch passed 1,055 D01–D09/shared enterprise tests, but explicitly excludes TIA tests and does not prove all AD-specific tests ran.
+
+---
+## Current-main PR stack disposition — 16 December 2026
+
+Current main after W0 decision consolidation: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 PR inventory is maintained in `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+Four stale W0 PRs (#1258/#1260/#1261/#1259) were closed unmerged after their useful decision/review content was ported to canonical documents in #1626/#1627. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open but non-mergeable; they are classified as proposal, stale W1 evidence, Telegram overlap, intentionally red EC-05 probe, or Owner-review AIMO. No bulk rebase/merge. Port only unique current evidence; close only after preservation.

@@ -2,7 +2,7 @@
 
 **Branch:** \`tia/wp-e-portable-runtime-20261216\`  
 **Base:** \`fbb047cad88b2a37bfa6362f3564f873e5097004\`  
-**Status:** implementation candidate; exact-head CI pending  
+**Status:** PR #1587 open; exact-head local/CI acceptance passed (not production acceptance)  
 **Scope:** local/CI packaging and process lifecycle only; no deployed composition or cloud resource.
 
 ## 1. Governing decisions and ownership

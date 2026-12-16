@@ -1074,3 +1074,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## Latest W0/TIA handover checkpoint — after PR #1639
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The W0 Owner Decision Gap Register consolidates the seven direct AD gaps and records a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD; no explicit decision reference for AD-061/062/063/068/070/071/072 was found. Broader Owner decisions may still apply; confirm before inferring requirements. No new architecture scope or production authority is created. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA production #455 remain open/gated.
+
+
+---
+## Latest W0/TIA handover checkpoint — after PR #1640
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. The seven direct AD gaps are consolidated in the Owner Decision Gap Register; no explicit AD-specific decision reference was found in the current Decision Register or Owner Continuity Record, and broader decisions require Owner confirmation. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA production #455 remain open/gated.

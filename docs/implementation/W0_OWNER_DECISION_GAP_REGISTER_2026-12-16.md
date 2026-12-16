@@ -1,7 +1,7 @@
 # W0 Owner Decision Gap Register — 16 December 2026
 
 **Status:** Decision brief only — no Owner decision is made or implied by this document.  
-**Repository baseline:** `8d8b962e9186efac065f252f43c7f619c7731d3f`.  
+**Repository baseline:** `276e1954825ce88e833a9257157b9e76d36b58df` (post-PR #1640).  
 **Governing records:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §5.1 and `docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md` §§6.151–6.152.
 
 ## 1. Purpose and decision rule
@@ -61,3 +61,8 @@ Reviewed the current repository copies of:
 - `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` (163 lines; blob `2a46272dd94e24a86da0536e6f3a8511f72ba812`). No direct AD reference for those seven scopes was found.
 
 This is a bounded text/source check, not proof that no broader Owner decision could apply. The Owner must confirm whether any general decision covers a given scope before a new architecture or requirement is written. The existing TIA technical delegation governs routine technical/programming execution only; it does not approve new architecture scope, legal/compliance positions, external communication, spending, tender submission or production activation. No decision is made by this register.
+
+
+## 7. Current-main checkpoint after PR #1640 — 16 December 2026
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. The governance source cross-check in §6 is current as of this baseline. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. This register remains a decision brief only. No Owner decision has been made and all seven scopes remain pending explicit disposition.

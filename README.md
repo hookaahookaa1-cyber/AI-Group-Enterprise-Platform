@@ -1012,3 +1012,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## W0 governance decision check — after PR #1639
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The W0 Owner Decision Gap Register records that a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD found no explicit decision reference for AD-061/062/063/068/070/071/072. Broader decisions may still apply and require Owner confirmation; no requirements are inferred. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Latest W0 current-main checkpoint — after PR #1640
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. The corrected traceability matrix has 73 rows / 73 unique keys, 66/73 direct AD mappings and seven explicit requirement-elaboration gaps (AD-061/062/063/068/070/071/072). The Owner Decision Gap Register is linked from the W0 baseline and source register. No explicit decision reference for those seven was found in the current Decision Register or Owner Continuity Record; broader decisions may apply and require Owner confirmation. PR #1640 exact-head checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

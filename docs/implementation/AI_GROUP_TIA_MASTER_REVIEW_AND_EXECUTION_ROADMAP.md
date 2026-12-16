@@ -1,9 +1,9 @@
 # AI Group + TIA — Master Review & Integrated Execution Roadmap
 
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
-**Version:** 1.5 — W0 governance decision check and post-1639 main  
+**Version:** 1.6 — W0 post-1640 exact-main checkpoint  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `8d8b962e9186efac065f252f43c7f619c7731d3f` (post-PR #1639 main)  
+**Repository baseline reviewed:** `276e1954825ce88e833a9257157b9e76d36b58df` (post-PR #1640 main)  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -447,3 +447,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## W0 governance decision check — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. A bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD found no explicit decision reference for AD-061/062/063/068/070/071/072. This is not proof that no broader decision applies; Owner confirmation is required. Do not infer scope or write requirement rows without that confirmation. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Post-PR #1640 W0 checkpoint — 16 December 2026
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. Seven direct AD gaps remain pending explicit Owner disposition. No new requirement rows or architecture decisions were created. W0 remains ACTIVE / NOT CLOSED.

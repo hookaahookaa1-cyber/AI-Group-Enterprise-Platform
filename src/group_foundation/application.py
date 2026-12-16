@@ -19,7 +19,7 @@ from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRep
 from .services import AccessController, IdentityLifecycleService, RegistryService
 from .governance import DecisionPolicyService
 from .correlation import correlation_context
-from .errors import AccessDeniedError, RecordNotFoundError
+from .errors import AccessDeniedError, AuditAppendNotConfirmedError, RecordNotFoundError
 from .models import IdentityStatus
 from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
@@ -676,8 +676,28 @@ class FoundationApplication:
         self, context: TrustedRequestContext, *, permission: str, scope: Scope,
     ) -> None:
         """Authorize a trusted principal against an exact Group/Company/Business scope."""
-        employee_id = self._trusted_employee_id(context)
-        self.access.require_scope(employee_id, permission, scope)
+        # A staged receipt is safe only when this method owns the outermost
+        # transaction. A caller-owned transaction could still roll back after
+        # this method returned an allowed decision.
+        connection = getattr(self.repository, "connection", None)
+        connection_info = getattr(connection, "info", None)
+        if (
+            connection_info is not None
+            and getattr(connection_info, "transaction_status", 0) != 0
+        ):
+            raise AuditAppendNotConfirmedError(
+                "Scoped authorization requires an idle repository connection"
+            )
+
+        # Keep the authorization snapshot and its audit receipt in one atomic
+        # repository unit of work. PostgreSQL reports the receipt as staged until
+        # this transaction commits; the controller accepts that only for a
+        # repository that explicitly guarantees staged-append atomicity.
+        with self.repository.transaction():
+            employee_id = self._trusted_employee_id(context)
+            self.access.require_scope(
+                employee_id, permission, scope, allow_staged=True,
+            )
 
     def grant_scoped_permission_as_owner(
         self, context: TrustedRequestContext, *, grant_id: str,

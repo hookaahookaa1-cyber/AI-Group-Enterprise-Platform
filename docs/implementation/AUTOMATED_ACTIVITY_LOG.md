@@ -9613,3 +9613,14 @@
 - `87d46a95f5bf` docs(tia): record layered plan scope validation
 
 <!-- activity-event:push:87d46a95f5bfeadc7b976803e5ac947e01788d6e -->
+
+## 2026-12-16T06:32:27.098Z — PR #1607 opened: fix(tia): enforce exact geography integrity in layered plans
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 87d46a95f5bfeadc7b976803e5ac947e01788d6e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5859338561:87d46a95f5bfeadc7b976803e5ac947e01788d6e -->

@@ -401,6 +401,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
         self.assertEqual(0, self.connection.info.transaction_status)
+        allowed_events = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(1, len(allowed_events))
         app.revoke_current_session_as(
             context, reason="postgres_workload_authorization_acceptance",
         )

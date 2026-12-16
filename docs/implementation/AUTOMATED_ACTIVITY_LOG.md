@@ -10564,3 +10564,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/p1-layered-plan-contract-hardening-20261216:3103a3d1479d4702d45cf3d8beed54ffd86ddeb2 -->
+
+## 2026-12-16T15:14:00.435Z — Push to refs/heads/tia/p1-layered-plan-contract-hardening-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3103a3d1479d` fix(tia): validate layered research DAG dependency identifiers
+
+<!-- activity-event:push:3103a3d1479d4702d45cf3d8beed54ffd86ddeb2 -->

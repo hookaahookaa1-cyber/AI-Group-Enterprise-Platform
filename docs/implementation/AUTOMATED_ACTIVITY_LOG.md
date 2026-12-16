@@ -12814,3 +12814,14 @@
 - `9bf7d9953f1a` docs: preserve W0 delegated decisions in AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md
 
 <!-- activity-event:push:9bf7d9953f1a6f6bc2df81d84248febd0c6cecc3 -->
+
+## 2026-12-16T19:04:16.006Z — PR #1627 opened: docs: consolidate delegated W0 domain decision baselines
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9bf7d9953f1a6f6bc2df81d84248febd0c6cecc3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5872088518:9bf7d9953f1a6f6bc2df81d84248febd0c6cecc3 -->

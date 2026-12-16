@@ -877,3 +877,25 @@ Exact-name construction searches find test constructors only. Service-specific a
 PR #1593 merged as cea558208a9fc39eda1a9e6587cb27142360d27e. The D05 AST census now reports 43 source-level require_scope call expressions across 37 files: 4 direct Foundation access-controller calls, 1 GroupToolBroker adapter call and 38 injected-authorizer calls. The persisted full source/actor/permission/scope expression register is in W1_D05_EC02_INJECTED_REQUIRE_SCOPE_CONSTRUCTION_TRACE_2026-12-15.md section 8.4.
 
 This is static source evidence, not proof of runtime composition, production reachability, active permission catalogue membership, grants, trusted principal provenance or D05 acceptance. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; the 38 injected call expressions remain unbound; D02 R8 and D01 durable-denial gap remain open; W1/#521 still blocks W2.
+
+ 
+## Constructor reachability census v4 — 16 December 2026
+
+The census now scans 425 source Python files and 353 test/reference Python files with zero parse errors. Across the 38 classes containing require_scope calls it found 194 direct-name constructor-call candidates.
+
+- 38/38 classes have test/reference constructor-call candidates.
+- Only 3 classes have direct constructor candidates in src/: FoundationAuditAppendWitnessAuthorizer, FoundationGroupToolAuthorizer and GroupToolBroker.
+- Those 3 source constructor calls all occur inside one function: build_foundation_group_tool_broker in group_operating_systems/tools/foundation_context.py.
+- That source-defined factory has zero source callers and one direct test caller: tests/test_foundation_group_tool_audit_adapter.py:140.
+- 35 of the 38 require_scope-bearing classes have no direct-name constructor candidate in src/.
+- FoundationApplication itself has test/reference constructor calls only; no direct source constructor candidate was found.
+
+This is static direct-name AST evidence, not a proof that no import alias, reflection, dynamic dispatch or external runtime loader exists. A source constructor candidate inside an uncalled factory is not a production-reachable composition root. The result therefore identifies no demonstrated production construction path for the 38 require_scope-bearing classes.
+
+Exact-head evidence on e29c895ac3fec9e056b8f2fefe4331413df53754:
+- W1 D05 AST Census #49688899819 — PASS; schema v4 and source/test constructor scan.
+- Final Enterprise Batch #49688899865 — PASS; 1,055/1,055.
+- TIA DB2-L AST Census #49688899932 — PASS.
+- Project Activity Ledger #49688899822 — PASS.
+
+Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production Foundation binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.

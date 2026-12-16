@@ -14146,3 +14146,14 @@
 - `c4b96b7e7b08` docs: remove superseded seed restore and W1 blocker notes
 
 <!-- activity-event:push:c4b96b7e7b08b9946d30eef6d1ba2fa80a4fb9c1 -->
+
+## 2026-12-16T19:44:27.308Z — PR #1634 synchronize: docs: clarify successor records supersede seed specifications
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c4b96b7e7b08b9946d30eef6d1ba2fa80a4fb9c1
+- Base: main
+- Merged: false
+- Merge commit: 5222d3d695d9ed705b6f437ca2f72b936afc3411
+
+<!-- activity-event:pull_request:synchronize:5872788702:c4b96b7e7b08b9946d30eef6d1ba2fa80a4fb9c1 -->

@@ -1,7 +1,7 @@
 # W0 Owner Decision Gap Register — 16 December 2026
 
 **Status:** Decision brief only — no Owner decision is made or implied by this document.  
-**Repository baseline:** `fa63f6def654f442325e26879084fde331215b19`.  
+**Repository baseline:** `8d8b962e9186efac065f252f43c7f619c7731d3f`.  
 **Governing records:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §5.1 and `docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md` §§6.151–6.152.
 
 ## 1. Purpose and decision rule
@@ -52,3 +52,12 @@ A blank, UNKNOWN or NOT VERIFIED status is not an implicit N/A. The decision mus
 - `docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md` §§6.65, 6.67–6.69, 6.85–6.86, 6.151 — source/code/test boundaries.
 - `docs/requirements/TRACEABILITY_MATRIX.md` — 73 unique internal trace keys; 66/73 AD IDs directly mapped; no new key for the seven unresolved scopes.
 - `docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md` — W0/W1/DB2-L dependencies and gate order.
+
+
+## 6. Governance decision-register cross-check — 16 December 2026
+
+Reviewed the current repository copies of:
+- `docs/governance/DECISION_REGISTER.md` (237 lines; blob `9be73626ff5fd2044993621265f8acd277c58372`). No explicit decision row or direct AD reference was found for AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 or AD-072.
+- `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` (163 lines; blob `2a46272dd94e24a86da0536e6f3a8511f72ba812`). No direct AD reference for those seven scopes was found.
+
+This is a bounded text/source check, not proof that no broader Owner decision could apply. The Owner must confirm whether any general decision covers a given scope before a new architecture or requirement is written. The existing TIA technical delegation governs routine technical/programming execution only; it does not approve new architecture scope, legal/compliance positions, external communication, spending, tender submission or production activation. No decision is made by this register.

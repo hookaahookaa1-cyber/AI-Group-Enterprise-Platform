@@ -4125,3 +4125,9 @@ Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6
 ## W0 Owner decision gate — 16 December 2026
 
 Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven remaining direct AD requirement-elaboration gaps are consolidated in [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). This is a decision brief, not an approved decision; no requirements or implementation scope are inferred. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 governance decision check — 16 December 2026
+
+Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. No explicit decision reference for AD-061/062/063/068/070/071/072 was found in the current DECISION_REGISTER or OWNER_DECISIONS_AND_CONTINUITY_RECORD. Broader decisions may apply; Owner confirmation is required. No requirement or architecture scope is inferred. W0 remains ACTIVE / NOT CLOSED.

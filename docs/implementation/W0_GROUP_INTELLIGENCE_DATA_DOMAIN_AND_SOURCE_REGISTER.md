@@ -5444,3 +5444,8 @@ See `docs/implementation/W0_AD015_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for pro
 ## 6.152 W0 Owner decision gap register — 16 December 2026
 
 The seven remaining direct-AD requirement-elaboration gaps are consolidated in `docs/implementation/W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md`. This is a decision brief only; it makes no Owner decisions, does not invent requirement text and does not mark any architecture N/A. W0 remains ACTIVE / NOT CLOSED until each gap has an explicit Owner disposition and the full source-to-code/test/CI/integration/operations evidence chain.
+
+
+## 6.153 Governance decision cross-check for AD-061/062/063/068/070/071/072 — 16 December 2026
+
+Reviewed `docs/governance/DECISION_REGISTER.md` and `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` on current main. No explicit decision row or direct AD reference was found for the seven remaining scopes. This bounded search does not exclude a broader Owner decision that does not name the AD IDs; such a decision must be surfaced and confirmed before requirement wording is derived. See `docs/implementation/W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md` for the seven disposition requests. No architecture decision or requirement is created by this evidence note.

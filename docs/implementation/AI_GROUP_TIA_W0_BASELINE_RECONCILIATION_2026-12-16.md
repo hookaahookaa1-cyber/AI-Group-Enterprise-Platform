@@ -495,3 +495,9 @@ Current main before this batch: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. The 
 ## W0 Owner decision gap register — post-PR #1638 main
 
 Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven direct-AD requirement-elaboration gaps are consolidated in [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). It is a decision brief only; it makes no Owner decisions and does not create requirement rows. W0 remains ACTIVE / NOT CLOSED pending explicit Owner dispositions and the full implementation/evidence crosswalk. PR #1638 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned.
+
+
+---
+## Post-PR #1639 governance checkpoint — 16 December 2026
+
+Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md) now records a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD: no explicit AD-061/062/063/068/070/071/072 decision reference was found. This does not exclude a broader decision; Owner confirmation is required before requirements are written. PR #1639 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned. W0 remains ACTIVE / NOT CLOSED.

@@ -3,11 +3,11 @@
 **Document ID:** AG-TIA-W0-BASELINE-001  
 **Version:** 1.1 — evidence checkpoint, not W0 closure  
 **Review date:** 16 December 2026  
-**Exact repository main baseline:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`  
+**Exact repository main baseline:** `ffd75714caa809c690f76771c40aba3763b37d18`  
 **Owner-approved execution weight:** AI Group 60% / TIA 40%  
 **Status:** ACTIVE WORKING BASELINE — W0 remains NOT CLOSED.
 
-> This register is the evidence index for the integrated roadmap. It does not replace the approved Master Project Specification, Appendix A, Organizational & Leadership Manual, Implementation Master Blueprint, Architecture Master Register, department DOS, Owner decisions or architecture decisions. Where those source documents are unavailable in the current Project Files, their details are not inferred.
+> This register is the evidence index for the integrated roadmap. Current execution authority is carried by maintained repository successor records, including accepted Owner decisions, governance and architecture records, requirements traceability, departmental DOS/service contracts and implementation plans. Historical inception seed documents remain lineage; their absence does not block W0. Do not infer an unmapped requirement: record it as an explicit traceability gap for resolution against preserved history and accepted decisions.
 
 ## 1. Executive result
 
@@ -55,7 +55,7 @@ An approved design, document or repository commit is not evidence that a compone
 
 | Artifact | Current main SHA / reference | Evidence status |
 |---|---|---|
-| Main repository | `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` | Current documentation checkpoint |
+| Main repository | `ffd75714caa809c690f76771c40aba3763b37d18` | Current documentation checkpoint after PR #1634 |
 | Owner capability reconciliation | `eb4ea39fd4569881a0ad2381d86aee9f2c217bb2` | 73 AD rows; reference classifications, not acceptance |
 | W0 source register | `078dad1a793d34f1b2a1fc2ad4c9c09b65560a44` | 5,401 lines; latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec 2026) |
 | W0 exit checklist | `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` | Older 7 Dec checklist; must be reconciled to source register §§6.139–6.150 and later main work |
@@ -442,4 +442,12 @@ The latest repository main is `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. The la
 
 PR #1623 is CLOSED unmerged / SUPERSEDED. PR #1625 fixed the implicit PostgreSQL transaction leak in trusted identity reads. PR #1629 restored the D02 COMMITTED-only standalone authorization boundary and passed its exact-head checks; post-merge W1 D05 census and Activity Ledger also passed. These changes do not establish a production protected-operation UoW, production-reachable composition, all 38 injected bindings, the 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery.
 
-W0 remains ACTIVE / NOT CLOSED. The five primary specifications and current department DOS still require restoration as readable Project Files for fresh source-level audit. The 6 duplicate TR-BASE entries and 13 AD IDs without direct base-matrix references still require explicit disposition. No percentage increase is justified by this checkpoint.
+W0 remains ACTIVE / NOT CLOSED. The five inception seed documents do not require restoration; current successor records govern execution. The six repeated TR-BASE keys and 13 AD IDs without direct base-matrix references still require explicit disposition, and per-AD code/test/CI/operational evidence requires refresh. No percentage increase is justified by this checkpoint.
+
+
+---
+## Post-PR #1634 exact-main checkpoint — 16 December 2026
+
+Repository `main` is `ffd75714caa809c690f76771c40aba3763b37d18`; the latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 was documentation-only. Its exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` workflow runs were returned for the merge SHA.
+
+The five original project documents are historical inception seed lineage and are not required to be reattached. W0 is now explicitly bounded to successor-record completeness/conflict checks and the traceability gaps listed above. Gate status is unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.

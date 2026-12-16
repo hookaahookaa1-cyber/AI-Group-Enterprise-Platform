@@ -3,7 +3,7 @@
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
 **Version:** 1.0 — Owner-approved direction; execution baseline under reconciliation  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `b1b2035b0c395f77847bf9630723a4f36c1b2687`  
+**Repository baseline reviewed:** `ffd75714caa809c690f76771c40aba3763b37d18`  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -406,3 +406,13 @@ Next W1 batch must therefore be a single integrated outcome:
 ### Owner clarification — historical seed-document supersession (16 December 2026)
 
 The five original project documents were the inception seed set. The maintained repository governance, architecture, requirements, departmental DOS/service, decision and implementation records have since elaborated and superseded them for current execution. W0 does not require those seed files to be reattached. Its remaining task is to verify complete and conflict-free traceability across the successor records, preserving historical lineage and explicitly resolving any unmapped requirement. See the W0 evidence register §2 and Source Reconciliation & Conflict Log §1A.
+
+
+---
+## Repository checkpoint after PR #1634 — 16 December 2026
+
+- Repository `main` now points to `ffd75714caa809c690f76771c40aba3763b37d18` after the documentation-only squash merge of PR #1634.
+- Exact PR-head Enterprise Batch and Project Activity Ledger checks both succeeded. No `push` workflow runs were returned for the merge SHA; post-merge CI success is therefore not claimed.
+- The five original project documents are inception seed lineage superseded for current execution by maintained repository successor records. They do not need restoration. W0 now concerns completeness and conflict-free traceability across successor records.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
+- Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`; PR #1634 changed documentation only.

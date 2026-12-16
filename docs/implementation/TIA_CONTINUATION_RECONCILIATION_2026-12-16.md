@@ -72,7 +72,7 @@ Critical limits:
 
 The initial current-main tree had no Dockerfile, API launcher or TIA worker launcher. ADR-003 already approves Cloud Run as the initial runtime target; the Owner has also settled D02 technical ownership and D01 operational-readiness ownership. The actual external GCP environment and deployed composition remain UNKNOWN.
 
-Local/CI WP-E packaging and lifecycle conformance are authorized under the existing delegation. PR #1587 merged as cdea11025d35bb75efb107d4356cb0900e1c3e30, adding one non-root OCI image, separate explicit API/worker commands, bounded configuration, JSON metadata logs, API graceful shutdown and worker batch-boundary SIGTERM/SIGINT drain. Both commands require an explicit trusted factory; neither falls back to the module-level health/OpenAPI-only ASGI app. The worker factory must provide an explicit close() contract. This is packaging/process-lifecycle infrastructure, not a production TIA composition.
+Local/CI WP-E packaging and lifecycle conformance are authorized under the existing delegation. PR #1587 merged as cdea11025d35bb75efb107d4356cb0900e1c3e30, adding one non-root OCI image, separate explicit API/worker commands, bounded configuration, JSON metadata logs, API graceful shutdown and worker batch-boundary SIGTERM/SIGINT drain. PR #1588 merged as 51faca97709d394cda36cce463eda429c546dc7d and bounds API graceful shutdown to 8 seconds default / 9 seconds maximum. Both commands require an explicit trusted factory; neither falls back to the module-level health/OpenAPI-only ASGI app. The worker factory must provide an explicit close() contract. This is packaging/process-lifecycle infrastructure, not a production TIA composition.
 
 No GCP resource, billing, service account/IAM grant, live credential, secret binding, database migration, provider activation, external data transfer or deployment is authorized by WP-E. Railway remains unselected.
 
@@ -108,9 +108,9 @@ PR #1530 has historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75
 
 ## 10. Post-merge current-main checkpoint — 16 December 2026
 
-- Current verified main: cdea11025d35bb75efb107d4356cb0900e1c3e30 (WP-E PR #1587 merged).
+- Current verified main: 51faca97709d394cda36cce463eda429c546dc7d (WP-E PR #1587 and shutdown-budget PR #1588 merged).
 - WP-E implementation head: e38e37e2420637a21bd520cc13b5070d6b5fcb19.
 - Exact-head acceptance: focused workflow #49683967629 (15 tests + Docker build); Final Enterprise Batch #49683967525 (1,055/1,055); PostgreSQL conformance #49683967636 (506/506); TIA Agent Runtime #49683967570; Audit Witness #49683967798; DB2-L AST Census #49683967836; D05 AST Census #49683967480; Activity Ledger #49683967484 — all PASS.
-- Follow-up Cloud Run shutdown-budget hardening is in progress on fix/wp-e-cloudrun-shutdown-20261216; API grace is being bounded to 8 seconds default / 9 seconds maximum to fit the documented 10-second Cloud Run SIGTERM window.
+- Follow-up Cloud Run shutdown-budget hardening merged in PR #1588; API grace is 8 seconds default / 9 seconds maximum, inside the documented 10-second Cloud Run SIGTERM window.
 - PR #1530 remains DIVERGED: 13 commits ahead / 79 behind current main; it must be refreshed and revalidated before merge.
 - Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 remain open.

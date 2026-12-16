@@ -15581,3 +15581,11 @@
 - `e1de13cd2a5e` refactor(tia): decouple offer intake from SQLite repositories
 
 <!-- activity-event:push:e1de13cd2a5e3e6e351c5f4e487bb4c1560328d8 -->
+
+## 2026-12-16T21:10:23.517Z — Push to refs/heads/tia/driver-neutral-service-contracts-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f0a29b0211b` refactor(tia): use evidence repository port for website inspection
+
+<!-- activity-event:push:2f0a29b0211b9e064049804f88ca4a7bade8083f -->

@@ -11263,3 +11263,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49846060451:1:success -->
+
+## 2026-12-16T16:28:27.586Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94b46bef40f9` test(tia): provide fixture CSRF cookie for approval journey
+
+<!-- activity-event:push:94b46bef40f9b801d33b10bba704bbd57e92fb89 -->

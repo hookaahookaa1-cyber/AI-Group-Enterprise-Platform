@@ -151,13 +151,71 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
         )
         first, second = plan.tasks[:2]
 
+        self_referential = tuple(
+            replace(task, depends_on=(task.task_id,)) if task.task_id == first.task_id else task
+            for task in plan.tasks
+        )
         with self.assertRaisesRegex(ValueError, "acyclic DAG"):
-            replace(plan, tasks=(replace(first, depends_on=(first.task_id,)),))
+            replace(plan, tasks=self_referential)
 
-        cyclic_first = replace(first, depends_on=(second.task_id,))
-        cyclic_second = replace(second, depends_on=(first.task_id,))
+        cyclic = tuple(
+            replace(task, depends_on=(second.task_id,)) if task.task_id == first.task_id
+            else replace(task, depends_on=(first.task_id,)) if task.task_id == second.task_id
+            else task
+            for task in plan.tasks
+        )
         with self.assertRaisesRegex(ValueError, "acyclic DAG"):
-            replace(plan, tasks=(cyclic_first, cyclic_second))
+            replace(plan, tasks=cyclic)
+
+    def test_plan_rejects_cross_geography_dependencies(self):
+        plan = self.build(
+            supplier_countries=("Peru", "Morocco"), target_countries=(),
+            origin_countries=(), buyer_country=None,
+            destination_country=None, transit_countries=(),
+        )
+        morocco_gap = next(task for task in plan.tasks
+                           if task.layer is ResearchLayer.COVERAGE_GAP_ASSESSMENT
+                           and task.country == "Morocco")
+        peru_market = next(task for task in plan.tasks
+                           if task.layer is ResearchLayer.MARKET_CONTEXT
+                           and task.country == "Peru")
+        changed = tuple(
+            replace(task, depends_on=(morocco_gap.task_id,))
+            if task.task_id == peru_market.task_id else task
+            for task in plan.tasks
+        )
+        with self.assertRaisesRegex(ValueError, "same product and exact geography"):
+            replace(plan, tasks=changed)
+
+    def test_plan_rejects_missing_layer_task(self):
+        plan = self.build(
+            supplier_countries=("Peru",), target_countries=(),
+            origin_countries=(), buyer_country=None,
+            destination_country=None, transit_countries=(),
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one of each research layer"):
+            replace(plan, tasks=plan.tasks[:-1])
+
+    def test_plan_rejects_product_mismatch_and_non_deterministic_task_identity(self):
+        plan = self.build(
+            supplier_countries=("Peru",), target_countries=(),
+            origin_countries=(), buyer_country=None,
+            destination_country=None, transit_countries=(),
+        )
+        first = plan.tasks[0]
+        changed_product = tuple(
+            replace(task, product_name="Other Product") if task.task_id == first.task_id else task
+            for task in plan.tasks
+        )
+        with self.assertRaisesRegex(ValueError, "exact plan product"):
+            replace(plan, tasks=changed_product)
+
+        changed_identity = tuple(
+            replace(task, task_id="f" * 64) if task.task_id == first.task_id else task
+            for task in plan.tasks
+        )
+        with self.assertRaisesRegex(ValueError, "exact request, scope, product"):
+            replace(plan, tasks=changed_identity)
 
     def test_frontier_rejects_unknown_or_duplicate_completed_ids(self):
         plan = self.build(supplier_countries=("Peru",), target_countries=(),

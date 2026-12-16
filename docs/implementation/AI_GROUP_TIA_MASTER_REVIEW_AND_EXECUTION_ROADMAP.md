@@ -297,7 +297,7 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 ---
 ## Batch 0 — repository evidence findings, 16 December 2026
 
-**Latest repository main checkpoint:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. **Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.  
+**Latest repository main checkpoint:** `23ffa2860931ccd75a7e8a498338e37587b4cad0` (PR #1641 documentation synchronization). **Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (no application-source changes through PR #1641).  
 **Detailed evidence register:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 - [x] 73/73 AD IDs confirmed in Owner capability register.
@@ -306,8 +306,10 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 - [x] Six repeated TR-BASE-051..056 pairs were byte-identical; one canonical row per key retained.
 - [x] 66/73 AD IDs are directly mapped; seven remaining AD IDs have explicit conditional/requirement-elaboration dispositions in W0 §5.1. AD-049 and AD-059 are mapped by TR-BASE-071/073 for bounded scope but their operating implementations remain unevidenced.
 - [x] The five inception documents are historical seed lineage superseded by current repository successor records; no restoration is required.
-- [x] PR #1634 and #1635 synchronized source authority and execution plans; PR #1635 exact-head checks passed and post-merge Activity Ledger `49889166173` passed.
-- [ ] Resolve the nine architecture-level requirement-elaboration gaps from approved source/decision wording; do not infer requirements.
+- [x] PRs #1634–#1636 corrected successor-source authority and traceability integrity; PR #1636 exact-head Enterprise Batch and Activity Ledger checks passed.
+- [x] PRs #1637–#1640 extended source/test evidence and consolidated the seven Owner decision gaps; PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed, post-merge Activity Ledger passed.
+- [x] PR #1641 synchronized the W0 baseline, source register, decision-gap register, execution plan, dependency map, README and handover to the post-#1640 checkpoint; application code was unchanged.
+- [ ] Resolve the seven architecture-level requirement-elaboration gaps (AD-061/062/063/068/070/071/072) only after explicit Owner disposition and approved source/acceptance wording; do not infer requirements.
 - [ ] Refresh the per-AD source/test/CI inventory beyond W0 §6.150 (AD-015, 10 Dec).
 - [ ] Produce exact source→requirement→AD→SoR→code→test→CI→integration→operations evidence for every applicable architecture.
 - [ ] Recalculate progress using weighted business outcomes rather than AD/PR counts.

@@ -16657,3 +16657,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49915274067:1:success -->
+
+## 2026-12-16T22:00:19.065Z — Push to refs/heads/tia/postgres-full-journey-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `057d3a07eb9d` fix(tia): close RFQ approval lookup before Foundation approval actions
+
+<!-- activity-event:push:057d3a07eb9dea7095054e3cbf1d71767a716bc4 -->

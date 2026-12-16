@@ -6,9 +6,9 @@ import re
 import sys
 from datetime import datetime, timezone
 
-_BEARER = re.compile(r"(?i)\\bbearer\\s+[A-Za-z0-9._~+/-]+=*")
+_BEARER = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]+=*")
 _SECRET_FIELD = re.compile(
-    r"(?i)\\b(authorization|access_token|refresh_token|api[_-]?key|password|secret)\\b(\\s*[:=]\\s*)([^\\s,;]+)"
+    r"(?i)\b(authorization|access_token|refresh_token|api[_-]?key|password|secret)\b(\s*[:=]\s*)([^\s,;]+)"
 )
 
 
@@ -17,7 +17,7 @@ class SafeJsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         message = _BEARER.sub("Bearer [REDACTED]", record.getMessage())
-        message = _SECRET_FIELD.sub(r"\\1\\2[REDACTED]", message)
+        message = _SECRET_FIELD.sub(r"\1\2[REDACTED]", message)
         payload: dict[str, object] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname,

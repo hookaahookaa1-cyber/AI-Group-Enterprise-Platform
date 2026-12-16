@@ -5,7 +5,7 @@
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD:** `ffd75714caa809c690f76771c40aba3763b37d18` (2026-12-16; after PR #1634 W0 source-authority correction)
-**Latest application-code baseline:** `1a849dd520472899c730fac2eaddac373f3c45ce` (PR #1511 W1 Foundation raw-actor facade retirement; reference/test hardening only)
+**Latest application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)

@@ -4008,3 +4008,22 @@ Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no p
 A developer-only runner and runbook now expose the existing deterministic Crude Fish Oil request-to-report acceptance scenario as one command: `python scripts/run_tia_mvp_sandbox.py`. The scenario reuses the existing fake discovery/website adapters, local test identity, in-memory SQLite repositories, approval-request test double, offer analysis, manual risk review and persisted report assertions. No second runtime, API, repository or commercial workflow was introduced. It uses synthetic fixtures only and does not start an HTTP server/worker, invoke an external provider, contact a supplier, dispatch an RFQ, or use production data/credentials. See `docs/implementation/TIA_MVP_SANDBOX_RUNBOOK.md`.
 
 **Evidence boundary:** this is an executable developer/test harness, not a live operating MVP. Local tests were not run in this repository-connected session. Exact-head Final Enterprise Batch and Project Activity Ledger checks passed; PR #1618 merged as `daa10f8feb76c37dd7f3e9018828979216e1caca`; post-merge Project Activity Ledger passed; W0 remains active, W1/#521 remains open and blocking W2, and TIA production/#455 remains gated. No phase acceptance, production readiness, provider activation, deployment or launch is claimed.
+
+---
+## Owner-approved integrated programme checkpoint — 2026-12-16
+
+**Controlling living execution dashboard:** `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md`.
+
+Owner confirmed:
+- AI Group is the complete multi-company enterprise platform and must not be narrowed to TIA.
+- TIA is intended to be created, governed and managed by AI Group as one operating business, using shared Group departments/services.
+- Programme weighting: AI Group 60%, TIA 40%.
+- Provisional indicators: AI Group 25%; TIA non-production product 55%; TIA operational readiness 10%; TIA composite ~42%; total programme ~32%. These are planning estimates, not gate acceptance.
+
+**Gate state remains:** W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED. No gate is closed by this checkpoint.
+
+**Current baseline:** main `b1b2035b0c395f77847bf9630723a4f36c1b2687`. The previous tracker entries are historical evidence, not a current full reconciliation of all PRs through #1622. Batch 0 must refresh the AD-001–AD-073 traceability crosswalk and exact PR/commit/test state.
+
+**PR #1623:** remains OPEN and not mergeable by acceptance evidence yet: PostgreSQL Conformance failed with 518 passed / 1 failed in `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`; the exception was `AuditAppendNotConfirmedError`. Other exact-head checks passed. Do not merge before correction and a complete exact-head required-check pass.
+
+Next accepted transition requires evidence and authority sign-off, not merely green CI.

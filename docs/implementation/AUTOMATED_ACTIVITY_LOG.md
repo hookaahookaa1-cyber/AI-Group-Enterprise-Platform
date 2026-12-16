@@ -15907,3 +15907,14 @@
 - `ccbbeeae252a` test(tia): assert normalized Business-scope authorization denial
 
 <!-- activity-event:push:ccbbeeae252a14d7b1d6d02a80436a46dce6ffce -->
+
+## 2026-12-16T21:26:21.692Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ccbbeeae252a14d7b1d6d02a80436a46dce6ffce
+- Base: main
+- Merged: false
+- Merge commit: b70d85d2273bea1b65d0262b00a9288630fdcf50
+
+<!-- activity-event:pull_request:synchronize:5874270740:ccbbeeae252a14d7b1d6d02a80436a46dce6ffce -->

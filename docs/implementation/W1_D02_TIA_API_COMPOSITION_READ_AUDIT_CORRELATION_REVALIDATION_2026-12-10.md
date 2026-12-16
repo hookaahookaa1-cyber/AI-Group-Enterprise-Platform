@@ -103,7 +103,7 @@ No new tests were run as part of this documentation review.
 
 ## 7. D02 closure requirements
 
-1. Prove the approved non-test TIA application composition and route registration before claiming deployed TIA API reachability.
+1. Verify that the production deployment actually invokes `build_postgres_tia_composition` with the approved Foundation/authentication configuration and registers the TIA routes before claiming deployed TIA API reachability.
 2. Decide whether TIA application calls must execute under an authenticated request correlation context or receive an explicit source correlation value; retain provenance and never equate correlation with event identity.
 3. Define stable event identity for each semantic read/transition attempt, separate from request correlation and resource ID.
 4. Define typed append acknowledgement and exact same-event read-back with UNKNOWN for incomplete/unavailable lookup; do not blindly append a new random event after an ambiguous acknowledgement.
@@ -116,7 +116,7 @@ No new tests were run as part of this documentation review.
 
 - D05 classification for the five additional list/transition actions: recorded in D05-W1-FND062-001; FOUNDATION_ONLY.
 - D05 classification for the exact TIAApplication helper action set: FOUNDATION_ONLY for the 22 enumerated actions under the updated FND-062 row-level disposition.
-- TIA API production composition: NOT IDENTIFIED by bounded source search; external wiring UNKNOWN.
+- TIA business HTTP source composition: reusable PostgreSQL factory exists; production deployment invocation NOT IDENTIFIED; external wiring UNKNOWN.
 - Ambient correlation inheritance: source capability proven; TIA persisted-event integration NOT PROVEN.
 - Read-after-access append/ack/read-back behavior: OPEN.
 - Stable source event identity and typed append receipt: OPEN.
@@ -124,3 +124,33 @@ No new tests were run as part of this documentation review.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2.
 
 Documentation/source revalidation only. No runtime, API, schema, tests, permissions, provider, credentials, keys, retention, export, deployment, production behavior or external action is changed or authorized.
+
+## 9. PostgreSQL business HTTP composition revalidation — 16 December 2026
+
+The earlier bounded negative constructor search is superseded for the **TIA business HTTP application** by the merged source factory `src/tia/postgres_runtime.py`.
+
+`build_postgres_tia_composition`:
+- requires a caller-managed PostgreSQL connection;
+- requires `foundation_application.repository.connection` to be the exact same object;
+- composes eleven PostgreSQL TIA business repositories on that connection and verifies their identity;
+- wires the TIA services and injects the resulting `TIAApplication` into `create_app` with the same Foundation application;
+- accepts the existing PostgreSQL D03 project-link repository only when it shares that connection;
+- does not apply migrations, own the connection lifecycle, start workers, activate providers or perform outbound commercial actions.
+
+PR #1644 also removed direct TIA business/approval lookups against concrete in-memory mappings, added the shared-connection guard for TradeRequest create/transition, and proved a PostgreSQL request-write/ Foundation-action-audit vertical slice. The integration tests cover success, missing-Business denial and rollback when Foundation action-audit append fails.
+
+Exact-head CI:
+- PR #1644: PostgreSQL Persistence Conformance 522 passed; Final Enterprise Batch 1,055 passed with zero failures/errors/skips.
+- PR #1645: PostgreSQL Persistence Conformance 533 passed; Final Enterprise Batch 1,055 passed with zero failures/errors/skips; TIA Operational Acceptance 61 passed; D03, Discovery Provider, Governed Provider, census and ledger checks succeeded.
+
+### Updated status
+
+- Non-test source composition: **EXISTS** for the TIA business HTTP application through `src/tia/postgres_runtime.py`.
+- Route registration: **PROVEN at factory/test level**; the factory uses the existing `create_app` route-registration path.
+- Default ASGI application: **UNCHANGED**; module-level `app = create_app()` still supplies no TIA application.
+- Production deployment invocation / API reachability: **NOT IDENTIFIED / UNKNOWN**. No source deployment caller was found.
+- Persisted HTTP correlation and read-after-access audit acknowledgement/read-back: **OPEN**. The new request write vertical slice does not close the eight read/list event paths or the full D02 event-identity/correlation contract.
+- D05 classification remains FOUNDATION_ONLY. No witness event or new policy class is introduced.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED.
+
+The new factory is a reusable delegated engineering capability, not a production activation. No Supabase database was inspected, migrated or written during these merges. Supabase verification remains deferred until the database integration step.

@@ -153,3 +153,9 @@ Current main before this batch: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 s
 ## 10. W0 Owner decision gap register — 16 December 2026
 
 Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven unresolved direct AD scopes are consolidated in [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). This is a decision brief, not an approved architecture decision; no requirements or N/A dispositions are inferred. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## 11. Post-PR #1639 governance checkpoint — 16 December 2026
+
+Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The Owner Decision Gap Register records a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD; no explicit AD-061/062/063/068/070/071/072 decision reference was found. Broader decisions may still apply and require Owner confirmation. No requirements or architecture decisions are inferred. W0 remains ACTIVE / NOT CLOSED.

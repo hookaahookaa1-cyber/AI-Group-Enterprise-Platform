@@ -14127,3 +14127,14 @@
 - `685e0994170a` docs: clarify successor records supersede seed specifications
 
 <!-- activity-event:push:685e0994170af97e12f0a802ac0be88b7d58abbd -->
+
+## 2026-12-16T19:44:02.693Z — PR #1634 opened: docs: clarify successor records supersede seed specifications
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 933d9308f176a671812e204f12d3edd8edcabadc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5872788702:933d9308f176a671812e204f12d3edd8edcabadc -->

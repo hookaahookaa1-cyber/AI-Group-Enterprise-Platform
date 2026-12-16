@@ -13719,3 +13719,14 @@
 - `6eab65af3ba9` test: enforce standalone auth outside TIA write UoW
 
 <!-- activity-event:push:6eab65af3ba976833363f4a429bd963e5583c109 -->
+
+## 2026-12-16T19:27:04.816Z — PR #1631 opened: fix(tia): authorize candidate promotion before write transaction
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6eab65af3ba976833363f4a429bd963e5583c109
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5872496637:6eab65af3ba976833363f4a429bd963e5583c109 -->

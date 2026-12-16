@@ -185,3 +185,14 @@ Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no p
 - The existing Owner Dashboard contains model-intelligence screens and a read-only TIA/D03 research-coverage view only. It is not a commercial TIA workspace for request intake, candidate review, evidence/verification, RFQ approval, offer intake, analysis and reports.
 - Therefore no safe interactive local TIA UI can be honestly exposed by pointing the default ASGI app at the browser, nor by inserting a fake Foundation identity into an app-level factory. A local synthetic interactive composition would need to remain isolated in test/developer-only code and must not be importable by the production launcher or weaken Foundation session/CSRF/scope checks. Do not create that composition as a shortcut to W1/#521 or DB2-L/#1358.
 - Next executable boundary: keep the merged synthetic journey as the current acceptance baseline; if an interactive local demo is pursued, first design a clearly segregated developer-only harness using existing service contracts and explicit test-only identity, with localhost-only binding, synthetic fixtures, no external providers/outbound actions, and tests proving it cannot be selected by the production factory. Production API/worker composition remains blocked by W1/#521 and DB2-L/#1358; production/#455 remains gated. No gate or external-action authorization changes.
+
+---
+## Owner-approved integrated programme update — 2026-12-16
+
+Owner confirmed that AI Group remains the full multi-company enterprise platform and TIA is to be created, governed and managed by AI Group as one operating business using Group shared services. The platform must serve multiple current/future companies; do not narrow W3/W4/W5/W6/W7 to TIA alone. This is a platform operating relationship, not a declaration of legal incorporation.
+
+Approved planning weight: AI Group 60%, TIA 40%. Provisional progress indicators: Group 25%, TIA non-production product 55%, TIA operational readiness 10%, TIA composite ~42%, whole programme ~32%. The new living dashboard is `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md`.
+
+Latest reconciled main checkpoint for this review: `b1b2035b0c395f77847bf9630723a4f36c1b2687`. W0/W1/DB2-L/TIA production gate states remain as stated above. PR #1623's exact-head PostgreSQL Conformance failed (518 passed, 1 failed, `AuditAppendNotConfirmedError`); other listed required checks passed. No merge until the failure is resolved and all exact-head checks pass.
+
+This addendum supersedes older continuation "next action" statements where they conflict with the Owner-approved integrated roadmap, but does not erase historical evidence.

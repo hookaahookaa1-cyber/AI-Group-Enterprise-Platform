@@ -48,6 +48,7 @@ def second():
                 encoding="utf-8",
             )
             report = build_census(root)
+            self.assertEqual(report["schema_version"], 2)
             self.assertEqual(report["files_scanned"], 1)
             self.assertEqual(report["foundation_constructor_count"], 2)
             self.assertEqual(report["non_foundation_audit_event_constructor_count"], 2)
@@ -96,6 +97,91 @@ def emit():
             (root / "z.py").write_text("value = 1\n", encoding="utf-8")
             (root / "a.py").write_text("value = 2\n", encoding="utf-8")
             self.assertEqual(build_census(root), build_census(root))
+
+    def test_require_scope_calls_are_classified_and_capture_arguments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            foundation = root / "group_foundation"
+            foundation.mkdir()
+            (foundation / "application.py").write_text(
+                """
+class FoundationApplication:
+    def check(self, actor_id, permission_ref, scope):
+        self.access.require_scope(actor_id, permission_ref, scope)
+""",
+                encoding="utf-8",
+            )
+            platform = root / "ai_group_platform"
+            platform.mkdir()
+            (platform / "foundation_context.py").write_text(
+                """
+class Context:
+    def authorize(self, actor_id, permission_ref, scope):
+        self.foundation.access.require_scope(actor_id, permission_ref, scope)
+""",
+                encoding="utf-8",
+            )
+            tools_dir = root / "group_operating_systems" / "tools"
+            tools_dir.mkdir(parents=True)
+            (tools_dir / "foundation_context.py").write_text(
+                """
+class FoundationGroupToolAuthorizer:
+    def require_scope(self, actor_id, permission_ref, scope):
+        self.foundation.access.require_scope(actor_id, permission_ref, scope)
+""",
+                encoding="utf-8",
+            )
+            (tools_dir / "broker.py").write_text(
+                """
+class GroupToolBroker:
+    def invoke(self, actor_id, manifest, task):
+        self.authorizer.require_scope(actor_id, manifest.required_permission_ref, task.scope)
+""",
+                encoding="utf-8",
+            )
+            (root / "service.py").write_text(
+                """
+class Service:
+    def read(self, actor_id, permission_ref, scope):
+        self.authorizer.require_scope(actor_id, permission_ref, scope)
+""",
+                encoding="utf-8",
+            )
+            report = build_census(root)
+            self.assertEqual(report["require_scope_call_count"], 5)
+            self.assertEqual(report["require_scope_caller_file_count"], 5)
+            self.assertEqual(
+                report["require_scope_classification_counts"],
+                {
+                    "direct_foundation_access": 3,
+                    "group_tool_broker_adapter": 1,
+                    "injected_authorizer_port": 1,
+                },
+            )
+            broker_call = next(
+                item for item in report["require_scope_calls"]
+                if item["classification"] == "group_tool_broker_adapter"
+            )
+            self.assertEqual(
+                broker_call["positional_arguments"][1],
+                "manifest.required_permission_ref",
+            )
+            self.assertEqual(broker_call["positional_arguments"][2], "task.scope")
+
+    def test_repository_require_scope_census_matches_reviewed_source_baseline(self):
+        source_root = Path(__file__).resolve().parents[1] / "src"
+        report = build_census(source_root)
+        self.assertEqual(report["parse_error_count"], 0)
+        self.assertEqual(report["require_scope_call_count"], 43)
+        self.assertEqual(report["require_scope_caller_file_count"], 37)
+        self.assertEqual(
+            report["require_scope_classification_counts"],
+            {
+                "direct_foundation_access": 4,
+                "group_tool_broker_adapter": 1,
+                "injected_authorizer_port": 38,
+            },
+        )
 
 
 if __name__ == "__main__":

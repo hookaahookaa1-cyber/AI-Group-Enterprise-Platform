@@ -52,3 +52,19 @@ Reconciliation:
 ## Next use
 
 D05 should reconcile each observed constructor and helper-caller candidate with its row-level event-class disposition. D02 must map source identity, actor, exact scope, transaction ownership and acknowledgement semantics per producer family. Unresolved or dynamic paths remain UNKNOWN/NOT PROVABLE; the census alone cannot close W1.
+
+ 
+## require_scope callsite census extension — 16 December 2026
+
+The census utility/report schema is now v2 and also emits every source-level .require_scope(...) call under src/, including source path/line, receiver, enclosing class/method, positional/keyword argument expressions and a conservative source-path classification.
+
+Reviewed baseline asserted by the fixture suite:
+| Classification | Count |
+|---|---:|
+| Direct Foundation access-controller calls | 4 |
+| GroupToolBroker adapter call | 1 |
+| Injected authorizer-port calls | 38 |
+| Total call expressions | 43 |
+| Files containing calls | 37 |
+
+The existing W1 D05 workflow publishes these counts and the complete callsite records in its JSON artifact. The count is a static syntax inventory, not a count of live production bindings. Classification is based on source path/receiver shape. It does not establish constructor reachability, active permission catalogue membership, grants, principal/session validity, exact runtime scope, audit durability or D05 eligibility. The new baseline is protected by a source-tree test and will fail when callsites change until the reviewed baseline is updated.

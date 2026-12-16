@@ -11193,3 +11193,11 @@
 - `6d2e9b667e5e` feat(tia): add evidence verification and RFQ approval API client
 
 <!-- activity-event:push:6d2e9b667e5e0e2b41ea7f1a84b8be2d375e7fd1 -->
+
+## 2026-12-16T16:25:37.532Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc5d9036e9bc` feat(tia): connect accepted counterparties to commercial workflow
+
+<!-- activity-event:push:dc5d9036e9bc9fc831ba2b2431c12b9c67869506 -->

@@ -4007,3 +4007,22 @@ Batch 0 repository review established:
 This corrects one transaction-lifecycle defect only. W1/#521 remains OPEN/BLOCKING W2; the production-reachable Foundation composition, 38 injected authorizer bindings, protected-operation authorization UoW, durable independent audit witness/recovery and all formal W1 acceptance criteria remain open. DB2-L #1358 and production #455 remain open/gated.
 
 **Next:** restore primary Project specifications; resolve TR-BASE duplicate and missing AD mappings; refresh W0 per-AD code/test/CI/composition evidence; then build the integrated W1 protected-operation UoW and independent audit/recovery acceptance batch.
+
+---
+## PR stack disposition after W0 consolidation — 16 December 2026
+
+Main baseline: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 decision consolidation merged as PR #1627. PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported to canonical documents. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open/non-mergeable and require targeted current-main comparison; no bulk rebase/merge. See `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §8 for the itemized disposition.
+
+---
+## W1 D02 correction pending — 16 December 2026
+
+Clarification to the #1625 entry: it fixed the implicit PostgreSQL transaction leak in `_trusted_employee_id()`, but the standalone `check_scope_access_as()` facade still opens its own transaction and passes `allow_staged=True`. This is outside D02-W1-EC02-004 because the facade does not execute the protected write. PR #1629 is open to require idle connection and default `allow_staged=False` / COMMITTED receipt. Do not claim the standalone authorization boundary is corrected until #1629 passes and merges.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
+
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+
+#1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.

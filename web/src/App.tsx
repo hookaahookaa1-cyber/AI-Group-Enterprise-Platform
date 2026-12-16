@@ -60,11 +60,11 @@ export default function App() {
           <span>{item === "overview" ? "◫" : item === "catalog" ? "◇" : item === "evaluations" ? "▤" : item === "tia-workspace" ? "⇄" : "⌕"}</span>
           {item === "overview" ? "Overview" : item === "catalog" ? "Model catalogue" : item === "evaluations" ? "Evaluation history" : item === "tia-workspace" ? "TIA trade workspace" : "TIA research coverage"}
         </button>)}
-      <div className="sidebar-foot"><span className="status-dot" /> Read-only research view</div>
+      <div className="sidebar-foot"><span className="status-dot" /> Session-scoped operations</div>
     </aside>
     <main className="main">
       <header className="topbar"><div><span className="eyebrow">{tab === "tia-research" || tab === "tia-workspace" ? "AI GROUP / TRADE INTELLIGENCE" : "AI GROUP / MODEL INTELLIGENCE"}</span><h1>{tab === "overview" ? "Model overview" : tab === "catalog" ? "Model catalogue" : tab === "evaluations" ? "Evaluation history" : tab === "tia-workspace" ? "TIA trade workspace" : "TIA research coverage"}</h1></div>
-        {tab !== "tia-research" && <button className="refresh" onClick={() => void refresh()} disabled={loading}>↻ <span>{loading ? "Refreshing" : "Refresh data"}</span></button>}
+        {tab !== "tia-research" && tab !== "tia-workspace" && <button className="refresh" onClick={() => void refresh()} disabled={loading}>↻ <span>{loading ? "Refreshing" : "Refresh data"}</span></button>}
       </header>
       <div className="notice"><b>Governance boundary</b><span>{tab === "tia-research" ? "Read-only D03 coverage evidence for an exact TIA request and Business scope. UNKNOWN remains UNKNOWN; this view does not select sources or authorize commercial action." : tab === "tia-workspace" ? "Internal TIA request intake and candidate review under the active Foundation session and exact Business scope. No live research or supplier contact is initiated." : "This workspace displays research and evaluation records only. Recommendations are advisory; they do not activate providers, change routing, or authorize spending."}</span></div>
       {tab === "tia-research" ? <TIAResearchCoverage /> : tab === "tia-workspace" ? <TIAWorkspace /> : <>

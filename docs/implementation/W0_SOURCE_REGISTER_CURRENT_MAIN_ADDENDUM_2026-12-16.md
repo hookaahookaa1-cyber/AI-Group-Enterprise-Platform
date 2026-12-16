@@ -69,3 +69,8 @@ A current-main recursive Git tree comparison against the 12 per-AD evidence reco
 The difference between 10 changed references and 9 unique files is that `tests/test_platform_backup.py` appears in both AD-006 and AD-013.
 
 The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 D01–D09/shared enterprise tests; TIA tests are excluded. Project Activity Ledger `49879655661` passed. This does not claim all changed files or all AD-specific modules were individually exercised.
+
+---
+## Current repository pointer after PR #1627
+
+Main now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 was documentation-only; the application source tree compared in the AD-001..AD-0015 evidence freshness audit remains the same as the `3f7b13344ad4e51128137176c5ce5f26b5a744f8` source baseline.

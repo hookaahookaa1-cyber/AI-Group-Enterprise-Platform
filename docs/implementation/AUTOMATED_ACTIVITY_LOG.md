@@ -10302,3 +10302,14 @@
 - `56a6b524d375` test(tia): cover D03 source and project record bindings
 
 <!-- activity-event:push:56a6b524d375a1d684e8fc0348cd8f0287901177 -->
+
+## 2026-12-16T08:33:45.346Z — PR #1614 opened: fix(tia): enforce D03 source and project record bindings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 56a6b524d375a1d684e8fc0348cd8f0287901177
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5860973075:56a6b524d375a1d684e8fc0348cd8f0287901177 -->

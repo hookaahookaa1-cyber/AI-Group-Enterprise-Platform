@@ -359,7 +359,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
     parse_errors.sort(key=lambda item: (item["path"], item["line"] or 0))
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "source_root": Path(root).as_posix(),
         "files_scanned": len(files),
         "parse_error_count": len(parse_errors),

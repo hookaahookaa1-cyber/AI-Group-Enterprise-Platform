@@ -975,3 +975,11 @@ The current W1 D05 AST/source census v5 records 43 source-level `require_scope` 
 No production source callsite currently opts into `allow_staged=True`; the staged adapter methods/tests exist, but no proven production protected operation combines its write and Foundation audit event in the same caller-owned Workforce UoW. This is a composition and transaction-boundary gap, not a missing unit test.
 
 The next integrated W1 batch must establish the real Group API/worker composition root, bind the 38 injected authorizers and six AccessController callers to concrete Foundation implementations and active permission IDs, select one concrete protected operation with a same-connection UoW, and prove committed/staged/denial/lost-ack/rollback/restart/recovery semantics. No generic callback API or blanket staged permission should be introduced.
+
+
+---
+## Latest W0/W1 repository checkpoint — 16 December 2026
+
+Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentation synchronization); latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
+
+PR #1623 closed unmerged/superseded; PRs #1625 and #1629 merged. The standalone PostgreSQL authorization/audit correction passed exact-head checks, with post-merge Activity Ledger and W1 D05 census also passing. This does not close W1: production-reachable Foundation composition, a concrete protected-operation UoW, full injected authorizer bindings, durable denial visibility and independent audit recovery remain open. W0 remains active; W2–W7 remain unaccepted; DB2-L #1358 and TIA production #455 remain gated.

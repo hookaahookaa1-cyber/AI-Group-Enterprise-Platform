@@ -172,6 +172,7 @@ class _SourceVisitor(ast.NodeVisitor):
             if self.relative_path in {
                 "group_foundation/application.py",
                 "ai_group_platform/foundation_context.py",
+                "group_operating_systems/tools/foundation_context.py",
             }:
                 classification = "direct_foundation_access"
             elif (

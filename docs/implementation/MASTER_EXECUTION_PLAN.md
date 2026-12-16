@@ -3872,3 +3872,8 @@ PR #1519 merged to `main` as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The imm
 Exact-head CI on `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Agent Runtime #49328361906 **242 passed**; Final Enterprise Batch #49328361877 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49328361931 **4 passed**; Project Activity Ledger #49328361843 succeeded.
 
 Remaining WP-A: concrete provider adapter, approved secret grant/custody, deterministic non-billable provider transport conformance and provider-specific receipt trust. No live credential, external call, paid use, deployment or production activation. W0/W1/W2–W7 and #455 gates unchanged.
+
+
+## Continuation reconciliation — 16 December 2026
+
+See `TIA_CONTINUATION_RECONCILIATION_2026-12-16.md` for the current-main evidence checkpoint and detailed dependency order. Baseline: `fbb047cad88b2a37bfa6362f3564f873e5097004` after PR #1585. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 OPEN. The W1 EC-02 review establishes no in-repository production composition root for the 38 injected `require_scope` ports; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External host wiring remains UNKNOWN. Do not fabricate an API/worker launcher or start W2. TIA product-requirement assessment remains read-only pending #1575 and the durable Foundation permission/audit contract. WP-E remains gated on the approved private runtime boundary/lifecycle owner.

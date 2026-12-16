@@ -7966,3 +7966,14 @@
 - Merge commit: 8fc1d91f778203708dfb5d2598e375dfa77a9b50
 
 <!-- activity-event:pull_request:edited:5855465358:2203d198ed43b3bdf405b0c9ba570af395445a12 -->
+
+## 2026-12-16T00:54:26.504Z — PR #1593 closed: feat(w1): add require_scope source census to D05 audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2203d198ed43b3bdf405b0c9ba570af395445a12
+- Base: main
+- Merged: true
+- Merge commit: cea558208a9fc39eda1a9e6587cb27142360d27e
+
+<!-- activity-event:pull_request:closed:5855465358:2203d198ed43b3bdf405b0c9ba570af395445a12 -->

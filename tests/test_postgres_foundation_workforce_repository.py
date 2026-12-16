@@ -47,6 +47,12 @@ from group_operating_systems.workforce.agent_models import (
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
+from tia.application import TIAApplication, TIAAuthorizationError
+from tia.requests.postgres_repository import (
+    PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
+)
+from tia.requests.repository import TradeRequestNotFound
+from tests.test_tia_trade_requests import sample_request
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
@@ -741,6 +747,113 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             0, self.connection.execute(
                 "SELECT COUNT(*) FROM audit_events WHERE event_id='foundation-workforce-rollback'"
             ).fetchone()[0],
+        )
+        self.connection.commit()
+
+
+    def _compose_postgres_tia_request_application(self):
+        self.seed_workforce()
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        permission = "tia.request.create"
+        self.repository.add_permission_definition(PermissionDefinition(
+            permission, "Create TIA trade requests", False, PermissionStatus.ACTIVE, OWNER,
+        ))
+        self.repository.add_role_permission(RolePermissionGrant(
+            "RPM-TIA-CREATE", "ROLE-001", permission, scope, OWNER, True,
+        ))
+        self.repository.add_scoped_grant(ScopedPermissionGrant(
+            "SGR-TIA-CREATE", EMPLOYEE, permission, scope, OWNER, True,
+        ))
+        for statement in TRADE_REQUEST_POSTGRES_MIGRATIONS[0].statements:
+            self.connection.execute(statement)
+        issuer = "https://tia-workload.example"
+        audience = "tia-postgres-integration"
+        subject = "tia-agent-subject"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+
+        class VerifiedCredential:
+            def verify(inner_self, credential):
+                now = int(time.time())
+                return VerifiedIdentityClaims(
+                    issuer=issuer, subject=subject, audience=audience,
+                    issued_at=now - 1, expires_at=now + 300,
+                    credential_id=f"credential:{credential}",
+                )
+
+        foundation = FoundationApplication(
+            self.repository,
+            workload_credential_verifier=VerifiedCredential(),
+            workload_expected_issuer=issuer,
+            workload_expected_audience=audience,
+        )
+        context = foundation.authenticate_virtual_agent(
+            "tia-create-request-credential", role_id="ROLE-001", scope=scope,
+        )
+        self.connection.commit()
+        requests = PostgreSQLTradeRequestRepository(self.connection)
+        tia = TIAApplication(
+            foundation, trade_requests=requests, counterparties=None,
+            evidence=None, discovery=None, verification=None,
+            website_inspection=None,
+        )
+        request = sample_request(
+            request_id=f"REQ-TIA-UOW-{uuid4().hex}",
+            scope=scope,
+        )
+        return tia, context, requests, request
+
+    def test_tia_request_write_and_foundation_action_audit_share_exact_postgres_uow(self):
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
+        created = tia.create_trade_request_as(context, request)
+        self.assertEqual(EMPLOYEE, created.created_by)
+        self.assertEqual(created, requests.get(created.request_id))
+        events = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=created.request_id,
+        )
+        self.assertEqual(1, len(events))
+        self.assertEqual("tia.request.create", events[0].action)
+        self.assertEqual(EMPLOYEE, events[0].actor_id)
+        self.assertEqual("business:BUS-001", events[0].scope_key)
+        self.connection.commit()
+
+    def test_tia_request_write_rolls_back_when_foundation_action_audit_fails(self):
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
+        original_append = self.repository.append_audit
+
+        def fail_audit(event):
+            raise RuntimeError("simulated Foundation audit append failure")
+
+        self.repository.append_audit = fail_audit
+        try:
+            with self.assertRaisesRegex(RuntimeError, "audit append failure"):
+                tia.create_trade_request_as(context, request)
+        finally:
+            self.repository.append_audit = original_append
+
+        with self.assertRaises(TradeRequestNotFound):
+            requests.get(request.request_id)
+        events = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=request.request_id,
+        )
+        self.assertEqual((), events)
+        self.connection.commit()
+
+    def test_tia_request_write_denies_wrong_business_scope_before_persistence(self):
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
+        wrong_scope_request = replace(
+            request, scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-OTHER"),
+        )
+        with self.assertRaises(TIAAuthorizationError):
+            tia.create_trade_request_as(context, wrong_scope_request)
+        with self.assertRaises(TradeRequestNotFound):
+            requests.get(request.request_id)
+        self.assertEqual(
+            (), self.repository.list_audit_events(
+                resource_type="trade_request", resource_id=request.request_id,
+            ),
         )
         self.connection.commit()
 

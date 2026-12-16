@@ -9,7 +9,7 @@ from collections.abc import Mapping
 
 from tia.companies.models import CounterpartyProfile
 from tia.evidence.models import EvidenceItem, EvidencePolarity
-from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository, EvidenceAlreadyExists
+from tia.evidence.repository import TIAEvidenceRepository, EvidenceAlreadyExists
 from .ports import WebsiteInspectionAdapter
 from .html_parser import BasicHTMLWebsiteInspectionAdapter
 from .models import (
@@ -31,7 +31,7 @@ class WebsiteInspectionService:
     """Fetches public pages safely, delegates parsing, and persists evidence."""
 
     def __init__(
-        self, evidence_repository: SQLiteTIAEvidenceRepository, *,
+        self, evidence_repository: TIAEvidenceRepository, *,
         fetcher: PinnedWebsiteHTTPFetcher | None = None,
     ) -> None:
         if fetcher is not None and type(fetcher) is not PinnedWebsiteHTTPFetcher:

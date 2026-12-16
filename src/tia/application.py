@@ -11,11 +11,12 @@ from dataclasses import replace
 from uuid import uuid4
 
 from group_foundation.repository import AuditEvent
+from group_foundation.errors import RecordNotFoundError
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 
 from tia.companies.models import CounterpartyProfile
-from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
+from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
@@ -24,7 +25,6 @@ from tia.evidence.repository import TIAEvidenceRepository
 from tia.requests.models import TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.repository import TradeRequestRepository, TradeRequestConcurrencyConflict
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.verification.service import CounterpartyVerificationService
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionService
@@ -70,7 +70,7 @@ class TIAApplication:
         foundation,
         *,
         trade_requests: TradeRequestRepository,
-        counterparties: SQLiteCounterpartyRepository,
+        counterparties: CounterpartyRepository,
         evidence: TIAEvidenceRepository,
         discovery: DiscoveryIngestionService,
         verification: CounterpartyVerificationService,
@@ -102,10 +102,27 @@ class TIAApplication:
         self.research_read_port = research_read_port
         self.research_project_links = research_project_links
 
+    def _require_shared_uow(self, *repositories) -> None:
+        """Reject split physical connections for a Foundation-audited TIA write."""
+        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        if foundation_connection is None:
+            return
+        for repository in repositories:
+            repository_connection = getattr(repository, "connection", None)
+            if repository_connection is None:
+                repository_connection = getattr(repository, "db", None)
+            if repository_connection is not foundation_connection:
+                raise TIAAuthorizationError(
+                    "TIA business writes and Foundation audit must share the exact database connection"
+                )
+
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
-        self.foundation.check_scope_access_as(
-            context, permission=permission, scope=scope,
-        )
+        try:
+            self.foundation.check_scope_access_as(
+                context, permission=permission, scope=scope,
+            )
+        except RecordNotFoundError as exc:
+            raise TIAAuthorizationError("Business scope is not available") from exc
         return context.principal.employee_id
 
     def _audit(self, actor_id: str, action: str, resource_type: str, resource_id: str, business_id: str) -> None:
@@ -122,6 +139,7 @@ class TIAApplication:
     def create_trade_request_as(
         self, context: TrustedRequestContext, request: TradeRequest,
     ) -> TradeRequest:
+        self._require_shared_uow(self.trade_requests)
         actor = self._authorize(context, "tia.request.create", request.scope)
         stored = replace(request, created_by=actor)
         with self.foundation.repository.transaction():
@@ -154,7 +172,7 @@ class TIAApplication:
         # Reject unknown Business scopes locally; older Foundation facades do
         # not expose a business-level denial helper, and must not be called
         # through a missing method on this read path.
-        if self.foundation.repository.businesses.get(business_id) is None:
+        if self.foundation.repository.get_business(business_id) is None:
             raise TIAAuthorizationError("Business scope is not available")
         actor = self._authorize_business(context, "tia.request.read", business_id)
         request = self.trade_requests.get_for_business(
@@ -176,6 +194,7 @@ class TIAApplication:
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
         target: TradeRequestStatus | str, expected_version: int, occurred_at: str,
     ) -> TradeRequest:
+        self._require_shared_uow(self.trade_requests)
         actor = self._authorize_business(context, "tia.request.transition", business_id)
         current = self.trade_requests.get_for_business(request_id, business_id=business_id)
         if current.version != expected_version:
@@ -222,7 +241,7 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
-        business = self.foundation.repository.businesses.get(business_id)
+        business = self.foundation.repository.get_business(business_id)
         if business is None or request.scope != Scope(
             business.group_id, business.company_id, business.business_id,
         ):
@@ -283,7 +302,7 @@ class TIAApplication:
         )
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
-        business = self.foundation.repository.businesses.get(business_id)
+        business = self.foundation.repository.get_business(business_id)
         if business is None:
             raise TIAAuthorizationError("Business scope is not available")
         return self._authorize(
@@ -519,7 +538,7 @@ class TIAApplication:
         if item.status.value == "ready_for_approval" and item.approval_request_id:
             return item
         approval_id = f"APR-RFQ-{item.rfq_id}"
-        existing = self.foundation.repository.approval_requests.get(approval_id)
+        existing = self.foundation.repository.get_approval_request(approval_id)
         if existing is None:
             self.foundation.create_approval_request_as(
                 context,

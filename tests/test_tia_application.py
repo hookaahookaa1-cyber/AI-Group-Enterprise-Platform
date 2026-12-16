@@ -3,6 +3,7 @@
 import sqlite3
 import time
 import unittest
+from types import SimpleNamespace
 from decimal import Decimal
 
 from group_foundation.application import FoundationApplication
@@ -120,6 +121,41 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
         actions = [event.action for event in self.foundation_repo.audit_events]
         self.assertIn("tia.request.create", actions)
         self.assertIn("tia.request.read", actions)
+
+    def test_business_scope_lookup_uses_repository_port_not_concrete_mapping(self):
+        class RepositoryWithoutLegacyMapping:
+            def __init__(self, delegate):
+                self.delegate = delegate
+
+            def __getattr__(self, name):
+                if name == "businesses":
+                    raise AttributeError(name)
+                return getattr(self.delegate, name)
+
+        original_repository = self.foundation.repository
+        self.foundation.repository = RepositoryWithoutLegacyMapping(original_repository)
+        try:
+            actor = self.tia._authorize_business(
+                self.context, "tia.request.read", "BUS-TIA",
+            )
+        finally:
+            self.foundation.repository = original_repository
+        self.assertEqual(actor, "EMP-001")
+
+    def test_request_write_rejects_split_foundation_connection_before_authorization(self):
+        foundation_connection = object()
+        tia_connection = object()
+        self.foundation_repo.connection = foundation_connection
+        original_requests = self.tia.trade_requests
+        self.tia.trade_requests = SimpleNamespace(connection=tia_connection)
+        try:
+            with self.assertRaisesRegex(
+                TIAAuthorizationError, "exact database connection",
+            ):
+                self.tia.create_trade_request_as(self.context, self.request())
+        finally:
+            self.tia.trade_requests = original_requests
+            del self.foundation_repo.connection
 
     def test_forged_context_is_rejected_before_tia_write(self):
         from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext

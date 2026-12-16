@@ -980,3 +980,13 @@ A developer-only runner and runbook now expose the existing deterministic Crude 
 - The existing Owner Dashboard contains model-intelligence screens and a read-only TIA/D03 research-coverage view only. It is not a commercial TIA workspace for request intake, candidate review, evidence/verification, RFQ approval, offer intake, analysis and reports.
 - Therefore no safe interactive local TIA UI can be honestly exposed by pointing the default ASGI app at the browser, nor by inserting a fake Foundation identity into an app-level factory. A local synthetic interactive composition would need to remain isolated in test/developer-only code and must not be importable by the production launcher or weaken Foundation session/CSRF/scope checks. Do not create that composition as a shortcut to W1/#521 or DB2-L/#1358.
 - Next executable boundary: keep the merged synthetic journey as the current acceptance baseline; if an interactive local demo is pursued, first design a clearly segregated developer-only harness using existing service contracts and explicit test-only identity, with localhost-only binding, synthetic fixtures, no external providers/outbound actions, and tests proving it cannot be selected by the production factory. Production API/worker composition remains blocked by W1/#521 and DB2-L/#1358; production/#455 remains gated. No gate or external-action authorization changes.
+
+
+## TIA continuation — PR #1620 merged (2026-12-16)
+
+- PR #1620 merged to main: `c24ef55b762fede3dc142f2ce139f3bb0c249b8a`; exact PR head `23ee1493b9ff15cfb0149b3a6f7379f69347baa4`.
+- Added the commercial continuation after PR #1619: structured manual offer intake linked to evidence, explicit-input landed-cost/margin scenario, manual evidence-linked risk review, and persisted report generation/display. Existing evidence/verification and internal RFQ approval handoff remain in the same journey.
+- Exact-head dashboard E2E, dashboard build, Final Enterprise Batch and Project Activity Ledger checks all succeeded. Post-merge Project Activity Ledger succeeded. Post-merge build/E2E runs were still in progress when recorded.
+- E2E uses browser fixtures; it is not evidence of live DB persistence or production service. Supplier/source authenticity is not inferred; FX and costs are operator inputs; incomplete costs stay incomplete; no supplier dispatch occurs.
+- The older reconciliation note below stating that the Owner Dashboard has no commercial workspace is superseded by PRs #1619/#1620. The safe production-composition boundary remains unchanged.
+- W1/#521 and DB2-L/#1358 remain blockers; production/#455 remains gated. No live provider, external messaging, credential/spend, migration, cutover or deployment was authorized.

@@ -126,6 +126,32 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].content_hash, "a" * 64)
         self.assertEqual(page.items[0].document_ref, "object://d03/evidence/1")
 
+    def test_adapter_rejects_coverage_for_unrequested_source_version(self):
+        class WrongSourceCoverageService(FakeD03ApplicationService):
+            def list_approved_source_coverage(inner, context, **kwargs):
+                page = super(WrongSourceCoverageService, inner).list_approved_source_coverage(context, **kwargs)
+                assertion = SimpleNamespace(**vars(page.items[0]))
+                assertion.source_id = "SRC-OTHER"
+                return inner._page((assertion,))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "requested source version"):
+            D03ResearchApplicationServiceAdapter(WrongSourceCoverageService(self.scope)).list_approved_source_coverage(
+                self.context, scope=self.scope, source_refs=(("SRC-1", 3),),
+                purpose="coverage binding test", correlation_id="corr-coverage-binding",
+            )
+
+    def test_adapter_rejects_evidence_from_another_project(self):
+        class WrongProjectEvidenceService(FakeD03ApplicationService):
+            def list_project_evidence(inner, context, **kwargs):
+                page = super(WrongProjectEvidenceService, inner).list_project_evidence(context, **kwargs)
+                evidence = SimpleNamespace(**vars(page.items[0]))
+                evidence.project_id = "PROJ-OTHER"
+                return inner._page((evidence,))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "requested project"):
+            D03ResearchApplicationServiceAdapter(WrongProjectEvidenceService(self.scope)).list_project_evidence(
+                self.context, scope=self.scope, purpose="evidence binding test",
+                correlation_id="corr-evidence-binding", project_id="PROJ-1",
+            )
+
     def test_adapter_rejects_wrong_scope_from_d03(self):
         other = Scope("GRP-2", company_id="COMP-2", business_id="BUS-2")
         class WrongScopeService(FakeD03ApplicationService):

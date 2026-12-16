@@ -291,3 +291,26 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 
 **Owner approval date:** 16 December 2026.  
 **Current percentage estimates remain provisional.**
+
+---
+## Batch 0 — repository evidence findings, 16 December 2026
+
+**Current main baseline:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`.  
+**Detailed evidence register:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+- [x] 73/73 AD IDs confirmed in Owner capability register.
+- [x] 73/73 AD IDs confirmed in Department-to-Architecture Traceability.
+- [x] 74 traceability rows and 68 unique TR-BASE IDs counted; TR-BASE-051..056 appear twice.
+- [x] 60/73 AD IDs are directly referenced in the base traceability matrix; 13 need requirement-level disposition.
+- [x] Main repository baseline refreshed after PR #1625 merge.
+- [ ] Restore the five primary Project source specifications named in README to the current Project Files listing.
+- [ ] Reconcile the six repeated TR rows and 13 missing direct AD mappings.
+- [ ] Refresh the per-AD source/test/CI inventory beyond W0 §6.150 (AD-015, 10 Dec).
+- [ ] Produce exact source→requirement→AD→SoR→code→test→CI→integration→operations evidence for every applicable architecture.
+- [ ] Recalculate progress using weighted business outcomes rather than AD/PR counts.
+
+### PR #1625 — W1 trusted identity read transaction correction
+
+Merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The root cause was a PostgreSQL implicit transaction started by trusted session/identity SELECTs outside the repository transaction boundary. The fix bounds the trusted read sequence in `self.repository.transaction()`, preserving caller-owned UoW ownership. Exact-head PostgreSQL Conformance, Final Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth and W1 EC-06 checks all passed; post-merge Activity Ledger run `49877850760` and W1 D05 census run `49877850889` passed. PR #1623 was closed unmerged as superseded.
+
+**This is not W1 acceptance.** W1/#521 remains OPEN/BLOCKING W2; production-reachable Foundation composition, 38 authorizer bindings, protected-operation UoW, durable independent audit witness/recovery and formal W1 acceptance remain open.

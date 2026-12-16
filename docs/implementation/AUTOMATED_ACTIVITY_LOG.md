@@ -10844,3 +10844,11 @@
 - `9375d4162057` feat(tia): add scoped owner request workspace
 
 <!-- activity-event:push:9375d4162057de4bff74a98679c344fbbb765693 -->
+
+## 2026-12-16T16:17:00.809Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62b613789035` feat(tia): expose trade workspace in owner dashboard
+
+<!-- activity-event:push:62b613789035538340a771f257984f44c950492d -->

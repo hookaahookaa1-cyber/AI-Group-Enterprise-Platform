@@ -37,7 +37,7 @@ This corrects the standalone authorization path only. It does not close W1/#521,
 - [x] Treat the five original project documents as historical seed lineage; current repository successor records govern execution (Owner clarification, 16 Dec 2026).
 - [x] Audit TR-BASE-051..056: all six duplicate pairs were byte-identical; one canonical row retained per key.
 - [x] Add TR-BASE-069..072 from four Owner-approved canonical specifications (AD-037/042/043/044).
-- [x] Explicitly disposition the nine remaining direct-AD gaps without inventing requirement wording; keep them open for source-backed elaboration.
+- [x] Explicitly disposition the eight remaining direct-AD gaps without inventing requirement wording; keep them open for source-backed elaboration.
 - [ ] Refresh AD-specific code/test/CI evidence for AD-016..073 and revalidate earlier rows after current-main changes.
 - [ ] Record exact test names, exact commit SHA, workflow run IDs, post-merge checks, integration callers and production reachability separately.
 - [ ] Map each item to accountable department and canonical system of record.

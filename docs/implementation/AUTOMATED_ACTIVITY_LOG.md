@@ -10695,3 +10695,14 @@
 - `2b13d128a8cc` docs(tia): record synthetic MVP sandbox entry point
 
 <!-- activity-event:push:2b13d128a8ccc9811dca9542371c13b31ddf4b08 -->
+
+## 2026-12-16T15:38:44.596Z — PR #1618 opened: feat(tia): expose deterministic MVP sandbox runner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b13d128a8ccc9811dca9542371c13b31ddf4b08
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5868440761:2b13d128a8ccc9811dca9542371c13b31ddf4b08 -->

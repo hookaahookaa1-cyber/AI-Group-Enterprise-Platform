@@ -2,7 +2,7 @@
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
 **Version:** 2.5 — 2026-12-16 W0 successor-source and current-main checkpoint  
-**Repository baseline:** `main` at `ffd75714caa809c690f76771c40aba3763b37d18` (2026-12-16; after PR #1634 W0 authority/supersession correction). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
+**Repository baseline:** `main` at `ffd75714caa809c690f76771c40aba3763b37d18` (2026-12-16; after PR #1634 W0 authority/supersession correction). **Latest relevant application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)

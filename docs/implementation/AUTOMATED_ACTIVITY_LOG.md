@@ -6499,3 +6499,11 @@
 - `cc0fa19a8409` ci(runtime): test portable lifecycle and OCI build
 
 <!-- activity-event:push:cc0fa19a8409b237ff333bdd8846895e85006866 -->
+
+## 2026-12-16T00:23:25.087Z — Push to refs/heads/tia/wp-e-portable-runtime-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd28fa833343` fix(runtime): validate factory module paths safely
+
+<!-- activity-event:push:cd28fa83334315afc6bb6a82a4b4c70b236782a8 -->

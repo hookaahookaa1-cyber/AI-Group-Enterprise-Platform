@@ -13903,3 +13903,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49885124125:1:success -->
+
+## 2026-12-16T19:30:59.091Z — PR #1631 closed: fix(tia): authorize candidate promotion before write transaction
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: baee051a86368d95cade3340de14031f1fde10e2
+- Base: main
+- Merged: true
+- Merge commit: a38e4c97a163139524a197c31ff9355147f3e514
+
+<!-- activity-event:pull_request:closed:5872496637:baee051a86368d95cade3340de14031f1fde10e2 -->

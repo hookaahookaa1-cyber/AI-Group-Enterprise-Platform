@@ -15959,3 +15959,14 @@
 - `a565a6a37e52` refactor(tia): use Foundation approval request repository port
 
 <!-- activity-event:push:a565a6a37e5295999f31c09af2ace714104cc95b -->
+
+## 2026-12-16T21:28:09.081Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a565a6a37e5295999f31c09af2ace714104cc95b
+- Base: main
+- Merged: false
+- Merge commit: ac2916fd45aa93112bf1fae4964836f46762b76f
+
+<!-- activity-event:pull_request:synchronize:5874270740:a565a6a37e5295999f31c09af2ace714104cc95b -->

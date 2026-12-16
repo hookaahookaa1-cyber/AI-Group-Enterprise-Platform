@@ -403,7 +403,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         actions = [event.action for event in self.repository.list_audit_events()]
         self.assertIn("identity.workload.authentication.success", actions)
         self.assertIn(PERMISSION, actions)
-        self.assertIn("identity.session.revoked", actions)
+        self.assertIn("identity_session.revoke_self", actions)
 
         with self.assertRaises(AccessDeniedError):
             app.resume_session(context.session_id)

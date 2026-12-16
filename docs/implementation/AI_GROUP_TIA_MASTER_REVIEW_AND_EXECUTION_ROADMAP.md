@@ -302,9 +302,9 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 
 - [x] 73/73 AD IDs confirmed in Owner capability register.
 - [x] 73/73 AD IDs confirmed in Department-to-Architecture Traceability.
-- [x] Corrected TRACEABILITY_MATRIX contains 72 rows / 72 unique TR-BASE IDs after duplicate audit and four approved-spec additions.
+- [x] Corrected TRACEABILITY_MATRIX contains 73 rows / 73 unique TR-BASE IDs after duplicate audit and five source-grounded additions.
 - [x] Six repeated TR-BASE-051..056 pairs were byte-identical; one canonical row per key retained.
-- [x] 65/73 AD IDs are directly mapped; eight remaining AD IDs have explicit conditional/requirement-elaboration dispositions in W0 §5.1. AD-049 is mapped by TR-BASE-071 but its operating implementation remains unevidenced.
+- [x] 66/73 AD IDs are directly mapped; seven remaining AD IDs have explicit conditional/requirement-elaboration dispositions in W0 §5.1. AD-049 and AD-059 are mapped by TR-BASE-071/073 for bounded scope but their operating implementations remain unevidenced.
 - [x] The five inception documents are historical seed lineage superseded by current repository successor records; no restoration is required.
 - [x] PR #1634 and #1635 synchronized source authority and execution plans; PR #1635 exact-head checks passed and post-merge Activity Ledger `49889166173` passed.
 - [ ] Resolve the nine architecture-level requirement-elaboration gaps from approved source/decision wording; do not infer requirements.
@@ -422,4 +422,4 @@ The five original project documents were the inception seed set. The maintained 
 ---
 ## W0 traceability integrity update — 16 December 2026
 
-Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The six exact duplicate copies in TR-BASE-051..056 were removed after comparison; one canonical row remains for each. Four internal trace keys (TR-BASE-069..072) were added from Owner-approved AD-037/042/043/044 specifications. The matrix now has 72 rows / 72 unique keys, with 65/73 AD IDs directly mapped. Eight remaining AD IDs are explicitly dispositioned as source-backed requirement-elaboration gaps in the W0 baseline register §5.1. AD-049 is mapped by TR-BASE-071 but remains unevidenced operationally. This does not close W0 or change any gate.
+Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The six exact duplicate copies in TR-BASE-051..056 were removed after comparison; one canonical row remains for each. Five internal trace keys (TR-BASE-069..073) were added from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 scope. The matrix now has 73 rows / 73 unique keys, with 66/73 AD IDs directly mapped. Seven remaining AD IDs are explicitly dispositioned as source-backed requirement-elaboration gaps in the W0 baseline register §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. This does not close W0 or change any gate.

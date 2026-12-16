@@ -15605,3 +15605,14 @@
 - `2fc58eb32bb2` test(tia): assert PostgreSQL adapters satisfy service repository ports
 
 <!-- activity-event:push:2fc58eb32bb2bf9483e5a5866fd225866dc4f35c -->
+
+## 2026-12-16T21:10:40.717Z — PR #1644 opened: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2fc58eb32bb2bf9483e5a5866fd225866dc4f35c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5874270740:2fc58eb32bb2bf9483e5a5866fd225866dc4f35c -->

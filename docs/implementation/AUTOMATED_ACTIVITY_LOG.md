@@ -11552,3 +11552,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49848215691:1:cancelled -->
+
+## 2026-12-16T16:37:18.793Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `49dc1068c341` test(tia): cover request to persisted report workspace
+
+<!-- activity-event:push:49dc1068c3416b6ffc892e8e5c81ecddd8b6d78e -->

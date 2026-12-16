@@ -63,3 +63,59 @@ describe("TIA commercial workflow API", () => {
     expect(JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body))).toEqual({});
   });
 });
+
+
+describe("TIA offer, analysis and report API", () => {
+  it("captures an offer with exact request scope and evidence provenance", async () => {
+    const fetchMock = stubFoundationSession();
+    const payload = {
+      scope: { group_id: "GRP-1", company_id: "CO-1", business_id: "BUS-1" },
+      request_id: "REQ-1", counterparty_id: "CP-1", source_reference: "controlled-mail:MSG-1",
+      quoted_at: "2026-12-16T12:00:00Z", price_per_tonne: "900", currency: "USD",
+      quantity_min_tonnes: "100", quantity_max_tonnes: "500", incoterm_code: "FOB",
+      incoterm_version: "Incoterms 2020", delivery_port: "Callao", quality_specs: [],
+      source_evidence_ids: ["EVD-1"], original_price_text: "900 USD/tonne",
+      valid_until: null, payment_terms: "30% advance", lead_time_days: 20, open_questions: [],
+    };
+    const { tiaOfferAnalysisApi } = await import("./api");
+    await tiaOfferAnalysisApi.receiveOffer(payload);
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/offers");
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(String(options.body))).toEqual(payload);
+  });
+
+  it("sends explicit FX, costs, assumptions and exclusions to analysis", async () => {
+    const fetchMock = stubFoundationSession();
+    const { tiaOfferAnalysisApi } = await import("./api");
+    await tiaOfferAnalysisApi.analyze("REQ-1", "BUS-1", {
+      offer_id: "OFR-1", base_currency: "USD", offer_fx_rate_to_base: "1",
+      required_component_keys: ["freight", "insurance"],
+      cost_components: [{ key: "freight", amount_per_tonne: "40", currency: "USD", fx_rate_to_base: "1" }],
+      selling_price_per_tonne: "1100", selling_price_currency: "USD",
+      selling_price_fx_rate_to_base: "1", assumptions: ["Synthetic FX assumption"],
+      excluded_costs: ["Customs not supplied"],
+    });
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/analyses?request_id=REQ-1&business_id=BUS-1");
+    expect(JSON.parse(String(options.body))).toMatchObject({
+      scenarios: [{ offer_id: "OFR-1", required_component_keys: ["freight", "insurance"] }],
+    });
+  });
+
+  it("records manual risk review and generates a persisted report", async () => {
+    const fetchMock = stubFoundationSession();
+    const { tiaOfferAnalysisApi } = await import("./api");
+    await tiaOfferAnalysisApi.recordRiskReview("OFR-1", "BUS-1", {
+      disposition: "hold_for_clarification", rationale: "Synthetic review",
+      flags: [{ risk_key: "source_authenticity", severity: "unknown",
+        rationale: "Supplier origin is not authenticated", evidence_ids: ["EVD-1"], mitigation: "Obtain independent confirmation" }],
+    });
+    await tiaOfferAnalysisApi.generateReport("REQ-1", "BUS-1", ["Confirm original quotation"]);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/tia/offers/OFR-1/risk-reviews?business_id=BUS-1");
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/v1/tia/reports?business_id=BUS-1");
+    expect(JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body))).toEqual({
+      request_id: "REQ-1", additional_open_items: ["Confirm original quotation"],
+    });
+  });
+});

@@ -169,3 +169,70 @@ test("keeps TIA research coverage unavailable when D03 fails closed", async ({ p
 
   await expect(page.getByRole("alert")).toContainText("No partial coverage data was returned.");
 });
+
+
+test("loads scoped TIA requests and discovery candidates without triggering live research", async ({ page }) => {
+  const request = {
+    request_id: "REQ-MVP-1",
+    scope: { group_id: "GRP-1", company_id: "CO-1", business_id: "BUS-1" },
+    title: "Crude fish oil cross trade",
+    buyer_mode: "buyer_first",
+    product: { product_name: "Crude Fish Oil", grade_or_intended_use: null, other_requirements: [] },
+    target_countries: [],
+    annual_quantity_tonnes: null,
+    destination_ports: ["Shanghai"],
+    trade_type: "cross_trade",
+    supplier_countries: ["Peru"],
+    origin_countries: [],
+    buyer_country: "China",
+    destination_country: "China",
+    transit_countries: [],
+    selected_operational_modules: [],
+    open_questions: [],
+    status: "draft",
+    version: 1,
+    created_at: "2026-12-16T10:00:00Z",
+    completeness: { missing_fields: [], open_questions: [] },
+  };
+  await page.route("**/api/v1/tia/requests?business_id=BUS-1&limit=200", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [request], count: 1 }) }),
+  );
+  await page.route("**/api/v1/tia/requests/REQ-MVP-1/discovery-candidates?business_id=BUS-1&limit=200", route =>
+    route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        items: [{
+          candidate_id: "CAN-1", request_id: "REQ-MVP-1", legal_name: "Andes Marine Oils",
+          country: "Peru", roles: ["supplier"], source_url: "https://example.test/company",
+          source_name: "Synthetic source fixture", discovered_at: "2026-12-16T10:00:00Z",
+          website_url: null, status: "discovered",
+        }],
+        count: 1,
+      }),
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "TIA trade workspace" }).click();
+  await page.getByLabel("Group ID").fill("GRP-1");
+  await page.getByLabel("Business ID").fill("BUS-1");
+  await page.getByRole("button", { name: "Load requests" }).click();
+
+  await expect(page.getByText("Crude fish oil cross trade")).toBeVisible();
+  await page.getByRole("button", { name: /REQ-MVP-1/ }).click();
+  await expect(page.getByText("Andes Marine Oils")).toBeVisible();
+  await expect(page.getByText("Synthetic source fixture")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Accept" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reject" })).toBeVisible();
+});
+
+test("requires a Foundation CSRF cookie before TIA request creation", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "TIA trade workspace" }).click();
+  await page.getByLabel("Group ID").fill("GRP-1");
+  await page.getByLabel("Business ID").fill("BUS-1");
+  await page.getByLabel("Request title").fill("Synthetic request");
+  await page.getByLabel("Product / service").fill("Crude Fish Oil");
+  await page.getByRole("button", { name: "Create request" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("Foundation session and CSRF cookie are required");
+});

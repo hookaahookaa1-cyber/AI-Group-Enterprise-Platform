@@ -11674,3 +11674,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49848703281:1:success -->
+
+## 2026-12-16T16:39:59.319Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e9cb538acf2` test(tia): disambiguate offer currency locator
+
+<!-- activity-event:push:2e9cb538acf28252452ef88d07b182d90aab547d -->

@@ -537,44 +537,47 @@ class TIAApplication:
         if self.rfqs is None:
             raise RuntimeError("RFQ repository is not configured")
         actor = self._authorize_business(context, "tia.rfq.submit", business_id)
+        # RFQ state, Foundation approval request creation/submission, and the
+        # TIA action audit share one caller-owned connection and one UoW. The
+        # nested Foundation workflow transactions become savepoints under this
+        # outer transaction; a failure cannot leave a submitted approval with
+        # an unchanged RFQ (or the reverse).
         with self.foundation.repository.transaction():
             item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
-        if item.status.value == "ready_for_approval" and item.approval_request_id:
-            return item
-        approval_id = f"APR-RFQ-{item.rfq_id}"
-        with self.foundation.repository.transaction():
+            if item.status.value == "ready_for_approval" and item.approval_request_id:
+                return item
+            approval_id = f"APR-RFQ-{item.rfq_id}"
             existing = self.foundation.repository.get_approval_request(approval_id)
-        if existing is None:
-            self.foundation.create_approval_request_as(
-                context,
-                request_id=approval_id,
-                action="tia.rfq.dispatch",
-                business_id=business_id,
-            )
-            self.foundation.submit_approval_request_as(context, approval_id)
-        else:
-            if (
-                existing.action != "tia.rfq.dispatch"
-                or existing.scope_key != f"business:{business_id}"
-                or existing.requester_id != actor
-                or existing.preparer_id != actor
-            ):
-                raise RFQValidationError("Existing approval reference does not match this RFQ and actor")
-            if existing.status == ApprovalRequestStatus.DRAFT:
+            if existing is None:
+                self.foundation.create_approval_request_as(
+                    context,
+                    request_id=approval_id,
+                    action="tia.rfq.dispatch",
+                    business_id=business_id,
+                )
                 self.foundation.submit_approval_request_as(context, approval_id)
-            elif existing.status in {
-                ApprovalRequestStatus.REJECTED,
-                ApprovalRequestStatus.WITHDRAWN,
-            }:
-                raise RFQValidationError("The linked Foundation approval request is no longer active")
-        updated = RFQDraftLifecycle.transition(
-            item,
-            target="ready_for_approval",
-            actor_id=actor,
-            occurred_at=occurred_at,
-            approval_request_id=approval_id,
-        )
-        with self.foundation.repository.transaction():
+            else:
+                if (
+                    existing.action != "tia.rfq.dispatch"
+                    or existing.scope_key != f"business:{business_id}"
+                    or existing.requester_id != actor
+                    or existing.preparer_id != actor
+                ):
+                    raise RFQValidationError("Existing approval reference does not match this RFQ and actor")
+                if existing.status == ApprovalRequestStatus.DRAFT:
+                    self.foundation.submit_approval_request_as(context, approval_id)
+                elif existing.status in {
+                    ApprovalRequestStatus.REJECTED,
+                    ApprovalRequestStatus.WITHDRAWN,
+                }:
+                    raise RFQValidationError("The linked Foundation approval request is no longer active")
+            updated = RFQDraftLifecycle.transition(
+                item,
+                target="ready_for_approval",
+                actor_id=actor,
+                occurred_at=occurred_at,
+                approval_request_id=approval_id,
+            )
             self.rfqs.save(updated, expected_version=item.version)
             self._audit(actor, "tia.rfq.submit_for_approval", "rfq_draft", rfq_id, business_id)
         return updated

@@ -6896,3 +6896,11 @@
 - `1b31d9df6e88` fix(runtime): validate API server dependency before composition
 
 <!-- activity-event:push:1b31d9df6e88f334f41d3aa50a45ca4969c75562 -->
+
+## 2026-12-16T00:30:04.067Z — Push to refs/heads/tia/wp-e-portable-runtime-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a16f6e54a7b2` fix(runtime): validate worker settings before factory allocation
+
+<!-- activity-event:push:a16f6e54a7b2e5df16348c6ad7a69f68324609f5 -->

@@ -135,3 +135,9 @@ W0 remains ACTIVE / NOT CLOSED and is limited to successor-record traceability/e
 ## 7. W0 traceability integrity checkpoint — 16 December 2026
 
 Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Corrected matrix: 73 rows / 73 unique keys; direct AD mapping 66/73. The six exact duplicate copies were removed after text comparison; five source-grounded mappings were added; seven remaining architecture-only gaps are explicitly dispositioned in the W0 baseline register §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. W0 remains ACTIVE / NOT CLOSED pending source-backed elaboration and the full code/test/CI/integration/operations evidence crosswalk.
+
+
+---
+## 8. Post-PR #1636 current-main checkpoint — 16 December 2026
+
+Current repository `main`: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. PR #1636 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` runs were returned. The matrix now has 73 rows / 73 unique keys, no duplicates, 66/73 direct AD mappings and seven explicit source-backed requirement-elaboration gaps: AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 and AD-072. TR-BASE-073 maps only the Owner-approved AD-059 risk-indicator/evidence/escalation scope; no production screening or investigation is implied. W0 remains ACTIVE / NOT CLOSED.

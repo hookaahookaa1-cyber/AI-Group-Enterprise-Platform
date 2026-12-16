@@ -13171,3 +13171,13 @@
 - First line: ## Correction to W1 status report — PR #1625 scope clarified
 
 <!-- activity-event:comment:7782642206 -->
+
+## 2026-12-16T19:14:54.130Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7782646569
+- First line: W1 status correction: PR #1625 fixed the PostgreSQL implicit read transaction in `_trusted_employee_id()`, but current-main `check_scope_access_as()` still opens its own transaction and opts into `allow_staged=True`. That is not permitted f
+
+<!-- activity-event:comment:7782646569 -->

@@ -25,3 +25,12 @@ Playwright is the primary browser E2E tool for the Owner Dashboard.
 - The current Playwright webServer starts Vite's development server. Build validation is a separate CI step; the suite does not yet smoke-test the built production bundle.
 
 Keep the existing Vitest `npm test` suite for unit/component-level tests. Use Playwright for browser behavior and UI regressions. Add separate, explicitly scoped integration tests before claiming Telegram → Backend → Database → Dashboard coverage. Never use fixture-based UI success as evidence of live service, persistence, authentication, notification delivery, or production acceptance.
+
+
+## TIA commercial workspace — 2026-12-16
+
+PR #1620 is merged with PR #1619 to provide a Foundation-scoped Owner Dashboard journey for request/candidate review, evidence and verification, RFQ approval handoff, manual offer capture, explicit-input analysis, manual risk review and persisted report presentation.
+
+The browser E2E path uses deterministic API fixtures and verifies UI behavior/request contracts only; it does not prove live backend/database persistence. The internal approval handoff is not an RFQ dispatch. Manual offer source references do not authenticate supplier identity or quotation authenticity. FX/cost inputs are explicit assumptions, and missing components keep analysis incomplete.
+
+PR #1620 exact-head build, dashboard E2E, Final Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed. Post-merge build/E2E were still running when documented. Production API/worker composition remains unavailable until W1/Foundation and DB2-L acceptance.

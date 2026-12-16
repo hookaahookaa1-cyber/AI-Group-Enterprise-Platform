@@ -3,7 +3,7 @@
 **Document ID:** AG-TIA-W0-BASELINE-001  
 **Version:** 1.1 — evidence checkpoint, not W0 closure  
 **Review date:** 16 December 2026  
-**Exact repository main baseline:** `ffd75714caa809c690f76771c40aba3763b37d18`  
+**Exact repository main baseline before this W0 traceability batch:** `0f67adafc59de51366c268598ee55d2353cc191f`  
 **Owner-approved execution weight:** AI Group 60% / TIA 40%  
 **Status:** ACTIVE WORKING BASELINE — W0 remains NOT CLOSED.
 
@@ -14,8 +14,9 @@
 - [x] Confirmed AI Group remains the full multi-company enterprise platform; TIA is an AI Group-created and managed operating business, not the entire purpose of the Group.
 - [x] Confirmed 73 architecture IDs (AD-001–AD-073) are represented in the Owner-Directed Enterprise Capability Reconciliation Register.
 - [x] Confirmed the Department-to-Architecture Traceability document contains 73 unique AD identifiers across its nine department rows and supplemental cross-functional rows.
-- [x] Confirmed the base traceability matrix has 74 table entries but 68 unique requirement IDs (TR-BASE-001–TR-BASE-068); TR-BASE-051 through TR-BASE-056 each appear twice. The duplicate pairs require an explicit intentional-split/duplicate check, not silent deletion.
-- [x] Confirmed the base traceability matrix references 60 of 73 AD IDs; 13 AD IDs are not directly referenced in that matrix. They are represented in the separate department architecture map, but requirement-level traceability still needs explicit disposition.
+- [x] Confirmed the original matrix contained 74 rows / 68 unique keys because TR-BASE-051..056 were each duplicated as byte-identical rows; duplicate integrity review found no intentional split. One canonical row per key is retained.
+- [x] Added four source-grounded internal trace keys (TR-BASE-069..072) from Owner-approved AD-037/042/043/044 specifications; the corrected matrix now has 72 rows / 72 unique keys.
+- [x] Direct architecture mapping increased from 60/73 to 64/73. Nine AD IDs remain without a direct TR-BASE row and are explicitly dispositioned in §5.1; their detailed requirement wording is not inferred.
 - [x] Confirmed W0 remains ACTIVE / NOT CLOSED; W1 #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
 - [ ] Complete exact successor-record/requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance traceability for all 73 ADs.
 - [ ] Recalculate programme progress from that evidence; the 25% / 42% / 32% figures remain provisional management estimates only.
@@ -55,12 +56,12 @@ An approved design, document or repository commit is not evidence that a compone
 
 | Artifact | Current main SHA / reference | Evidence status |
 |---|---|---|
-| Main repository | `ffd75714caa809c690f76771c40aba3763b37d18` | Current documentation checkpoint after PR #1634 |
+| Main repository | `0f67adafc59de51366c268598ee55d2353cc191f` | Exact base main before this W0 traceability batch |
 | Owner capability reconciliation | `eb4ea39fd4569881a0ad2381d86aee9f2c217bb2` | 73 AD rows; reference classifications, not acceptance |
 | W0 source register | `078dad1a793d34f1b2a1fc2ad4c9c09b65560a44` | 5,401 lines; latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec 2026) |
 | W0 exit checklist | `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` | Older 7 Dec checklist; must be reconciled to source register §§6.139–6.150 and later main work |
 | Department architecture traceability | `2359d5c08a5292aa233189fe627fe2857b573e0b` | 73 unique AD IDs represented |
-| Base traceability matrix | `6f39505f3345dc047a6ce74dfa17000865a27148` | 74 entries / 68 unique TR IDs |
+| Base traceability matrix | `bdc1b78c3d7cee280383479d3c02cabb170d4108` | 72 entries / 72 unique TR IDs after duplicate audit and four approved-spec mappings |
 | Living execution roadmap | `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md` | Controlling checklist, must be updated after this review |
 | Master Execution Plan | `docs/implementation/MASTER_EXECUTION_PLAN.md` | Historical detail plus owner-approved addendum; exact main checkpoint now advanced |
 
@@ -150,19 +151,38 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 
 | Measure | Observed | Interpretation / action |
 |---|---:|---|
-| Base matrix table entries | 74 | Entries, not unique requirements |
-| Unique TR-BASE identifiers | 68 | Full sequential coverage TR-BASE-001–068 |
-| Repeated identifiers | TR-BASE-051 × 2, TR-BASE-052 × 2, TR-BASE-053 × 2, TR-BASE-054 × 2, TR-BASE-055 × 2, TR-BASE-056 × 2 | [ ] Confirm each is an intentional distinct requirement row or consolidate only after source review |
-| Unique AD IDs referenced by base matrix | 60 | Partial AD-to-requirement mapping |
-| AD IDs not directly cited by base matrix | 13 | AD-037, AD-042, AD-043, AD-044, AD-049, AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072 |
+| Corrected base matrix rows | 72 | One row per unique internal trace key |
+| Unique TR-BASE identifiers | 72 | Sequential coverage TR-BASE-001–072 |
+| Exact duplicate rows removed | 6 | TR-BASE-051..056 were byte-identical duplicates; one canonical row retained for each |
+| Unique AD IDs directly referenced | 64 | Four newly traceable approved architectures: AD-037, AD-042, AD-043 and AD-044 |
+| AD IDs without direct TR-BASE mapping | 9 | AD-049, AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072 |
 | AD IDs in department architecture map | 73 | Full architecture-to-department relevance map; relevance is not implementation |
 | AD IDs in Owner capability register | 73 | Complete catalogue-level inventory |
 
+### 5.1 Explicit disposition of the nine remaining direct-AD gaps
+
+The following are not silently treated as N/A. Each remains an architecture-level requirement-elaboration gap until an approved detailed source/decision is available and a source-grounded TR row can be written. Existing functional mappings are preserved; mapping is not an implementation or data-owner appointment.
+
+| AD | Functional owner mapping | Current evidence / successor record | W0 disposition |
+|---|---|---|---|
+| AD-049 Energy, Utilities, Sustainability & Resource Efficiency | D06, D03, D01, D02 | Not evidenced in inspected paths; department map §2.1; no current Group utility/energy system or assets are implied | Conditional/unknown architecture scope; no direct TR row until detailed requirement source is approved. Do not infer facilities, consumption baseline or disclosure duties. |
+| AD-059 Fraud Prevention, Financial Crime, AML & Trade-Based Financial Crime | D05, D06 | Not evidenced as a complete specialist system; funding/capital intelligence reuses the architecture but does not establish screening/clearance | Requirement-elaboration gap; preserve activity/jurisdiction-specific applicability and do not claim production AML/sanctions screening or clearance. |
+| AD-061 Responsible Business Conduct, Human Rights & Supply Chain Due Diligence | D05 | Not evidenced in inspected paths; related human-rights/supply-chain scope appears in AD-043 but does not replace this distinct architecture | Requirement-elaboration gap; preserve AD-061 as separate scope; no complete supplier human-rights due-diligence workflow is claimed. |
+| AD-062 Intellectual Property, Intangible Assets & Innovation Rights | D05, D08 | Not evidenced as a dedicated operating system; brand/IP references are not ownership/licensing/assignment records | Requirement-elaboration gap; no IP ownership, licensing, assignment or intangible-asset system is claimed. |
+| AD-063 Information Manipulation, Disinformation & Coordinated Influence Risk | D03 | Partial research/source-verification references; specialist monitoring and incident workflow remain incomplete | Requirement-elaboration gap; do not infer a dedicated disinformation monitoring capability from general research. |
+| AD-068 Mergers, Acquisitions, Strategic Investments & Corporate Development | D07 | Partial D07 business-case references only; acquisition, equity-investment execution and portfolio ownership workflows are not established | Requirement-elaboration gap; business-case evaluation is not M&A or investment execution authority. |
+| AD-070 Franchise, Business Licensing & Network Operations | D07, D05, D01, D08, D02 | Not evidenced in inspected paths; optional company-specific model in department map §2.1 | Conditional/unknown company capability; no franchise/licensing network activity is implied or activated. |
+| AD-071 Government, Public Sector & Institutional Relations | D05 | Not evidenced as a dedicated operating system; general opportunity research is not an institutional relationship lifecycle | Requirement-elaboration gap; no government/public-sector relationship operation is claimed. |
+| AD-072 Tender, Bid, Proposal & Competitive Opportunity | D07 | Partial reference/design evidence; TIA commercial workflows exist, but full tender discovery, compliance matrix, submission and result tracking remain incomplete | Requirement-elaboration gap; no complete tender/bid operating system or submission capability is claimed. |
+
 ### Required correction path
 
-- [ ] For each of the 13 ADs not directly cited by the base matrix, identify whether its requirements are covered by a different requirement register, supplemental decision, or explicit not-applicable/conditional disposition.
-- [ ] Resolve the six repeated TR identifiers by checking the two row texts and the primary source, preserving distinct requirements where intentional.
-- [ ] Add stable links from each requirement to its AD, accountable department, canonical data owner/system, code modules, tests, exact CI and acceptance gate.
+- [x] Compare both copies of TR-BASE-051..056; all six pairs were byte-identical, so duplicate copies were removed and one canonical row retained.
+- [x] Add source-grounded TR-BASE-069..072 for the four recovered Owner-approved canonical specifications AD-037/042/043/044.
+- [x] Give all nine remaining AD IDs an explicit evidence-backed disposition without inventing requirement wording or treating them as N/A.
+- [ ] Reopen the detailed source/decision scope for the nine remaining AD IDs and add direct TR rows only when source wording and acceptance criteria are supported.
+- [ ] Add stable links from each requirement to its accountable department, canonical data owner/system, code modules, tests, exact CI and acceptance gate.
+- [ ] Complete source → requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance for all applicable architectures.
 - [ ] Do not create AD-074 or new duplicate requirement IDs to patch a crosswalk gap.
 
 ## 6. Gate and issue baseline
@@ -451,3 +471,9 @@ W0 remains ACTIVE / NOT CLOSED. The five inception seed documents do not require
 Repository `main` is `ffd75714caa809c690f76771c40aba3763b37d18`; the latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 was documentation-only. Its exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` workflow runs were returned for the merge SHA.
 
 The five original project documents are historical inception seed lineage and are not required to be reattached. W0 is now explicitly bounded to successor-record completeness/conflict checks and the traceability gaps listed above. Gate status is unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.
+
+
+---
+## W0 traceability integrity checkpoint — 16 December 2026
+
+Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. Six duplicate copies of TR-BASE-051..056 were removed after byte-identical comparison; four source-grounded rows TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 64/73; nine remaining IDs are explicitly dispositioned in §5.1 as architecture-level requirement-elaboration gaps, not N/A. No implementation or gate acceptance is claimed.

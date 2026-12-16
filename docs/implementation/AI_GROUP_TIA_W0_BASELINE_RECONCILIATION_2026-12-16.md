@@ -159,7 +159,7 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 | AD IDs in department architecture map | 73 | Full architecture-to-department relevance map; relevance is not implementation |
 | AD IDs in Owner capability register | 73 | Complete catalogue-level inventory |
 
-### 5.1 Explicit disposition of the nine remaining direct-AD gaps
+### 5.1 Explicit disposition of the eight remaining direct-AD gaps
 
 The following eight are not silently treated as N/A. Each remains an architecture-level requirement-elaboration gap until an approved detailed source/decision is available and a source-grounded TR row can be written. AD-049 is directly mapped by TR-BASE-071 for its energy/resource-efficiency scope, but its operating implementation remains unevidenced. Existing functional mappings are preserved; mapping is not an implementation or data-owner appointment.
 
@@ -178,8 +178,8 @@ The following eight are not silently treated as N/A. Each remains an architectur
 
 - [x] Compare both copies of TR-BASE-051..056; all six pairs were byte-identical, so duplicate copies were removed and one canonical row retained.
 - [x] Add source-grounded TR-BASE-069..072 for the four recovered Owner-approved canonical specifications AD-037/042/043/044.
-- [x] Give all nine remaining AD IDs an explicit evidence-backed disposition without inventing requirement wording or treating them as N/A.
-- [ ] Reopen the detailed source/decision scope for the nine remaining AD IDs and add direct TR rows only when source wording and acceptance criteria are supported.
+- [x] Give all eight remaining unmapped AD IDs an explicit evidence-backed disposition without inventing requirement wording or treating them as N/A.
+- [ ] Reopen the detailed source/decision scope for the eight remaining AD IDs and add direct TR rows only when source wording and acceptance criteria are supported.
 - [ ] Add stable links from each requirement to its accountable department, canonical data owner/system, code modules, tests, exact CI and acceptance gate.
 - [ ] Complete source → requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational acceptance for all applicable architectures.
 - [ ] Do not create AD-074 or new duplicate requirement IDs to patch a crosswalk gap.

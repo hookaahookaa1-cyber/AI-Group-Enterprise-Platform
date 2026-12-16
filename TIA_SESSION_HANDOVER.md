@@ -1007,9 +1007,9 @@ At baseline main `b1b2035b0c395f77847bf9630723a4f36c1b2687`, W0 remains active, 
 
 Current main: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Evidence register: `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
-The current Project Files listing available in this review contains the execution delegation and generated roadmap draft, but not the five primary source files named by README. The repository W0 source register records them as previously reviewed Owner-supplied sources; they must be restored before a fresh full primary-source audit can be signed off.
+Historical note from the earlier review: the five inception seed files were not readable in that session. Owner clarification on 16 December 2026 supersedes this availability concern: those seed documents are not current delivery prerequisites, maintained repository successor records govern execution, and no restoration is required.
 
-Verified repository counts: 73 AD IDs in Owner reconciliation; 73 in Department-to-Architecture Traceability; 74 base traceability rows / 68 unique TR-BASE IDs; TR-BASE-051..056 repeated; 13 AD IDs lack direct base-matrix references. W0 remains ACTIVE/NOT CLOSED.
+Historical count snapshot before the current W0 traceability correction: 73 AD IDs in Owner reconciliation and Department-to-Architecture Traceability; 74 matrix rows / 68 unique keys with six exact duplicate pairs and 13 unmapped AD IDs. Superseded by the latest W0 traceability checkpoint below.
 
 PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; the trusted identity read transaction leak was corrected and all exact-head required checks plus post-merge Activity Ledger/W1 D05 census passed. PR #1623 is closed unmerged. This does not close W1/#521, DB2-L/#1358 or TIA production/#455.
 
@@ -1047,6 +1047,6 @@ W0 remains ACTIVE/NOT CLOSED; W1 remains OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED;
 
 Base repository main before this W0 traceability batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 merged as `ffd75714caa809c690f76771c40aba3763b37d18`; PR #1635 merged as `0f67adafc59de51366c268598ee55d2353cc191f`. Both exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger `49889166173` for #1635 passed. No post-merge Enterprise Batch run was returned for #1635.
 
-Owner clarification: the five original project documents are inception seed lineage superseded by maintained repository successor records; they do not need restoration. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. TR-BASE-051..056 duplicate copies were removed after byte-identical comparison; TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 64/73; nine remaining AD IDs are explicit source/requirement-elaboration gaps in the W0 baseline register §5.1. No requirement wording was invented and no remaining AD is treated as N/A.
+Owner clarification: the five original project documents are inception seed lineage superseded by maintained repository successor records; they do not need restoration. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. TR-BASE-051..056 duplicate copies were removed after byte-identical comparison; TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 65/73; eight remaining AD IDs are explicit source/requirement-elaboration gaps in the W0 baseline register §5.1. AD-049 is mapped by TR-BASE-071 but remains unevidenced operationally. No requirement wording was invented and no remaining AD is treated as N/A.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. The remaining W1 target is production-reachable Foundation composition plus a concrete protected-operation UoW; no production readiness is claimed.

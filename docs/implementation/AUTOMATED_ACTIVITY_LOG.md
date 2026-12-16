@@ -10572,3 +10572,11 @@
 - `3103a3d1479d` fix(tia): validate layered research DAG dependency identifiers
 
 <!-- activity-event:push:3103a3d1479d4702d45cf3d8beed54ffd86ddeb2 -->
+
+## 2026-12-16T15:14:03.129Z — Push to refs/heads/tia/p1-layered-plan-contract-hardening-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf0cba5830f6` test(tia): cover malformed layered research plan contracts
+
+<!-- activity-event:push:cf0cba5830f666b563b07a748ae95ea5b5da09b4 -->

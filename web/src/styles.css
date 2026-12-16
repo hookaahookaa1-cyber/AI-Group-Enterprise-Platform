@@ -70,3 +70,16 @@
 .tia-rfq-state small{font-size:10px;color:#91a3bc;overflow-wrap:anywhere}
 @media(max-width:900px){.tia-commercial-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.tia-full-field{grid-column:auto}.tia-rfq-state{align-items:flex-start;flex-direction:column}.tia-rfq-state .refresh{width:100%}}
+
+.tia-offer-workflow{margin-top:30px;padding-top:22px;border-top:1px solid #263750}
+.tia-offer-workflow .tia-detail{margin-top:24px;padding:20px;background:#101b2b;border:1px solid #263750;border-radius:10px}
+.tia-offer-workflow .tia-intake-form{margin-top:14px}
+.tia-offer-workflow .tia-evidence-item input[type=radio]{accent-color:#4c88ed}
+.tia-report{margin-top:18px;padding:18px;background:#121e30;border:1px solid #355477;border-radius:9px;color:#c4d0e0}
+.tia-report h3{margin:0;color:#edf3fc;font-size:15px}
+.tia-report h4{margin:18px 0 8px;color:#edf3fc;font-size:12px}
+.tia-report li{margin:5px 0;font-size:11px;line-height:1.5}
+.tia-report-links{font-size:10px;color:#91a3bc;line-height:1.6;overflow-wrap:anywhere}
+.tia-report details{margin-top:14px;border-top:1px solid #30435e;padding-top:12px}
+.tia-report summary{cursor:pointer;color:#dbe7f7;font-size:11px}
+.tia-report pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:560px;overflow:auto;background:#0b1421;padding:14px;border-radius:7px;color:#c4d0e0;font-size:10px;line-height:1.6}

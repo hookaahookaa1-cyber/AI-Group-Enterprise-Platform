@@ -10294,3 +10294,11 @@
 - `9a9edf729f10` fix(tia): enforce D03 record binding integrity
 
 <!-- activity-event:push:9a9edf729f1018fdc14405334da49c166f6fac3b -->
+
+## 2026-12-16T08:33:35.391Z — Push to refs/heads/tia/d03-read-record-binding-integrity-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `56a6b524d375` test(tia): cover D03 source and project record bindings
+
+<!-- activity-event:push:56a6b524d375a1d684e8fc0348cd8f0287901177 -->

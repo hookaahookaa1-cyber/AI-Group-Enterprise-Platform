@@ -4001,3 +4001,10 @@ Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no p
 - Post-merge W1 D05 Census #49691510336 and Project Activity Ledger #49691510116: PASS.
 - Static AST evidence only: local assignment aliases, re-export chains, reflection, decorators, dynamic dispatch, external loaders and runtime dependency containers may remain unresolved. No production composition or live Foundation authorizer binding is proven.
 - Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; 38 injected authorizer bindings remain unproven; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2. No W2, production composition, database cutover, provider, credential, permission, cloud resource or deployment is authorized by this increment.
+
+
+## TIA synthetic MVP sandbox — 2026-12-16
+
+A developer-only runner and runbook now expose the existing deterministic Crude Fish Oil request-to-report acceptance scenario as one command: `python scripts/run_tia_mvp_sandbox.py`. The scenario reuses the existing fake discovery/website adapters, local test identity, in-memory SQLite repositories, approval-request test double, offer analysis, manual risk review and persisted report assertions. No second runtime, API, repository or commercial workflow was introduced. It uses synthetic fixtures only and does not start an HTTP server/worker, invoke an external provider, contact a supplier, dispatch an RFQ, or use production data/credentials. See `docs/implementation/TIA_MVP_SANDBOX_RUNBOOK.md`.
+
+**Evidence boundary:** this is an executable developer/test harness, not a live operating MVP. Local tests were not run in this repository-connected session. Exact-head PR CI is required before merge; W0 remains active, W1/#521 remains open and blocking W2, and TIA production/#455 remains gated. No phase acceptance, production readiness, provider activation, deployment or launch is claimed.

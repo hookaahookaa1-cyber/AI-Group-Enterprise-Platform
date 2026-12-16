@@ -8551,3 +8551,11 @@
 - `e52c8ec8828d` feat(w1): resolve imported aliases in authorizer reachability census
 
 <!-- activity-event:push:e52c8ec8828d36fd8b940aeef0194ca92e7ee06d -->
+
+## 2026-12-16T01:16:41.589Z — Push to refs/heads/w1/authorizer-import-alias-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a105e6e6b427` test(w1): cover aliased authorizer constructors and factories
+
+<!-- activity-event:push:a105e6e6b4274ba67c3c6e1aa3a59d1197e95fd3 -->

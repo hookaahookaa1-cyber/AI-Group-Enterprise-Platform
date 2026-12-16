@@ -841,3 +841,13 @@ PR #1518 merged the provider-neutral `FoundationJITModelAdapter`: it resolves th
 
  
 PR #1519 merged trusted requester-Business attribution into the immutable model attempt binding. The binding receives `requesting_business_id` only from the verified task scope, and the JIT adapter rejects cross-Business mismatch before secret lookup. This is Business-level attribution for TIA as the first Group operating Business, not a new general Project Registry. Exact-head TIA Runtime passed 242 tests; Final Enterprise Batch passed 1,055 tests with zero failures/errors/skips; D05 Census passed 4 tests; Activity Ledger succeeded.
+
+ 
+## Current project continuation — 16 December 2026
+
+- Current verified main baseline: `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585).
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+- TIA DB2-L/#1358 and production/#455 remain open; product-requirement write decision #1575 pending.
+- Cloud Run is already the approved initial runtime target under ADR-003. D02 owns technical composition/lifecycle; D01 owns operational readiness; Foundation owns identity/authorization/approvals/secrets.
+- WP-E portable local/CI packaging is under review in [PR #1587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587). Focused workflow passed 12 tests and built the OCI image; Final Enterprise Batch and PostgreSQL conformance are pending at exact head `09a97586bc921ad6db0358147532af80a9bc324f`.
+- Resume from [TIA session handover](TIA_SESSION_HANDOVER.md), [current reconciliation](docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md), and [WP-E implementation note](docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md). Historical checkpoints above are not newer than live repository evidence.

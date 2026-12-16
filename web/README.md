@@ -33,4 +33,4 @@ PR #1620 is merged with PR #1619 to provide a Foundation-scoped Owner Dashboard 
 
 The browser E2E path uses deterministic API fixtures and verifies UI behavior/request contracts only; it does not prove live backend/database persistence. The internal approval handoff is not an RFQ dispatch. Manual offer source references do not authenticate supplier identity or quotation authenticity. FX/cost inputs are explicit assumptions, and missing components keep analysis incomplete.
 
-PR #1620 exact-head build, dashboard E2E, Final Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed. Post-merge build/E2E were still running when documented. Production API/worker composition remains unavailable until W1/Foundation and DB2-L acceptance.
+PR #1620 exact-head build, dashboard E2E, Final Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger (`49849659844`), dashboard build (`49849660069`) and Playwright E2E (`49849659770`) all passed. Production API/worker composition remains unavailable until W1/Foundation and DB2-L acceptance.

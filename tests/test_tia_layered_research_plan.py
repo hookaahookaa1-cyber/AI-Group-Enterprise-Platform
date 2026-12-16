@@ -1,5 +1,6 @@
 """Tests for deterministic, planning-only layered TIA research decomposition."""
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 
 from group_foundation.models import Scope
@@ -141,6 +142,22 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
         self.assertFalse(plan.execution_enabled)
         self.assertTrue(plan.is_blocked)
         self.assertIn("D03_GOVERNED_COVERAGE_UNKNOWN_SOURCE_SELECTION_DISABLED", plan.blocking_gaps)
+
+    def test_plan_rejects_self_referential_and_cyclic_dependencies(self):
+        plan = self.build(
+            supplier_countries=("Peru",), target_countries=(),
+            origin_countries=(), buyer_country=None,
+            destination_country=None, transit_countries=(),
+        )
+        first, second = plan.tasks[:2]
+
+        with self.assertRaisesRegex(ValueError, "acyclic DAG"):
+            replace(plan, tasks=(replace(first, depends_on=(first.task_id,)),))
+
+        cyclic_first = replace(first, depends_on=(second.task_id,))
+        cyclic_second = replace(second, depends_on=(first.task_id,))
+        with self.assertRaisesRegex(ValueError, "acyclic DAG"):
+            replace(plan, tasks=(cyclic_first, cyclic_second))
 
     def test_frontier_rejects_unknown_or_duplicate_completed_ids(self):
         plan = self.build(supplier_countries=("Peru",), target_countries=(),

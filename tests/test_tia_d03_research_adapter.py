@@ -116,6 +116,23 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].project_version, 2)
         self.assertEqual(page.items[0].scope, self.scope)
 
+    def test_adapter_rejects_a_different_active_project(self):
+        class WrongProjectService(FakeD03ApplicationService):
+            def read_active_project(inner, context, project_id, **kwargs):
+                page = super(WrongProjectService, inner).read_active_project(
+                    context, project_id, **kwargs
+                )
+                project = SimpleNamespace(**vars(page.items[0]))
+                project.project_id = "PROJ-OTHER"
+                return inner._page((project,))
+
+        adapter = D03ResearchApplicationServiceAdapter(WrongProjectService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "requested project"):
+            adapter.read_active_project(
+                self.context, scope=self.scope, purpose="project binding test",
+                correlation_id="corr-project-binding", project_id="PROJ-1",
+            )
+
     def test_evidence_reference_preserves_capture_status_and_integrity(self):
         page = self.adapter.list_project_evidence(
             self.context, scope=self.scope, purpose="TIA evidence lineage",

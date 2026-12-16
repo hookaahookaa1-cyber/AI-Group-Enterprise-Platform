@@ -3914,7 +3914,7 @@ Still not configured or authorized: real provider account/project/quota values, 
 
 ## Current checkpoint — 16 December 2026
 
-- Verified main: `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585 merged).
+- Verified main: `25240f7b358c1f00acd7d2ce0fcf160b74e19164` (PR #1590 merged).
 - W0 ACTIVE / NOT CLOSED.
 - W1 / #521 OPEN / BLOCKING W2; all 11 D05 EC-02 rows UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap OPEN.
 - W2–W7 NOT ACCEPTED.

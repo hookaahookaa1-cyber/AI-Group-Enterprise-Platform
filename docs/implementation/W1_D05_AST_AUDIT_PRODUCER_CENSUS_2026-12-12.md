@@ -68,3 +68,25 @@ Reviewed baseline asserted by the fixture suite:
 | Files containing calls | 37 |
 
 The existing W1 D05 workflow publishes these counts and the complete callsite records in its JSON artifact. The count is a static syntax inventory, not a count of live production bindings. Classification is based on source path/receiver shape. It does not establish constructor reachability, active permission catalogue membership, grants, principal/session validity, exact runtime scope, audit durability or D05 eligibility. The new baseline is protected by a source-tree test and will fail when callsites change until the reviewed baseline is updated.
+
+ 
+## Constructor reachability census v4 — 16 December 2026
+
+The census now scans 425 source Python files and 353 test/reference Python files with zero parse errors. Across the 38 classes containing require_scope calls it found 194 direct-name constructor-call candidates.
+
+- 38/38 classes have test/reference constructor-call candidates.
+- Only 3 classes have direct constructor candidates in src/: FoundationAuditAppendWitnessAuthorizer, FoundationGroupToolAuthorizer and GroupToolBroker.
+- Those 3 source constructor calls all occur inside one function: build_foundation_group_tool_broker in group_operating_systems/tools/foundation_context.py.
+- That source-defined factory has zero source callers and one direct test caller: tests/test_foundation_group_tool_audit_adapter.py:140.
+- 35 of the 38 require_scope-bearing classes have no direct-name constructor candidate in src/.
+- FoundationApplication itself has test/reference constructor calls only; no direct source constructor candidate was found.
+
+This is static direct-name AST evidence, not a proof that no import alias, reflection, dynamic dispatch or external runtime loader exists. A source constructor candidate inside an uncalled factory is not a production-reachable composition root. The result therefore identifies no demonstrated production construction path for the 38 require_scope-bearing classes.
+
+Exact-head evidence on e29c895ac3fec9e056b8f2fefe4331413df53754:
+- W1 D05 AST Census #49688899819 — PASS; schema v4 and source/test constructor scan.
+- Final Enterprise Batch #49688899865 — PASS; 1,055/1,055.
+- TIA DB2-L AST Census #49688899932 — PASS.
+- Project Activity Ledger #49688899822 — PASS.
+
+Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production Foundation binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.

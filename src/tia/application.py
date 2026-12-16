@@ -101,6 +101,20 @@ class TIAApplication:
         self.research_read_port = research_read_port
         self.research_project_links = research_project_links
 
+    def _require_shared_uow(self, *repositories) -> None:
+        """Reject split physical connections for a Foundation-audited TIA write."""
+        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        for repository in repositories:
+            repository_connection = getattr(repository, "connection", None)
+            if (
+                foundation_connection is not None
+                and repository_connection is not None
+                and repository_connection is not foundation_connection
+            ):
+                raise TIAAuthorizationError(
+                    "TIA business writes and Foundation audit must share the exact database connection"
+                )
+
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
         self.foundation.check_scope_access_as(
             context, permission=permission, scope=scope,
@@ -121,6 +135,7 @@ class TIAApplication:
     def create_trade_request_as(
         self, context: TrustedRequestContext, request: TradeRequest,
     ) -> TradeRequest:
+        self._require_shared_uow(self.trade_requests)
         actor = self._authorize(context, "tia.request.create", request.scope)
         stored = replace(request, created_by=actor)
         with self.foundation.repository.transaction():
@@ -153,7 +168,7 @@ class TIAApplication:
         # Reject unknown Business scopes locally; older Foundation facades do
         # not expose a business-level denial helper, and must not be called
         # through a missing method on this read path.
-        if self.foundation.repository.businesses.get(business_id) is None:
+        if self.foundation.repository.get_business(business_id) is None:
             raise TIAAuthorizationError("Business scope is not available")
         actor = self._authorize_business(context, "tia.request.read", business_id)
         request = self.trade_requests.get_for_business(
@@ -175,6 +190,7 @@ class TIAApplication:
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
         target: TradeRequestStatus | str, expected_version: int, occurred_at: str,
     ) -> TradeRequest:
+        self._require_shared_uow(self.trade_requests)
         actor = self._authorize_business(context, "tia.request.transition", business_id)
         current = self.trade_requests.get_for_business(request_id, business_id=business_id)
         if current.version != expected_version:
@@ -221,7 +237,7 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
-        business = self.foundation.repository.businesses.get(business_id)
+        business = self.foundation.repository.get_business(business_id)
         if business is None or request.scope != Scope(
             business.group_id, business.company_id, business.business_id,
         ):
@@ -282,7 +298,7 @@ class TIAApplication:
         )
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
-        business = self.foundation.repository.businesses.get(business_id)
+        business = self.foundation.repository.get_business(business_id)
         if business is None:
             raise TIAAuthorizationError("Business scope is not available")
         return self._authorize(

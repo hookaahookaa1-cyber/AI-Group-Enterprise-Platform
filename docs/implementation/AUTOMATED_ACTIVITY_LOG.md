@@ -6523,3 +6523,11 @@
 - `1fd0dfd7e9b2` fix(runtime): correct JSON log redaction patterns
 
 <!-- activity-event:push:1fd0dfd7e9b2fd581a6d6078cda4c0c197e6b1df -->
+
+## 2026-12-16T00:23:59.612Z — Push to refs/heads/tia/wp-e-portable-runtime-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5197869e365` fix(runtime): honor configured API port
+
+<!-- activity-event:push:a5197869e3651e3ed7e8c70b7baf3d7d9fe62a3a -->

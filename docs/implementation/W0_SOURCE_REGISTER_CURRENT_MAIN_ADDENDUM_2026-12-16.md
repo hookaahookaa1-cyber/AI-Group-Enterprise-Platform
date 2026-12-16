@@ -1,6 +1,6 @@
 # W0 Source Register — Current-Main Addendum (16 December 2026)
 
-**Current main:** `ffd75714caa809c690f76771c40aba3763b37d18`  
+**Current main before W0 traceability batch:** `0f67adafc59de51366c268598ee55d2353cc191f`  
 **Parent:** `W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md`  
 **Status:** Supplemental reconciliation; does not close W0.
 
@@ -10,7 +10,8 @@ The existing W0 source register currently ends its AD-specific source/test incre
 
 - Owner-Directed Enterprise Capability Reconciliation: 73 AD rows, AD-001–AD-073.
 - Department-to-Architecture Traceability: 73 unique AD IDs across nine department and supplemental cross-functional mappings.
-- Base TRACEABILITY_MATRIX: 74 rows, 68 unique TR-BASE IDs; TR-BASE-051..056 each repeated; 60 AD IDs directly referenced, 13 without direct mapping.
+- Corrected TRACEABILITY_MATRIX: 72 rows / 72 unique TR-BASE IDs. Six byte-identical duplicate copies (TR-BASE-051..056) were removed after comparison; four new internal trace keys (TR-BASE-069..072) were derived from Owner-approved AD-037/042/043/044 specifications.
+- Direct AD mapping: 64/73. Nine remaining direct gaps (AD-049, AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit evidence/owner/conditional dispositions in W0 baseline §5.1; detailed requirements are not inferred.
 - Detailed row-level inventory: `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 These are structural coverage counts, not implementation completion.
@@ -34,8 +35,9 @@ This corrects the standalone authorization path only. It does not close W1/#521,
 ## 4. W0 continuation checklist
 
 - [x] Treat the five original project documents as historical seed lineage; current repository successor records govern execution (Owner clarification, 16 Dec 2026).
-- [ ] Reconcile the six repeated TR-BASE IDs against current successor requirements and preserved historical lineage.
-- [ ] Give the 13 AD IDs without direct base-matrix references an explicit requirement mapping or justified disposition.
+- [x] Audit TR-BASE-051..056: all six duplicate pairs were byte-identical; one canonical row retained per key.
+- [x] Add TR-BASE-069..072 from four Owner-approved canonical specifications (AD-037/042/043/044).
+- [x] Explicitly disposition the nine remaining direct-AD gaps without inventing requirement wording; keep them open for source-backed elaboration.
 - [ ] Refresh AD-specific code/test/CI evidence for AD-016..073 and revalidate earlier rows after current-main changes.
 - [ ] Record exact test names, exact commit SHA, workflow run IDs, post-merge checks, integration callers and production reachability separately.
 - [ ] Map each item to accountable department and canonical system of record.
@@ -127,3 +129,9 @@ W0 remains ACTIVE / NOT CLOSED. The source-specification crosswalk, duplicate TR
 PR #1634 merged as `ffd75714caa809c690f76771c40aba3763b37d18`. Exact-head Enterprise Batch and Project Activity Ledger checks passed. No post-merge `push` workflow runs were returned for the merge SHA. The README, source-reconciliation log and W0 baseline now consistently classify the five original project documents as inception seed lineage superseded by maintained successor records; restoration is not required.
 
 W0 remains ACTIVE / NOT CLOSED and is limited to successor-record traceability/evidence gaps: duplicate TR-BASE keys, 13 AD IDs without direct base-matrix mapping, stale per-AD source/test/CI evidence, owner/system-of-record mapping and operational acceptance dispositions. W1 remains OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.
+
+
+---
+## 7. W0 traceability integrity checkpoint — 16 December 2026
+
+Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Corrected matrix: 72 rows / 72 unique keys; direct AD mapping 64/73. The six exact duplicate copies were removed after text comparison; four approved-spec mappings were added; nine remaining architecture-only gaps are explicitly dispositioned in the W0 baseline register §5.1. W0 remains ACTIVE / NOT CLOSED pending source-backed elaboration and the full code/test/CI/integration/operations evidence crosswalk.

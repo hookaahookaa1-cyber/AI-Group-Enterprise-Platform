@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.05 — W0 successor-source authority and current-main checkpoint (2026-12-16)
+**Version:** 4.06 — W0 traceability integrity and AD disposition (2026-12-16)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `ffd75714caa809c690f76771c40aba3763b37d18` (2026-12-16; after PR #1634 W0 source-authority correction)
+**Current main HEAD before W0 traceability batch:** `0f67adafc59de51366c268598ee55d2353cc191f` (2026-12-16; after PR #1635 execution-document synchronization)
 **Latest application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -4071,3 +4071,11 @@ Next W1 batch must therefore be a single integrated outcome:
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. No gate is closed by this documentation merge.
 
 The next W0 work is a requirements/architecture/owner/system-of-record/code/test/CI/integration/operations crosswalk, beginning with the six repeated TR-BASE keys and 13 AD IDs without direct base-matrix mapping. Preserve historical entries; add explicit dispositions rather than silently deleting or inventing mappings.
+
+
+---
+## W0 traceability integrity checkpoint — 16 December 2026
+
+Base main before this documentation batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The TRACEABILITY_MATRIX now contains 72 rows / 72 unique internal trace keys. TR-BASE-051..056 duplicate copies were removed only after byte-identical comparison; four new keys TR-BASE-069..072 derive from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 64/73. Nine remaining AD IDs (AD-049, AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit architecture-level requirement-elaboration dispositions in W0 §5.1; no requirement text was invented and none was marked N/A.
+
+This is documentation/traceability work only. It does not alter architecture scope, implementation status, source code, runtime, or gate acceptance. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

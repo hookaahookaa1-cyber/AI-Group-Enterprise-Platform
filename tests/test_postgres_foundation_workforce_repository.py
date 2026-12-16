@@ -846,7 +846,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         wrong_scope_request = replace(
             request, scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-OTHER"),
         )
-        with self.assertRaises(AccessDeniedError):
+        with self.assertRaises(RecordNotFoundError):
             tia.create_trade_request_as(context, wrong_scope_request)
         with self.assertRaises(TradeRequestNotFound):
             requests.get(request.request_id)

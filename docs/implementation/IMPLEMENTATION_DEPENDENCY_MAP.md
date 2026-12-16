@@ -1,8 +1,8 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.4 — 2026-12-07 AD-001–AD-073 evidence crosswalk and rework-prevention alignment  
-**Repository baseline:** `main` at `76c5c704f7438a86fb4e38ca3a1a9061fa15957d` (2026-12-14; exact head used for this contract documentation increment). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
+**Version:** 2.5 — 2026-12-16 W0 successor-source and current-main checkpoint  
+**Repository baseline:** `main` at `ffd75714caa809c690f76771c40aba3763b37d18` (2026-12-16; after PR #1634 W0 authority/supersession correction). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
@@ -921,9 +921,9 @@ AI Group remains the full multi-company platform; TIA is an AI Group-created and
 The current main baseline is `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 decision PR #1627 ported three delegated design baselines and preserved the W0 checklist update. Four stale W0 drafts (#1258/#1260/#1261/#1259) and superseded W1 PR #1623 were closed unmerged after preservation/correction. Ten older drafts remain non-mergeable and are not dependencies or accepted scope. Reconcile only unique current findings; no bulk rebase/merge. Itemized statuses are in the W0 baseline register §8.
 
 ---
-## W1 D02 standalone receipt boundary pending — 16 December 2026
+## Historical W1 D02 standalone receipt boundary — superseded by PR #1629
 
-The #1625 helper fix is not the full standalone authorization correction: current `check_scope_access_as()` still opens its own transaction and opts into STAGED without a protected write. PR #1629 is pending to restore COMMITTED-only standalone receipt semantics. Until merged and checked, W1 remains open and continues to block W2.
+This paragraph records the pre-#1629 state only. PR #1629 subsequently merged and restored COMMITTED-only standalone authorization per D02. The remaining production-reachable Foundation composition and protected-operation UoW gaps remain open; W1 continues to block W2.
 
 ---
 ## Final W1 D02 standalone authorization status — 16 December 2026
@@ -949,3 +949,11 @@ The next integrated W1 batch must establish the real Group API/worker compositio
 Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentation synchronization); latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
 
 PR #1623 is closed unmerged/superseded. PR #1625 corrected trusted identity read transaction ownership; PR #1629 restored COMMITTED-only standalone authorization per D02. Exact-head and post-merge checks are recorded in the W0 baseline register. W1 remains open because the production-reachable Foundation composition and concrete protected-operation UoW are not proven; no production source callsite currently opts into STAGED. This remains a W1 prerequisite before W2.
+
+
+---
+## Current-main checkpoint after PR #1634 — 16 December 2026
+
+Repository `main`: `ffd75714caa809c690f76771c40aba3763b37d18`. Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`; PR #1634 was documentation-only. The five original project documents are historical seed lineage and do not require restoration. W0 continues as successor-record traceability and evidence reconciliation, not seed-file recovery.
+
+PR #1634 exact-head Enterprise Batch and Project Activity Ledger checks passed. No post-merge `push` workflow runs were returned for the merge SHA. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.

@@ -1,9 +1,9 @@
 # AI Group + TIA — Master Review & Integrated Execution Roadmap
 
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
-**Version:** 1.5 — W0 governance decision check and post-1639 main  
+**Version:** 1.7 — W0 roadmap checkpoint and current-main synchronization  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `8d8b962e9186efac065f252f43c7f619c7731d3f` (post-PR #1639 main)  
+**Repository baseline reviewed:** `23ffa2860931ccd75a7e8a498338e37587b4cad0` (post-PR #1641 main)  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -297,7 +297,7 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 ---
 ## Batch 0 — repository evidence findings, 16 December 2026
 
-**Latest repository main checkpoint:** `276e1954825ce88e833a9257157b9e76d36b58df` (PR #1640). **Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (no application-source changes through PR #1640).  
+**Latest repository main checkpoint:** `23ffa2860931ccd75a7e8a498338e37587b4cad0` (PR #1641 documentation synchronization after PR #1640). **Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (no application-source changes through PR #1640).  
 **Detailed evidence register:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 - [x] 73/73 AD IDs confirmed in Owner capability register.
@@ -308,6 +308,7 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 - [x] The five inception documents are historical seed lineage superseded by current repository successor records; no restoration is required.
 - [x] PRs #1634–#1636 corrected successor-source authority and traceability integrity; PR #1636 exact-head Enterprise Batch and Activity Ledger checks passed.
 - [x] PR #1637–#1640 extended source/test evidence, consolidated the seven Owner decision gaps, checked current decision records and preserved the no-inference boundary; PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed, post-merge Activity Ledger passed.
+- [x] PR #1641 synchronized the W0 records to the post-#1640 main baseline; exact-head checks passed and its merge is documentation-only.
 - [ ] Resolve the seven architecture-level requirement-elaboration gaps (AD-061/062/063/068/070/071/072) only after explicit Owner disposition and approved source/acceptance wording; do not infer requirements.
 - [ ] Refresh the per-AD source/test/CI inventory beyond W0 §6.150 (AD-015, 10 Dec).
 - [ ] Produce exact source→requirement→AD→SoR→code→test→CI→integration→operations evidence for every applicable architecture.
@@ -448,3 +449,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## W0 governance decision check — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. A bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD found no explicit decision reference for AD-061/062/063/068/070/071/072. This is not proof that no broader decision applies; Owner confirmation is required. Do not infer scope or write requirement rows without that confirmation. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Post-PR #1641 current-main synchronization — 16 December 2026
+
+Current repository `main`: `23ffa2860931ccd75a7e8a498338e37587b4cad0`. PR #1641 synchronized the W0 baseline, source register, decision-gap register, execution plan, dependency map, README and handover to the post-#1640 checkpoint. It changed documentation only; the application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. The seven direct AD gaps remain AD-061/062/063/068/070/071/072 pending explicit Owner disposition. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. This roadmap correction records the current main and correct seven-gap count; it does not change scope or gate status.

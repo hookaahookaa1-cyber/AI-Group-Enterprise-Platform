@@ -128,3 +128,8 @@ The following historical draft-PR decisions have been preserved as canonical doc
 3. **Third-party inventory:** `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md` accepts only read-only, evidence-backed observations of externally owned/held stock for feasibility assessment. It does not establish stock existence, Group ownership, availability, allocation, reservation, sale or dispatch. Product/UOM, freshness, classification, retention, authorization and operational evidence remain open.
 
 The 9 December W0 live-continuation material from PR #1259 is superseded by this 16 December checklist and the linked baseline/addendum. PR #1258, #1260 and #1261 are being closed as superseded only after their full decision text is preserved in the canonical files above.
+
+---
+## Current-main stale PR stack disposition — 16 December 2026
+
+PRs #1258/#1260/#1261/#1259 are closed unmerged after their useful content was ported into canonical W0 records. PR #1623 is closed unmerged; its correction #1625 is merged. Ten older drafts remain open/non-mergeable and are not W0 acceptance evidence. See `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §8 for the list and next actions. Do not bulk rebase/merge.

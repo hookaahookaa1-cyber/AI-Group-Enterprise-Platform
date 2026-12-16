@@ -333,3 +333,8 @@ The per-AD source/test evidence records for AD-001..AD-015 contain 91 path refer
 Current main after W0 decision consolidation: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 PR inventory is maintained in `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 Four stale W0 PRs (#1258/#1260/#1261/#1259) were closed unmerged after their useful decision/review content was ported to canonical documents in #1626/#1627. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open but non-mergeable; they are classified as proposal, stale W1 evidence, Telegram overlap, intentionally red EC-05 probe, or Owner-review AIMO. No bulk rebase/merge. Port only unique current evidence; close only after preservation.
+
+---
+## Current repository checkpoint after W0 consolidation
+
+Current main is `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after PR #1627. That PR changed documentation only; the source-code baseline for the AD-001..AD-015 blob freshness audit remains `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The latest current-main PR stack disposition is in W0 baseline register §8.

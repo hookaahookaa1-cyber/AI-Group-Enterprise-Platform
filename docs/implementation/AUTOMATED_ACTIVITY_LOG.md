@@ -9077,3 +9077,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5857347823:dd35ce4d122a70c66d046c7ddb2c5a5569fd07bc -->
+
+## 2026-12-16T03:38:29.018Z — Push to refs/heads/tia/counterparty-capability-source-audit-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dd35ce4d122a` docs(tia): audit counterparty capability against current source
+
+<!-- activity-event:push:dd35ce4d122a70c66d046c7ddb2c5a5569fd07bc -->

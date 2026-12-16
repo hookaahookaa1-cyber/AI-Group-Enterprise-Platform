@@ -11,6 +11,7 @@ from dataclasses import replace
 from uuid import uuid4
 
 from group_foundation.repository import AuditEvent
+from group_foundation.errors import RecordNotFoundError
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 
@@ -116,9 +117,12 @@ class TIAApplication:
                 )
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
-        self.foundation.check_scope_access_as(
-            context, permission=permission, scope=scope,
-        )
+        try:
+            self.foundation.check_scope_access_as(
+                context, permission=permission, scope=scope,
+            )
+        except RecordNotFoundError as exc:
+            raise TIAAuthorizationError("Business scope is not available") from exc
         return context.principal.employee_id
 
     def _audit(self, actor_id: str, action: str, resource_type: str, resource_id: str, business_id: str) -> None:

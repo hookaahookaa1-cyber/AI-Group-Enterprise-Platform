@@ -11225,3 +11225,11 @@
 - `c213d4c44352` test(tia): cover evidence verification and RFQ approval API
 
 <!-- activity-event:push:c213d4c44352eb649375959321aa878f660f0ee7 -->
+
+## 2026-12-16T16:26:42.659Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e33ed76f1f4` docs(tia): describe evidence and RFQ approval workspace
+
+<!-- activity-event:push:4e33ed76f1f4493620c481649bd449f784d4c79d -->

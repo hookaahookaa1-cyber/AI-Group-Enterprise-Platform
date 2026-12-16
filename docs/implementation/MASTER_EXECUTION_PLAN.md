@@ -3876,7 +3876,7 @@ Remaining WP-A: concrete provider adapter, approved secret grant/custody, determ
 
 ## Continuation reconciliation — 16 December 2026
 
-See `TIA_CONTINUATION_RECONCILIATION_2026-12-16.md` for the current-main evidence checkpoint and detailed dependency order. Baseline at this checkpoint: `5d42155afc7b89ee52b9882c2edfe485eddfa69d` after PR #1591. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 OPEN. The W1 EC-02 review establishes no in-repository production composition root for the 38 injected `require_scope` ports; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External host wiring remains UNKNOWN. Do not fabricate an API/worker launcher or start W2. TIA product-requirement assessment remains read-only pending #1575 and the durable Foundation permission/audit contract. WP-E local/CI packaging and lifecycle conformance may proceed under the already Owner-approved Cloud Run target (ADR-003) and settled D02 technical / D01 operational ownership. The actual external GCP environment and production composition remain UNKNOWN; no resource, credential, IAM grant, billing or deployment is authorized.
+See `TIA_CONTINUATION_RECONCILIATION_2026-12-16.md` for the current-main evidence checkpoint and detailed dependency order. Baseline at this checkpoint: `cea558208a9fc39eda1a9e6587cb27142360d27e` after PR #1593. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 OPEN. The W1 EC-02 review establishes no in-repository production composition root for the 38 injected `require_scope` ports; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External host wiring remains UNKNOWN. Do not fabricate an API/worker launcher or start W2. TIA product-requirement assessment remains read-only pending #1575 and the durable Foundation permission/audit contract. WP-E local/CI packaging and lifecycle conformance may proceed under the already Owner-approved Cloud Run target (ADR-003) and settled D02 technical / D01 operational ownership. The actual external GCP environment and production composition remain UNKNOWN; no resource, credential, IAM grant, billing or deployment is authorized.
 
  
 ## WP-E portable runtime increment — 16 December 2026
@@ -3912,3 +3912,10 @@ The bounded source trace now records three additional injected-authorizer servic
 - SLAReviewCaseWorkflowService: exact claim/decide permission map; verified employee actor; Scope reconstructed from the stored case Group/Company/Business tuple; case/workflow repositories share one SQLite connection.
 
 Exact-name construction searches find test constructors only. Service-specific authorizers, reviewer/evidence verifiers and audit sinks remain injected; no production Foundation binding, authoritative ACTIVE catalogue entry, role mapping or Business grant is proven. This is evidence refinement only: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE, 38 injected bindings remain unproven, D02 R8 and D01 durable-denial gap remain open, W1/#521 blocks W2.
+
+ 
+## W1 D05 source inventory — require_scope AST register v2
+
+PR #1593 merged as cea558208a9fc39eda1a9e6587cb27142360d27e. The D05 AST census now reports 43 source-level require_scope call expressions across 37 files: 4 direct Foundation access-controller calls, 1 GroupToolBroker adapter call and 38 injected-authorizer calls. The persisted full source/actor/permission/scope expression register is in W1_D05_EC02_INJECTED_REQUIRE_SCOPE_CONSTRUCTION_TRACE_2026-12-15.md section 8.4.
+
+This is static source evidence, not proof of runtime composition, production reachability, active permission catalogue membership, grants, trusted principal provenance or D05 acceptance. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; the 38 injected call expressions remain unbound; D02 R8 and D01 durable-denial gap remain open; W1/#521 still blocks W2.

@@ -940,3 +940,10 @@ AI Group is the full multi-company enterprise operating platform, not a TIA-only
 The approved planning weight is AI Group 60% / TIA 40%. Current provisional estimates are AI Group 25%, TIA non-production product implementation 55%, TIA operational readiness 10%, TIA composite ~42%, and whole programme ~32%. These are planning indicators, not accepted gate percentages.
 
 **Living execution dashboard:** `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md`. W0 remains active, W1 remains open and blocks W2, W2–W7 are not accepted, DB2-L #1358 is open, and TIA production #455 remains gated. See the roadmap for the dependency-ordered checklist and exact current blockers.
+
+---
+## W0 evidence baseline — 16 December 2026
+
+Current main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. See [W0 Source-to-Code Baseline Reconciliation](docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
+
+The review verifies 73/73 architecture IDs in the Owner capability register and Department-to-Architecture map. The base traceability matrix has 74 rows / 68 unique requirement IDs, six repeated IDs (TR-BASE-051..056), and 13 AD IDs without direct base-matrix references. W0 remains open pending primary-source restoration and exact source-to-code/test/operational evidence. PR #1625 fixed one PostgreSQL trusted-identity read transaction defect; W1 remains open and blocks W2. No production gate was closed.

@@ -15850,3 +15850,14 @@
 - `38fd6a1986ef` test(tia): align D03 Foundation fake with business lookup port
 
 <!-- activity-event:push:38fd6a1986ef0c627df1529c6eab1ca8cea6717f -->
+
+## 2026-12-16T21:25:17.977Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 38fd6a1986ef0c627df1529c6eab1ca8cea6717f
+- Base: main
+- Merged: false
+- Merge commit: 418e26ef1109973bb01fe67c700ac56caedd7333
+
+<!-- activity-event:pull_request:synchronize:5874270740:38fd6a1986ef0c627df1529c6eab1ca8cea6717f -->

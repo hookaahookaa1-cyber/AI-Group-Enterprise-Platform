@@ -243,9 +243,9 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
 
         # Completeness review cannot be marked complete before evidence review.
         with self.assertRaisesRegex(ValueError, "dependency-closed"):
-            plan.next_planning_frontier((gap.task_id, company_discovery.task_id,
-                                         website.task_id, evidence_review.task_id,
-                                         completeness.task_id))
+            plan.next_planning_frontier((gap.task_id, by_layer[ResearchLayer.MARKET_CONTEXT].task_id,
+                                         company_discovery.task_id, website.task_id,
+                                         evidence_review.task_id, completeness.task_id))
 
         # Independent market-context and company-discovery branches may complete
         # in either order once their shared coverage prerequisite is complete.

@@ -11,7 +11,7 @@ The existing W0 source register currently ends its AD-specific source/test incre
 - Owner-Directed Enterprise Capability Reconciliation: 73 AD rows, AD-001–AD-073.
 - Department-to-Architecture Traceability: 73 unique AD IDs across nine department and supplemental cross-functional mappings.
 - Corrected TRACEABILITY_MATRIX: 72 rows / 72 unique TR-BASE IDs. Six byte-identical duplicate copies (TR-BASE-051..056) were removed after comparison; four new internal trace keys (TR-BASE-069..072) were derived from Owner-approved AD-037/042/043/044 specifications.
-- Direct AD mapping: 64/73. Nine remaining direct gaps (AD-049, AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit evidence/owner/conditional dispositions in W0 baseline §5.1; detailed requirements are not inferred.
+- Direct AD mapping: 65/73. Eight remaining direct gaps (AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit evidence/owner/conditional dispositions in W0 baseline §5.1; detailed requirements are not inferred. AD-049 is mapped by TR-BASE-071 but no dedicated operating system is evidenced.
 - Detailed row-level inventory: `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 These are structural coverage counts, not implementation completion.
@@ -134,4 +134,4 @@ W0 remains ACTIVE / NOT CLOSED and is limited to successor-record traceability/e
 ---
 ## 7. W0 traceability integrity checkpoint — 16 December 2026
 
-Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Corrected matrix: 72 rows / 72 unique keys; direct AD mapping 64/73. The six exact duplicate copies were removed after text comparison; four approved-spec mappings were added; nine remaining architecture-only gaps are explicitly dispositioned in the W0 baseline register §5.1. W0 remains ACTIVE / NOT CLOSED pending source-backed elaboration and the full code/test/CI/integration/operations evidence crosswalk.
+Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Corrected matrix: 72 rows / 72 unique keys; direct AD mapping 65/73. The six exact duplicate copies were removed after text comparison; four approved-spec mappings were added; eight remaining architecture-only gaps are explicitly dispositioned in the W0 baseline register §5.1. AD-049 is mapped by TR-BASE-071 but remains unevidenced operationally. W0 remains ACTIVE / NOT CLOSED pending source-backed elaboration and the full code/test/CI/integration/operations evidence crosswalk.

@@ -164,3 +164,9 @@ Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The five inception see
 ## Post-PR #1637 current-main addendum — 16 December 2026
 
 Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded source/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. Partial D05/D08/D03/D07/TIA primitives do not close the seven remaining direct AD requirement-elaboration gaps. PR #1637 exact-head checks passed; no post-merge push workflow run was returned. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 Owner decision gate — 16 December 2026
+
+Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven remaining direct AD gaps are listed in [W0 Owner Decision Gap Register](W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). It is a decision brief only, not an approved architecture decision. No requirement rows or implementation scope are inferred. W0 remains ACTIVE / NOT CLOSED until explicit Owner dispositions and the full evidence crosswalk are complete.

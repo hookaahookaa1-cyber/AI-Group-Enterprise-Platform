@@ -15214,3 +15214,11 @@
 - `57a2f7e05599` docs: record phase tracker governance decision check
 
 <!-- activity-event:push:57a2f7e0559984278d6bc3346540a194c633072b -->
+
+## 2026-12-16T20:15:32.797Z — Push to refs/heads/docs/w0-owner-gap-governance-checkpoint-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44f89b5e7ac5` docs: update TIA handover governance decision check
+
+<!-- activity-event:push:44f89b5e7ac5b40ffd5a02b7aecf121b54f35739 -->

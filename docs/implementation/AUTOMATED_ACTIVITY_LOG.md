@@ -14095,3 +14095,11 @@
 - `f5364d58ae0d` docs: clarify successor records supersede seed specifications
 
 <!-- activity-event:push:f5364d58ae0d0d065f3a0d902833aa1c3d516a7d -->
+
+## 2026-12-16T19:43:43.634Z — Push to refs/heads/docs/w0-authority-lineage-supersession-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebfcd761819b` docs: clarify successor records supersede seed specifications
+
+<!-- activity-event:push:ebfcd761819b9612ef210b1cd63a0a572bda4733 -->

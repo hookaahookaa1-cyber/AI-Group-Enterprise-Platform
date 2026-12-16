@@ -683,9 +683,11 @@ class FoundationApplication:
         self, context: TrustedRequestContext, *, permission: str, scope: Scope,
     ) -> None:
         """Authorize a trusted principal against an exact Group/Company/Business scope."""
-        # A staged receipt is safe only when this method owns the outermost
-        # transaction. A caller-owned transaction could still roll back after
-        # this method returned an allowed decision.
+        # This is a standalone authorization evaluation, not the protected
+        # business operation itself. It must therefore require a durable
+        # COMMITTED audit receipt and must never opt into STAGED. STAGED is
+        # reserved for a caller-owned Foundation Workforce UoW that also
+        # contains the protected write (D02-W1-EC02-004).
         connection = getattr(self.repository, "connection", None)
         connection_info = getattr(connection, "info", None)
         if (
@@ -693,18 +695,15 @@ class FoundationApplication:
             and getattr(connection_info, "transaction_status", 0) != 0
         ):
             raise AuditAppendNotConfirmedError(
-                "Scoped authorization requires an idle repository connection"
+                "Standalone scoped authorization requires an idle repository connection"
             )
 
-        # Keep the authorization snapshot and its audit receipt in one atomic
-        # repository unit of work. PostgreSQL reports the receipt as staged until
-        # this transaction commits; the controller accepts that only for a
-        # repository that explicitly guarantees staged-append atomicity.
-        with self.repository.transaction():
-            employee_id = self._trusted_employee_id(context)
-            self.access.require_scope(
-                employee_id, permission, scope, allow_staged=True,
-            )
+        # _trusted_employee_id owns/closes its read transaction when standalone;
+        # the authorization snapshot and audit append then use their own
+        # committed paths. A caller-owned protected-operation UoW must use a
+        # separate explicit operation boundary rather than this facade.
+        employee_id = self._trusted_employee_id(context)
+        self.access.require_scope(employee_id, permission, scope)
 
     def grant_scoped_permission_as_owner(
         self, context: TrustedRequestContext, *, grant_id: str,

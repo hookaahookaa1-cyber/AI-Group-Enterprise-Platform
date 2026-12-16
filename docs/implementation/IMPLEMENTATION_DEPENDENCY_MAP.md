@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 3.0 — 2026-12-16 W0 governance decision check  
+**Version:** 3.1 — 2026-12-16 W0 post-1640 current-main checkpoint  
 **Repository baseline before W0 traceability batch:** `main` at `0f67adafc59de51366c268598ee55d2353cc191f` (2026-12-16; after PR #1635 execution-document synchronization). **Latest relevant application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -987,3 +987,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## W0 governance decision check — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The Owner Decision Gap Register records a bounded search of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD; no explicit decision reference for AD-061/062/063/068/070/071/072 was found. This is not proof that no broader decision applies. Owner confirmation is required before creating requirements or implementation scope. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 post-PR #1640 checkpoint — 16 December 2026
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. Seven direct AD gaps remain pending Owner disposition; no new architecture, department, service or system of record is introduced. W0 remains ACTIVE / NOT CLOSED.

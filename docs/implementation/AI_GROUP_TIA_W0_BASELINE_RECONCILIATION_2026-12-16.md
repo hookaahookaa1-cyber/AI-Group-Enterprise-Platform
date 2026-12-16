@@ -61,7 +61,7 @@ An approved design, document or repository commit is not evidence that a compone
 | W0 source register | `078dad1a793d34f1b2a1fc2ad4c9c09b65560a44` | 5,401 lines; latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec 2026) |
 | W0 exit checklist | `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` | Older 7 Dec checklist; must be reconciled to source register §§6.139–6.150 and later main work |
 | Department architecture traceability | `2359d5c08a5292aa233189fe627fe2857b573e0b` | 73 unique AD IDs represented |
-| Base traceability matrix | `bdc1b78c3d7cee280383479d3c02cabb170d4108` | 72 entries / 72 unique TR IDs after duplicate audit and four approved-spec mappings |
+| Base traceability matrix | `fb9a743491dea5a0086dff492a1637da09d44f67` | 72 entries / 72 unique TR IDs after duplicate audit and four approved-spec mappings |
 | Living execution roadmap | `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md` | Controlling checklist, must be updated after this review |
 | Master Execution Plan | `docs/implementation/MASTER_EXECUTION_PLAN.md` | Historical detail plus owner-approved addendum; exact main checkpoint now advanced |
 

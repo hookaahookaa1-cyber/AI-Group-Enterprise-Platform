@@ -937,7 +937,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 now = int(time.time())
                 return VerifiedIdentityClaims(
                     issuer=issuer, subject=subject, audience=audience,
-                    issued_at=now - 1, expires_at=now + 3600,
+                    issued_at=now - 1, expires_at=now + 300,
                     credential_id=f"credential:{credential}",
                 )
 
@@ -1083,7 +1083,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             products=("wheat",),
             incoterms="CIF",
             destination_port="Jebel Ali",
-            delivery_window="2027-Q1",
+            delivery_window="2027-01-01",
             quantity_min_tonnes=Decimal("500"),
             quantity_max_tonnes=Decimal("1000"),
             currency="USD",

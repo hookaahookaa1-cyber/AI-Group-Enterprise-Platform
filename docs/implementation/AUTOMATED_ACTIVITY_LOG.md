@@ -11714,3 +11714,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49848959659:1:success -->
+
+## 2026-12-16T16:41:43.088Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23ee1493b9ff` test(tia): scope persisted report assertion
+
+<!-- activity-event:push:23ee1493b9ff15cfb0149b3a6f7379f69347baa4 -->

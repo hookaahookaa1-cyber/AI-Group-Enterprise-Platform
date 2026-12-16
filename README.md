@@ -1000,3 +1000,9 @@ Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The corrected TRACEABI
 ## Latest W0 current-main checkpoint — after PR #1637
 
 Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. The W0 source register §6.151 now records bounded code/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. D05 legal, D08 marketing-rights, D03 research-provenance, D07 business-case and TIA RFQ/offer primitives are partial only; none closes the seven remaining direct AD gaps. The matrix remains 73 rows / 73 unique keys and 66/73 direct AD mappings. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push workflow run was returned. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## W0 Owner decision gaps — after PR #1638
+
+Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The seven unresolved direct AD scopes are summarized in [W0 Owner Decision Gap Register](docs/implementation/W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md). This is a decision brief only; no architecture decision or requirement is invented. W0 remains ACTIVE / NOT CLOSED pending explicit Owner dispositions and the complete source-to-code/test/CI/operations crosswalk.

@@ -384,6 +384,13 @@ class TIAApplication:
             return candidate, None
         if candidate.status != DiscoveryCandidateStatus.DISCOVERED:
             raise ValueError("Only discovered candidates can be decided")
+        # Both permission checks are standalone Foundation evaluations.
+        # Complete them before opening the caller-owned write UoW; the
+        # Foundation facade intentionally rejects authorization calls made
+        # inside an already-open transaction.
+        if decision == "accept":
+            self._authorize(context, "tia.counterparty.create", candidate.scope)
+
         with self.foundation.repository.transaction():
             if decision == "reject":
                 updated = self.discovery.repository.set_status(
@@ -396,7 +403,6 @@ class TIAApplication:
                     candidate_id, business_id,
                 )
                 return updated, None
-            self._authorize(context, "tia.counterparty.create", candidate.scope)
             counterparty = CounterpartyProfile(
                 counterparty_id=counterparty_id,
                 scope=candidate.scope,

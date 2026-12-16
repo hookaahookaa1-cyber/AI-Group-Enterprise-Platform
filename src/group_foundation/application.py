@@ -19,7 +19,7 @@ from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRep
 from .services import AccessController, IdentityLifecycleService, RegistryService
 from .governance import DecisionPolicyService
 from .correlation import correlation_context
-from .errors import AccessDeniedError, RecordNotFoundError
+from .errors import AccessDeniedError, AuditAppendNotConfirmedError, RecordNotFoundError
 from .models import IdentityStatus
 from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (

@@ -66,6 +66,9 @@ class _FoundationRepository:
         self.audit_events = []
         self.approval_requests = {}
 
+    def get_business(self, business_id):
+        return self.businesses.get(business_id)
+
     @contextmanager
     def transaction(self):
         try:

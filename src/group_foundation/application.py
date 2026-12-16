@@ -676,9 +676,11 @@ class FoundationApplication:
         self, context: TrustedRequestContext, *, permission: str, scope: Scope,
     ) -> None:
         """Authorize a trusted principal against an exact Group/Company/Business scope."""
-        # A staged receipt is safe only when this method owns the outermost
-        # transaction. A caller-owned transaction could still roll back after
-        # this method returned an allowed decision.
+        # This API performs a standalone authorization evaluation; it does
+        # not execute the protected business write. Therefore it must require a
+        # durable COMMITTED audit receipt, never opt into the staged-receipt
+        # exception reserved for an authorization check inside the protected
+        # operation's caller-owned Workforce UoW.
         connection = getattr(self.repository, "connection", None)
         connection_info = getattr(connection, "info", None)
         if (
@@ -686,18 +688,11 @@ class FoundationApplication:
             and getattr(connection_info, "transaction_status", 0) != 0
         ):
             raise AuditAppendNotConfirmedError(
-                "Scoped authorization requires an idle repository connection"
+                "Standalone scoped authorization requires an idle repository connection"
             )
 
-        # Keep the authorization snapshot and its audit receipt in one atomic
-        # repository unit of work. PostgreSQL reports the receipt as staged until
-        # this transaction commits; the controller accepts that only for a
-        # repository that explicitly guarantees staged-append atomicity.
-        with self.repository.transaction():
-            employee_id = self._trusted_employee_id(context)
-            self.access.require_scope(
-                employee_id, permission, scope, allow_staged=True,
-            )
+        employee_id = self._trusted_employee_id(context)
+        self.access.require_scope(employee_id, permission, scope)
 
     def grant_scoped_permission_as_owner(
         self, context: TrustedRequestContext, *, grant_id: str,

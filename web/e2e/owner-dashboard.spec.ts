@@ -236,3 +236,120 @@ test("requires a Foundation CSRF cookie before TIA request creation", async ({ p
 
   await expect(page.getByRole("alert")).toContainText("Foundation session and CSRF cookie are required");
 });
+
+
+test("runs counterparty evidence, verification and RFQ approval handoff without dispatch", async ({ page }) => {
+  const request = {
+    request_id: "REQ-COMM-1",
+    scope: { group_id: "GRP-1", company_id: "CO-1", business_id: "BUS-1" },
+    title: "Crude fish oil cross trade",
+    buyer_mode: "buyer_first",
+    product: { product_name: "Crude Fish Oil", grade_or_intended_use: null, other_requirements: [] },
+    target_countries: ["China"], annual_quantity_tonnes: null, destination_ports: ["Shanghai"],
+    trade_type: "cross_trade", supplier_countries: ["Peru"], origin_countries: ["Peru"],
+    buyer_country: "China", destination_country: "China", transit_countries: [],
+    selected_operational_modules: [], open_questions: [], status: "draft", version: 1,
+    created_at: "2026-12-16T10:00:00Z", completeness: { missing_fields: [], open_questions: [] },
+  };
+  await page.route("**/api/v1/tia/requests?business_id=BUS-1&limit=200", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [request], count: 1 }) }),
+  );
+  await page.route("**/api/v1/tia/requests/REQ-COMM-1/discovery-candidates?business_id=BUS-1&limit=200", route =>
+    route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        items: [{
+          candidate_id: "CAN-COMM-1", request_id: "REQ-COMM-1", legal_name: "Andes Marine Oils",
+          country: "Peru", roles: ["supplier"], source_url: "https://example.test/company",
+          source_name: "Synthetic source fixture", discovered_at: "2026-12-16T10:00:00Z",
+          website_url: null, status: "discovered",
+        }], count: 1,
+      }),
+    }),
+  );
+  await page.route("**/api/v1/tia/requests/REQ-COMM-1/discovery-candidates/CAN-COMM-1/decision?business_id=BUS-1", route =>
+    route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ candidate_id: "CAN-COMM-1", request_id: "REQ-COMM-1", status: "accepted", counterparty_id: "CP-COMM-1" }),
+    }),
+  );
+  await page.route("**/api/v1/tia/counterparties/CP-COMM-1/evidence?business_id=BUS-1&limit=200", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], count: 0 }) }),
+  );
+  await page.route("**/api/v1/tia/counterparties/CP-COMM-1/verifications?business_id=BUS-1&limit=200", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], count: 0 }) }),
+  );
+  await page.route("**/api/v1/tia/evidence", route =>
+    route.fulfill({
+      status: 201, contentType: "application/json",
+      body: JSON.stringify({
+        evidence_id: "EVD-COMM-1", subject_type: "counterparty", subject_id: "CP-COMM-1",
+        claim_key: "legal_identity", source_url: "https://example.test/company", source_name: "Synthetic source",
+        collected_at: "2026-12-16T10:00:00Z", observation: "Synthetic company identity record.",
+        polarity: "supports", source_published_at: null, source_context: "",
+      }),
+    }),
+  );
+  await page.route("**/api/v1/tia/counterparties/CP-COMM-1/verifications?business_id=BUS-1", route =>
+    route.fulfill({
+      status: 201, contentType: "application/json",
+      body: JSON.stringify({
+        check_id: "CHK-COMM-1", counterparty_id: "CP-COMM-1", criterion_key: "legal_identity",
+        outcome: "inconclusive", evidence_ids: ["EVD-COMM-1"],
+        rationale: "Synthetic evidence only.", reviewed_by: "fixture", reviewed_at: "2026-12-16T10:00:00Z",
+      }),
+    }),
+  );
+  await page.route("**/api/v1/tia/rfqs", route =>
+    route.fulfill({
+      status: 201, contentType: "application/json",
+      body: JSON.stringify({
+        rfq_id: "RFQ-COMM-1", request_id: "REQ-COMM-1", counterparty_id: "CP-COMM-1",
+        subject: "Synthetic RFQ", body: "Synthetic draft", status: "draft", approval_request_id: null,
+        requested_quantity_tonnes: "500", requested_delivery_terms: "CIF Shanghai", destination_port: "Shanghai",
+      }),
+    }),
+  );
+  await page.route("**/api/v1/tia/rfqs/RFQ-COMM-1/submit-for-approval?business_id=BUS-1", route =>
+    route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        rfq_id: "RFQ-COMM-1", request_id: "REQ-COMM-1", counterparty_id: "CP-COMM-1",
+        subject: "Synthetic RFQ", body: "Synthetic draft", status: "ready_for_approval",
+        approval_request_id: "APR-COMM-1", requested_quantity_tonnes: "500",
+        requested_delivery_terms: "CIF Shanghai", destination_port: "Shanghai",
+      }),
+    }),
+  );
+
+  page.on("dialog", dialog => dialog.accept());
+  await page.goto("/");
+  await page.getByRole("button", { name: "TIA trade workspace" }).click();
+  await page.getByLabel("Group ID").fill("GRP-1");
+  await page.getByLabel("Business ID").fill("BUS-1");
+  await page.getByRole("button", { name: "Load requests" }).click();
+  await page.getByRole("button", { name: /REQ-COMM-1/ }).click();
+  await page.getByRole("button", { name: "Accept" }).click();
+
+  await expect(page.getByRole("heading", { name: "Counterparty evidence & approval handoff" })).toBeVisible();
+  await page.getByLabel("Source name").fill("Synthetic source");
+  await page.getByLabel("Source URL").fill("https://example.test/company");
+  await page.getByLabel("Observed information").fill("Synthetic company identity record.");
+  await page.getByRole("button", { name: "Record evidence" }).click();
+  await expect(page.getByText(/Evidence recorded: EVD-COMM-1/)).toBeVisible();
+
+  await page.locator(".tia-evidence-item input").check();
+  await page.getByLabel("Rationale").fill("Synthetic evidence only; further independent authority is required.");
+  await page.getByRole("button", { name: "Record verification" }).click();
+  await expect(page.getByText(/Verification recorded: CHK-COMM-1/)).toBeVisible();
+
+  await page.getByLabel("Requested quantity (tonnes)").fill("500");
+  await page.getByLabel("Delivery terms").fill("CIF Shanghai");
+  await page.getByLabel("Destination port").fill("Shanghai");
+  await page.getByLabel("RFQ body").fill("Please provide a formal quotation and supporting documents.");
+  await page.getByRole("button", { name: "Save RFQ draft" }).click();
+  await expect(page.getByText("RFQ-COMM-1")).toBeVisible();
+  await page.getByRole("button", { name: "Submit for approval" }).click();
+  await expect(page.getByText(/Approval handoff recorded: APR-COMM-1/)).toBeVisible();
+  await expect(page.getByText(/No supplier dispatch occurred/)).toBeVisible();
+});

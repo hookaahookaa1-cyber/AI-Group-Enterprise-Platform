@@ -15011,3 +15011,11 @@
 - First line: ## W0 source/test evidence refresh — PR #1638 merged (16 December 2026)
 
 <!-- activity-event:comment:7784214030 -->
+
+## 2026-12-16T20:11:32.957Z — Push to refs/heads/docs/w0-owner-decision-gap-register-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `068cf5465ecf` docs: add W0 owner decision gap register
+
+<!-- activity-event:push:068cf5465ecf1c6f217758d30348f43c92b04d5b -->

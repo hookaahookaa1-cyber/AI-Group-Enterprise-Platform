@@ -10332,3 +10332,14 @@
 - `08a26585c084` fix(tia): enforce D03 source and project record bindings
 
 <!-- activity-event:push:08a26585c084c3213339f6981f86d4e496d09ba2 -->
+
+## 2026-12-16T08:42:16.595Z — PR #1614 closed: fix(tia): enforce D03 source and project record bindings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 56a6b524d375a1d684e8fc0348cd8f0287901177
+- Base: main
+- Merged: true
+- Merge commit: 08a26585c084c3213339f6981f86d4e496d09ba2
+
+<!-- activity-event:pull_request:closed:5860973075:56a6b524d375a1d684e8fc0348cd8f0287901177 -->

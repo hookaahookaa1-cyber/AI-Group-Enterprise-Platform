@@ -12860,3 +12860,11 @@
 - `491079388d27` docs: add AD-001 to AD-015 evidence freshness audit
 
 <!-- activity-event:push:491079388d27d2034897647baba0f60e37d7bf61 -->
+
+## 2026-12-16T19:06:59.570Z — Push to refs/heads/docs/w0-delegated-domain-decisions-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8894050b262` docs: correct AD evidence blob drift counts
+
+<!-- activity-event:push:a8894050b262f588336409364a30721c4c902e5a -->

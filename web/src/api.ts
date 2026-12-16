@@ -242,3 +242,84 @@ export const tiaCommercialApi = {
       {},
     ),
 };
+
+export type TIAOfferRecord = {
+  offer_id: string; request_id: string; counterparty_id: string;
+  scope: { group_id: string; company_id: string | null; business_id: string };
+  source_reference: string; quoted_at: string; price_per_tonne: string; currency: string;
+  quantity_min_tonnes: string; quantity_max_tonnes: string; incoterm_code: string;
+  incoterm_version: string; delivery_port: string;
+  quality_specs: { key: string; value: string; unit: string }[];
+  source_evidence_ids: string[]; created_by: string; created_at: string;
+  original_price_text: string; valid_until: string | null; payment_terms: string;
+  lead_time_days: number | null; open_questions: string[]; status: string;
+};
+export type TIAOfferInput = {
+  scope: { group_id: string; company_id?: string | null; business_id: string };
+  request_id: string; counterparty_id: string; source_reference: string; quoted_at: string;
+  price_per_tonne: string; currency: string; quantity_min_tonnes: string; quantity_max_tonnes: string;
+  incoterm_code: string; incoterm_version: string; delivery_port: string;
+  quality_specs: { key: string; value: string; unit: string }[];
+  source_evidence_ids: string[]; original_price_text: string; valid_until?: string | null;
+  payment_terms: string; lead_time_days?: number | null; open_questions: string[];
+};
+export type TIAAnalysisResult = {
+  offer_id: string; base_currency: string; status: string; base_price_per_tonne: string;
+  additional_costs_per_tonne: string; total_landed_cost_per_tonne: string | null;
+  missing_components: string[]; gross_margin_per_tonne: string | null;
+  gross_margin_percent: string | null; assumptions: string[]; excluded_costs: string[];
+};
+export type TIAAnalysisRecord = {
+  analysis_id: string; request_id: string;
+  scope: { group_id: string; company_id: string | null; business_id: string };
+  base_currency: string; analyst_id: string; analyzed_at: string;
+  results: TIAAnalysisResult[]; ranked_offer_ids: string[]; ranking_complete: boolean;
+};
+export type TIARiskReviewInput = {
+  disposition: "proceed" | "proceed_with_conditions" | "hold" | "reject";
+  rationale: string;
+  flags: { risk_key: string; severity: "low" | "medium" | "high" | "critical";
+    rationale: string; evidence_ids: string[]; mitigation: string }[];
+};
+export type TIARiskReviewRecord = {
+  review_id: string; offer_id: string; reviewer_id: string; reviewed_at: string;
+  disposition: string; rationale: string;
+  flags: { risk_key: string; severity: string; rationale: string; evidence_ids: string[]; mitigation: string }[];
+};
+export type TIAReportRecord = {
+  report_id: string; request_id: string; title: string; generated_at: string;
+  sections: { heading: string; body: string; evidence_ids: string[] }[];
+  counterparty_ids: string[]; rfq_ids: string[]; offer_ids: string[];
+  verification_check_ids: string[]; analysis_ids: string[]; risk_review_ids: string[];
+  evidence_ids: string[]; open_items: string[]; limitations: string[]; markdown: string;
+};
+
+export const tiaOfferAnalysisApi = {
+  listOffers: (requestId: string, businessId: string) =>
+    get<{ items: TIAOfferRecord[]; count: number }>(
+      `/api/v1/tia/offers?request_id=${encodeURIComponent(requestId)}&business_id=${encodeURIComponent(businessId)}&limit=200`,
+    ),
+  receiveOffer: (payload: TIAOfferInput) =>
+    post<TIAOfferRecord>("/api/v1/tia/offers", payload),
+  analyze: (requestId: string, businessId: string, scenario: {
+    offer_id: string; base_currency: string; offer_fx_rate_to_base: string;
+    required_component_keys: string[];
+    cost_components: { key: string; amount_per_tonne: string; currency: string; fx_rate_to_base: string }[];
+    selling_price_per_tonne?: string | null; selling_price_currency?: string | null;
+    selling_price_fx_rate_to_base?: string | null; assumptions: string[]; excluded_costs: string[];
+  }) =>
+    post<TIAAnalysisRecord>(
+      `/api/v1/tia/analyses?request_id=${encodeURIComponent(requestId)}&business_id=${encodeURIComponent(businessId)}`,
+      { scenarios: [scenario] },
+    ),
+  recordRiskReview: (offerId: string, businessId: string, payload: TIARiskReviewInput) =>
+    post<TIARiskReviewRecord>(
+      `/api/v1/tia/offers/${encodeURIComponent(offerId)}/risk-reviews?business_id=${encodeURIComponent(businessId)}`,
+      payload,
+    ),
+  generateReport: (requestId: string, businessId: string, additionalOpenItems: string[]) =>
+    post<TIAReportRecord>(
+      `/api/v1/tia/reports?business_id=${encodeURIComponent(businessId)}`,
+      { request_id: requestId, additional_open_items: additionalOpenItems },
+    ),
+};

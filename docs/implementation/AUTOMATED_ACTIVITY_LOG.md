@@ -13787,3 +13787,14 @@
 - `baee051a8636` test: commit seeded discovery candidates before standalone authorization
 
 <!-- activity-event:push:baee051a86368d95cade3340de14031f1fde10e2 -->
+
+## 2026-12-16T19:29:15.174Z — PR #1631 synchronize: fix(tia): authorize candidate promotion before write transaction
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: baee051a86368d95cade3340de14031f1fde10e2
+- Base: main
+- Merged: false
+- Merge commit: 5c3b67c55191bc2ae19e3cf7ca346b19980cbddd
+
+<!-- activity-event:pull_request:synchronize:5872496637:baee051a86368d95cade3340de14031f1fde10e2 -->

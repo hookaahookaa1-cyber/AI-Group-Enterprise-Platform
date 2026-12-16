@@ -326,3 +326,42 @@ The current-main baseline now preserves three delegated internal design/policy r
 ## AD-001–AD-015 evidence freshness review — 16 December 2026
 
 The per-AD source/test evidence records for AD-001..AD-015 contain 91 path references; current-main blob comparison shows 81 unchanged references and 10 changed references, with no missing paths. After deduplicating shared test-file references, nine unique files have changed; their paths are listed in the W0 baseline register. Historical PR #1264–#1269 CI remains tied to those PR heads. Current PR #1627 exact-head Final Enterprise Batch passed 1,055 D01–D09/shared enterprise tests, but explicitly excludes TIA tests and does not prove all AD-specific tests ran.
+
+---
+## Current-main PR stack disposition — 16 December 2026
+
+Current main after W0 decision consolidation: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 PR inventory is maintained in `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+Four stale W0 PRs (#1258/#1260/#1261/#1259) were closed unmerged after their useful decision/review content was ported to canonical documents in #1626/#1627. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open but non-mergeable; they are classified as proposal, stale W1 evidence, Telegram overlap, intentionally red EC-05 probe, or Owner-review AIMO. No bulk rebase/merge. Port only unique current evidence; close only after preservation.
+
+---
+## Current repository checkpoint after W0 consolidation
+
+Current main is `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after PR #1627. That PR changed documentation only; the source-code baseline for the AD-001..AD-015 blob freshness audit remains `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The latest current-main PR stack disposition is in W0 baseline register §8.
+
+---
+## W1 D02 standalone authorization correction pending — 16 December 2026
+
+PR #1625 fixes the implicit PostgreSQL read transaction in trusted identity validation, but the standalone `check_scope_access_as()` facade still opens its own transaction and opts into STAGED. D02 permits STAGED only when the protected operation itself is in the same caller-owned UoW. PR #1629 is open to restore COMMITTED-only standalone authorization; do not treat W1 as corrected or accepted until its exact-head checks pass and it merges.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+**Current main:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
+
+PR #1625 fixed the PostgreSQL implicit transaction leak in `_trusted_employee_id()`. PR #1629 then restored the D02 boundary in `check_scope_access_as()`: standalone authorization rejects caller-owned transactions, does not open a facade-owned transaction, and calls `require_scope()` with default `allow_staged=False`, requiring a durable COMMITTED audit receipt. The PostgreSQL regression test makes the staged append method unavailable during standalone authorization and confirms exactly one persisted allowed event.
+
+Exact-head PR #1629 checks on `b0b7b22318d7232630cfe7f748b73cc273a466dc`:
+- PostgreSQL Conformance: 519 passed — `49881699151`
+- Final Enterprise Batch: 1,055 passed, 0 failures/errors/skips — `49881699559` (D01–D09/shared; TIA tests excluded)
+- Project Activity Ledger — `49881699185`
+- DB2-L AST Census — `49881699339`
+- W1 D05 AST Census — `49881699182`
+- W1 Workload Authentication Audit — `49881699278`
+- W1 EC-06 Owner Registry — `49881699198`
+
+Post-merge:
+- W1 D05 AST Census `49882275792`: SUCCESS
+- Project Activity Ledger `49882275641`: SUCCESS
+
+PR #1623 is closed unmerged; #1625 and #1629 are merged. **W1 remains OPEN / BLOCKING W2.** This corrects standalone authorization only; no production protected-operation UoW, production-reachable composition, all 38 injected bindings, 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery is claimed.

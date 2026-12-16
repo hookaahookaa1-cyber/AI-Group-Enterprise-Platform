@@ -98,3 +98,7 @@ A documentation reconciliation branch was created from the verified main SHA:
 `tia/continuation-reconcile-20261216`.
 
 This checkpoint is a reconciliation artifact, not a phase exit, production approval, deployment, or change to the Owner-reserved gates.
+
+### PR #1530 freshness check
+
+PR #1530 has historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` (PostgreSQL conformance 495; Enterprise Batch 1,055; Activity Ledger success). Comparison with current main `fbb047cad88b2a37bfa6362f3564f873e5097004` is DIVERGED: the PR head is 13 commits ahead and 77 commits behind. Its diff remains limited to the disposable logical-replication test, PostgreSQL workflow and DB3 documentation, but it must be rebased/refreshed and exact-head checks rerun before merge. A review comment was posted on PR #1530; it remains open and unmerged.

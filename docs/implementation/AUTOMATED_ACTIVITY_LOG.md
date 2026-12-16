@@ -8127,3 +8127,13 @@
 - Merge commit: 5fb6968a4eb06c905d85ef49c8a9b40e0b207574
 
 <!-- activity-event:pull_request:closed:5855514029:83ff58c00c7c0db08d4692161acd8bd7121be9d5 -->
+
+## 2026-12-16T00:57:33.477Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7755192467
+- First line: The full source-level require_scope register is now persisted in PR #1594 / commit `5fb6968a4eb06c905d85ef49c8a9b40e0b207574`. It records all 43 call expressions across 37 files with class/method, receiver, actor, permission and scope expre
+
+<!-- activity-event:comment:7755192467 -->

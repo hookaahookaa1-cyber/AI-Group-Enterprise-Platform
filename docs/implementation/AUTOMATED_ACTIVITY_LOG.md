@@ -10377,3 +10377,14 @@
 - `ebd56ab530dd` fix(tia): bind D03 project reads to requested project
 
 <!-- activity-event:push:ebd56ab530dd36deb48c1c355b11dd5582859513 -->
+
+## 2026-12-16T08:43:22.805Z — PR #1615 opened: fix(tia): enforce D03 active project record binding
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 922e0a0d2fe5723e2ee7c9884b5ac64951046009
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5861112857:922e0a0d2fe5723e2ee7c9884b5ac64951046009 -->

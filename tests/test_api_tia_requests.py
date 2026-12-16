@@ -65,6 +65,7 @@ class _FoundationRepository:
         self.businesses = _Businesses()
         self.audit_events = []
         self.approval_requests = {}
+        self.authorization_checks = []
 
     @contextmanager
     def transaction(self):
@@ -109,6 +110,9 @@ class _Foundation:
         return item
 
     def check_scope_access_as(self, context, *, permission, scope):
+        if self.repository.connection.in_transaction:
+            raise RuntimeError("standalone authorization requires an idle repository connection")
+        self.authorization_checks.append((permission, self.repository.connection.in_transaction))
         if context.principal.employee_id != "EMP-TIA-OWNER" or not isinstance(scope, Scope):
             raise PermissionError("denied")
         if scope.business_id != "BUS-TIA" or permission not in {
@@ -993,6 +997,8 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(counterparty.source_refs, (candidate.source_url,))
         self.assertEqual(counterparty.website_url, candidate.website_url)
         self.assertEqual(counterparty.roles, candidate.roles)
+        self.assertIn(("tia.counterparty.create", False), self.foundation.authorization_checks)
+        self.assertTrue(all(not in_transaction for _, in_transaction in self.foundation.authorization_checks))
         inspected = self.client.post(
             f"/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
             params={"business_id": "BUS-TIA"},

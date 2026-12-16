@@ -9499,3 +9499,14 @@
 - `e179a5ea2e7e` docs(tia): document DAG cycle rejection
 
 <!-- activity-event:push:e179a5ea2e7e3d050f8075048a38934b3aab3da4 -->
+
+## 2026-12-16T05:48:43.001Z — PR #1606 opened: fix(tia): enforce acyclic layered research plan DAGs
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e179a5ea2e7e3d050f8075048a38934b3aab3da4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5858806423:e179a5ea2e7e3d050f8075048a38934b3aab3da4 -->

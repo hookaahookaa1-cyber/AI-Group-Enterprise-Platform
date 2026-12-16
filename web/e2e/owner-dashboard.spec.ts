@@ -354,7 +354,7 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
   await page.getByLabel("Destination port", { exact: true }).fill("Shanghai");
   await page.getByLabel("RFQ body").fill("Please provide a formal quotation and supporting documents.");
   await page.getByRole("button", { name: "Save RFQ draft" }).click();
-  await expect(page.getByText("RFQ-COMM-1")).toBeVisible();
+  await expect(page.getByText("RFQ-COMM-1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Submit for approval" }).click();
   await expect(page.getByText(/Approval handoff recorded: APR-COMM-1/)).toBeVisible();
   await expect(page.getByText(/No supplier dispatch occurred/)).toBeVisible();

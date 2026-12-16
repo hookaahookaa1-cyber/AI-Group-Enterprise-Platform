@@ -39,3 +39,14 @@ This correction does not close W1/#521, does not prove the protected-operation a
 - [ ] Recalculate programme progress only after package weights and evidence maturity are defined.
 
 **Gate status:** W0 ACTIVE / NOT CLOSED; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.
+
+---
+## Delegated W0 domain decision baselines — 16 December 2026
+
+The following design/policy records have been preserved from the stale 9 December PR branches into canonical main-bound files:
+
+- `W0_D05_D06_READ_COMPLETENESS_DECISION_2026-12-09.md`: explicit COMPLETE / INCOMPLETE / UNKNOWN semantics; keyset pagination/stable ordering; aggregate reads require one consistent snapshot; audit confirmation is part of read completion. D02 accepted with conditions for implementation planning. No page size, cursor schema, API or implementation is selected.
+- `TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_DECISION_2026-12-09.md`: preserves distinct timestamps and conservative expired/unspecified/unknown/conflicting/recheck states; no universal TTL or numeric freshness threshold. D02 accepted with conditions for contract/test planning; D03/D05/D06 and Owner-specific open decisions remain.
+- `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md`: read-only evidence-backed external stock observations only; no ownership, availability, allocation, reservation, sale or dispatch inference.
+
+These are internal design/decision records only. They do not authorize runtime, schema, API, permissions, providers, credentials, external data transfer or production operation. W0 and W1 remain open.

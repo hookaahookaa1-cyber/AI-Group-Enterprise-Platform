@@ -9141,3 +9141,14 @@
 - `7e41ee031d2d` docs(tia): reconcile capability-led intake against current source
 
 <!-- activity-event:push:7e41ee031d2dabf651c718f85c7bd35d6e62c69d -->
+
+## 2026-12-16T03:44:56.994Z — PR #1602 opened: docs(tia): reconcile capability-led intake against current source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e41ee031d2dabf651c718f85c7bd35d6e62c69d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5857417094:7e41ee031d2dabf651c718f85c7bd35d6e62c69d -->

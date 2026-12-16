@@ -15091,3 +15091,11 @@
 - `1c429d8f37ed` docs: update TIA handover owner decision gate
 
 <!-- activity-event:push:1c429d8f37edb31624eb8d76d74de3c9b0422e1c -->
+
+## 2026-12-16T20:12:29.807Z — Push to refs/heads/docs/w0-owner-decision-gap-register-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `deedc9c58d88` docs: append W0 owner decision gate to checklist
+
+<!-- activity-event:push:deedc9c58d88bbe0d625734e5e215fc92fc3bb02 -->

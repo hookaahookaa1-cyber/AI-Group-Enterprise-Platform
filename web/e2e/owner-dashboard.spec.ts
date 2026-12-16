@@ -239,6 +239,12 @@ test("requires a Foundation CSRF cookie before TIA request creation", async ({ p
 
 
 test("runs counterparty evidence, verification and RFQ approval handoff without dispatch", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, "cookie", {
+      configurable: true,
+      get: () => "__Host-ai_group_csrf=csrf-playwright-fixture",
+    });
+  });
   const request = {
     request_id: "REQ-COMM-1",
     scope: { group_id: "GRP-1", company_id: "CO-1", business_id: "BUS-1" },

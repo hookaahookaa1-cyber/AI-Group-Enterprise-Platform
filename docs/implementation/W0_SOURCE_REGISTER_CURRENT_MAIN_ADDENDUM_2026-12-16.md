@@ -10,8 +10,8 @@ The existing W0 source register currently ends its AD-specific source/test incre
 
 - Owner-Directed Enterprise Capability Reconciliation: 73 AD rows, AD-001–AD-073.
 - Department-to-Architecture Traceability: 73 unique AD IDs across nine department and supplemental cross-functional mappings.
-- Corrected TRACEABILITY_MATRIX: 72 rows / 72 unique TR-BASE IDs. Six byte-identical duplicate copies (TR-BASE-051..056) were removed after comparison; four new internal trace keys (TR-BASE-069..072) were derived from Owner-approved AD-037/042/043/044 specifications.
-- Direct AD mapping: 65/73. Eight remaining direct gaps (AD-059, AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit evidence/owner/conditional dispositions in W0 baseline §5.1; detailed requirements are not inferred. AD-049 is mapped by TR-BASE-071 but no dedicated operating system is evidenced.
+- Corrected TRACEABILITY_MATRIX: 73 rows / 73 unique TR-BASE IDs. Six byte-identical duplicate copies (TR-BASE-051..056) were removed after comparison; five new internal trace keys (TR-BASE-069..073) were derived from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 risk-indicator scope.
+- Direct AD mapping: 66/73. Seven remaining direct gaps (AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072) have explicit evidence/owner/conditional dispositions in W0 baseline §5.1; detailed requirements are not inferred. AD-049 and AD-059 are mapped by TR-BASE-071 and TR-BASE-073 for bounded scope, but neither has proven operating implementation.
 - Detailed row-level inventory: `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
 
 These are structural coverage counts, not implementation completion.
@@ -36,8 +36,8 @@ This corrects the standalone authorization path only. It does not close W1/#521,
 
 - [x] Treat the five original project documents as historical seed lineage; current repository successor records govern execution (Owner clarification, 16 Dec 2026).
 - [x] Audit TR-BASE-051..056: all six duplicate pairs were byte-identical; one canonical row retained per key.
-- [x] Add TR-BASE-069..072 from four Owner-approved canonical specifications (AD-037/042/043/044).
-- [x] Explicitly disposition the eight remaining direct-AD gaps without inventing requirement wording; keep them open for source-backed elaboration.
+- [x] Add TR-BASE-069..072 from four Owner-approved canonical specifications (AD-037/042/043/044) and TR-BASE-073 from the Owner-approved AD-059 scope.
+- [x] Explicitly disposition the seven remaining direct-AD gaps without inventing requirement wording; keep them open for source-backed elaboration.
 - [ ] Refresh AD-specific code/test/CI evidence for AD-016..073 and revalidate earlier rows after current-main changes.
 - [ ] Record exact test names, exact commit SHA, workflow run IDs, post-merge checks, integration callers and production reachability separately.
 - [ ] Map each item to accountable department and canonical system of record.
@@ -134,4 +134,4 @@ W0 remains ACTIVE / NOT CLOSED and is limited to successor-record traceability/e
 ---
 ## 7. W0 traceability integrity checkpoint — 16 December 2026
 
-Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Corrected matrix: 72 rows / 72 unique keys; direct AD mapping 65/73. The six exact duplicate copies were removed after text comparison; four approved-spec mappings were added; eight remaining architecture-only gaps are explicitly dispositioned in the W0 baseline register §5.1. AD-049 is mapped by TR-BASE-071 but remains unevidenced operationally. W0 remains ACTIVE / NOT CLOSED pending source-backed elaboration and the full code/test/CI/integration/operations evidence crosswalk.
+Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Corrected matrix: 73 rows / 73 unique keys; direct AD mapping 66/73. The six exact duplicate copies were removed after text comparison; five source-grounded mappings were added; seven remaining architecture-only gaps are explicitly dispositioned in the W0 baseline register §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. W0 remains ACTIVE / NOT CLOSED pending source-backed elaboration and the full code/test/CI/integration/operations evidence crosswalk.

@@ -896,3 +896,21 @@ Bounded TIA non-production development may run in parallel where it does not cre
 **Approved programme weights:** Group 60%, TIA 40%. Provisional estimates are Group 25%, TIA product 55%, TIA operational readiness 10%, TIA composite ~42%, overall ~32%; do not treat these as gate statuses.
 
 **Controlling execution dashboard:** `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md`. Existing service ownership remains unchanged: D03 owns canonical research records; D05 legal/rights; D06 finance/remuneration; D07 opportunity identity/lifecycle. Do not create parallel masters.
+
+---
+## Current-main W0 reconciliation and W1 transaction correction — 16 December 2026
+
+Current baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Detailed evidence: `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+The 73-AD catalogue and department map are complete at the architecture-ID relevance level, but requirement-level traceability is incomplete: 68 unique TR-BASE IDs across 74 rows, six duplicated identifiers (051–056), and 13 AD IDs not directly referenced by the base traceability matrix. This is a W0 traceability gap, not authority to create new ADs or duplicate records.
+
+PR #1625 corrected the implicit PostgreSQL transaction left by trusted session/identity reads in `_trusted_employee_id()`; standalone authorization can now reach the durable COMMITTED audit path. Exact-head and post-merge required checks passed. PR #1623 was closed unmerged. This does not prove the protected-operation authorization UoW or independent audit recovery.
+
+Dependencies remain:
+1. W0 source restoration and source→requirement→AD→code→test→operations crosswalk.
+2. W1 production-reachable Foundation identity, exact-scope authorization, protected-operation UoW, durable audit/witness/recovery.
+3. DB2-L transaction/outbox/reconciliation and restore acceptance.
+4. W2 canonical execution/workforce; W3 shared D01–D09 P0 services; W4 Company Factory; W5 integrated scenarios; W6 operations/continuity; W7 formal Group acceptance.
+5. TIA production composition and operational acceptance after Group gates.
+
+AI Group remains the full multi-company platform; TIA is an AI Group-created and managed operating business consuming shared services. Do not reverse this dependency or narrow the platform to TIA.

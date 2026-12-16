@@ -1001,3 +1001,14 @@ The approved programme weighting is AI Group 60% / TIA 40%. Provisional indicato
 Use `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md` as the living execution dashboard. Keep this handover synchronized after integrated batches; do not use old handover snapshots to override current main evidence.
 
 At baseline main `b1b2035b0c395f77847bf9630723a4f36c1b2687`, W0 remains active, W1 remains open/blocking W2, W2–W7 are not accepted, DB2-L #1358 remains open and TIA production #455 remains gated. PR #1623 was open at head `e1954ba1d0d5913d26122d3be65f94248bc3903d`; PostgreSQL conformance failed (518 passed / 1 failed, `AuditAppendNotConfirmedError`). Do not merge until corrected and all required exact-head checks pass.
+
+---
+## W0 Batch 0 current-main reconciliation — 16 December 2026
+
+Current main: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Evidence register: `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+The current Project Files listing available in this review contains the execution delegation and generated roadmap draft, but not the five primary source files named by README. The repository W0 source register records them as previously reviewed Owner-supplied sources; they must be restored before a fresh full primary-source audit can be signed off.
+
+Verified repository counts: 73 AD IDs in Owner reconciliation; 73 in Department-to-Architecture Traceability; 74 base traceability rows / 68 unique TR-BASE IDs; TR-BASE-051..056 repeated; 13 AD IDs lack direct base-matrix references. W0 remains ACTIVE/NOT CLOSED.
+
+PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; the trusted identity read transaction leak was corrected and all exact-head required checks plus post-merge Activity Ledger/W1 D05 census passed. PR #1623 is closed unmerged. This does not close W1/#521, DB2-L/#1358 or TIA production/#455.

@@ -3988,3 +3988,22 @@ The new living roadmap is `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EX
 **Current PR #1623 disposition:** OPEN at head `e1954ba1d0d5913d26122d3be65f94248bc3903d`; PostgreSQL conformance failed (518 passed, 1 failed: `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`, raising `AuditAppendNotConfirmedError`). Other reported exact-head checks passed. Do not merge until the failed path is understood and corrected without broadening STAGED receipt use beyond the accepted D02 protected-operation UoW boundary; rerun all required checks on the exact final head.
 
 **Immediate sequence:** (1) Batch 0 baseline/traceability and PR #1623 correction; (2) W1 production-reachable Foundation identity/authorization/audit and protected-operation UoW; (3) DB2-L persistence/outbox/recovery; (4) W2 canonical execution; (5) W3 nine departmental P0 services; (6) W4 Company Factory; (7) W5 integrated scenarios; (8) W6 operations/continuity; (9) W7 Group acceptance; then TIA production composition and operational acceptance. Bounded TIA non-production product work may proceed in parallel only where it does not bypass those gates.
+
+---
+## W0 Batch 0 evidence reconciliation checkpoint — 16 December 2026
+
+**Exact main baseline:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`.  
+**Evidence register:** `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+Batch 0 repository review established:
+- Owner-Directed capability register contains 73 AD rows; Department-to-Architecture Traceability covers 73 unique AD IDs.
+- `TRACEABILITY_MATRIX.md` has 74 table entries but 68 unique TR-BASE IDs; TR-BASE-051..056 each appear twice. It references 60/73 AD IDs; 13 AD IDs are not directly mapped there and need requirement-level disposition.
+- The W0 source register is 5,401 lines and its latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec). The W0 Exit Readiness Checklist remains dated 7 Dec. The per-AD source/test/CI inventory therefore needs a current-main refresh beyond AD-015.
+- The five primary specifications listed in README are declared Project sources but were not available as readable Project Files in this review session. They must be restored before claiming a full primary-source audit.
+- Percentages remain provisional: AI Group 25%; TIA product 55%; TIA operational readiness 10%; TIA composite ~42%; whole programme ~32% (60/40 weighting). Do not count AD rows or PRs as equal progress units.
+
+**W1 defect correction:** PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Root cause: `FoundationApplication._trusted_employee_id()` performed PostgreSQL session/identity SELECTs outside a repository transaction, leaving an implicit transaction active and causing standalone audit append to return UNKNOWN. The fix encloses the trusted read sequence in the repository-owned transaction, joining caller-owned UoWs without taking commit ownership. Exact-head PostgreSQL, Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth and W1 EC-06 checks passed; post-merge Activity Ledger `49877850760` and W1 D05 census `49877850889` passed. PR #1623 is closed unmerged as superseded.
+
+This corrects one transaction-lifecycle defect only. W1/#521 remains OPEN/BLOCKING W2; the production-reachable Foundation composition, 38 injected authorizer bindings, protected-operation authorization UoW, durable independent audit witness/recovery and all formal W1 acceptance criteria remain open. DB2-L #1358 and production #455 remain open/gated.
+
+**Next:** restore primary Project specifications; resolve TR-BASE duplicate and missing AD mappings; refresh W0 per-AD code/test/CI/composition evidence; then build the integrated W1 protected-operation UoW and independent audit/recovery acceptance batch.

@@ -1,9 +1,9 @@
 # AI Group + TIA — W0 Source-to-Code Baseline Reconciliation
 
 **Document ID:** AG-TIA-W0-BASELINE-001  
-**Version:** 1.0 — evidence checkpoint, not W0 closure  
+**Version:** 1.1 — evidence checkpoint, not W0 closure  
 **Review date:** 16 December 2026  
-**Exact repository main baseline:** `752b651efb23a743f76f5ebd82fd8127b3b143b8`  
+**Exact repository main baseline:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`  
 **Owner-approved execution weight:** AI Group 60% / TIA 40%  
 **Status:** ACTIVE WORKING BASELINE — W0 remains NOT CLOSED.
 
@@ -187,7 +187,7 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 - The D02 decision D02-W1-EC02-004 permits STAGED audit receipts only for the exact same-connection caller-owned Foundation Workforce UoW when the protected operation itself remains in that UoW.
 - Standalone authorization must use a durable COMMITTED audit receipt.
 - A PostgreSQL test failure on the old PR #1623 was traced to _trusted_employee_id() reading the session/identity stores outside a repository transaction, leaving psycopg's implicit transaction active. The subsequent audit append correctly returned UNKNOWN.
-- PR #1625 contains the correction and a regression test. Its exact-head checks are being rerun; no merge or success is claimed in this document until the exact final head is green.
+- PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; exact-head PostgreSQL, Final Enterprise Batch, Project Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth and W1 EC-06 checks all passed. Post-merge Activity Ledger run `49877850760` and W1 D05 census run `49877850889` also passed. Superseded PR #1623 is closed unmerged.
 
 ## 7. Implemented assets to preserve — do not rebuild
 

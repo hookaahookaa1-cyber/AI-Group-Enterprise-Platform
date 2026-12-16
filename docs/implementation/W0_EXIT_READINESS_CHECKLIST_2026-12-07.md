@@ -87,3 +87,33 @@ See [TIA Source Freshness and Offer Validity Working Matrix](../governance/TIA_S
 The current-main review found: legal due-obligations and invoice lists use fixed 500-row limits without pagination/completeness markers; budget reporting fails closed when 500 finance-control records are returned; tax-rule listing is exact-scope/jurisdiction/entity/period filtered but has no declared limit/page contract; ledger trial balance aggregates matching journals without a page/snapshot contract. Tested facades authorize before audit and propagate audit-sink exceptions, but this is not proof of durable production acknowledgement. General authorized list facades for legal entities/contracts and several finance resources were not established by the inspected service surface. Exact details and test names are in W0 §6.132.
 
 **Disposition:** source review complete for named paths; pagination/snapshot, >500 handling, completeness signalling, tax/legal read failure coverage, and concrete durable audit composition remain OPEN. No code, schema, API, permission or production behavior changed.
+
+---
+## 5. Current-main evidence reconciliation — 16 December 2026
+
+**Current main:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`.  
+**Detailed current review:** [AI Group + TIA W0 Source-to-Code Baseline Reconciliation](AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
+
+### Confirmed inventory and traceability
+- [x] Owner capability reconciliation has 73 rows (AD-001–AD-073).
+- [x] Department-to-Architecture Traceability covers 73 unique AD IDs.
+- [x] Base traceability matrix has 74 entries and 68 unique TR-BASE identifiers.
+- [ ] Resolve repeated TR-BASE-051..056 rows as intentional splits or duplicates; do not delete without source review.
+- [ ] Add explicit requirement-level disposition for 13 AD IDs not directly referenced in the base matrix.
+- [ ] Complete exact source → requirement → AD → owner/SoR → code → tests → exact-head CI → integration → operational evidence mapping.
+
+### Source and evidence freshness
+- [ ] Restore the five primary Project source documents named in README (Master Project Specification, Appendix A, Organizational & Leadership Manual, Implementation Master Blueprint, Architecture Master Register) to the current Project Files listing.
+- [ ] Refresh the W0 source register beyond its latest AD-specific source/test addendum §6.150 (AD-015, 10 Dec 2026).
+- [ ] Reconcile this 7 Dec checklist against all later current-main changes and the new W0 evidence register.
+- [ ] Recalculate progress from evidence-grade work packages; prior percentages remain provisional.
+
+### Current W1 correction
+PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`, fixing the implicit PostgreSQL transaction left open by trusted session/identity reads in `_trusted_employee_id()`. Exact-head PostgreSQL, Final Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth and W1 EC-06 tests passed; post-merge Activity Ledger `49877850760` and W1 D05 census `49877850889` passed. PR #1623 is closed unmerged as superseded.
+
+**Gate status unchanged:** W0 ACTIVE / NOT CLOSED; W1 #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. No acceptance is inferred from this documentation or the narrow defect correction.
+
+---
+## W0 source register current-main addendum — 16 December 2026
+
+Supplemental source-register reconciliation is maintained in [W0 Source Register — Current-Main Addendum](W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md). It supplements historical §§6.1–6.150 and preserves the 7 December checklist history. The new baseline register is [AI Group + TIA W0 Source-to-Code Baseline Reconciliation](AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).

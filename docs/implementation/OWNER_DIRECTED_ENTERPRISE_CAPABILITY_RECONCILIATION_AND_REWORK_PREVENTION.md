@@ -433,3 +433,16 @@ Before adding any capability or writing implementation code, the responsible tea
 8. The rollback/recovery and post-change value-measurement path.
 
 **Default:** extend and integrate existing capabilities. Create a new component only when the source-backed gap proves there is no suitable canonical home; document why extending the existing home would violate its responsibility or create unacceptable coupling. Never create a parallel system of record merely for implementation convenience.
+
+---
+## 15. Current-main W0 evidence checkpoint — 16 December 2026
+
+Current main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The current detailed evidence register is `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+The catalogue-level AD inventory remains 73/73 and the Department-to-Architecture map covers 73 unique IDs. This is architecture coverage only. The base traceability matrix contains 74 rows / 68 unique TR-BASE IDs; six identifiers TR-BASE-051..056 appear twice; 13 AD IDs are not directly referenced by that matrix. Requirement-level reconciliation is still required.
+
+The W0 source register's latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec). The 7 Dec W0 Exit Checklist is older than that evidence. Do not infer that AD-016..073 received current-main per-AD test/CI refresh from the catalogue table alone.
+
+PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`, correcting the PostgreSQL implicit transaction left open by trusted identity reads. Exact-head and post-merge required checks passed. Superseded PR #1623 closed unmerged. This is one W1 defect correction, not production-reachable Foundation composition or W1 acceptance.
+
+Rework-prevention rule: preserve the existing Group and TIA modules, D03 research SoR, D05 legal/rights ownership, D06 finance/remuneration ownership and D07 opportunity identity/lifecycle. Any proposed new component must cite a proven missing capability and why the canonical owner cannot accept an extension.

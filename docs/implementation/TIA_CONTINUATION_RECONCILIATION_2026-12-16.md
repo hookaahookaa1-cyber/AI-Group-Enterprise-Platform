@@ -196,3 +196,17 @@ Approved planning weight: AI Group 60%, TIA 40%. Provisional progress indicators
 Latest reconciled main checkpoint for this review: `b1b2035b0c395f77847bf9630723a4f36c1b2687`. W0/W1/DB2-L/TIA production gate states remain as stated above. PR #1623's exact-head PostgreSQL Conformance failed (518 passed, 1 failed, `AuditAppendNotConfirmedError`); other listed required checks passed. No merge until the failure is resolved and all exact-head checks pass.
 
 This addendum supersedes older continuation "next action" statements where they conflict with the Owner-approved integrated roadmap, but does not erase historical evidence.
+
+---
+## Batch 0 current-main source and evidence reconciliation — 16 December 2026
+
+Exact main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Detailed register: `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+
+- 73 AD IDs are present in the Owner capability inventory and Department-to-Architecture Traceability.
+- Base traceability: 74 rows / 68 unique TR-BASE IDs; TR-BASE-051..056 each appear twice; 13 AD IDs are not directly referenced by that matrix.
+- W0 source register's latest AD-specific source/test section is §6.150 (AD-015, 10 Dec); the W0 exit checklist is dated 7 Dec. Refresh needed.
+- Primary Project specs named by README are not available in the current Project Files listing; full source audit remains limited.
+- PR #1625 merged; implicit PostgreSQL transaction leakage in trusted identity reads corrected. All exact-head required checks and post-merge Activity/W1 D05 checks passed. PR #1623 closed unmerged.
+- W0 remains active; W1 remains open/blocking W2; W2–W7 not accepted; DB2-L #1358 open; TIA production #455 gated.
+
+The previous 25% / 42% / 32% figures remain provisional and low–medium confidence until work-package weights and exact evidence links are completed.

@@ -1039,8 +1039,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             business_id="BUS-001", adapter=FakeDiscoveryAdapter(),
         )
         self.assertEqual(1, discovery_result.accepted_count)
-        candidates = composition.repositories["discovery"].list_for_request(
-            request.request_id, business_id="BUS-001",
+        candidates = tia.list_discovery_candidates_as(
+            context, request_id=request.request_id, business_id="BUS-001",
         )
         self.assertEqual(1, len(candidates))
         candidate_id = candidates[0].candidate_id
@@ -1164,9 +1164,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, request_id=request.request_id,
             business_id="BUS-001", generated_at=NOW,
         )
-        persisted_report = composition.repositories["reports"].get_for_business(
-            report.report_id, business_id="BUS-001",
-        )
+        with self.repository.transaction():
+            persisted_report = composition.repositories["reports"].get_for_business(
+                report.report_id, business_id="BUS-001",
+            )
         self.assertEqual(report, persisted_report)
         self.assertEqual(EMPLOYEE, report.generated_by)
 

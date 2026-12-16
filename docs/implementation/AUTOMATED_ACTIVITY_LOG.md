@@ -15059,3 +15059,11 @@
 - `5b2468578f7f` docs: synchronize roadmap to post-1638 owner gaps
 
 <!-- activity-event:push:5b2468578f7f20e4abf9a8922e2b821c179aa453 -->
+
+## 2026-12-16T20:12:19.173Z — Push to refs/heads/docs/w0-owner-decision-gap-register-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a7ab9a69267a` docs: link source register to owner decision gaps
+
+<!-- activity-event:push:a7ab9a69267a8618119fa441a5ead72a3584bf4d -->

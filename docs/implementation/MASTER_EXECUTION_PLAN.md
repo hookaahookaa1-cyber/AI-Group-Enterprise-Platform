@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.10 — W0 governance decision check and post-1639 main (2026-12-16)
+**Version:** 4.11 — W0 post-1640 exact-main checkpoint (2026-12-16)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `8d8b962e9186efac065f252f43c7f619c7731d3f` (2026-12-16; after PR #1639 Owner Decision Gap Register)
+**Current main HEAD:** `276e1954825ce88e833a9257157b9e76d36b58df` (2026-12-16; after PR #1640 governance decision cross-check)
 **Latest application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -4103,3 +4103,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## W0 governance decision check — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The Owner Decision Gap Register records a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD; no explicit decision reference was found for AD-061/062/063/068/070/071/072. Broader decisions may still apply; Owner confirmation is required before requirement text or architecture scope is inferred. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+---
+## W0 post-PR #1640 checkpoint — 16 December 2026
+
+Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. The seven remaining direct AD scopes are consolidated in the Owner Decision Gap Register; no explicit AD-specific decision reference was found in the two current governance records, and broader decisions require Owner confirmation. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

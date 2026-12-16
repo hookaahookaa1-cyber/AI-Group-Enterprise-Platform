@@ -10746,3 +10746,11 @@
 - `daa10f8feb76` feat(tia): expose deterministic MVP sandbox runner
 
 <!-- activity-event:push:daa10f8feb76c37dd7f3e9018828979216e1caca -->
+
+## 2026-12-16T15:56:55.681Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d21d2b880f9e` docs(tia): record sandbox merge and CI evidence
+
+<!-- activity-event:push:d21d2b880f9e0f727e175b003350540b8f220a0b -->

@@ -21,6 +21,9 @@ export default function TIAWorkspace() {
   const [grade, setGrade] = useState("");
   const [tradeType, setTradeType] = useState<TIATradeRequestInput["trade_type"]>("cross_trade");
   const [supplierCountries, setSupplierCountries] = useState("");
+  const [originCountries, setOriginCountries] = useState("");
+  const [targetCountries, setTargetCountries] = useState("");
+  const [transitCountries, setTransitCountries] = useState("");
   const [buyerCountry, setBuyerCountry] = useState("");
   const [destinationCountry, setDestinationCountry] = useState("");
   const [destinationPorts, setDestinationPorts] = useState("");
@@ -53,6 +56,8 @@ export default function TIAWorkspace() {
       title: title.trim(), buyer_mode: "buyer_first",
       product: { product_name: productName.trim(), grade_or_intended_use: grade.trim() || null },
       trade_type: tradeType, supplier_countries: split(supplierCountries),
+      origin_countries: split(originCountries), target_countries: split(targetCountries),
+      transit_countries: split(transitCountries),
       buyer_country: buyerCountry.trim() || null,
       destination_country: destinationCountry.trim() || null,
       destination_ports: split(destinationPorts),
@@ -60,6 +65,7 @@ export default function TIAWorkspace() {
     try {
       const created = await tiaApi.createRequest(payload);
       setTitle(""); setProductName(""); setGrade(""); setSupplierCountries("");
+      setOriginCountries(""); setTargetCountries(""); setTransitCountries("");
       setBuyerCountry(""); setDestinationCountry(""); setDestinationPorts("");
       setSelected(created); setDiscovery([]);
       const result = await tiaApi.requests(businessId.trim());
@@ -121,6 +127,9 @@ export default function TIAWorkspace() {
           <label>Grade / intended use<input value={grade} onChange={event => setGrade(event.target.value)} maxLength={500} placeholder="Optional — can be clarified later" /></label>
           <label>Trade type<select value={tradeType} onChange={event => setTradeType(event.target.value as TIATradeRequestInput["trade_type"])}><option value="cross_trade">Cross trade</option><option value="export">Export</option><option value="import">Import</option><option value="unspecified">Unspecified</option></select></label>
           <label>Supplier countries<input value={supplierCountries} onChange={event => setSupplierCountries(event.target.value)} placeholder="Peru, Morocco, Mauritania" /></label>
+          <label>Origin countries<input value={originCountries} onChange={event => setOriginCountries(event.target.value)} placeholder="Separate from supplier role" /></label>
+          <label>Target markets<input value={targetCountries} onChange={event => setTargetCountries(event.target.value)} placeholder="Separate from buyer role" /></label>
+          <label>Transit countries<input value={transitCountries} onChange={event => setTransitCountries(event.target.value)} placeholder="Only if explicitly specified" /></label>
           <label>Buyer country<input value={buyerCountry} onChange={event => setBuyerCountry(event.target.value)} placeholder="China" /></label>
           <label>Destination country<input value={destinationCountry} onChange={event => setDestinationCountry(event.target.value)} placeholder="China" /></label>
           <label>Destination ports<input value={destinationPorts} onChange={event => setDestinationPorts(event.target.value)} placeholder="Shenzhen, Shanghai" /></label>

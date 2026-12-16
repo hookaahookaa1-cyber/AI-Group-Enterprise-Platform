@@ -7765,3 +7765,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:w1/require-scope-ast-census-20261216:92b8ff27ef367404ecee4a9039754cc49081f7f9 -->
+
+## 2026-12-16T00:51:17.195Z — Push to refs/heads/w1/require-scope-ast-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e927216b7ee5` feat(w1): add require_scope callsite AST census
+
+<!-- activity-event:push:e927216b7ee58d84e297c1ec7f81dbcc52fa0bfd -->

@@ -124,12 +124,19 @@ class _SourceVisitor(ast.NodeVisitor):
         self.audit_like_calls: list[dict[str, Any]] = []
         self.audit_like_types: list[dict[str, Any]] = []
         self.audit_like_ports: list[dict[str, Any]] = []
+        self.class_definitions: list[dict[str, Any]] = []
 
     def _context(self) -> tuple[str, str]:
         return ".".join(self.class_stack), ".".join(self.class_stack + self.callable_stack)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         class_name = node.name
+        self.class_definitions.append({
+            "path": self.relative_path,
+            "line": node.lineno,
+            "class_name": class_name,
+            "qualified_name": ".".join(self.class_stack + [class_name]),
+        })
         base_names = [_dotted_name(base) or ast.unparse(base) for base in node.bases]
         if "audit" in class_name.lower() or "witness" in class_name.lower():
             declaration = {
@@ -251,7 +258,11 @@ class _SourceVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def build_census(root: str | Path) -> dict[str, Any]:
+def build_census(
+    root: str | Path,
+    *,
+    reference_roots: list[str | Path] | None = None,
+) -> dict[str, Any]:
     source_root = Path(root).resolve()
     if not source_root.exists() or not source_root.is_dir():
         raise ValueError("source root must be an existing directory")
@@ -265,6 +276,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
     audit_like_ports: list[dict[str, Any]] = []
     require_scope_calls: list[dict[str, Any]] = []
     parse_errors: list[dict[str, Any]] = []
+    class_definitions: list[dict[str, Any]] = []
     helper_contexts: dict[tuple[str, str, str], dict[str, Any]] = {}
 
     for path in files:
@@ -311,6 +323,131 @@ def build_census(root: str | Path) -> dict[str, Any]:
                 "helper": helper_name,
                 "qualified_callable": callable_path,
             }
+
+
+    target_class_names = {
+        item["enclosing_class"].split(".")[-1]
+        for item in require_scope_calls
+        if item["enclosing_class"]
+    }
+    constructor_call_candidates: list[dict[str, Any]] = []
+
+    def collect_constructor_candidates(calls: list[dict[str, Any]], caller_root: str) -> None:
+        for call in calls:
+            target_class = call["leaf"]
+            if target_class not in target_class_names:
+                continue
+            constructor_call_candidates.append({
+                "target_class": target_class,
+                "caller_root": caller_root,
+                "caller_path": call["path"],
+                "caller_line": call["line"],
+                "call": call["call"],
+                "enclosing_class": call["enclosing_class"],
+                "enclosing_callable": call["enclosing_callable"],
+            })
+
+    collect_constructor_candidates(all_calls, "source")
+    reference_files_scanned = 0
+    reference_parse_errors: list[dict[str, Any]] = []
+    reference_calls_all: list[dict[str, Any]] = []
+    for reference_root_value in reference_roots or []:
+        reference_root = Path(reference_root_value).resolve()
+        if not reference_root.exists() or not reference_root.is_dir():
+            raise ValueError("each reference root must be an existing directory")
+        for reference_path in sorted(reference_root.rglob("*.py")):
+            reference_files_scanned += 1
+            relative = f"{reference_root.name}/{reference_path.relative_to(reference_root).as_posix()}"
+            try:
+                source = reference_path.read_text(encoding="utf-8")
+                tree = ast.parse(source, filename=relative, type_comments=True)
+            except (OSError, UnicodeError, SyntaxError) as exc:
+                reference_parse_errors.append({
+                    "path": relative,
+                    "error": type(exc).__name__,
+                    "line": getattr(exc, "lineno", None),
+                    "message": str(exc),
+                })
+                continue
+            event_aliases, module_aliases = _import_maps(tree, reference_path)
+            visitor = _SourceVisitor(
+                source=source,
+                relative_path=relative,
+                event_aliases=event_aliases,
+                module_aliases=module_aliases,
+            )
+            visitor.visit(tree)
+            reference_calls_all.extend(visitor.calls)
+            collect_constructor_candidates(visitor.calls, reference_root.name)
+
+    constructor_call_candidates.sort(key=lambda item: (
+        item["target_class"], item["caller_root"], item["caller_path"],
+        item["caller_line"], item["call"],
+    ))
+    source_constructor_classes = sorted({
+        item["target_class"] for item in constructor_call_candidates
+        if item["caller_root"] == "source"
+    })
+    reference_constructor_classes = sorted({
+        item["target_class"] for item in constructor_call_candidates
+        if item["caller_root"] != "source"
+    })
+    all_constructed_classes = set(source_constructor_classes) | set(reference_constructor_classes)
+    constructor_classes_without_direct_callers = sorted(target_class_names - all_constructed_classes)
+
+    source_factory_names = sorted({
+        item["enclosing_callable"]
+        for item in constructor_call_candidates
+        if item["caller_root"] == "source" and not item["enclosing_class"]
+    })
+    factory_call_candidates: list[dict[str, Any]] = []
+
+    def collect_factory_candidates(calls: list[dict[str, Any]], caller_root: str) -> None:
+        for call in calls:
+            if call["leaf"] not in source_factory_names:
+                continue
+            factory_call_candidates.append({
+                "factory_name": call["leaf"],
+                "caller_root": caller_root,
+                "caller_path": call["path"],
+                "caller_line": call["line"],
+                "call": call["call"],
+                "enclosing_class": call["enclosing_class"],
+                "enclosing_callable": call["enclosing_callable"],
+            })
+
+    collect_factory_candidates(all_calls, "source")
+    for reference_root_value in reference_roots or []:
+        reference_root = Path(reference_root_value).resolve()
+        # Calls were already collected above; use their root label from the path prefix.
+        root_label = reference_root.name
+        collect_factory_candidates(
+            [item for item in reference_calls_all if item["path"].startswith(f"{root_label}/")],
+            root_label,
+        )
+    factory_call_candidates.sort(key=lambda item: (
+        item["factory_name"], item["caller_root"], item["caller_path"],
+        item["caller_line"], item["call"],
+    ))
+    source_factory_callers = sorted({
+        item["factory_name"] for item in factory_call_candidates
+        if item["caller_root"] == "source"
+    })
+    reference_factory_callers = sorted({
+        item["factory_name"] for item in factory_call_candidates
+        if item["caller_root"] != "source"
+    })
+    source_factories_without_source_callers = sorted(
+        set(source_factory_names) - set(source_factory_callers)
+    )
+    classes_without_source_constructor_candidates = sorted(
+        target_class_names - set(source_constructor_classes)
+    )
+
+    target_class_definitions = sorted(
+        (item for item in class_definitions if item["class_name"] in target_class_names),
+        key=lambda item: (item["path"], item["line"], item["qualified_name"]),
+    )
 
     helper_definitions = sorted(
         helper_contexts.values(),
@@ -360,7 +497,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
     parse_errors.sort(key=lambda item: (item["path"], item["line"] or 0))
 
     return {
-        "schema_version": 2,
+        "schema_version": 4,
         "source_root": Path(root).as_posix(),
         "files_scanned": len(files),
         "parse_error_count": len(parse_errors),
@@ -382,6 +519,23 @@ def build_census(root: str | Path) -> dict[str, Any]:
         "require_scope_caller_file_count": len({item["path"] for item in require_scope_calls}),
         "require_scope_classification_counts": require_scope_classification_counts,
         "require_scope_calls": require_scope_calls,
+        "require_scope_target_class_count": len(target_class_names),
+        "require_scope_target_class_definitions": target_class_definitions,
+        "require_scope_constructor_call_candidate_count": len(constructor_call_candidates),
+        "require_scope_constructor_call_candidates": constructor_call_candidates,
+        "require_scope_classes_with_source_constructor_candidates": source_constructor_classes,
+        "require_scope_classes_with_reference_constructor_candidates": reference_constructor_classes,
+        "require_scope_classes_without_direct_constructor_candidates": constructor_classes_without_direct_callers,
+        "require_scope_classes_without_source_constructor_candidates": classes_without_source_constructor_candidates,
+        "require_scope_source_factory_names": source_factory_names,
+        "require_scope_factory_call_candidate_count": len(factory_call_candidates),
+        "require_scope_factory_call_candidates": factory_call_candidates,
+        "require_scope_source_factories_with_source_callers": source_factory_callers,
+        "require_scope_source_factories_with_reference_callers": reference_factory_callers,
+        "require_scope_source_factories_without_source_callers": source_factories_without_source_callers,
+        "reference_files_scanned": reference_files_scanned,
+        "reference_parse_error_count": len(reference_parse_errors),
+        "reference_parse_errors": reference_parse_errors,
         "parse_errors": parse_errors,
         "limitations": [
             "Static AST inventory does not prove runtime reachability or production composition.",
@@ -391,6 +545,9 @@ def build_census(root: str | Path) -> dict[str, Any]:
             "Non-Foundation audit models and ports are reported separately and are not included in the Foundation constructor count.",
             "require_scope callsites are static syntax records; classification is based on source path and receiver shape, not evaluated runtime binding.",
             "The require_scope census does not prove active permission catalogue membership, grants, session validity, runtime reachability or durable denial evidence.",
+            "Constructor call candidates are direct-name AST matches only; import aliases, reflection, decorators and dynamic dispatch may be unresolved.",
+            "Factory call candidates are direct-name AST matches to source-defined factory functions; aliases and indirect reachability may be unresolved.",
+            "A source-root constructor candidate is not proof that the containing factory is itself reachable from a production entrypoint.",
         ],
     }
 
@@ -399,9 +556,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default="src", help="Python source root to scan (default: src)")
     parser.add_argument("--output", help="Optional JSON output path; stdout is used when omitted")
+    parser.add_argument(
+        "--reference-root", action="append", default=[],
+        help="Additional Python root to scan for direct constructor-call candidates (repeatable)",
+    )
     args = parser.parse_args(argv)
 
-    report = build_census(args.root)
+    report = build_census(args.root, reference_roots=args.reference_root)
     rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:
         Path(args.output).write_text(rendered, encoding="utf-8")

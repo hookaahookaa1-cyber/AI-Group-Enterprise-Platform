@@ -16608,3 +16608,11 @@
 - Merge commit: b64bb071eab6cc3e45b914cd9aaf9d3e0081a0fd
 
 <!-- activity-event:pull_request:synchronize:5874837677:8b285bf37bbd3f3223d8a1947a230ee6bb9aed82 -->
+
+## 2026-12-16T21:58:01.850Z — Push to refs/heads/tia/postgres-full-journey-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b285bf37bbd` test(tia): keep approval read-back inside Foundation transaction
+
+<!-- activity-event:push:8b285bf37bbd3f3223d8a1947a230ee6bb9aed82 -->

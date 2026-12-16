@@ -12928,3 +12928,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49880313592:1:success -->
+
+## 2026-12-16T19:08:24.825Z — PR #1627 closed: docs: consolidate delegated W0 domain decision baselines
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1d9e25db1ab387cc4afa64a40d9df6785bc342fd
+- Base: main
+- Merged: true
+- Merge commit: b5b718fa776c8091578d7d5e7154f9f3f40d1353
+
+<!-- activity-event:pull_request:closed:5872088518:1d9e25db1ab387cc4afa64a40d9df6785bc342fd -->

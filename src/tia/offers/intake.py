@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
-from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRepository
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository, TradeRequestNotFound
+from tia.companies.repository import CounterpartyRepository
+from tia.evidence.repository import EvidenceNotFound, TIAEvidenceRepository
+from tia.requests.repository import TradeRequestNotFound, TradeRequestRepository
 
 from .models import Offer
 from .repository import OfferRepository
@@ -18,9 +18,9 @@ class OfferIntakeService:
     def __init__(
         self,
         *,
-        requests: SQLiteTradeRequestRepository,
-        counterparties: SQLiteCounterpartyRepository,
-        evidence: SQLiteTIAEvidenceRepository,
+        requests: TradeRequestRepository,
+        counterparties: CounterpartyRepository,
+        evidence: TIAEvidenceRepository,
         offers: OfferRepository,
     ) -> None:
         self.requests = requests

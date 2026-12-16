@@ -11492,3 +11492,11 @@
 - Merge commit: 9fe88ca14d93771637ceecd6334750dd1aff2e59
 
 <!-- activity-event:pull_request:synchronize:5869346357:03fe2205d89aa08c0995006afc550cb41bc81dfe -->
+
+## 2026-12-16T16:36:36.063Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `03fe2205d89a` style(tia): add offer analysis and report workspace
+
+<!-- activity-event:push:03fe2205d89aa08c0995006afc550cb41bc81dfe -->

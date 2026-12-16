@@ -15230,3 +15230,11 @@
 - `75ad831f3b0a` docs: append W0 governance decision check to checklist
 
 <!-- activity-event:push:75ad831f3b0a106b26d3941d081d4321d0b5f1ac -->
+
+## 2026-12-16T20:15:33.330Z — Push to refs/heads/docs/w0-owner-gap-governance-checkpoint-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f5ae886ea7c` docs: update dependency map governance decision check
+
+<!-- activity-event:push:5f5ae886ea7c7aeef552e4a6aae8f55498cf3bcf -->

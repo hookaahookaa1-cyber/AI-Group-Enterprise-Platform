@@ -8108,3 +8108,11 @@
 - Merge commit: 85a6fa6fbf6bde343152ac23376e31d68f8eb44b
 
 <!-- activity-event:pull_request:edited:5855514029:83ff58c00c7c0db08d4692161acd8bd7121be9d5 -->
+
+## 2026-12-16T00:57:26.204Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5fb6968a4eb0` docs(w1): persist require_scope callsite register
+
+<!-- activity-event:push:5fb6968a4eb06c905d85ef49c8a9b40e0b207574 -->

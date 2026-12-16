@@ -1017,3 +1017,8 @@ PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; the trusted ident
 ## Current-main PR stack disposition — 16 December 2026
 
 Current main: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 consolidated the delegated W0 domain decisions. PRs #1258/#1260/#1261/#1259 were closed unmerged after their content was preserved. PR #1623 was closed unmerged after #1625 merged. Ten older draft PRs remain open/non-mergeable; do not bulk merge. Use W0 baseline register §8 for detailed classification.
+
+---
+## W1 D02 standalone authorization correction pending — 16 December 2026
+
+Do not overstate PR #1625: it fixed the trusted identity read transaction lifecycle, but current `check_scope_access_as()` still opens its own transaction and opts into STAGED. PR #1629 is open to restore the D02 COMMITTED-only standalone path. STAGED remains restricted to a separate protected operation in the same caller-owned UoW.

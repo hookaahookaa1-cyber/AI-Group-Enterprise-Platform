@@ -75,6 +75,7 @@ class FakeFoundation:
     def __init__(self, business):
         self.repository = SimpleNamespace(
             businesses=SimpleNamespace(get=lambda business_id: business),
+            get_business=lambda business_id: business if business_id == business.business_id else None,
             transaction=nullcontext,
             append_audit=lambda event: None,
         )

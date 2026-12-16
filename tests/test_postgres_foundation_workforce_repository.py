@@ -968,10 +968,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             def discover(inner_self, request):
                 return (
                     CandidateSeed(
-                        "candidate-001", request.request_id, request.scope,
-                        "candidate-source-001", "Acme Grain Trading LLC", "AE",
-                        "https://supplier.example", "supplier", ("wheat",),
-                        "test-provider",
+                        "Acme Grain Trading LLC", "United Arab Emirates",
+                        (CounterpartyRole.SUPPLIER,),
+                        "https://registry.example/acme-grain-trading",
+                        "test-provider", NOW, "https://supplier.example",
                     ),
                 )
 
@@ -1037,7 +1037,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, request_id=discovering.request_id,
             business_id="BUS-001", adapter=FakeDiscoveryAdapter(),
         )
-        self.assertEqual(1, discovery_result.candidates_created)
+        self.assertEqual(1, discovery_result.accepted_count)
+        candidates = composition.repositories["discovery"].list_for_request(
+            request.request_id, business_id="BUS-001",
+        )
+        self.assertEqual(1, len(candidates))
+        candidate_id = candidates[0].candidate_id
 
         counterparty = tia.create_counterparty_as(context, CounterpartyProfile(
             counterparty_id="CP-TIA-PG-001",
@@ -1049,7 +1054,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             legal_name="Acme Grain Trading LLC",
             created_at=NOW,
             created_by="UNTRUSTED-CALLER",
-            source_candidate_id="candidate-001",
+            source_candidate_id=candidate_id,
         ))
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,

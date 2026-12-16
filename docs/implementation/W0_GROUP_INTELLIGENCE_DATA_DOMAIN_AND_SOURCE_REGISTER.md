@@ -5426,7 +5426,7 @@ See `docs/implementation/W0_AD015_SOURCE_TEST_CI_EVIDENCE_2026-12-10.md` for pro
 
 ## 6.151 AD-061/062/063/068/070/071/072 — bounded source-to-code and test evidence refresh (16 December 2026)
 
-**Repository baseline:** `922571cee68457f29c30a75c0e8de55cb8ca2c95`. This is a bounded inspection of maintained source and test files, not a claim of exhaustive absence outside the inspected repository paths. Test files were inspected as evidence definitions; this entry does not claim local test execution. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned.
+**Repository baseline:** `922571cee68457f29c30a75c0e8de55cb8ca2c95`. This is a bounded inspection of maintained source and test files, not a claim of exhaustive absence outside the inspected repository paths. Test files were inspected as evidence definitions; this entry does not claim local test execution. The inspected strategy and TIA end-to-end scenarios use synthetic fixtures and SQLite repositories; the TIA request-to-report acceptance scenario explicitly uses fake adapters. These tests do not establish production PostgreSQL composition, external dispatch, or production operational acceptance. PR #1637 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push run was returned.
 
 | AD | Source code inspected | Test sources inspected | Capability evidenced | Explicit boundary / remaining gap |
 |---|---|---|---|---|

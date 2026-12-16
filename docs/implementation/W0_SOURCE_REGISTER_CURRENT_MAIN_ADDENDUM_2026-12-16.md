@@ -74,3 +74,8 @@ The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 
 ## Current repository pointer after PR #1627
 
 Main now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 was documentation-only; the application source tree compared in the AD-001..AD-015 evidence freshness audit remains the same as the `3f7b13344ad4e51128137176c5ce5f26b5a744f8` source baseline.
+
+---
+## W1 D02 standalone authorization clarification — 16 December 2026
+
+PR #1625 closed the trusted identity read transaction leak only. The current standalone `check_scope_access_as()` facade still opens its own transaction and opts into STAGED, which is not allowed by D02-W1-EC02-004 because no protected write is included. PR #1629 is the pending correction to require idle connection + default `allow_staged=False` / COMMITTED receipt. Do not claim the standalone authorization boundary is corrected until #1629 passes and merges.

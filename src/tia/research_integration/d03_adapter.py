@@ -33,15 +33,14 @@ class D03ResearchApplicationServiceAdapter:
     @staticmethod
     def _map_page(page, *, scope: Scope, mapper) -> ResearchReadPage:
         try:
-            if not isinstance(page, ResearchReadPage):
-                raise TypeError("D03 response must be a ResearchReadPage")
+            # D03 owns its page DTO, so validate its envelope structurally
+            # through the TIA contract rather than requiring the TIA class itself.
             if page.scope != scope:
                 raise D03ResearchAdapterError(
                     "D03 response scope does not match the requested exact scope"
                 )
             outcome = ResearchReadOutcome(page.outcome.value)
-            items = tuple(mapper(item) for item in page.items)
-            return ResearchReadPage(
+            validated_envelope = ResearchReadPage(
                 outcome=outcome,
                 scope=page.scope,
                 query_fingerprint=page.query_fingerprint,
@@ -49,6 +48,17 @@ class D03ResearchApplicationServiceAdapter:
                 ordering=page.ordering,
                 terminal_page=page.terminal_page,
                 next_cursor=page.next_cursor,
+                items=(),
+            )
+            items = tuple(mapper(item) for item in page.items)
+            return ResearchReadPage(
+                outcome=validated_envelope.outcome,
+                scope=validated_envelope.scope,
+                query_fingerprint=validated_envelope.query_fingerprint,
+                snapshot_ref=validated_envelope.snapshot_ref,
+                ordering=validated_envelope.ordering,
+                terminal_page=validated_envelope.terminal_page,
+                next_cursor=validated_envelope.next_cursor,
                 items=items,
             )
         except D03ResearchAdapterError:

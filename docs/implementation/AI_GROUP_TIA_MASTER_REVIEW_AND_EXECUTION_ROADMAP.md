@@ -1,0 +1,293 @@
+# AI Group + TIA — Master Review & Integrated Execution Roadmap
+
+**Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
+**Version:** 1.0 — Owner-approved direction; execution baseline under reconciliation  
+**Date:** 16 December 2026  
+**Repository baseline reviewed:** `b1b2035b0c395f77847bf9630723a4f36c1b2687`  
+**Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
+
+> **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
+
+## 1. Owner-approved strategic direction
+
+- [x] AI Group remains the full multi-company enterprise platform. It must not be reduced to a TIA-only foundation.
+- [x] TIA is intended to be created, governed and managed by AI Group as one of its operating businesses, consuming the Group's shared Foundation and departmental services.
+- [x] The platform must support multiple Group companies and future businesses through shared services, exact-scope isolation and canonical systems of record.
+- [x] Programme weighting: **AI Group 60% / TIA 40%**.
+- [x] This roadmap is the living execution dashboard and must be synchronized with the Master Execution Plan, Phase Tracker, Dependency Map, README and TIA handover/reconciliation documents.
+- [ ] Do not interpret a platform Company record as legal incorporation, registration or licensing. Those remain separate legal processes and readiness decisions.
+- [ ] Do not interpret approval of this roadmap as approval of OD/DD commercial decisions, provider activation, paid services, external data transfer, production deployment or Day-One launch.
+
+## 2. Target end-state
+
+### 2.1 AI Group Enterprise Platform
+
+A governed private operating platform for multiple companies, with:
+- Foundation identity, authority, authorization, audit, persistence and security.
+- One canonical execution/workforce/task lifecycle.
+- Nine shared central departments (D01–D09), not duplicated inside every company.
+- Company Factory for evidence-backed classification, blueprint, preflight and gated digital provisioning.
+- Cross-department workflows, portfolio intelligence and company isolation.
+- Operational monitoring, incident management, backup, restore, disaster recovery and cost controls.
+- Formal W0–W7 enterprise acceptance.
+
+### 2.2 TIA as an AI Group-created and managed operating business
+
+TIA is the first operating proof point and must be run through Group capabilities, not as a parallel enterprise stack. Its target workflow:
+1. Trade request/opportunity intake.
+2. Product/service and counterparty identity/capability.
+3. Buyer, supplier, origin, target market, destination and transit role separation.
+4. Research, company/website intelligence and source provenance.
+5. Claim-level evidence, verification, freshness and uncertainty.
+6. RFQ drafting and internal approval.
+7. Supplier offer intake and evidence linkage.
+8. Landed-cost, margin and scenario analysis from explicit inputs.
+9. Evidence-linked manual/assisted risk review.
+10. Persisted commercial reports and decision support.
+
+TIA must consume Group identity, permissions, tasks, workforce, evidence, approvals, audit, finance and shared departmental services. It must not create competing master records.
+
+## 3. Progress dashboard — provisional
+
+| Scope | Current estimate | Interpretation |
+|---|---:|---|
+| AI Group engine | **25%** | Engineering progress estimate; W0–W7 are not accepted |
+| TIA product implementation (non-production) | **55%** | Internal request-to-report workflow and workspace exist; live operation is not established |
+| TIA operational readiness | **10%** | Packaging and synthetic runner exist; production composition and controls remain gated |
+| TIA composite | **~42%** | 70% product implementation + 30% operational readiness |
+| **Whole programme** | **~32%** | 60% × AI Group 25% + 40% × TIA 42% |
+
+**Scoring rules:** These are management estimates, not audited requirement completion or gate acceptance. Score each work package on a 0–5 scale: 0 not started; 1 designed; 2 partially implemented; 3 implemented and tested on exact head; 4 integrated and operationally exercised; 5 formally accepted/activated. Weighted progress = package weight × score/5. A gate remains OPEN until its explicit evidence and authority criteria are satisfied. Passing CI, merging a PR or creating a document does not close a gate.
+
+**Confidence:** low-to-medium until Batch 0 completes the primary-source requirements crosswalk. Do not inflate percentages from PR count, lines of code or synthetic tests.
+
+## 4. Controlling gate status
+
+| Gate | State | Consequence |
+|---|---|---|
+| W0 baseline reconciliation | ACTIVE / NOT CLOSED | Source-to-code-to-test-to-operations crosswalk outstanding |
+| W1 Foundation (#521) | OPEN / BLOCKING W2 | Identity, authorization, audit, workload identity and authority evidence incomplete |
+| W2 canonical execution | NOT ACCEPTED | Depends on W1 |
+| W3 nine departmental P0 services | NOT ACCEPTED | Full operating capability and acceptance outstanding |
+| W4 Company Factory | NOT ACCEPTED | Governed end-to-end company lifecycle not accepted |
+| W5 enterprise scenarios | NOT ACCEPTED | Cross-department acceptance outstanding |
+| W6 operations/continuity | NOT ACCEPTED | Target-environment operational and recovery evidence outstanding |
+| W7 Group acceptance | NOT ACCEPTED | Formal Group acceptance outstanding |
+| DB2-L (#1358) | OPEN | TIA persistence, transaction/outbox and recovery evidence incomplete |
+| TIA production (#455) | OPEN / GATED | No accepted production composition/operational readiness |
+| TIA commercial domain (#1053) | OPEN | Owner and specialist decisions remain outstanding |
+
+No green CI result or PR merge changes these statuses without the required acceptance evidence.
+
+## 5. Evidence baseline and preserve-existing inventory
+
+Known assets to reuse rather than rebuild:
+- TIA Request & Configuration (#1317), Operational Analysis Engine (#1318), Orchestration & Commercial Reporting (#1319), Integration & Operational Acceptance (#1320/#1321).
+- Synthetic end-to-end request-to-report scenario and `scripts/run_tia_mvp_sandbox.py` (#1618).
+- Internal trade workspace request intake/candidate review (#1619) and evidence/verification/RFQ approval/offer analysis/report workflow (#1620).
+- Layered research planning DAG (#1598) and existing D03 coverage API/UI integration (#1414, #1465, #1475, #1476, #1480).
+- D03 remains canonical owner of ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport.
+- Existing TIA API/worker packaging (#1587/#1588) is portable packaging, not a production factory.
+- Existing PostgreSQL adapters and tests are partial evidence, not a complete production Foundation/TIA composition.
+- Existing Company Factory classification/blueprint/preflight assets must be reconciled and extended, not recreated.
+
+### Current PR #1623 blocker
+
+PR #1623 was open at exact head `e1954ba1d0d5913d26122d3be65f94248bc3903d`. Exact-head checks: Project Activity Ledger, W1 workload-auth tests, W1 D05 census, DB2-L AST census, W1 EC-06 and Final Enterprise Batch passed; PostgreSQL Conformance failed (518 passed, 1 failed) in `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`, raising `AuditAppendNotConfirmedError`.
+
+- [ ] Correct the failed PostgreSQL authorization/audit path.
+- [ ] Preserve the accepted D02 rule: STAGED receipt is permitted only when the protected operation itself remains in the same caller-owned Workforce UoW; standalone authorization requires durable COMMITTED audit.
+- [ ] Rerun every required check on the final exact PR head.
+- [ ] Verify post-merge Activity Ledger and relevant W1 census separately if merged.
+- [ ] Do not claim W1 closure.
+
+## 6. Dependency-ordered integrated execution plan
+
+### Batch 0 — W0: establish the single source of truth
+- [ ] Freeze current main SHA, branches, open PRs, issues, checks and merge relationships.
+- [ ] Reconcile PRs #1598–#1623 as merged, open, corrected, superseded or blocked.
+- [ ] Build the AD-001–AD-073 → requirement → owner/SoR → implementation → tests → operational evidence crosswalk from the actual primary Project sources.
+- [ ] Mark every item DONE / PARTIAL / BLOCKED / NOT STARTED / SUPERSEDED / N/A.
+- [ ] Refresh Master Execution Plan, Phase Tracker and Dependency Map to one exact checkpoint.
+- [ ] Record a do-not-rebuild inventory and unresolved decision register.
+- [ ] Recalculate percentages from the evidence register.
+- [ ] Obtain Owner approval of the baseline and scoring method.
+
+**Exit:** current, traceable baseline; no new feature work where the implementation/source status is ambiguous.
+
+### Batch 1 — W1: Foundation and authority
+- [ ] Reconcile production-reachable composition for authorization-bearing services.
+- [ ] Resolve all 38 injected `require_scope` bindings and 11 D05 EC-02 UNKNOWN/NOT_PROVABLE rows with source-to-sink evidence.
+- [ ] Prove canonical Group/Company/Business/agent identity and exact-scope isolation.
+- [ ] Prove workload identity verification, issuer/audience, expiry, replay, rotation, revocation and session invalidation.
+- [ ] Implement/prove protected-operation authorization UoW: authorization + protected write + required audit confirmation in one accepted transaction boundary or approved protocol.
+- [ ] Keep standalone authorization on durable COMMITTED audit; STAGED only within protected operation caller-owned UoW per D02.
+- [ ] Prove audit append, acknowledgement/read-back, idempotency, UNKNOWN outcome, denial visibility and independent recovery/witness.
+- [ ] Prove secret access, classification, least privilege, separation of duties and Owner-reserved actions.
+- [ ] Run consolidated failure tests: append failure, lost commit acknowledgement, rollback, duplicate/replay, restart, database outage, revocation and cross-scope denial.
+- [ ] Obtain formal W1 acceptance; close #521 only against full exit criteria.
+
+### Batch 2 — DB2-L: TIA persistence and cross-store semantics
+- [ ] Inventory every SQLite store/direct consumer: task, tool/model invocation, usage guard/overrun, usage audit outbox/reconciliation and runtime-local stores.
+- [ ] Classify reference-only, migrated, intentionally SQLite-bound and Foundation-coupled consumers.
+- [ ] Define transaction ownership, cross-store outbox/reconciliation, stable IDs, append-before-ack, idempotent read-back and UNKNOWN handling.
+- [ ] Complete PostgreSQL adapters only after the accepted transaction model is clear.
+- [ ] Prove migration, schema compatibility, rollback, lease fencing, idempotency, concurrency, restart and recovery.
+- [ ] Run crash, lost acknowledgement, duplicate delivery, reconciliation and backup/restore matrix.
+- [ ] Obtain DB2-L acceptance; no runtime cutover before exit.
+
+### Batch 3 — W2: canonical execution and shared services
+- [ ] Freeze canonical task/work-item, execution envelope/run/result and system-of-record ownership.
+- [ ] Bind service/task catalogues to accountable owners and approved capability packages.
+- [ ] Implement intake, decomposition, dependencies, scheduling, claim, assignment, execution, handoff, review, escalation, closure and resumption.
+- [ ] Implement workforce eligibility, skill, capability, availability and capacity checks.
+- [ ] Implement human task publication, atomic claim, duplicate prevention, expiry/reassignment and evidence hand-back.
+- [ ] Integrate approvals, evidence, audit, exceptions, reporting and model/tool/prompt version registry.
+- [ ] Prove idempotency, concurrency, retries, fencing and recovery.
+
+### Batch 4 — W3: nine departmental P0 capabilities
+- [ ] D01 Operations: service catalogue, ownership, handoffs, SLA, escalation and reporting.
+- [ ] D02 Technology: architecture/SDLC, security, change/release, runtime and recovery.
+- [ ] D03 AI Research: canonical research, source/evidence, experiments and provider/tool evaluation.
+- [ ] D04 Learning & Knowledge: governed documents, permission-aware retrieval, SOPs and evaluations.
+- [ ] D05 Legal & Governance: obligations, jurisdiction/source evidence, contracts, review and escalation.
+- [ ] D06 Finance & Administration: budgets, cost/usage controls, finance evidence, reconciliation and tax boundaries.
+- [ ] D07 Strategy & Business Development: venture intake/classification, evaluation and portfolio decisions.
+- [ ] D08 Marketing & Communications: market insight, brand/content, campaign/lead workflows and publication controls.
+- [ ] D09 HR & Talent: agent/human identity, competencies, workforce lifecycle, assignment, eligibility and capacity.
+- [ ] Bind each service to exact permissions, data owner, audit events, service contract and acceptance tests.
+- [ ] Accept all nine P0 packages; defer non-P0 enhancements explicitly.
+
+### Batch 5 — W4: Company Factory (AD-066)
+- [ ] Preserve evidence-backed classification: Idea, Bounded Project, Continuing Operating Business, Platform Company record, Legal Entity.
+- [ ] Preserve D07 venture ownership and DEC-VENTURE-001; no duplicate opportunity master.
+- [ ] Complete evaluation routing, independent challenge and Owner decision.
+- [ ] Produce versioned Company Blueprint: proposition, services, workflows, workforce, systems, data, integrations, cost, risk and acceptance.
+- [ ] Bind department capability packs and specialist packs to exact versions/scope.
+- [ ] Complete registry, operating plan, role packs, workflow specs, environment plan and readiness preflight.
+- [ ] Keep digital, operational, commercial and legal/regulatory readiness separate.
+- [ ] Prove staged provisioning, isolation, rollback, audit and no unintended activation.
+- [ ] Keep legal formation and official registration separate from platform provisioning.
+
+### Batch 6 — W5: integrated enterprise scenarios
+- [ ] Venture intake → classification → departmental evaluation → Owner decision → Blueprint → gated provisioning.
+- [ ] Task intake → ownership → workforce match → AI/human execution → evidence → review → resumption → audit/report.
+- [ ] Agent onboarding/change/suspension/revocation → reassignment and permission recalculation → session revoke → audit.
+- [ ] Budget/usage request → authority → approval → reservation/settlement or rejection → reconciliation.
+- [ ] Incident → triage → containment → escalation → recovery → post-incident review.
+- [ ] Document/evidence intake → classification → access → review/version → retention/export/audit.
+- [ ] Prove company isolation and shared-service access without data leakage.
+- [ ] Prove concurrent human task claim has exactly one executor.
+- [ ] Publish one integrated evidence pack and unresolved risk register.
+
+### Batch 7 — W6: operations, security and continuity
+- [ ] Complete environment/configuration and secret lifecycle.
+- [ ] Health/readiness, structured logs, metrics, tracing, alerting and dashboards.
+- [ ] Incident severity, response, escalation, communications and post-incident review.
+- [ ] Backup, restore, retention, export, legal hold and disaster recovery.
+- [ ] Failover/failback and single-writer fencing where applicable.
+- [ ] Release/change control, rollback and degraded-mode behavior.
+- [ ] Cost/quota ceilings and hard stops; no unapproved paid fallback.
+- [ ] Operator runbooks, access reviews and periodic recertification.
+- [ ] Obtain target-environment operational acceptance.
+
+### Batch 8 — W7: formal AI Group acceptance
+- [ ] Shared services accepted.
+- [ ] Nine departmental P0 packages accepted.
+- [ ] Company Factory scenarios accepted.
+- [ ] Identity, exact-scope isolation, least privilege, separation of duties and Owner authority tests pass.
+- [ ] Persistence, concurrency, restart, backup/restore, outage and recovery pass.
+- [ ] Cross-department scenarios pass end-to-end.
+- [ ] Dashboards, runbooks, support/escalation and risk registers accepted.
+- [ ] No unresolved critical security/data-integrity/legal/financial/operational blocker.
+- [ ] Owner formally accepts W7.
+
+### Batch 9 — TIA production integration and operating acceptance
+- [ ] Preserve existing request-to-report workflow and Owner Dashboard; no rebuild.
+- [ ] Complete OD-01..05 and DD-05/06/02/02A decisions before corresponding runtime semantics.
+- [ ] WP-1 Product/Service identity/taxonomy/specification authority.
+- [ ] WP-2 Counterparty capability vocabulary, evidence, freshness and conflict handling.
+- [ ] WP-3 Capability-led intake without fabricated buyer demand or duplicate D07 identity.
+- [ ] WP-4 transaction/relationship/TIA role/rights/remuneration separation.
+- [ ] WP-5 source-to-field traceability, SoR, owner, classification, access, audit and tests.
+- [ ] Reuse D03 canonical research records; no parallel source/evidence master.
+- [ ] Approve provider, data class, retention, transfer, terms, quota, credential and receipt-trust controls before live research.
+- [ ] Create trusted production factory only after W1, DB2-L and W7 dependencies are accepted.
+- [ ] Prove Foundation/TIA composition, PostgreSQL persistence, outbox, audit, provider hard stops and recovery.
+- [ ] Run approved pilots only when live sources and operational controls are authorized.
+- [ ] Obtain TIA operational acceptance and separate Owner production/launch decision.
+
+## 7. Pilot acceptance scenarios
+
+### Crude Fish Oil — Cross Trade
+- [ ] Buyer/target market China.
+- [ ] Candidate supplier/origin: Peru, Morocco, Mauritania, only as supported by request/evidence.
+- [ ] Destination ports: Shenzhen or Shanghai.
+- [ ] Supplier, Origin, Buyer, Target Market, Destination and Transit remain distinct.
+- [ ] Never assume Egypt transit.
+- [ ] Missing specifications, purchase price, freight, insurance, FX, tax, HS code or sale price remain explicit gaps.
+
+### Egyptian Coal — Export
+- [ ] Supplier/origin Egypt.
+- [ ] Target market/destination initially unknown; discover candidates only through approved sources.
+- [ ] Progressively collect missing product specifications.
+- [ ] Do not invent buyer, market, HS code, permit or legal conclusion.
+
+### Polish Apples — Import
+- [ ] Importer/destination market Egypt.
+- [ ] Supplier/origin search Poland.
+- [ ] Progressively collect variety, grade, packaging, season and quantity.
+- [ ] Preserve source, evidence and freshness; customs/tax conclusions require qualified evidence/review.
+
+Common: incomplete inputs remain incomplete; conflicting/stale evidence, provider timeout, audit failure, duplicate retry, cross-scope attempt and missing cost components are explicit acceptance cases.
+
+## 8. Stop-doing / rework prevention
+
+- [ ] No micro-PRs for isolated minor improvements; batch mutually dependent changes by operational outcome.
+- [ ] No rebuilding existing TIA APIs, workflows, dashboard, D03 adapters or reporting without a proven gap.
+- [ ] No parallel master records for source/evidence, product, counterparty, opportunity, task, audit, contract or finance.
+- [ ] No treating merge/CI/AST census/planning docs/synthetic tests as phase acceptance.
+- [ ] No restoring behavior superseded by an architectural correction.
+- [ ] No promoting test doubles, SQLite reference adapters or fake providers to production claims.
+- [ ] No weakening Foundation session, CSRF, exact-scope or audit fail-closed controls to make demos work.
+- [ ] No provider/infra choice, spend, credential, external transfer, supplier outreach, RFQ dispatch or binding action without its own authority.
+- [ ] No inferred HS code, origin, transit, legal, tax, customs or compliance conclusion from names or incomplete data.
+- [ ] No SaaS/customer commercialization or unrelated venture expansion until separately justified and authorized.
+
+## 9. Update protocol
+
+At each integrated batch closeout:
+- [ ] Record exact main SHA/date.
+- [ ] Update package status and 0–5 score with evidence links.
+- [ ] Record PR head checks separately from post-merge checks.
+- [ ] Update dependencies, newly unblocked work and blockers.
+- [ ] Record decisions approved/deferred/rejected/superseded.
+- [ ] Update risks, assumptions and source gaps.
+- [ ] Recalculate Group, TIA and total progress using the fixed 60/40 weights.
+- [ ] Synchronize this roadmap, Master Execution Plan, Phase Tracker, Dependency Map, README and TIA handover.
+- [ ] Preserve previous checkpoints; append corrections rather than rewriting history.
+
+Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEPTED; TESTED — NOT INTEGRATED; INTEGRATED — NOT OPERATIONALLY ACCEPTED; ACCEPTED; BLOCKED; SUPERSEDED; NOT APPLICABLE.
+
+## 10. Immediate next actions
+
+1. [ ] Correct PR #1623 PostgreSQL conformance failure while preserving D02 staged/committed audit boundaries.
+2. [ ] Complete Batch 0: reconcile all active/merged PRs and source documents, especially AD-001–AD-073.
+3. [ ] Refresh Master Execution Plan, Phase Tracker and Dependency Map to one exact checkpoint.
+4. [ ] Build W1 closure batch around production-reachable Foundation composition and protected-operation UoW.
+5. [ ] Complete DB2-L persistence/outbox/recovery inventory before runtime cutover.
+6. [ ] Continue only integrated TIA non-production work that advances a material journey or closes a critical blocker.
+7. [ ] Resolve OD/DD decisions before commercial-domain runtime modelling.
+8. [ ] Proceed W2→W7, then TIA production composition/acceptance.
+
+## 11. Owner approval record
+
+- [x] Approved: AI Group 60% / TIA 40%.
+- [x] Approved: this document as the living execution dashboard, with related planning documents synchronized.
+- [x] Approved: preserve the full AI Group multi-company scope; do not reduce it to TIA.
+- [x] Confirmed: TIA is to be created and managed by AI Group as one operating business.
+- [ ] Primary source-to-code crosswalk complete.
+- [ ] Final audited progress percentages accepted after Batch 0.
+
+**Owner approval date:** 16 December 2026.  
+**Current percentage estimates remain provisional.**

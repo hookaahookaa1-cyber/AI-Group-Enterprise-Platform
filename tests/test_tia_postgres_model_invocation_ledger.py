@@ -125,14 +125,13 @@ class PostgreSQLModelInvocationLedgerTests(unittest.TestCase):
             cur.execute(
                 """
                 CREATE FUNCTION tia_fail_model_invocation_event_append()
-                RETURNS trigger LANGUAGE plpgsql AS $
-                BEGIN
-                    IF NEW.event_type = 'reconciliation_required' THEN
-                        RAISE EXCEPTION 'injected model invocation audit append failure';
+                RETURNS trigger LANGUAGE plpgsql AS
+                'BEGIN
+                    IF NEW.event_type = ''reconciliation_required'' THEN
+                        RAISE EXCEPTION ''injected model invocation audit append failure'';
                     END IF;
                     RETURN NEW;
-                END;
-                $
+                END;'
                 """
             )
             cur.execute(

@@ -10828,3 +10828,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/mvp-owner-workspace-20261216:fb540219086036df7a28258328b4bf45a386fc18 -->
+
+## 2026-12-16T16:16:28.125Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9b6e8b793c00` feat(tia): add scoped request and discovery API client
+
+<!-- activity-event:push:9b6e8b793c00669dbcfcf288cd05e6eede3e7213 -->

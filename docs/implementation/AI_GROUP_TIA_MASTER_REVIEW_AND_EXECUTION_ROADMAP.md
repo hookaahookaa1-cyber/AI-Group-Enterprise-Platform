@@ -314,3 +314,5 @@ Status vocabulary: NOT STARTED; DESIGNED; IN PROGRESS; IMPLEMENTED — NOT ACCEP
 Merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The root cause was a PostgreSQL implicit transaction started by trusted session/identity SELECTs outside the repository transaction boundary. The fix bounds the trusted read sequence in `self.repository.transaction()`, preserving caller-owned UoW ownership. Exact-head PostgreSQL Conformance, Final Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth and W1 EC-06 checks all passed; post-merge Activity Ledger run `49877850760` and W1 D05 census run `49877850889` passed. PR #1623 was closed unmerged as superseded.
 
 **This is not W1 acceptance.** W1/#521 remains OPEN/BLOCKING W2; production-reachable Foundation composition, 38 authorizer bindings, protected-operation UoW, durable independent audit witness/recovery and formal W1 acceptance remain open.
+
+The W0 source register's supplemental current-main findings are recorded in `docs/implementation/W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md`; the original W0 source register remains historical evidence through §6.150.

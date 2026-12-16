@@ -120,6 +120,7 @@ class _SourceVisitor(ast.NodeVisitor):
         self.foundation_constructors: list[dict[str, Any]] = []
         self.non_foundation_constructors: list[dict[str, Any]] = []
         self.calls: list[dict[str, Any]] = []
+        self.require_scope_calls: list[dict[str, Any]] = []
         self.audit_like_calls: list[dict[str, Any]] = []
         self.audit_like_types: list[dict[str, Any]] = []
         self.audit_like_ports: list[dict[str, Any]] = []
@@ -165,6 +166,38 @@ class _SourceVisitor(ast.NodeVisitor):
         class_path, callable_path = self._context()
         call_name = _dotted_name(node.func)
         leaf = call_name.rsplit(".", 1)[-1]
+
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "require_scope":
+            receiver = _dotted_name(node.func.value)
+            if self.relative_path in {
+                "group_foundation/application.py",
+                "ai_group_platform/foundation_context.py",
+            }:
+                classification = "direct_foundation_access"
+            elif (
+                self.relative_path == "group_operating_systems/tools/broker.py"
+                and class_path.endswith("GroupToolBroker")
+            ):
+                classification = "group_tool_broker_adapter"
+            else:
+                classification = "injected_authorizer_port"
+            self.require_scope_calls.append({
+                "path": self.relative_path,
+                "line": node.lineno,
+                "receiver": receiver,
+                "classification": classification,
+                "enclosing_class": class_path,
+                "enclosing_callable": callable_path,
+                "positional_arguments": [
+                    ast.get_source_segment(self.source, arg) or ast.unparse(arg)
+                    for arg in node.args
+                ],
+                "keyword_arguments": {
+                    keyword.arg: ast.get_source_segment(self.source, keyword.value) or ast.unparse(keyword.value)
+                    for keyword in node.keywords
+                    if keyword.arg is not None
+                },
+            })
 
         is_foundation, resolved_name = _is_foundation_audit_constructor(
             node.func, self.event_aliases, self.module_aliases,
@@ -229,6 +262,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
     audit_like_calls: list[dict[str, Any]] = []
     audit_like_types: list[dict[str, Any]] = []
     audit_like_ports: list[dict[str, Any]] = []
+    require_scope_calls: list[dict[str, Any]] = []
     parse_errors: list[dict[str, Any]] = []
     helper_contexts: dict[tuple[str, str, str], dict[str, Any]] = {}
 
@@ -260,6 +294,7 @@ def build_census(root: str | Path) -> dict[str, Any]:
         audit_like_calls.extend(visitor.audit_like_calls)
         audit_like_types.extend(visitor.audit_like_types)
         audit_like_ports.extend(visitor.audit_like_ports)
+        require_scope_calls.extend(visitor.require_scope_calls)
 
         for constructor in visitor.foundation_constructors:
             callable_path = constructor["enclosing_callable"]
@@ -312,6 +347,11 @@ def build_census(root: str | Path) -> dict[str, Any]:
     audit_like_calls.sort(key=sort_key)
     audit_like_types.sort(key=sort_key)
     audit_like_ports.sort(key=sort_key)
+    require_scope_calls.sort(key=lambda item: (item["path"], item["line"], item["receiver"]))
+    require_scope_classification_counts: dict[str, int] = {}
+    for item in require_scope_calls:
+        classification = item["classification"]
+        require_scope_classification_counts[classification] = require_scope_classification_counts.get(classification, 0) + 1
     helper_callers.sort(key=lambda item: (
         item["helper_path"], item["helper_line"], item["caller_path"],
         item["caller_line"], item["call"],
@@ -337,6 +377,10 @@ def build_census(root: str | Path) -> dict[str, Any]:
         "audit_like_type_declarations": audit_like_types,
         "audit_like_port_declaration_count": len(audit_like_ports),
         "audit_like_port_declarations": audit_like_ports,
+        "require_scope_call_count": len(require_scope_calls),
+        "require_scope_caller_file_count": len({item["path"] for item in require_scope_calls}),
+        "require_scope_classification_counts": require_scope_classification_counts,
+        "require_scope_calls": require_scope_calls,
         "parse_errors": parse_errors,
         "limitations": [
             "Static AST inventory does not prove runtime reachability or production composition.",
@@ -344,6 +388,8 @@ def build_census(root: str | Path) -> dict[str, Any]:
             "Constructor field expressions are source text, not evaluated runtime values.",
             "This report does not assign D05 policy eligibility, D02 conformance, witness status or transaction/acknowledgement proof.",
             "Non-Foundation audit models and ports are reported separately and are not included in the Foundation constructor count.",
+            "require_scope callsites are static syntax records; classification is based on source path and receiver shape, not evaluated runtime binding.",
+            "The require_scope census does not prove active permission catalogue membership, grants, session validity, runtime reachability or durable denial evidence.",
         ],
     }
 

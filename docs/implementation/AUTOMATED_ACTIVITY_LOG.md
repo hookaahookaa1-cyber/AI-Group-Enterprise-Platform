@@ -10947,3 +10947,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49844331402:1:cancelled -->
+
+## 2026-12-16T16:19:41.104Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f215a2408f6` fix(tia): preserve independent geography roles in request intake
+
+<!-- activity-event:push:2f215a2408f60ee72ee9a432b2ab2311830dfc24 -->

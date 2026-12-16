@@ -15722,3 +15722,14 @@
 - `9577aeff064a` test(tia): cover provider-neutral scope lookup and shared UoW guard
 
 <!-- activity-event:push:9577aeff064aa15cb17a806178058bc8d1f6d246 -->
+
+## 2026-12-16T21:22:05.747Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9577aeff064aa15cb17a806178058bc8d1f6d246
+- Base: main
+- Merged: false
+- Merge commit: 06123b92eed03dc7595866314474f25c20bb1e8a
+
+<!-- activity-event:pull_request:synchronize:5874270740:9577aeff064aa15cb17a806178058bc8d1f6d246 -->

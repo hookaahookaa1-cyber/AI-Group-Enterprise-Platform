@@ -4007,3 +4007,8 @@ Batch 0 repository review established:
 This corrects one transaction-lifecycle defect only. W1/#521 remains OPEN/BLOCKING W2; the production-reachable Foundation composition, 38 injected authorizer bindings, protected-operation authorization UoW, durable independent audit witness/recovery and all formal W1 acceptance criteria remain open. DB2-L #1358 and production #455 remain open/gated.
 
 **Next:** restore primary Project specifications; resolve TR-BASE duplicate and missing AD mappings; refresh W0 per-AD code/test/CI/composition evidence; then build the integrated W1 protected-operation UoW and independent audit/recovery acceptance batch.
+
+---
+## PR stack disposition after W0 consolidation — 16 December 2026
+
+Main baseline: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. W0 decision consolidation merged as PR #1627. PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported to canonical documents. Superseded #1623 was closed after #1625 merged. Ten older drafts remain open/non-mergeable and require targeted current-main comparison; no bulk rebase/merge. See `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §8 for the itemized disposition.

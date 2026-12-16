@@ -69,3 +69,35 @@ A current-main recursive Git tree comparison against the 12 per-AD evidence reco
 The difference between 10 changed references and 9 unique files is that `tests/test_platform_backup.py` appears in both AD-006 and AD-013.
 
 The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 D01–D09/shared enterprise tests; TIA tests are excluded. Project Activity Ledger `49879655661` passed. This does not claim all changed files or all AD-specific modules were individually exercised.
+
+---
+## Current repository pointer after PR #1627
+
+Main now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 was documentation-only; the application source tree compared in the AD-001..AD-015 evidence freshness audit remains the same as the `3f7b13344ad4e51128137176c5ce5f26b5a744f8` source baseline.
+
+---
+## W1 D02 standalone authorization clarification — 16 December 2026
+
+PR #1625 closed the trusted identity read transaction leak only. The current standalone `check_scope_access_as()` facade still opens its own transaction and opts into STAGED, which is not allowed by D02-W1-EC02-004 because no protected write is included. PR #1629 is the pending correction to require idle connection + default `allow_staged=False` / COMMITTED receipt. Do not claim the standalone authorization boundary is corrected until #1629 passes and merges.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+**Current main:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
+
+PR #1625 fixed the PostgreSQL implicit transaction leak in `_trusted_employee_id()`. PR #1629 then restored the D02 boundary in `check_scope_access_as()`: standalone authorization rejects caller-owned transactions, does not open a facade-owned transaction, and calls `require_scope()` with default `allow_staged=False`, requiring a durable COMMITTED audit receipt. The PostgreSQL regression test makes the staged append method unavailable during standalone authorization and confirms exactly one persisted allowed event.
+
+Exact-head PR #1629 checks on `b0b7b22318d7232630cfe7f748b73cc273a466dc`:
+- PostgreSQL Conformance: 519 passed — `49881699151`
+- Final Enterprise Batch: 1,055 passed, 0 failures/errors/skips — `49881699559` (D01–D09/shared; TIA tests excluded)
+- Project Activity Ledger — `49881699185`
+- DB2-L AST Census — `49881699339`
+- W1 D05 AST Census — `49881699182`
+- W1 Workload Authentication Audit — `49881699278`
+- W1 EC-06 Owner Registry — `49881699198`
+
+Post-merge:
+- W1 D05 AST Census `49882275792`: SUCCESS
+- Project Activity Ledger `49882275641`: SUCCESS
+
+PR #1623 is closed unmerged; #1625 and #1629 are merged. **W1 remains OPEN / BLOCKING W2.** This corrects standalone authorization only; no production protected-operation UoW, production-reachable composition, all 38 injected bindings, 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery is claimed.

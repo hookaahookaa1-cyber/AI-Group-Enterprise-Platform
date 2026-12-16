@@ -64,6 +64,7 @@ from tia.analysis import (
 )
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
+from tia.evidence import EvidencePolarity
 from tia.offers import Offer, OfferQualitySpec
 from tia.outreach import RFQDraft, RFQStatus
 from tia.requests import (
@@ -976,21 +977,20 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 )
 
         class FakeWebsiteAdapter:
-            def inspect_document(inner_self, *, url, content_type, body):
+            def inspect_document(inner_self, document):
                 return WebsiteInspectionContent(
-                    url=url,
-                    title="Acme Grain Trading LLC",
-                    content_type=content_type,
-                    text="Acme Grain Trading LLC supplies grain products.",
+                    page_title="Acme Grain Trading LLC",
+                    inspected_at=NOW,
                     facts=(
                         ExtractedWebsiteFact(
-                            "legal_name", "Acme Grain Trading LLC", "company profile",
+                            "legal_identity", "Acme Grain Trading LLC",
+                            EvidencePolarity.SUPPORTS, "company profile",
                         ),
                         ExtractedWebsiteFact(
-                            "product", "wheat", "product catalogue",
+                            "export_activity", "The public profile describes export activity.",
+                            EvidencePolarity.NEUTRAL, "services page",
                         ),
                     ),
-                    warnings=(),
                 )
 
         fetcher = PinnedWebsiteHTTPFetcher(
@@ -1047,22 +1047,20 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         counterparty = tia.create_counterparty_as(context, CounterpartyProfile(
             counterparty_id="CP-TIA-PG-001",
-            name="Acme Grain Trading LLC",
-            role=CounterpartyRole.SUPPLIER,
             scope=scope,
-            country_code="AE",
-            website_url="https://supplier.example",
             legal_name="Acme Grain Trading LLC",
-            created_at=NOW,
-            created_by="UNTRUSTED-CALLER",
-            source_candidate_id=candidate_id,
+            country="United Arab Emirates",
+            roles=(CounterpartyRole.SUPPLIER,),
+            source_refs=(candidates[0].source_url, candidates[0].website_url),
+            website_url="https://supplier.example",
         ))
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
         )
         self.assertTrue(evidence)
-        evidence_id = evidence[0].evidence_id
+        legal_evidence = next(item for item in evidence if item.claim_key == "legal_identity")
+        export_evidence = next(item for item in evidence if item.claim_key == "export_activity")
 
         verification = tia.record_verification_as(
             context,
@@ -1070,7 +1068,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             business_id="BUS-001",
             criterion_key="legal_identity",
             outcome=VerificationOutcome.PASS,
-            evidence_ids=(evidence_id,),
+            evidence_ids=(legal_evidence.evidence_id,),
             rationale="Company identity is supported by the captured company profile.",
             reviewed_at=NOW,
         )
@@ -1081,17 +1079,17 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             request_id=request.request_id,
             counterparty_id=counterparty.counterparty_id,
             scope=scope,
-            products=("wheat",),
-            incoterms="CIF",
+            subject="Request for quotation: milling wheat",
+            body="Please quote 750 tonnes of milling wheat delivered CIF Jebel Ali.",
+            requested_quantity_tonnes=Decimal("750"),
+            requested_delivery_terms="CIF Incoterms 2020",
             destination_port="Jebel Ali",
-            delivery_window="2027-01-01",
-            quantity_min_tonnes=Decimal("500"),
-            quantity_max_tonnes=Decimal("1000"),
-            currency="USD",
-            required_documents=("COA", "Phytosanitary certificate"),
-            status=RFQStatus.DRAFT,
+            requested_documents=("COA", "Phytosanitary certificate"),
+            open_questions=("Confirm shipment window",),
             created_by="UNTRUSTED-CALLER",
             created_at=NOW,
+            reply_by="2026-12-20T12:00:00+00:00",
+            status=RFQStatus.DRAFT,
         ))
         submitted_rfq = tia.submit_rfq_for_approval_as(
             context, rfq_id=rfq.rfq_id,
@@ -1108,20 +1106,20 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             request_id=request.request_id,
             counterparty_id=counterparty.counterparty_id,
             scope=scope,
-            product="wheat",
-            quantity_tonnes=Decimal("750"),
+            source_reference="supplier-quote-001",
+            quoted_at=NOW,
+            price_per_tonne=Decimal("320"),
             currency="USD",
-            incoterms="CIF",
-            destination_port="Jebel Ali",
-            unit_price=Decimal("320"),
-            price_currency="USD",
-            valid_until="2027-01-31",
-            quality_spec=OfferQualitySpec(
-                grade="Milling wheat", protein_percent=Decimal("12.5"),
-            ),
-            created_at=NOW,
+            quantity_min_tonnes=Decimal("500"),
+            quantity_max_tonnes=Decimal("1000"),
+            incoterm_code="CIF",
+            delivery_port="Jebel Ali",
+            quality_specs=(OfferQualitySpec("protein", "12.5", "%"),),
+            source_evidence_ids=(legal_evidence.evidence_id,),
             created_by="UNTRUSTED-CALLER",
-            source_evidence_ids=(evidence_id,),
+            created_at=NOW,
+            valid_until="2027-01-31",
+            payment_terms="Letter of credit at sight",
         ))
         analysis = tia.analyze_offers_as(
             context,
@@ -1156,7 +1154,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             flags=(RiskFlag(
                 "export_activity", RiskSeverity.MEDIUM,
                 "Confirm the supplier's export activity.",
-                (evidence_id,), "Obtain an independent registry confirmation.",
+                (export_evidence.evidence_id,), "Obtain an independent registry confirmation.",
             ),),
             reviewed_at=NOW,
         )

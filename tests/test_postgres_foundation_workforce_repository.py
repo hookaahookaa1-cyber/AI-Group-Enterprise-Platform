@@ -405,8 +405,21 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             with self.assertRaises(AuditAppendNotConfirmedError):
                 app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
 
-        app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
+        # Standalone authorization must use the committed append path. Make
+        # the staged-only adapter unavailable so any accidental allow_staged
+        # opt-in fails this regression test.
+        staged_append = self.repository.append_audit_once_staged
+        self.repository.append_audit_once_staged = None
+        try:
+            app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
+        finally:
+            self.repository.append_audit_once_staged = staged_append
         self.assertEqual(0, self.connection.info.transaction_status)
+        allowed_events = [
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+        ]
+        self.assertEqual(1, len(allowed_events))
         app.revoke_current_session_as(
             context, reason="postgres_workload_authorization_acceptance",
         )

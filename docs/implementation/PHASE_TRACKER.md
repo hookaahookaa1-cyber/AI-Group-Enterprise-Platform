@@ -3910,3 +3910,16 @@ Merged implementation:
 **Critical routing constraint:** the shipped `DEFAULT_PROMPTS` use `business_confidential` by default. Existing ModelTarget policy forbids FREE-tier targets from `business_confidential` and `restricted` data. The routed registration test confirms the default discovery prompt is rejected; only a separate synthetic `internal` prompt is used for the fake invocation. No shipped prompt classification was changed, and no default TIA role is eligible for Gemini Free today.
 
 Still not configured or authorized: real provider account/project/quota values, active Business-scoped secret grant, verified project/model Free-tier eligibility and production readiness callback. No live key, live provider call, real data transfer, paid fallback or production composition has occurred. The next work is to define the exact target/readiness configuration only after those prerequisites are evidenced. W0/W1/#521, TIA #455 and the wider DB2-L/#1358 remain open; no launch acceptance is implied.
+
+
+## Current checkpoint — 16 December 2026
+
+- Verified main: `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585 merged).
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; all 11 D05 EC-02 rows UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap OPEN.
+- W2–W7 NOT ACCEPTED.
+- TIA DB2-L / #1358 OPEN; TIA production / #455 OPEN / GATED; product-requirement write decision / #1575 pending.
+- WP-E portable runtime is not yet implementable as a real service launcher: no production composition root/lifecycle owner is established; the default ASGI app is health/OpenAPI only and the TIA worker factory is a SQLite reference helper without lifecycle ownership.
+- External hosting wiring is UNKNOWN outside the repository review; do not infer its absence.
+- Next: dependency-safe W1 source-to-sink work; continue bounded non-production TIA work; no W2 runtime, DB cutover, provider activation or deployment.
+- Canonical evidence: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`.

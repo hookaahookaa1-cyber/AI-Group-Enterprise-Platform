@@ -226,3 +226,12 @@ Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: Post
 W1 D05 AST/source census v5 records 43 `require_scope` source calls across 37 files, including 38 injected authorizer Protocol calls. The constructor scan found 194 direct-name candidates across 38 classes, but only three source constructor candidates, all inside an uncalled `build_foundation_group_tool_broker` factory; all 38 classes have test/reference constructors, and `FoundationApplication` itself has test/reference construction only. Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Post-merge W1 D05 census `49882275792` passed.
 
 No production source callsite opts into STAGED. The adapters and tests exist, but there is no proven production protected operation that places both the business write and Foundation audit event in the same caller-owned Workforce UoW. Next W1 work must prove the Group API/worker composition root, bind the injected authorizers and active permission IDs, choose one concrete protected operation, and test committed/staged/denial/lost-ack/rollback/restart/recovery behavior. Do not create a generic callback API or widen STAGED by repository type alone.
+
+---
+## TIA candidate-promotion authorization ordering — PR #1631 merged
+
+Current main code commit: `a38e4c97a163139524a197c31ff9355147f3e514`. PR #1631 moved the `tia.counterparty.create` standalone Foundation authorization check before the candidate-promotion write transaction. Candidate status transition, counterparty creation and TIA audit write remain atomic in the write UoW. The API test Foundation double rejects authorization while its SQLite connection is in a transaction.
+
+Exact-head checks: TIA Operational Acceptance 49 passed (`49884929968`); Final Enterprise Batch 1,055 passed (`49884929985`); PostgreSQL Conformance 519 passed (`49884930437`); TIA DB2-L AST `49884930507`; W1 D05 AST `49884930075`; Activity Ledger `49884930244`. Post-merge W1 D05 AST `49885281893` and Activity Ledger `49885281905` passed.
+
+**Scope clarification:** the overall Final Enterprise Batch includes selected TIA API/schema/contract tests; only its final one-shot D01–D09 sub-suite excludes TIA. The dedicated TIA Operational Acceptance workflow passed 49 tests. No live provider/research or supplier contact is included. W1, DB2-L and TIA production remain open/gated.

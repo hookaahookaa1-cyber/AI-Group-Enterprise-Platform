@@ -15083,3 +15083,11 @@
 - `6923b69fe0b7` docs: add dependency map owner decision gate
 
 <!-- activity-event:push:6923b69fe0b7c69ad9796fda6fa6849dc02400b8 -->
+
+## 2026-12-16T20:12:25.457Z — Push to refs/heads/docs/w0-owner-decision-gap-register-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c429d8f37ed` docs: update TIA handover owner decision gate
+
+<!-- activity-event:push:1c429d8f37edb31624eb8d76d74de3c9b0422e1c -->

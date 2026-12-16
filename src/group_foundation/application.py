@@ -397,34 +397,41 @@ class FoundationApplication:
             raise AccessDeniedError('Authenticated request context has expired')
         if context.session_id is None:
             raise AccessDeniedError('Authenticated request has no session identifier')
-        session = self.sessions.get(context.session_id)
-        now = int(datetime.now(timezone.utc).timestamp())
-        if (session is None or not session.active or session.expires_at <= now
-                or session.principal_id != context.principal.principal_id
-                or session.employee_id != context.principal.employee_id
-                or session.issuer != context.principal.issuer
-                or session.subject != context.principal.subject
-                or session.expires_at != context.expires_at
-                or session.authenticated_at != context.authenticated_at):
-            raise AccessDeniedError('Authenticated session is missing, expired, revoked or mismatched')
         principal = context.principal
-        binding = self.identity_bindings.get(principal.issuer, principal.subject)
-        if (
-            not isinstance(binding, ExternalIdentityBinding)
-            or binding.issuer != principal.issuer
-            or binding.subject != principal.subject
-            or binding.principal_id != principal.principal_id
-            or binding.employee_id != principal.employee_id
-            or not isinstance(binding.active, bool)
-            or not binding.active
-        ):
-            raise AccessDeniedError("External identity binding is inactive or no longer matches")
-        employee = self.repository.get_employee(principal.employee_id)
-        identity = self.repository.get_identity(principal.principal_id)
-        if identity is not None and identity.employee_id != principal.employee_id:
-            identity = None
-        if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
-            raise AccessDeniedError("Workforce identity is not Active")
+        # PostgreSQL starts an implicit transaction for the first SELECT. Keep
+        # every trusted-session/identity read inside the repository-owned
+        # transaction boundary so a standalone authorization check does not
+        # accidentally leave that transaction open and turn its audit receipt
+        # into UNKNOWN. If a protected caller already owns a UoW, this nests
+        # within it and leaves commit/rollback ownership with that caller.
+        with self.repository.transaction():
+            session = self.sessions.get(context.session_id)
+            now = int(datetime.now(timezone.utc).timestamp())
+            if (session is None or not session.active or session.expires_at <= now
+                    or session.principal_id != principal.principal_id
+                    or session.employee_id != principal.employee_id
+                    or session.issuer != principal.issuer
+                    or session.subject != principal.subject
+                    or session.expires_at != context.expires_at
+                    or session.authenticated_at != context.authenticated_at):
+                raise AccessDeniedError('Authenticated session is missing, expired, revoked or mismatched')
+            binding = self.identity_bindings.get(principal.issuer, principal.subject)
+            if (
+                not isinstance(binding, ExternalIdentityBinding)
+                or binding.issuer != principal.issuer
+                or binding.subject != principal.subject
+                or binding.principal_id != principal.principal_id
+                or binding.employee_id != principal.employee_id
+                or not isinstance(binding.active, bool)
+                or not binding.active
+            ):
+                raise AccessDeniedError("External identity binding is inactive or no longer matches")
+            employee = self.repository.get_employee(principal.employee_id)
+            identity = self.repository.get_identity(principal.principal_id)
+            if identity is not None and identity.employee_id != principal.employee_id:
+                identity = None
+            if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+                raise AccessDeniedError("Workforce identity is not Active")
         return principal.employee_id
 
 

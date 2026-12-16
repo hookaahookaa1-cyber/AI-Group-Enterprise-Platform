@@ -391,9 +391,15 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(EMPLOYEE, context.principal.employee_id)
         self.assertEqual("IDENT-001", context.principal.principal_id)
         self.assertIsNotNone(context.session_id)
-        # Close the authentication write before testing the independent
-        # authorization UoW and its committed audit receipt.
+        # Close the authentication transaction before testing standalone
+        # trusted-context validation and its independent authorization audit.
         self.connection.commit()
+
+        # Trusted-context validation must own/close its read transaction when
+        # called standalone, otherwise the following committed audit append
+        # would be misclassified as an unconfirmed caller-owned transaction.
+        self.assertEqual(EMPLOYEE, app._trusted_employee_id(context))
+        self.assertEqual(0, self.connection.info.transaction_status)
 
         with self.connection.transaction():
             with self.assertRaises(AuditAppendNotConfirmedError):

@@ -947,3 +947,8 @@ The approved planning weight is AI Group 60% / TIA 40%. Current provisional esti
 Current main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. See [W0 Source-to-Code Baseline Reconciliation](docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
 
 The review verifies 73/73 architecture IDs in the Owner capability register and Department-to-Architecture map. The base traceability matrix has 74 rows / 68 unique requirement IDs, six repeated IDs (TR-BASE-051..056), and 13 AD IDs without direct base-matrix references. W0 remains open pending primary-source restoration and exact source-to-code/test/operational evidence. PR #1625 fixed one PostgreSQL trusted-identity read transaction defect; W1 remains open and blocks W2. No production gate was closed.
+
+---
+## Current-main PR stack disposition — 16 December 2026
+
+W0 decision consolidation merged as PR #1627; stale PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported. Superseded #1623 was closed after #1625 merged. Ten older draft PRs remain open/non-mergeable and are not approved work. See the W0 baseline reconciliation §8 before acting on any old branch.

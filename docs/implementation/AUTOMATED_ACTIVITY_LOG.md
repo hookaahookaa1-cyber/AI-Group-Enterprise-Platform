@@ -15703,3 +15703,14 @@
 - `0a5a57607d89` fix(tia): fail closed on unshared Foundation write connection
 
 <!-- activity-event:push:0a5a57607d89e0e09dfa8e10896e32933780d1e2 -->
+
+## 2026-12-16T21:21:57.902Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0a5a57607d89e0e09dfa8e10896e32933780d1e2
+- Base: main
+- Merged: false
+- Merge commit: 34c55e95bb89e384e635466ead79ff97c088483e
+
+<!-- activity-event:pull_request:synchronize:5874270740:0a5a57607d89e0e09dfa8e10896e32933780d1e2 -->

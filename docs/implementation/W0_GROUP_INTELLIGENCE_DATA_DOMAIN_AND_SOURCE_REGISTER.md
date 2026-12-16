@@ -5449,3 +5449,8 @@ The seven remaining direct-AD requirement-elaboration gaps are consolidated in `
 ## 6.153 Governance decision cross-check for AD-061/062/063/068/070/071/072 — 16 December 2026
 
 Reviewed `docs/governance/DECISION_REGISTER.md` and `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` on current main. No explicit decision row or direct AD reference was found for the seven remaining scopes. This bounded search does not exclude a broader Owner decision that does not name the AD IDs; such a decision must be surfaced and confirmed before requirement wording is derived. See `docs/implementation/W0_OWNER_DECISION_GAP_REGISTER_2026-12-16.md` for the seven disposition requests. No architecture decision or requirement is created by this evidence note.
+
+
+## 6.154 Post-PR #1640 current-main checkpoint — 16 December 2026
+
+Current repository `main`: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Project Activity Ledger checks passed; post-merge Project Activity Ledger `49894846710` passed; no post-merge Enterprise Batch run was returned. The Owner Decision Gap Register and §6.153 governance cross-check remain current at this baseline. Seven direct AD gaps remain pending explicit Owner disposition; no requirement or architecture scope is inferred.

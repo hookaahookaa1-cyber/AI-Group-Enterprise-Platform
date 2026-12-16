@@ -8075,3 +8075,14 @@
 - `83ff58c00c7c` docs(w1): record require_scope census register
 
 <!-- activity-event:push:83ff58c00c7c0db08d4692161acd8bd7121be9d5 -->
+
+## 2026-12-16T00:56:13.881Z — PR #1594 opened: docs(w1): persist complete require_scope source register
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83ff58c00c7c0db08d4692161acd8bd7121be9d5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5855514029:83ff58c00c7c0db08d4692161acd8bd7121be9d5 -->

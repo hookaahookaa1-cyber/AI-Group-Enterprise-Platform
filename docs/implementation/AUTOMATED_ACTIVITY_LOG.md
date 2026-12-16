@@ -10122,3 +10122,14 @@
 - `7804f4d5f9d1` test(tia): cover malformed D03 page envelopes
 
 <!-- activity-event:push:7804f4d5f9d17313a9731d5eb4ca7aa52f16a3e4 -->
+
+## 2026-12-16T08:22:07.034Z — PR #1612 opened: fix(tia): fail closed on malformed D03 read pages
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7804f4d5f9d17313a9731d5eb4ca7aa52f16a3e4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5860807953:7804f4d5f9d17313a9731d5eb4ca7aa52f16a3e4 -->

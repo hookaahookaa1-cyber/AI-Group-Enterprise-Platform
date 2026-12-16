@@ -15684,3 +15684,14 @@
 - `54db918745f8` fix(tia): enforce shared Foundation connection for request writes
 
 <!-- activity-event:push:54db918745f85d966f357a09822798758483b243 -->
+
+## 2026-12-16T21:21:48.411Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 54db918745f85d966f357a09822798758483b243
+- Base: main
+- Merged: false
+- Merge commit: 294967de2e3d762b0b320189576ee878ed22148c
+
+<!-- activity-event:pull_request:synchronize:5874270740:54db918745f85d966f357a09822798758483b243 -->

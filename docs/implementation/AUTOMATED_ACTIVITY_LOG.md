@@ -12470,3 +12470,14 @@
 - `bcf4354ffe98` test: assert trusted identity read closes postgres transaction
 
 <!-- activity-event:push:bcf4354ffe98edbaa87d2d5d5b39c2aa7cb943aa -->
+
+## 2026-12-16T18:50:02.129Z — PR #1625 opened: fix(foundation): close trusted identity reads within the repository UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bcf4354ffe98edbaa87d2d5d5b39c2aa7cb943aa
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5871855103:bcf4354ffe98edbaa87d2d5d5b39c2aa7cb943aa -->

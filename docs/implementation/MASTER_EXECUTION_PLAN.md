@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.03 — DEC-AUTH-004 current organization model and W1 raw-actor facade hardening (2026-12-14)
+**Version:** 4.04 — W1 D05 constructor-reachability census v5 (2026-12-16)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this PR increment:** `1a849dd520472899c730fac2eaddac373f3c45ce` (2026-12-14; after DEC-AUTH-004, organization baseline reconciliation and W1 raw-actor facade retirement)
+**Current main HEAD:** `bc18e8d33a566e610e23c46b0d3ff11bcb913f37` (2026-12-16; after W1 D05 alias-aware constructor-reachability census v5, PR #1596)
 **Latest application-code baseline:** `1a849dd520472899c730fac2eaddac373f3c45ce` (PR #1511 W1 Foundation raw-actor facade retirement; reference/test hardening only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -3941,3 +3941,19 @@ Exact-head evidence on e29c895ac3fec9e056b8f2fefe4331413df53754:
 - Project Activity Ledger #49688899822 — PASS.
 
 Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production Foundation binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.
+
+
+### 17.134 W1 D05 import-alias-aware constructor and factory reachability census v5 — 2026-12-16
+
+## W1 D05 constructor-reachability census v5 — PR #1596 (16 December 2026)
+
+- Merged PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1596
+- Merge commit / current main checkpoint: `bc18e8d33a566e610e23c46b0d3ff11bcb913f37`.
+- Exact PR head: `4c8a2542f587a5a9fc5c456074fe2c341a6a30f6`.
+- The census now resolves simple `from module import Symbol as Alias` bindings for authorizer service constructor and source-factory call candidates, preserves the source spelling, and emits schema v5.
+- Exact-head W1 D05 AST Census run #49691341188: PASS; the eight focused census tests passed. Artifact: `w1-d05-ast-audit-producer-census`.
+- Exact-head census result: 425 source files, 353 reference/test files, zero parse errors; 43 `require_scope` calls across 38 classes; 194 constructor candidates. The observed counts did not change after alias resolution. Only three target classes have source constructor candidates, all inside `build_foundation_group_tool_broker`; that factory has no source caller and one test/reference caller.
+- Exact-head TIA DB2-L AST Census #49691341245: PASS. Final Enterprise Batch #49691341325: PASS, 1,055 passed, zero failures/errors/skips. Project Activity Ledger #49691341209: PASS.
+- Post-merge W1 D05 Census #49691510336 and Project Activity Ledger #49691510116: PASS.
+- Static AST evidence only: local assignment aliases, re-export chains, reflection, decorators, dynamic dispatch, external loaders and runtime dependency containers may remain unresolved. No production composition or live Foundation authorizer binding is proven.
+- Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; 38 injected authorizer bindings remain unproven; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2. No W2, production composition, database cutover, provider, credential, permission, cloud resource or deployment is authorized by this increment.

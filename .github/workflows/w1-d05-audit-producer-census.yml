@@ -8,6 +8,7 @@ on:
       - "scripts/w1_audit_producer_census.py"
       - "tests/test_w1_audit_producer_census.py"
       - "docs/implementation/W1_D05_EC02_INJECTED_REQUIRE_SCOPE_CONSTRUCTION_TRACE_2026-12-15.md"
+      - "docs/implementation/W1_D05_AST_AUDIT_PRODUCER_CENSUS_2026-12-12.md"
       - ".github/workflows/w1-d05-audit-producer-census.yml"
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "scripts/w1_audit_producer_census.py"
       - "tests/test_w1_audit_producer_census.py"
       - "docs/implementation/W1_D05_EC02_INJECTED_REQUIRE_SCOPE_CONSTRUCTION_TRACE_2026-12-15.md"
+      - "docs/implementation/W1_D05_AST_AUDIT_PRODUCER_CENSUS_2026-12-12.md"
       - ".github/workflows/w1-d05-audit-producer-census.yml"
   workflow_dispatch:
 

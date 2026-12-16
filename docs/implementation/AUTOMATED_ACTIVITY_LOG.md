@@ -12462,3 +12462,11 @@
 - `f7c5bccbea9d` fix: close trusted identity reads within Foundation unit of work
 
 <!-- activity-event:push:f7c5bccbea9d816f911d7a91096e16e0cd9b179c -->
+
+## 2026-12-16T18:49:46.797Z — Push to refs/heads/fix/foundation-trusted-identity-read-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bcf4354ffe98` test: assert trusted identity read closes postgres transaction
+
+<!-- activity-event:push:bcf4354ffe98edbaa87d2d5d5b39c2aa7cb943aa -->

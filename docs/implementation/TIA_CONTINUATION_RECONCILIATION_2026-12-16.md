@@ -103,14 +103,23 @@ This checkpoint is a reconciliation artifact, not a phase exit, production appro
 
 ### PR #1530 freshness check
 
-PR #1530 has historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` (PostgreSQL conformance 495; Enterprise Batch 1,055; Activity Ledger success). Comparison with current main `cdea11025d35bb75efb107d4356cb0900e1c3e30` is DIVERGED: the PR head is 13 commits ahead and 79 commits behind. Its diff remains limited to the disposable logical-replication test, PostgreSQL workflow and DB3 documentation, but it must be rebased/refreshed and exact-head checks rerun before merge. A review comment was posted on PR #1530; it remains open and unmerged.
+PR #1530 had historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` (PostgreSQL conformance 495; Enterprise Batch 1,055; Activity Ledger success). Comparison with current main `25240f7b358c1f00acd7d2ce0fcf160b74e19164` was DIVERGED: 13 commits ahead / 82 behind. The stale PR was closed as superseded (not merged); its bounded test/workflow/doc slice was freshly ported and merged through PR #1590.
 
 
 ## 10. Post-merge current-main checkpoint — 16 December 2026
 
-- Current verified main: 51faca97709d394cda36cce463eda429c546dc7d (WP-E PR #1587 and shutdown-budget PR #1588 merged).
+- Current verified main: 25240f7b358c1f00acd7d2ce0fcf160b74e19164 (WP-E PRs #1587/#1588 and DB3 PR #1590 merged).
 - WP-E implementation head: e38e37e2420637a21bd520cc13b5070d6b5fcb19.
 - Exact-head acceptance: focused workflow #49683967629 (15 tests + Docker build); Final Enterprise Batch #49683967525 (1,055/1,055); PostgreSQL conformance #49683967636 (506/506); TIA Agent Runtime #49683967570; Audit Witness #49683967798; DB2-L AST Census #49683967836; D05 AST Census #49683967480; Activity Ledger #49683967484 — all PASS.
 - Follow-up Cloud Run shutdown-budget hardening merged in PR #1588; API grace is 8 seconds default / 9 seconds maximum, inside the documented 10-second Cloud Run SIGTERM window.
-- PR #1530 remains DIVERGED: 13 commits ahead / 79 behind current main; it must be refreshed and revalidated before merge.
+- PR #1530 was closed as superseded (not merged); it was 13 commits ahead / 82 behind current main. Fresh-main PR #1590 merged the bounded test slice.
 - Phase gates unchanged: W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 remain open.
+
+ 
+## DB3 logical-replication CI slice — 16 December 2026
+
+PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposable PostgreSQL 17 publisher/subscriber conformance test for initial snapshot, ordered INSERT/UPDATE/DELETE delivery, pause/resume catch-up, local identity-sequence non-replication and promotion-style sequence reseeding.
+
+Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
+
+This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.

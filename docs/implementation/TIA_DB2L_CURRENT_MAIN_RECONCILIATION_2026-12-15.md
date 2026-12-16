@@ -426,3 +426,12 @@ A future controlled restore drill must prove all of the following for its explic
 The evidence supports **dependency checks**, not a universal chronological order such as “restore Foundation first” or “restore TIA first.” The stores have separate commit boundaries, and their backup timestamps, retention, failure domains and recovery points have not been established as a coordinated set. Any eventual sequence must be derived from an approved recovery-set manifest and tested against cross-store skew. Until then, all restore, replay, append-release and production cutover actions remain separately governed and fail-closed.
 
 This map is documentation-only. It does not create a backup, perform a restore, change a schema, select a provider, authorize replication, release quarantine, or establish W1/#521 or TIA #455 acceptance.
+
+ 
+## DB3 logical-replication CI slice — 16 December 2026
+
+PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposable PostgreSQL 17 publisher/subscriber conformance test for initial snapshot, ordered INSERT/UPDATE/DELETE delivery, pause/resume catch-up, local identity-sequence non-replication and promotion-style sequence reseeding.
+
+Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
+
+This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.

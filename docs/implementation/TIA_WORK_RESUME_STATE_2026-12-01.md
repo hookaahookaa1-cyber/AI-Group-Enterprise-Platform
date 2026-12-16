@@ -2217,7 +2217,7 @@ Exact-head evidence: TIA Runtime 242 passed; Final Enterprise Batch 1,055 passed
  
 ## Current continuation checkpoint — 16 December 2026
 
-This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `51faca97709d394cda36cce463eda429c546dc7d` (PR #1588 merged).
+This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `25240f7b358c1f00acd7d2ce0fcf160b74e19164` (PR #1590 merged).
 
 - W0 ACTIVE / NOT CLOSED.
 - W1/#521 OPEN / BLOCKING W2. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 durable denial-gap remain OPEN. W2–W7 NOT ACCEPTED.
@@ -2225,7 +2225,7 @@ This section supersedes historical status statements above where they conflict w
 - ADR-003 already approves Cloud Run as the initial runtime target. D02 owns technical runtime/API/worker composition; D01 owns operational coordination/readiness; Foundation owns identity/authorization/approvals/governed secrets. Actual external GCP environment and deployed composition remain UNKNOWN.
 - WP-E local/CI packaging merged in PR #1587 as `cdea11025d35bb75efb107d4356cb0900e1c3e30`; follow-up Cloud Run shutdown-budget hardening merged in PR #1588 as `51faca97709d394cda36cce463eda429c546dc7d`. PR #1588 exact-head #49684586483 passed 16 focused tests + Docker build; Final Enterprise Batch #49684586569 passed 1,055 tests; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded. API shutdown is now 8 seconds default / 9 seconds maximum.
 - The new API/worker commands require explicit trusted factory injection. No production factory, PostgreSQL TIA worker composition, cloud resource, credential, billing, IAM grant, provider activation or deployment is included.
-- PR #1530 remains open but diverged: 13 commits ahead / 77 behind current main; do not merge before refresh/rebase and exact-head CI.
+- PR #1530 was closed as superseded (not merged): 13 commits ahead / 82 behind current main. Fresh-main PR #1590 merged the bounded CI slice.
 - Canonical reconciliation: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`; WP-E note: `docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md`.
 
  
@@ -2234,3 +2234,12 @@ This section supersedes historical status statements above where they conflict w
 PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`. The API runner now defaults Uvicorn graceful shutdown to 8 seconds and rejects values above 9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM period before SIGKILL. Exact-head validation on `55fb6cc29781e868534fe69506f5da00ff680180`: TIA Portable Runtime #49684586483 passed 16 tests and Docker build; Final Enterprise Batch #49684586569 passed 1,055/1,055; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded.
 
 This is lifecycle hardening only. It does not instantiate production API/worker factories or authorize deployment, GCP resources, IAM/secret bindings, credentials, billing or provider activation. W0/W1/DB2-L/TIA production gates remain unchanged.
+
+ 
+## DB3 logical-replication CI slice — 16 December 2026
+
+PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposable PostgreSQL 17 publisher/subscriber conformance test for initial snapshot, ordered INSERT/UPDATE/DELETE delivery, pause/resume catch-up, local identity-sequence non-replication and promotion-style sequence reseeding.
+
+Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
+
+This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.

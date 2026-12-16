@@ -879,7 +879,7 @@ The Owner decision in #1575 remains open. No product-requirement write API is au
 
 ## Continuation reconciliation — 16 December 2026
 
-The current continuation checkpoint is `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`. Verified `main` baseline is `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585). The 16-Dec W1 D05 EC-02 revalidation is evidence-only: default ASGI app has no injected Foundation/TIA/services; TIA routes are opt-in; the TIA agent runtime is a SQLite reference composition without lifecycle ownership; the 38 Group OS `require_scope` ports remain unbound in the bounded source review; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External hosting wiring remains UNKNOWN, not disproven.
+The current continuation checkpoint is `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`. Verified `main` baseline at this checkpoint is `25240f7b358c1f00acd7d2ce0fcf160b74e19164` (PR #1590 merged). The 16-Dec W1 D05 EC-02 revalidation is evidence-only: default ASGI app has no injected Foundation/TIA/services; TIA routes are opt-in; the TIA agent runtime is a SQLite reference composition without lifecycle ownership; the 38 Group OS `require_scope` ports remain unbound in the bounded source review; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External hosting wiring remains UNKNOWN, not disproven.
 
 W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 remain open. The product-requirement assessment API is read-only and the Owner decision #1575 remains pending. WP-E must not default to the empty health/OpenAPI-only ASGI app. Local/CI packaging is permitted under ADR-003; explicit trusted factories are required, and no production composition or deployment is claimed. No production composition, migration, credential, provider call, external data transfer or deployment is authorized. See the reconciliation document for source-backed details and next sequence.
 
@@ -902,3 +902,12 @@ PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`: https://github.co
 PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`. The API runner now defaults Uvicorn graceful shutdown to 8 seconds and rejects values above 9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM period before SIGKILL. Exact-head validation on `55fb6cc29781e868534fe69506f5da00ff680180`: TIA Portable Runtime #49684586483 passed 16 tests and Docker build; Final Enterprise Batch #49684586569 passed 1,055/1,055; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded.
 
 This is lifecycle hardening only. It does not instantiate production API/worker factories or authorize deployment, GCP resources, IAM/secret bindings, credentials, billing or provider activation. W0/W1/DB2-L/TIA production gates remain unchanged.
+
+ 
+## DB3 logical-replication CI slice — 16 December 2026
+
+PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposable PostgreSQL 17 publisher/subscriber conformance test for initial snapshot, ordered INSERT/UPDATE/DELETE delivery, pause/resume catch-up, local identity-sequence non-replication and promotion-style sequence reseeding.
+
+Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
+
+This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.

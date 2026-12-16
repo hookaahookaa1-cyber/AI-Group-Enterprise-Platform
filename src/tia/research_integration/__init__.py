@@ -25,6 +25,13 @@ from .planner import (
     TIAResearchCoveragePlanBuilder,
     TIAResearchPlanDraft,
 )
+from .layered_plan import (
+    ResearchLayer,
+    ResearchLayerTask,
+    ResearchTaskDisposition,
+    TIALayeredResearchPlanBuilder,
+    TIALayeredResearchPlanDraft,
+)
 from .link_models import ResearchProjectLink
 from .link_repository_port import ResearchProjectLinkConflict, ResearchProjectLinkRepository, ResearchProjectLinkRepositoryError
 from .link_repository import SQLiteResearchProjectLinkRepository
@@ -38,6 +45,8 @@ __all__ = [
     "TIAResearchCoverageReadError",
     "ResearchCoverageRequirement", "ResearchCoverageState",
     "ResearchGeographyRole", "TIAResearchCoveragePlanBuilder", "TIAResearchPlanDraft",
+    "ResearchLayer", "ResearchLayerTask", "ResearchTaskDisposition",
+    "TIALayeredResearchPlanBuilder", "TIALayeredResearchPlanDraft",
     "ResearchReadOutcome",
     "ResearchReadPage",
     "ResearchProjectLink",

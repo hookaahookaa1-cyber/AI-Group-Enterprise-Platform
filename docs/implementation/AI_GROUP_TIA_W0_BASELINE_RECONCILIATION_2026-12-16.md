@@ -323,3 +323,15 @@ The next revision must:
 - recalculate the weighted progress using the same scoring rules.
 
 **No W0–W7 gate is closed by this document.**
+
+---
+## Delegated W0 domain decision records preserved — 16 December 2026
+
+Three stale 9 December documentation PRs have been ported to canonical files in PR #1627:
+- #1258 → `W0_D05_D06_READ_COMPLETENESS_DECISION_2026-12-09.md`
+- #1261 → `TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_DECISION_2026-12-09.md`
+- #1260 → `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md`
+
+The W0 exit checklist PR #1259 contained the 9 December status refresh and D02 conditional reviews of #1258/#1261. Its unique information is preserved in the current checklist and the source-register addendum. These PRs are to be closed as superseded only after PR #1627 merges.
+
+**Decision boundary:** all three records are limited to delegated internal design/policy and implementation planning. No runtime, schema, API, provider, external transfer, permission, supplier contact, inventory allocation or production behavior is authorized. All corresponding W0 evidence remains open.

@@ -157,3 +157,60 @@ The exact-name construction search for all three classes finds test constructors
 The audit sinks above are service-specific injected ports. Their presence does not prove a Foundation audit append, durable acknowledgement, read-back, quarantine or recovery path. Likewise, caller-side permission literals and test fixtures do not prove authoritative ACTIVE catalogue membership, role mappings, employee assignments, Business grants, or a Foundation-bound authorizer.
 
 **Disposition unchanged:** no D05 row is promoted; all 11 rows remain UNKNOWN / NOT_PROVABLE; 38 injected bindings remain unproven; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains open and W2 blocked. Evidence-only update; no runtime, database or external state change.
+
+ 
+### 8.4 Complete source-level require_scope callsite register — census v2
+
+The W1 D05 AST census v2 generated the following 43 source call expressions across 37 files. The source tree had 425 Python files and zero parse errors. This register is the persisted counterpart of the JSON artifact from census run #49687591943; the final exact-head census run #49687613684 also passed.
+
+| Source | Class.method | Classification | Actor expression | Permission expression | Scope expression |
+|---|---|---|---|---|---|
+| ai_group_platform/incident_workflow.py:64 | IncidentApplicationService._trusted | injected | trusted.principal.employee_id | permission | scope |
+| ai_group_platform/internal_notifications.py:190 | InternalNotificationService._actor | injected | trusted.principal.employee_id | self.PERMISSIONS["read"] | scope |
+| ai_group_platform/internal_notifications.py:217 | InternalNotificationService.transition | injected | trusted.principal.employee_id | self.PERMISSIONS[permission] | scope |
+| group_foundation/application.py:680 | FoundationApplication.check_scope_access_as | direct Foundation | employee_id | permission | scope |
+| group_operating_systems/finance/budget_service.py:36 | BudgetApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/finance/invoice_service.py:40 | InvoiceApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/finance/ledger_service.py:34 | SQLiteAccountingApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/finance/tax_service.py:35 | TaxEvidenceApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/hr/lifecycle_service.py:54 | HRLifecycleApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/hr/service.py:90 | HumanTalentProfileService._authorize | injected | trusted.principal.employee_id | permission | target_scope |
+| group_operating_systems/knowledge/learning_service.py:44 | LearningManagementApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/knowledge/service.py:41 | KnowledgeApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/legal/service.py:57 | LegalGovernanceApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/marketing/service.py:54 | MarketingApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/operations/query_service.py:119 | OperationsQueryApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[permission_key] | scope |
+| group_operating_systems/research/service.py:57 | ResearchIntelligenceApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/strategy/company_blueprint.py:303 | CompanyBlueprintApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[action] | scope |
+| group_operating_systems/strategy/service.py:43 | StrategyApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/strategy/venture_approved_draft_task_creation.py:163 | VentureApprovedDraftTaskCreationService.create_draft | injected | trusted.principal.employee_id | self.permission_ref | proposal.scope |
+| group_operating_systems/strategy/venture_approved_draft_task_creation.py:323 | VentureApprovedDraftTaskCreationService.create_draft | injected | trusted.principal.employee_id | self.task_creation.create_permission_ref | proposal.scope |
+| group_operating_systems/strategy/venture_classification.py:315 | VentureClassificationApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[action] | scope |
+| group_operating_systems/strategy/venture_evaluation.py:435 | VentureEvaluationApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[action] | scope |
+| group_operating_systems/strategy/venture_evaluation_report.py:432 | VentureEvaluationReportApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[action] | scope |
+| group_operating_systems/strategy/venture_intake.py:247 | VentureIntakeApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[action] | scope |
+| group_operating_systems/tasks/application.py:127 | TaskCreationApplicationService.create_task | injected | principal.employee_id | self.create_permission_ref | envelope.scope |
+| group_operating_systems/tasks/handoffs.py:590 | TaskHandoffApplicationService.create_handoff | injected | trusted.principal.employee_id | permission | source_scope |
+| group_operating_systems/tasks/handoffs.py:708 | TaskHandoffApplicationService._transition | injected | trusted.principal.employee_id | permission | scope |
+| group_operating_systems/tasks/lifecycle_application.py:176 | TaskLifecycleApplicationService.transition | injected | principal.employee_id | permission | scope |
+| group_operating_systems/tasks/outputs.py:410 | TaskOutputApplicationService._authorize | injected | trusted.principal.employee_id | permission | scope |
+| group_operating_systems/tasks/sla_clock.py:126 | SLATaskClockControlService.pause | injected | trusted.principal.employee_id | self.permission_refs["pause"] | record.scope |
+| group_operating_systems/tasks/sla_clock.py:157 | SLATaskClockControlService.resume | injected | trusted.principal.employee_id | self.permission_refs["resume"] | record.scope |
+| group_operating_systems/tasks/sla_dead_letter_governance.py:92 | SLAIncidentDeadLetterGovernanceService._authorize | injected | trusted.principal.employee_id | self.PERMISSIONS[action] | scope |
+| group_operating_systems/tasks/sla_review_reporting.py:103 | SLAReviewOperationalReportService.build | injected | trusted.principal.employee_id | self.permission_ref | scope |
+| group_operating_systems/tasks/sla_review_workflow.py:175 | SLAReviewCaseWorkflowService._authorize | injected | trusted.principal.employee_id | self.permission_refs[action] | scope |
+| group_operating_systems/tasks/sla_service.py:39 | TaskSLAApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/technology/service.py:45 | TechnologyOperationsApplicationService._authorize | injected | trusted.principal.employee_id | self.permission_refs[key] | scope |
+| group_operating_systems/tools/audit.py:503 | SQLiteGroupToolAuditReader.list_events | injected | trusted.principal.employee_id | self.permission_ref | scope |
+| group_operating_systems/tools/audit_anchor.py:98 | AuditChainAnchorCoordinator._authorize | injected | trusted.principal.employee_id | permission | Scope(self.group_id) |
+| group_operating_systems/tools/broker.py:357 | GroupToolBroker.invoke | GroupToolBroker adapter | trusted.principal.employee_id | manifest.required_permission_ref | task.scope |
+| group_operating_systems/tools/foundation_context.py:50 | FoundationGroupToolAuthorizer.require_scope | direct Foundation | actor_id | permission | scope |
+| group_operating_systems/tools/foundation_context.py:92 | FoundationAuditAppendWitnessAuthorizer.authorize | direct Foundation | employee_id | self.permission_ref | Scope(event.group_id, company_id=event.company_id, business_id=event.business_id) |
+| group_operating_systems/tools/foundation_context.py:102 | FoundationAuditAppendWitnessAuthorizer.authorize_envelope | direct Foundation | employee_id | self.permission_ref | Scope(str(envelope["group_id"]), company_id=envelope.get("company_id"), business_id=envelope.get("business_id")) |
+| group_operating_systems/workforce/agent_service.py:87 | AgentCapabilityProfileService._authorize | injected | trusted.principal.employee_id | permission | scope |
+
+**Interpretation:** 43 is a call-expression count, not a count of unique runtime service instances or proven production bindings. Two calls occur in VentureApprovedDraftTaskCreationService, two in InternalNotificationService, two in TaskHandoffApplicationService, two in SLATaskClockControlService and three direct Foundation calls occur in foundation_context.py. The 38 injected expressions are not proof that 38 authorizers are instantiated or Foundation-bound. The AST classifier is source-path/receiver-shape based.
+
+The report captures argument expressions, not evaluated permission IDs. In particular, values sourced from permission_refs, PERMISSIONS, permission_ref, permission or manifest.required_permission_ref require a concrete production composition and authoritative ACTIVE catalogue/grant evidence before they can be accepted. The actor expressions trusted.principal.employee_id and principal.employee_id are source expressions; only the service's runtime context-verifier wiring can establish their trust provenance.
+
+**Disposition unchanged:** all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.

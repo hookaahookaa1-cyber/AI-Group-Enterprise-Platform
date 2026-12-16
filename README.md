@@ -945,9 +945,9 @@ The approved planning weight is AI Group 60% / TIA 40%. Current provisional esti
 ---
 ## W0 evidence baseline — 16 December 2026
 
-Current main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. See [W0 Source-to-Code Baseline Reconciliation](docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
+Base main before the latest W0 traceability batch: `0f67adafc59de51366c268598ee55d2353cc191f`. See [W0 Source-to-Code Baseline Reconciliation](docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
 
-The review verifies 73/73 architecture IDs in the Owner capability register and Department-to-Architecture map. The base traceability matrix has 74 rows / 68 unique requirement IDs, six repeated IDs (TR-BASE-051..056), and 13 AD IDs without direct base-matrix references. W0 remains open pending primary-source restoration and exact source-to-code/test/operational evidence. PR #1625 fixed one PostgreSQL trusted-identity read transaction defect; W1 remains open and blocks W2. No production gate was closed.
+The review verifies 73/73 architecture IDs in the Owner capability register and Department-to-Architecture map. The corrected base traceability matrix has 72 rows / 72 unique TR-BASE IDs: six byte-identical duplicate copies for TR-BASE-051..056 were removed after explicit comparison, and four source-grounded internal trace keys TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 64/73; nine remaining architecture IDs have explicit conditional/requirement-elaboration dispositions and are not silently treated as N/A. W0 remains ACTIVE / NOT CLOSED pending those source-backed requirement gaps and exact source-to-code/test/operational evidence. W1 remains OPEN / BLOCKING W2.
 
 ---
 ## Current-main PR stack disposition — 16 December 2026
@@ -955,9 +955,9 @@ The review verifies 73/73 architecture IDs in the Owner capability register and 
 W0 decision consolidation merged as PR #1627; stale PRs #1258/#1260/#1261/#1259 were closed unmerged after their useful content was ported. Superseded #1623 was closed after #1625 merged. Ten older draft PRs remain open/non-mergeable and are not approved work. See the W0 baseline reconciliation §8 before acting on any old branch.
 
 ---
-## W1 D02 standalone authorization status — 16 December 2026
+## Historical W1 D02 standalone authorization status — superseded by merged PR #1629
 
-PR #1625 fixed the PostgreSQL trusted-identity read transaction leak. A separate D02 boundary correction is still pending: standalone `check_scope_access_as()` must not open its own transaction or accept STAGED. PR #1629 is open to require a durable COMMITTED receipt. W1 remains open and blocks W2.
+This section records the pre-#1629 state only. PR #1629 merged and restored COMMITTED-only standalone authorization per D02. W1 remains OPEN / BLOCKING W2 because production-reachable Foundation composition and a concrete protected-operation UoW are not proven.
 
 ---
 ## Final W1 D02 standalone authorization status — 16 December 2026
@@ -979,8 +979,12 @@ The next integrated W1 batch must establish the real Group API/worker compositio
 
 
 ---
+## Historical W0/W1 repository checkpoint after PR #1634 — 16 December 2026
+
+This historical checkpoint is superseded by the current W0 traceability integrity update below. PRs #1634 and #1635 subsequently merged; the current base-main SHA and exact check evidence are recorded in the W0 baseline register and TIA handover.
+
+
+---
 ## Latest W0/W1 repository checkpoint — 16 December 2026
 
-Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentation synchronization); latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
-
-PR #1623 closed unmerged/superseded; PRs #1625 and #1629 merged. The standalone PostgreSQL authorization/audit correction passed exact-head checks, with post-merge Activity Ledger and W1 D05 census also passing. This does not close W1: production-reachable Foundation composition, a concrete protected-operation UoW, full injected authorizer bindings, durable denial visibility and independent audit recovery remain open. W0 remains active; W2–W7 remain unaccepted; DB2-L #1358 and TIA production #455 remain gated.
+Base main before this W0 traceability batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1635 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger `49889166173` passed. The corrected traceability matrix has 72 rows / 72 unique keys, 64/73 direct AD mappings, and nine explicit remaining architecture-level requirement gaps. The five inception seed documents do not require restoration. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.

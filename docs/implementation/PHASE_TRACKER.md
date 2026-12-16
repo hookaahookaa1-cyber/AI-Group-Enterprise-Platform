@@ -4093,3 +4093,11 @@ Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentatio
 PR #1623 closed unmerged/superseded; PRs #1625 and #1629 merged. PR #1629 exact-head PostgreSQL Conformance passed 519; Final Enterprise Batch passed 1,055 D01–D09/shared tests (TIA excluded); Activity Ledger, DB2-L AST, W1 D05 AST, Workload Auth and EC-06 passed. Post-merge Activity Ledger and W1 D05 census passed.
 
 This closes only the standalone authorization correction, not W1. The protected-operation UoW, production-reachable composition, 38 injected authorizer bindings, 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility and independent audit recovery remain open. W0 remains ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.
+
+
+---
+## Repository checkpoint after PR #1634 — 16 December 2026
+
+`main` is `ffd75714caa809c690f76771c40aba3763b37d18` after the documentation-only W0 authority/supersession correction. The latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` runs were returned, so no post-merge CI pass is claimed.
+
+The five inception seed documents do not require restoration. Current maintained repository successor records govern execution. W0 remains active for successor-record traceability, including the six repeated TR-BASE keys, 13 AD IDs without direct base-matrix mapping, and stale per-AD evidence requiring refresh. W1 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 and TIA production #455 remain OPEN. This checkpoint does not change gate acceptance.

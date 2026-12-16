@@ -51,6 +51,9 @@ Each task ID is a deterministic SHA-256 digest over request ID/version, exact Gr
 - missing-geography blockers;
 - rejection of selected source IDs and execution-enabled tasks;
 - invalid/duplicate completion references;
-- rejection of self-referential and cyclic dependency graphs, including manually constructed drafts.
+- rejection of self-referential and cyclic dependency graphs, including manually constructed drafts;
+- exact six-layer completeness for every explicit geography-role/country requirement;
+- deterministic task identity and exact product binding;
+- rejection of cross-product and cross-geography dependency edges.
 
 Full repository and exact-head CI are required before merge. This increment does not close #1313, #521, #1358 or #455 and does not change any phase gate.

@@ -13884,3 +13884,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5872554515:c0cc4479d456f527148943baa9465aca140d546e -->
+
+## 2026-12-16T19:30:55.856Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a38e4c97a163` fix(tia): authorize candidate promotion before write transaction
+
+<!-- activity-event:push:a38e4c97a163139524a197c31ff9355147f3e514 -->

@@ -920,3 +920,14 @@ Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no p
 A developer-only runner and runbook now expose the existing deterministic Crude Fish Oil request-to-report acceptance scenario as one command: `python scripts/run_tia_mvp_sandbox.py`. The scenario reuses the existing fake discovery/website adapters, local test identity, in-memory SQLite repositories, approval-request test double, offer analysis, manual risk review and persisted report assertions. No second runtime, API, repository or commercial workflow was introduced. It uses synthetic fixtures only and does not start an HTTP server/worker, invoke an external provider, contact a supplier, dispatch an RFQ, or use production data/credentials. See `docs/implementation/TIA_MVP_SANDBOX_RUNBOOK.md`.
 
 **Evidence boundary:** this is an executable developer/test harness, not a live operating MVP. Local tests were not run in this repository-connected session. Exact-head Final Enterprise Batch and Project Activity Ledger checks passed; PR #1618 merged as `daa10f8feb76c37dd7f3e9018828979216e1caca`; post-merge Project Activity Ledger passed; W0 remains active, W1/#521 remains open and blocking W2, and TIA production/#455 remains gated. No phase acceptance, production readiness, provider activation, deployment or launch is claimed.
+
+
+## TIA internal commercial workspace — 2026-12-16
+
+PR #1620 merged to main as `c24ef55b762fede3dc142f2ce139f3bb0c249b8a`. Together with PR #1619, the Owner Dashboard now exposes the internal commercial journey: request intake, candidate acceptance/rejection, counterparty evidence and verification, RFQ draft and Foundation approval-request handoff, manual evidence-linked offer capture, explicit-input landed-cost/margin analysis, manual risk review, and persisted report API/UI presentation.
+
+Exact PR-head checks on `23ee1493b9ff15cfb0149b3a6f7379f69347baa4` all passed: dashboard E2E, dashboard build, Final Enterprise Batch, and both Project Activity Ledger checks. Post-merge Project Activity Ledger succeeded. Post-merge dashboard build and E2E push workflows were still in progress at documentation time; no post-merge result is claimed for them.
+
+**Evidence boundary:** the UI acceptance path uses deterministic browser API fixtures. It proves the browser workflow and request contracts, not a live Foundation/TIA deployment, real database persistence, supplier authenticity, external research, or production operation. Offer FX/logistics inputs are operator assumptions; missing costs remain incomplete; manual risk review is not legal/compliance clearance. RFQ approval handoff is internal only and does not dispatch a supplier RFQ or email.
+
+W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; production/#455 remains GATED. No production composition, provider activation, external data transfer, supplier contact, spend, migration/cutover, or deployment is authorized by this merge.

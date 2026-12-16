@@ -1510,6 +1510,8 @@ Baseline: `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`.
 
 ## 6.37 AD-037 — Owner approval and project-aligned architecture baseline (DEC-GROUP-009)
 
+**Traceability cross-reference:** TR-BASE-069. This is an internal repository trace key; it does not create a new original REQ identifier or imply implementation/acceptance.
+
 **Decision:** The Owner approved AD-037 on 7 December 2026. This entry supersedes the pending-proposal disposition in §6.36. The approved canonical specification is `docs/architecture/AD-037_UNIFIED_ENTERPRISE_COLLABORATION_COMMUNICATION_DIGITAL_WORKPLACE.md`.
 
 ### Approved architectural position
@@ -1759,6 +1761,8 @@ This entry records architecture recovery/approval and bounded source status. It 
 
 ### A. AD-042 — Unified Enterprise Quality Management, Assurance & Continuous Quality Improvement
 
+**Traceability cross-reference:** TR-BASE-070. This is an internal repository trace key; approved architecture scope is not proof of runtime or operational acceptance.
+
 **Owner disposition:** Approved as adapted to the Group architecture under DEC-GROUP-010.
 
 **Approved design coverage:** 9 functional domains, 18 logical functional-system capabilities and 36 logical record families; quality lifecycle and Q1–Q5 severity classification; nonconformity, root cause, CAPA and effectiveness verification; supplier/third-party quality; customer quality feedback; quality performance and management review.
@@ -1777,6 +1781,8 @@ This entry records architecture recovery/approval and bounded source status. It 
 
 ### B. AD-043 — Unified Enterprise Sustainability, ESG & Responsible Impact Management
 
+**Traceability cross-reference:** TR-BASE-071. It covers the approved sustainability/ESG scope, including energy, water and resource efficiency; the distinct AD-049 operating architecture remains unevidenced.
+
 **Owner disposition:** Approved as adapted to the Group architecture under DEC-GROUP-011. The complete Owner-supplied specification is now recovered; the earlier source limitation in §§6.39 and the traceability matrix is superseded as to title and design scope, but not as to implementation evidence.
 
 **Approved design coverage:** 9 functional domains, 18 logical functional-system capabilities and 36 logical record families covering sustainability governance/strategy, materiality, environmental and social impact, climate/carbon, resources, waste/circularity, human rights/responsible labour, supply chain/procurement, sustainable products/services, performance, disclosure, claims integrity and improvement.
@@ -1793,6 +1799,8 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Remaining proof:** inspect actual sustainability-related code, data sources, calculation methodology, materiality process, activity/jurisdiction applicability, evidence lineage, reporting/claims review and operating outcomes. Until then, do not claim ESG reporting, emissions measurement, supplier coverage or impact performance is operational.
 
 ### C. AD-044 — Unified Enterprise Innovation, Research & Experimentation Management
+
+**Traceability cross-reference:** TR-BASE-072. This internal key maps the approved innovation/research/experimentation scope; it does not imply approval for spend, providers, contracts or production.
 
 **Owner disposition:** Approved as adapted to the Group architecture under DEC-GROUP-012. The complete Owner-supplied specification is now recovered; the earlier source limitation in §§6.40 and the traceability matrix is superseded as to title and design scope, but not as to implementation evidence.
 
@@ -1954,6 +1962,8 @@ This entry records architecture recovery/approval and bounded source status. It 
 
 
 ## 6.46 AD-049 — Unified Enterprise Energy, Utilities, Environmental Sustainability & Resource Efficiency Management Architecture — 2026-12-07
+
+**Traceability cross-reference:** TR-BASE-071 maps the energy/resource-efficiency requirement scope within the approved AD-043 framework. This does not establish a dedicated AD-049 operating system, asset inventory or measured baseline.
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-049 row:
 - **Title:** Unified Enterprise Energy, Utilities, Environmental Sustainability & Resource Efficiency Management Architecture.
@@ -3294,6 +3304,8 @@ This addendum refreshes the earlier bounded AD-067 inventory against current mai
 
 ## 6.65 AD-068 — Unified Enterprise Mergers, Acquisitions, Strategic Investments & Corporate Development Management Architecture — 2026-12-07
 
+**Traceability disposition:** No direct TR-BASE row exists. Partial D07 business-case evidence is not an M&A, acquisition, equity-investment execution or portfolio-ownership requirement implementation.
+
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-068 row:
 - **Title:** Unified Enterprise Mergers, Acquisitions, Strategic Investments & Corporate Development Management Architecture.
 - **Summary:** mergers, acquisitions, strategic investments and corporate development.
@@ -3476,6 +3488,8 @@ This addendum refreshes the earlier bounded AD-069 assessment against current ma
 
 ## 6.67 AD-070 — Unified Enterprise Franchise, Business Licensing & Network Operations Management Architecture — 2026-12-07
 
+**Traceability disposition:** No direct TR-BASE row exists. Preserve this as an optional company-specific capability; no franchise/licensing activity or operating network is implied.
+
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-070 row:
 - **Title:** Unified Enterprise Franchise, Business Licensing & Network Operations Management Architecture.
 - **Summary:** franchise, business licensing and network operations.
@@ -3562,6 +3576,8 @@ This addendum refreshes the AD-070 source search and adjacent-test mapping again
 
 ## 6.68 AD-071 — Unified Enterprise Government, Public Sector & Institutional Relations Management Architecture — 2026-12-07
 
+**Traceability disposition:** No direct TR-BASE row exists. General government/public-sector opportunity research is not an institutional relationship lifecycle.
+
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-071 row:
 - **Title:** Unified Enterprise Government, Public Sector & Institutional Relations Management Architecture.
 - **Summary:** government, public-sector, institutional and official-authority relationships.
@@ -3646,6 +3662,8 @@ This addendum refreshes the AD-071 source and test mapping against current main.
 
 
 ## 6.69 AD-072 — Unified Enterprise Tender, Bid, Proposal & Competitive Opportunity Management Architecture — 2026-12-07
+
+**Traceability disposition:** No direct TR-BASE row exists. Partial TIA commercial workflow evidence is not complete tender discovery, compliance matrix, submission and outcome tracking.
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-072 row:
 - **Title:** Unified Enterprise Tender, Bid, Proposal & Competitive Opportunity Management Architecture.
@@ -4284,6 +4302,8 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 
 ## 6.83 AD-059 — Owner-approved simplified scope (2026-12-07)
 
+**Traceability cross-reference:** TR-BASE-073 maps only the Owner-approved risk-indicator, inconsistency detection, record/evidence/history linkage and qualified-review escalation scope. It does not establish screening, transaction monitoring, investigation, reporting or production operation.
+
 - **Purpose:** protect Group companies and transactions from fraud and financial-crime risks, including money-laundering and trade-related risks.
 - **Core capabilities:** identify risk indicators in counterparties and transactions; detect inconsistencies across invoices, payments and trade records; link findings to relevant parties and transactions; preserve evidence and review history; escalate cases for qualified review.
 - **Dependencies:** AD-016, AD-028 and AD-060. Reuse AD-017/018/021/029/030/036/038/056/057 where applicable; do not duplicate their records or authority.
@@ -4300,11 +4320,15 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 
 ## 6.85 AD-061 — responsible supply-chain and human-rights due-diligence evidence (2026-12-07)
 
+**Traceability disposition:** No direct TR-BASE row exists. The detailed AD-061 specification remains UNKNOWN / NOT VERIFIED; do not infer its risk-assessment, remediation or monitoring requirements from general D05 compliance primitives or AD-043.
+
 - **Evidence:** D05 DOS assigns responsible supply-chain and human-rights due diligence where relevant. D05 reference code supports scoped legal entities, contracts and compliance obligations with official-source evidence, qualified review, Owner approval and completion evidence.
 - **Gap:** the inspected code search did not establish a dedicated supplier/value-chain due-diligence workflow, risk assessment, remediation tracking or monitoring lifecycle. General compliance obligations are not proof of AD-061 implementation.
 - **Status:** related legal/compliance primitives exist in reference form; AD-061-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED. Applicability depends on actual entity, activity, jurisdiction and supply-chain role.
 
 ## 6.86 AD-062–AD-064 — IP rights, information integrity and crisis-management evidence (2026-12-07)
+
+**Traceability disposition:** AD-062 and AD-063 have no direct TR-BASE row; preserve them as separate requirement-elaboration gaps. Marketing rights verification and research source provenance are supporting primitives only, not complete architecture coverage. AD-064 remains separately assessed in its own evidence row.
 
 - **AD-062:** D08 Marketing records creative-asset rights evidence and blocks approval without verified usage rights. A Group-wide IP/intangible-asset register and lifecycle were not established in the inspected scope.
 - **AD-063:** D03 Research defines source trust, licensing, provenance and evidence-integrity controls. A dedicated disinformation/coordinated-influence risk workflow was not established in the inspected scope.

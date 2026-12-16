@@ -22,7 +22,8 @@ def request(**overrides):
         supplier_countries=("Peru", "Morocco", "Mauritania"),
         origin_countries=("Peru",),
         buyer_country="China",
-        destination_country="Shanghai",
+        destination_country="China",
+        destination_ports=("Shanghai",),
         transit_countries=("Panama",),
         annual_quantity_tonnes=Decimal("1000"),
         created_by="employee:owner",
@@ -52,7 +53,7 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
                 ("supplier", "Mauritania"),
                 ("origin", "Peru"),
                 ("buyer", "China"),
-                ("destination", "Shanghai"),
+                ("destination", "China"),
                 ("transit", "Panama"),
             },
         )

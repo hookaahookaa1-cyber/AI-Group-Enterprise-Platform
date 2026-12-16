@@ -1045,15 +1045,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(1, len(candidates))
         candidate_id = candidates[0].candidate_id
 
-        counterparty = tia.create_counterparty_as(context, CounterpartyProfile(
-            counterparty_id="CP-TIA-PG-001",
-            scope=scope,
-            legal_name="Acme Grain Trading LLC",
-            country="United Arab Emirates",
-            roles=(CounterpartyRole.SUPPLIER,),
-            source_refs=(candidates[0].source_url, candidates[0].website_url),
-            website_url="https://supplier.example",
-        ))
+        candidate_id = candidates[0].candidate_id
+        accepted_candidate, counterparty = tia.decide_discovery_candidate_as(
+            context, request_id=request.request_id, candidate_id=candidate_id,
+            business_id="BUS-001", decision="accept",
+        )
+        self.assertEqual("accepted", accepted_candidate.status.value)
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),

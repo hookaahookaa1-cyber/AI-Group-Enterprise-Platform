@@ -15573,3 +15573,11 @@
 - `c0b11635d9a5` refactor(tia): depend on counterparty and request repository ports
 
 <!-- activity-event:push:c0b11635d9a5c2ef87ed7b3f4608331eebeb1538 -->
+
+## 2026-12-16T21:10:21.789Z — Push to refs/heads/tia/driver-neutral-service-contracts-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e1de13cd2a5e` refactor(tia): decouple offer intake from SQLite repositories
+
+<!-- activity-event:push:e1de13cd2a5e3e6e351c5f4e487bb4c1560328d8 -->

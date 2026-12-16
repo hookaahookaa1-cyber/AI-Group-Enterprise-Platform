@@ -4113,3 +4113,9 @@ Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The cor
 ## Post-PR #1636 W0 current-main checkpoint — 16 December 2026
 
 Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. TRACEABILITY_MATRIX: 73 rows / 73 unique keys, 66/73 direct AD mappings, seven source-backed requirement-elaboration gaps (AD-061/062/063/068/070/071/072). W0 source register now records direct trace-key cross-references for TR-BASE-069..073 and no-inference dispositions for the remaining seven. PR #1636 exact-head checks passed; no post-merge push runs were returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+---
+## Post-PR #1637 W0 source/test evidence checkpoint — 16 December 2026
+
+Current main: `922571cee68457f29c30a75c0e8de55cb8ca2c95`. W0 source register §6.151 records bounded source/test evidence for AD-061/062/063/068/072 and bounded negative-search results for AD-070/071. Partial D05/D08/D03/D07/TIA capabilities are not full architecture implementations. Seven direct AD gaps remain; no new requirement rows were invented. PR #1637 exact-head checks passed; no post-merge push run was returned. W0 remains ACTIVE / NOT CLOSED.

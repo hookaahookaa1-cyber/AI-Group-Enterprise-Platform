@@ -831,6 +831,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
     def test_tia_request_write_and_foundation_action_audit_share_exact_postgres_uow(self):
         tia, context, requests, request = self._compose_postgres_tia_request_application()
         created = tia.create_trade_request_as(context, request)
+        assert_connection_idle("after TradeRequest creation")
         self.assertEqual(EMPLOYEE, created.created_by)
         self.assertEqual(created, requests.get(created.request_id))
         events = self.repository.list_audit_events(
@@ -960,6 +961,14 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             research_project_links=project_links,
         )
         tia = composition.tia_application
+
+        def assert_connection_idle(label):
+            self.assertEqual(
+                0, self.connection.info.transaction_status,
+                f"PostgreSQL connection must be idle {label}",
+            )
+
+        assert_connection_idle("after application composition")
         self.assertTrue(all(
             repository.connection is self.connection
             for repository in composition.repositories.values()
@@ -1029,20 +1038,24 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             target=TradeRequestStatus.READY_FOR_DISCOVERY,
             expected_version=created.version, occurred_at=NOW,
         )
+        assert_connection_idle("after first TradeRequest transition")
         discovering = tia.transition_trade_request_as(
             context, request_id=ready.request_id, business_id="BUS-001",
             target=TradeRequestStatus.IN_DISCOVERY,
             expected_version=ready.version, occurred_at=NOW,
         )
+        assert_connection_idle("after second TradeRequest transition")
         discovery_result = tia.run_discovery_as(
             context, request_id=discovering.request_id,
             business_id="BUS-001", adapter=FakeDiscoveryAdapter(),
         )
         self.assertEqual(1, discovery_result.accepted_count)
+        assert_connection_idle("after discovery ingestion")
         candidates = tia.list_discovery_candidates_as(
             context, request_id=request.request_id, business_id="BUS-001",
         )
         self.assertEqual(1, len(candidates))
+        assert_connection_idle("after discovery candidate listing")
         candidate_id = candidates[0].candidate_id
 
         candidate_id = candidates[0].candidate_id
@@ -1051,11 +1064,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             business_id="BUS-001", decision="accept",
         )
         self.assertEqual("accepted", accepted_candidate.status.value)
+        assert_connection_idle("after discovery candidate acceptance")
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
         )
         self.assertTrue(evidence)
+        assert_connection_idle("after website evidence capture")
         legal_evidence = next(item for item in evidence if item.claim_key == "legal_identity")
         export_evidence = next(item for item in evidence if item.claim_key == "export_activity")
 
@@ -1070,6 +1085,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             reviewed_at=NOW,
         )
         self.assertEqual(VerificationOutcome.CONFIRMED, verification.outcome)
+        assert_connection_idle("after verification recording")
 
         rfq = tia.create_rfq_as(context, RFQDraft(
             rfq_id="RFQ-TIA-PG-001",
@@ -1088,16 +1104,19 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             reply_by="2026-12-20T12:00:00+00:00",
             status=RFQStatus.DRAFT,
         ))
+        assert_connection_idle("after RFQ creation")
         submitted_rfq = tia.submit_rfq_for_approval_as(
             context, rfq_id=rfq.rfq_id,
             business_id="BUS-001", occurred_at=NOW,
         )
         self.assertEqual(RFQStatus.READY_FOR_APPROVAL, submitted_rfq.status)
+        assert_connection_idle("after RFQ approval submission")
         with self.repository.transaction():
             approval = self.repository.get_approval_request(
                 submitted_rfq.approval_request_id,
             )
         self.assertEqual(ApprovalRequestStatus.SUBMITTED, approval.status)
+        assert_connection_idle("after approval request read-back")
 
         offer = tia.receive_offer_as(context, Offer(
             offer_id="OFF-TIA-PG-001",
@@ -1119,6 +1138,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             valid_until="2027-01-31",
             payment_terms="Letter of credit at sight",
         ))
+        assert_connection_idle("after offer intake")
         analysis = tia.analyze_offers_as(
             context,
             scenarios=(LandedCostScenario(
@@ -1142,6 +1162,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertTrue(analysis.scenarios)
         self.assertEqual(EMPLOYEE, analysis.analyst_id)
+        assert_connection_idle("after commercial analysis")
 
         risk_review = tia.record_offer_risk_review_as(
             context,
@@ -1157,6 +1178,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             reviewed_at=NOW,
         )
         self.assertEqual(offer.offer_id, risk_review.offer_id)
+        assert_connection_idle("after risk review")
 
         report = tia.generate_report_as(
             context, request_id=request.request_id,
@@ -1167,7 +1189,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 report.report_id, business_id="BUS-001",
             )
         self.assertEqual(report, persisted_report)
+        assert_connection_idle("after report read-back")
         self.assertEqual(EMPLOYEE, report.generated_by)
+        assert_connection_idle("after report generation")
 
         actions = {
             event.action for event in self.repository.list_audit_events()

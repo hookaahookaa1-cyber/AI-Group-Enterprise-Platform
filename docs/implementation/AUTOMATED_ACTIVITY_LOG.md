@@ -7824,3 +7824,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5855465358:665f65a5199f999ee30f66fde4dda1ab56fbead0 -->
+
+## 2026-12-16T00:52:37.792Z — Push to refs/heads/w1/require-scope-ast-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `346fc65d4f9c` fix(w1): classify Foundation tool adapters as direct access
+
+<!-- activity-event:push:346fc65d4f9cdc0fa9c9d1569a391b27166b7218 -->

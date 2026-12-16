@@ -4027,3 +4027,17 @@ Owner confirmed:
 **PR #1623:** remains OPEN and not mergeable by acceptance evidence yet: PostgreSQL Conformance failed with 518 passed / 1 failed in `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`; the exception was `AuditAppendNotConfirmedError`. Other exact-head checks passed. Do not merge before correction and a complete exact-head required-check pass.
 
 Next accepted transition requires evidence and authority sign-off, not merely green CI.
+
+---
+## W0 Batch 0 evidence reconciliation — current main 16 December 2026
+
+- Exact main SHA: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`.
+- New evidence register: `docs/implementation/AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md`.
+- AD catalogue coverage: 73/73 IDs in Owner reconciliation; 73/73 in Department-to-Architecture Traceability.
+- Requirement matrix: 74 rows, 68 unique TR-BASE IDs; IDs 051–056 each duplicated; 60/73 AD IDs directly referenced, 13 missing direct mapping.
+- W0 source register latest AD-specific addendum §6.150 (AD-015, 10 Dec); W0 Exit Readiness Checklist dated 7 Dec. Both require current-main reconciliation.
+- Primary source specs named by README are not readable in the current Project Files listing; restore them before full source sign-off.
+- PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; exact-head PostgreSQL, Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, workload-auth and EC-06 tests passed. Post-merge Activity Ledger and W1 D05 census passed. PR #1623 closed unmerged as superseded.
+- This is a narrow W1 correction, not W1 closure. W0 ACTIVE; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.
+
+Provisional progress unchanged: AI Group 25%; TIA product 55%; TIA operational readiness 10%; TIA composite ~42%; total programme ~32%. Confidence low–medium pending evidence-grade package weighting.

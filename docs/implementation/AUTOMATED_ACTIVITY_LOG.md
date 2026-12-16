@@ -9475,3 +9475,11 @@
 - `2725f6ae5c0e` fix(tia): reject cyclic layered research plans
 
 <!-- activity-event:push:2725f6ae5c0e46a13a7299c8fd6eeb3ae1c8b469 -->
+
+## 2026-12-16T05:48:27.253Z — Push to refs/heads/tia/layered-plan-dag-integrity-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd8b86220e1d` test(tia): cover layered plan DAG integrity
+
+<!-- activity-event:push:fd8b86220e1d1688f1e3701d64e572b79973717a -->

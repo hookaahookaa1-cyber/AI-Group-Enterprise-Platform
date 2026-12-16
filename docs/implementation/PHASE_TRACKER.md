@@ -4101,3 +4101,9 @@ This closes only the standalone authorization correction, not W1. The protected-
 `main` is `ffd75714caa809c690f76771c40aba3763b37d18` after the documentation-only W0 authority/supersession correction. The latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge `push` runs were returned, so no post-merge CI pass is claimed.
 
 The five inception seed documents do not require restoration. Current maintained repository successor records govern execution. W0 remains active for successor-record traceability, including the six repeated TR-BASE keys, 13 AD IDs without direct base-matrix mapping, and stale per-AD evidence requiring refresh. W1 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 and TIA production #455 remain OPEN. This checkpoint does not change gate acceptance.
+
+
+---
+## W0 traceability integrity checkpoint — 16 December 2026
+
+Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected traceability matrix has 72 rows / 72 unique TR-BASE IDs; six byte-identical duplicate copies (TR-BASE-051..056) were removed after comparison, and four approved-spec mappings (TR-BASE-069..072) were added. Direct AD mapping is 64/73; nine remaining architecture-level requirement gaps are explicitly dispositioned in the W0 baseline register §5.1. No requirement was invented and no AD was marked N/A. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.

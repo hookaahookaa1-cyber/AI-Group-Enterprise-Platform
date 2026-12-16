@@ -8559,3 +8559,11 @@
 - `a105e6e6b427` test(w1): cover aliased authorizer constructors and factories
 
 <!-- activity-event:push:a105e6e6b4274ba67c3c6e1aa3a59d1197e95fd3 -->
+
+## 2026-12-16T01:16:44.474Z — Push to refs/heads/w1/authorizer-import-alias-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `835a48e50530` docs(w1): document import-alias reachability census v5
+
+<!-- activity-event:push:835a48e5053053b15f35a077a31dcfe971ed038e -->

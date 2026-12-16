@@ -1,5 +1,6 @@
 """PostgreSQL Foundation workforce write repository and cross-store UoW tests."""
 import os
+import time
 import unittest
 from dataclasses import replace
 from uuid import uuid4
@@ -38,7 +39,7 @@ from group_foundation.repository import (
 from group_foundation.workforce_identity import (
     FoundationActiveWorkforceAssignmentVerifier, IdentityLifecycleService,
 )
-from group_foundation.trusted_identity import ExternalIdentityBinding, IdentitySession
+from group_foundation.trusted_identity import AuthenticationError, ExternalIdentityBinding, IdentitySession, VerifiedIdentityClaims
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
     AgentCompetencyEvidence, AgentEvidenceStatus,
@@ -352,6 +353,62 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIs(app.identity_bindings, self.repository.identity_binding_store)
         self.assertIs(app.sessions, self.repository.identity_session_store)
         self.assertEqual(0, self.connection.info.transaction_status)
+
+    def test_foundation_application_authenticates_fails_closed_without_audit_receipt_and_revokes_on_postgres(self):
+        self.seed_workforce()
+        self.seed_permission()
+        issuer = "https://workload.example"
+        audience = "tia-workload"
+        subject = "virtual-agent-subject"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+
+        class VerifiedCredential:
+            def verify(self, credential):
+                now = int(time.time())
+                return VerifiedIdentityClaims(
+                    issuer=issuer,
+                    subject=subject,
+                    audience=audience,
+                    issued_at=now - 1,
+                    expires_at=now + 300,
+                    credential_id=f"credential:{credential}",
+                )
+
+        app = FoundationApplication(
+            self.repository,
+            workload_credential_verifier=VerifiedCredential(),
+            workload_expected_issuer=issuer,
+            workload_expected_audience=audience,
+        )
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        context = app.authenticate_virtual_agent(
+            "one-time-credential", role_id="ROLE-001", scope=scope,
+        )
+        self.assertEqual(EMPLOYEE, context.principal.employee_id)
+        self.assertEqual("IDENT-001", context.principal.principal_id)
+        self.assertIsNotNone(context.session_id)
+
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
+        app.revoke_current_session_as(
+            context, reason="postgres_workload_authorization_acceptance",
+        )
+
+        session = app.sessions.get(context.session_id)
+        self.assertIsNotNone(session)
+        self.assertFalse(session.active)
+        actions = [event.action for event in self.repository.list_audit_events()]
+        self.assertIn("identity.workload.authentication.success", actions)
+        self.assertNotIn(PERMISSION, actions)
+        self.assertIn("identity_session.revoke_self", actions)
+
+        with self.assertRaises(AuthenticationError):
+            app.resume_session(context.session_id)
+        self.connection.commit()
 
     def test_foundation_application_rejects_postgres_composition_inside_caller_transaction(self):
         self.connection.execute("BEGIN")

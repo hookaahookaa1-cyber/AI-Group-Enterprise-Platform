@@ -450,6 +450,6 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
 
   await page.getByLabel("Additional open items (one per line)").fill("Confirm original quotation");
   await page.getByRole("button", { name: "Generate persisted report" }).click();
-  await expect(page.getByText("RPT-COMM-1")).toBeVisible();
+  await expect(page.locator(".tia-report").getByText(/RPT-COMM-1/)).toBeVisible();
   await expect(page.getByText("Synthetic test data only")).toBeVisible();
 });

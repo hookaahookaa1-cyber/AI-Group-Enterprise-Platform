@@ -9163,3 +9163,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49712560499:1:success -->
+
+## 2026-12-16T03:47:30.719Z — PR #1602 closed: docs(tia): reconcile capability-led intake against current source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e41ee031d2dabf651c718f85c7bd35d6e62c69d
+- Base: main
+- Merged: true
+- Merge commit: 31f1f58f9bfdd84c83f4b7146bafd35f72be2264
+
+<!-- activity-event:pull_request:closed:5857417094:7e41ee031d2dabf651c718f85c7bd35d6e62c69d -->

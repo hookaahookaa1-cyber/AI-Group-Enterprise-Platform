@@ -14355,3 +14355,11 @@
 - `9aaa31320c33` docs: update W0 source addendum traceability counts
 
 <!-- activity-event:push:9aaa31320c330ac27ed13d6756e9d0bcca4dd2f4 -->
+
+## 2026-12-16T19:52:24.357Z — Push to refs/heads/docs/w0-traceability-integrity-and-ad-disposition-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bddff42343a6` docs: deduplicate trace rows and map approved AD specifications
+
+<!-- activity-event:push:bddff42343a6ad542522bdfe47e6f8e8532b4e3e -->

@@ -895,3 +895,10 @@ PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`: https://github.co
 - The worker runner requires `AI_GROUP_TIA_WORKER_FACTORY` to return an object with `worker.run_once` and `close()`. It does not create stores, Foundation identity, permissions, audit sinks or providers.
 - Exact-head focused workflow #49683967629 passed 15 tests and built the OCI image. Final Enterprise Batch #49683967525 passed 1,055/1,055; PostgreSQL conformance #49683967636 passed 506/506; TIA Agent Runtime #49683967570, Audit Witness #49683967798, D05 Census #49683967480, DB2-L AST Census #49683967836 and Activity Ledger #49683967484 succeeded.
 - This does not supply a production API/worker factory or establish a production composition. DB2-L/#1358 and W1/#521 remain open; no GCP resources, credentials, billing, IAM grants, provider activation or deployment occurred.
+
+ 
+## Cloud Run shutdown-budget hardening — PR #1588 — 16 December 2026
+
+PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`. The API runner now defaults Uvicorn graceful shutdown to 8 seconds and rejects values above 9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM period before SIGKILL. Exact-head validation on `55fb6cc29781e868534fe69506f5da00ff680180`: TIA Portable Runtime #49684586483 passed 16 tests and Docker build; Final Enterprise Batch #49684586569 passed 1,055/1,055; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded.
+
+This is lifecycle hardening only. It does not instantiate production API/worker factories or authorize deployment, GCP resources, IAM/secret bindings, credentials, billing or provider activation. W0/W1/DB2-L/TIA production gates remain unchanged.

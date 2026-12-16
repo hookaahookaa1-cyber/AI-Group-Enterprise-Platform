@@ -7805,3 +7805,11 @@
 - `d4cbaa95c5d5` test(w1): assert audit census schema version
 
 <!-- activity-event:push:d4cbaa95c5d5890a7167c3d6841a960ca103a369 -->
+
+## 2026-12-16T00:51:51.190Z — Push to refs/heads/w1/require-scope-ast-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `665f65a5199f` ci(w1): trigger census for source trace updates
+
+<!-- activity-event:push:665f65a5199f999ee30f66fde4dda1ab56fbead0 -->

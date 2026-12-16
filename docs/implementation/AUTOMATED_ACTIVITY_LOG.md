@@ -7157,3 +7157,13 @@
 - `51faca97709d` fix(runtime): bound API shutdown to Cloud Run grace period
 
 <!-- activity-event:push:51faca97709d394cda36cce463eda429c546dc7d -->
+
+## 2026-12-16T00:35:29.565Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7754736741
+- First line: Follow-up WP-E shutdown hardening merged as PR #1588 / main commit `51faca97709d394cda36cce463eda429c546dc7d`: API graceful shutdown now defaults to 8 seconds and is bounded to 1–9 seconds, leaving margin inside Cloud Run's documented 10-se
+
+<!-- activity-event:comment:7754736741 -->

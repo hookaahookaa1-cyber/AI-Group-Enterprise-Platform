@@ -11402,3 +11402,11 @@
 - `b81389ec9111` fix(tia): align risk inputs with domain enums
 
 <!-- activity-event:push:b81389ec9111d009820503180ffd518b4947f5a8 -->
+
+## 2026-12-16T16:35:29.470Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9e202c92300` feat(tia): expose existing offer analysis and reporting APIs
+
+<!-- activity-event:push:c9e202c92300a10585ddba2182cda0b0b650c5d1 -->

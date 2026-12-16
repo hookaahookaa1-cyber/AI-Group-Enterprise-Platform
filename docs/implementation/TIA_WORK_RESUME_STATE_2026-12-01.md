@@ -2227,3 +2227,10 @@ This section supersedes historical status statements above where they conflict w
 - The new API/worker commands require explicit trusted factory injection. No production factory, PostgreSQL TIA worker composition, cloud resource, credential, billing, IAM grant, provider activation or deployment is included.
 - PR #1530 remains open but diverged: 13 commits ahead / 77 behind current main; do not merge before refresh/rebase and exact-head CI.
 - Canonical reconciliation: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`; WP-E note: `docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md`.
+
+ 
+## Cloud Run shutdown-budget hardening — PR #1588 — 16 December 2026
+
+PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`. The API runner now defaults Uvicorn graceful shutdown to 8 seconds and rejects values above 9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM period before SIGKILL. Exact-head validation on `55fb6cc29781e868534fe69506f5da00ff680180`: TIA Portable Runtime #49684586483 passed 16 tests and Docker build; Final Enterprise Batch #49684586569 passed 1,055/1,055; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded.
+
+This is lifecycle hardening only. It does not instantiate production API/worker factories or authorize deployment, GCP resources, IAM/secret bindings, credentials, billing or provider activation. W0/W1/DB2-L/TIA production gates remain unchanged.

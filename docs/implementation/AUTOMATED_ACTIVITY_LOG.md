@@ -11067,3 +11067,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49844556814:1:success -->
+
+## 2026-12-16T16:21:18.637Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `557dd8e90ad8` docs(tia): describe Foundation-scoped owner workspace
+
+<!-- activity-event:push:557dd8e90ad8a50c8f1fbf6368f97ec8d566f183 -->

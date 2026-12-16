@@ -8567,3 +8567,14 @@
 - `835a48e50530` docs(w1): document import-alias reachability census v5
 
 <!-- activity-event:push:835a48e5053053b15f35a077a31dcfe971ed038e -->
+
+## 2026-12-16T01:16:52.661Z — PR #1596 opened: feat(w1): resolve imported aliases in authorizer reachability census
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 835a48e5053053b15f35a077a31dcfe971ed038e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5855751538:835a48e5053053b15f35a077a31dcfe971ed038e -->

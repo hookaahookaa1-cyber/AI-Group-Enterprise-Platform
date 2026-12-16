@@ -10114,3 +10114,11 @@
 - `d857ef5837b4` fix(tia): validate D03 page envelope before mapping
 
 <!-- activity-event:push:d857ef5837b45c15d2c5111db624774e14298078 -->
+
+## 2026-12-16T08:21:59.667Z — Push to refs/heads/tia/d03-adapter-malformed-page-fail-closed-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7804f4d5f9d1` test(tia): cover malformed D03 page envelopes
+
+<!-- activity-event:push:7804f4d5f9d17313a9731d5eb4ca7aa52f16a3e4 -->

@@ -409,3 +409,27 @@ Post-merge:
 - Project Activity Ledger `49882275641`: SUCCESS
 
 PR #1623 is closed unmerged; #1625 and #1629 are merged. **W1 remains OPEN / BLOCKING W2.** This corrects standalone authorization only; no production protected-operation UoW, production-reachable composition, all 38 injected bindings, 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery is claimed.
+
+---
+## W1 production composition and protected-operation UoW evidence — 16 December 2026
+
+The current W1 D05 AST/source census v5 provides a more precise explanation for why W1 remains open:
+
+- 43 source-level `require_scope(...)` call expressions across 37 source files; 38 are through injected authorizer Protocols.
+- The constructor reachability scan covered 425 source Python files and 353 test/reference Python files with zero parse errors.
+- Across the 38 `require_scope`-bearing classes it found 194 direct-name constructor-call candidates; all 38 have test/reference construction candidates.
+- Only three classes have direct constructor candidates in `src/`: `FoundationAuditAppendWitnessAuthorizer`, `FoundationGroupToolAuthorizer` and `GroupToolBroker`. All three occur inside `build_foundation_group_tool_broker`, which has zero non-test source callers and one direct test caller.
+- 35/38 classes have no direct-name constructor candidate in source. `FoundationApplication` itself has test/reference constructor calls only; no direct source constructor candidate was found.
+- Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE.
+
+Post-merge W1 D05 AST Census run `49882275792` succeeded. These are static source/AST findings, not proof that no external loader exists; however, the repository does not currently demonstrate a production-reachable Foundation authorization composition root for these services.
+
+**Protected-operation UoW gap:** after PR #1629, no production source callsite opts into `allow_staged=True`. The STAGED adapter methods and adapter tests exist, but no proven production operation currently executes both the protected business write and its Foundation authorization audit event in the same caller-owned Workforce UoW. Do not invent a generic callback API or mark this complete until a concrete protected operation, canonical repository owner, transaction boundary, audit identity and failure/recovery protocol are selected and tested.
+
+Next W1 batch must therefore be a single integrated outcome:
+1. identify the production API/worker composition root for Group services;
+2. map all 38 injected authorizer ports and six AccessController callers to concrete Foundation implementations and exact permission IDs;
+3. verify active catalogue entries, role mappings, grants, scope and identity at runtime;
+4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
+5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
+6. only then expand the same proven composition pattern to the remaining services.

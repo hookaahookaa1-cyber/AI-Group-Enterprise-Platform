@@ -931,3 +931,12 @@ Exact PR-head checks on `23ee1493b9ff15cfb0149b3a6f7379f69347baa4` all passed: d
 **Evidence boundary:** the UI acceptance path uses deterministic browser API fixtures. It proves the browser workflow and request contracts, not a live Foundation/TIA deployment, real database persistence, supplier authenticity, external research, or production operation. Offer FX/logistics inputs are operator assumptions; missing costs remain incomplete; manual risk review is not legal/compliance clearance. RFQ approval handoff is internal only and does not dispatch a supplier RFQ or email.
 
 W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; production/#455 remains GATED. No production composition, provider activation, external data transfer, supplier contact, spend, migration/cutover, or deployment is authorized by this merge.
+
+---
+## Owner-approved integrated AI Group + TIA roadmap — 2026-12-16
+
+AI Group is the full multi-company enterprise operating platform, not a TIA-only foundation. The Owner confirmed that TIA is intended to be created, governed and managed by AI Group as one of its operating businesses, consuming the Group's shared Foundation and nine departmental services. The platform must support multiple Group companies. Digital Company records remain distinct from legal entities and do not imply incorporation.
+
+The approved planning weight is AI Group 60% / TIA 40%. Current provisional estimates are AI Group 25%, TIA non-production product implementation 55%, TIA operational readiness 10%, TIA composite ~42%, and whole programme ~32%. These are planning indicators, not accepted gate percentages.
+
+**Living execution dashboard:** `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md`. W0 remains active, W1 remains open and blocks W2, W2–W7 are not accepted, DB2-L #1358 is open, and TIA production #455 remains gated. See the roadmap for the dependency-ordered checklist and exact current blockers.

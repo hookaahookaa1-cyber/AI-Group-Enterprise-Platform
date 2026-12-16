@@ -316,3 +316,8 @@ Merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The root cause was a Postg
 **This is not W1 acceptance.** W1/#521 remains OPEN/BLOCKING W2; production-reachable Foundation composition, 38 authorizer bindings, protected-operation UoW, durable independent audit witness/recovery and formal W1 acceptance remain open.
 
 The W0 source register's supplemental current-main findings are recorded in `docs/implementation/W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md`; the original W0 source register remains historical evidence through §6.150.
+
+---
+## W0 domain decision records consolidated — 16 December 2026
+
+The current-main baseline now preserves three delegated internal design/policy records from stale draft branches: D05/D06 read completeness, TIA source freshness/offer validity, and read-only third-party stock observation. Their exact semantics and limits are linked from the W0 exit checklist and source-register addendum. They do not authorize implementation or production operation. Numeric freshness thresholds, cursor/page schema, source-specific legal rules, classification/retention, and stock allocation authority remain open.

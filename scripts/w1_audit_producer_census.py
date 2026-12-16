@@ -350,6 +350,7 @@ def build_census(
     collect_constructor_candidates(all_calls, "source")
     reference_files_scanned = 0
     reference_parse_errors: list[dict[str, Any]] = []
+    reference_calls_all: list[dict[str, Any]] = []
     for reference_root_value in reference_roots or []:
         reference_root = Path(reference_root_value).resolve()
         if not reference_root.exists() or not reference_root.is_dir():
@@ -376,6 +377,7 @@ def build_census(
                 module_aliases=module_aliases,
             )
             visitor.visit(tree)
+            reference_calls_all.extend(visitor.calls)
             collect_constructor_candidates(visitor.calls, reference_root.name)
 
     constructor_call_candidates.sort(key=lambda item: (
@@ -392,6 +394,56 @@ def build_census(
     })
     all_constructed_classes = set(source_constructor_classes) | set(reference_constructor_classes)
     constructor_classes_without_direct_callers = sorted(target_class_names - all_constructed_classes)
+
+    source_factory_names = sorted({
+        item["enclosing_callable"]
+        for item in constructor_call_candidates
+        if item["caller_root"] == "source" and not item["enclosing_class"]
+    })
+    factory_call_candidates: list[dict[str, Any]] = []
+
+    def collect_factory_candidates(calls: list[dict[str, Any]], caller_root: str) -> None:
+        for call in calls:
+            if call["leaf"] not in source_factory_names:
+                continue
+            factory_call_candidates.append({
+                "factory_name": call["leaf"],
+                "caller_root": caller_root,
+                "caller_path": call["path"],
+                "caller_line": call["line"],
+                "call": call["call"],
+                "enclosing_class": call["enclosing_class"],
+                "enclosing_callable": call["enclosing_callable"],
+            })
+
+    collect_factory_candidates(all_calls, "source")
+    for reference_root_value in reference_roots or []:
+        reference_root = Path(reference_root_value).resolve()
+        # Calls were already collected above; use their root label from the path prefix.
+        root_label = reference_root.name
+        collect_factory_candidates(
+            [item for item in reference_calls_all if item["path"].startswith(f"{root_label}/")],
+            root_label,
+        )
+    factory_call_candidates.sort(key=lambda item: (
+        item["factory_name"], item["caller_root"], item["caller_path"],
+        item["caller_line"], item["call"],
+    ))
+    source_factory_callers = sorted({
+        item["factory_name"] for item in factory_call_candidates
+        if item["caller_root"] == "source"
+    })
+    reference_factory_callers = sorted({
+        item["factory_name"] for item in factory_call_candidates
+        if item["caller_root"] != "source"
+    })
+    source_factories_without_source_callers = sorted(
+        set(source_factory_names) - set(source_factory_callers)
+    )
+    classes_without_source_constructor_candidates = sorted(
+        target_class_names - set(source_constructor_classes)
+    )
+
     target_class_definitions = sorted(
         (item for item in class_definitions if item["class_name"] in target_class_names),
         key=lambda item: (item["path"], item["line"], item["qualified_name"]),
@@ -474,6 +526,13 @@ def build_census(
         "require_scope_classes_with_source_constructor_candidates": source_constructor_classes,
         "require_scope_classes_with_reference_constructor_candidates": reference_constructor_classes,
         "require_scope_classes_without_direct_constructor_candidates": constructor_classes_without_direct_callers,
+        "require_scope_classes_without_source_constructor_candidates": classes_without_source_constructor_candidates,
+        "require_scope_source_factory_names": source_factory_names,
+        "require_scope_factory_call_candidate_count": len(factory_call_candidates),
+        "require_scope_factory_call_candidates": factory_call_candidates,
+        "require_scope_source_factories_with_source_callers": source_factory_callers,
+        "require_scope_source_factories_with_reference_callers": reference_factory_callers,
+        "require_scope_source_factories_without_source_callers": source_factories_without_source_callers,
         "reference_files_scanned": reference_files_scanned,
         "reference_parse_error_count": len(reference_parse_errors),
         "reference_parse_errors": reference_parse_errors,
@@ -486,7 +545,8 @@ def build_census(
             "Non-Foundation audit models and ports are reported separately and are not included in the Foundation constructor count.",
             "require_scope callsites are static syntax records; classification is based on source path and receiver shape, not evaluated runtime binding.",
             "The require_scope census does not prove active permission catalogue membership, grants, session validity, runtime reachability or durable denial evidence.",
-            "Constructor call candidates are direct-name AST matches only; import aliases, factories, reflection, decorators and dynamic dispatch may be unresolved.",
+            "Constructor call candidates are direct-name AST matches only; import aliases, reflection, decorators and dynamic dispatch may be unresolved.",
+            "Factory call candidates are direct-name AST matches to source-defined factory functions; aliases and indirect reachability may be unresolved.",
             "A source-root constructor candidate is not proof that the containing factory is itself reachable from a production entrypoint.",
         ],
     }

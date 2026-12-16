@@ -39,7 +39,7 @@ from group_foundation.repository import (
 from group_foundation.workforce_identity import (
     FoundationActiveWorkforceAssignmentVerifier, IdentityLifecycleService,
 )
-from group_foundation.trusted_identity import ExternalIdentityBinding, IdentitySession, VerifiedIdentityClaims
+from group_foundation.trusted_identity import AuthenticationError, ExternalIdentityBinding, IdentitySession, VerifiedIdentityClaims
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
     AgentCompetencyEvidence, AgentEvidenceStatus,
@@ -405,7 +405,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn(PERMISSION, actions)
         self.assertIn("identity_session.revoke_self", actions)
 
-        with self.assertRaises(AccessDeniedError):
+        with self.assertRaises(AuthenticationError):
             app.resume_session(context.session_id)
         self.connection.commit()
 

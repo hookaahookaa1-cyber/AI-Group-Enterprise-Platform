@@ -6475,3 +6475,11 @@
 - `1b6bc9bef151` build(runtime): add API and worker commands
 
 <!-- activity-event:push:1b6bc9bef151bf06dfd46d2fe8636c94ed88c2e3 -->
+
+## 2026-12-16T00:23:11.505Z — Push to refs/heads/tia/wp-e-portable-runtime-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `54803dbcc1a5` build(runtime): add non-root portable OCI image
+
+<!-- activity-event:push:54803dbcc1a58afc4560d90a33a0320c3a8441d4 -->

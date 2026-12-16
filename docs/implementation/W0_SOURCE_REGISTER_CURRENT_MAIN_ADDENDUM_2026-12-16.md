@@ -159,3 +159,9 @@ Current main before this batch: `fa63f6def654f442325e26879084fde331215b19`. The 
 ## 11. Post-PR #1639 governance checkpoint — 16 December 2026
 
 Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The Owner Decision Gap Register records a bounded check of DECISION_REGISTER and OWNER_DECISIONS_AND_CONTINUITY_RECORD; no explicit AD-061/062/063/068/070/071/072 decision reference was found. Broader decisions may still apply and require Owner confirmation. No requirements or architecture decisions are inferred. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## 12. Post-PR #1640 exact-main checkpoint — 16 December 2026
+
+Current repository `main`: `276e1954825ce88e833a9257157b9e76d36b58df`. Exact-head Enterprise Batch and Project Activity Ledger checks for PR #1640 passed; post-merge Activity Ledger `49894846710` passed; no post-merge Enterprise Batch run was returned. The seven direct AD gaps remain open for explicit Owner disposition. W0 ACTIVE / NOT CLOSED; no new architecture or requirement scope is inferred.

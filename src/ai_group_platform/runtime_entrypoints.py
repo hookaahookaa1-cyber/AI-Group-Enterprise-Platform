@@ -1,23 +1,27 @@
 from __future__ import annotations
 
 import importlib
-import re
 from collections.abc import Callable
 from typing import Any
 
 
 class RuntimeConfigurationError(ValueError):
-    pass
-
-
-_FACTORY_PART = re.compile(r"^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$")
+    """Raised when a process cannot be configured safely."""
 
 
 def load_factory(spec: str | None, *, setting_name: str) -> Callable[[], Any]:
+    """Resolve an explicit module:callable factory without a fallback."""
     if not isinstance(spec, str) or not spec.strip():
         raise RuntimeConfigurationError(f"{setting_name} must name an explicit module:callable factory")
     module_name, separator, attribute = spec.partition(":")
-    if not separator or not _FACTORY_PART.fullmatch(module_name) or not attribute or not attribute.isidentifier():
+    module_parts = module_name.split(".")
+    if (
+        not separator
+        or not module_parts
+        or any(not part.isidentifier() for part in module_parts)
+        or not attribute
+        or not attribute.isidentifier()
+    ):
         raise RuntimeConfigurationError(f"{setting_name} must use module:callable syntax")
     try:
         module = importlib.import_module(module_name)
@@ -30,6 +34,7 @@ def load_factory(spec: str | None, *, setting_name: str) -> Callable[[], Any]:
 
 
 def env_int(name: str, raw: str | None, *, default: int, minimum: int, maximum: int) -> int:
+    """Parse a bounded integer without leaking the raw environment value."""
     if raw is None or raw == "":
         value = default
     else:
@@ -43,6 +48,7 @@ def env_int(name: str, raw: str | None, *, default: int, minimum: int, maximum: 
 
 
 def env_float(name: str, raw: str | None, *, default: float, minimum: float, maximum: float) -> float:
+    """Parse a bounded float without leaking the raw environment value."""
     if raw is None or raw == "":
         value = default
     else:

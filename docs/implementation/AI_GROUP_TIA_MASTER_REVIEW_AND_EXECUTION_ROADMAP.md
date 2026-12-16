@@ -316,3 +316,13 @@ Merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. The root cause was a Postg
 **This is not W1 acceptance.** W1/#521 remains OPEN/BLOCKING W2; production-reachable Foundation composition, 38 authorizer bindings, protected-operation UoW, durable independent audit witness/recovery and formal W1 acceptance remain open.
 
 The W0 source register's supplemental current-main findings are recorded in `docs/implementation/W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md`; the original W0 source register remains historical evidence through §6.150.
+
+---
+## W0 domain decision records consolidated — 16 December 2026
+
+The current-main baseline now preserves three delegated internal design/policy records from stale draft branches: D05/D06 read completeness, TIA source freshness/offer validity, and read-only third-party stock observation. Their exact semantics and limits are linked from the W0 exit checklist and source-register addendum. They do not authorize implementation or production operation. Numeric freshness thresholds, cursor/page schema, source-specific legal rules, classification/retention, and stock allocation authority remain open.
+
+---
+## AD-001–AD-015 evidence freshness review — 16 December 2026
+
+The per-AD source/test evidence records for AD-001..AD-015 contain 91 path references; current-main blob comparison shows 81 unchanged references and 10 changed references, with no missing paths. After deduplicating shared test-file references, nine unique files have changed; their paths are listed in the W0 baseline register. Historical PR #1264–#1269 CI remains tied to those PR heads. Current PR #1627 exact-head Final Enterprise Batch passed 1,055 D01–D09/shared enterprise tests, but explicitly excludes TIA tests and does not prove all AD-specific tests ran.

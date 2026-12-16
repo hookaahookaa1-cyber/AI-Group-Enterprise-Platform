@@ -39,3 +39,33 @@ This correction does not close W1/#521, does not prove the protected-operation a
 - [ ] Recalculate programme progress only after package weights and evidence maturity are defined.
 
 **Gate status:** W0 ACTIVE / NOT CLOSED; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.
+
+---
+## Delegated W0 domain decision baselines — 16 December 2026
+
+The following design/policy records have been preserved from the stale 9 December PR branches into canonical main-bound files:
+
+- `W0_D05_D06_READ_COMPLETENESS_DECISION_2026-12-09.md`: explicit COMPLETE / INCOMPLETE / UNKNOWN semantics; keyset pagination/stable ordering; aggregate reads require one consistent snapshot; audit confirmation is part of read completion. D02 accepted with conditions for implementation planning. No page size, cursor schema, API or implementation is selected.
+- `TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_DECISION_2026-12-09.md`: preserves distinct timestamps and conservative expired/unspecified/unknown/conflicting/recheck states; no universal TTL or numeric freshness threshold. D02 accepted with conditions for contract/test planning; D03/D05/D06 and Owner-specific open decisions remain.
+- `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md`: read-only evidence-backed external stock observations only; no ownership, availability, allocation, reservation, sale or dispatch inference.
+
+These are internal design/decision records only. They do not authorize runtime, schema, API, permissions, providers, credentials, external data transfer or production operation. W0 and W1 remain open.
+
+---
+## AD-001–AD-015 evidence blob freshness check — 16 December 2026
+
+A current-main recursive Git tree comparison against the 12 per-AD evidence records for AD-001..AD-015 found 91 source/test path references: 81 references still match their recorded blob SHA, 10 references point to changed blobs, and none of the referenced paths are missing. After deduplicating shared path references, the changed set is 9 unique files:
+
+- `src/group_foundation/repository.py`
+- `src/group_foundation/sqlite_repository.py`
+- `src/group_foundation/scoped_access.py`
+- `src/group_foundation/workforce_identity.py`
+- `tests/test_trusted_identity.py`
+- `src/ai_group_platform/unit_of_work.py`
+- `tests/test_platform_backup.py`
+- `tests/test_platform_unit_of_work.py`
+- `tests/test_approval_workflow.py`
+
+The difference between 10 changed references and 9 unique files is that `tests/test_platform_backup.py` appears in both AD-006 and AD-013.
+
+The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 D01–D09/shared enterprise tests; TIA tests are excluded. Project Activity Ledger `49879655661` passed. This does not claim all changed files or all AD-specific modules were individually exercised.

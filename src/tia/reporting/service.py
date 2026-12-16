@@ -5,12 +5,12 @@ from __future__ import annotations
 from uuid import uuid4
 
 from tia.companies.models import normalize_legal_name
-from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
-from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
-from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
-from tia.offers.sqlite_repository import SQLiteOfferRepository
+from tia.companies.repository import CounterpartyRepository
+from tia.discovery.repository import DiscoveryRepository
+from tia.evidence.repository import TIAEvidenceRepository
+from tia.offers.repository import OfferRepository
 from tia.outreach.repository import RFQRepository
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.repository import TradeRequestRepository
 from tia.requests.models import RequestStage
 from tia.requests.progressive_requirements import assess_product_requirements
 from tia.verification.repository import VerificationRepository
@@ -35,12 +35,12 @@ class TIAReportService:
 
     def __init__(
         self, *,
-        requests: SQLiteTradeRequestRepository,
-        discovery: SQLiteDiscoveryRepository,
-        counterparties: SQLiteCounterpartyRepository,
-        evidence: SQLiteTIAEvidenceRepository,
+        requests: TradeRequestRepository,
+        discovery: DiscoveryRepository,
+        counterparties: CounterpartyRepository,
+        evidence: TIAEvidenceRepository,
         verifications: VerificationRepository,
-        offers: SQLiteOfferRepository,
+        offers: OfferRepository,
         analyses: CommercialAnalysisRepository,
         risk_reviews: RiskReviewRepository,
         rfqs: RFQRepository,

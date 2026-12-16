@@ -107,6 +107,39 @@ class D03ResearchAdapterEnvelopeTests(unittest.TestCase):
                 page, scope=self.scope, mapper=lambda item: item,
             )
 
+    def test_rejects_mutable_page_items(self):
+        page = SimpleNamespace(
+            scope=self.scope,
+            outcome=ResearchReadOutcome.COMPLETE,
+            query_fingerprint="query-v1",
+            snapshot_ref="snapshot-v1",
+            ordering="record_id ASC",
+            terminal_page=True,
+            next_cursor=None,
+            items=[],
+        )
+        with self.assertRaises(D03ResearchAdapterError):
+            D03ResearchApplicationServiceAdapter._map_page(
+                page, scope=self.scope, mapper=lambda item: item,
+            )
+
+    def test_rejects_record_scope_drift_inside_matching_page(self):
+        other_scope = Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-OTHER")
+        page = SimpleNamespace(
+            scope=self.scope,
+            outcome=ResearchReadOutcome.COMPLETE,
+            query_fingerprint="query-v1",
+            snapshot_ref="snapshot-v1",
+            ordering="record_id ASC",
+            terminal_page=True,
+            next_cursor=None,
+            items=(SimpleNamespace(scope=other_scope),),
+        )
+        with self.assertRaisesRegex(D03ResearchAdapterError, "record scope"):
+            D03ResearchApplicationServiceAdapter._map_page(
+                page, scope=self.scope, mapper=lambda item: item,
+            )
+
     def test_preserves_explicit_exact_scope_mismatch_error(self):
         other_scope = Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-OTHER")
         page = ResearchReadPage(

@@ -10369,3 +10369,11 @@
 - `922e0a0d2fe5` test(tia): reject mismatched D03 active project
 
 <!-- activity-event:push:922e0a0d2fe5723e2ee7c9884b5ac64951046009 -->
+
+## 2026-12-16T08:43:16.286Z — Push to refs/heads/tia/d03-project-record-binding-integrity-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebd56ab530dd` fix(tia): bind D03 project reads to requested project
+
+<!-- activity-event:push:ebd56ab530dd36deb48c1c355b11dd5582859513 -->

@@ -12836,3 +12836,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49879655575:1:success -->
+
+## 2026-12-16T19:06:37.887Z — Push to refs/heads/docs/w0-delegated-domain-decisions-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `49931bb5c85d` docs: add AD-001 to AD-015 evidence freshness audit
+
+<!-- activity-event:push:49931bb5c85da7bee4cec552b05c791385f92c5f -->

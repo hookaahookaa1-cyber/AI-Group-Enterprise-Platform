@@ -119,5 +119,47 @@ class PostgreSQLModelInvocationLedgerTests(unittest.TestCase):
         self.assertEqual(len(self.ledger.list_attempts(task_id="concurrent-task", task_idempotency_key="same-key")), 1)
 
 
+    def test_lifecycle_transition_rolls_back_when_audit_event_append_fails(self):
+        attempt = self.create()
+        with self.connection.cursor() as cur:
+            cur.execute(
+                """
+                CREATE FUNCTION tia_fail_model_invocation_event_append()
+                RETURNS trigger LANGUAGE plpgsql AS
+                'BEGIN
+                    IF NEW.event_type = ''reconciliation_required'' THEN
+                        RAISE EXCEPTION ''injected model invocation audit append failure'';
+                    END IF;
+                    RETURN NEW;
+                END;'
+                """
+            )
+            cur.execute(
+                """
+                CREATE TRIGGER tia_fail_model_invocation_event_append
+                BEFORE INSERT ON tia_model_invocation_events
+                FOR EACH ROW EXECUTE FUNCTION tia_fail_model_invocation_event_append()
+                """
+            )
+        self.connection.commit()
+        try:
+            with self.assertRaises(psycopg.errors.RaiseException):
+                self.ledger.mark_execution_started(attempt.attempt_id)
+
+            # The status update and its first event insert must both roll back
+            # when the required reconciliation event cannot be appended.
+            stored = self.ledger.get_attempt(attempt.attempt_id)
+            self.assertEqual(stored.status, "created")
+            self.assertEqual(
+                [item["event_type"] for item in self.ledger.list_events(attempt.attempt_id)],
+                ["attempt_created"],
+            )
+        finally:
+            with self.connection.cursor() as cur:
+                cur.execute("DROP TRIGGER IF EXISTS tia_fail_model_invocation_event_append ON tia_model_invocation_events")
+                cur.execute("DROP FUNCTION IF EXISTS tia_fail_model_invocation_event_append()")
+            self.connection.commit()
+
+
 if __name__ == "__main__":
     unittest.main()

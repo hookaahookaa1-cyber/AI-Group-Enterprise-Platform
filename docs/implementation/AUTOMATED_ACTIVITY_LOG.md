@@ -10876,3 +10876,14 @@
 - `f66d0183e718` fix(tia): keep model refresh outside trade workspace
 
 <!-- activity-event:push:f66d0183e7189b6a940be1f57b5a01f663794a22 -->
+
+## 2026-12-16T16:18:07.199Z — PR #1619 opened: feat(tia): add Foundation-scoped MVP trade workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f66d0183e7189b6a940be1f57b5a01f663794a22
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5869187822:f66d0183e7189b6a940be1f57b5a01f663794a22 -->

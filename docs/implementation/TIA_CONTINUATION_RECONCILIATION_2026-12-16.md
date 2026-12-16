@@ -39,7 +39,7 @@ The current-main document `W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-
 6. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap remain OPEN. Permission fixture activation in tests is not production catalogue evidence.
 7. External host wiring is UNKNOWN outside the repository review boundary. Do not claim that an external deployment does not exist.
 
-The next architectural dependency is Owner-governed identification of the intended private runtime boundary and lifecycle owner. Until that exists, do not invent a composition root, launcher, permission map, role mapping, grant, migration or deployment.
+The architecture target and internal ownership are already settled: ADR-003 approves Cloud Run as the initial container runtime (Cloudflare optional at the edge); D02 owns technical runtime/API/worker composition; D01 owns operational coordination/readiness; Foundation owns identity, authorization, approvals and governed secrets. Owner Issue #521 comments 7751699532, 7751753932 and 7751776181 clarify these points. What remains UNKNOWN is the actual external GCP project/account/region, deployed service/process graph, live IAM and secret bindings, and concrete production composition. This does not block local/CI packaging or lifecycle conformance. Do not create external resources, credentials, permissions, migrations or deployments without the applicable Owner approval.
 
 ## 4. TIA functionality already merged through PR #1576
 
@@ -70,9 +70,11 @@ Critical limits:
 
 ## 6. Portable runtime (WP-E) disposition
 
-The repository contains runtime/authentication reference modules and a research-runner console script, but the current tree review found no Dockerfile, Compose file, Procfile, Railway config, Cloud Run service manifest, API launcher or TIA worker launcher.
+The initial current-main tree had no Dockerfile, API launcher or TIA worker launcher. ADR-003 already approves Cloud Run as the initial runtime target; the Owner has also settled D02 technical ownership and D01 operational-readiness ownership. The actual external GCP environment and deployed composition remain UNKNOWN.
 
-Do not add a container entrypoint that silently launches the empty default ASGI app and represents it as the TIA service. A valid WP-E implementation must wait for an approved composition boundary and provide distinct API/worker lifecycle, health/readiness, graceful shutdown, structured logs and host-neutral configuration. Cloud Run remains the existing baseline in ADR-003; Railway is not selected. No deployment is authorized.
+Local/CI WP-E packaging and lifecycle conformance are authorized under the existing delegation. PR #1587 now proposes one non-root OCI image, separate explicit API/worker commands, bounded configuration, JSON metadata logs, API graceful shutdown and worker batch-boundary SIGTERM/SIGINT drain. Both commands require an explicit trusted factory; neither falls back to the module-level health/OpenAPI-only ASGI app. The worker factory must provide an explicit close() contract. This is packaging/process-lifecycle infrastructure, not a production TIA composition.
+
+No GCP resource, billing, service account/IAM grant, live credential, secret binding, database migration, provider activation, external data transfer or deployment is authorized by WP-E. Railway remains unselected.
 
 ## 7. Open PR inventory relevant to continuation
 
@@ -84,12 +86,12 @@ No open PR is accepted as current implementation without checking its base, head
 
 ## 8. Next execution sequence
 
-1. Keep W1/#521 canonical and blocking. Work only on dependency-safe W1 source-to-sink evidence that does not require an unapproved runtime boundary.
-2. Ask the Owner only for the reserved decision that cannot be inferred: identification/approval of the intended private runtime boundary and lifecycle owner, plus the separate independent failure-domain/system-identity decisions already reserved in W1.
-3. Continue TIA non-production product/report work only within existing approved read-only/domain contracts. Do not create a requirement write endpoint until #1575 and durable Foundation audit/permission contracts are resolved.
-4. Continue DB2-L inventory and failure-matrix work; no runtime cutover or migration.
-5. Continue WP-A only with fake/non-billable transport and existing Foundation boundaries; no live provider key/call or confidential-data transfer.
-6. Revisit WP-E after the composition/lifecycle owner is approved. Then build one portable image with distinct API/worker commands, rather than fabricating a launcher now.
+1. Keep W1/#521 canonical and blocking W2. The 38 injected require_scope bindings remain unproven, all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE, D02 R8 and D01 denial-gap remain OPEN.
+2. Continue WP-E local/CI packaging and lifecycle conformance under the already approved Cloud Run target and D02/D01 ownership. PR #1587 is open; its exact-head focused workflow on 09a97586bc921ad6db0358147532af80a9bc324f passed 12 tests and built the OCI image. Final Enterprise Batch and PostgreSQL conformance are still pending at that head.
+3. Do not invent a production API/worker factory. Actual TIA production composition remains dependent on W1/#521 and DB2-L/#1358; no external GCP resources, credentials, IAM grants, billing or deployment.
+4. Continue TIA non-production product/report work only within existing approved read-only/domain contracts. Do not create a requirement write endpoint until #1575 and durable Foundation audit/permission contracts are resolved.
+5. Continue DB2-L inventory and failure-matrix work; no PostgreSQL runtime cutover or migration.
+6. Continue WP-A only with fake/non-billable transport and existing Foundation boundaries; no live provider key/call or confidential-data transfer.
 7. Every implementation PR must cite exact-head workflow evidence; Activity Ledger success alone is not acceptance.
 
 ## 9. Current continuation branch

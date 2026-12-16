@@ -16417,3 +16417,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49913298410:1:success -->
+
+## 2026-12-16T21:49:49.886Z — Push to refs/heads/tia/postgres-full-journey-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88745db1e839` test(tia): align counterparty evidence RFQ and offer records with domain contracts
+
+<!-- activity-event:push:88745db1e8397132d69e03efbdf75001f7f08199 -->

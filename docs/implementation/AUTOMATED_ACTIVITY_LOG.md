@@ -13711,3 +13711,11 @@
 - `e30757591b98` fix: authorize candidate promotion before write transaction
 
 <!-- activity-event:push:e30757591b98043963f117467982f5482a6388d9 -->
+
+## 2026-12-16T19:26:46.763Z — Push to refs/heads/fix/tia-candidate-acceptance-auth-before-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6eab65af3ba9` test: enforce standalone auth outside TIA write UoW
+
+<!-- activity-event:push:6eab65af3ba976833363f4a429bd963e5583c109 -->

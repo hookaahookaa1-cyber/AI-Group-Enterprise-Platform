@@ -40,6 +40,8 @@ class D03ResearchApplicationServiceAdapter:
                     "D03 response scope does not match the requested exact scope"
                 )
             outcome = ResearchReadOutcome(page.outcome.value)
+            if not isinstance(page.items, tuple):
+                raise TypeError("D03 page items must be an immutable tuple")
             validated_envelope = ResearchReadPage(
                 outcome=outcome,
                 scope=page.scope,
@@ -51,6 +53,10 @@ class D03ResearchApplicationServiceAdapter:
                 items=(),
             )
             items = tuple(mapper(item) for item in page.items)
+            if any(item.scope != scope for item in items):
+                raise D03ResearchAdapterError(
+                    "D03 record scope does not match the requested exact scope"
+                )
             return ResearchReadPage(
                 outcome=validated_envelope.outcome,
                 scope=validated_envelope.scope,

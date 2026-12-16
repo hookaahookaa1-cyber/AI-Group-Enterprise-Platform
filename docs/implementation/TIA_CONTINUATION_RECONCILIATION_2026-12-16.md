@@ -210,3 +210,12 @@ Exact main baseline: `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. Detailed regist
 - W0 remains active; W1 remains open/blocking W2; W2–W7 not accepted; DB2-L #1358 open; TIA production #455 gated.
 
 The previous 25% / 42% / 32% figures remain provisional and low–medium confidence until work-package weights and exact evidence links are completed.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
+
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+
+#1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.

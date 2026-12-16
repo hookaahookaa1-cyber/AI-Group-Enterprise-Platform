@@ -9467,3 +9467,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/layered-plan-dag-integrity-20261216:d768a34ce0f9d326bcd0c7973b49b1b63b1c4d57 -->
+
+## 2026-12-16T05:48:20.451Z — Push to refs/heads/tia/layered-plan-dag-integrity-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2725f6ae5c0e` fix(tia): reject cyclic layered research plans
+
+<!-- activity-event:push:2725f6ae5c0e46a13a7299c8fd6eeb3ae1c8b469 -->

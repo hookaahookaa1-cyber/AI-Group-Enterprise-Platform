@@ -7813,3 +7813,14 @@
 - `665f65a5199f` ci(w1): trigger census for source trace updates
 
 <!-- activity-event:push:665f65a5199f999ee30f66fde4dda1ab56fbead0 -->
+
+## 2026-12-16T00:52:02.514Z — PR #1593 opened: feat(w1): add require_scope source census to D05 audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 665f65a5199f999ee30f66fde4dda1ab56fbead0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5855465358:665f65a5199f999ee30f66fde4dda1ab56fbead0 -->

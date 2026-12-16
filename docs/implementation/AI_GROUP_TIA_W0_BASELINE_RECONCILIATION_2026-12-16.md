@@ -300,7 +300,7 @@ The following eight are not silently treated as N/A. Each remains an architectur
 - [x] Verify 73 AD IDs in department traceability map.
 - [x] Audit TR-BASE row count, unique IDs, repeated IDs and AD reference coverage.
 - [x] Inventory current open blocker issues and key PR stack.
-- [ ] Restore primary Project source files to the current Project Files listing.
+- [x] Owner clarification: the five inception seed documents are superseded by maintained successor records; no primary seed-file restoration is required.
 - [ ] Reconcile the five source documents against current repository decision/architecture registers.
 - [ ] Refresh W0 exit checklist and W0 source register to current main.
 - [ ] Create the source → requirement → AD → owner/SoR → code → tests → CI → operational acceptance crosswalk.
@@ -344,7 +344,7 @@ The following eight are not silently treated as N/A. Each remains an architectur
 
 ## 13. Review limitations and next update
 
-This baseline is a repository and currently accessible Project Files review, not a complete re-review of all original Owner source specifications. The primary source files listed in §2.1 must be restored to the Project before the source-to-code crosswalk can be signed off as complete.
+This baseline is a repository review of current maintained successor records, not a claim that every historical seed specification has been re-read. The seed documents are lineage only and do not need restoration. W0 can close only after successor-record requirements and their implementation/evidence crosswalk are complete.
 
 The next revision must:
 - state exact main SHA and date;
@@ -455,13 +455,13 @@ Next W1 batch must therefore be a single integrated outcome:
 
 
 ---
-## Repository checkpoint after PR #1629 documentation synchronization — 16 December 2026
+## Historical repository checkpoint after PR #1629 documentation synchronization — superseded by PR #1634/#1635 and the current W0 traceability audit
 
 The latest repository main is `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. The latest application-source baseline is `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`; the subsequent `f0b1330` commit synchronizes documentation and does not change application code.
 
 PR #1623 is CLOSED unmerged / SUPERSEDED. PR #1625 fixed the implicit PostgreSQL transaction leak in trusted identity reads. PR #1629 restored the D02 COMMITTED-only standalone authorization boundary and passed its exact-head checks; post-merge W1 D05 census and Activity Ledger also passed. These changes do not establish a production protected-operation UoW, production-reachable composition, all 38 injected bindings, the 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery.
 
-W0 remains ACTIVE / NOT CLOSED. The five inception seed documents do not require restoration; current successor records govern execution. The six repeated TR-BASE keys and 13 AD IDs without direct base-matrix references still require explicit disposition, and per-AD code/test/CI/operational evidence requires refresh. No percentage increase is justified by this checkpoint.
+At this historical PR #1629 checkpoint, W0 remained ACTIVE / NOT CLOSED; six repeated TR-BASE keys and 13 AD IDs lacked disposition. This historical count is superseded by the later PR #1636 traceability audit; per-AD code/test/CI/operational evidence still requires refresh. No percentage increase is justified.
 
 
 ---

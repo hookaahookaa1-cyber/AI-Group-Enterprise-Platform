@@ -7995,3 +7995,11 @@
 - First line: W1 source-census automation merged via PR #1593 / main commit `cea558208a9fc39eda1a9e6587cb27142360d27e`. The existing D05 AST census now emits all 43 source-level require_scope call expressions across 37 files: 4 direct Foundation access-c
 
 <!-- activity-event:comment:7755131697 -->
+
+## 2026-12-16T00:55:15.971Z — Git ref create: branch docs/w1-require-scope-callsite-register-20261216
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w1-require-scope-callsite-register-20261216:cea558208a9fc39eda1a9e6587cb27142360d27e -->

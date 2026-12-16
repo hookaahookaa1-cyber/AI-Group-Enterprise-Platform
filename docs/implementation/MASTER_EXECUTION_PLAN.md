@@ -3872,3 +3872,17 @@ PR #1519 merged to `main` as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. The imm
 Exact-head CI on `a1202f25490052c6890363e7fb523beb4e4bad1f`: TIA Agent Runtime #49328361906 **242 passed**; Final Enterprise Batch #49328361877 **1,055 passed, 0 failures/errors/skips**; W1 D05 AST Census #49328361931 **4 passed**; Project Activity Ledger #49328361843 succeeded.
 
 Remaining WP-A: concrete provider adapter, approved secret grant/custody, deterministic non-billable provider transport conformance and provider-specific receipt trust. No live credential, external call, paid use, deployment or production activation. W0/W1/W2–W7 and #455 gates unchanged.
+
+
+## Continuation reconciliation — 16 December 2026
+
+See `TIA_CONTINUATION_RECONCILIATION_2026-12-16.md` for the current-main evidence checkpoint and detailed dependency order. Baseline: `fbb047cad88b2a37bfa6362f3564f873e5097004` after PR #1585. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 OPEN. The W1 EC-02 review establishes no in-repository production composition root for the 38 injected `require_scope` ports; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External host wiring remains UNKNOWN. Do not fabricate an API/worker launcher or start W2. TIA product-requirement assessment remains read-only pending #1575 and the durable Foundation permission/audit contract. WP-E local/CI packaging and lifecycle conformance may proceed under the already Owner-approved Cloud Run target (ADR-003) and settled D02 technical / D01 operational ownership. The actual external GCP environment and production composition remain UNKNOWN; no resource, credential, IAM grant, billing or deployment is authorized.
+
+ 
+## WP-E portable runtime increment — 16 December 2026
+
+PR #1587 is open on branch `tia/wp-e-portable-runtime-20261216`, based on verified main `fbb047cad88b2a37bfa6362f3564f873e5097004`. Current PR head at this checkpoint: `09a97586bc921ad6db0358147532af80a9bc324f`.
+
+The implementation adds one non-root OCI image, explicit factory-based API and TIA worker commands, bounded environment configuration, JSON metadata logging/redaction, graceful API shutdown, worker batch-boundary SIGTERM/SIGINT drain, mandatory managed-runtime close, 12 focused tests and a dedicated Docker-build CI workflow. Exact-head focused workflow run #49683180476 succeeded: 12 tests passed and OCI image build succeeded. Final Enterprise Batch run #49683192151 and PostgreSQL conformance run #49683192072 are pending at this checkpoint; TIA Agent Runtime run #49683192096 and Audit Witness run #49683192120 succeeded; DB2-L AST Census #49683192165 and D05 Census #49683192125 succeeded; Activity Ledger #49683192041 succeeded.
+
+No production API/worker factory is supplied. The existing TIA worker builder remains SQLite/reference-only; #1358 remains open. This increment does not close #521/W1, promote any D05 row, authorize GCP resources/credentials/billing/deployment, or change W0–W7/TIA gates. See `docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md`.

@@ -3910,3 +3910,25 @@ Merged implementation:
 **Critical routing constraint:** the shipped `DEFAULT_PROMPTS` use `business_confidential` by default. Existing ModelTarget policy forbids FREE-tier targets from `business_confidential` and `restricted` data. The routed registration test confirms the default discovery prompt is rejected; only a separate synthetic `internal` prompt is used for the fake invocation. No shipped prompt classification was changed, and no default TIA role is eligible for Gemini Free today.
 
 Still not configured or authorized: real provider account/project/quota values, active Business-scoped secret grant, verified project/model Free-tier eligibility and production readiness callback. No live key, live provider call, real data transfer, paid fallback or production composition has occurred. The next work is to define the exact target/readiness configuration only after those prerequisites are evidenced. W0/W1/#521, TIA #455 and the wider DB2-L/#1358 remain open; no launch acceptance is implied.
+
+
+## Current checkpoint — 16 December 2026
+
+- Verified main: `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585 merged).
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; all 11 D05 EC-02 rows UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap OPEN.
+- W2–W7 NOT ACCEPTED.
+- TIA DB2-L / #1358 OPEN; TIA production / #455 OPEN / GATED; product-requirement write decision / #1575 pending.
+- WP-E local/CI packaging and lifecycle conformance are now in progress under ADR-003 Cloud Run target and D02/D01 ownership. PR #1587 provides explicit factory-based API/worker commands and a non-root OCI image; no production factory/composition is claimed. External GCP topology and bindings remain UNKNOWN.
+- External hosting wiring is UNKNOWN outside the repository review; do not infer its absence.
+- Next: dependency-safe W1 source-to-sink work; continue bounded non-production TIA work; no W2 runtime, DB cutover, provider activation or deployment.
+- Canonical evidence: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`.
+
+ 
+## WP-E portable runtime — 16 December 2026
+
+- PR #1587 open; current exact head `09a97586bc921ad6db0358147532af80a9bc324f`.
+- Focused portable runtime workflow #49683180476: PASS — 12 tests and Docker image build.
+- TIA Agent Runtime #49683192096: PASS; Audit Witness #49683192120: PASS; D05 Census #49683192125: PASS; DB2-L AST Census #49683192165: PASS; Activity Ledger #49683192041: PASS.
+- Final Enterprise Batch #49683192151 and PostgreSQL conformance #49683192072: PENDING.
+- This is local/CI packaging and lifecycle conformance only; no actual production factory, database migration, GCP resource, credential, provider activation or deployment. W1/#521, DB2-L/#1358 and TIA production/#455 remain open.

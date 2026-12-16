@@ -2213,3 +2213,17 @@ Remaining: no concrete provider adapter or approved secret grant/custody; no tru
 PR #1519 merged as `439130eb43ae1abe2199073ae7e3f477f6d276cf`. Current TIA consumer attribution uses the trusted Group Business ID from `AgentExecutionContext.task.scope.business_id`; the immutable model attempt binding carries it and the Foundation JIT adapter checks exact match before secret lookup. This is not a separate project registry, and D03 ResearchProject IDs are not reused. Future multiple projects within one Business require a separately approved identity/mapping contract.
 
 Exact-head evidence: TIA Runtime 242 passed; Final Enterprise Batch 1,055 passed (0 failures/errors/skips); W1 D05 AST Census 4 passed; Activity Ledger succeeded. Remaining: concrete provider adapter, approved secret grant/custody, deterministic non-billable transport harness and provider-specific receipt trust. TIA production/#455 remains gated; W1/#521 blocks W2.
+
+ 
+## Current continuation checkpoint — 16 December 2026
+
+This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585 merged).
+
+- W0 ACTIVE / NOT CLOSED.
+- W1/#521 OPEN / BLOCKING W2. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 durable denial-gap remain OPEN. W2–W7 NOT ACCEPTED.
+- TIA DB2-L/#1358 OPEN; TIA production/#455 OPEN/GATED; product-requirement write decision #1575 pending. Existing product-requirement assessment API remains read-only.
+- ADR-003 already approves Cloud Run as the initial runtime target. D02 owns technical runtime/API/worker composition; D01 owns operational coordination/readiness; Foundation owns identity/authorization/approvals/governed secrets. Actual external GCP environment and deployed composition remain UNKNOWN.
+- WP-E local/CI packaging is in progress in PR #1587, branch `tia/wp-e-portable-runtime-20261216`, exact head `09a97586bc921ad6db0358147532af80a9bc324f`. Focused workflow #49683180476 passed 12 tests and Docker build. Final Enterprise Batch #49683192151 and PostgreSQL conformance #49683192072 pending at the checkpoint.
+- The new API/worker commands require explicit trusted factory injection. No production factory, PostgreSQL TIA worker composition, cloud resource, credential, billing, IAM grant, provider activation or deployment is included.
+- PR #1530 remains open but diverged: 13 commits ahead / 77 behind current main; do not merge before refresh/rebase and exact-head CI.
+- Canonical reconciliation: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`; WP-E note: `docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md`.

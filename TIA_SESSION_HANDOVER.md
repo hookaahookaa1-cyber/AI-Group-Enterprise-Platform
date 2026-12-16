@@ -875,3 +875,23 @@ This is report/readiness visibility, not verification of actual product specific
 Current verified main after PR #1576: `9339cc1ab5eac94154a5ce70c0c181fb6c83ae00`.
 
 The Owner decision in #1575 remains open. No product-requirement write API is authorized. W1/#521 continues to block W2; DB2-L/#1358 and TIA production/#455 remain open. No W1 acceptance, durable Foundation audit acceptance or production readiness is implied.
+
+
+## Continuation reconciliation — 16 December 2026
+
+The current continuation checkpoint is `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`. Verified `main` baseline is `fbb047cad88b2a37bfa6362f3564f873e5097004` (PR #1585). The 16-Dec W1 D05 EC-02 revalidation is evidence-only: default ASGI app has no injected Foundation/TIA/services; TIA routes are opt-in; the TIA agent runtime is a SQLite reference composition without lifecycle ownership; the 38 Group OS `require_scope` ports remain unbound in the bounded source review; all 11 D05 rows remain UNKNOWN / NOT_PROVABLE. External hosting wiring remains UNKNOWN, not disproven.
+
+W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L/#1358 and TIA production/#455 remain open. The product-requirement assessment API is read-only and the Owner decision #1575 remains pending. WP-E must not default to the empty health/OpenAPI-only ASGI app. Local/CI packaging is permitted under ADR-003; explicit trusted factories are required, and no production composition or deployment is claimed. No production composition, migration, credential, provider call, external data transfer or deployment is authorized. See the reconciliation document for source-backed details and next sequence.
+
+ 
+## WP-E portable runtime implementation — 16 December 2026
+
+PR #1587 is open: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587
+
+- Branch: `tia/wp-e-portable-runtime-20261216`
+- Exact head: `09a97586bc921ad6db0358147532af80a9bc324f`
+- Added a non-root OCI Dockerfile, API and worker console commands, explicit trusted factory resolution, bounded environment configuration, JSON metadata logging/redaction, graceful API shutdown, worker batch-boundary signal drain and resource cleanup.
+- The API runner does not fall back to module-level `app = create_app()`; a trusted `AI_GROUP_API_FACTORY` is mandatory.
+- The worker runner requires `AI_GROUP_TIA_WORKER_FACTORY` to return an object with `worker.run_once` and `close()`. It does not create stores, Foundation identity, permissions, audit sinks or providers.
+- Exact-head focused workflow #49683180476 passed 12 tests and built the OCI image. TIA Agent Runtime #49683192096, Audit Witness #49683192120, D05 Census #49683192125, DB2-L AST Census #49683192165 and Activity Ledger #49683192041 succeeded. Final Enterprise Batch #49683192151 and PostgreSQL conformance #49683192072 are pending.
+- This does not supply a production API/worker factory or establish a production composition. DB2-L/#1358 and W1/#521 remain open; no GCP resources, credentials, billing, IAM grants, provider activation or deployment occurred.

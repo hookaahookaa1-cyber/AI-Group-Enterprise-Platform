@@ -1,0 +1,106 @@
+# TIA continuation reconciliation — 16 December 2026
+
+**Purpose:** authoritative continuation checkpoint after inspecting current `main`, the TIA delegation decision, current TIA handover, integrated execution package, W1 revalidation, and live GitHub issue/PR/Actions state.
+
+## 1. Baseline and evidence boundary
+
+- Verified `main` HEAD: `fbb047cad88b2a37bfa6362f3564f873e5097004`.
+- PR #1585 merged 2026-12-15 22:14:59 UTC; its exact PR head was `25a3b84501a0df771d7dc23e361e44361d2a15ff`; merge commit is the verified HEAD above.
+- PR #1585 changes only `docs/implementation/W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md`.
+- The current W1 revalidation is an evidence-only bounded source review, not a runtime witness, deployment, or production acceptance.
+- The Actions runs visible for the exact current main SHA are Project Activity Ledger runs #49664687031, #49664648222, #49662151893, #49662008507, #49661587284, #49661001789 and #49660928241; these are activity-ledger runs only. Do not infer TIA or enterprise test success on this SHA from them.
+
+## 2. Current project gates
+
+| Area | Live state | Consequence |
+|---|---|---|
+| W0 | ACTIVE / NOT CLOSED | Exit evidence remains required. |
+| W1 / Issue #521 | OPEN / BLOCKING W2 | Do not begin W2 runtime/schema/queue implementation. |
+| W2–W7 | NOT ACCEPTED | No phase acceptance is implied. |
+| TIA DB2-L / #1358 | OPEN | No PostgreSQL runtime cutover; complete Agent/Runtime SQLite inventory and transaction/audit consistency first. |
+| TIA production / #455 | OPEN / GATED | No production composition, activation or launch. |
+| TIA requirement-change / #1575 | Owner decision pending | Existing product-requirement API remains read-only. |
+
+Live issue references:
+- #521: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521
+- #1358: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358
+- #455: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455
+- #1575: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1575
+
+## 3. W1 EC-02 facts — do not overstate
+
+The current-main document `W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md` establishes:
+
+1. `src/ai_group_api/app.py` exposes optional injected Foundation/TIA/services. The module-level `app = create_app()` has no FoundationApplication, TIAApplication or optional business services. TIA routes are registered only when a non-null TIA application is injected.
+2. The Owner model-intelligence factory validates shared SQLite connection and enrolled Owner identity, but exact-name search found only its definition and a test caller. It does not build the 38 Group OS service authorizers.
+3. `build_tia_agent_runtime(...)` explicitly builds the TIA `FoundationAgentCapabilityAuthorizer` reference path, but requires SQLite stores/ledgers, does not own worker lifecycle, does not construct the 38 Group OS `ScopedTaskAuthorizer` ports, and no non-test production TIA API/runtime composition caller or launcher was found in the bounded repository search.
+4. `pyproject.toml` declares only `ai-group-model-research = ai_group_platform.model_research_runner:main`; it does not declare an API or TIA worker launcher.
+5. The 38 injected `require_scope` authorizer calls remain unbound source candidates for production Foundation audit-event purposes. The one explicit `FoundationGroupToolAuthorizer` factory has no established non-test caller.
+6. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap remain OPEN. Permission fixture activation in tests is not production catalogue evidence.
+7. External host wiring is UNKNOWN outside the repository review boundary. Do not claim that an external deployment does not exist.
+
+The architecture target and internal ownership are already settled: ADR-003 approves Cloud Run as the initial container runtime (Cloudflare optional at the edge); D02 owns technical runtime/API/worker composition; D01 owns operational coordination/readiness; Foundation owns identity, authorization, approvals and governed secrets. Owner Issue #521 comments 7751699532, 7751753932 and 7751776181 clarify these points. What remains UNKNOWN is the actual external GCP project/account/region, deployed service/process graph, live IAM and secret bindings, and concrete production composition. This does not block local/CI packaging or lifecycle conformance. Do not create external resources, credentials, permissions, migrations or deployments without the applicable Owner approval.
+
+## 4. TIA functionality already merged through PR #1576
+
+- Progressive product-family profiles exist for crude fish oil, thermal coal and Polish apples.
+- Read-only authenticated product-requirement assessment exists at `GET /api/v1/tia/requests/{request_id}/product-requirements`.
+- Unified commercial report exposes missing requirements and clarification questions.
+- Initial discovery remains available despite incomplete product details.
+- Requirement updates are represented by a domain helper with optimistic expected-version behavior, but no API write route, new permission/action, durable audit contract, or authorized schema migration exists.
+- The metadata encoding in `other_requirements` is a backward-compatible transition bridge, not a canonical product master.
+- The current read/assessment behavior is not proof of actual product verification, regulatory eligibility, HS classification, customs, tax, freight, supplier quotations or profitability.
+
+PR references:
+- #1572 progressive product-family requirements.
+- #1573 read-only product-requirement assessment API.
+- #1576 progressive product requirements in unified reports.
+
+## 5. AI Group ↔ TIA shared Gateway state
+
+Existing merged work includes provider-neutral pools/cooldowns, a Gemini Interactions adapter, the Foundation JIT secret decorator, requester-Business binding and routed registration. Reuse these components; do not create parallel registries, gateways, secret stores, usage ledgers or model pools.
+
+Critical limits:
+- Shipped default TIA prompts are `business_confidential`; current FREE-tier target policy rejects `BUSINESS_CONFIDENTIAL` and `RESTRICTED`.
+- Only synthetic INTERNAL test data has exercised the Free route.
+- No active Google credential, live provider call, real data transfer, paid fallback or production adapter composition is evidenced.
+- The pool manager remains process-local; no distributed quota coordinator is established.
+- Current TIA requester identity is trusted Business ID from the execution context, not a general multi-project registry.
+- D03 ResearchProject IDs must not be repurposed as consumer-project identity.
+
+## 6. Portable runtime (WP-E) disposition
+
+The initial current-main tree had no Dockerfile, API launcher or TIA worker launcher. ADR-003 already approves Cloud Run as the initial runtime target; the Owner has also settled D02 technical ownership and D01 operational-readiness ownership. The actual external GCP environment and deployed composition remain UNKNOWN.
+
+Local/CI WP-E packaging and lifecycle conformance are authorized under the existing delegation. PR #1587 now proposes one non-root OCI image, separate explicit API/worker commands, bounded configuration, JSON metadata logs, API graceful shutdown and worker batch-boundary SIGTERM/SIGINT drain. Both commands require an explicit trusted factory; neither falls back to the module-level health/OpenAPI-only ASGI app. The worker factory must provide an explicit close() contract. This is packaging/process-lifecycle infrastructure, not a production TIA composition.
+
+No GCP resource, billing, service account/IAM grant, live credential, secret binding, database migration, provider activation, external data transfer or deployment is authorized by WP-E. Railway remains unselected.
+
+## 7. Open PR inventory relevant to continuation
+
+Current open PR search includes:
+- #1530 — TIA DB3 logical replication CI and recovery baseline (open, non-draft).
+- #1259, #1258, #1260, #1261 and multiple older documentation/test proposals (draft/stale; must be reconciled before reuse).
+- #910 and #904 — older TIA drafts; do not assume current applicability.
+No open PR is accepted as current implementation without checking its base, head, diff and exact-head CI.
+
+## 8. Next execution sequence
+
+1. Keep W1/#521 canonical and blocking W2. The 38 injected require_scope bindings remain unproven, all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE, D02 R8 and D01 denial-gap remain OPEN.
+2. Continue WP-E local/CI packaging and lifecycle conformance under the already approved Cloud Run target and D02/D01 ownership. PR #1587 is open; its exact-head focused workflow on 09a97586bc921ad6db0358147532af80a9bc324f passed 12 tests and built the OCI image. Final Enterprise Batch and PostgreSQL conformance are still pending at that head.
+3. Do not invent a production API/worker factory. Actual TIA production composition remains dependent on W1/#521 and DB2-L/#1358; no external GCP resources, credentials, IAM grants, billing or deployment.
+4. Continue TIA non-production product/report work only within existing approved read-only/domain contracts. Do not create a requirement write endpoint until #1575 and durable Foundation audit/permission contracts are resolved.
+5. Continue DB2-L inventory and failure-matrix work; no PostgreSQL runtime cutover or migration.
+6. Continue WP-A only with fake/non-billable transport and existing Foundation boundaries; no live provider key/call or confidential-data transfer.
+7. Every implementation PR must cite exact-head workflow evidence; Activity Ledger success alone is not acceptance.
+
+## 9. Current continuation branch
+
+A documentation reconciliation branch was created from the verified main SHA:
+`tia/continuation-reconcile-20261216`.
+
+This checkpoint is a reconciliation artifact, not a phase exit, production approval, deployment, or change to the Owner-reserved gates.
+
+### PR #1530 freshness check
+
+PR #1530 has historical exact-head checks on `f606e9ba2adc3f9652a724b849fd5bdc75d8e694` (PostgreSQL conformance 495; Enterprise Batch 1,055; Activity Ledger success). Comparison with current main `fbb047cad88b2a37bfa6362f3564f873e5097004` is DIVERGED: the PR head is 13 commits ahead and 77 commits behind. Its diff remains limited to the disposable logical-replication test, PostgreSQL workflow and DB3 documentation, but it must be rebased/refreshed and exact-head checks rerun before merge. A review comment was posted on PR #1530; it remains open and unmerged.

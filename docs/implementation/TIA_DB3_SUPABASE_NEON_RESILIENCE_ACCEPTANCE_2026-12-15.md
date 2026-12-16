@@ -3,7 +3,7 @@
 **Date:** 2026-12-15  
 **Tracking:** #1529  
 **Related blockers:** #1358 (TIA Agent/Runtime persistence and cross-store audit), #521 (Group Foundation persistence/audit/workload identity)  
-**Status:** Disposable PostgreSQL 17 logical-replication mechanics implemented; historical CI passed on the original work branch; revalidating on current main. Hosted Supabase/Neon integration, recovery and failover/failback remain NOT IMPLEMENTED / NOT VERIFIED  
+**Status:** Disposable PostgreSQL 17 logical-replication mechanics implemented and revalidated on current main via PR #1590. Hosted Supabase/Neon integration, recovery and failover/failback remain NOT IMPLEMENTED / NOT VERIFIED  
 **Target topology:** Supabase Primary; Neon Secondary / controlled recovery target  
 **Scope:** Non-production design, code, and disposable PostgreSQL CI only
 
@@ -186,3 +186,16 @@ PostgreSQL native logical replication supports cross-major-version publisher/sub
 - No hosted branch protection, schema, migration, publication, replication slot, subscription, credential or data was changed.
 
 A dedicated disposable Supabase publisher and Neon destination (or another explicitly approved isolated hosted environment) is required for the next provider-specific exercise. Resource provisioning, branch protection changes, replication activation and any production cutover remain separate Owner-approved actions.
+
+
+## 11. Fresh-main logical replication acceptance — 16 December 2026
+
+The bounded logical-replication test/workflow slice was ported from stale PR #1530 onto current main 206581505442e7d34ced1b91f4d38e26b8fd31af in PR #1590, avoiding the old branch's 81-commit divergence.
+
+Exact-head results on 9f8e29fc72711ccb3e80dac589bfbdccebf3e824:
+- TIA PostgreSQL Persistence Conformance #49685394678 — PASS, 507 tests, including the new publisher/subscriber test.
+- Final Enterprise Batch Acceptance #49685394731 — PASS, 1,055 tests, 0 failures, 0 errors, 0 skipped.
+- TIA DB2-L AST Census #49685394778 — PASS.
+- Project Activity Ledger #49685394759 — PASS.
+
+The new test proves only disposable PostgreSQL 17 mechanics: initial snapshot, ordered DML, paused-subscription catch-up, local identity sequence non-replication and a promotion-style sequence reseed. It does not prove hosted Supabase-to-Neon connectivity, provider limits, production schema rollout, single-writer fencing, measured RPO/RTO, automated failover/failback or operational acceptance. No hosted provider configuration or data was changed.

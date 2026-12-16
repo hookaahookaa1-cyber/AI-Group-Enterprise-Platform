@@ -8589,3 +8589,11 @@
 - Merge commit: a4eb91313dc05d19ed5af4db022772f729ba8b53
 
 <!-- activity-event:pull_request:synchronize:5855751538:4c8a2542f587a5a9fc5c456074fe2c341a6a30f6 -->
+
+## 2026-12-16T01:17:16.636Z — Push to refs/heads/w1/authorizer-import-alias-census-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4c8a2542f587` ci(w1): report alias-aware census schema and limitations
+
+<!-- activity-event:push:4c8a2542f587a5a9fc5c456074fe2c341a6a30f6 -->

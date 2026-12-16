@@ -10887,3 +10887,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5869187822:f66d0183e7189b6a940be1f57b5a01f663794a22 -->
+
+## 2026-12-16T16:18:54.368Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9193f40db5d6` fix(tia): restrict candidate source links to HTTP(S)
+
+<!-- activity-event:push:9193f40db5d6e5d70b29818d54b803273d65ac36 -->

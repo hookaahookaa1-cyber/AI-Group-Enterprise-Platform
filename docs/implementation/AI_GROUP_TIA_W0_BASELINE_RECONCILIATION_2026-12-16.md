@@ -3,7 +3,7 @@
 **Document ID:** AG-TIA-W0-BASELINE-001  
 **Version:** 1.1 — evidence checkpoint, not W0 closure  
 **Review date:** 16 December 2026  
-**Exact repository main baseline:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`  
+**Exact repository main baseline:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`  
 **Owner-approved execution weight:** AI Group 60% / TIA 40%  
 **Status:** ACTIVE WORKING BASELINE — W0 remains NOT CLOSED.
 
@@ -56,7 +56,7 @@ The five source documents above were not available as readable Project Files in 
 
 | Artifact | Current main SHA / reference | Evidence status |
 |---|---|---|
-| Main repository | `752b651efb23a743f76f5ebd82fd8127b3b143b8` | Current review baseline |
+| Main repository | `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` | Current documentation checkpoint |
 | Owner capability reconciliation | `eb4ea39fd4569881a0ad2381d86aee9f2c217bb2` | 73 AD rows; reference classifications, not acceptance |
 | W0 source register | `078dad1a793d34f1b2a1fc2ad4c9c09b65560a44` | 5,401 lines; latest AD-specific source/test addendum is §6.150 (AD-015, 10 Dec 2026) |
 | W0 exit checklist | `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` | Older 7 Dec checklist; must be reconciled to source register §§6.139–6.150 and later main work |
@@ -218,7 +218,7 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 - Missing commercial costs, source authenticity, product specifications and jurisdictional facts remain UNKNOWN/INCOMPLETE, not guessed.
 - Synthetic tests, browser fixtures, SQLite reference adapters and CI green do not prove production operation.
 
-## 8. Open PR inventory and rework disposition — refreshed after PR #1627
+## 8. Open PR inventory and rework disposition — refreshed after PR #1629
 
 ### Closed/merged dispositions
 
@@ -226,6 +226,7 @@ The Owner-Directed capability table is an initial source/repository evidence cla
 |---|---|---|
 | #1623 | CLOSED unmerged | Superseded by #1625; do not merge |
 | #1625 | MERGED | Fixed PostgreSQL trusted identity read transaction leak; narrow W1 defect fix only |
+| #1629 | MERGED | Restored COMMITTED-only standalone authorization per D02; protected-operation UoW remains unproven |
 | #1626 | MERGED | Published W0 baseline and synchronized planning documents |
 | #1627 | MERGED | Ported D05/D06 read completeness, source freshness/offer validity and third-party inventory design records |
 | #1258 | CLOSED unmerged | Full decision ported to `W0_D05_D06_READ_COMPLETENESS_DECISION_2026-12-09.md` |
@@ -391,7 +392,7 @@ PR #1629 is open to remove that facade-owned transaction, retain the idle-connec
 ---
 ## Final W1 D02 standalone authorization status — 16 December 2026
 
-**Current main:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`.
+**Latest application-source baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. **Latest repository main checkpoint:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`.
 
 PR #1625 fixed the PostgreSQL implicit transaction leak in `_trusted_employee_id()`. PR #1629 then restored the D02 boundary in `check_scope_access_as()`: standalone authorization rejects caller-owned transactions, does not open a facade-owned transaction, and calls `require_scope()` with default `allow_staged=False`, requiring a durable COMMITTED audit receipt. The PostgreSQL regression test makes the staged append method unavailable during standalone authorization and confirms exactly one persisted allowed event.
 
@@ -433,3 +434,13 @@ Next W1 batch must therefore be a single integrated outcome:
 4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
 5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
 6. only then expand the same proven composition pattern to the remaining services.
+
+
+---
+## Repository checkpoint after PR #1629 documentation synchronization — 16 December 2026
+
+The latest repository main is `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. The latest application-source baseline is `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`; the subsequent `f0b1330` commit synchronizes documentation and does not change application code.
+
+PR #1623 is CLOSED unmerged / SUPERSEDED. PR #1625 fixed the implicit PostgreSQL transaction leak in trusted identity reads. PR #1629 restored the D02 COMMITTED-only standalone authorization boundary and passed its exact-head checks; post-merge W1 D05 census and Activity Ledger also passed. These changes do not establish a production protected-operation UoW, production-reachable composition, all 38 injected bindings, the 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility or independent audit recovery.
+
+W0 remains ACTIVE / NOT CLOSED. The five primary specifications and current department DOS still require restoration as readable Project Files for fresh source-level audit. The 6 duplicate TR-BASE entries and 13 AD IDs without direct base-matrix references still require explicit disposition. No percentage increase is justified by this checkpoint.

@@ -12577,3 +12577,13 @@
 - First line: ## W1 correction merged — trusted identity read transaction lifecycle
 
 <!-- activity-event:comment:7782135182 -->
+
+## 2026-12-16T18:56:08.676Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7782137364
+- First line: W1 current-main update: PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`, correcting the PostgreSQL implicit transaction leak in Foundation trusted-context reads. Exact-head PostgreSQL Conformance, Final Enterprise Batch, Proje
+
+<!-- activity-event:comment:7782137364 -->

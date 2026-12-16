@@ -100,9 +100,44 @@ class TIALayeredResearchPlanDraft:
         ids = tuple(task.task_id for task in self.tasks)
         if len(set(ids)) != len(ids):
             raise ValueError("task IDs must be unique")
+
+        expected_geographies = {
+            (requirement.geography_role.value, requirement.country)
+            for requirement in self.coverage_plan.requirements
+        }
+        expected_task_keys = {
+            (role, country, layer)
+            for role, country in expected_geographies
+            for layer in ResearchLayer
+        }
+        actual_task_keys = tuple(
+            (task.geography_role, task.country, task.layer)
+            for task in self.tasks
+        )
+        if len(set(actual_task_keys)) != len(actual_task_keys) or set(actual_task_keys) != expected_task_keys:
+            raise ValueError("tasks must contain exactly one of each research layer for every explicit geography requirement")
+        for task in self.tasks:
+            if task.product_name != self.product_name:
+                raise ValueError("every task must preserve the exact plan product")
+            expected_id = TIALayeredResearchPlanBuilder._task_id(
+                self.coverage_plan, task.geography_role, task.country, task.layer
+            )
+            if task.task_id != expected_id:
+                raise ValueError("task ID must match its exact request, scope, product, geography and layer identity")
+
+        tasks_by_id = {task.task_id: task for task in self.tasks}
         known = set(ids)
         if any(dependency not in known for task in self.tasks for dependency in task.depends_on):
             raise ValueError("every dependency must reference a task in this plan")
+        for task in self.tasks:
+            for dependency_id in task.depends_on:
+                dependency = tasks_by_id[dependency_id]
+                if (
+                    dependency.geography_role != task.geography_role
+                    or dependency.country != task.country
+                    or dependency.product_name != task.product_name
+                ):
+                    raise ValueError("task dependencies must remain within the same product and exact geography role/country")
 
         # The public immutable draft can be constructed independently of the
         # builder, so validate the graph invariant here rather than relying on

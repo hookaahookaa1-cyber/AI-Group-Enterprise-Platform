@@ -289,6 +289,28 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
             )
 
 
+    def test_task_rejects_malformed_dependency_identifiers(self):
+        plan = self.build(
+            supplier_countries=("Peru",), target_countries=(),
+            origin_countries=(), buyer_country=None,
+            destination_country=None, transit_countries=(),
+        )
+        task = plan.tasks[1]
+        for dependencies in ((None,), (" ",), ([],)):
+            with self.subTest(dependencies=dependencies):
+                with self.assertRaisesRegex(ValueError, "depends_on"):
+                    replace(task, depends_on=dependencies)
+
+    def test_plan_rejects_whitespace_only_blocking_gap(self):
+        plan = self.build(
+            supplier_countries=("Peru",), target_countries=(),
+            origin_countries=(), buyer_country=None,
+            destination_country=None, transit_countries=(),
+        )
+        with self.assertRaisesRegex(ValueError, "blocking_gaps"):
+            replace(plan, blocking_gaps=(" ",))
+
+
 class TIALayeredResearchPilotAcceptanceTests(unittest.TestCase):
     """Pilot fixtures prove explicit-input handling, not commercial conclusions."""
 

@@ -975,3 +975,12 @@ The current W1 D05 AST/source census v5 records 43 source-level `require_scope` 
 No production source callsite currently opts into `allow_staged=True`; the staged adapter methods/tests exist, but no proven production protected operation combines its write and Foundation audit event in the same caller-owned Workforce UoW. This is a composition and transaction-boundary gap, not a missing unit test.
 
 The next integrated W1 batch must establish the real Group API/worker composition root, bind the 38 injected authorizers and six AccessController callers to concrete Foundation implementations and active permission IDs, select one concrete protected operation with a same-connection UoW, and prove committed/staged/denial/lost-ack/rollback/restart/recovery semantics. No generic callback API or blanket staged permission should be introduced.
+
+---
+## TIA candidate-promotion authorization ordering — PR #1631 merged
+
+Current main code commit: `a38e4c97a163139524a197c31ff9355147f3e514`. PR #1631 moved the `tia.counterparty.create` standalone Foundation authorization check before the candidate-promotion write transaction. Candidate status transition, counterparty creation and TIA audit write remain atomic in the write UoW. The API test Foundation double rejects authorization while its SQLite connection is in a transaction.
+
+Exact-head checks: TIA Operational Acceptance 49 passed (`49884929968`); Final Enterprise Batch 1,055 passed (`49884929985`); PostgreSQL Conformance 519 passed (`49884930437`); TIA DB2-L AST `49884930507`; W1 D05 AST `49884930075`; Activity Ledger `49884930244`. Post-merge W1 D05 AST `49885281893` and Activity Ledger `49885281905` passed.
+
+**Scope clarification:** the overall Final Enterprise Batch includes selected TIA API/schema/contract tests; only its final one-shot D01–D09 sub-suite excludes TIA. The dedicated TIA Operational Acceptance workflow passed 49 tests. No live provider/research or supplier contact is included. W1, DB2-L and TIA production remain open/gated.

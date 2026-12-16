@@ -341,12 +341,12 @@ The W0 exit checklist PR #1259 contained the 9 December status refresh and D02 c
 
 The 12 existing per-AD evidence records for AD-001..AD-015 contain 91 distinct source/test path-and-blob references. A current-main recursive Git tree comparison found:
 
-- **80/91** recorded source/test blobs remain byte-identical to the current main tree.
-- **11/91** recorded source/test blobs have changed since the 9–10 December evidence baseline.
+- **81/91** recorded source/test references still match their recorded blob SHA in the current main tree.
+- **10/91** references point to changed blobs since the 9–10 December evidence baseline.
 - **0/91** referenced paths are missing from current main.
 - The historical exact-head CI results in the per-AD documents are tied to PR #1264–#1269 heads, not current main. They remain historical test evidence and must not be described as current-head acceptance.
 
-Changed paths requiring refreshed source/test evidence:
+The **9 unique changed paths** requiring refreshed source/test evidence are:
 1. `src/group_foundation/repository.py`
 2. `src/group_foundation/sqlite_repository.py`
 3. `src/group_foundation/scoped_access.py`
@@ -356,10 +356,8 @@ Changed paths requiring refreshed source/test evidence:
 7. `tests/test_platform_backup.py`
 8. `tests/test_platform_unit_of_work.py`
 9. `tests/test_approval_workflow.py`
-10. `tests/test_platform_backup.py` (also referenced by AD-013; one shared changed path, not a second unique file)
-11. The current-main source/test path comparison above counts unique path references per evidence record; deduplicate shared paths before final denominator scoring.
 
-**Count clarification:** 91 is the number of evidence-table path references across the 12 records, not necessarily 91 unique repository files. The list above contains 8 unique changed paths; `tests/test_platform_backup.py` is referenced by both AD-006 and AD-013, and the initial path-level count of 11 includes repeated evidence references. No referenced path is missing.
+**Count clarification:** 91 is the number of evidence-table path references across the 12 records, not necessarily 91 unique repository files. Ten references changed because `tests/test_platform_backup.py` is referenced by both AD-006 and AD-013; after deduplication there are nine unique changed paths. No referenced path is missing.
 
 The PR #1627 exact-head Final Enterprise Batch run `49879655575` completed **1,055 passed, 0 failures, 0 errors, 0 skipped** across the D01–D09/shared enterprise acceptance suite; the log explicitly states **TIA tests are excluded**. Project Activity Ledger run `49879655661` passed. These are exact PR-head documentation-batch checks; they do not establish all 91 path references were individually executed, nor TIA acceptance or W0 closure.
 

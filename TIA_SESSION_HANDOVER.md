@@ -990,3 +990,14 @@ A developer-only runner and runbook now expose the existing deterministic Crude 
 - E2E uses browser fixtures; it is not evidence of live DB persistence or production service. Supplier/source authenticity is not inferred; FX and costs are operator inputs; incomplete costs stay incomplete; no supplier dispatch occurs.
 - The older reconciliation note below stating that the Owner Dashboard has no commercial workspace is superseded by PRs #1619/#1620. The safe production-composition boundary remains unchanged.
 - W1/#521 and DB2-L/#1358 remain blockers; production/#455 remains gated. No live provider, external messaging, credential/spend, migration, cutover or deployment was authorized.
+
+---
+## Owner-approved integrated AI Group / TIA direction — 2026-12-16
+
+The Owner confirmed that AI Group is a multi-company enterprise platform and must not be reduced to TIA's technical foundation. TIA is intended to be created, governed and managed by AI Group as one operating company/business, consuming shared Group services. TIA is the first operating proof point, not the only company the Group must support. This direction does not imply legal incorporation or override the Company Factory's separate digital/operational/commercial/legal readiness states.
+
+The approved programme weighting is AI Group 60% / TIA 40%. Provisional indicators: AI Group 25%; TIA product implementation (non-production) 55%; TIA operational readiness 10%; TIA composite ~42%; whole programme ~32%. These estimates are provisional until W0 completes a source specification → AD → implementation → tests → operational evidence crosswalk.
+
+Use `docs/implementation/AI_GROUP_TIA_MASTER_REVIEW_AND_EXECUTION_ROADMAP.md` as the living execution dashboard. Keep this handover synchronized after integrated batches; do not use old handover snapshots to override current main evidence.
+
+At baseline main `b1b2035b0c395f77847bf9630723a4f36c1b2687`, W0 remains active, W1 remains open/blocking W2, W2–W7 are not accepted, DB2-L #1358 remains open and TIA production #455 remains gated. PR #1623 was open at head `e1954ba1d0d5913d26122d3be65f94248bc3903d`; PostgreSQL conformance failed (518 passed / 1 failed, `AuditAppendNotConfirmedError`). Do not merge until corrected and all required exact-head checks pass.

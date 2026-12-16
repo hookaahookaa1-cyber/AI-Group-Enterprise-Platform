@@ -48,7 +48,7 @@ def second():
                 encoding="utf-8",
             )
             report = build_census(root)
-            self.assertEqual(report["schema_version"], 3)
+            self.assertEqual(report["schema_version"], 4)
             self.assertEqual(report["files_scanned"], 1)
             self.assertEqual(report["foundation_constructor_count"], 2)
             self.assertEqual(report["non_foundation_audit_event_constructor_count"], 2)
@@ -211,6 +211,11 @@ def test_service():
             self.assertEqual(report["reference_parse_error_count"], 0)
             roots = {item["caller_root"] for item in report["require_scope_constructor_call_candidates"]}
             self.assertEqual(roots, {"source", "tests"})
+            self.assertEqual(report["require_scope_source_factory_names"], ["build_service"])
+            self.assertEqual(report["require_scope_factory_call_candidate_count"], 1)
+            self.assertEqual(report["require_scope_source_factories_with_source_callers"], [])
+            self.assertEqual(report["require_scope_source_factories_with_reference_callers"], ["build_service"])
+            self.assertEqual(report["require_scope_source_factories_without_source_callers"], ["build_service"])
 
     def test_repository_require_scope_census_matches_reviewed_source_baseline(self):
         source_root = Path(__file__).resolve().parents[1] / "src"
@@ -219,6 +224,17 @@ def test_service():
         self.assertEqual(report["require_scope_call_count"], 43)
         self.assertEqual(report["require_scope_caller_file_count"], 37)
         self.assertEqual(report["require_scope_target_class_count"], 38)
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 194)
+        self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
+            "FoundationAuditAppendWitnessAuthorizer",
+            "FoundationGroupToolAuthorizer",
+            "GroupToolBroker",
+        ])
+        self.assertEqual(len(report["require_scope_classes_without_source_constructor_candidates"]), 35)
+        self.assertEqual(report["require_scope_source_factory_names"], ["build_foundation_group_tool_broker"])
+        self.assertEqual(report["require_scope_source_factories_with_source_callers"], [])
+        self.assertEqual(report["require_scope_source_factories_with_reference_callers"], ["build_foundation_group_tool_broker"])
+        self.assertEqual(report["require_scope_source_factories_without_source_callers"], ["build_foundation_group_tool_broker"])
         self.assertGreater(report["reference_files_scanned"], 0)
         self.assertEqual(report["reference_parse_error_count"], 0)
         self.assertEqual(

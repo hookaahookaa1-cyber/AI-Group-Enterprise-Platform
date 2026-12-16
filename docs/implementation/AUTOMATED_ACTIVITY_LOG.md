@@ -15589,3 +15589,11 @@
 - `2f0a29b0211b` refactor(tia): use evidence repository port for website inspection
 
 <!-- activity-event:push:2f0a29b0211b9e064049804f88ca4a7bade8083f -->
+
+## 2026-12-16T21:10:25.673Z — Push to refs/heads/tia/driver-neutral-service-contracts-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `831a08b005e3` refactor(tia): make report aggregation repository-agnostic
+
+<!-- activity-event:push:831a08b005e3ca8be80527d7bb91ea852e914fe1 -->

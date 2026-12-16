@@ -294,7 +294,8 @@ def test_service():
         self.assertEqual(report["require_scope_call_count"], 43)
         self.assertEqual(report["require_scope_caller_file_count"], 37)
         self.assertEqual(report["require_scope_target_class_count"], 38)
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 196)
+        # Includes the second FoundationApplication composition used by the PostgreSQL TIA journey test.
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 197)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

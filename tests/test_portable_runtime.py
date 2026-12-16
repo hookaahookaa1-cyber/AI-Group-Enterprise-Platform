@@ -52,6 +52,11 @@ class RuntimeEntrypointTests(unittest.TestCase):
         ):
             self.assertIsInstance(build_configured_app(), FastAPI)
 
+    def test_api_factory_rejects_non_callable_application(self):
+        with patch("ai_group_api.runner.load_factory", return_value=lambda: object()):
+            with self.assertRaises(RuntimeConfigurationError):
+                build_configured_app()
+
     def test_integer_environment_values_are_bounded(self):
         self.assertEqual(env_int("PORT", "8080", default=1, minimum=1, maximum=65535), 8080)
         with self.assertRaises(RuntimeConfigurationError):
@@ -71,7 +76,13 @@ class RuntimeEntrypointTests(unittest.TestCase):
         rendered = SafeJsonFormatter().format(record)
         self.assertNotIn("abc.def", rendered)
         self.assertNotIn("supersecret", rendered)
-        self.assertEqual(json.loads(rendered)["level"], "INFO")
+        parsed = json.loads(rendered)
+        self.assertEqual(parsed["level"], "INFO")
+        record.claimed = 3
+        record.event = "tia.worker.batch.completed"
+        parsed = json.loads(SafeJsonFormatter().format(record))
+        self.assertEqual(parsed["claimed"], 3)
+        self.assertEqual(parsed["event"], "tia.worker.batch.completed")
 
 
 class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
@@ -104,6 +115,40 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_worker_runtime_must_have_explicit_close(self):
         with self.assertRaises(RuntimeConfigurationError):
             validate_managed_runtime(SimpleNamespace(worker=SimpleNamespace(run_once=lambda **_: None)))
+
+    async def test_worker_factory_contract_failure_closes_partial_runtime(self):
+        from tia.agents import worker_runner
+
+        class PartialRuntime:
+            def __init__(self):
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+
+        runtime = PartialRuntime()
+        env = {
+            "AI_GROUP_WORKER_ID": "worker-test",
+            "AI_GROUP_TIA_WORKER_FACTORY": "tests.test_portable_runtime:sample_factory",
+        }
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(worker_runner, "load_factory", return_value=lambda: runtime):
+                with self.assertRaises(RuntimeConfigurationError):
+                    worker_runner.main()
+        self.assertTrue(runtime.closed)
+
+    async def test_invalid_worker_configuration_is_rejected_before_factory(self):
+        from tia.agents import worker_runner
+
+        with patch.dict(
+            os.environ,
+            {"AI_GROUP_WORKER_ID": "worker-test", "AI_GROUP_WORKER_BATCH_SIZE": "0"},
+            clear=True,
+        ):
+            with patch.object(worker_runner, "load_factory") as factory_loader:
+                with self.assertRaises(RuntimeConfigurationError):
+                    worker_runner.main()
+        factory_loader.assert_not_called()
 
     async def test_worker_resources_close_when_batch_fails(self):
         class FakeWorker:

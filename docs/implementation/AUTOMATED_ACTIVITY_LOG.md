@@ -11432,3 +11432,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49847935029:1:cancelled -->
+
+## 2026-12-16T16:36:04.104Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8cd443dc72bd` feat(tia): add offer analysis risk and report workflow
+
+<!-- activity-event:push:8cd443dc72bdf5acbf45b723941b0f8b2de97896 -->

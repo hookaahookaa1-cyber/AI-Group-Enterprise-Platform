@@ -275,6 +275,25 @@ class PostgreSQLTIACompositionTests(unittest.TestCase):
                 object(), foundation_application=foundation,
             )
 
+    def test_composition_rejects_research_links_on_a_separate_connection(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(
+            repository=SimpleNamespace(connection=connection),
+        )
+        separate_links = SimpleNamespace(connection=Connection())
+        with self.assertRaisesRegex(ValueError, "research project links"):
+            build_postgres_tia_composition(
+                connection,
+                foundation_application=foundation,
+                research_project_links=separate_links,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

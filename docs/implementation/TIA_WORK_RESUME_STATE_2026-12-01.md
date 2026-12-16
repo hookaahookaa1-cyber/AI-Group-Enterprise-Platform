@@ -2217,7 +2217,7 @@ Exact-head evidence: TIA Runtime 242 passed; Final Enterprise Batch 1,055 passed
  
 ## Current continuation checkpoint — 16 December 2026
 
-This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `5d42155afc7b89ee52b9882c2edfe485eddfa69d` (PR #1591 documentation checkpoint).
+This section supersedes historical status statements above where they conflict with live repository evidence. Verified main at the checkpoint: `cea558208a9fc39eda1a9e6587cb27142360d27e` (PR #1593 merged).
 
 - W0 ACTIVE / NOT CLOSED.
 - W1/#521 OPEN / BLOCKING W2. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; D02 R8 and D01 durable denial-gap remain OPEN. W2–W7 NOT ACCEPTED.
@@ -2253,3 +2253,10 @@ The bounded source trace now records three additional injected-authorizer servic
 - SLAReviewCaseWorkflowService: exact claim/decide permission map; verified employee actor; Scope reconstructed from the stored case Group/Company/Business tuple; case/workflow repositories share one SQLite connection.
 
 Exact-name construction searches find test constructors only. Service-specific authorizers, reviewer/evidence verifiers and audit sinks remain injected; no production Foundation binding, authoritative ACTIVE catalogue entry, role mapping or Business grant is proven. This is evidence refinement only: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE, 38 injected bindings remain unproven, D02 R8 and D01 durable-denial gap remain open, W1/#521 blocks W2.
+
+ 
+## W1 D05 source inventory — require_scope AST register v2
+
+PR #1593 merged as cea558208a9fc39eda1a9e6587cb27142360d27e. The D05 AST census now reports 43 source-level require_scope call expressions across 37 files: 4 direct Foundation access-controller calls, 1 GroupToolBroker adapter call and 38 injected-authorizer calls. The persisted full source/actor/permission/scope expression register is in W1_D05_EC02_INJECTED_REQUIRE_SCOPE_CONSTRUCTION_TRACE_2026-12-15.md section 8.4.
+
+This is static source evidence, not proof of runtime composition, production reachability, active permission catalogue membership, grants, trusted principal provenance or D05 acceptance. All 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; the 38 injected call expressions remain unbound; D02 R8 and D01 durable-denial gap remain open; W1/#521 still blocks W2.

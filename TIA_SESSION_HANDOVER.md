@@ -1040,3 +1040,13 @@ Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentatio
 PR #1623 closed unmerged/superseded; #1625 and #1629 merged. Standalone `check_scope_access_as()` now requires durable COMMITTED audit and rejects caller-owned transactions. Exact-head PR #1629 checks passed (PostgreSQL 519; Enterprise Batch 1,055 D01–D09/shared tests, TIA excluded; Activity Ledger; DB2-L AST; W1 D05 AST; Workload Auth; EC-06). Post-merge Activity Ledger and W1 D05 census passed.
 
 W0 remains ACTIVE/NOT CLOSED; W1 remains OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED. Remaining W1 engineering target: production-reachable Foundation composition and one concrete protected-operation UoW with the business write and audit event in the same caller-owned transaction. Five primary source specifications and current department DOS remain unavailable as readable Project Files in this session; do not infer their content.
+
+
+---
+## Latest W0/W1 handover checkpoint — 16 December 2026
+
+Base repository main before this W0 traceability batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1634 merged as `ffd75714caa809c690f76771c40aba3763b37d18`; PR #1635 merged as `0f67adafc59de51366c268598ee55d2353cc191f`. Both exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger `49889166173` for #1635 passed. No post-merge Enterprise Batch run was returned for #1635.
+
+Owner clarification: the five original project documents are inception seed lineage superseded by maintained repository successor records; they do not need restoration. The corrected TRACEABILITY_MATRIX has 72 rows / 72 unique keys. TR-BASE-051..056 duplicate copies were removed after byte-identical comparison; TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications. Direct AD mapping is 64/73; nine remaining AD IDs are explicit source/requirement-elaboration gaps in the W0 baseline register §5.1. No requirement wording was invented and no remaining AD is treated as N/A.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. The remaining W1 target is production-reachable Foundation composition plus a concrete protected-operation UoW; no production readiness is claimed.

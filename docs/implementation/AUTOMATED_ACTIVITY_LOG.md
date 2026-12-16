@@ -16103,3 +16103,14 @@
 - `45c0a8372d75` fix(tia): reject split research-link persistence in PostgreSQL composition
 
 <!-- activity-event:push:45c0a8372d757cf50265f5fc5a07434ef94841c3 -->
+
+## 2026-12-16T21:35:03.579Z — PR #1645 synchronize: feat(tia): add explicit PostgreSQL HTTP composition factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 45c0a8372d757cf50265f5fc5a07434ef94841c3
+- Base: main
+- Merged: false
+- Merge commit: 1cfb46d9842b89bbf518b07ef2cdeccff9b4fb9f
+
+<!-- activity-event:pull_request:synchronize:5874623059:45c0a8372d757cf50265f5fc5a07434ef94841c3 -->

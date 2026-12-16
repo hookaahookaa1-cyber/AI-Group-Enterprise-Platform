@@ -1012,3 +1012,8 @@ The current Project Files listing available in this review contains the executio
 Verified repository counts: 73 AD IDs in Owner reconciliation; 73 in Department-to-Architecture Traceability; 74 base traceability rows / 68 unique TR-BASE IDs; TR-BASE-051..056 repeated; 13 AD IDs lack direct base-matrix references. W0 remains ACTIVE/NOT CLOSED.
 
 PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; the trusted identity read transaction leak was corrected and all exact-head required checks plus post-merge Activity Ledger/W1 D05 census passed. PR #1623 is closed unmerged. This does not close W1/#521, DB2-L/#1358 or TIA production/#455.
+
+---
+## Current-main PR stack disposition — 16 December 2026
+
+Current main: `b5b718fa776c8091578d7d5e7154f9f3f40d1353`. PR #1627 consolidated the delegated W0 domain decisions. PRs #1258/#1260/#1261/#1259 were closed unmerged after their content was preserved. PR #1623 was closed unmerged after #1625 merged. Ten older draft PRs remain open/non-mergeable; do not bulk merge. Use W0 baseline register §8 for detailed classification.

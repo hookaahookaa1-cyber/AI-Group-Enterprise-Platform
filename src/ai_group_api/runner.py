@@ -22,11 +22,11 @@ def build_configured_app() -> Any:
 
 def main() -> int:
     configure_json_logging(os.environ.get("AI_GROUP_LOG_LEVEL", "INFO"))
-    app = build_configured_app()
     try:
         import uvicorn
     except ImportError as exc:
         raise RuntimeConfigurationError("Install the server extra to run the API process") from exc
+    app = build_configured_app()
     host = os.environ.get("AI_GROUP_API_HOST", "0.0.0.0")
     if not host.strip():
         raise RuntimeConfigurationError("AI_GROUP_API_HOST must be non-empty")

@@ -34,7 +34,7 @@ jobs:
       - name: Test census utility
         run: python -m unittest discover -s tests -p "test_w1_audit_producer_census.py"
       - name: Generate source census
-        run: python scripts/w1_audit_producer_census.py --root src --output w1-audit-producer-census.json
+        run: python scripts/w1_audit_producer_census.py --root src --reference-root tests --output w1-audit-producer-census.json
       - name: Publish census summary
         run: |
           python - <<'PY'
@@ -55,9 +55,16 @@ jobs:
               f"- require_scope call expressions: **{report['require_scope_call_count']}**",
               f"- require_scope caller files: **{report['require_scope_caller_file_count']}**",
               f"- require_scope source classifications: **{report['require_scope_classification_counts']}**",
+              f"- require_scope target classes: **{report['require_scope_target_class_count']}**",
+              f"- direct constructor-call candidates: **{report['require_scope_constructor_call_candidate_count']}**",
+              f"- classes with source constructor candidates: **{len(report['require_scope_classes_with_source_constructor_candidates'])}**",
+              f"- classes with test/reference constructor candidates: **{len(report['require_scope_classes_with_reference_constructor_candidates'])}**",
+              f"- classes without direct constructor candidates: **{len(report['require_scope_classes_without_direct_constructor_candidates'])}**",
+              f"- reference files scanned / parse errors: **{report['reference_files_scanned']} / {report['reference_parse_error_count']}**",
               f"- Python parse errors: **{report['parse_error_count']}**",
               "",
               "Helper fan-in and audit-like calls are static candidates, not proven runtime bindings.",
+              "Constructor candidates are direct-name static matches only; a source candidate does not prove its factory is reachable from a production entrypoint.",
               "This census does not establish D05 policy eligibility, D02 conformance, production reachability, active permission grants, or witness status.",
           ]
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a", encoding="utf-8") as stream:

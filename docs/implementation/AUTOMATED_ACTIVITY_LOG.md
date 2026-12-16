@@ -16264,3 +16264,11 @@
 - `7b58393ee6a2` docs(tia): record PostgreSQL HTTP composition boundary and evidence
 
 <!-- activity-event:push:7b58393ee6a2fac9ab3a52c43dfc917e8c7e9263 -->
+
+## 2026-12-16T21:41:07.006Z — Push to refs/heads/tia/postgres-http-composition-docs-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f12bd83979a` docs(governance): record delegated TIA PostgreSQL composition decision
+
+<!-- activity-event:push:4f12bd83979acf67f32362009477fc3a23aef2f6 -->

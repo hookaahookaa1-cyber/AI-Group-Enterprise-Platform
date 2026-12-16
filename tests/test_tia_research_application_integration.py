@@ -20,6 +20,9 @@ from tia.research_integration.contracts import (
 from tia.research_integration.link_repository import (
     ResearchProjectLink, SQLiteResearchProjectLinkRepository,
 )
+from tia.research_integration.d03_adapter import (
+    D03ResearchAdapterError, D03ResearchApplicationServiceAdapter,
+)
 
 
 class FakeD03ReadPort:
@@ -79,6 +82,41 @@ class FakeFoundation:
     def check_scope_access_as(self, context, *, permission, scope):
         if permission != "tia.request.read" or scope.business_id != "BUS-1":
             raise PermissionError("TIA scope denied")
+
+
+class D03ResearchAdapterEnvelopeTests(unittest.TestCase):
+    def setUp(self):
+        self.scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
+
+    def test_rejects_non_contract_page_with_adapter_error(self):
+        with self.assertRaises(D03ResearchAdapterError):
+            D03ResearchApplicationServiceAdapter._map_page(
+                SimpleNamespace(scope=self.scope),
+                scope=self.scope,
+                mapper=lambda item: item,
+            )
+
+    def test_wraps_malformed_page_shape_as_adapter_error(self):
+        page = SimpleNamespace(
+            scope=self.scope,
+            outcome=ResearchReadOutcome.COMPLETE,
+            items=None,
+        )
+        with self.assertRaises(D03ResearchAdapterError):
+            D03ResearchApplicationServiceAdapter._map_page(
+                page, scope=self.scope, mapper=lambda item: item,
+            )
+
+    def test_preserves_explicit_exact_scope_mismatch_error(self):
+        other_scope = Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-OTHER")
+        page = ResearchReadPage(
+            ResearchReadOutcome.COMPLETE, other_scope, "query-v1",
+            "snapshot-v1", "record_id ASC", True, None, (),
+        )
+        with self.assertRaisesRegex(D03ResearchAdapterError, "exact scope"):
+            D03ResearchApplicationServiceAdapter._map_page(
+                page, scope=self.scope, mapper=lambda item: item,
+            )
 
 
 class TIAResearchApplicationIntegrationTests(unittest.TestCase):

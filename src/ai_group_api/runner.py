@@ -28,7 +28,10 @@ def main() -> int:
     except ImportError as exc:
         raise RuntimeConfigurationError("Install the server extra to run the API process") from exc
     host = os.environ.get("AI_GROUP_API_HOST", "0.0.0.0")
-    port = env_int("AI_GROUP_API_PORT", os.environ.get("PORT"), default=8080, minimum=1, maximum=65535)
+    if not host.strip():
+        raise RuntimeConfigurationError("AI_GROUP_API_HOST must be non-empty")
+    raw_port = os.environ.get("AI_GROUP_API_PORT", os.environ.get("PORT"))
+    port = env_int("AI_GROUP_API_PORT", raw_port, default=8080, minimum=1, maximum=65535)
     graceful = env_int(
         "AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS",
         os.environ.get("AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS"),

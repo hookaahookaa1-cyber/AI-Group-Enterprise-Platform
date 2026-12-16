@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.04 — W1 D05 constructor-reachability census v5 (2026-12-16)
+**Version:** 4.05 — W0 successor-source authority and current-main checkpoint (2026-12-16)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `bc18e8d33a566e610e23c46b0d3ff11bcb913f37` (2026-12-16; after W1 D05 alias-aware constructor-reachability census v5, PR #1596)
+**Current main HEAD:** `ffd75714caa809c690f76771c40aba3763b37d18` (2026-12-16; after PR #1634 W0 source-authority correction)
 **Latest application-code baseline:** `1a849dd520472899c730fac2eaddac373f3c45ce` (PR #1511 W1 Foundation raw-actor facade retirement; reference/test hardening only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -4059,3 +4059,15 @@ Next W1 batch must therefore be a single integrated outcome:
 - PR #1623 closed unmerged/superseded; #1625 and #1629 merged. Exact-head #1629 PostgreSQL, Final Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, Workload Auth and EC-06 checks passed; post-merge Activity Ledger and W1 D05 census passed.
 - Standalone authorization now requires COMMITTED audit. No production callsite has been proven to combine a protected write and STAGED audit in the same caller-owned Foundation Workforce UoW.
 - W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.
+
+
+---
+## Final repository checkpoint after PR #1634 — 16 December 2026
+
+- Current repository `main`: `ffd75714caa809c690f76771c40aba3763b37d18` (documentation-only PR #1634 squash merge).
+- Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`; PR #1634 changes no application code.
+- PR #1634 exact-head Enterprise Batch and Project Activity Ledger checks passed. No post-merge `push` workflow runs were returned for the merge SHA; do not report post-merge CI as passed.
+- The five original project documents are historical inception seed lineage. Maintained repository successor records govern current execution; restoration is not a W0 prerequisite. W0 must resolve unmapped requirements as explicit successor-record traceability gaps.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. No gate is closed by this documentation merge.
+
+The next W0 work is a requirements/architecture/owner/system-of-record/code/test/CI/integration/operations crosswalk, beginning with the six repeated TR-BASE keys and 13 AD IDs without direct base-matrix mapping. Preserve historical entries; add explicit dispositions rather than silently deleting or inventing mappings.

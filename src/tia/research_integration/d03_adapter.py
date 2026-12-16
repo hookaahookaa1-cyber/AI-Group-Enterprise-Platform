@@ -32,9 +32,13 @@ class D03ResearchApplicationServiceAdapter:
 
     @staticmethod
     def _map_page(page, *, scope: Scope, mapper) -> ResearchReadPage:
-        if page.scope != scope:
-            raise D03ResearchAdapterError("D03 response scope does not match the requested exact scope")
         try:
+            if not isinstance(page, ResearchReadPage):
+                raise TypeError("D03 response must be a ResearchReadPage")
+            if page.scope != scope:
+                raise D03ResearchAdapterError(
+                    "D03 response scope does not match the requested exact scope"
+                )
             outcome = ResearchReadOutcome(page.outcome.value)
             items = tuple(mapper(item) for item in page.items)
             return ResearchReadPage(
@@ -47,8 +51,12 @@ class D03ResearchApplicationServiceAdapter:
                 next_cursor=page.next_cursor,
                 items=items,
             )
+        except D03ResearchAdapterError:
+            raise
         except (AttributeError, TypeError, ValueError) as exc:
-            raise D03ResearchAdapterError("D03 response does not satisfy the agreed read contract") from exc
+            raise D03ResearchAdapterError(
+                "D03 response does not satisfy the agreed read contract"
+            ) from exc
 
     @staticmethod
     def _source(source) -> ResearchSourceMetadata:

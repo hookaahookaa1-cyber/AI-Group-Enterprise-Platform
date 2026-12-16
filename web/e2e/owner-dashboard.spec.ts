@@ -429,7 +429,7 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
 
   await page.getByLabel("Source reference").fill("controlled-mail:MSG-1");
   await page.getByLabel("Price per tonne").fill("900");
-  await page.getByLabel("Currency").fill("USD");
+  await page.getByLabel("Currency", { exact: true }).fill("USD");
   await page.getByLabel("Minimum quantity (tonnes)").fill("100");
   await page.getByLabel("Maximum quantity (tonnes)").fill("500");
   await page.getByLabel("Incoterm").fill("FOB");

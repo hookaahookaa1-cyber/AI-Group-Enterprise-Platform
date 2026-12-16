@@ -112,3 +112,8 @@ The current-main review found: legal due-obligations and invoice lists use fixed
 PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`, fixing the implicit PostgreSQL transaction left open by trusted session/identity reads in `_trusted_employee_id()`. Exact-head PostgreSQL, Final Enterprise Batch, Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth and W1 EC-06 tests passed; post-merge Activity Ledger `49877850760` and W1 D05 census `49877850889` passed. PR #1623 is closed unmerged as superseded.
 
 **Gate status unchanged:** W0 ACTIVE / NOT CLOSED; W1 #521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. No acceptance is inferred from this documentation or the narrow defect correction.
+
+---
+## W0 source register current-main addendum — 16 December 2026
+
+Supplemental source-register reconciliation is maintained in [W0 Source Register — Current-Main Addendum](W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md). It supplements historical §§6.1–6.150 and preserves the 7 December checklist history. The new baseline register is [AI Group + TIA W0 Source-to-Code Baseline Reconciliation](AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).

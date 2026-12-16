@@ -14187,3 +14187,14 @@
 - `ffd75714caa8` docs: clarify successor records supersede seed specifications (#1634)
 
 <!-- activity-event:push:ffd75714caa809c690f76771c40aba3763b37d18 -->
+
+## 2026-12-16T19:46:21.643Z — PR #1634 closed: docs: clarify successor records supersede seed specifications
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c4b96b7e7b08b9946d30eef6d1ba2fa80a4fb9c1
+- Base: main
+- Merged: true
+- Merge commit: ffd75714caa809c690f76771c40aba3763b37d18
+
+<!-- activity-event:pull_request:closed:5872788702:c4b96b7e7b08b9946d30eef6d1ba2fa80a4fb9c1 -->

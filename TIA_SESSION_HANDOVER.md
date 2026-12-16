@@ -889,9 +889,9 @@ W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED
 PR #1587 is open: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587
 
 - Branch: `tia/wp-e-portable-runtime-20261216`
-- Exact head: `09a97586bc921ad6db0358147532af80a9bc324f`
+- Merged PR head: `e38e37e2420637a21bd520cc13b5070d6b5fcb19`
 - Added a non-root OCI Dockerfile, API and worker console commands, explicit trusted factory resolution, bounded environment configuration, JSON metadata logging/redaction, graceful API shutdown, worker batch-boundary signal drain and resource cleanup.
 - The API runner does not fall back to module-level `app = create_app()`; a trusted `AI_GROUP_API_FACTORY` is mandatory.
 - The worker runner requires `AI_GROUP_TIA_WORKER_FACTORY` to return an object with `worker.run_once` and `close()`. It does not create stores, Foundation identity, permissions, audit sinks or providers.
-- Exact-head focused workflow #49683180476 passed 12 tests and built the OCI image. TIA Agent Runtime #49683192096, Audit Witness #49683192120, D05 Census #49683192125, DB2-L AST Census #49683192165 and Activity Ledger #49683192041 succeeded. Final Enterprise Batch #49683192151 and PostgreSQL conformance #49683192072 are pending.
+- Exact-head focused workflow #49683967629 passed 15 tests and built the OCI image. Final Enterprise Batch #49683967525 passed 1,055/1,055; PostgreSQL conformance #49683967636 passed 506/506; TIA Agent Runtime #49683967570, Audit Witness #49683967798, D05 Census #49683967480, DB2-L AST Census #49683967836 and Activity Ledger #49683967484 succeeded.
 - This does not supply a production API/worker factory or establish a production composition. DB2-L/#1358 and W1/#521 remain open; no GCP resources, credentials, billing, IAM grants, provider activation or deployment occurred.

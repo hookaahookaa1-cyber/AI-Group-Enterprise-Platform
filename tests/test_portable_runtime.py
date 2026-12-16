@@ -12,7 +12,7 @@ from fastapi import FastAPI
 
 from ai_group_platform.runtime_entrypoints import RuntimeConfigurationError, env_float, env_int, load_factory
 from ai_group_platform.structured_logging import SafeJsonFormatter
-from ai_group_api.runner import build_configured_app
+from ai_group_api.runner import build_configured_app, graceful_shutdown_seconds
 from tia.agents.worker_runner import run_worker_loop, validate_managed_runtime
 
 
@@ -66,6 +66,15 @@ class RuntimeEntrypointTests(unittest.TestCase):
         self.assertEqual(env_float("POLL", "2.5", default=1.0, minimum=0.1, maximum=10.0), 2.5)
         with self.assertRaises(RuntimeConfigurationError):
             env_float("POLL", "nan", default=1.0, minimum=0.1, maximum=10.0)
+
+    def test_api_shutdown_budget_stays_inside_cloud_run_sigterm_window(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(graceful_shutdown_seconds(), 8)
+        with patch.dict(os.environ, {"AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS": "9"}, clear=True):
+            self.assertEqual(graceful_shutdown_seconds(), 9)
+        with patch.dict(os.environ, {"AI_GROUP_API_GRACEFUL_SHUTDOWN_SECONDS": "10"}, clear=True):
+            with self.assertRaises(RuntimeConfigurationError):
+                graceful_shutdown_seconds()
 
     def test_json_formatter_redacts_bearer_and_secret_fields(self):
         record = logging.LogRecord(

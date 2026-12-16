@@ -12876,3 +12876,14 @@
 - `dc67e0f357d9` docs: correct AD evidence blob drift counts
 
 <!-- activity-event:push:dc67e0f357d9730a761a50f0b8ffd57cd88073c8 -->
+
+## 2026-12-16T19:07:06.183Z — PR #1627 synchronize: docs: consolidate delegated W0 domain decision baselines
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4cbb6eb63485d7997724189b26ece4cdb0164db8
+- Base: main
+- Merged: false
+- Merge commit: f59f54c89d4e1ec8ce630af6cfb481f006357490
+
+<!-- activity-event:pull_request:synchronize:5872088518:4cbb6eb63485d7997724189b26ece4cdb0164db8 -->

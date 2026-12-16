@@ -1,7 +1,7 @@
 # Source Reconciliation & Conflict Log
 
-**Purpose:** Record how the five governing project documents and later explicit Owner decisions are reconciled for implementation.  
-**Status:** Initial controlled review completed; detailed elaboration continues during implementation.  
+**Purpose:** Preserve the historical inception seed documents, their conflicts and later explicit Owner decisions; the current execution successor set is maintained in the repository.  
+**Status:** Historical seed review completed; current execution authority has been elaborated into repository governance, architecture, requirements, departmental and implementation records.  
 **Rule:** A source statement is not silently rewritten. Later explicit project decisions are recorded as overrides, and unresolved matters remain open.
 
 ## 1. Sources Reviewed
@@ -13,6 +13,18 @@
 | AI Group – Organizational & Leadership Manual.md | Group identity, legal boundary, executive authority, nine departments, shared services and workforce governance | Reviewed |
 | Architecture_Master_Register.md | Approved architecture catalogue AD-001–AD-073 and architecture boundaries | Reviewed |
 | Implementation_Master_Blueprint.md | Governing implementation sequence, requirements method, phase gates, technical principles and open decisions | Reviewed |
+
+## 1A. Supersession and current successor records — Owner clarification, 16 December 2026
+
+The five documents listed in §1 were the inception seed set. The Owner clarified that the maintained repository documents have since elaborated and superseded them for current execution. They remain historical lineage and are not a prerequisite to reattach or restore before W0 can proceed.
+
+Their current responsibilities are carried by:
+- TIA requirements and commercial scope: `docs/requirements/TRACEABILITY_MATRIX.md`, TIA capability assessment, WP1–WP5 source-to-code reconciliations, TIA commercial decision packet, D03 research contracts and data-domain ownership register.
+- Group governance and organization: `docs/governance/DECISION_REGISTER.md`, `OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`, `ORGANIZATION_AND_AUTHORITY_BASELINE.md`, nine departmental DOS files, departmental capability/service/handoff and cross-department acceptance records.
+- Architecture: AD-001–AD-073 Owner-Directed Enterprise Capability Reconciliation, Department-to-Architecture Traceability, Architecture Baseline, individual architecture contracts/decisions and current decision registers.
+- Execution and acceptance: AI Group Engine Completion Program, Master Execution Plan, Phase Tracker, Dependency Map, W0 source/evidence register and current W1/W2/DB2-L gate reconciliations.
+
+This is functional succession, not a claim that every seed paragraph has a one-to-one replacement. W0 must identify any requirement not represented in the successor set and resolve it as a traceability gap using preserved history and accepted Owner decisions. Do not treat missing seed-file copies as a blocker or revive superseded requirements by default.
 
 ## 2. Governing Interpretation Rules
 

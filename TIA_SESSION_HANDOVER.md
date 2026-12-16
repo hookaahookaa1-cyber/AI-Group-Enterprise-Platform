@@ -1030,3 +1030,13 @@ The current W1 D05 AST/source census v5 records 43 source-level `require_scope` 
 No production source callsite currently opts into `allow_staged=True`; the staged adapter methods/tests exist, but no proven production protected operation combines its write and Foundation audit event in the same caller-owned Workforce UoW. This is a composition and transaction-boundary gap, not a missing unit test.
 
 The next integrated W1 batch must establish the real Group API/worker composition root, bind the 38 injected authorizers and six AccessController callers to concrete Foundation implementations and active permission IDs, select one concrete protected operation with a same-connection UoW, and prove committed/staged/denial/lost-ack/rollback/restart/recovery semantics. No generic callback API or blanket staged permission should be introduced.
+
+
+---
+## Latest verified repository checkpoint — 16 December 2026
+
+Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentation synchronization). Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629).
+
+PR #1623 closed unmerged/superseded; #1625 and #1629 merged. Standalone `check_scope_access_as()` now requires durable COMMITTED audit and rejects caller-owned transactions. Exact-head PR #1629 checks passed (PostgreSQL 519; Enterprise Batch 1,055 D01–D09/shared tests, TIA excluded; Activity Ledger; DB2-L AST; W1 D05 AST; Workload Auth; EC-06). Post-merge Activity Ledger and W1 D05 census passed.
+
+W0 remains ACTIVE/NOT CLOSED; W1 remains OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED. Remaining W1 engineering target: production-reachable Foundation composition and one concrete protected-operation UoW with the business write and audit event in the same caller-owned transaction. Five primary source specifications and current department DOS remain unavailable as readable Project Files in this session; do not infer their content.

@@ -1,6 +1,6 @@
 # W0 Source Register — Current-Main Addendum (16 December 2026)
 
-**Current main:** `3f7b13344ad4e51128137176c5ce5f26b5a744f8`  
+**Current main:** `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`  
 **Parent:** `W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md`  
 **Status:** Supplemental reconciliation; does not close W0.
 
@@ -19,13 +19,13 @@ These are structural coverage counts, not implementation completion.
 
 The repository README declares five primary sources in the ChatGPT Project TIA: Master Project Specification, Appendix A, Organizational & Leadership Manual, Implementation Master Blueprint and Architecture Master Register. They were not available as readable Project Files in the 16 December review session. The register's historical source review is preserved, but a fresh primary-source audit requires those files to be restored.
 
-## 3. Current W1 transaction correction
+## 3. Current W1 transaction and standalone-audit corrections
 
-PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. It corrected a PostgreSQL implicit transaction leak caused by trusted session/identity reads in `FoundationApplication._trusted_employee_id()`. The method now owns the read transaction when standalone and joins a caller-owned UoW without taking commit/rollback ownership.
+PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. It corrected a PostgreSQL implicit transaction leak caused by trusted session/identity reads in `FoundationApplication._trusted_employee_id()`, owning/closing that read transaction when standalone and joining a caller-owned UoW without taking commit/rollback ownership.
 
-Exact-head PostgreSQL Conformance, Final Enterprise Batch, Project Activity Ledger, DB2-L AST, W1 D05 AST, W1 workload-auth audit and W1 EC-06 Owner Registry checks passed. Post-merge Project Activity Ledger run `49877850760` and W1 D05 census run `49877850889` passed. PR #1623 was closed unmerged as superseded.
+PR #1629 merged as `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. It removed the facade-owned transaction and staged-receipt opt-in from standalone `check_scope_access_as()`, restoring the D02 requirement for a durable COMMITTED audit receipt. Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger (`49881699185`); DB2-L AST (`49881699339`); W1 D05 AST (`49881699182`); Workload Auth (`49881699278`); EC-06 (`49881699198`). Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` passed. PR #1623 was closed unmerged as superseded.
 
-This correction does not close W1/#521, does not prove the protected-operation authorization UoW, does not prove production-reachable Foundation composition, and does not establish independent audit recovery. W1 remains OPEN/BLOCKING W2.
+This corrects the standalone authorization path only. It does not close W1/#521, prove a production protected-operation authorization UoW, prove production-reachable Foundation composition, close all 38 injected authorizer bindings or 11 D05 UNKNOWN/NOT_PROVABLE rows, establish durable denial visibility, or prove independent audit recovery. W1 remains OPEN/BLOCKING W2.
 
 ## 4. W0 continuation checklist
 
@@ -108,3 +108,10 @@ PR #1623 is closed unmerged; #1625 and #1629 are merged. **W1 remains OPEN / BLO
 W1 D05 AST/source census v5 records 43 `require_scope` source calls across 37 files, including 38 injected authorizer Protocol calls. The constructor scan found 194 direct-name candidates across 38 classes, but only three source constructor candidates, all inside an uncalled `build_foundation_group_tool_broker` factory; all 38 classes have test/reference constructors, and `FoundationApplication` itself has test/reference construction only. Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Post-merge W1 D05 census `49882275792` passed.
 
 No production source callsite opts into STAGED. The adapters and tests exist, but there is no proven production protected operation that places both the business write and Foundation audit event in the same caller-owned Workforce UoW. Next W1 work must prove the Group API/worker composition root, bind the injected authorizers and active permission IDs, choose one concrete protected operation, and test committed/staged/denial/lost-ack/rollback/restart/recovery behavior. Do not create a generic callback API or widen STAGED by repository type alone.
+
+
+## 5. Repository checkpoint after documentation synchronization
+
+Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4`. Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. The `f0b1330` commit is documentation-only.
+
+W0 remains ACTIVE / NOT CLOSED. The source-specification crosswalk, duplicate TR-BASE dispositions, 13 unmapped AD dispositions, and per-AD source/test/CI/operational refresh remain outstanding. W1 remains OPEN/BLOCKING W2; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN/GATED.

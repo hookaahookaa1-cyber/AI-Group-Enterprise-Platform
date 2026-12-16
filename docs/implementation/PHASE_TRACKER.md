@@ -4084,3 +4084,12 @@ Next W1 batch must therefore be a single integrated outcome:
 4. select one concrete protected Foundation operation whose business write and audit event share the same caller-owned UoW;
 5. prove COMMITTED standalone evaluation, STAGED protected-operation atomicity, denial preservation, lost-ack/rollback/restart behavior and independent recovery;
 6. only then expand the same proven composition pattern to the remaining services.
+
+
+## Final repository checkpoint after PR #1629 — 16 December 2026
+
+Latest repository main: `f0b1330080401e2b9c6e71620bc3bd96f98f43a4` (documentation synchronization). Latest application-source baseline: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629).
+
+PR #1623 closed unmerged/superseded; PRs #1625 and #1629 merged. PR #1629 exact-head PostgreSQL Conformance passed 519; Final Enterprise Batch passed 1,055 D01–D09/shared tests (TIA excluded); Activity Ledger, DB2-L AST, W1 D05 AST, Workload Auth and EC-06 passed. Post-merge Activity Ledger and W1 D05 census passed.
+
+This closes only the standalone authorization correction, not W1. The protected-operation UoW, production-reachable composition, 38 injected authorizer bindings, 11 D05 UNKNOWN/NOT_PROVABLE rows, durable denial visibility and independent audit recovery remain open. W0 remains ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN/GATED.

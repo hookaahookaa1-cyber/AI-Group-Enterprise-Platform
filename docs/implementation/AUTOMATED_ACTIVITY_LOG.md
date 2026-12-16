@@ -15978,3 +15978,14 @@
 - `95bf7741df95` test(api): expose Foundation approval lookup repository port
 
 <!-- activity-event:push:95bf7741df95e3da5ff70d7f7bfd29cc877da2a8 -->
+
+## 2026-12-16T21:28:18.968Z — PR #1644 synchronize: refactor(tia): decouple business services from SQLite repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 95bf7741df95e3da5ff70d7f7bfd29cc877da2a8
+- Base: main
+- Merged: false
+- Merge commit: 2ab8a3782fa5a1a4557bfab4779b3e60869befa6
+
+<!-- activity-event:pull_request:synchronize:5874270740:95bf7741df95e3da5ff70d7f7bfd29cc877da2a8 -->

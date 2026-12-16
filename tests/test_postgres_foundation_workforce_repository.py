@@ -395,6 +395,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         # authorization UoW and its committed audit receipt.
         self.connection.commit()
 
+        with self.connection.transaction():
+            with self.assertRaises(AuditAppendNotConfirmedError):
+                app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
+
         app.check_scope_access_as(context, permission=PERMISSION, scope=scope)
         self.assertEqual(0, self.connection.info.transaction_status)
         app.revoke_current_session_as(

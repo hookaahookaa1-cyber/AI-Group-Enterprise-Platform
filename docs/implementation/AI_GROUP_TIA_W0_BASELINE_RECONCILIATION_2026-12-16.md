@@ -375,3 +375,8 @@ The **9 unique changed paths** requiring refreshed source/test evidence are:
 The PR #1627 exact-head Final Enterprise Batch run `49879655575` completed **1,055 passed, 0 failures, 0 errors, 0 skipped** across the D01–D09/shared enterprise acceptance suite; the log explicitly states **TIA tests are excluded**. Project Activity Ledger run `49879655661` passed. These are exact PR-head documentation-batch checks; they do not establish all 91 path references were individually executed, nor TIA acceptance or W0 closure.
 
 **Next evidence step:** [ ] Reconcile the 8 unique changed paths to the commits/PRs that changed them; [ ] identify exact current-head test modules actually executed; [ ] run missing focused modules where the canonical enterprise runner does not include them; [ ] keep TIA-specific tests separate from D01–D09 batch evidence.
+
+---
+### Current-main pointer after W0 decision consolidation
+
+The repository main branch now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after documentation-only PR #1627. The source/code comparison in this register was performed against `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; PR #1627 changed documentation only, so the application source tree used for the AD-001..AD-015 blob comparison is unchanged. Use `b5b718fa776c8091578d7d5e7154f9f3f40d1353` as the current repository checkpoint for subsequent work.

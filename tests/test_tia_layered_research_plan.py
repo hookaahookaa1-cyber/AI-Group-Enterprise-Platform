@@ -226,6 +226,34 @@ class TIALayeredResearchPlanBuilderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan.next_planning_frontier((plan.tasks[0].task_id, plan.tasks[0].task_id))
 
+    def test_frontier_rejects_completed_tasks_whose_dependencies_are_incomplete(self):
+        plan = self.build(supplier_countries=("Peru",), target_countries=(),
+                          origin_countries=(), buyer_country=None,
+                          destination_country=None, transit_countries=())
+        by_layer = {task.layer: task for task in plan.tasks}
+        gap = by_layer[ResearchLayer.COVERAGE_GAP_ASSESSMENT]
+        company_discovery = by_layer[ResearchLayer.COMPANY_DISCOVERY]
+        website = by_layer[ResearchLayer.WEBSITE_INTELLIGENCE]
+        evidence_review = by_layer[ResearchLayer.EVIDENCE_REVIEW]
+        completeness = by_layer[ResearchLayer.COMPLETENESS_REVIEW]
+
+        # Website intelligence cannot be marked complete before company discovery.
+        with self.assertRaisesRegex(ValueError, "dependency-closed"):
+            plan.next_planning_frontier((gap.task_id, website.task_id))
+
+        # Completeness review cannot be marked complete before evidence review.
+        with self.assertRaisesRegex(ValueError, "dependency-closed"):
+            plan.next_planning_frontier((gap.task_id, by_layer[ResearchLayer.MARKET_CONTEXT].task_id,
+                                         company_discovery.task_id, website.task_id,
+                                         completeness.task_id))
+
+        # Independent market-context and company-discovery branches may complete
+        # in either order once their shared coverage prerequisite is complete.
+        market = by_layer[ResearchLayer.MARKET_CONTEXT]
+        frontier = plan.next_planning_frontier((gap.task_id, market.task_id))
+        self.assertEqual({task.layer for task in frontier},
+                         {ResearchLayer.COMPANY_DISCOVERY})
+
     def test_missing_geography_produces_no_tasks_and_explicit_blocker(self):
         plan = self.build(
             target_countries=(), supplier_countries=(), origin_countries=(),

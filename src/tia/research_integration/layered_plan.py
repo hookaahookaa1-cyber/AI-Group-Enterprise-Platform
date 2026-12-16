@@ -189,6 +189,12 @@ class TIALayeredResearchPlanDraft:
         if not set(completed_task_ids).issubset(known):
             raise ValueError("completed_task_ids contain tasks outside this plan")
         completed = set(completed_task_ids)
+        tasks_by_id = {task.task_id: task for task in self.tasks}
+        if any(
+            not set(tasks_by_id[task_id].depends_on).issubset(completed)
+            for task_id in completed
+        ):
+            raise ValueError("completed_task_ids must be dependency-closed")
         return tuple(
             task for task in self.tasks
             if task.task_id not in completed and set(task.depends_on).issubset(completed)

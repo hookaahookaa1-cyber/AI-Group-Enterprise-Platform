@@ -11462,3 +11462,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49847974737:1:cancelled -->
+
+## 2026-12-16T16:36:19.191Z — Push to refs/heads/tia/mvp-evidence-rfq-workflow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d57e24181d38` feat(tia): connect offer and report workflow after RFQ
+
+<!-- activity-event:push:d57e24181d382eedc355ce26f0a702448f71e418 -->

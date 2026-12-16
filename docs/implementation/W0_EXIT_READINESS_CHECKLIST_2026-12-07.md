@@ -117,3 +117,14 @@ PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`, fixing the implic
 ## W0 source register current-main addendum — 16 December 2026
 
 Supplemental source-register reconciliation is maintained in [W0 Source Register — Current-Main Addendum](W0_SOURCE_REGISTER_CURRENT_MAIN_ADDENDUM_2026-12-16.md). It supplements historical §§6.1–6.150 and preserves the 7 December checklist history. The new baseline register is [AI Group + TIA W0 Source-to-Code Baseline Reconciliation](AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md).
+
+---
+## Delegated W0 domain decisions consolidated — 16 December 2026
+
+The following historical draft-PR decisions have been preserved as canonical documentation in PR #1627. Their acceptance is limited to internal policy/design and implementation planning; none authorizes runtime/schema/API/provider or production changes.
+
+1. **D05/D06 read completeness:** `W0_D05_D06_READ_COMPLETENESS_DECISION_2026-12-09.md` defines COMPLETE / INCOMPLETE / UNKNOWN, pagination and stable ordering, aggregate snapshot semantics, and audit as part of read completion. D02 accepted the direction with conditions for adapter/implementation planning only. Page sizes, cursor schema, source consistency implementation and exact-head tests remain open.
+2. **TIA source freshness / offer validity:** `TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_DECISION_2026-12-09.md` separates publication, observation, collection, assessment, quote, offer-validity and analysis times; distinguishes expired from unspecified validity; and avoids universal TTL or numeric age thresholds. D02 accepted with conditions for contract/test planning only. D03 source appraisal, D05 legal interpretation, D06 financial inputs, Owner exceptions, runtime evaluator and tests remain open.
+3. **Third-party inventory:** `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md` accepts only read-only, evidence-backed observations of externally owned/held stock for feasibility assessment. It does not establish stock existence, Group ownership, availability, allocation, reservation, sale or dispatch. Product/UOM, freshness, classification, retention, authorization and operational evidence remain open.
+
+The 9 December W0 live-continuation material from PR #1259 is superseded by this 16 December checklist and the linked baseline/addendum. PR #1258, #1260 and #1261 are being closed as superseded only after their full decision text is preserved in the canonical files above.

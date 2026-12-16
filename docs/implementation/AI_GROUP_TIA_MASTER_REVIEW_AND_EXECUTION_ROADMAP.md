@@ -59,7 +59,7 @@ TIA must consume Group identity, permissions, tasks, workforce, evidence, approv
 
 **Scoring rules:** These are management estimates, not audited requirement completion or gate acceptance. Score each work package on a 0–5 scale: 0 not started; 1 designed; 2 partially implemented; 3 implemented and tested on exact head; 4 integrated and operationally exercised; 5 formally accepted/activated. Weighted progress = package weight × score/5. A gate remains OPEN until its explicit evidence and authority criteria are satisfied. Passing CI, merging a PR or creating a document does not close a gate.
 
-**Confidence:** low-to-medium until Batch 0 completes the primary-source requirements crosswalk. Do not inflate percentages from PR count, lines of code or synthetic tests.
+**Confidence:** low-to-medium until Batch 0 completes the current-successor-record requirements crosswalk and closes its identified mapping gaps. Do not inflate percentages from PR count, lines of code or synthetic tests.
 
 ## 4. Controlling gate status
 
@@ -401,3 +401,8 @@ Next W1 batch must therefore be a single integrated outcome:
 - PR #1623: CLOSED unmerged / SUPERSEDED. PR #1625 and #1629: MERGED.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED; DB2-L #1358 remains OPEN; TIA production #455 remains OPEN / GATED.
 - The next W1 engineering outcome is the concrete production-reachable Foundation composition and protected-operation UoW, not another standalone authorization patch.
+
+
+### Owner clarification — historical seed-document supersession (16 December 2026)
+
+The five original project documents were the inception seed set. The maintained repository governance, architecture, requirements, departmental DOS/service, decision and implementation records have since elaborated and superseded them for current execution. W0 does not require those seed files to be reattached. Its remaining task is to verify complete and conflict-free traceability across the successor records, preserving historical lineage and explicitly resolving any unmapped requirement. See the W0 evidence register §2 and Source Reconciliation & Conflict Log §1A.

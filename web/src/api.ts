@@ -118,6 +118,9 @@ export type TIATradeRequestInput = {
   product: { product_name: string; grade_or_intended_use?: string | null };
   trade_type: "export" | "import" | "cross_trade" | "unspecified";
   supplier_countries: string[];
+  origin_countries: string[];
+  target_countries: string[];
+  transit_countries: string[];
   buyer_country?: string | null;
   destination_country?: string | null;
   destination_ports: string[];
@@ -159,6 +162,7 @@ export const tiaApi = {
   discoveryCandidates: (requestId: string, businessId: string) =>
     get<{ items: TIADiscoveryCandidate[]; count: number }>(
       `/api/v1/tia/requests/${encodeURIComponent(requestId)}/discovery-candidates?business_id=${encodeURIComponent(businessId)}&limit=200`,
+      { 401: "Sign in with an authorized Foundation session to view discovery candidates.", 403: "The current session cannot read this request or Business scope.", 404: "The TIA request or discovery-candidate API was not found.", 503: "Foundation identity or TIA composition is unavailable." },
     ),
   decideCandidate: (requestId: string, candidateId: string, businessId: string, decision: "accept" | "reject") =>
     post<{ candidate_id: string; request_id: string; status: string; counterparty_id: string | null }>(

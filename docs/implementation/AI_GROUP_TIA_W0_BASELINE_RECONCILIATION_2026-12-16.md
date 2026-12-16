@@ -380,3 +380,10 @@ The PR #1627 exact-head Final Enterprise Batch run `49879655575` completed **1,0
 ### Current-main pointer after W0 decision consolidation
 
 The repository main branch now points to `b5b718fa776c8091578d7d5e7154f9f3f40d1353` after documentation-only PR #1627. The source/code comparison in this register was performed against `3f7b13344ad4e51128137176c5ce5f26b5a744f8`; PR #1627 changed documentation only, so the application source tree used for the AD-001..AD-015 blob comparison is unchanged. Use `b5b718fa776c8091578d7d5e7154f9f3f40d1353` as the current repository checkpoint for subsequent work.
+
+---
+## W1 D02 standalone authorization correction status — 16 December 2026
+
+**Important clarification:** PR #1625 fixed the implicit PostgreSQL transaction leak in `_trusted_employee_id()`; it did not by itself restore the full standalone authorization contract. Current-main `FoundationApplication.check_scope_access_as()` still opens its own repository transaction and passes `allow_staged=True`, although it does not execute the protected business write. This is broader than D02-W1-EC02-004.
+
+PR #1629 is open to remove that facade-owned transaction, retain the idle-connection guard, and call `require_scope()` with default `allow_staged=False`, requiring durable COMMITTED audit for standalone authorization. Its exact-head checks are pending. Until #1629 passes and merges, the standalone COMMITTED-only boundary is **not yet implemented**. STAGED remains reserved for a separate caller-owned UoW that contains the protected operation itself.

@@ -123,6 +123,14 @@ class Context:
             )
             tools_dir = root / "group_operating_systems" / "tools"
             tools_dir.mkdir(parents=True)
+            (tools_dir / "foundation_context.py").write_text(
+                """
+class FoundationGroupToolAuthorizer:
+    def require_scope(self, actor_id, permission_ref, scope):
+        self.foundation.access.require_scope(actor_id, permission_ref, scope)
+""",
+                encoding="utf-8",
+            )
             (tools_dir / "broker.py").write_text(
                 """
 class GroupToolBroker:
@@ -140,12 +148,12 @@ class Service:
                 encoding="utf-8",
             )
             report = build_census(root)
-            self.assertEqual(report["require_scope_call_count"], 4)
-            self.assertEqual(report["require_scope_caller_file_count"], 4)
+            self.assertEqual(report["require_scope_call_count"], 5)
+            self.assertEqual(report["require_scope_caller_file_count"], 5)
             self.assertEqual(
                 report["require_scope_classification_counts"],
                 {
-                    "direct_foundation_access": 2,
+                    "direct_foundation_access": 3,
                     "group_tool_broker_adapter": 1,
                     "injected_authorizer_port": 1,
                 },

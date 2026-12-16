@@ -8857,3 +8857,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49695587516:1:success -->
+
+## 2026-12-16T02:57:53.778Z — Push to refs/heads/tia/layered-research-plan-draft-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06f8aa22f52a` test(tia): distinguish destination country from port
+
+<!-- activity-event:push:06f8aa22f52ab56163f126488fa0db8abdd291ba -->

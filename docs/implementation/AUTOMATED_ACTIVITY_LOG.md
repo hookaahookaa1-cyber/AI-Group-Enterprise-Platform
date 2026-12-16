@@ -10852,3 +10852,11 @@
 - `62b613789035` feat(tia): expose trade workspace in owner dashboard
 
 <!-- activity-event:push:62b613789035538340a771f257984f44c950492d -->
+
+## 2026-12-16T16:17:12.179Z — Push to refs/heads/tia/mvp-owner-workspace-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b79efdf0a826` style(tia): add responsive trade workspace layout
+
+<!-- activity-event:push:b79efdf0a826a31ef5614a924fd7f7ecc73f1f8e -->

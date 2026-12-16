@@ -1160,7 +1160,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ),),
             analyzed_at=NOW,
         )
-        self.assertTrue(analysis.scenarios)
+        self.assertTrue(analysis.results)
+        self.assertEqual((offer.offer_id,), analysis.ranked_offer_ids)
         self.assertEqual(EMPLOYEE, analysis.analyst_id)
         assert_connection_idle("after commercial analysis")
 

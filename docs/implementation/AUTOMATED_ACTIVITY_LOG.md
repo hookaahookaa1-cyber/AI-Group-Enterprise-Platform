@@ -14138,3 +14138,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5872788702:933d9308f176a671812e204f12d3edd8edcabadc -->
+
+## 2026-12-16T19:44:17.640Z — Push to refs/heads/docs/w0-authority-lineage-supersession-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c4b96b7e7b08` docs: remove superseded seed restore and W1 blocker notes
+
+<!-- activity-event:push:c4b96b7e7b08b9946d30eef6d1ba2fa80a4fb9c1 -->

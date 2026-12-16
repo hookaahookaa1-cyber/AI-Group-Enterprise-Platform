@@ -13730,3 +13730,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5872496637:6eab65af3ba976833363f4a429bd963e5583c109 -->
+
+## 2026-12-16T19:27:27.360Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/49884462490
+- Head SHA: 6eab65af3ba976833363f4a429bd963e5583c109
+- Branch: fix/tia-candidate-acceptance-auth-before-uow-20261216
+- Event: pull_request
+
+<!-- activity-event:workflow_run:49884462490:1:failure -->

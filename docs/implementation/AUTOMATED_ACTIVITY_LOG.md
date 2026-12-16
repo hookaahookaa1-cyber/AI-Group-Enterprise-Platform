@@ -12782,3 +12782,11 @@
 - `75fdf76d67d9` docs: preserve delegated domain baseline W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md
 
 <!-- activity-event:push:75fdf76d67d96b6ae92cae6b6a0b90323b8587a6 -->
+
+## 2026-12-16T19:03:53.226Z — Push to refs/heads/docs/w0-delegated-domain-decisions-current-main-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b2a2f9ca8225` docs: preserve W0 delegated decisions in W0_EXIT_READINESS_CHECKLIST_2026-12-07.md
+
+<!-- activity-event:push:b2a2f9ca8225ba407d6cfaa91fcb5f9ca37cf114 -->

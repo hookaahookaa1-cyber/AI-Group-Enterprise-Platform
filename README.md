@@ -845,9 +845,18 @@ PR #1519 merged trusted requester-Business attribution into the immutable model 
  
 ## Current project continuation — 16 December 2026
 
-- Current verified main baseline: `51faca97709d394cda36cce463eda429c546dc7d` (PR #1588 merged).
+- Current verified main baseline: `25240f7b358c1f00acd7d2ce0fcf160b74e19164` (PR #1590 merged).
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
 - TIA DB2-L/#1358 and production/#455 remain open; product-requirement write decision #1575 pending.
 - Cloud Run is already the approved initial runtime target under ADR-003. D02 owns technical composition/lifecycle; D01 owns operational readiness; Foundation owns identity/authorization/approvals/secrets.
 - WP-E portable API/worker packaging merged in [PR #1587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587) as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. Exact-head CI on `e38e37e2420637a21bd520cc13b5070d6b5fcb19`: 15 focused tests + Docker build passed; Final Enterprise Batch 1,055/1,055; PostgreSQL conformance 506/506; TIA Agent Runtime, Audit Witness, both AST Census workflows and Activity Ledger passed. Follow-up PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`; API graceful shutdown defaults to 8 seconds and is bounded to 1–9 seconds, within Cloud Run's documented 10-second SIGTERM window.
 - Resume from [TIA session handover](TIA_SESSION_HANDOVER.md), [current reconciliation](docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md), and [WP-E implementation note](docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md). Historical checkpoints above are not newer than live repository evidence.
+
+ 
+## DB3 logical-replication CI slice — 16 December 2026
+
+PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposable PostgreSQL 17 publisher/subscriber conformance test for initial snapshot, ordered INSERT/UPDATE/DELETE delivery, pause/resume catch-up, local identity-sequence non-replication and promotion-style sequence reseeding.
+
+Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
+
+This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.

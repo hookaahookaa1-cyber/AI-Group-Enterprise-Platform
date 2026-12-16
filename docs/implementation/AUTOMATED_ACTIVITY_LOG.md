@@ -10580,3 +10580,14 @@
 - `cf0cba5830f6` test(tia): cover malformed layered research plan contracts
 
 <!-- activity-event:push:cf0cba5830f666b563b07a748ae95ea5b5da09b4 -->
+
+## 2026-12-16T15:14:14.199Z — PR #1617 opened: fix(tia): harden layered research DAG input contracts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cf0cba5830f666b563b07a748ae95ea5b5da09b4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5867963520:cf0cba5830f666b563b07a748ae95ea5b5da09b4 -->

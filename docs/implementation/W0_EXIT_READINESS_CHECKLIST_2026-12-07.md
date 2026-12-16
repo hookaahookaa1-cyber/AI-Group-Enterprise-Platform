@@ -128,3 +128,12 @@ The following historical draft-PR decisions have been preserved as canonical doc
 3. **Third-party inventory:** `W0_THIRD_PARTY_INVENTORY_DESIGN_REVIEW_2026-12-09.md` accepts only read-only, evidence-backed observations of externally owned/held stock for feasibility assessment. It does not establish stock existence, Group ownership, availability, allocation, reservation, sale or dispatch. Product/UOM, freshness, classification, retention, authorization and operational evidence remain open.
 
 The 9 December W0 live-continuation material from PR #1259 is superseded by this 16 December checklist and the linked baseline/addendum. PR #1258, #1260 and #1261 are being closed as superseded only after their full decision text is preserved in the canonical files above.
+
+---
+## Final W1 D02 standalone authorization status — 16 December 2026
+
+Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
+
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+
+#1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.

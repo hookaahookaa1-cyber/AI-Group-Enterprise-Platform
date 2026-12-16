@@ -12117,3 +12117,11 @@
 - `fdac08e2e989` fix(foundation): reject caller-owned auth audit transactions
 
 <!-- activity-event:push:fdac08e2e9898f0d93e62d502ba13a639a783d2d -->
+
+## 2026-12-16T16:58:56.271Z — Push to refs/heads/tia/foundation-scoped-authz-audit-uow-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f98e3837d18c` test(foundation): reject nested scoped authorization transactions
+
+<!-- activity-event:push:f98e3837d18c336806379f0ed663e3d35d763217 -->

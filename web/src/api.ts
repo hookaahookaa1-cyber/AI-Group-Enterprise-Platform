@@ -276,9 +276,9 @@ export type TIAAnalysisRecord = {
   results: TIAAnalysisResult[]; ranked_offer_ids: string[]; ranking_complete: boolean;
 };
 export type TIARiskReviewInput = {
-  disposition: "proceed" | "proceed_with_conditions" | "hold" | "reject";
+  disposition: "proceed_to_next_review" | "hold_for_clarification" | "reject_offer";
   rationale: string;
-  flags: { risk_key: string; severity: "low" | "medium" | "high" | "critical";
+  flags: { risk_key: string; severity: "low" | "medium" | "high" | "critical" | "unknown";
     rationale: string; evidence_ids: string[]; mitigation: string }[];
 };
 export type TIARiskReviewRecord = {

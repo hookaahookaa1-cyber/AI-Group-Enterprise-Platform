@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.6 — 2026-12-16 W0 traceability integrity and AD disposition  
+**Version:** 2.7 — 2026-12-16 W0 post-1636 source cross-reference checkpoint  
 **Repository baseline before W0 traceability batch:** `main` at `0f67adafc59de51366c268598ee55d2353cc191f` (2026-12-16; after PR #1635 execution-document synchronization). **Latest relevant application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -963,3 +963,9 @@ PR #1634 exact-head Enterprise Batch and Project Activity Ledger checks passed. 
 ## W0 traceability integrity checkpoint — 16 December 2026
 
 Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique internal keys after removing six byte-identical duplicate copies and adding TR-BASE-069..073 from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 scope. Direct AD mapping is 66/73; seven remaining architecture-level requirement gaps are explicitly dispositioned in W0 baseline §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. No new architecture, department, service or system of record is introduced. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+---
+## Post-PR #1636 W0 current-main checkpoint — 16 December 2026
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The W0 source register cross-references TR-BASE-069..073 at the relevant approved AD scope sections. Seven architecture IDs remain direct requirement-elaboration gaps: AD-061, AD-062, AD-063, AD-068, AD-070, AD-071 and AD-072. Matrix status is 73 rows / 73 unique keys and 66/73 direct AD mappings. No new architecture, department, service or system of record was introduced. PR #1636 exact-head checks passed; no post-merge push runs were returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

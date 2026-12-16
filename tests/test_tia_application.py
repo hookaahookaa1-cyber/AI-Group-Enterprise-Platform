@@ -217,5 +217,64 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
             )
 
 
+class PostgreSQLTIACompositionTests(unittest.TestCase):
+    def test_composition_wires_all_tia_repositories_and_http_routes_to_foundation_connection(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(
+            repository=SimpleNamespace(connection=connection),
+        )
+        composition = build_postgres_tia_composition(
+            connection, foundation_application=foundation,
+        )
+
+        self.assertEqual(
+            {
+                "trade_requests", "counterparties", "evidence", "discovery",
+                "verifications", "offers", "rfqs", "commercial_analyses",
+                "risk_reviews", "operational_assessments", "reports",
+            },
+            set(composition.repositories),
+        )
+        for repository in composition.repositories.values():
+            self.assertIs(repository.connection, connection)
+        self.assertIs(composition.tia_application.foundation, foundation)
+        self.assertIs(composition.api_app.state.foundation_application, foundation)
+        self.assertTrue(any(
+            route.path.startswith("/api/v1/tia/")
+            for route in composition.api_app.routes
+        ))
+
+    def test_composition_rejects_a_foundation_connection_mismatch(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(
+            repository=SimpleNamespace(connection=Connection()),
+        )
+        with self.assertRaisesRegex(ValueError, "exact PostgreSQL connection"):
+            build_postgres_tia_composition(
+                connection, foundation_application=foundation,
+            )
+
+    def test_composition_rejects_non_database_connection(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        foundation = SimpleNamespace(repository=SimpleNamespace(connection=None))
+        with self.assertRaisesRegex(TypeError, "PostgreSQL connection"):
+            build_postgres_tia_composition(
+                object(), foundation_application=foundation,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

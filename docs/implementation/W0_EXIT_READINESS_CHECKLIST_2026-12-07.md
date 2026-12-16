@@ -133,3 +133,12 @@ The 9 December W0 live-continuation material from PR #1259 is superseded by this
 ## Current-main stale PR stack disposition — 16 December 2026
 
 PRs #1258/#1260/#1261/#1259 are closed unmerged after their useful content was ported into canonical W0 records. PR #1623 is closed unmerged; its correction #1625 is merged. Ten older drafts remain open/non-mergeable and are not W0 acceptance evidence. See `AI_GROUP_TIA_W0_BASELINE_RECONCILIATION_2026-12-16.md` §8 for the list and next actions. Do not bulk rebase/merge.
+
+---
+## W1 D02 standalone authorization status — 16 December 2026
+
+- [x] PR #1625 fixed the implicit PostgreSQL transaction left open by trusted identity reads.
+- [ ] PR #1629 must remove facade-owned transaction + `allow_staged=True` from standalone `check_scope_access_as()`.
+- [ ] Prove standalone authorization uses durable COMMITTED audit and rejects caller-owned transaction.
+- [ ] Keep STAGED only for a separate protected operation in the same caller-owned Foundation Workforce UoW.
+- [ ] Re-run exact-head PostgreSQL, W1, DB2-L, Enterprise Batch and Activity checks before claiming this W1 sub-boundary corrected.

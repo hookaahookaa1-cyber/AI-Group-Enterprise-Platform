@@ -886,7 +886,7 @@ W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED
  
 ## WP-E portable runtime implementation — 16 December 2026
 
-PR #1587 is open: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587
+PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1587
 
 - Branch: `tia/wp-e-portable-runtime-20261216`
 - Merged PR head: `e38e37e2420637a21bd520cc13b5070d6b5fcb19`

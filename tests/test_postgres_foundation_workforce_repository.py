@@ -3,6 +3,7 @@ import os
 import time
 import unittest
 from dataclasses import replace
+from decimal import Decimal
 from uuid import uuid4
 
 try:
@@ -16,9 +17,11 @@ from group_foundation.errors import (
     AccessDeniedError, AuditAppendNotConfirmedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError,
 )
 from group_foundation.models import (
-    Assignment, AssignmentStatus, Business, Company, Department, Employee,
-    Group, IdentityStatus, JobRole, LegalEntity, PermissionDefinition, PermissionStatus, ReportingRelationship,
-    PrincipalIdentity, RolePermissionGrant, Scope, ApprovalRequestStatus, AuthorityRuleStatus,
+    ApprovalAuthorityRule, Assignment, AssignmentStatus, Business, Company,
+    Department, Employee, Group, IdentityStatus, JobRole, LegalEntity,
+    PermissionDefinition, PermissionStatus, ReportingRelationship,
+    PrincipalIdentity, RolePermissionGrant, Scope, ApprovalRequestStatus,
+    AuthorityRuleStatus,
 )
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_foundation.postgres_identity_stores import (
@@ -53,6 +56,25 @@ from tia.requests.postgres_repository import (
 )
 from tia.requests.repository import TradeRequestNotFound
 from tests.test_tia_trade_requests import sample_request
+from tia.postgres_migrations import apply_tia_business_postgres_migrations
+from tia.postgres_runtime import build_postgres_tia_composition
+from tia.research_integration.postgres_link_repository import PostgreSQLResearchProjectLinkRepository
+from tia.analysis import (
+    CostComponent, LandedCostScenario, RiskDisposition, RiskFlag, RiskSeverity,
+)
+from tia.companies import CounterpartyProfile, CounterpartyRole
+from tia.discovery import CandidateSeed
+from tia.offers import Offer, OfferQualitySpec
+from tia.outreach import RFQDraft, RFQStatus
+from tia.requests import (
+    BuyerMode, ProductRequirements, TradeRequest, TradeRequestLifecycle,
+    TradeRequestStatus,
+)
+from tia.verification import VerificationOutcome
+from tia.website_intelligence import (
+    ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher,
+    WebsiteInspectionContent, WebsiteInspectionService,
+)
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
@@ -855,6 +877,312 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 resource_type="trade_request", resource_id=request.request_id,
             ),
         )
+        self.connection.commit()
+
+
+    def test_full_tia_postgres_request_to_report_journey_uses_shared_foundation_connection(self):
+        self.seed_workforce()
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        permission_ids = (
+            "tia.request.create",
+            "tia.request.read",
+            "tia.request.transition",
+            "tia.discovery.run",
+            "tia.counterparty.create",
+            "tia.website.inspect",
+            "tia.verification.record",
+            "tia.rfq.create",
+            "tia.rfq.submit",
+            "tia.offer.receive",
+            "tia.analysis.run",
+            "tia.risk.review",
+            "tia.report.generate",
+        )
+        for index, permission in enumerate(permission_ids):
+            self.repository.add_permission_definition(PermissionDefinition(
+                permission, f"TIA journey permission {permission}", False,
+                PermissionStatus.ACTIVE, OWNER,
+            ))
+            self.repository.add_role_permission(RolePermissionGrant(
+                f"RPM-TIA-JOURNEY-{index}", "ROLE-001", permission,
+                scope, OWNER, True,
+            ))
+            self.repository.add_scoped_grant(ScopedPermissionGrant(
+                f"SGR-TIA-JOURNEY-{index}", EMPLOYEE, permission,
+                scope, OWNER, True,
+            ))
+        self.repository.add_permission_definition(PermissionDefinition(
+            "tia.rfq.dispatch", "Dispatch RFQ", True,
+            PermissionStatus.ACTIVE, OWNER,
+        ))
+        self.repository.add_authority_rule(ApprovalAuthorityRule(
+            "AR-TIA-RFQ-DISPATCH", "tia.rfq.dispatch",
+            "business:BUS-001", "OWNER_ONLY", True,
+            AuthorityRuleStatus.ACTIVE, OWNER,
+        ))
+        self.connection.commit()
+
+        apply_tia_business_postgres_migrations(self.connection)
+
+        issuer = "https://tia-postgres-journey.example"
+        audience = "tia-postgres-journey"
+        subject = "tia-journey-agent"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+
+        class VerifiedCredential:
+            def verify(inner_self, credential):
+                now = int(time.time())
+                return VerifiedIdentityClaims(
+                    issuer=issuer, subject=subject, audience=audience,
+                    issued_at=now - 1, expires_at=now + 3600,
+                    credential_id=f"credential:{credential}",
+                )
+
+        foundation = FoundationApplication(
+            self.repository,
+            workload_credential_verifier=VerifiedCredential(),
+            workload_expected_issuer=issuer,
+            workload_expected_audience=audience,
+        )
+        context = foundation.authenticate_virtual_agent(
+            "tia-postgres-journey-credential", role_id="ROLE-001", scope=scope,
+        )
+        self.connection.commit()
+
+        project_links = PostgreSQLResearchProjectLinkRepository(self.connection)
+        composition = build_postgres_tia_composition(
+            self.connection,
+            foundation_application=foundation,
+            research_project_links=project_links,
+        )
+        tia = composition.tia_application
+        self.assertTrue(all(
+            repository.connection is self.connection
+            for repository in composition.repositories.values()
+        ))
+
+        class FakeDiscoveryAdapter:
+            def discover(inner_self, request):
+                return (
+                    CandidateSeed(
+                        "candidate-001", request.request_id, request.scope,
+                        "candidate-source-001", "Acme Grain Trading LLC", "AE",
+                        "https://supplier.example", "supplier", ("wheat",),
+                        "test-provider",
+                    ),
+                )
+
+        class FakeWebsiteAdapter:
+            def inspect_document(inner_self, *, url, content_type, body):
+                return WebsiteInspectionContent(
+                    url=url,
+                    title="Acme Grain Trading LLC",
+                    content_type=content_type,
+                    text="Acme Grain Trading LLC supplies grain products.",
+                    facts=(
+                        ExtractedWebsiteFact(
+                            "legal_name", "Acme Grain Trading LLC", "company profile",
+                        ),
+                        ExtractedWebsiteFact(
+                            "product", "wheat", "product catalogue",
+                        ),
+                    ),
+                    warnings=(),
+                )
+
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _: ("93.184.216.34",),
+        )
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            200, {"content-type": "text/html"},
+            b"<html><body>Acme Grain Trading LLC wheat supplier</body></html>",
+        )
+        tia.website_inspection = WebsiteInspectionService(
+            composition.repositories["evidence"], fetcher=fetcher,
+        )
+
+        request = TradeRequest(
+            request_id=f"REQ-TIA-PG-JOURNEY-{uuid4().hex}",
+            scope=scope,
+            title="Wheat import requirement",
+            buyer_mode=BuyerMode.IMPORTER,
+            product=ProductRequirements(
+                product_name="wheat", specification="Milling wheat",
+                hs_code="1001", grade="12.5 protein",
+            ),
+            target_countries=("AE",),
+            annual_quantity_tonnes=5000,
+            trial_lot_min_tonnes=500,
+            trial_lot_max_tonnes=1000,
+            required_delivery_ports=("Jebel Ali",),
+            open_questions=("Confirm final shipment window",),
+            created_by="UNTRUSTED-CALLER",
+            created_at=NOW,
+        )
+        created = tia.create_trade_request_as(context, request)
+        ready = tia.transition_trade_request_as(
+            context, request_id=created.request_id, business_id="BUS-001",
+            target=TradeRequestStatus.READY_FOR_DISCOVERY,
+            expected_version=created.version, occurred_at=NOW,
+        )
+        discovering = tia.transition_trade_request_as(
+            context, request_id=ready.request_id, business_id="BUS-001",
+            target=TradeRequestStatus.IN_DISCOVERY,
+            expected_version=ready.version, occurred_at=NOW,
+        )
+        discovery_result = tia.run_discovery_as(
+            context, request_id=discovering.request_id,
+            business_id="BUS-001", adapter=FakeDiscoveryAdapter(),
+        )
+        self.assertEqual(1, discovery_result.candidates_created)
+
+        counterparty = tia.create_counterparty_as(context, CounterpartyProfile(
+            counterparty_id="CP-TIA-PG-001",
+            name="Acme Grain Trading LLC",
+            role=CounterpartyRole.SUPPLIER,
+            scope=scope,
+            country_code="AE",
+            website_url="https://supplier.example",
+            legal_name="Acme Grain Trading LLC",
+            created_at=NOW,
+            created_by="UNTRUSTED-CALLER",
+            source_candidate_id="candidate-001",
+        ))
+        evidence = tia.inspect_counterparty_website_as(
+            context, counterparty_id=counterparty.counterparty_id,
+            business_id="BUS-001", adapter=FakeWebsiteAdapter(),
+        )
+        self.assertTrue(evidence)
+        evidence_id = evidence[0].evidence_id
+
+        verification = tia.record_verification_as(
+            context,
+            counterparty_id=counterparty.counterparty_id,
+            business_id="BUS-001",
+            criterion_key="legal_identity",
+            outcome=VerificationOutcome.PASS,
+            evidence_ids=(evidence_id,),
+            rationale="Company identity is supported by the captured company profile.",
+            reviewed_at=NOW,
+        )
+        self.assertEqual(VerificationOutcome.PASS, verification.outcome)
+
+        rfq = tia.create_rfq_as(context, RFQDraft(
+            rfq_id="RFQ-TIA-PG-001",
+            request_id=request.request_id,
+            counterparty_id=counterparty.counterparty_id,
+            scope=scope,
+            products=("wheat",),
+            incoterms="CIF",
+            destination_port="Jebel Ali",
+            delivery_window="2027-Q1",
+            quantity_min_tonnes=Decimal("500"),
+            quantity_max_tonnes=Decimal("1000"),
+            currency="USD",
+            required_documents=("COA", "Phytosanitary certificate"),
+            status=RFQStatus.DRAFT,
+            created_by="UNTRUSTED-CALLER",
+            created_at=NOW,
+        ))
+        submitted_rfq = tia.submit_rfq_for_approval_as(
+            context, rfq_id=rfq.rfq_id,
+            business_id="BUS-001", occurred_at=NOW,
+        )
+        self.assertEqual(RFQStatus.READY_FOR_APPROVAL, submitted_rfq.status)
+        approval = self.repository.get_approval_request(
+            submitted_rfq.approval_request_id,
+        )
+        self.assertEqual(ApprovalRequestStatus.SUBMITTED, approval.status)
+
+        offer = tia.receive_offer_as(context, Offer(
+            offer_id="OFF-TIA-PG-001",
+            request_id=request.request_id,
+            counterparty_id=counterparty.counterparty_id,
+            scope=scope,
+            product="wheat",
+            quantity_tonnes=Decimal("750"),
+            currency="USD",
+            incoterms="CIF",
+            destination_port="Jebel Ali",
+            unit_price=Decimal("320"),
+            price_currency="USD",
+            valid_until="2027-01-31",
+            quality_spec=OfferQualitySpec(
+                grade="Milling wheat", protein_percent=Decimal("12.5"),
+            ),
+            created_at=NOW,
+            created_by="UNTRUSTED-CALLER",
+            source_evidence_ids=(evidence_id,),
+        ))
+        analysis = tia.analyze_offers_as(
+            context,
+            scenarios=(LandedCostScenario(
+                offer=offer,
+                base_currency="USD",
+                offer_fx_rate_to_base=Decimal("1"),
+                required_component_keys=("freight", "insurance"),
+                cost_components=(
+                    CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                    CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+                ),
+                analyst_id="UNTRUSTED-CALLER",
+                analyzed_at=NOW,
+                selling_price_per_tonne=Decimal("1600"),
+                selling_price_currency="USD",
+                selling_price_fx_rate_to_base=Decimal("1"),
+                assumptions=("Test market resale quote",),
+                excluded_costs=("Inland transport",),
+            ),),
+            analyzed_at=NOW,
+        )
+        self.assertTrue(analysis.scenarios)
+        self.assertEqual(EMPLOYEE, analysis.analyst_id)
+
+        risk_review = tia.record_offer_risk_review_as(
+            context,
+            offer_id=offer.offer_id,
+            business_id="BUS-001",
+            disposition=RiskDisposition.HOLD_FOR_CLARIFICATION,
+            rationale="Export activity requires one additional confirmation.",
+            flags=(RiskFlag(
+                "export_activity", RiskSeverity.MEDIUM,
+                "Confirm the supplier's export activity.",
+                (evidence_id,), "Obtain an independent registry confirmation.",
+            ),),
+            reviewed_at=NOW,
+        )
+        self.assertEqual(offer.offer_id, risk_review.offer_id)
+
+        report = tia.generate_report_as(
+            context, request_id=request.request_id,
+            business_id="BUS-001", generated_at=NOW,
+        )
+        persisted_report = composition.repositories["reports"].get_for_business(
+            report.report_id, business_id="BUS-001",
+        )
+        self.assertEqual(report, persisted_report)
+        self.assertEqual(EMPLOYEE, report.generated_by)
+
+        actions = {
+            event.action for event in self.repository.list_audit_events()
+        }
+        self.assertTrue({
+            "tia.request.create",
+            "tia.request.transition",
+            "tia.discovery.run",
+            "tia.counterparty.create",
+            "tia.website.inspect",
+            "tia.verification.record",
+            "tia.rfq.create",
+            "tia.rfq.submit_for_approval",
+            "tia.offer.receive",
+            "tia.analysis.run",
+            "tia.risk.review",
+            "tia.report.generate",
+        }.issubset(actions))
         self.connection.commit()
 
 

@@ -103,6 +103,39 @@ class TIAResearchCoveragePlanBuilderTests(unittest.TestCase):
                 source_ids=("SRC-APPROVED-1",),
             )
 
+    def test_coverage_contracts_reject_mutable_or_duplicate_collections(self):
+        with self.assertRaisesRegex(ValueError, "countries must be an immutable tuple"):
+            SourceCoverageQuery(countries=["Peru"], products=("Crude Fish Oil",))
+        with self.assertRaisesRegex(ValueError, "evidence_types must be an immutable tuple"):
+            SourceCoverageQuery(countries=("Peru",), products=("Crude Fish Oil",),
+                                evidence_types=["official"])
+        with self.assertRaisesRegex(ValueError, "source_ids must be an immutable tuple"):
+            ResearchCoverageRequirement(
+                geography_role=ResearchGeographyRole.SUPPLIER,
+                country="Peru",
+                query=SourceCoverageQuery(countries=("Peru",), products=("Crude Fish Oil",)),
+                source_ids=[],
+            )
+        with self.assertRaisesRegex(ValueError, "source_ids must not contain duplicates"):
+            ResearchCoverageRequirement(
+                geography_role=ResearchGeographyRole.SUPPLIER,
+                country="Peru",
+                query=SourceCoverageQuery(countries=("Peru",), products=("Crude Fish Oil",)),
+                source_ids=("SRC-1", "SRC-1"),
+            )
+
+    def test_plan_rejects_mutable_blocking_gaps(self):
+        base = self.builder.build(request(target_countries=()))
+        with self.assertRaisesRegex(ValueError, "blocking_gaps must be an immutable tuple"):
+            type(base)(
+                request_id=base.request_id,
+                request_version=base.request_version,
+                scope=base.scope,
+                product_name=base.product_name,
+                requirements=base.requirements,
+                blocking_gaps=["missing geography"],
+            )
+
     def test_does_not_add_egypt_or_infer_activity_jurisdiction(self):
         plan = self.builder.build(request(supplier_countries=("Peru", "Morocco", "Mauritania")))
         self.assertEqual(

@@ -37,6 +37,8 @@ class SourceCoverageQuery:
     def __post_init__(self) -> None:
         for field_name in ("countries", "products", "evidence_types"):
             values = getattr(self, field_name)
+            if not isinstance(values, tuple):
+                raise ValueError(f"{field_name} must be an immutable tuple")
             if any(not isinstance(value, str) or not value.strip() for value in values):
                 raise ValueError(f"{field_name} must contain non-empty strings")
             if len(set(values)) != len(values):

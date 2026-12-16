@@ -50,6 +50,12 @@ class ResearchCoverageRequirement:
             raise ValueError("query must contain exactly one explicit product selector")
         if not isinstance(self.coverage_state, ResearchCoverageState):
             raise ValueError("coverage_state must be UNKNOWN until governed D03 proof exists")
+        if not isinstance(self.source_ids, tuple):
+            raise ValueError("source_ids must be an immutable tuple")
+        if any(not isinstance(source_id, str) or not source_id.strip() for source_id in self.source_ids):
+            raise ValueError("source_ids must contain non-empty strings")
+        if len(set(self.source_ids)) != len(self.source_ids):
+            raise ValueError("source_ids must not contain duplicates")
         if self.coverage_state == ResearchCoverageState.UNKNOWN and self.source_ids:
             raise ValueError("UNKNOWN coverage cannot name selected source IDs")
 
@@ -83,6 +89,10 @@ class TIAResearchPlanDraft:
             raise ValueError("duplicate geography-role/country requirements are not allowed")
         if any(item.query.products != (self.product_name,) for item in self.requirements):
             raise ValueError("all coverage queries must use the exact request product name")
+        if not isinstance(self.blocking_gaps, tuple) or any(
+            not isinstance(gap, str) or not gap.strip() for gap in self.blocking_gaps
+        ):
+            raise ValueError("blocking_gaps must be an immutable tuple of non-empty strings")
         if not self.requirements and not self.blocking_gaps:
             raise ValueError("a plan without geography requirements must state a blocking gap")
 

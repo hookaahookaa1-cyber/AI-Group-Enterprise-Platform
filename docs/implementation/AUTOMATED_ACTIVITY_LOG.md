@@ -9342,3 +9342,13 @@
 - `2c380e074f08` docs(tia): consolidate commercial domain owner decisions
 
 <!-- activity-event:push:2c380e074f0856d72c15ad5c9b74daa9f1f95e17 -->
+
+## 2026-12-16T03:53:04.292Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7758575845
+- First line: Consolidated Owner & Department Decision Packet added at `docs/implementation/TIA_COMMERCIAL_DOMAIN_OWNER_DECISION_PACKET_2026-12-16.md` in commit `2c380e074f0856d72c15ad5c9b74daa9f1f95e17`. It groups OD-01–OD-05 and D05/D06/D02-W1 decision
+
+<!-- activity-event:comment:7758575845 -->

@@ -1050,3 +1050,9 @@ Base repository main before this W0 traceability batch: `0f67adafc59de51366c2685
 Owner clarification: the five original project documents are inception seed lineage superseded by maintained repository successor records; they do not need restoration. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys. TR-BASE-051..056 duplicate copies were removed after byte-identical comparison; TR-BASE-069..072 were added from Owner-approved AD-037/042/043/044 specifications and TR-BASE-073 from the Owner-approved AD-059 scope. Direct AD mapping is 66/73; seven remaining AD IDs are explicit source/requirement-elaboration gaps in the W0 baseline register §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. No requirement wording was invented and no remaining AD is treated as N/A.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED. The remaining W1 target is production-reachable Foundation composition plus a concrete protected-operation UoW; no production readiness is claimed.
+
+
+---
+## Latest W0/TIA handover checkpoint — after PR #1636
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1636 exact-head Enterprise Batch and Project Activity Ledger checks passed; no post-merge push workflow runs were returned. The corrected matrix has 73 rows / 73 unique keys, 66/73 direct AD mappings and seven remaining source-backed requirement-elaboration gaps: AD-061/062/063/068/070/071/072. The W0 source register links TR-BASE-069..073 to their exact successor-source sections. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no production readiness is implied.

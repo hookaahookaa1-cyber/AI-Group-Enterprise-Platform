@@ -988,3 +988,9 @@ This historical checkpoint is superseded by the current W0 traceability integrit
 ## Latest W0/W1 repository checkpoint — 16 December 2026
 
 Base main before this W0 traceability batch: `0f67adafc59de51366c268598ee55d2353cc191f`. Latest application-source baseline remains `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1635 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger `49889166173` passed. The corrected traceability matrix has 73 rows / 73 unique keys, 66/73 direct AD mappings, and seven explicit remaining architecture-level requirement gaps. The five inception seed documents do not require restoration. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; DB2-L #1358 OPEN; TIA production #455 OPEN / GATED.
+
+
+---
+## Latest W0 current-main checkpoint — after PR #1636
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The corrected TRACEABILITY_MATRIX has 73 rows / 73 unique keys, no duplicate IDs, and 66/73 direct AD mappings. Seven architecture-level requirement-elaboration gaps remain (AD-061, AD-062, AD-063, AD-068, AD-070, AD-071, AD-072). The W0 source register now links TR-BASE-069..073 to the corresponding approved architecture scopes and records explicit no-inference dispositions for the remaining seven. PR #1636 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push workflow runs were returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

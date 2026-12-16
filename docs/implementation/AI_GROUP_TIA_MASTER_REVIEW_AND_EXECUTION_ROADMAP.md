@@ -1,9 +1,9 @@
 # AI Group + TIA — Master Review & Integrated Execution Roadmap
 
 **Document ID:** AG-TIA-MASTER-REVIEW-ROADMAP-001  
-**Version:** 1.1 — W0 traceability integrity and successor-source checkpoint  
+**Version:** 1.2 — W0 post-1636 traceability and source cross-reference checkpoint  
 **Date:** 16 December 2026  
-**Repository baseline reviewed:** `0f67adafc59de51366c268598ee55d2353cc191f` (base main before W0 traceability batch)  
+**Repository baseline reviewed:** `0c997ec2d0dedf072cafd9abe89c3150f69bdccb` (post-PR #1636 main)  
 **Status:** APPROVED AS THE LIVING EXECUTION DASHBOARD; progress estimates remain provisional.
 
 > **Authority:** Primary Project specifications, approved architecture decisions and explicit Owner decisions outrank this roadmap. This document controls execution sequencing and progress reporting; it does not silently approve open commercial decisions, providers, spending, production deployment or launch.
@@ -423,3 +423,9 @@ The five original project documents were the inception seed set. The maintained 
 ## W0 traceability integrity update — 16 December 2026
 
 Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The six exact duplicate copies in TR-BASE-051..056 were removed after comparison; one canonical row remains for each. Five internal trace keys (TR-BASE-069..073) were added from Owner-approved AD-037/042/043/044 specifications and the Owner-approved AD-059 scope. The matrix now has 73 rows / 73 unique keys, with 66/73 AD IDs directly mapped. Seven remaining AD IDs are explicitly dispositioned as source-backed requirement-elaboration gaps in the W0 baseline register §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. This does not close W0 or change any gate.
+
+
+---
+## Post-PR #1636 exact-main checkpoint — 16 December 2026
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. The W0 source register now links the new trace keys to the relevant AD-037/042/043/044/049/059 source sections and explicitly records why AD-061/062/063/068/070/071/072 remain unmapped. Matrix status: 73/73 unique TR rows, 66/73 direct AD mappings, seven source-backed requirement-elaboration gaps. PR #1636 exact-head Enterprise Batch and Activity Ledger checks passed; no post-merge push runs were returned. W0 remains ACTIVE / NOT CLOSED.

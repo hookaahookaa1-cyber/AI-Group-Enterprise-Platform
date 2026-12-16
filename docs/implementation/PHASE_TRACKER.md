@@ -4107,3 +4107,9 @@ The five inception seed documents do not require restoration. Current maintained
 ## W0 traceability integrity checkpoint — 16 December 2026
 
 Base main before this batch: `0f67adafc59de51366c268598ee55d2353cc191f`. The corrected traceability matrix has 73 rows / 73 unique TR-BASE IDs; six byte-identical duplicate copies (TR-BASE-051..056) were removed after comparison, and five source-grounded mappings (TR-BASE-069..073) were added. Direct AD mapping is 66/73; seven remaining architecture-level requirement gaps are explicitly dispositioned in the W0 baseline register §5.1. AD-049 and AD-059 are mapped for bounded scope but remain unevidenced operationally. No requirement was invented and no AD was marked N/A. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED.
+
+
+---
+## Post-PR #1636 W0 current-main checkpoint — 16 December 2026
+
+Current main: `0c997ec2d0dedf072cafd9abe89c3150f69bdccb`. TRACEABILITY_MATRIX: 73 rows / 73 unique keys, 66/73 direct AD mappings, seven source-backed requirement-elaboration gaps (AD-061/062/063/068/070/071/072). W0 source register now records direct trace-key cross-references for TR-BASE-069..073 and no-inference dispositions for the remaining seven. PR #1636 exact-head checks passed; no post-merge push runs were returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

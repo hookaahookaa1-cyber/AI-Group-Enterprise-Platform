@@ -11,6 +11,7 @@ on:
       - "src/ai_group_api/runner.py"
       - "src/tia/agents/worker_runner.py"
       - "tests/test_portable_runtime.py"
+      - "docs/implementation/WP_E_PORTABLE_RUNTIME_IMPLEMENTATION_2026-12-16.md"
       - ".github/workflows/tia-portable-runtime.yml"
   push:
     branches: [main, tia/wp-e-portable-runtime-20261216]

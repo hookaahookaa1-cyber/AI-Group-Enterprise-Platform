@@ -3919,7 +3919,7 @@ Still not configured or authorized: real provider account/project/quota values, 
 - W1 / #521 OPEN / BLOCKING W2; all 11 D05 EC-02 rows UNKNOWN / NOT_PROVABLE; D02 R8 and D01 denial-gap OPEN.
 - W2–W7 NOT ACCEPTED.
 - TIA DB2-L / #1358 OPEN; TIA production / #455 OPEN / GATED; product-requirement write decision / #1575 pending.
-- WP-E portable runtime is not yet implementable as a real service launcher: no production composition root/lifecycle owner is established; the default ASGI app is health/OpenAPI only and the TIA worker factory is a SQLite reference helper without lifecycle ownership.
+- WP-E local/CI packaging and lifecycle conformance are now in progress under ADR-003 Cloud Run target and D02/D01 ownership. PR #1587 provides explicit factory-based API/worker commands and a non-root OCI image; no production factory/composition is claimed. External GCP topology and bindings remain UNKNOWN.
 - External hosting wiring is UNKNOWN outside the repository review; do not infer its absence.
 - Next: dependency-safe W1 source-to-sink work; continue bounded non-production TIA work; no W2 runtime, DB cutover, provider activation or deployment.
 - Canonical evidence: `docs/implementation/TIA_CONTINUATION_RECONCILIATION_2026-12-16.md`.

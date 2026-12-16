@@ -9624,3 +9624,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5859338561:87d46a95f5bfeadc7b976803e5ac947e01788d6e -->
+
+## 2026-12-16T06:32:30.506Z — PR #1607 ready_for_review: fix(tia): enforce exact geography integrity in layered plans
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 87d46a95f5bfeadc7b976803e5ac947e01788d6e
+- Base: main
+- Merged: false
+- Merge commit: c2f9fc2cee666b8aaa5f2e2abf1d3536690820cd
+
+<!-- activity-event:pull_request:ready_for_review:5859338561:87d46a95f5bfeadc7b976803e5ac947e01788d6e -->

@@ -201,7 +201,7 @@ The JSON artifact and log are reproducible static evidence, not a complete DI/ru
 - The search establishes a strong negative finding for the named symbols and repository call sites on this exact main snapshot: no production caller of `build_tia_agent_runtime` and no production constructor composition for the named PostgreSQL TIA adapters were found.
 - This is not a formal proof against dynamic imports, reflection, external deployment repositories, runtime-generated factories, or consumers outside this repository.
 - The direct SQLite census, named factory/symbol call-site search and new AST scanner are now reproducible bounded source evidence. A complete dependency graph still needs resolution of dynamic dependency injection, reflection and external consumers.
-- Do not introduce a PostgreSQL runtime factory as a workaround for the still-open Foundation/W1 authority and audit gates. First close the approved architecture and transaction-owner decisions.
+- Do not treat a PostgreSQL business HTTP composition factory as a workaround for the still-open Foundation/W1 authority and audit gates. A reusable caller-managed factory may be developed under delegation, but production invocation/activation remains blocked until the approved architecture and transaction-owner decisions are closed.
 
 ### 7.7 Dynamic DI/factory and API reachability revalidation — 15 December 2026
 
@@ -209,8 +209,8 @@ This bounded follow-up revalidated the named runtime and API composition seams a
 
 | Search / source seam | Current-main result | Disposition |
 |---|---|---|
-| `TIAApplication(` | Exact constructor matches are in TIA/API test modules; no non-test constructor caller was returned. | TIA application construction remains test-only in the repository search. |
-| `tia_application=` | API test composition and documentation only; no production source caller was returned. | API injection capability exists; production injection is not established. |
+| `TIAApplication(` | Constructor matches are in tests and the non-test source factory `src/tia/postgres_runtime.py`. | A reusable PostgreSQL business HTTP composition factory exists; no production deployment caller was identified. |
+| `tia_application=` | API test composition plus `src/tia/postgres_runtime.py`, which explicitly injects the composed TIA application into `create_app`. | Source composition exists; no production deployment invocation is established. |
 | `build_tia_agent_runtime` | Definition and package export; executable call sites remain in runtime-composition tests. | Reference factory is not called by a production source composition found in this repository. |
 | `build_provider_tool_bindings(` | Definition in `src/tia/provider_tool_adapters.py`; call in the governed-provider integration test. | Provider adapter binding is test-composed in the inspected repository. |
 | `TIAProviderRegistry(` / `ProviderRegistration(` | Executable construction matches are in provider-registry and governed-provider tests. | No production registration caller was established. |
@@ -435,3 +435,33 @@ PR #1590 merged as `25240f7b358c1f00acd7d2ce0fcf160b74e19164`. It adds a disposa
 Exact-head validation on `c65913edd5ba914ffbbe97fad1ab7d134af53d96`: PostgreSQL Persistence Conformance #49685658493 passed 507 tests; Final Enterprise Batch #49685658346 passed 1,055 tests with zero failures/errors/skips; DB2-L AST Census #49685658196 and Project Activity Ledger #49685658233 succeeded.
 
 This is a disposable CI mechanics proof only. It does not establish hosted Supabase/Neon connectivity or compatibility, schema/DDL migration, single-writer fencing, independent failure domains, measured RPO/RTO, automated failover/failback, backup/restore acceptance or production HA. No hosted provider, database, credential, replication slot or production data was changed. #1358 remains open.
+
+## 13. TIA business HTTP PostgreSQL composition revalidation — 16 December 2026
+
+PR #1644 merged as `796aadf07e7c6ec19d9749ea577b6617285bbfe0`; PR #1645 merged as `df4a38f27c97733045d333d29154607aaa55d291`.
+
+A bounded **business HTTP application composition factory** now exists at `src/tia/postgres_runtime.py`:
+
+- `build_postgres_tia_composition` requires a caller-managed PostgreSQL connection and a Foundation application whose repository exposes that exact same connection.
+- It constructs all eleven TIA business PostgreSQL repositories over that object, verifies connection identity, composes the TIA services, and calls the existing API factory with the same Foundation application and the TIA application.
+- An optional PostgreSQL D03 project-link repository is accepted only when it shares the exact same connection. The existing `PostgreSQLResearchProjectLinkRepository` remains the adapter; the factory does not create a parallel D03 master.
+- The factory does not apply migrations, own/close the connection, start workers, activate providers, dispatch RFQs or perform external commercial actions.
+- The explicit TIA business migration plan remains separate and opt-in. No migration was run by either PR.
+
+Exact-head evidence:
+- PR #1644: PostgreSQL Persistence Conformance 522 passed; Final Enterprise Batch 1,055 passed with zero failures/errors/skips; TIA Operational Acceptance, D03, provider, census and ledger checks succeeded.
+- PR #1645: PostgreSQL Persistence Conformance 533 passed; Final Enterprise Batch 1,055 passed with zero failures/errors/skips; TIA Operational Acceptance 61 passed; D03, Discovery Provider, Governed Provider, DB2-L Census, W1 D05 Census and Project Activity Ledger checks succeeded.
+
+### Revised composition disposition
+
+The 15 December bounded negative finding that `TIAApplication(` had only test constructor call sites is superseded for the **TIA business HTTP application**: a non-test reusable factory now constructs it and injects it into `create_app`.
+
+This does not change the separate Agent/Runtime findings:
+- `src/tia/agents/runtime.py` remains the SQLite reference runtime.
+- No PostgreSQL `TIAAgentRuntime`, worker lifecycle, provider registry, model runtime or Agent/Runtime production composition is claimed.
+- The module-level `app = create_app()` in `src/ai_group_api/app.py` still passes no TIA application and therefore does not register TIA routes.
+- No deployment source caller for `build_postgres_tia_composition` has been identified. Production API reachability remains UNKNOWN / NOT ESTABLISHED.
+
+The new factory and request vertical-slice tests do not prove the complete request-to-report journey on PostgreSQL, persisted HTTP correlation, every read-after-access audit acknowledgement path, independent failure domains, backup/restore acceptance, W1/#521, DB2-L/#1358 or TIA Production/#455 closure. Those remain separate dependency gates.
+
+No Supabase database was inspected, migrated or written during these code merges. Supabase verification remains deferred until the database integration step in the execution sequence.

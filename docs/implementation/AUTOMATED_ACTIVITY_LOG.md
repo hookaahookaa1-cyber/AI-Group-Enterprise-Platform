@@ -16758,3 +16758,11 @@
 - Merge commit: 9e37c6345b1634567e80f21b0b7376cc6c710ade
 
 <!-- activity-event:pull_request:synchronize:5874837677:d17b946fd4727bc77af942b7a115dd93a4684570 -->
+
+## 2026-12-16T22:04:25.075Z — Push to refs/heads/tia/postgres-full-journey-20261216: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d17b946fd472` test(tia): scope idle-connection assertions to full journey case
+
+<!-- activity-event:push:d17b946fd4727bc77af942b7a115dd93a4684570 -->

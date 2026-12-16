@@ -3932,3 +3932,10 @@ Still not configured or authorized: real provider account/project/quota values, 
 - TIA Agent Runtime #49683967570: PASS; Audit Witness #49683967798: PASS; D05 Census #49683967480: PASS; DB2-L AST Census #49683967836: PASS; Activity Ledger #49683967484: PASS.
 - Final Enterprise Batch #49683967525: PASS — 1,055 tests; PostgreSQL conformance #49683967636: PASS — 506 tests.
 - This is local/CI packaging and lifecycle conformance only; no actual production factory, database migration, GCP resource, credential, provider activation or deployment. W1/#521, DB2-L/#1358 and TIA production/#455 remain open.
+
+ 
+## Cloud Run shutdown-budget hardening — PR #1588 — 16 December 2026
+
+PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`. The API runner now defaults Uvicorn graceful shutdown to 8 seconds and rejects values above 9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM period before SIGKILL. Exact-head validation on `55fb6cc29781e868534fe69506f5da00ff680180`: TIA Portable Runtime #49684586483 passed 16 tests and Docker build; Final Enterprise Batch #49684586569 passed 1,055/1,055; DB2-L Census #49684586626, D05 Census #49684586494 and Activity Ledger #49684586486 succeeded.
+
+This is lifecycle hardening only. It does not instantiate production API/worker factories or authorize deployment, GCP resources, IAM/secret bindings, credentials, billing or provider activation. W0/W1/DB2-L/TIA production gates remain unchanged.

@@ -5,14 +5,14 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import uuid4
 
-from fastapi import Depends, HTTPException, Query, Request
+from fastapi import Depends, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.analysis.operational import OperationalInput
 from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
-from tia.application import TIAResearchIntegrationError
+from tia.application import TIARequestIdempotencyConflict, TIAResearchIntegrationError
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
     RequestStage, TradeRequest, TradeRequestStatus, TradeType,
@@ -159,6 +159,10 @@ def register_tia_request_routes(app, tia_application) -> None:
             raise HTTPException(status_code=404, detail="tia_trade_request_not_found") from exc
         if isinstance(exc, (TradeRequestAlreadyExists, TradeRequestConcurrencyConflict)):
             raise HTTPException(status_code=409, detail="tia_trade_request_conflict") from exc
+        if isinstance(exc, TIARequestIdempotencyConflict):
+            raise HTTPException(
+                status_code=409, detail="tia_request_idempotency_conflict",
+            ) from exc
         if isinstance(exc, OperationalAssessmentAlreadyExists):
             raise HTTPException(status_code=409, detail="tia_operational_assessment_conflict") from exc
         if isinstance(exc, (ValueError, TypeError)):
@@ -168,6 +172,10 @@ def register_tia_request_routes(app, tia_application) -> None:
     async def create_trade_request(
         payload: TIATradeRequestCreateInput,
         request: Request,
+        response: Response,
+        idempotency_key: str | None = Header(
+            default=None, alias="Idempotency-Key", min_length=1, max_length=256,
+        ),
         context=Depends(require_csrf),
     ):
         try:
@@ -204,6 +212,21 @@ def register_tia_request_routes(app, tia_application) -> None:
                 created_at=now,
                 completeness=RequestCompleteness(open_questions=tuple(payload.open_questions)),
             )
+            if idempotency_key is not None:
+                outcome = tia_application.create_trade_request_idempotently_as(
+                    context, record, idempotency_key=idempotency_key,
+                )
+                if outcome.idempotent_replay:
+                    response.status_code = 200
+                    return {
+                        "request_id": outcome.request.request_id,
+                        "idempotent_replay": True,
+                    }
+                return {
+                    **_request_payload(outcome.request),
+                    "idempotent_replay": False,
+                }
+
             created = tia_application.create_trade_request_as(context, record)
             return _request_payload(created)
         except Exception as exc:

@@ -1,0 +1,81 @@
+# TIA Agent Quick Start — Resume Without Re-reading the Project
+
+**Purpose:** Give every new TIA execution session a fast, reliable entry point. Read this first, then the linked current checkpoint. This is an index and compact state summary, not a replacement for live GitHub evidence or governing specifications.
+
+## 1. Mandatory startup — fast path
+
+1. Read this file.
+2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
+3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md` and the applicable Owner decisions, especially DEC-AUTH-001..004 and DEC-TIA-DEC-2026-12-10-01.
+4. Read `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
+5. Refresh live GitHub state: `main` HEAD; open PRs and their exact heads/base/mergeability/reviews/checks; active blockers #510, #521, #455, #417 and task-specific issues. Read only the latest relevant Activity Ledger entries from `project-activity-ledger`.
+6. Select the first incomplete, dependency-safe task from the checkpoint / Master Execution Plan. Inspect only the relevant source specifications, code, tests and workflows before changing them.
+
+**Do not restart a full project audit by default.** Do not read every architecture, department, source register, historical checkpoint or the full activity log unless the task depends on it, a conflict is found, or live evidence shows the checkpoint is stale/incomplete. Expand the review only to the smallest set of sources needed to resolve the actual dependency.
+
+## 2. Mission and outcome
+
+TIA (Trade Intelligence Agent) discovers commercial opportunities, buyers and suppliers; researches and verifies companies and sources; prepares commercial correspondence and RFQs within authorization; analyses offers, costs, risks and feasibility; and produces decision-useful trade intelligence. TIA is the first AI Group operating business, not the whole platform. Day-One scope is Trade Facilitator & Commercial Intelligence, not Principal Trading.
+
+Optimize for real, useful commercial outcomes and measurable operating economics—not merely passing synthetic tests or producing activity.
+
+## 3. Execution authority
+
+- The Owner's decision TIA-DEC-2026-12-10-01 delegates technical/programming execution within approved scope: inspect, design, plan, implement, test, document, create branches/PRs, and merge routine changes only when repository protections and required reviews/checks permit.
+- Apply the Group-wide interim decision-surrogate delegation under DEC-AUTH-001..004 for routine internal decisions within existing mandates. Do not fabricate separate department approvals or independent reviews.
+- Use integrated work packages; test at the component level as needed and perform coherent package/integration acceptance. Do not claim completion without evidence.
+- Continue reversible, provider-neutral and dependency-safe work without waiting for routine Owner decisions.
+- Escalate only Owner-reserved decisions or genuine conflicts/unknowns that prevent safe progress. Give the exact decision, options, consequences, recommendation, what it unblocks, and cost/security/data/reversibility implications.
+
+**Owner-reserved:** new spend, paid usage/billing, procurement, provider engagement/activation outside an explicit bounded authorization, credentials/key custody, permission widening, protected-data transfer, external binding commitments/outbound commercial actions requiring approval, legal-entity/institutional changes, production deployment/cutover/launch, and formal gate acceptance. Do not bypass W0/W1 or other project gates.
+
+## 4. MVP operating and measurement policy
+
+The MVP is a controlled, production-relevant operating pilot—not a throwaway synthetic demo. Use available free services/free tiers during their permitted availability, within exact provider terms, quota and existing authorization. Human-in-the-loop is an intentional operating control and must be measured, not hidden.
+
+For every meaningful task, capture (without exposing confidential payloads in logs): task cohort, source/provider/model/version, result quality and usefulness, verification outcome, latency, reliability/errors/quota, retries/uncertain outcomes, human intervention category and minutes, rework, downstream commercial outcome, and estimated cost per useful/qualified task.
+
+Compare free and paid models on equivalent task cohorts when a paid comparison is separately authorized. Measure whether the paid model reduces human effort, rework or time and improves quality/conversion enough to justify its full cost. Calculate ROI using provider costs plus human operating cost and realized/credible commercial value. No paid usage, billing activation or paid fallback is authorized by this policy alone.
+
+## 5. Data classification for the MVP
+
+Use source and relationship context; do not classify all TIA data as confidential or public by default.
+
+- Public internet information collected from open websites, public search, geographic search and specialist public portals may be classified PUBLIC only when it is genuinely publicly accessible and the source terms permit the intended collection, processing and provider transfer.
+- Data purchased, licensed, subscription-gated or obtained from a paid data/API source is BUSINESS_CONFIDENTIAL for TIA, even if similar information appears elsewhere online.
+- Direct/private conversations and non-public information received through relationship channels with company officers, employees, buyers or suppliers (including CFO/CEO channels), plus quotes, offers, negotiation details and deal-specific context, are BUSINESS_CONFIDENTIAL.
+- Mixed, unclear, unassessed or unknown payloads remain BUSINESS_CONFIDENTIAL / fail closed. Derived summaries inherit the most restrictive source classification when they reveal protected context.
+- A public URL does not make a mixed payload, private relationship context, or paid-source data public. Follow source terms, privacy obligations and provider-specific restrictions.
+
+Gemini Free remains bounded by DEC-TIA-WPA-002: PUBLIC-only, minimized, terms-permitted content and its explicit readiness prerequisites. This new MVP operating policy does not widen Gemini's classification allowance, authorize other providers, or remove W0/W1/Foundation controls.
+
+## 6. Last-known project checkpoint — revalidate before action
+
+Snapshot date: **17 December 2026**. The linked Owner checkpoint contains the detailed technical evidence and sequencing.
+
+- W0 / Issue #510: OPEN.
+- W1 / Issue #521: OPEN; dependent Foundation integration and protected operations remain gated. W1 is not a blanket stop on independent W2–W5 development.
+- W2–W7: do not claim accepted without fresh evidence.
+- DB2-L / Issue #1358: OPEN.
+- TIA Production / Issue #455: OPEN / GATED.
+- Model routing / Issue #417: OPEN.
+- PR #1644: merged.
+- PR #1647: open, not merged; its last recorded exact-head CI passed, but its PR body needs the stale “CI pending” statement corrected and current head/checks refreshed.
+- PR #1633: open, not merged; known divergent/stale branch. Do not use it as a base or merge wholesale.
+- PR #1648: this documentation checkpoint branch/PR is open. The two workflows on its prior head `39b66f7a870548f028d54b9bae4b4998aeb5f417` (Project Activity Ledger and Final Enterprise Batch) completed successfully; any subsequent commit requires fresh exact-head checks.
+
+Do not treat these snapshot states or prior run results as current until refreshed.
+
+## 7. Immediate execution sequence
+
+1. Refresh PR #1648, its exact head and required workflows; update this quick-start/checkpoint when the material next action changes.
+2. Refresh PR #1647 and correct its stale CI description; merge only if current-base, review, dependency and branch-protection conditions are satisfied.
+3. Continue the W1 production-reachable Foundation composition / protected-operation same-UoW vertical slice.
+4. Classify W2–W5 tasks as (a) independent—proceed now, (b) Foundation-dependent—build seams/tests now but defer integrated acceptance, or (c) protected production activation—keep gated. Start independent work.
+5. Prepare the bounded free-tier operating pilot under existing provider-specific authorization; verify terms, exact model/project/quota, trusted classification, Foundation secret grant and smoke-test requirements before any live request.
+6. Perform database/Supabase integration only when the execution plan reaches that step; use the Owner-confirmed `AI-Group-W1-Test` target and verify migrations then.
+7. Keep external outreach, commercial commitments, paid usage and production cutover separately gated.
+
+## 8. Evidence and closeout
+
+Record exact branch, commit, changed paths, PR/issue, exact-head workflow run IDs/results and remaining gaps. Separate proposed, approved, implemented, tested, merged, operationally accepted and production-ready. Never claim an action or pass without live evidence. Update the Master Execution Plan, Phase Tracker, decision register and checkpoint when their semantic status or next action changes.

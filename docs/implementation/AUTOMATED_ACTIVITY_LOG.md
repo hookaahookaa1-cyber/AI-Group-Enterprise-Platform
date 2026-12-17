@@ -21732,3 +21732,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5897273950:0269c734e248d56134311753c642c70c84510493 -->
+
+## 2026-12-17T23:09:32.820Z — Workflow completed: Final Enterprise Batch Acceptance Tests — skipped
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50180203585
+- Head SHA: 0269c734e248d56134311753c642c70c84510493
+- Branch: docs/tia-wp3-capability-led-intake-decision-options-2026-12-18
+- Event: pull_request
+
+<!-- activity-event:workflow_run:50180203585:1:skipped -->

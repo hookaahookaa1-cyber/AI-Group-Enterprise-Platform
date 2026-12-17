@@ -1018,3 +1018,10 @@ Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The 
 ## Latest W0 current-main checkpoint — after PR #1640
 
 Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. The corrected traceability matrix has 73 rows / 73 unique keys, 66/73 direct AD mappings and seven explicit requirement-elaboration gaps (AD-061/062/063/068/070/071/072). The Owner Decision Gap Register is linked from the W0 baseline and source register. No explicit decision reference for those seven was found in the current Decision Register or Owner Continuity Record; broader decisions may apply and require Owner confirmation. PR #1640 exact-head checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## Latest execution continuation — 17 December 2026
+
+- Current continuation entrypoint: [TIA Agent Quick Start](docs/implementation/TIA_AGENT_QUICK_START.md) and [Owner execution checkpoint](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md).
+- Latest TIA request-create idempotency increment: PR #1665 merged as `907f633d06437f75275c2aa344a00355a99391e1`; all six exact-head CI workflows passed. The prior unsafe PR #1664 was closed without merge after its final commit deleted 1,354 files.
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN and blocks W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains BLOCKED/GATED. No production launch or cutover is claimed.

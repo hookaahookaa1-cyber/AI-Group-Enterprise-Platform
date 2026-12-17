@@ -155,7 +155,7 @@ def _tia_idempotent_request_id(actor_id: str, scope: Scope, key: str) -> str:
     canonical = json.dumps(
         identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
     ).encode("utf-8")
-    digest = hashlib.sha256(canonical).hexdigest()[:16].upper()
+    digest = hashlib.sha256(canonical).hexdigest()[:32].upper()
     return f"REQ-{digest}"
 
 

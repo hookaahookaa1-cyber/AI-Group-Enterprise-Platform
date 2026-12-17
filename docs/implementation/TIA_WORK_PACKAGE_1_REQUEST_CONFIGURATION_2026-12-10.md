@@ -1,7 +1,7 @@
 # TIA Work Package 1 — Request & Configuration
 
 **Date:** 10 December 2026  
-**Status:** Implemented in PR #1317; awaiting automated validation and review  
+**Status:** Implemented as a non-production reference package; progressive assessment is read-only and request-specification writes remain Owner-gated  
 **Decision basis:** TIA-DEC-2026-12-10-01
 
 ## Scope delivered
@@ -49,3 +49,10 @@ The SQLite reference repository serializes the new fields in the existing reques
 - Operational module calculations and their per-module input contracts (Work Package 2).
 - Orchestration and unified operational report (Work Package 3).
 - D03 source/evidence integration, live provider activation, paid data services, external outreach, production composition, or changes to jurisdiction policy.
+
+
+## Current-main follow-up — progressive assessment UI (17 December 2026)
+
+The authenticated read-only product-requirements endpoint added in PR #1573 is now surfaced in the TIA workspace. A reviewer can select Initial Discovery, Product Matching, Commercial Qualification or Operational Analysis and see the product-family assessment, missing fields and clarification questions for the selected request version.
+
+This is an assessment only. It does not edit a request, infer missing values or create product classifications. The separate write workflow remains unimplemented pending the explicit Owner decision in Issue #1575 (permission, audit action, editable-field and provenance contract) and the W1/#521 durable authorization/audit boundary. The UI does not add a permission or mutation route.

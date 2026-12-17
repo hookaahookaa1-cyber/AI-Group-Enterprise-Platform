@@ -19225,3 +19225,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5887791419:96665c6c73060ff7a2f47bc03ee46c99f6dda23b -->
+
+## 2026-12-17T13:44:50.470Z — Push to refs/heads/tests/w1-workload-issuer-reconciliation-sequence-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96665c6c7306` Document test-only workload issuance reconciliation choreography
+
+<!-- activity-event:push:96665c6c73060ff7a2f47bc03ee46c99f6dda23b -->

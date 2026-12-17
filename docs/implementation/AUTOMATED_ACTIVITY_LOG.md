@@ -21077,3 +21077,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-ec05-resource-scope-resolver-source-map:b1375e3f39bc8b1d3157a0ffbc9f7c64375e6035 -->
+
+## 2026-12-17T19:03:54.569Z — PR #1687 opened: docs(W1): map EC-05 evidence targets to canonical scope sources
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bb2f2f81743c96300806649ccb635a4a3e411829
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5893533698:bb2f2f81743c96300806649ccb635a4a3e411829 -->

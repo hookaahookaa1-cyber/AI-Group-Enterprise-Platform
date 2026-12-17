@@ -1093,3 +1093,10 @@ Canonical continuation record: [Owner execution checkpoint — 17 December 2026]
 Start new TIA sessions with `docs/implementation/TIA_AGENT_QUICK_START.md`, then the latest Owner checkpoint, `docs/governance/TIA_EXECUTION_DELEGATION.md`, and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`. Refresh live GitHub state and inspect only task-relevant sources; do not repeat a full project audit by default.
 
 Owner decision `DEC-TIA-MVP-OPERATING-001` is recorded in `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`: the MVP is a controlled semi-production pilot using eligible free tiers, with Human-in-the-loop effort measured and ROI assessed. Public, terms-permitted open-web research may be PUBLIC; paid/licensed data and direct/private counterparty conversations are BUSINESS_CONFIDENTIAL; unknown/mixed data fails closed. Gemini Free remains within DEC-TIA-WPA-002's PUBLIC-only limits. No paid usage or production gate is waived.
+
+
+## Continuation update — 17 December 2026 (PRs #1648 / #1647 merged)
+
+PR #1648 merged (`4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`) and PR #1647 merged (`01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`). The latter adds a Foundation-authenticated TIA request-to-report journey on disposable PostgreSQL with deterministic provider/website doubles. Exact-head six-workflow CI passed; post-merge Activity Ledger and W1 D05 census passed. No production runtime, W1, DB2-L or TIA Production gate closure is implied.
+
+Continue from `docs/implementation/TIA_AGENT_QUICK_START.md` and `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`. The next W1 task is the real Group API/worker composition root and one concrete same-connection Foundation protected-operation vertical slice. #510/#521/#1358/#455/#417 remain open.

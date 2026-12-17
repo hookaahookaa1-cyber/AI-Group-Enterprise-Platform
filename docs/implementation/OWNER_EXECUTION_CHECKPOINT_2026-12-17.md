@@ -117,3 +117,40 @@ The repository now has a concise agent entry path:
 4. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`
 
 `AGENTS.md` is updated to require this order and to prohibit a full-project re-audit by default. Agents must refresh live GitHub evidence and inspect only task-relevant specifications/code/tests unless a concrete dependency, conflict or stale checkpoint requires wider review.
+
+
+## 11. Execution continuation — after PRs #1648 and #1647 (17 December 2026)
+
+### Verified repository delivery
+
+- PR #1648 merged to main as `4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`. Exact-head Project Activity Ledger run `49966594444`, Final Enterprise Batch `49966576734`, and Project Activity Ledger `49966576771` succeeded. Post-merge Activity Ledger `49968026360` succeeded; no post-merge Final Enterprise Batch result was returned.
+- PR #1647 merged to main as `01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`. Six exact-head workflows succeeded: Project Activity Ledger `49916319001`; TIA DB2-L AST Census `49916319388`; TIA Operational Acceptance `49916318915`; TIA PostgreSQL Persistence Conformance `49916319318`; W1 D05 AST Audit Producer Census `49916319191`; Final Enterprise Batch `49916318905`. Post-merge Activity Ledger `49968116223` and W1 D05 AST Census `49968116314` succeeded.
+- PR #1647 provides a Foundation-authenticated TIA business request-to-report journey on one disposable PostgreSQL connection, with deterministic discovery/website test doubles and no external network, supplier/buyer communication, dispatch, production DB or Supabase use. It proves a test composition and business-path persistence/audit behavior only; it does not prove deployment invocation, Agent/Runtime composition, W1, DB2-L or production readiness.
+- Main is at merge commit `01d68f78bc402928b6b2f2efa7e0cf9d11fd978a` as of this checkpoint update.
+
+### Live blockers rechecked
+
+- W0 #510 OPEN.
+- W1 #521 OPEN.
+- DB2-L #1358 OPEN.
+- TIA Production #455 OPEN / GATED.
+- Model routing #417 OPEN.
+
+### Next W1 execution target — no blanket audit restart
+
+The next task is the real production-reachable Foundation composition / protected-operation vertical slice, not another broad code census and not a generic callback abstraction.
+
+1. Identify the actual Group API/worker host and lifecycle entry point; current `src/ai_group_api/app.py` exposes TIA routes only when a caller explicitly injects a TIA application. The default module-level app is health-only. `src/tia/postgres_runtime.py` builds a reusable business HTTP composition but has no production deployment caller established.
+2. Map the injected authorizers and `AccessController` callers to actual Foundation implementations, active permission catalogue IDs, trusted identity source and exact Group/Company/Business scope.
+3. Select one existing protected operation with a real production-reachable caller. Use the exact caller-owned Foundation PostgreSQL Workforce/Scoped Authorization UoW only if that operation's transaction participants and event eligibility are proven. Do not add generic callbacks or widen STAGED merely because repositories are PostgreSQL-backed.
+4. Prove allowed committed/staged behavior, denial outcome preservation and durability/visibility, append rejection, lost acknowledgement, rollback, restart and recovery with exact same-connection evidence.
+5. Keep DB2-L #1358 separate: TIA Agent/Runtime PostgreSQL adapters exist, but a complete production Agent/Runtime composition, migration ownership and cross-store recovery acceptance remain open.
+
+### Important architecture evidence
+
+- `src/ai_group_api/app.py` is an opt-in composition boundary; `create_app()` creates a health/OpenAPI-only default app. TIA routes require explicit injection of a TIA application that shares the exact FoundationApplication.
+- `src/tia/postgres_runtime.py::build_postgres_tia_composition` constructs eleven TIA business repositories and routes over a caller-owned PostgreSQL connection shared with Foundation; it does not migrate schemas, own the connection, start workers or activate providers.
+- The production workload credential issuer/provider Protocol still has no concrete production implementation evidenced in repository source. The Foundation verifier requires a concrete cryptographic adapter and pinned issuer/audience, not a test stub.
+- The latest bounded D05/EC-02 evidence still does not establish a production-reachable root for the 38 injected authorizers, the six injected AccessController callers, or all 11 EC-02 rows; prior source census recorded UNKNOWN / NOT_PROVABLE items. Reconcile only the specific source/host path needed for the selected vertical slice.
+
+No W0/W1/DB2-L/TIA Production gate is closed by these merges.

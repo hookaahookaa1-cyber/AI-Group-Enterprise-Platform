@@ -252,7 +252,11 @@ class TIAApplication:
         self, context: TrustedRequestContext, request: TradeRequest, *,
         idempotency_key: str,
     ) -> TradeRequestCreationOutcome:
-        """Create once for an actor/exact-scope/key tuple; exact retries return the original ID."""
+        """Create once for an actor/exact-scope/key tuple; exact retries return the original ID.
+
+        Duplicate-key races are isolated in a nested savepoint so replay reconciliation
+        can safely read the committed request within the still-valid outer UoW.
+        """
         self._require_shared_uow(self.trade_requests)
         key = _validate_tia_request_idempotency_key(idempotency_key)
         fingerprint = _tia_request_create_fingerprint(request)

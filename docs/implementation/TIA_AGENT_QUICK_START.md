@@ -167,3 +167,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - See `W1_D05_EC02_INJECTED_REQUIRE_SCOPE_INPUT_PROVENANCE_2026-12-17.md` for the bounded 38-binding review: permission input classes, actor/scope provenance, exact source-enforced exceptions, and evidence required per binding.
 - Constructor-supplied permission maps/scalars and source-defined permission constants are source evidence only; they do not prove ACTIVE catalogue/grants or a Foundation authorizer binding.
 - No production-reachable Foundation composition root is demonstrated for the 38 injected calls. D02 R8 and all 11 D05 rows remain open/unknown; W1/#521 remains OPEN / BLOCKING W2. No production behavior changed.
+
+
+## 17. D01 denial-audit typed receipt outcomes — test-only (17 December 2026)
+
+- Added `tests/test_w1_denial_receipt_outcome_matrix.py` to characterize UNKNOWN, STAGED, REJECTED, CONFLICT, invalid receipt and exact COMMITTED acknowledgement-loss outcomes on the existing denial path.
+- Exact `ACK_LOSS_CONFIRMED` is treated as committed only after same-event exact read-back; unconfirmed outcomes preserve the original denial and emit only a payload-free diagnostic.
+- See `W1_D01_DENIAL_AUDIT_TYPED_RECEIPT_OUTCOME_MATRIX_2026-12-17.md` for scope and non-claims. This remains test-only; no durable denial recovery or runtime channel was added.
+- D01 durable denial visibility/recovery OPEN; D02 R8 OPEN; all 11 D05 rows UNKNOWN / NOT_PROVABLE; W1/#521 OPEN / BLOCKING W2.

@@ -78,7 +78,7 @@ The optional `Idempotency-Key` header on `POST /api/v1/tia/requests` declares th
 - `K = Idempotency-Key`
 - `D = tia-request-create-v1 canonical payload SHA-256 digest`
 
-The stable request ID is derived from `(S, O, K)` and preserves the existing `REQ-` plus 16 uppercase hexadecimal shape. The raw key and transient payload digest are not stored. The operation is opt-in: without the header, the existing random-ID behavior remains and no replay guarantee is claimed.
+The stable request ID is derived from `(S, O, K)` and uses the `REQ-` prefix plus 32 uppercase hexadecimal characters (128 bits); legacy no-header IDs remain 16 hex. The raw key and transient payload digest are not stored. The operation is opt-in: without the header, the existing random-ID behavior remains and no replay guarantee is claimed.
 
 For exact S/O/K/D replay, the application re-authorizes the current `tia.request.create` grant, reads the existing request under exact Business scope, verifies creator/scope and recomputes D from stored business fields, then returns the original request ID only. It does not create another TradeRequest or append a second TIA create-action event. A same-S/O/K changed-D request or an unreconcilable existing record is a hard conflict. Reuse across a different actor or exact scope is independent because those dimensions are part of S.
 

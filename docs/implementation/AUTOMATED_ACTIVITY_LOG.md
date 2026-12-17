@@ -20407,3 +20407,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5893215538:16437c8ccaaa210daec5ed85795800e55672911e -->
+
+## 2026-12-17T18:43:53.181Z — PR #1218 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1218#issuecomment-7816886006
+- First line: Replacement PR #1679 has been opened from current main. It preserves the progressive research and claim-level evidence workflow but corrects the source architecture to reuse D03 as the canonical ResearchSource/ResearchProject/ResearchEviden
+
+<!-- activity-event:comment:7816886006 -->

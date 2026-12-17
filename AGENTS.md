@@ -5,28 +5,30 @@ These instructions apply to all AI coding agents and automated contributors work
 ## 1. Mandatory project context
 **Standing Owner decisions — mandatory for every conversation/agent:** Before any work, restore DEC-AUTH-001, DEC-AUTH-002, DEC-AUTH-003 and DEC-AUTH-004 from the Owner continuity record and canonical decision files. The current assistant holds interim departmental decision-surrogate authority across all nine departments D01–D09; act as the internal execution decision-maker for routine delegated matters, without pretending a department agent/reviewer exists or asking the Owner to repeat routine decisions. Treat CEO/Director/reviewer and HR structures as future-compatible roles, not proof of current staffing; substitute for unstaffed routine internal role decisions under DEC-AUTH-004, never fabricate multi-actor approvals or independent review, and recognize the Owner as final authority. Apply production/business-outcome-first and risk-proportionate security Group-wide: baseline security for ordinary commercial operations; heightened security priority for actual financial instruments, money/value movement and live bank/wallet/payment APIs. Scope any necessary restriction to the affected high-risk capability and preserve unrelated productive workflows. These decisions do not waive Owner-reserved approvals or W0–W7/TIA production gates.
 
-Before proposing or making changes, read and follow these repository sources in this order:
+For every TIA session, use the checkpoint-first path below. Do not begin with a full repository audit.
 
-1. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` — mandatory startup, multi-agent coordination, evidence refresh and closeout procedure.
-2. `docs/governance/DEC-AUTH-004_UNSTAFFED_ORGANIZATION_INTERIM_ROLE_SUBSTITUTION.md` — current unstaffed-role model, interim decision substitution and Owner supremacy.
-3. `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` — authoritative record of Owner-confirmed D01–D09 delegation, reserved boundaries and adaptive provider-bridge direction.
-4. `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical execution sequence, scope, dependencies and current baseline.
-5. `docs/implementation/PHASE_TRACKER.md` — accepted gates and actual phase status.
-6. `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` on branch `project-activity-ledger` — latest factual repository and workflow events (fetch this branch explicitly; do not read the stale bootstrap copy on `main`).
-7. `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md` — canonical D01–D09 service inputs/outputs, handoff acceptance and authority boundaries.
-8. The applicable approved source specification, architecture register, Owner decision, issue and relevant implementation/tests for the task.
+1. `docs/implementation/TIA_AGENT_QUICK_START.md` — concise startup, mission, authority, current known blockers and next actions.
+2. `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md` — latest detailed Owner checkpoint; check for a newer dated checkpoint.
+3. `docs/governance/TIA_EXECUTION_DELEGATION.md` — TIA-DEC-2026-12-10-01 technical/programming delegation and reserved boundaries.
+4. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` — startup, evidence refresh, coordination and closeout procedure.
+5. `docs/governance/DEC-AUTH-004_UNSTAFFED_ORGANIZATION_INTERIM_ROLE_SUBSTITUTION.md` and `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` — Group-wide delegated authority and Owner supremacy.
+6. `docs/governance/DECISION_REGISTER.md` — current approved/open decisions, including DEC-TIA-MVP-OPERATING-001 and provider-specific limits.
+7. Relevant sections of `docs/implementation/MASTER_EXECUTION_PLAN.md` and `docs/implementation/PHASE_TRACKER.md`; read the full documents only when the task needs their complete scope/dependency context.
+8. Latest relevant entries from `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` on branch `project-activity-ledger`; never use the stale bootstrap copy on `main` as the current event stream.
+9. `docs/organization/DEPARTMENT_SERVICE_AND_HANDOFF_CONTRACTS.md` and only the approved source specifications, architecture records, issues, code and tests relevant to the selected task.
 
-The master plan is the canonical execution guide, not a replacement for approved source specifications or Owner decisions. If sources conflict, do not silently invent a resolution: identify the conflict and follow the latest explicit approved Owner decision.
+The Quick Start and checkpoint are navigation aids, not authority to override live evidence, approved specifications or Owner decisions. If sources conflict or a task reveals a material gap, expand the review to the smallest additional authoritative source set needed; do not silently invent a resolution.
 
 ## 2. Startup and continuation
 
 At the start of every new work session:
 
+- Start with `docs/implementation/TIA_AGENT_QUICK_START.md`, then the latest Owner checkpoint and the applicable delegation/decision files. This is the required fast orientation path.
 - Fetch the current `main` head. Never rely on a SHA, branch state, issue status or CI result copied from an earlier conversation.
-- Refresh open PRs, branch heads, review/mergeability state and required workflow results before building on existing work.
-- Refresh active blockers and dependencies, especially Issues #510, #521, #455 and #417, plus any task-specific issue.
-- Inspect the actual current source code, tests and workflows before making implementation claims or edits.
-- Treat `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical checkpoint only; reconcile it against live repository evidence.
+- Refresh only the open PRs relevant to the work and the active blockers/dependencies (#510, #521, #455, #417 and task-specific issues); inspect exact heads, base, reviews, mergeability and required workflow results.
+- Read only the latest relevant Activity Ledger entries from `project-activity-ledger`; do not re-read the full event history by default.
+- Inspect the actual current source code, tests and workflows before implementation claims or edits. Expand to broader specifications/registers only where the selected task requires them or a conflict/stale checkpoint is detected.
+- Treat `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as historical context, not a startup requirement; prefer the latest dated Owner checkpoint.
 - Resume the first incomplete, dependency-safe acceptance item. Do not redo completed work or merge stale/diverged branches wholesale.
 
 ## 3. Project mission and execution order

@@ -21268,3 +21268,14 @@
 - `625b5685a520` docs(w1): correct EC-05 source baseline reference
 
 <!-- activity-event:push:625b5685a520b8491838c84efee64975c51cbc97 -->
+
+## 2026-12-17T19:16:49.451Z — PR #1689 opened: docs(w1): map EC-05 evidence actions to authorization and audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 625b5685a520b8491838c84efee64975c51cbc97
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5893754678:625b5685a520b8491838c84efee64975c51cbc97 -->

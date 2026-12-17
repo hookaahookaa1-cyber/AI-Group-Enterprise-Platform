@@ -1,0 +1,148 @@
+# TIA WP-5 Storage, API and Audit Boundary Inventory — Current Main
+
+**Date:** 2026-12-18  
+**Work item:** Issue #1053, WP-5  
+**Status:** BOUNDED SOURCE INVENTORY / GAP REGISTER — NOT COMPLETE AST CENSUS, SECURITY ACCEPTANCE OR PRODUCTION COMPOSITION  
+**Reviewed baseline:** `main` at `3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`  
+**Primary source hashes:** `src/tia/application.py` 68d85c471f9ae22fd8ad919a4090c5cef13f9da0; `src/ai_group_api/app.py` 87a9c4745f31a88dee76e5039c49e6423226cc4c; `src/tia/requests/models.py` 8358d10e1bbf0d8068ea052e4ae15bd03f2facba.
+
+## 1. Executive findings
+
+1. The TIA business domain has provider-neutral repository ports and SQLite/PostgreSQL adapters for the currently inventoried request, counterparty, evidence-association, discovery, offer, RFQ, commercial-analysis, risk-review, report, verification, operational-assessment and D03 project-link stores. The repository rollout is not the same as an accepted production runtime composition.
+2. The PostgreSQL adapters generally store a small set of relational identity/scope/filter/version columns plus a `record_json TEXT NOT NULL` payload. Model fields encoded inside JSON are not independently addressable catalogued columns in the reviewed DDL. The catalogue must therefore distinguish **model attribute**, **JSON payload path**, **relational index/constraint column**, and **API projection**.
+3. TIAApplication is an injected application facade. It contains 25 `self._audit(...)` callsites (26 textual occurrences including the helper definition), nine direct `self._authorize(...)` occurrences and four `_require_shared_uow(...)` occurrences (including its definition). These counts are a static snapshot, not proof every possible write path is covered.
+4. The facade's `_require_shared_uow` rejects split connections only when the Foundation repository exposes a connection. If it exposes no connection, the method returns without proving a shared transaction. This is an important unresolved composition case, not a reason to infer atomicity.
+5. `create_app` supports optional TIA injection and verifies that the TIA facade and API share the same FoundationApplication. The module-level default `app = create_app()` is created without TIA injection; no production TIA composition root is identified by the bounded source review. External deployment wiring remains UNKNOWN.
+6. The eight documented read/list audit actions occur after the data read/filter. They use Foundation audit append, outcome `completed`, a generated TIA event ID and Business scope. The read and append are not shown as one atomic transaction. The exact action policy disposition is FOUNDATION_ONLY in the referenced W1 decision record, but W1's overall contract remains open.
+7. The current evidence is sufficient to define a concrete next inventory and acceptance plan. It is not sufficient to mark WP5-ACC-001/003/004/007 passed, approve any field classification, or close W1.
+
+## 2. Repository-family and physical storage inventory
+
+The following family inventory is grounded in the repository rollout record and inspected PostgreSQL adapters. All PostgreSQL repository constructors accept a caller-managed connection; they do not own commit/rollback. Table and payload observations below describe migration DDL, not a deployed database.
+
+| Family | PostgreSQL table(s) | Relational columns observed in migration DDL | JSON payload / source-of-truth note |
+|---|---|---|---|
+| Trade Requests | `tia_trade_requests` | `request_id`, `group_id`, nullable `company_id`, `business_id`, `status`, `version` | `record_json`; exact request model includes nested ProductRequirements, trade/geography/quantity fields and lifecycle metadata |
+| Counterparties | `tia_counterparties` | `counterparty_id`, `group_id`, nullable `company_id`, `business_id`, `normalized_name`, `country` | `record_json`; uniqueness on Business + normalized name + country; no FK is declared in this table's inspected migration |
+| Evidence associations | `tia_source_evidence`, `tia_claim_assessments` | Evidence: ID, Group/Business, subject type/ID, claim key, collected time. Assessment: ID, Group/Business, subject type/ID, claim key, assessed time | Each has `record_json`; TIA associations/references, not D03 evidence master |
+| Discovery candidates | `tia_discovery_candidates` | candidate ID, Group/Business, request ID, normalized name, country, normalized country | `record_json`; unique Business + request + normalized name + normalized country |
+| Supplier offers | `tia_supplier_offers` | offer ID, Group/Business, request ID, counterparty ID, source reference, status, version | `record_json`; unique Business + request + counterparty + source reference |
+| RFQ drafts | `tia_rfq_drafts` | RFQ ID, Group/Business, request ID, counterparty ID, status, version | `record_json`; RFQ draft only; no dispatch table/behavior in this repository |
+| Commercial analysis | `tia_commercial_analyses` | analysis ID, Group/Business, request ID, analyzed time | `record_json`; immutable analysis snapshot |
+| Risk reviews | `tia_offer_risk_reviews` | review ID, Group/Business, offer ID, reviewed time | `record_json`; manual/evidence-backed review, no scoring/legal determination |
+| Verification checks | `tia_verification_checks` | check ID, Group/Business, counterparty ID, criterion key, reviewed time | `record_json`; criterion-level human-reviewed evidence record |
+| Operational assessments | `tia_operational_assessments` | family exists in rollout inventory; inspect exact adapter DDL in follow-on AST/DDL census | Model/codec-backed assessment; no customs/tax/legal clearance inference |
+| Reports | TIA reporting PostgreSQL adapter exists in rollout inventory; exact table/DDL requires direct adapter extraction | Not asserted here | Not asserted here |
+| D03 project-version links | TIA-owned link repository and PostgreSQL adapter exist in rollout inventory | Exact table/DDL requires direct adapter extraction | TIA stores immutable references; D03 remains canonical for research masters |
+
+**Interpretation:** this inventory is not a full column catalogue. It deliberately does not extrapolate uninspected DDL for reports, operational assessments, research links or agent/runtime stores. D02 must extract every adapter's migration descriptor and compare it to the exact model/codec fields.
+
+### 2.1 Implication for the field catalogue
+
+Each future catalogue row must identify at least four distinct locations:
+
+- **Domain attribute:** e.g. `TradeRequest.product.epa_dha_min_pct`.
+- **Serialization path:** corresponding JSON key/path in the codec payload.
+- **Physical relational column:** if separately projected/indexed (e.g. `business_id`, `status`, `version`).
+- **Read/write surface:** exact service/facade/API route and caller authorization.
+
+Do not label a JSON field as a first-class SQL column unless the migration actually declares it. Do not assume the payload JSON path is independently indexed, constrained or protected by column-level database policy.
+
+## 3. Application facade and authorization boundary
+
+The inspected `src/tia/application.py` defines TIAApplication with injected repositories/services for requests, counterparties, evidence, discovery, verification, website inspection, RFQ, offers, commercial analysis, risk reviews, reporting, operational assessment and D03 research integration.
+
+Observed static counts in the exact reviewed file:
+
+| Source pattern | Count | Interpretation |
+|---|---:|---|
+| `self._audit(` | 26 occurrences | 25 callsites plus helper definition |
+| `self._authorize(` | 9 occurrences | Direct helper use only; protected-operation authorization is also called directly in code and must be separately enumerated |
+| `_require_shared_uow(` | 4 occurrences | 3 invocations plus helper definition |
+| `.transaction()` | 30 occurrences | Includes nested transaction/savepoint calls; not a count of distinct operations or proof of all-store atomicity |
+
+The facade docstring says repositories are not authorization boundaries and protected operations require Foundation-issued trusted context, exact Business scope and active Owner-governed permission grant. Repository adapters must remain internal to this trusted boundary.
+
+### 3.1 Shared connection guard — important limitation
+
+The helper checks the Foundation repository's `connection` attribute. If it is absent, the helper returns without comparing the injected TIA repositories. If present, each supplied repository must expose the identical connection object (or a `db` fallback). This is a useful guard for a proven same-connection topology, but it is not a general transaction protocol for independent stores.
+
+The persistence inventory already states that TIA and Foundation may be independent stores and that cross-store atomicity is not established for all runtime compositions. Where one physical transaction is not proven, use only an accepted durable source-outbox plus append-or-confirm/acknowledgement/reconciliation protocol. Do not improvise an outbox or mark an operation successful on an UNKNOWN commit/audit result.
+
+### 3.2 Request creation protected-operation slice
+
+The current request-create path uses `tia.request.create`, an actor/scope/key-bound deterministic request ID, a canonical request fingerprint and replay reconciliation. The facade branches on the Foundation repository's `audit_append_staged_is_atomic` capability. This is a narrow operation-specific implementation; it must not be generalized to every mutation without verifying each repository, audit and transaction contract.
+
+## 4. API composition and read-audit observations
+
+`src/ai_group_api/app.py`:
+- accepts optional `tia_application`;
+- requires a Foundation application if TIA is injected;
+- checks identity equality between `tia_application.foundation` and the API's Foundation application;
+- installs correlation middleware;
+- the module-level default ASGI app is created with `create_app()` and no TIA argument.
+
+The bounded source reconciliation records that no non-test in-repository TIAApplication composition root was identified. This does not prove external deployment wiring is absent. TIA route exposure and production activation remain UNKNOWN.
+
+The current W1 D02 revalidation documents eight read/list operations whose audit append follows the data read:
+
+| Action | Operation | Read/filter before append | Event resource |
+|---|---|---|---|
+| `tia.request.list` | list requests | Business-scoped request list | `trade_request_collection` |
+| `tia.request.read` | read request | Business-scoped request read | `trade_request` |
+| `tia.discovery.candidates.list` | list candidates | request read, candidate list and exact-scope filter | `discovery_candidate_collection` |
+| `tia.counterparty.read` | read counterparty | counterparty get | `counterparty` |
+| `tia.evidence.list` | list evidence | counterparty read, evidence list and exact-scope filter | `evidence_collection` |
+| `tia.verification.list` | list verification | counterparty read and verification list | `verification_check_collection` |
+| `tia.rfq.read` | read RFQ | RFQ get | `rfq_draft` |
+| `tia.offer.read` | list offers | offer list for request | `trade_request` |
+
+The referenced revalidation records: authenticated employee actor; `scope_key=business:{business_id}`; `outcome=completed`; generated `tia-audit:{uuid4().hex}`; no explicit correlation argument; action policy FOUNDATION_ONLY under the cited FND-062 disposition. Read/list data retrieval and Foundation audit append are not enclosed in a single explicit UoW in the inspected sequence.
+
+**Not established by this table:** append acknowledgement/readback semantics, durable producer identity, correlation provenance, failure behavior for every route, or production route activation. W1 remains the controlling acceptance gate.
+
+## 5. D02 follow-on inventory required
+
+This document is not the complete static/call-site census. The remaining work must be executed in bounded, reviewable slices:
+
+1. **DDL census:** enumerate all `*_postgres_repository.py`, `*_postgres_link_repository.py`, migration tuples and SQLite constructor DDL; emit exact table/column/index/constraint inventory.
+2. **Model/codec reconciliation:** parse dataclass fields, enums, nested value objects and codec dump/load keys; report fields missing from serialization and serialized keys not in models.
+3. **Repository consumer census:** find every repository constructor, direct `sqlite3.connect`, direct SQL/DDL and repository Protocol consumer across src/tests/scripts; classify production, test, migration and tooling callsites.
+4. **Facade/action census:** enumerate every public `*_as` operation, required permission string, scope derivation, repository calls, transaction owner, audit action, event resource, idempotency and failure/UNKNOWN behavior.
+5. **API surface census:** enumerate each registered TIA route, HTTP method, input/output schema, facade method and dependency; distinguish injected test app from default app and deployment entrypoints.
+6. **Audit/correlation census:** trace event creation through Foundation append, outbox, relay, acknowledgement/readback and correlation propagation for every operation.
+7. **Acceptance linkage:** map every actual field and transition to TR/AD/DEC, exact permission, approved D05 classification/handling, evidence, audit event and executable positive/negative test.
+
+No schema change or runtime rewrite should be used to compensate for missing inventory evidence.
+
+## 6. Acceptance blockers and owner boundaries
+
+| Gap | Owner | Required evidence before closure |
+|---|---|---|
+| Complete actual field/DDL/codec inventory | D02 + relevant Data Owners | Machine-generated reconciled catalogue with source hashes and drift report |
+| Exact public operation-to-permission mapping | D02 / Foundation; policy owner as applicable | Permission catalogue IDs, trusted scope derivation and positive/negative tests |
+| Cross-store TIA write + Foundation audit protocol | D02 / Foundation | Same physical UoW proof per path or accepted outbox delivery/ack/reconciliation contract |
+| Read-after-access audit semantics | D02 / Foundation | Accepted read audit ordering, failure, append/readback and correlation tests |
+| Field classification, audience, purpose, transfer, retention, legal hold | D05 + relevant Data Owner | Explicit policy and field-level decisions; currently UNASSESSED/OPEN |
+| Production TIA API/runtime composition | D02 + Foundation + operational owner | Concrete composition root, workload identity/grants, deployment/service graph and runtime acceptance; currently UNKNOWN |
+| Agent/Runtime stores and direct SQLite consumers | D02 | Complete static/constructor/call-site census; #1358 remains open |
+
+## 7. Current disposition
+
+- Documentation/source inventory only.
+- No schema, API, permission, provider, runtime, migration, production or external-data change.
+- PostgreSQL business adapters and their conformance history do not establish production composition or cross-store audit atomicity.
+- TIA field classifications remain UNASSESSED; no transfer, retention, audience or field permission is approved.
+- W1 / #521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+- This document does not close #1358, #1329, #1053 or any acceptance gate.
+
+## 8. Source basis
+
+- `docs/implementation/TIA_PERSISTENCE_INVENTORY_AND_TRANSACTION_BOUNDARIES_2026-12-11.md` — repository-family rollout and cross-store boundaries.
+- `docs/implementation/W1_D02_TIA_API_COMPOSITION_READ_AUDIT_CORRELATION_REVALIDATION_2026-12-10.md` — API composition, eight read/list audit paths and correlation limitations.
+- `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` — field classification and model-family limits.
+- `src/tia/application.py` — current facade, trusted context, authorization, shared-UoW helper and audit callsites.
+- `src/ai_group_api/app.py` — optional TIA injection and Foundation identity check.
+- PostgreSQL repository adapters listed in §2 — table/column/index migration descriptors and record_json codecs.
+
+This is a bounded source review at the stated main SHA. It is not a complete AST/static-analysis run, live database inspection, deployed API test, external environment audit or production readiness assessment.

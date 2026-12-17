@@ -17546,3 +17546,11 @@
 - `dd29c25b25c7` docs(tia): update phase tracker with runtime factory boundary
 
 <!-- activity-event:push:dd29c25b25c72eb853db31b93a3c627b3c5949e5 -->
+
+## 2026-12-17T03:41:21.435Z — Push to refs/heads/docs/tia-runtime-entrypoint-revalidation-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4c2259c06b2` docs(tia): update handover with runtime factory clarification
+
+<!-- activity-event:push:a4c2259c06b251f867ebe0c7ed054ba83a271240 -->

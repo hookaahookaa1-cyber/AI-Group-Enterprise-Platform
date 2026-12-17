@@ -21955,3 +21955,14 @@
 - First line: Further WP-5 DDL extraction added to PR #1700 from current-main adapter source: `tia_operational_assessments` (7 relational columns, unique Business/request/version, request-version index); `tia_reports` (6 relational columns, request-order
 
 <!-- activity-event:comment:7824424696 -->
+
+## 2026-12-17T23:23:51.419Z — PR #1700 synchronize: docs(tia): inventory WP-5 storage and audit boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cc2354ec5c2d38f0ecf1add739c52c76b6bdfe5a
+- Base: main
+- Merged: false
+- Merge commit: 1e487ef0ec775df447f790f30874b28449d7ac2e
+
+<!-- activity-event:pull_request:synchronize:5897378318:cc2354ec5c2d38f0ecf1add739c52c76b6bdfe5a -->

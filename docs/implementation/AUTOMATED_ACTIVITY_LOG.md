@@ -17787,3 +17787,11 @@
 - `725216005d8c` test(foundation): cover unknown workload issuance outcome
 
 <!-- activity-event:push:725216005d8c000303239a72bbb18fa285eedb3f -->
+
+## 2026-12-17T03:55:30.796Z — Push to refs/heads/fix/w1-issuance-unknown-outcome-main-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d0472a432be1` fix(foundation): preserve unknown workload issuance outcomes
+
+<!-- activity-event:push:d0472a432be1bd21f074a3d449085ffeba8a6c96 -->

@@ -16961,3 +16961,11 @@
 - Merge commit: fd23368020f1ce4babf9648919ecaf80f2fd1864
 
 <!-- activity-event:pull_request:edited:5878739130:0e13f0d698290c9edfa0fb4ba412f651e78e9ffa -->
+
+## 2026-12-17T03:18:25.295Z — Push to refs/heads/docs/tia-owner-checkpoint-free-first-parallel-work-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06098cbf3f9a` docs(tia): link quick-start and operating decision in handover
+
+<!-- activity-event:push:06098cbf3f9abf11b32298bc8551bc4a5de943e7 -->

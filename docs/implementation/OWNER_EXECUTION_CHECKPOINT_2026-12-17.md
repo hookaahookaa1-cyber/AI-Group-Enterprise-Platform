@@ -380,3 +380,4 @@ Current main at this checkpoint: `6bc39a0dc008530364502ef867596cb25a1e5be5`.
 - Gates unchanged: W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 OPEN.
 
 Current main at this checkpoint: 5ab2f64b85c591e99ffe75a05760f97bac13fd17.
+- Additional W1 finding from the same source trace: scoped authorization success requires a confirmed audit receipt, but a denied authorization remains fail-closed while its audit append is best-effort; an unconfirmed denial is only logged diagnostically. This is not durable denial recovery. D01 denial visibility/recovery remains OPEN pending an approved Foundation contract.

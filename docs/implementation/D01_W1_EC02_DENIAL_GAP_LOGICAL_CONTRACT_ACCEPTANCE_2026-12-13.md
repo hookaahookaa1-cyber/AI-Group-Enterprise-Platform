@@ -32,3 +32,10 @@ Accept the provider-neutral denial-gap record and typed receipt contract in the 
 No runtime implementation, schema migration, production store, provider, notification, credential, witness bridge, deployment or production activation is authorized by this decision. A provider-neutral contract and deterministic test plan may be prepared, but the runtime remains blocked until the Owner approves the physical topology and the remaining W1 evidence is complete.
 
 **Gate:** W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED.
+
+
+## 5. D02 R8 caller inventory correction — 17 December 2026
+
+The prior blocker wording “six injected AccessController callers” is stale after PR #1514. Current main has three direct FoundationApplication-owned `AccessController.require` expressions and six `AuthorizedPlatformCommandService` calls through the trusted `FoundationApplication.check_business_access_as` facade. The service requires a concrete FoundationApplication and a request-guard-bound trusted context; bounded constructor searches found only test callers, so production reachability remains UNKNOWN / OWNER-GATED.
+
+The 38 injected `require_scope` bindings remain a separate open population. D02 R8, the 11 D05 row proofs, Owner topology and trusted system identity remain open; this correction does not authorize denial-gap runtime.

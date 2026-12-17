@@ -391,3 +391,14 @@ Current main at this checkpoint: 5ab2f64b85c591e99ffe75a05760f97bac13fd17.
 - No production source, schema, migration, permission, identity, credential, provider, cloud resource or deployment changed. Original denial semantics remain unchanged.
 - Validation is pending exact-head CI; no test pass is claimed until workflows complete.
 - Gates unchanged: W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED; product-spec mutation decision #1575 OPEN.
+
+
+## 25. D02 R8 caller inventory correction — AuthorizedPlatformCommandService (17 December 2026)
+
+- Reconciled the stale six-call status against current `src/ai_group_platform/authorized_service.py` after PR #1514.
+- Six operations now call `FoundationApplication.check_business_access_as`; constructor requires an actual FoundationApplication; each operation passes a request-guard-bound trusted context and exact Business ID.
+- Source permission inputs: `platform.event.publish`; `platform.schedule.manage` (2); `platform.schedule.audit.read` (2); `platform.dead_letter.read`.
+- Bounded constructor/import searches found only three test construction sites; no non-test source factory/caller found. External runtime reachability remains UNKNOWN / OWNER-GATED.
+- Current distinct inventory: 3 direct FoundationApplication `AccessController.require` expressions; 6 Foundation-facade source callers (test-only construction found); 38 separate injected `require_scope` bindings still unproven.
+- Added `docs/implementation/W1_D02_R8_AUTHORIZED_PLATFORM_CALLER_RECONCILIATION_2026-12-17.md`; D02 and D05 records updated. No runtime, catalogue, grant, credential, schema, provider, or deployment change.
+- D02 R8 and all 11 D05 rows remain OPEN / UNKNOWN; W1/#521 remains OPEN / BLOCKING W2. Gates otherwise unchanged.

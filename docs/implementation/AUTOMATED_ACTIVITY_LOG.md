@@ -19528,3 +19528,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-tia-foundation-source-map:5ab2f64b85c591e99ffe75a05760f97bac13fd17 -->
+
+## 2026-12-17T14:38:35.711Z — Push to refs/heads/docs/w1-tia-foundation-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `92fed0bfb89f` docs: map TIA Foundation identity and permission source boundaries
+
+<!-- activity-event:push:92fed0bfb89f231cac19b309ddb1e1bf8c5b0df6 -->

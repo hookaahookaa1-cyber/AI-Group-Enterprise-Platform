@@ -18474,3 +18474,11 @@
 - `569719173152` feat(api): support retry-safe TIA request creation
 
 <!-- activity-event:push:5697191731521a7962310b44107c87a0b99d0bfe -->
+
+## 2026-12-17T04:29:17.459Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `51fcae7e7e44` test(api): cover TIA request idempotency replay and conflict
+
+<!-- activity-event:push:51fcae7e7e444c3dfe0a42bc6617159b6bb7ffaa -->

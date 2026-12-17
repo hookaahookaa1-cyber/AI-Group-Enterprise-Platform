@@ -19941,3 +19941,14 @@
 - `7c6c4993b047` docs: append require_scope input provenance trace
 
 <!-- activity-event:push:7c6c4993b047daea1b2005aeb8d5b9249cdb4938 -->
+
+## 2026-12-17T17:48:08.800Z — PR #1675 opened: docs: trace injected require_scope input provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8f4f1a8427d1ded19c39086bdbf5660406b7b6b1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5892287064:8f4f1a8427d1ded19c39086bdbf5660406b7b6b1 -->

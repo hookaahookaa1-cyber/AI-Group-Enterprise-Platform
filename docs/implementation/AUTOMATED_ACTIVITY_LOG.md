@@ -21125,3 +21125,14 @@
 - First line: EC-05 resource-to-scope source map merged via PR #1687 (`3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`). Exact-head Final Enterprise Batch Acceptance run 50133497657 and Project Activity Ledger run 50133497748 both passed.
 
 <!-- activity-event:comment:7817428947 -->
+
+## 2026-12-17T19:05:05.703Z — PR #1687 closed: docs(W1): map EC-05 evidence targets to canonical scope sources
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bb2f2f81743c96300806649ccb635a4a3e411829
+- Base: main
+- Merged: true
+- Merge commit: 3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6
+
+<!-- activity-event:pull_request:closed:5893533698:bb2f2f81743c96300806649ccb635a4a3e411829 -->

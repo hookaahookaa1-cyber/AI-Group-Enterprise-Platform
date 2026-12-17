@@ -101,3 +101,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - PR #1661 merged as `bca356311eabd9c9d41306d68684d4b6c6950f4f`: internal Architecture/Security decision-surrogate review approved logical test-only idempotency/status semantics, not production API or provider/key-custody choices.
 - PR #1662 merged as `29611dcbef7df3b97595a25f56882e507fc09224`: test-only in-memory issuer fake and eight conformance cases added; Workload Identity Contract Tests passed 24 total tests (`49974465160`), DB2-L AST Census `49974465182`, Final Enterprise Batch `49974465278` and Activity Ledger `49974465132` passed. No post-merge push workflow run was returned.
 - The test fake is not imported by `src/` or wired to the exchange. Production `InternalWorkloadCredentialIssuer.issue(...)` remains unchanged. Next: continue API/worker composition and Foundation identity/permission/grant mapping; production issuer integration remains gated.
+
+
+## 9. Current-main refresh — scoped TIA request-create idempotency (17 December 2026)
+
+- Original PR #1664 was closed without merge after its final commit deleted 1,354 files (277,285 deletions). The useful work was reconstructed on a clean branch based on main; only seven intended files were changed.
+- Clean PR #1665 merged as `907f633d06437f75275c2aa344a00355a99391e1`. It adds opt-in `Idempotency-Key` support for `tia.request.create`, exact actor/Group/Company/Business scoping, versioned payload fingerprinting, 128-bit deterministic request IDs, exact replay, changed-payload conflict, and nested-savepoint recovery. The raw key and transient digest are not persisted; no schema migration or new permission was added.
+- All six exact-head workflows passed: Project Activity Ledger `49981916269`; W1 D05 AST `49981916301`; Final Enterprise Batch `49981916259`; TIA DB2-L AST `49981916305`; TIA PostgreSQL Persistence `49981916265`; TIA Operational Acceptance `49981916273`. No post-merge push workflow result was returned at refresh; no post-merge CI pass is claimed.
+- W1/#521 remains OPEN; W0 ACTIVE / NOT CLOSED; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED. Continue with source-grounded W1 API/worker factory and Foundation identity/permission/grant mapping; do not create duplicate launchers or infer external deployment wiring.

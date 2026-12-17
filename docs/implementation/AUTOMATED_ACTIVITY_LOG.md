@@ -20942,3 +20942,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5893420541:07224177fd2cc171a7cec7243b9f6a87ed009957 -->
+
+## 2026-12-17T18:57:33.916Z — PR #904 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/904#issuecomment-7817229515
+- First line: 17 Dec current-main re-review: keep this PR Draft/red and do not merge. The probe is useful but covers only a Business target with no grant and does not establish canonical ancestry mismatch, an allowed scoped grant path, the other currentl
+
+<!-- activity-event:comment:7817229515 -->

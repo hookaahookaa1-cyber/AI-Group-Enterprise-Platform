@@ -51,7 +51,9 @@ from group_operating_systems.workforce.agent_models import (
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
-from tia.application import TIAApplication, TIAAuthorizationError
+from tia.application import (
+    TIAApplication, TIAAuthorizationError, TIARequestIdempotencyConflict,
+)
 from tia.requests.postgres_repository import (
     PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
 )
@@ -923,6 +925,20 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(1, len(action_events))
         self.assertEqual("tia.request.create", action_events[0].action)
+
+        with self.assertRaises(TIARequestIdempotencyConflict):
+            tia.create_trade_request_idempotently_as(
+                context, replace(request, title="Changed after lost acknowledgement"),
+                idempotency_key=idempotency_key,
+            )
+        self.assertEqual(1, len(self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",
+            ("BUS-001",),
+        ).fetchall()))
+        action_events_after_conflict = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=committed_request_id,
+        )
+        self.assertEqual(1, len(action_events_after_conflict))
         self.connection.commit()
 
     def test_tia_request_write_rolls_back_when_foundation_action_audit_fails(self):

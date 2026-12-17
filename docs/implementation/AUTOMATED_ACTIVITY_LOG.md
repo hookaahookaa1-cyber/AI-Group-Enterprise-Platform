@@ -19563,3 +19563,11 @@
 - `c70679a7f71f` docs: map TIA Foundation identity and permission source boundaries
 
 <!-- activity-event:push:c70679a7f71f800672258d456f4879c89bc18f78 -->
+
+## 2026-12-17T14:39:20.063Z — Push to refs/heads/docs/w1-tia-foundation-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6195e484de1` docs: record scoped denial audit durability gap
+
+<!-- activity-event:push:b6195e484de1eb31dc3986af03929c89263dddc6 -->

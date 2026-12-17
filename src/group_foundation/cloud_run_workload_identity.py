@@ -85,10 +85,20 @@ class CloudRunWorkloadCredentialExchange:
             ):
                 raise AuthenticationError("Cloud Run workload is not registered or active")
             internal_subject = registration.internal_subject
-        except Exception:
+        except Exception as exchange_error:
             # Before the issuer side effect, this exchange can safely record denial.
-            self.audit.record(outcome="denied", internal_subject=internal_subject,
-                              reason_code="bootstrap_verification_or_exchange_failed")
+            # If that audit append also fails, preserve the original fail-closed
+            # exchange error and expose only a bounded, non-sensitive diagnostic.
+            try:
+                self.audit.record(
+                    outcome="denied", internal_subject=internal_subject,
+                    reason_code="bootstrap_verification_or_exchange_failed",
+                )
+            except Exception:
+                exchange_error.add_note(
+                    "The denial audit append also failed; the primary exchange failure was preserved."
+                )
+                raise exchange_error from None
             raise
 
         # From this point onward, an exception or malformed response may follow a

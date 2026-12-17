@@ -18374,3 +18374,14 @@
 - `4280319fd28d` docs(tia): refresh quick start after issuer fake tests
 
 <!-- activity-event:push:4280319fd28dc99c896cfb49183fb62f40534094 -->
+
+## 2026-12-17T04:19:03.523Z — PR #1663 opened: docs(w1): checkpoint test-only issuer conformance evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4280319fd28dc99c896cfb49183fb62f40534094
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5879665468:4280319fd28dc99c896cfb49183fb62f40534094 -->

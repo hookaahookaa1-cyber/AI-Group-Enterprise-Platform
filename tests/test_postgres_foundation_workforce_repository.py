@@ -89,25 +89,6 @@ NOW = "2026-12-11T12:00:00+00:00"
 EXPIRES = "2027-12-11T12:00:00+00:00"
 
 
-class _CommitAcknowledgementLossConnection:
-    """Test proxy that can lose one acknowledgement after PostgreSQL committed."""
-
-    def __init__(self, connection):
-        self._connection = connection
-        self.lose_next_commit = False
-
-    def __getattr__(self, name):
-        return getattr(self._connection, name)
-
-    @contextmanager
-    def transaction(self):
-        with self._connection.transaction():
-            yield
-        if self.lose_next_commit:
-            self.lose_next_commit = False
-            raise OSError("simulated lost PostgreSQL commit acknowledgement")
-
-
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
     def setUp(self):
@@ -796,7 +777,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.connection.commit()
 
 
-    def _compose_postgres_tia_request_application(self, *, connection_proxy=None):
+    def _compose_postgres_tia_request_application(self):
         self.seed_workforce()
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
         permission = "tia.request.create"
@@ -828,12 +809,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     credential_id=f"credential:{credential}",
                 )
 
-        runtime_repository = (
-            PostgreSQLFoundationWorkforceRepository(connection_proxy)
-            if connection_proxy is not None else self.repository
-        )
         foundation = FoundationApplication(
-            runtime_repository,
+            self.repository,
             workload_credential_verifier=VerifiedCredential(),
             workload_expected_issuer=issuer,
             workload_expected_audience=audience,
@@ -842,9 +819,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "tia-create-request-credential", role_id="ROLE-001", scope=scope,
         )
         self.connection.commit()
-        requests = PostgreSQLTradeRequestRepository(
-            connection_proxy if connection_proxy is not None else self.connection,
-        )
+        requests = PostgreSQLTradeRequestRepository(self.connection)
         tia = TIAApplication(
             foundation, trade_requests=requests, counterparties=None,
             evidence=None, discovery=None, verification=None,
@@ -888,17 +863,28 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.connection.commit()
 
     def test_tia_request_idempotent_create_recovers_after_lost_commit_ack(self):
-        connection_proxy = _CommitAcknowledgementLossConnection(self.connection)
-        tia, context, requests, request = self._compose_postgres_tia_request_application(
-            connection_proxy=connection_proxy,
-        )
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
         idempotency_key = "tia-postgres-create-ack-001"
-        connection_proxy.lose_next_commit = True
+        original_transaction = tia.foundation.repository.transaction
+        lose_next_commit = True
 
-        with self.assertRaisesRegex(OSError, "lost PostgreSQL commit acknowledgement"):
-            tia.create_trade_request_idempotently_as(
-                context, request, idempotency_key=idempotency_key,
-            )
+        @contextmanager
+        def lose_one_commit_acknowledgement():
+            nonlocal lose_next_commit
+            with original_transaction():
+                yield
+            if lose_next_commit:
+                lose_next_commit = False
+                raise OSError("simulated lost PostgreSQL commit acknowledgement")
+
+        tia.foundation.repository.transaction = lose_one_commit_acknowledgement
+        try:
+            with self.assertRaisesRegex(OSError, "lost PostgreSQL commit acknowledgement"):
+                tia.create_trade_request_idempotently_as(
+                    context, request, idempotency_key=idempotency_key,
+                )
+        finally:
+            tia.foundation.repository.transaction = original_transaction
 
         self.assertEqual(0, self.connection.info.transaction_status)
         committed_rows = self.connection.execute(

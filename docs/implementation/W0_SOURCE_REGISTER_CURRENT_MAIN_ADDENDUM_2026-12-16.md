@@ -28,7 +28,7 @@ The source-reconciliation/conflict log remains historical lineage and records ex
 
 PR #1625 merged as `3f7b13344ad4e51128137176c5ce5f26b5a744f8`. It corrected a PostgreSQL implicit transaction leak caused by trusted session/identity reads in `FoundationApplication._trusted_employee_id()`, owning/closing that read transaction when standalone and joining a caller-owned UoW without taking commit/rollback ownership.
 
-PR #1629 merged as `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. It removed the facade-owned transaction and staged-receipt opt-in from standalone `check_scope_access_as()`, restoring the D02 requirement for a durable COMMITTED audit receipt. Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger (`49881699185`); DB2-L AST (`49881699339`); W1 D05 AST (`49881699182`); Workload Auth (`49881699278`); EC-06 (`49881699198`). Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` passed. PR #1623 was closed unmerged as superseded.
+PR #1629 merged as `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. It removed the facade-owned transaction and staged-receipt opt-in from standalone `check_scope_access_as()`, restoring the D02 requirement for a durable COMMITTED audit receipt. Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`; selected TIA API/schema/contract modules included; the final one-shot D01–D09 acceptance sub-suite excludes TIA); Activity Ledger (`49881699185`); DB2-L AST (`49881699339`); W1 D05 AST (`49881699182`); Workload Auth (`49881699278`); EC-06 (`49881699198`). Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` passed. PR #1623 was closed unmerged as superseded.
 
 This corrects the standalone authorization path only. It does not close W1/#521, prove a production protected-operation authorization UoW, prove production-reachable Foundation composition, close all 38 injected authorizer bindings or 11 D05 UNKNOWN/NOT_PROVABLE rows, establish durable denial visibility, or prove independent audit recovery. W1 remains OPEN/BLOCKING W2.
 
@@ -74,7 +74,7 @@ A current-main recursive Git tree comparison against the 12 per-AD evidence reco
 
 The difference between 10 changed references and 9 unique files is that `tests/test_platform_backup.py` appears in both AD-006 and AD-013.
 
-The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 D01–D09/shared enterprise tests; TIA tests are excluded. Project Activity Ledger `49879655661` passed. This does not claim all changed files or all AD-specific modules were individually exercised.
+The PR #1627 exact-head Final Enterprise Batch `49879655575` passed 1,055/1,055 overall Final Enterprise Batch tests; selected TIA API/schema/contract modules are included, while the final one-shot D01–D09 acceptance sub-suite excludes TIA. Project Activity Ledger `49879655661` passed. This does not claim all changed files or all AD-specific modules were individually exercised.
 
 ---
 ## Current repository pointer after PR #1627

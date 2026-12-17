@@ -20370,3 +20370,13 @@
 - First line: Current-main triage (17 Dec): retain as a separate dormant concept; it is not duplicate TIA/W1 work and should not delay W0–W7. The branch contains a proposed DEC-GROUP-016 and describes the concept as Owner-approved/deferred, but neither t
 
 <!-- activity-event:comment:7816793927 -->
+
+## 2026-12-17T18:40:44.908Z — PR #169 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/169#issuecomment-7816795661
+- First line: Current-main triage (17 Dec): this remains an Owner-reserved architecture decision, not a routine documentation refresh. ADR-006 is explicitly Proposed and defines a broad shared AIMO domain, model/provider registry, routing, adapters, eval
+
+<!-- activity-event:comment:7816795661 -->

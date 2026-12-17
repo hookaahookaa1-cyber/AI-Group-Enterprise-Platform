@@ -17995,3 +17995,14 @@
 - `d3af58d9466e` fix(foundation): preserve primary workload exchange failures (#1658)
 
 <!-- activity-event:push:d3af58d9466e713a2d2bf4faf6e14ec2eda25e20 -->
+
+## 2026-12-17T04:03:19.706Z — PR #1658 closed: fix(foundation): preserve primary workload exchange failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: def29bd7135c100e4e946e6799c3c9bdabe6faec
+- Base: main
+- Merged: true
+- Merge commit: d3af58d9466e713a2d2bf4faf6e14ec2eda25e20
+
+<!-- activity-event:pull_request:closed:5879462428:def29bd7135c100e4e946e6799c3c9bdabe6faec -->

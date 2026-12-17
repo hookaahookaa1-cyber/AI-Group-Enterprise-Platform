@@ -236,6 +236,17 @@ class TIAApplication:
             outcome="completed",
         ))
 
+    def _persist_trade_request(
+        self, actor_id: str, request: TradeRequest,
+    ) -> TradeRequest:
+        stored = replace(request, created_by=actor_id)
+        self.trade_requests.create(stored)
+        self._audit(
+            actor_id, "tia.request.create", "trade_request",
+            stored.request_id, stored.scope.business_id,
+        )
+        return stored
+
     def create_trade_request_idempotently_as(
         self, context: TrustedRequestContext, request: TradeRequest, *,
         idempotency_key: str,
@@ -258,13 +269,8 @@ class TIAApplication:
                             "Business scope is not available",
                         ) from exc
                     request_id = _tia_idempotent_request_id(actor, request.scope, key)
-                    stored = replace(
-                        request, request_id=request_id, created_by=actor,
-                    )
-                    self.trade_requests.create(stored)
-                    self._audit(
-                        actor, "tia.request.create", "trade_request",
-                        stored.request_id, stored.scope.business_id,
+                    stored = self._persist_trade_request(
+                        actor, replace(request, request_id=request_id),
                     )
                 return TradeRequestCreationOutcome(stored, False)
             except TradeRequestAlreadyExists:
@@ -279,14 +285,10 @@ class TIAApplication:
 
         actor = self._authorize(context, "tia.request.create", request.scope)
         request_id = _tia_idempotent_request_id(actor, request.scope, key)
-        stored = replace(request, request_id=request_id, created_by=actor)
+        stored = replace(request, request_id=request_id)
         try:
             with repository.transaction():
-                self.trade_requests.create(stored)
-                self._audit(
-                    actor, "tia.request.create", "trade_request",
-                    stored.request_id, stored.scope.business_id,
-                )
+                stored = self._persist_trade_request(actor, stored)
             return TradeRequestCreationOutcome(stored, False)
         except TradeRequestAlreadyExists:
             return self._resolve_tia_request_create_replay(
@@ -333,19 +335,12 @@ class TIAApplication:
                     )
                 except RecordNotFoundError as exc:
                     raise TIAAuthorizationError("Business scope is not available") from exc
-                stored = replace(request, created_by=actor)
-                self.trade_requests.create(stored)
-                self._audit(
-                    actor, "tia.request.create", "trade_request",
-                    stored.request_id, stored.scope.business_id,
-                )
+                stored = self._persist_trade_request(actor, request)
             return stored
 
         actor = self._authorize(context, "tia.request.create", request.scope)
-        stored = replace(request, created_by=actor)
         with repository.transaction():
-            self.trade_requests.create(stored)
-            self._audit(actor, "tia.request.create", "trade_request", stored.request_id, stored.scope.business_id)
+            stored = self._persist_trade_request(actor, request)
         return stored
 
     def list_trade_requests_as(

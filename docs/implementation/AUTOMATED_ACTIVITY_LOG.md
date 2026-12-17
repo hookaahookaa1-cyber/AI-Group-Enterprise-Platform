@@ -21560,3 +21560,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5895059921:501b640e0a1a5a6fad8d08efeb8040309dca7ac7 -->
+
+## 2026-12-17T20:36:22.615Z — Push to refs/heads/docs/tia-wp2-capability-acceptance-matrix-2026-12-17: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `501b640e0a1a` docs(tia): map WP-2 capability acceptance scenarios
+
+<!-- activity-event:push:501b640e0a1a5a6fad8d08efeb8040309dca7ac7 -->

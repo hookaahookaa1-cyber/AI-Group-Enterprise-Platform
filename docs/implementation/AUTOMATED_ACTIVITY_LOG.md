@@ -21549,3 +21549,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-wp2-capability-acceptance-matrix-2026-12-17:3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6 -->
+
+## 2026-12-17T20:36:19.714Z — PR #1694 opened: docs(tia): map WP-2 capability acceptance scenarios
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 501b640e0a1a5a6fad8d08efeb8040309dca7ac7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5895059921:501b640e0a1a5a6fad8d08efeb8040309dca7ac7 -->

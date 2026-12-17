@@ -70,8 +70,9 @@ class TIARequestIdempotencyConflict(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class TradeRequestCreationOutcome:
-    request: TradeRequest
+    request_id: str
     idempotent_replay: bool
+    request: TradeRequest | None = None
 
 
 def _validate_tia_request_idempotency_key(value: str) -> str:
@@ -272,7 +273,7 @@ class TIAApplication:
                     stored = self._persist_trade_request(
                         actor, replace(request, request_id=request_id),
                     )
-                return TradeRequestCreationOutcome(stored, False)
+                return TradeRequestCreationOutcome(stored.request_id, False, stored)
             except TradeRequestAlreadyExists:
                 # The staged authorization receipt rolled back with the duplicate
                 # insert. Re-authorize through the committed read/authorization path.
@@ -318,7 +319,7 @@ class TIAApplication:
             raise TIARequestIdempotencyConflict(
                 "Existing TIA request could not be reconciled for this Idempotency-Key",
             ) from exc
-        return TradeRequestCreationOutcome(existing, True)
+        return TradeRequestCreationOutcome(existing.request_id, True)
 
     def create_trade_request_as(
         self, context: TrustedRequestContext, request: TradeRequest,

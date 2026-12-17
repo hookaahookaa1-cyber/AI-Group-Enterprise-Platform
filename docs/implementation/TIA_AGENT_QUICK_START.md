@@ -136,3 +136,10 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - The existing disposable-PostgreSQL TIA request-to-report integration test now exercises selected shipping-feasibility assessment, persistence as version 1, readiness status, unified-report evidence and the exact Foundation audit action.
 - Exact-head PostgreSQL Persistence Conformance, Enterprise Batch Tests, TIA DB2-L AST Census and Project Activity Ledger all passed. Test-only change; no production/runtime/schema/permission/provider/deployment change.
 - W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED; #1575 OPEN.
+## 13. Current-main refresh — W1 Foundation identity and TIA permission mapping (17 December 2026)
+
+- W1 source review refreshed against main after PR #1671 (5ab2f64b85c591e99ffe75a05760f97bac13fd17).
+- TIA API authorization uses a Foundation-issued context, revalidated session/identity binding, and a Business lookup to derive exact Group/Company/Business scope. The 17 caller-side TIA permission IDs are recorded in W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md Section 8.
+- Foundation source requires ACTIVE catalogue definition, active assignment, covering role-permission mapping, active individual grant, and workforce identity; however, no live TIA catalogue/grant snapshot or production API/worker factory caller is established.
+- tia.analysis.run is the operational-assessment permission input; tia.operational_analysis.run is the audit action, not a permission.
+- This is source mapping only. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 OPEN.

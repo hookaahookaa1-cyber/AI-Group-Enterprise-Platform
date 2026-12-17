@@ -19697,3 +19697,11 @@
 - `c59e128f8b0a` docs: checkpoint denial-gap test-only contract work
 
 <!-- activity-event:push:c59e128f8b0a2f1843a76f937c82ecf49a02d1b9 -->
+
+## 2026-12-17T14:45:59.543Z — Push to refs/heads/test/w1-denial-gap-logical-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5e42338e9d2` docs: add denial-gap contract note to TIA quick start
+
+<!-- activity-event:push:c5e42338e9d27ff342cb3d42d9449508b490d27d -->

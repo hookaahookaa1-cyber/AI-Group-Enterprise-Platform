@@ -119,3 +119,13 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - No post-merge push workflows were returned for the merge SHA; exact-head CI is PASS and post-merge CI is NOT CLAIMED.
 - Owner decision #1575 remains OPEN. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED.
 - Continue W1 with source-grounded API/worker factory and Foundation identity/permission/grant mapping. Do not add duplicate launchers, infer production factory bindings, or activate production identity/deployment.
+
+
+## 11. Current-main refresh — test-only workload issuer reconciliation choreography (17 December 2026)
+
+- PR #1668 merged as `64480f2f23232643dfe92a4fbacd042104d8debe`.
+- Added five test-only caller-choreography cases: first issuance only after authoritative NOT_FOUND; commit-then-lost-response reconciliation to the same fake credential; UNKNOWN and PENDING fail-closed; terminal-state non-redelivery.
+- Exact-head Workload Identity Contract Tests `50067093724`, TIA DB2-L AST Census `50067093728`, Project Activity Ledger `50067093804`, and Final Enterprise Batch Acceptance `50067093617` all passed on `96665c6c73060ff7a2f47bc03ee46c99f6dda23b`.
+- The helper remains test-only and is not wired into the current Cloud Run exchange or imported by `src/`. No production issuance/retry/API/store/credential/permission/provider/deployment change occurred.
+- No post-merge push workflows were returned; exact-head CI PASS, post-merge CI NOT CLAIMED.
+- W1/#521 remains OPEN; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED. Continue source-grounded API/worker factory and Foundation identity/permission/grant mapping.

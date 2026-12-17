@@ -343,3 +343,20 @@ Current main at this checkpoint: `907f633d06437f75275c2aa344a00355a99391e1`.
 4. Continue independent WP2/WP3/WP4 work only where it does not introduce unapproved product taxonomy, capability, commercial-rights or external-side-effect semantics. Preserve the three pilot unknowns and source provenance.
 
 Current main at this checkpoint: `a5ddbb9e718392a588b9d8c6d701bd57db30f559`.
+
+
+## 21. Test-only workload issuer reconciliation choreography — PR #1668 (17 December 2026)
+
+- PR #1668 merged to `main` as `64480f2f23232643dfe92a4fbacd042104d8debe`.
+- Added `TestOnlyIssuanceCoordinator` beside the deterministic in-memory issuer fake in `tests/test_cloud_run_workload_identity.py`. It is not imported by `src/` and is not wired into `CloudRunWorkloadCredentialExchange`.
+- The test-only caller sequence checks status against the same stable request ID and immutable claims fingerprint; permits first issue only after `NOT_FOUND_AUTHORITATIVE`; permits only issuer-native same-intent re-delivery after `ISSUED`; and stops without issue/re-delivery for `PENDING`, `OUTCOME_UNKNOWN`, `FAILED_FINAL`, `REVOKED` and `EXPIRED`.
+- Five new tests cover first issue, commit-then-lost-response reconciliation, UNKNOWN fail-closed, PENDING fail-closed and terminal-state non-redelivery. The Architecture/Security deep review now records this exact test-only choreography.
+- All four exact-head workflows passed on `96665c6c73060ff7a2f47bc03ee46c99f6dda23b`: Workload Identity Contract Tests `50067093724`; TIA DB2-L AST Census `50067093728`; Project Activity Ledger `50067093804`; Final Enterprise Batch Acceptance `50067093617`.
+- No post-merge push workflows were returned for merge SHA `64480f2f23232643dfe92a4fbacd042104d8debe`; exact-head PR CI is PASS and post-merge CI is NOT RETURNED / NOT CLAIMED.
+- No production source, issuer Protocol, exchange integration, API, state store, retry, token persistence, bearer escrow, signer/verifier, permission, credential, secret, provider or deployment changed. This does not close W1/#521 or authorize production issuance.
+
+### Next W1 continuation
+
+Continue bounded source mapping of the actual API/worker factory invocation and Foundation trusted identity, permission-catalogue, role/grant and exact-scope bindings. Preserve the distinction between portable launchers, test-only factories and production composition. Continue denial durability/recovery evidence without adding an unapproved production issuer API or automatic retry. W1/#521 remains OPEN; DB2-L/#1358 remains OPEN; W2–W7 remain unaccepted; TIA Production/#455 remains gated.
+
+Current main at this checkpoint: `64480f2f23232643dfe92a4fbacd042104d8debe`.

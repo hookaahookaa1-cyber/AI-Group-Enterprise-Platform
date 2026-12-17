@@ -1,4 +1,4 @@
-""""Provider-neutral exchange of Cloud Run bootstrap proof for internal credentials.
+"""Provider-neutral exchange of Cloud Run bootstrap proof for internal credentials.
 
 Google token signature/audience verification lives in cloud_run_identity.py.
 This boundary consumes the bootstrap token's digest once, resolves an

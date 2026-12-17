@@ -248,3 +248,18 @@ Current src/group_foundation/scoped_access.py distinguishes the authorization de
 - The code's typed append result vocabulary includes LOOKUP_UNAVAILABLE, ACK_LOSS_CONFIRMED and COMMIT_OUTCOME_UNKNOWN, but the denial helper does not convert an unconfirmed denial receipt into a durable incident/reconciliation artifact.
 
 Disposition: D01 durable-denial visibility/recovery remains OPEN. Do not weaken the denial or silently change its exception semantics. Closure needs an approved durable denial/outbox/incident contract, typed acknowledgement and reconciliation/alerting evidence under W1/#521. This review adds no production change.
+
+### 8.7 D01 denial-gap logical contract — test-only choreography
+
+The cross-domain logical contract is already accepted by D01-W1-EC02-005, D02-W1-EC02-006, D04-W1-EC02-004, D05-W1-EC02-002 and ARCHSEC-W1-EC02-006. These decisions do **not** authorize runtime.
+
+PR test-only work adds `tests/test_w1_denial_gap_contract.py`, a self-contained in-memory fake that:
+- binds idempotency to the original source event ID and exact conflict tuple (D02 fingerprint, source family, scope tuple and failure code);
+- returns the same logical record on exact replay and CONFLICT without overwrite for changed immutable identity/scope;
+- enforces D04's closed source/failure vocabularies, exact GROUP/COMPANY/BUSINESS tuple forms, minimized fields and UTC timestamp;
+- limits `SYSTEM_UNRESOLVED_TARGET` to the FND-003 family, excludes Business ID and requires explicit trusted-context provenance for any retained Group/Company references;
+- always returns `UNVERIFIED_FAILURE_DOMAIN` with no durability attestation, so an in-memory fake cannot masquerade as durable storage.
+
+The fake is not imported by `src/`, has no production caller, no system principal, no database, no Operations API and no reconciliation/notification path. It is only deterministic logical-contract choreography; it does not close D02 R8, the 11 D05 row-level proofs, Owner topology/backup/restore, D04 retention/export/legal-hold, or D01 durable visibility.
+
+No production source, schema, migration, permission, identity, credential, provider, cloud resource or deployment changed. W1/#521 remains OPEN / BLOCKING W2; runtime remains NOT AUTHORIZED.

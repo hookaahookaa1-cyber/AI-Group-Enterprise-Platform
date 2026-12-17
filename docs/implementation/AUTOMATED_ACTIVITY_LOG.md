@@ -21162,3 +21162,14 @@
 - `f8747adf103f` docs(w1): reconcile EC-05 task capability and scope fence
 
 <!-- activity-event:push:f8747adf103f52960a1b2546e8832937929ff9b0 -->
+
+## 2026-12-17T19:10:09.918Z — PR #1688 opened: docs(w1): reconcile EC-05 task/capability binding and scope fence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f8747adf103f52960a1b2546e8832937929ff9b0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5893638862:f8747adf103f52960a1b2546e8832937929ff9b0 -->

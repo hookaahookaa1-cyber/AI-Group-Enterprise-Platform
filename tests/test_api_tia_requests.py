@@ -290,6 +290,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(first.status_code, 201, first.text)
         self.assertFalse(first.json()["idempotent_replay"])
         request_id = first.json()["request_id"]
+        self.assertRegex(request_id, r"^REQ-[0-9A-F]{32}$")
 
         # Simulate the HTTP acknowledgement being lost after the committed response.
         replay = self.client.post(

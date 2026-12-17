@@ -19917,3 +19917,11 @@
 - `a82f4bb6c690` docs: trace injected require_scope input provenance
 
 <!-- activity-event:push:a82f4bb6c6904c0d841f1ce5c2b8fa9dc72d62c7 -->
+
+## 2026-12-17T17:47:54.071Z — Push to refs/heads/docs/w1-require-scope-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f205c68892c` docs: record require_scope input provenance
+
+<!-- activity-event:push:8f205c68892c0bc7b4d65cde6f43a9b3f0a02be8 -->

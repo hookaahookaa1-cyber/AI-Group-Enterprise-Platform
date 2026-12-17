@@ -10,7 +10,10 @@ from fastapi.testclient import TestClient
 from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import ApprovalRequestStatus, Scope
-from tia.application import TIAApplication, _tia_idempotent_request_id
+from tia.application import (
+    TIAApplication, _tia_idempotent_request_id,
+    _validate_tia_request_idempotency_key,
+)
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskReviewService
@@ -247,6 +250,12 @@ class TIARequestApiTests(unittest.TestCase):
     def tearDown(self):
         self.client.close()
         self.connection.close()
+
+    def test_tia_request_idempotency_key_uses_visible_ascii_only(self):
+        with self.assertRaises(ValueError):
+            _validate_tia_request_idempotency_key("clé")
+        with self.assertRaises(ValueError):
+            _validate_tia_request_idempotency_key("key with spaces")
 
     def test_tia_request_idempotency_identity_is_actor_and_exact_scope_bound(self):
         key = "same-key"

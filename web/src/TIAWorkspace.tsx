@@ -105,6 +105,7 @@ export default function TIAWorkspace() {
     setAssessmentStage("product_matching"); setAssessmentError("");
     setCounterpartyId(null); setCounterpartyName(""); setError(""); setNotice("");
     setLoading(true);
+    setAssessmentLoading(true);
     const [candidateResult, assessmentResult] = await Promise.allSettled([
       tiaApi.discoveryCandidates(item.request_id, item.scope.business_id),
       tiaApi.productRequirements(item.request_id, item.scope.business_id, "product_matching"),
@@ -121,6 +122,7 @@ export default function TIAWorkspace() {
       const reason = assessmentResult.reason;
       setAssessmentError(reason instanceof Error ? reason.message : "Unable to assess product requirements.");
     }
+    setAssessmentLoading(false);
     setLoading(false);
   }
 
@@ -201,7 +203,7 @@ export default function TIAWorkspace() {
         <div className="section-heading">
           <div>
             <h2 id="tia-product-requirements-heading">Progressive product requirements</h2>
-            <p>Read-only assessment for the selected stage. Missing specifications remain explicit.</p>
+            <p>Read-only product-family assessment. Operational module readiness is assessed separately.</p>
           </div>
           <span className="pill">Read only</span>
         </div>
@@ -218,7 +220,6 @@ export default function TIAWorkspace() {
             <option value="initial_discovery">Initial discovery</option>
             <option value="product_matching">Product matching</option>
             <option value="commercial_qualification">Commercial qualification</option>
-            <option value="operational_analysis">Operational analysis</option>
           </select>
         </div>
         {assessmentLoading && <div className="loading">Assessing product requirements…</div>}

@@ -1080,3 +1080,9 @@ Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The 
 ## Latest W0/TIA handover checkpoint — after PR #1640
 
 Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. The seven direct AD gaps are consolidated in the Owner Decision Gap Register; no explicit AD-specific decision reference was found in the current Decision Register or Owner Continuity Record, and broader decisions require Owner confirmation. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA production #455 remain open/gated.
+
+
+---
+## Owner execution checkpoint — 17 December 2026
+
+Canonical continuation record: [Owner execution checkpoint — 17 December 2026](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md). It captures the Owner's free-first/live-pilot direction, adapter requirement, decision-escalation contract, W0/W1 interpretation, parallel W2–W5/W3 delivery rule, exact PR/CI checkpoint and immediate execution sequence. Revalidate live GitHub state before acting; the checkpoint is not a gate-closure claim.

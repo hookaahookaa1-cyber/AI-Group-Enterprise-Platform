@@ -18907,3 +18907,14 @@
 - `4a0a5746a9cc` docs(d04): align replay receipt semantics with savepoint recovery
 
 <!-- activity-event:push:4a0a5746a9cc0667850146220b2a6c12157d1a95 -->
+
+## 2026-12-17T05:13:34.783Z — PR #1665 opened: feat(tia): add scoped idempotent request creation (clean rebase)
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4a0a5746a9cc0667850146220b2a6c12157d1a95
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5880258624:4a0a5746a9cc0667850146220b2a6c12157d1a95 -->

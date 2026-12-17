@@ -21088,3 +21088,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5893533698:bb2f2f81743c96300806649ccb635a4a3e411829 -->
+
+## 2026-12-17T19:04:02.731Z — Push to refs/heads/docs/w1-ec05-resource-scope-resolver-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bb2f2f81743c` docs(w1): map EC-05 resource targets to canonical scope sources
+
+<!-- activity-event:push:bb2f2f81743c96300806649ccb635a4a3e411829 -->

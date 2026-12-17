@@ -53,6 +53,6 @@ The SQLite reference repository serializes the new fields in the existing reques
 
 ## Current-main follow-up — progressive assessment UI (17 December 2026)
 
-The authenticated read-only product-requirements endpoint added in PR #1573 is now surfaced in the TIA workspace. A reviewer can select Initial Discovery, Product Matching, Commercial Qualification or Operational Analysis and see the product-family assessment, missing fields and clarification questions for the selected request version.
+The authenticated read-only product-requirements endpoint added in PR #1573 is now surfaced in the TIA workspace. A reviewer can select Initial Discovery, Product Matching or Commercial Qualification and see the product-family assessment, missing fields and clarification questions for the selected request version. Operational module readiness remains a separate Work Package 2 assessment.
 
 This is an assessment only. It does not edit a request, infer missing values or create product classifications. The separate write workflow remains unimplemented pending the explicit Owner decision in Issue #1575 (permission, audit action, editable-field and provenance contract) and the W1/#521 durable authorization/audit boundary. The UI does not add a permission or mutation route.

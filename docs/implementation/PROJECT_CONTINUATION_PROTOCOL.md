@@ -3,16 +3,20 @@
 ## Purpose
 Allow work to resume safely from any new ChatGPT conversation without relying on conversational memory.
 
-## Mandatory startup sequence
-1. Read `docs/implementation/MASTER_EXECUTION_PLAN.md` first; it is the canonical execution sequence and current-status summary.
-2. Read `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`; its D01–D09 delegation, DEC-AUTH-002 productivity-first execution authority, Owner-reserved boundaries and adaptive provider-bridge principle are settled unless superseded by a later Owner decision.
-3. Read `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical continuation checkpoint, then reconcile any stale statements against live repository evidence.
-4. Read the latest entries in `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` from the dedicated `project-activity-ledger` branch (fetch that branch/ref explicitly; the copy on `main` is only the historical bootstrap snapshot).
-5. Fetch the live `main` HEAD; never assume the SHA recorded in a prior checkpoint is still current.
-6. Refresh all open PRs and their current head SHA, mergeability, review state and latest required workflow results.
-7. Refresh active blocker issues, especially #510, #521, #455 and #417, plus other relevant issues.
-8. Inspect the actual source, tests, workflows and governing decision/specification before changing code.
-9. Continue the first incomplete dependency-safe acceptance item. Do not restart completed work or merge stale/diverged branches wholesale.
+## Mandatory startup sequence — checkpoint-first, evidence-driven
+
+1. Read `docs/implementation/TIA_AGENT_QUICK_START.md` for the concise mission, authority, known blockers and execution sequence.
+2. Read the latest dated Owner checkpoint, currently `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`; verify whether a newer checkpoint supersedes it.
+3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md`, the applicable DEC-AUTH-001..004 records and the relevant entries in `docs/governance/DECISION_REGISTER.md`. Do not ask the Owner to repeat standing authority.
+4. Read this protocol.
+5. Fetch the live `main` HEAD; never assume a SHA recorded in a checkpoint is current.
+6. Refresh open PRs relevant to the selected work, including exact head/base, mergeability, reviews and required workflow results. Refresh blocker issues #510, #521, #455, #417 and task-specific dependencies.
+7. Read only the latest relevant entries from `AUTOMATED_ACTIVITY_LOG.md` on the dedicated `project-activity-ledger` branch. The copy on `main` is a historical bootstrap snapshot; do not re-read the full ledger by default.
+8. Select the first incomplete dependency-safe task. Inspect its governing source specification, architecture, implementation, tests and workflows. Expand the review only when the task needs it or a conflict, missing evidence or stale checkpoint is found.
+9. Do not treat the historical `TIA_WORK_RESUME_STATE_2026-12-01.md` as a mandatory startup read. Use it only when a specific historical detail is needed.
+10. Continue without redoing completed work or merging stale/diverged branches wholesale.
+
+**No full-project re-audit by default:** the Quick Start/checkpoint provide orientation; they do not replace current source evidence. A broader audit is justified only by a concrete task dependency, material inconsistency, missing acceptance evidence or an Owner request.
 
 ## Mandatory closeout after each material engineering action
 - Update `docs/implementation/MASTER_EXECUTION_PLAN.md` in the same closeout increment whenever a work package, dependency, status, evidence link, risk or next action materially changes.

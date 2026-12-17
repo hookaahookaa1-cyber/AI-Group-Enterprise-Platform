@@ -1086,3 +1086,10 @@ Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head En
 ## Owner execution checkpoint — 17 December 2026
 
 Canonical continuation record: [Owner execution checkpoint — 17 December 2026](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md). It captures the Owner's free-first/live-pilot direction, adapter requirement, decision-escalation contract, W0/W1 interpretation, parallel W2–W5/W3 delivery rule, exact PR/CI checkpoint and immediate execution sequence. Revalidate live GitHub state before acting; the checkpoint is not a gate-closure claim.
+
+
+## TIA agent resume path and MVP operating decision — 17 December 2026
+
+Start new TIA sessions with `docs/implementation/TIA_AGENT_QUICK_START.md`, then the latest Owner checkpoint, `docs/governance/TIA_EXECUTION_DELEGATION.md`, and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`. Refresh live GitHub state and inspect only task-relevant sources; do not repeat a full project audit by default.
+
+Owner decision `DEC-TIA-MVP-OPERATING-001` is recorded in `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`: the MVP is a controlled semi-production pilot using eligible free tiers, with Human-in-the-loop effort measured and ROI assessed. Public, terms-permitted open-web research may be PUBLIC; paid/licensed data and direct/private counterparty conversations are BUSINESS_CONFIDENTIAL; unknown/mixed data fails closed. Gemini Free remains within DEC-TIA-WPA-002's PUBLIC-only limits. No paid usage or production gate is waived.

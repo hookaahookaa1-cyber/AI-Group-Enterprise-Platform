@@ -7,7 +7,10 @@ repositories remain persistence adapters and are not authorization boundaries.
 
 from __future__ import annotations
 
-from dataclasses import replace
+import hashlib
+import json
+from dataclasses import dataclass, replace
+from decimal import Decimal
 from uuid import uuid4
 
 from group_foundation.repository import AuditEvent
@@ -24,7 +27,10 @@ from tia.evidence.models import EvidenceItem
 from tia.evidence.repository import TIAEvidenceRepository
 from tia.requests.models import TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
-from tia.requests.repository import TradeRequestRepository, TradeRequestConcurrencyConflict
+from tia.requests.repository import (
+    TradeRequestRepository, TradeRequestAlreadyExists, TradeRequestNotFound,
+    TradeRequestConcurrencyConflict,
+)
 from tia.verification.service import CounterpartyVerificationService
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionService
@@ -56,6 +62,100 @@ from tia.research_integration.ports import D03ResearchReadPort
 
 class TIAAuthorizationError(PermissionError):
     """Raised when a TIA operation lacks trusted, scoped authorization."""
+
+
+class TIARequestIdempotencyConflict(RuntimeError):
+    """A scoped TIA request-create key is bound to a different stored request."""
+
+
+@dataclass(frozen=True, slots=True)
+class TradeRequestCreationOutcome:
+    request: TradeRequest
+    idempotent_replay: bool
+
+
+def _validate_tia_request_idempotency_key(value: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not 1 <= len(value) <= 256
+        or any(not 0x21 <= ord(character) <= 0x7E for character in value)
+    ):
+        raise ValueError("Idempotency-Key must contain 1–256 visible ASCII characters")
+    return value
+
+
+def _canonical_tia_decimal(value: Decimal | None) -> str | None:
+    return None if value is None else format(value.normalize(), "f")
+
+
+def _tia_request_create_fingerprint(request: TradeRequest) -> str:
+    completeness = request.completeness
+    payload = {
+        "profile": "tia-request-create-v1",
+        "scope": {
+            "group_id": request.scope.group_id,
+            "company_id": request.scope.company_id,
+            "business_id": request.scope.business_id,
+        },
+        "title": request.title,
+        "buyer_mode": request.buyer_mode.value,
+        "product": {
+            "product_name": request.product.product_name,
+            "grade_or_intended_use": request.product.grade_or_intended_use,
+            "epa_dha_min_pct": _canonical_tia_decimal(request.product.epa_dha_min_pct),
+            "ffa_max_pct": _canonical_tia_decimal(request.product.ffa_max_pct),
+            "volatile_moisture_max_pct": _canonical_tia_decimal(
+                request.product.volatile_moisture_max_pct,
+            ),
+            "insoluble_impurities_max_pct": _canonical_tia_decimal(
+                request.product.insoluble_impurities_max_pct,
+            ),
+            "other_requirements": list(request.product.other_requirements),
+        },
+        "target_countries": list(request.target_countries),
+        "annual_quantity_tonnes": _canonical_tia_decimal(request.annual_quantity_tonnes),
+        "trial_lot_min_tonnes": _canonical_tia_decimal(request.trial_lot_min_tonnes),
+        "trial_lot_max_tonnes": _canonical_tia_decimal(request.trial_lot_max_tonnes),
+        "destination_ports": list(request.destination_ports),
+        "open_questions": list(request.open_questions),
+        "trade_type": request.trade_type.value,
+        "supplier_countries": list(request.supplier_countries),
+        "origin_countries": list(request.origin_countries),
+        "buyer_country": request.buyer_country,
+        "destination_country": request.destination_country,
+        "transit_countries": list(request.transit_countries),
+        "selected_operational_modules": [
+            item.value for item in request.selected_operational_modules
+        ],
+        "completeness": {
+            "missing_fields": list(completeness.missing_fields),
+            "open_questions": list(completeness.open_questions),
+        },
+    }
+    canonical = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()
+    return f"tia-request-create-v1:sha256:{digest}"
+
+
+def _tia_idempotent_request_id(actor_id: str, scope: Scope, key: str) -> str:
+    identity = {
+        "profile": "tia-request-create-id-v1",
+        "operation": "tia.request.create",
+        "actor_id": actor_id,
+        "scope": {
+            "group_id": scope.group_id,
+            "company_id": scope.company_id,
+            "business_id": scope.business_id,
+        },
+        "key": key,
+    }
+    canonical = json.dumps(
+        identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()[:16].upper()
+    return f"REQ-{digest}"
 
 
 class TIAResearchIntegrationError(RuntimeError):
@@ -135,6 +235,88 @@ class TIAApplication:
             scope_key=f"business:{business_id}",
             outcome="completed",
         ))
+
+    def create_trade_request_idempotently_as(
+        self, context: TrustedRequestContext, request: TradeRequest, *,
+        idempotency_key: str,
+    ) -> TradeRequestCreationOutcome:
+        """Create once for an actor/exact-scope/key tuple; exact retries return the original ID."""
+        self._require_shared_uow(self.trade_requests)
+        key = _validate_tia_request_idempotency_key(idempotency_key)
+        fingerprint = _tia_request_create_fingerprint(request)
+        repository = self.foundation.repository
+
+        if getattr(repository, "audit_append_staged_is_atomic", False) is True:
+            try:
+                with repository.transaction():
+                    try:
+                        actor = self.foundation.check_scope_access_for_protected_operation_as(
+                            context, permission="tia.request.create", scope=request.scope,
+                        )
+                    except RecordNotFoundError as exc:
+                        raise TIAAuthorizationError(
+                            "Business scope is not available",
+                        ) from exc
+                    request_id = _tia_idempotent_request_id(actor, request.scope, key)
+                    stored = replace(
+                        request, request_id=request_id, created_by=actor,
+                    )
+                    self.trade_requests.create(stored)
+                    self._audit(
+                        actor, "tia.request.create", "trade_request",
+                        stored.request_id, stored.scope.business_id,
+                    )
+                return TradeRequestCreationOutcome(stored, False)
+            except TradeRequestAlreadyExists:
+                # The staged authorization receipt rolled back with the duplicate
+                # insert. Re-authorize through the committed read/authorization path.
+                actor = self._authorize(context, "tia.request.create", request.scope)
+                request_id = _tia_idempotent_request_id(actor, request.scope, key)
+                return self._resolve_tia_request_create_replay(
+                    actor=actor, request=request, request_id=request_id,
+                    fingerprint=fingerprint,
+                )
+
+        actor = self._authorize(context, "tia.request.create", request.scope)
+        request_id = _tia_idempotent_request_id(actor, request.scope, key)
+        stored = replace(request, request_id=request_id, created_by=actor)
+        try:
+            with repository.transaction():
+                self.trade_requests.create(stored)
+                self._audit(
+                    actor, "tia.request.create", "trade_request",
+                    stored.request_id, stored.scope.business_id,
+                )
+            return TradeRequestCreationOutcome(stored, False)
+        except TradeRequestAlreadyExists:
+            return self._resolve_tia_request_create_replay(
+                actor=actor, request=request, request_id=request_id,
+                fingerprint=fingerprint,
+            )
+
+    def _resolve_tia_request_create_replay(
+        self, *, actor: str, request: TradeRequest, request_id: str,
+        fingerprint: str,
+    ) -> TradeRequestCreationOutcome:
+        repository = self.foundation.repository
+        try:
+            with repository.transaction():
+                existing = self.trade_requests.get_for_business(
+                    request_id, business_id=request.scope.business_id,
+                )
+                if (
+                    existing.scope != request.scope
+                    or existing.created_by != actor
+                    or _tia_request_create_fingerprint(existing) != fingerprint
+                ):
+                    raise TIARequestIdempotencyConflict(
+                        "Idempotency-Key is already bound to a different TIA request",
+                    )
+        except TradeRequestNotFound as exc:
+            raise TIARequestIdempotencyConflict(
+                "Existing TIA request could not be reconciled for this Idempotency-Key",
+            ) from exc
+        return TradeRequestCreationOutcome(existing, True)
 
     def create_trade_request_as(
         self, context: TrustedRequestContext, request: TradeRequest,

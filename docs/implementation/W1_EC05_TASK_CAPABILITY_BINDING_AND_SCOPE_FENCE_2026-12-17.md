@@ -49,6 +49,8 @@ The inspected `TaskCreationApplicationService.create_task`:
 5. calls the injected scoped authorizer with employee, configured task-creation permission and envelope scope;
 6. persists task, immutable execution envelope and task-created audit in a shared transaction.
 
+The inspected `TaskExecutionEnvelope` carries versioned task type, scope, requester, required competencies, required capabilities, required permission references and versioned allowed-tool references. `TaskEnvelopeCatalogBinder` checks those values against one approved task/service/prompt/evaluation package and verifies that selected tools' capabilities and permission references are within the package. Its module contract explicitly describes this as metadata consistency checking, not authorization or execution. The task-creation service uses the binder and separately calls Foundation for the task-creation permission; that does not establish that the task's required capabilities have been independently granted to the assignee for a later evidence action.
+
 This is useful precedent for trusted task-package binding, but it is a task-creation boundary. The inspected evidence registration/read/verify facade does not consume that envelope or prove that the evidence operation is occurring under the same validated task execution context. No source evidence inspected here proves an end-to-end task-to-evidence authorization binding.
 
 ## 3. Source-confirmed resource hierarchy and scope-fence limitation

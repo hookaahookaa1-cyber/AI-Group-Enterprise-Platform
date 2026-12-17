@@ -63,14 +63,17 @@ Snapshot date: **17 December 2026**. The linked Owner checkpoint contains the de
 - PR #1647: merged as `01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`; six exact-head workflows passed (runs `49916319001`, `49916319388`, `49916318915`, `49916319318`, `49916319191`, `49916318905`); post-merge Activity Ledger `49968116223` and W1 D05 AST Census `49968116314` passed.
 - PR #1633: open, not merged; known divergent/stale branch. Do not use it as a base or merge wholesale.
 - PR #1648: merged as `4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`; exact-head Project Activity Ledger `49966594444`, Final Enterprise Batch `49966576734` and Activity Ledger `49966576771` passed; post-merge Activity Ledger `49968026360` passed. No post-merge Final Enterprise run was returned.
+- PR #1649: merged as `7b52ebbffd0030b1170075f48d6a1289d96654e5`; post-merge Project Activity Ledger `49968386336` passed.
+- PR #1650: merged as `8bfe49a007d08681a5ad275cc4d1571291579359`; all eight exact-head workflows passed, including PostgreSQL Persistence Conformance (536 tests), D05 AST census, TIA Operational Acceptance, DB2-L AST census, EC-06, workload-auth tests, Final Enterprise Batch and Activity Ledger. Post-merge Project Activity Ledger runs `49969269914` and `49969297250` and W1 D05 AST Census `49969269951` all passed.
 
 Do not treat these snapshot states or prior run results as current until refreshed.
 
 ## 7. Immediate execution sequence
 
-1. Continue W1/#521 by proving the real Group API/worker composition root and concrete Foundation bindings; do not invent a generic callback API or widen STAGED by repository type alone.
-2. Select one concrete protected operation only after its production-reachable caller, active permission ID, exact scope and same-connection caller-owned UoW are established; prove committed/staged/denial/lost-ack/rollback/restart/recovery behavior.
-3. Keep #1358 Agent/Runtime PostgreSQL migration/cross-store work distinct from the completed TIA business request-to-report conformance journey; do not infer DB2-L closure.
+1. The `tia.request.create` protected-operation slice is now implemented and merged: allowed authorization receipt, TradeRequest write and TIA action audit share one caller-owned PostgreSQL UoW; standalone calls reject STAGED; failure of the business write or TIA audit rolls back the staged authorization receipt too.
+2. Continue W1/#521 with the real Group API/worker production composition root, concrete workload issuer/verifier, production permission-catalogue/grant bindings and the remaining injected authorizer/AccessController mappings. Do not infer production reachability from the test factory.
+3. Continue denial durability/visibility, lost-ack, restart and recovery evidence; STAGED remains opt-in for the one proven TIA create operation only. Do not widen it by repository type.
+4. Keep #1358 Agent/Runtime PostgreSQL migration/cross-store work distinct from the completed TIA business request-to-report conformance journey; do not infer DB2-L closure.
 4. Classify W2–W5 tasks as (a) independent—proceed now, (b) Foundation-dependent—build seams/tests now but defer integrated acceptance, or (c) protected production activation—keep gated. Start independent work.
 5. Prepare the bounded free-tier operating pilot under existing provider-specific authorization; verify terms, exact model/project/quota, trusted classification, Foundation secret grant and smoke-test requirements before any live request.
 6. Perform database/Supabase integration only when the execution plan reaches that step; use the Owner-confirmed `AI-Group-W1-Test` target and verify migrations then.

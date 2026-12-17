@@ -1100,3 +1100,10 @@ Owner decision `DEC-TIA-MVP-OPERATING-001` is recorded in `docs/implementation/D
 PR #1648 merged (`4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`) and PR #1647 merged (`01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`). The latter adds a Foundation-authenticated TIA request-to-report journey on disposable PostgreSQL with deterministic provider/website doubles. Exact-head six-workflow CI passed; post-merge Activity Ledger and W1 D05 census passed. No production runtime, W1, DB2-L or TIA Production gate closure is implied.
 
 Continue from `docs/implementation/TIA_AGENT_QUICK_START.md` and `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`. The next W1 task is the real Group API/worker composition root and one concrete same-connection Foundation protected-operation vertical slice. #510/#521/#1358/#455/#417 remain open.
+
+
+## W1 continuation — PR #1650 merged (17 December 2026)
+
+PR #1650 merged (`8bfe49a007d08681a5ad275cc4d1571291579359`). The `tia.request.create` path now stages its allowed Foundation authorization receipt in the same caller-owned PostgreSQL UoW as the TradeRequest write and TIA action audit. Eight exact-head workflows passed, including PostgreSQL conformance (536 tests) and W1 D05 AST census. This is one bounded protected-operation slice, not W1 closure or production composition acceptance.
+
+Next: prove the real Group API/worker production root, concrete trusted workload issuer/verifier, active permission catalogue/grants and remaining authorizer bindings; then prove denial visibility, lost-ack and recovery. W1/#521, DB2-L/#1358 and production remain open. Resume from `docs/implementation/TIA_AGENT_QUICK_START.md` and the updated 17 December Owner checkpoint.

@@ -411,3 +411,13 @@ Current main at this checkpoint: 5ab2f64b85c591e99ffe75a05760f97bac13fd17.
 - Most actor expressions use `trusted.principal.employee_id`, but same-instance Foundation context provenance remains unproven. Scope inputs include caller-supplied, stored-record, and event/envelope-derived scopes.
 - No production-reachable Foundation composition root is demonstrated for the 38 injected population. No production source, schema, migration, permission, grant, identity, credential, runtime, provider, cloud resource or deployment changed.
 - D02 R8 OPEN; all 11 D05 EC-02 rows UNKNOWN / NOT_PROVABLE; D01 durable denial visibility/recovery OPEN; W1/#521 OPEN / BLOCKING W2. DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 owner decision OPEN.
+
+
+## 27. D01 denial-audit typed receipt outcome matrix — test-only (17 December 2026)
+
+- Added `tests/test_w1_denial_receipt_outcome_matrix.py` and `docs/implementation/W1_D01_DENIAL_AUDIT_TYPED_RECEIPT_OUTCOME_MATRIX_2026-12-17.md` on a branch from main after PR #1675 (`d7cb840c4c9b0092472096b89dfdfdebd4218444`).
+- The tests characterize the existing denial path for UNKNOWN (commit uncertainty, lookup unavailable, caller transaction active), STAGED, REJECTED, CONFLICT, invalid fingerprint/schema, and exact COMMITTED `ACK_LOSS_CONFIRMED` receipts.
+- Confirmed source semantics: `ACK_LOSS_CONFIRMED` is accepted only as COMMITTED after exact same-event read-back by the adapter; other unconfirmed outcomes produce only the payload-free diagnostic while preserving the primary denial.
+- Test-only synthetic receipts and in-memory repository; no real commit/failure-domain proof, durable gap record, Operations API, system identity, reconciler, alerting or restart recovery.
+- No production source, receipt semantics, authorization policy, schema, permission, grant, identity, credential, provider, notification, storage topology or deployment change.
+- D01 durable denial visibility/recovery remains OPEN; D02 R8 OPEN; all 11 D05 rows UNKNOWN / NOT_PROVABLE; W1/#521 OPEN / BLOCKING W2. Other gates unchanged.

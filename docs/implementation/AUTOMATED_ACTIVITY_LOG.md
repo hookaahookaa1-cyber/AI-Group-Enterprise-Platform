@@ -21945,3 +21945,13 @@
 - `cc2354ec5c2d` docs(tia): complete remaining business DDL inventory rows
 
 <!-- activity-event:push:cc2354ec5c2d38f0ecf1add739c52c76b6bdfe5a -->
+
+## 2026-12-17T23:23:47.433Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7824424696
+- First line: Further WP-5 DDL extraction added to PR #1700 from current-main adapter source: `tia_operational_assessments` (7 relational columns, unique Business/request/version, request-version index); `tia_reports` (6 relational columns, request-order
+
+<!-- activity-event:comment:7824424696 -->

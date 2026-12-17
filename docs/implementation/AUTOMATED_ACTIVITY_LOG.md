@@ -17530,3 +17530,11 @@
 - `46125baf31ce` docs(tia): clarify existing portable runners and missing factories
 
 <!-- activity-event:push:46125baf31ce2c21fbda727f116cbfb24e59abbe -->
+
+## 2026-12-17T03:41:03.382Z — Push to refs/heads/docs/tia-runtime-entrypoint-revalidation-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a02deeef549b` docs(tia): record runtime factory boundary in master plan
+
+<!-- activity-event:push:a02deeef549b6fa674b4b0227e2b0d6bad8e8424 -->

@@ -66,14 +66,15 @@ from tia.research_integration.postgres_link_repository import PostgreSQLResearch
 from tia.analysis import (
     CostComponent, LandedCostScenario, RiskDisposition, RiskFlag, RiskSeverity,
 )
+from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
 from tia.evidence import EvidencePolarity
 from tia.offers import Offer, OfferQualitySpec
 from tia.outreach import RFQDraft, RFQStatus
 from tia.requests import (
-    BuyerMode, ProductRequirements, TradeRequest, TradeRequestLifecycle,
-    TradeRequestStatus,
+    BuyerMode, OperationalModule, ProductRequirements, TradeRequest,
+    TradeRequestLifecycle, TradeRequestStatus,
 )
 from tia.verification import VerificationOutcome
 from tia.website_intelligence import (
@@ -1173,6 +1174,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             trial_lot_max_tonnes=Decimal("1000"),
             destination_ports=("Jebel Ali",),
             open_questions=("Confirm final shipment window",),
+            selected_operational_modules=(OperationalModule.SHIPPING_FEASIBILITY,),
             created_by="UNTRUSTED-CALLER",
             created_at=NOW,
         )
@@ -1325,6 +1327,29 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(offer.offer_id, risk_review.offer_id)
         assert_connection_idle("after risk review")
 
+        operational_assessment = tia.run_operational_assessment_as(
+            context,
+            request_id=request.request_id,
+            business_id="BUS-001",
+            inputs=(
+                OperationalInput("origin_port", "Callao", "SRC-ORIGIN", NOW),
+                OperationalInput("destination_port", "Jebel Ali", "SRC-DEST", NOW),
+                OperationalInput("cargo_description", "Milling wheat", "SRC-CARGO", NOW),
+                OperationalInput("cargo_quantity", "750", "SRC-QUANTITY", NOW),
+                OperationalInput("ready_date", "2027-01-15", "SRC-READY-DATE", NOW),
+                OperationalInput("transport_mode", "sea", "SRC-MODE", NOW),
+            ),
+            assessed_at=NOW,
+        )
+        self.assertFalse(operational_assessment.reused)
+        self.assertEqual(1, operational_assessment.record.version)
+        shipping_result = next(
+            item for item in operational_assessment.record.results
+            if item.module is OperationalModule.SHIPPING_FEASIBILITY
+        )
+        self.assertEqual("ready_for_analyst", shipping_result.status.value)
+        assert_connection_idle("after operational assessment")
+
         report = tia.generate_report_as(
             context, request_id=request.request_id,
             business_id="BUS-001", generated_at=NOW,
@@ -1336,6 +1361,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             )
         self.assertEqual(report, persisted_report)
         self.assertEqual(EMPLOYEE, report.generated_by)
+        operational_section = next(
+            section for section in report.sections
+            if section.heading == "7A. Operational Analysis Readiness & History"
+        )
+        self.assertIn("shipping_feasibility: ready_for_analyst", operational_section.body)
+        self.assertIn("SRC-QUANTITY", operational_section.body)
         assert_connection_idle("after report read-back")
 
         actions = {
@@ -1352,6 +1383,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "tia.rfq.submit_for_approval",
             "tia.offer.receive",
             "tia.analysis.run",
+            "tia.operational_analysis.run",
             "tia.risk.review",
             "tia.report.generate",
         }.issubset(actions))

@@ -4176,3 +4176,11 @@ See [Owner execution checkpoint](OWNER_EXECUTION_CHECKPOINT_2026-12-17.md) for t
 - `build_postgres_tia_composition` exists as a reusable TIA HTTP composition helper, but no non-test production factory caller was found. The default module ASGI app remains health/OpenAPI only.
 - Do not duplicate launchers. The missing layer is the concrete trusted runtime factory and its Foundation identity, permission/grant, PostgreSQL Agent/Runtime and audit dependencies. DB2-L/#1358 remains OPEN; Cloud Run resources/IAM/secrets/billing/deployment remain Owner-gated.
 - Detailed correction: `docs/implementation/W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md` Section 7. W1/#521 remains OPEN.
+
+
+## 17 December 2026 — TIA request-create idempotency delivery
+
+- PR #1665 merged to main: `907f633d06437f75275c2aa344a00355a99391e1`.
+- Exact-head CI on `4a0a5746a9cc0667850146220b2a6c12157d1a95`: six workflows PASS (Project Activity Ledger, W1 D05 AST, Final Enterprise Batch, TIA DB2-L AST, TIA PostgreSQL Persistence, TIA Operational Acceptance). No post-merge push workflow result was returned.
+- The operation-specific idempotency path is implemented/tested; it does not imply W1 acceptance or production readiness.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN; W2 BLOCKED / NOT ACCEPTED; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED. Continue targeted W1 runtime-factory, identity/permission binding and denial recovery evidence.

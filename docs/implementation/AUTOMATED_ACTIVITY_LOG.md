@@ -18899,3 +18899,11 @@
 - `889e8509f795` rebase TIA request idempotency: src/ai_group_api/tia_requests.py
 
 <!-- activity-event:push:889e8509f795d244a66b52891de7b419c0d44487 -->
+
+## 2026-12-17T05:13:23.685Z — Push to refs/heads/fix/tia-idempotency-rebased-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a0a5746a9cc` docs(d04): align replay receipt semantics with savepoint recovery
+
+<!-- activity-event:push:4a0a5746a9cc0667850146220b2a6c12157d1a95 -->

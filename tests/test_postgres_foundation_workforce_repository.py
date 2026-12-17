@@ -53,6 +53,7 @@ from group_operating_systems.workforce.postgres_agent_repository import PostgreS
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
 from tia.application import (
     TIAApplication, TIAAuthorizationError, TIARequestIdempotencyConflict,
+    _tia_idempotent_request_id,
 )
 from tia.requests.postgres_repository import (
     PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
@@ -866,17 +867,31 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         tia, context, requests, request = self._compose_postgres_tia_request_application()
         idempotency_key = "tia-postgres-create-ack-001"
         self.connection.commit()
+        expected_request_id = _tia_idempotent_request_id(
+            context.principal.employee_id, request.scope, idempotency_key,
+        )
+        self.assertIsNone(self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE request_id = %s",
+            (expected_request_id,),
+        ).fetchone())
+        self.connection.commit()
         original_transaction = tia.foundation.repository.transaction
-        lose_next_commit = True
+        lost_commit_acknowledgement = False
 
         @contextmanager
         def lose_one_commit_acknowledgement():
-            nonlocal lose_next_commit
+            nonlocal lost_commit_acknowledgement
             with original_transaction():
                 yield
-            if lose_next_commit:
-                lose_next_commit = False
-                raise OSError("simulated lost PostgreSQL commit acknowledgement")
+            if not lost_commit_acknowledgement:
+                committed = self.connection.execute(
+                    "SELECT request_id FROM tia_trade_requests WHERE request_id = %s",
+                    (expected_request_id,),
+                ).fetchone()
+                self.connection.commit()
+                if committed is not None:
+                    lost_commit_acknowledgement = True
+                    raise OSError("simulated lost PostgreSQL commit acknowledgement")
 
         tia.foundation.repository.transaction = lose_one_commit_acknowledgement
         try:
@@ -887,6 +902,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         finally:
             tia.foundation.repository.transaction = original_transaction
 
+        self.assertTrue(lost_commit_acknowledgement)
         self.assertEqual(0, self.connection.info.transaction_status)
         committed_rows = self.connection.execute(
             "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",

@@ -1,4 +1,11 @@
 import unittest
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from enum import Enum
+from threading import Lock
+from typing import Protocol
 
 from group_foundation.cloud_run_identity import (
     CANONICAL_GOOGLE_ISSUER, CloudRunIdentityTokenVerifier,
@@ -242,13 +249,6 @@ class SQLiteRegistrationStoreTests(unittest.TestCase):
 # The following issuer contract and fake are TEST-ONLY. They are not imported
 # by src/, are not wired into CloudRunWorkloadCredentialExchange, and do not
 # establish a production issuer, durable idempotency, or bearer-storage policy.
-import hashlib
-import json
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
-from enum import Enum
-from threading import Lock
-from typing import Protocol
 
 
 class TestIssuanceState(str, Enum):

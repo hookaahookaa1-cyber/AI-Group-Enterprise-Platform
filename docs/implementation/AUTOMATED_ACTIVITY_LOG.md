@@ -20567,3 +20567,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5893278107:7751eda13711bd3683d57281cf1d56f8ec53f81c -->
+
+## 2026-12-17T18:47:51.770Z — PR #1218 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1218#issuecomment-7816989495
+- First line: Superseded by merged current-main replacement PR #1679 (commit 8c8158729291e0901e70c806ffbdc1b5e988ea2f). The replacement preserves progressive research and claim-level evidence while aligning source ownership to D03, its exact-scope read/c
+
+<!-- activity-event:comment:7816989495 -->

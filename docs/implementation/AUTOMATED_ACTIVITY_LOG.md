@@ -19665,3 +19665,11 @@
 - `f88f59c315ba` test: add isolated W1 denial-gap contract fake
 
 <!-- activity-event:push:f88f59c315ba9593ca823679b673dbaf85180ac1 -->
+
+## 2026-12-17T14:45:21.098Z — Push to refs/heads/test/w1-denial-gap-logical-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8dcde9685c38` test: enforce unresolved-target provenance boundary
+
+<!-- activity-event:push:8dcde9685c3815bd2c73758ebb3ea9ab8fe2c19c -->

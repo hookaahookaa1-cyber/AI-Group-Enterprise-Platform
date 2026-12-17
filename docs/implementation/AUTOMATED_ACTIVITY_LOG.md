@@ -17565,3 +17565,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5879221625:a4c2259c06b251f867ebe0c7ed054ba83a271240 -->
+
+## 2026-12-17T03:41:42.518Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f61fb936cac0` docs(w1): reconcile portable API and worker entrypoints
+
+<!-- activity-event:push:f61fb936cac0b52f581d4242a45cca6fb6e9103a -->

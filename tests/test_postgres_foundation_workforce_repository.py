@@ -865,6 +865,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
     def test_tia_request_idempotent_create_recovers_after_lost_commit_ack(self):
         tia, context, requests, request = self._compose_postgres_tia_request_application()
         idempotency_key = "tia-postgres-create-ack-001"
+        self.connection.commit()
         original_transaction = tia.foundation.repository.transaction
         lose_next_commit = True
 
@@ -893,6 +894,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         ).fetchall()
         self.assertEqual(1, len(committed_rows))
         committed_request_id = committed_rows[0][0]
+        self.connection.commit()
 
         replay = tia.create_trade_request_idempotently_as(
             context, request, idempotency_key=idempotency_key,

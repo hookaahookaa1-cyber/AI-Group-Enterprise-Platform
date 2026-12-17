@@ -20350,3 +20350,13 @@
 - First line: Current-main triage (17 Dec): this contract adds a useful precise conversation integration boundary and should be retained together with #1246, not merged independently in its historical form (823 commits behind main). Its evidence says #12
 
 <!-- activity-event:comment:7816785126 -->
+
+## 2026-12-17T18:40:29.959Z — PR #904 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/904#issuecomment-7816794807
+- First line: Current-main triage (17 Dec): keep this intentionally red probe open and unmerged. The current W1 D05/D02 evidence still records the EC-05 exact-scope authorization gap as OPEN; the existing uploader-or-Owner behavior is not an approved exa
+
+<!-- activity-event:comment:7816794807 -->

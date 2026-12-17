@@ -4168,3 +4168,11 @@ See [Owner execution checkpoint](OWNER_EXECUTION_CHECKPOINT_2026-12-17.md) for t
 - This is one bounded test-proven slice. Production API/worker composition, concrete workload issuer/verifier, production permission catalogue/grants, remaining authorizer bindings, denial durability/recovery and complete W1 evidence remain open.
 - Next W1/#521 work: prove the actual production host/composition root and its trusted Foundation/permission bindings; extend the UoW pattern only after a second concrete caller is source-proven. W1 remains OPEN.
 - Exact evidence: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`.
+
+
+## Runtime factory boundary clarification — 17 December 2026
+
+- The portable API and TIA worker launchers already exist (`ai-group-api`, `ai-group-tia-worker`); they require explicit `AI_GROUP_API_FACTORY` and `AI_GROUP_TIA_WORKER_FACTORY` settings and do not build Foundation stores/identity/permissions/providers themselves.
+- `build_postgres_tia_composition` exists as a reusable TIA HTTP composition helper, but no non-test production factory caller was found. The default module ASGI app remains health/OpenAPI only.
+- Do not duplicate launchers. The missing layer is the concrete trusted runtime factory and its Foundation identity, permission/grant, PostgreSQL Agent/Runtime and audit dependencies. DB2-L/#1358 remains OPEN; Cloud Run resources/IAM/secrets/billing/deployment remain Owner-gated.
+- Detailed correction: `docs/implementation/W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md` Section 7. W1/#521 remains OPEN.

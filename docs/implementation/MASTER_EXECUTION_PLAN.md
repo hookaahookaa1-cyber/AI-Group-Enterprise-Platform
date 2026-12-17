@@ -4109,3 +4109,13 @@ Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The 
 ## W0 post-PR #1640 checkpoint — 16 December 2026
 
 Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. The seven remaining direct AD scopes are consolidated in the Owner Decision Gap Register; no explicit AD-specific decision reference was found in the two current governance records, and broader decisions require Owner confirmation. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+---
+## TIA semi-production MVP operating decision — 17 December 2026
+
+Owner-approved decision `DEC-TIA-MVP-OPERATING-001` establishes TIA MVP as a controlled, production-relevant semi-production pilot using eligible free services/free tiers/trials within provider terms, quotas and existing authorization. Human-in-the-loop is an intentional operating control and must be measured (intervention reason, active minutes, waiting time, handoffs, corrections and rework). The objective is to measure useful commercial outcomes and full operating ROI, including human effort, provider costs and downstream value; paid-model comparison must use equivalent task cohorts, while actual paid calls/billing remain separately Owner-gated.
+
+TIA source classification is based on origin and relationship context: genuinely public, terms-permitted open-web research may be PUBLIC; purchased/licensed/subscription/paid-API data and direct/private CFO/CEO/buyer/supplier conversations or non-public commercial context are BUSINESS_CONFIDENTIAL; mixed/unknown content fails closed. This does not widen DEC-TIA-WPA-002: Gemini Free remains PUBLIC-only, minimized and source-terms-permitted. No provider activation beyond existing bounded authority, paid use, outbound commitment, production cutover or W0/W1/Foundation gate waiver is created.
+
+Agent continuation is checkpoint-first: `AGENTS.md` directs TIA agents to `docs/implementation/TIA_AGENT_QUICK_START.md`, the latest Owner checkpoint, `docs/governance/TIA_EXECUTION_DELEGATION.md` and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`. Refresh live repository evidence and inspect task-relevant sources; do not repeat a full project audit by default.

@@ -184,3 +184,57 @@ Do not create another launcher or duplicate process lifecycle. The next technica
 The intended runtime target remains Cloud Run under ADR-003. GCP project/account/region/billing, service accounts/IAM, live secret bindings, cloud resource creation and deployment/cutover remain Owner-reserved. No such resource or service was activated by this review.
 
 This correction supersedes only the stale launcher statement in the 16 December source revalidation. It does not change W0/W1/DB2-L/TIA Production gates or prove any production runtime composition.
+## 8. Current-main Foundation identity and TIA authorization source map — 17 December 2026
+
+**Baseline:** main at 5ab2f64b85c591e99ffe75a05760f97bac13fd17. This is a bounded source inspection, not a live catalogue export or deployment witness.
+
+### 8.1 TIA API and process boundary
+
+- src/ai_group_api/runner.py::build_configured_app resolves only the explicit AI_GROUP_API_FACTORY=module:callable, invokes it, and requires an ASGI callable. src/ai_group_platform/runtime_entrypoints.py::load_factory has no default fallback. The module-level ai_group_api.app:app remains the health/OpenAPI-only app.
+- src/tia/agents/worker_runner.py similarly requires AI_GROUP_TIA_WORKER_FACTORY; its returned object must expose worker.run_once and close(). The runner does not construct Foundation, persistence, permissions, audit sinks or Agent Runtime.
+- src/tia/postgres_runtime.py::build_postgres_tia_composition is a reusable PostgreSQL HTTP composition helper over the caller-supplied FoundationApplication and exact caller-owned connection. It is not itself a process factory or worker composition. Current-main bounded search evidence in Section 7 still finds no non-test production factory caller. External invocation remains UNKNOWN / OWNER-GATED.
+
+### 8.2 Trusted Foundation context and actor lineage
+
+- FoundationApplication.authenticate requires configured credential verification, resolves the verified issuer/subject through the identity binding store, checks the registered employee and Active workforce identity, creates a bounded session, and appends authentication audit in the repository transaction.
+- FoundationApplication._trusted_employee_id accepts only the exact in-process TrustedRequestContext object issued by that FoundationApplication instance, checks expiry/session identity, and revalidates the persisted session and issuer/subject binding. A context from another application instance is rejected.
+- TIAApplication._authorize calls foundation.check_scope_access_as(context, permission, scope); the actor returned to TIA audit/business methods is context.principal.employee_id. _authorize_business resolves the Business from the Foundation repository and constructs Scope(group_id, company_id, business_id); it does not trust a client-supplied Group/Company tuple.
+- This establishes source-level trusted context and exact Business ancestry checks for this application path. It does not establish which credential verifier, identity binding, database, or app instance is configured in an external deployment.
+
+### 8.3 TIA permission input inventory (caller-side strings only)
+
+The current src/tia/application.py source passes these distinct permission IDs into Foundation scoped authorization:
+
+- tia.analysis.run
+- tia.counterparty.create, tia.counterparty.read
+- tia.discovery.run
+- tia.evidence.add
+- tia.offer.read, tia.offer.receive
+- tia.report.generate
+- tia.request.create, tia.request.read, tia.request.transition
+- tia.rfq.create, tia.rfq.read, tia.rfq.submit
+- tia.risk.review
+- tia.verification.record
+- tia.website.inspect
+
+This list is the bounded set of literal authorization inputs found in the TIA application source, not an approved permission inventory. Operational assessment currently authorizes through tia.analysis.run; audit action tia.operational_analysis.run (or tia.operational_analysis.reuse) is a separate event label and is not evidence of a matching permission catalogue entry.
+
+### 8.4 Foundation evaluation and grant chain
+
+- AccessController.require_scope validates the permission identifier and typed Scope; it requires an existing consistent scope, ACTIVE permission definition, registered employee, covering active assignment, covering active role-permission mapping, active subject grant, and Active workforce identity when one is present. Owner-reserved definitions additionally require explicit Owner approval.
+- Permission definitions are Owner-created as DRAFT and Owner-transitioned to ACTIVE/RETIRED. Role mappings and grants are separate governed records; caller strings alone do not create or activate them.
+- check_scope_access_as is a standalone authorization evaluation: on PostgreSQL it requires an idle connection and uses the committed audit path. Protected request creation has a separate check_scope_access_for_protected_operation_as path that accepts STAGED only when the repository attests same-connection atomic staged audit and the caller owns the outer UoW.
+- tests/permission_fixtures.py seeds only nine generic test permissions; it contains no TIA permission seed. It is not a production catalogue. The bounded current-main inspection did not establish active TIA catalogue entries, role mappings, assignments or Business grants in a live runtime.
+
+### 8.5 Disposition and next evidence
+
+| Layer | Source evidence | Runtime disposition |
+|---|---|---|
+| API/worker portable launchers | Explicit factory variables and fail-closed factory loader | Implemented; factory caller not established |
+| TIA request actor | Foundation-issued context, persisted session and identity binding revalidation | Source contract established; deployed verifier/config unknown |
+| TIA Business scope | Foundation Business lookup → exact Group/Company/Business Scope | Source contract established |
+| TIA permission strings | 17 distinct caller-side permission inputs listed above | Caller strings known; ACTIVE catalogue/mapping/grants unknown |
+| Foundation authorization | Catalogue + assignment + role mapping + individual grant + identity + Owner rule | Source lifecycle/evaluator implemented; live state unknown |
+| Audit | Standalone authorization requires committed audit; protected create has explicit staged atomic boundary | Source boundary established; production durable anchor/read-back not proven |
+
+No production factory, permission, grant, identity, database, audit anchor, credential, provider, cloud resource or deployment was created or changed. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains gated; product-requirement mutation decision #1575 remains OPEN. External deployment wiring remains UNKNOWN.

@@ -17240,3 +17240,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5879137565:f4e0e18a9662647d44b3178946e4385bece10db3 -->
+
+## 2026-12-17T03:34:46.652Z — Push to refs/heads/feat/tia-w1-staged-authz-create-request-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `244b9d2a9ef3` test(w1): refresh require_scope census for protected TIA UoW
+
+<!-- activity-event:push:244b9d2a9ef35d5fa9905545d3a73ab870d845f2 -->

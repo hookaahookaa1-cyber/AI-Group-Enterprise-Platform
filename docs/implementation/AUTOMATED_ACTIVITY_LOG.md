@@ -17514,3 +17514,11 @@
 - `ff6941438a2d` docs(w1): reconcile portable API and worker entrypoints
 
 <!-- activity-event:push:ff6941438a2d12a3b1aecebdc3c2394d55a99b7b -->
+
+## 2026-12-17T03:40:59.285Z — Push to refs/heads/docs/tia-runtime-entrypoint-revalidation-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2df3226520e` docs(tia): checkpoint portable runner and factory boundary
+
+<!-- activity-event:push:d2df3226520e530700b6efd13e3500a437b186b3 -->

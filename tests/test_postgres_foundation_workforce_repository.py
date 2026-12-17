@@ -910,8 +910,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, request, idempotency_key=idempotency_key,
         )
         self.assertTrue(replay.idempotent_replay)
-        self.assertEqual(committed_request_id, replay.request.request_id)
-        self.assertEqual(EMPLOYEE, replay.request.created_by)
+        self.assertEqual(committed_request_id, replay.request_id)
+        self.assertIsNone(replay.request)
         self.assertEqual(0, self.connection.info.transaction_status)
         self.assertEqual(1, len(self.connection.execute(
             "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",

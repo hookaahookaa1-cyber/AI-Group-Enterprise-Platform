@@ -18450,3 +18450,11 @@
 - `48624c8399d1` docs(architecture): define scoped TIA request-create idempotency
 
 <!-- activity-event:push:48624c8399d13ea15ec1b057d5ffd5e52543cede -->
+
+## 2026-12-17T04:28:05.726Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a94ab43e917a` governance(d04): register scoped TIA request idempotency disposition
+
+<!-- activity-event:push:a94ab43e917aae74cdc890e680cf2c42633b12b6 -->

@@ -17229,3 +17229,14 @@
 - `f4e0e18a9662` test(tia): reject staged authorization outside protected UoW
 
 <!-- activity-event:push:f4e0e18a9662647d44b3178946e4385bece10db3 -->
+
+## 2026-12-17T03:34:10.103Z — PR #1650 opened: feat(tia): stage request-create authorization in shared Foundation UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f4e0e18a9662647d44b3178946e4385bece10db3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5879137565:f4e0e18a9662647d44b3178946e4385bece10db3 -->

@@ -19973,3 +19973,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50118144720:1:success -->
+
+## 2026-12-17T18:10:05.730Z — PR #1675 closed: docs: trace injected require_scope input provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8f4f1a8427d1ded19c39086bdbf5660406b7b6b1
+- Base: main
+- Merged: true
+- Merge commit: d7cb840c4c9b0092472096b89dfdfdebd4218444
+
+<!-- activity-event:pull_request:closed:5892287064:8f4f1a8427d1ded19c39086bdbf5660406b7b6b1 -->

@@ -21480,3 +21480,11 @@
 - `53da6e819aff` test(tia): reject non-integer expected versions
 
 <!-- activity-event:push:53da6e819aff4aabcd8e6e9b6698a2c5406d2060 -->
+
+## 2026-12-17T19:43:06.399Z — Push to refs/heads/fix/tia-requirement-expected-version-type: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a5826b74964` fix(tia): require integer request version
+
+<!-- activity-event:push:4a5826b74964bd8de1da1d6399613c2f316d29b2 -->

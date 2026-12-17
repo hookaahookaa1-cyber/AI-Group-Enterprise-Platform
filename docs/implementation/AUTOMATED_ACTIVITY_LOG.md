@@ -18490,3 +18490,11 @@
 - `fea6a1c01311` test(w1): prove TIA request create recovery after lost commit ack
 
 <!-- activity-event:push:fea6a1c013112405afc5eb86b8f894e58a7720b7 -->
+
+## 2026-12-17T04:30:56.209Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b717d9116ef` test(tia): verify request idempotency scope binding
+
+<!-- activity-event:push:8b717d9116effe92329116c47e59063d82144880 -->

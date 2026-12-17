@@ -17221,3 +17221,11 @@
 - `25154faf1bba` test(tia): prove staged authorization and business write rollback
 
 <!-- activity-event:push:25154faf1bbaf4f2c0b31aeffb4ede620121e98f -->
+
+## 2026-12-17T03:34:05.524Z — Push to refs/heads/feat/tia-w1-staged-authz-create-request-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f4e0e18a9662` test(tia): reject staged authorization outside protected UoW
+
+<!-- activity-event:push:f4e0e18a9662647d44b3178946e4385bece10db3 -->

@@ -877,18 +877,26 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.connection.commit()
         original_transaction = tia.foundation.repository.transaction
         lost_commit_acknowledgement = False
+        transaction_depth = 0
 
         @contextmanager
         def lose_one_commit_acknowledgement():
-            nonlocal lost_commit_acknowledgement
-            with original_transaction():
-                yield
-            if not lost_commit_acknowledgement:
+            nonlocal lost_commit_acknowledgement, transaction_depth
+            is_outermost = transaction_depth == 0
+            transaction_depth += 1
+            try:
+                with original_transaction():
+                    yield
+            finally:
+                transaction_depth -= 1
+            # Foundation calls transaction() recursively while authorizing. Only
+            # inject after the outermost UoW has really committed, not a savepoint.
+            if is_outermost and not lost_commit_acknowledgement:
                 committed = self.connection.execute(
                     "SELECT request_id FROM tia_trade_requests WHERE request_id = %s",
                     (expected_request_id,),
                 ).fetchone()
-                self.connection.commit()
+                self.connection.rollback()
                 if committed is not None:
                     lost_commit_acknowledgement = True
                     raise OSError("simulated lost PostgreSQL commit acknowledgement")

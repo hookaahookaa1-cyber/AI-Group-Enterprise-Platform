@@ -21665,3 +21665,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-wp2-capability-decision-options-2026-12-18:3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6 -->
+
+## 2026-12-17T23:08:00.511Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a953c693fac0` docs(tia): add WP-2 capability decision options
+
+<!-- activity-event:push:a953c693fac0a0a46c67eef8057bab81c277580c -->

@@ -21713,3 +21713,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-wp3-capability-led-intake-decision-options-2026-12-18:3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6 -->
+
+## 2026-12-17T23:09:25.728Z — Push to refs/heads/docs/tia-wp3-capability-led-intake-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0269c734e248` docs(tia): add WP-3 capability-led intake decision options
+
+<!-- activity-event:push:0269c734e248d56134311753c642c70c84510493 -->

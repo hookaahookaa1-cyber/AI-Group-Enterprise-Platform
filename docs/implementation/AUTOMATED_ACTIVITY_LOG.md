@@ -21721,3 +21721,14 @@
 - `0269c734e248` docs(tia): add WP-3 capability-led intake decision options
 
 <!-- activity-event:push:0269c734e248d56134311753c642c70c84510493 -->
+
+## 2026-12-17T23:09:30.471Z — PR #1697 opened: docs(tia): prepare WP-3 capability-led intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0269c734e248d56134311753c642c70c84510493
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5897273950:0269c734e248d56134311753c642c70c84510493 -->

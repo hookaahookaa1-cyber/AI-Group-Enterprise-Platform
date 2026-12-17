@@ -16931,3 +16931,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49966330579:1:cancelled -->
+
+## 2026-12-17T03:17:54.964Z — Push to refs/heads/docs/tia-owner-checkpoint-free-first-parallel-work-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d85e25588568` docs(tia): register semi-production MVP operating decision
+
+<!-- activity-event:push:d85e25588568fcb38299829aa39b330c944cd261 -->

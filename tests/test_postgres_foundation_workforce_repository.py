@@ -828,9 +828,19 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         return tia, context, requests, request
 
+    def test_tia_protected_scope_authorization_rejects_standalone_call(self):
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
+        with self.assertRaises(AuditAppendNotConfirmedError):
+            tia.foundation.check_scope_access_for_protected_operation_as(
+                context, permission=PERMISSION, scope=request.scope,
+            )
+        self.assertEqual(0, self.connection.info.transaction_status)
+        self.assertEqual((), self.repository.list_audit_events())
+
     def test_tia_request_write_and_foundation_action_audit_share_exact_postgres_uow(self):
         tia, context, requests, request = self._compose_postgres_tia_request_application()
         created = tia.create_trade_request_as(context, request)
+        self.assertEqual(0, self.connection.info.transaction_status)
         self.assertEqual(EMPLOYEE, created.created_by)
         self.assertEqual(created, requests.get(created.request_id))
         events = self.repository.list_audit_events(

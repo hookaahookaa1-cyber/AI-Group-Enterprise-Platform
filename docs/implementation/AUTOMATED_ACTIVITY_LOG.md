@@ -18791,3 +18791,14 @@
 - `5951d25dc241` test(w1): inject lost ack only after request row commits
 
 <!-- activity-event:push:5951d25dc241745e345e1d5cd6e75d956c858d47 -->
+
+## 2026-12-17T04:40:31.160Z — PR #1664 synchronize: feat(tia): make request creation retry-safe with scoped idempotency
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5951d25dc241745e345e1d5cd6e75d956c858d47
+- Base: main
+- Merged: false
+- Merge commit: 4ffef93e7413fd48a38710c057c07061ee59ae47
+
+<!-- activity-event:pull_request:synchronize:5879831146:5951d25dc241745e345e1d5cd6e75d956c858d47 -->

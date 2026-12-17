@@ -19555,3 +19555,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5888793374:82072d0f0a7d48cea2f79257ea7f263aacad7f50 -->
+
+## 2026-12-17T14:38:57.429Z — Push to refs/heads/docs/w1-tia-foundation-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c70679a7f71f` docs: map TIA Foundation identity and permission source boundaries
+
+<!-- activity-event:push:c70679a7f71f800672258d456f4879c89bc18f78 -->

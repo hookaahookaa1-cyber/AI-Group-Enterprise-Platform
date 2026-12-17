@@ -88,3 +88,32 @@ If no Owner decision is needed, execute under delegation and report verified evi
 ## 8. Current checkpoint limitation
 
 This document records verified state as of 17 December 2026 and the specific refs above. It does not claim that PR #1647 or #1633 has merged, that any W0/W1/W2–W7 gate has closed, that Gemini has already made a live request, or that a production deployment exists.
+
+
+## 9. Owner clarification — semi-production MVP and human-in-the-loop
+
+The Owner clarified on 17 December 2026 that TIA MVP is not a disposable synthetic experiment. It is intended to operate as a controlled, production-relevant semi-production workflow for as long as eligible free services/free tiers/trials remain available under their terms and quotas. Human interaction is intentionally part of the operating model and must be measured, including active human minutes, waiting time, intervention reason, handoffs, corrections and rework.
+
+The objective is to measure whether TIA can create useful commercial outcomes and whether paid models/services would improve quality, reduce human effort or increase conversion enough to justify their full cost. Compare free and paid alternatives on equivalent task cohorts where paid comparison is separately authorized. This direction does not itself authorize paid calls, billing, paid fallback, new provider activation or spending.
+
+### Owner-approved source-based data classification
+
+- Genuinely public information collected from open websites, public search, geographic search and specialist public portals may be PUBLIC where source terms permit the intended collection, processing and provider transfer.
+- Purchased, licensed, subscription-gated or paid-API data is BUSINESS_CONFIDENTIAL, even if similar facts are available elsewhere online.
+- Direct/private conversations and non-public information obtained through CFO/CEO, buyer, supplier or other counterparty relationship channels are BUSINESS_CONFIDENTIAL, as are non-public offers, quotes, negotiation and deal context.
+- Mixed, unknown or unassessed payloads remain BUSINESS_CONFIDENTIAL and fail closed. Derived content inherits the most restrictive source classification.
+- Public availability does not override source terms, privacy obligations or provider-specific restrictions.
+
+Canonical decision: `DEC-TIA-MVP-OPERATING-001` in `docs/governance/DECISION_REGISTER.md`; full record: `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`.
+
+This clarification does not widen DEC-TIA-WPA-002: Gemini Free remains PUBLIC-only, minimized and source-terms-permitted, with its exact project/model/quota, trusted classification and Foundation prerequisites. It does not waive W0/W1, DB2-L, production, outbound-commercial or paid-service gates.
+
+## 10. Agent continuity and checkpoint-first startup
+
+The repository now has a concise agent entry path:
+1. `docs/implementation/TIA_AGENT_QUICK_START.md`
+2. This Owner checkpoint (or a newer dated checkpoint).
+3. `docs/governance/TIA_EXECUTION_DELEGATION.md`
+4. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`
+
+`AGENTS.md` is updated to require this order and to prohibit a full-project re-audit by default. Agents must refresh live GitHub evidence and inspect only task-relevant specifications/code/tests unless a concrete dependency, conflict or stale checkpoint requires wider review.

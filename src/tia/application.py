@@ -259,66 +259,60 @@ class TIAApplication:
         repository = self.foundation.repository
 
         if getattr(repository, "audit_append_staged_is_atomic", False) is True:
-            try:
-                with repository.transaction():
-                    try:
-                        actor = self.foundation.check_scope_access_for_protected_operation_as(
-                            context, permission="tia.request.create", scope=request.scope,
-                        )
-                    except RecordNotFoundError as exc:
-                        raise TIAAuthorizationError(
-                            "Business scope is not available",
-                        ) from exc
-                    request_id = _tia_idempotent_request_id(actor, request.scope, key)
-                    stored = self._persist_trade_request(
-                        actor, replace(request, request_id=request_id),
+            with repository.transaction():
+                try:
+                    actor = self.foundation.check_scope_access_for_protected_operation_as(
+                        context, permission="tia.request.create", scope=request.scope,
                     )
-                return TradeRequestCreationOutcome(stored.request_id, False, stored)
-            except TradeRequestAlreadyExists:
-                # The staged authorization receipt rolled back with the duplicate
-                # insert. Re-authorize through the committed read/authorization path.
-                actor = self._authorize(context, "tia.request.create", request.scope)
+                except RecordNotFoundError as exc:
+                    raise TIAAuthorizationError(
+                        "Business scope is not available",
+                    ) from exc
                 request_id = _tia_idempotent_request_id(actor, request.scope, key)
-                return self._resolve_tia_request_create_replay(
-                    actor=actor, request=request, request_id=request_id,
-                    fingerprint=fingerprint,
-                )
+                try:
+                    # Isolate a uniqueness race in a savepoint. A duplicate-key
+                    # error must not poison the outer UoW that verifies the replay.
+                    with repository.transaction():
+                        stored = self._persist_trade_request(
+                            actor, replace(request, request_id=request_id),
+                        )
+                except TradeRequestAlreadyExists:
+                    return self._reconcile_tia_request_create_replay(
+                        actor=actor, request=request, request_id=request_id,
+                        fingerprint=fingerprint,
+                    )
+            return TradeRequestCreationOutcome(stored.request_id, False, stored)
 
         actor = self._authorize(context, "tia.request.create", request.scope)
         request_id = _tia_idempotent_request_id(actor, request.scope, key)
-        stored = replace(request, request_id=request_id)
-        try:
-            with repository.transaction():
-                stored = self._persist_trade_request(actor, stored)
-            return TradeRequestCreationOutcome(stored.request_id, False, stored)
-        except TradeRequestAlreadyExists:
-            return self._resolve_tia_request_create_replay(
-                actor=actor, request=request, request_id=request_id,
-                fingerprint=fingerprint,
-            )
+        with repository.transaction():
+            try:
+                with repository.transaction():
+                    stored = self._persist_trade_request(
+                        actor, replace(request, request_id=request_id),
+                    )
+            except TradeRequestAlreadyExists:
+                return self._reconcile_tia_request_create_replay(
+                    actor=actor, request=request, request_id=request_id,
+                    fingerprint=fingerprint,
+                )
+        return TradeRequestCreationOutcome(stored.request_id, False, stored)
 
-    def _resolve_tia_request_create_replay(
+    def _reconcile_tia_request_create_replay(
         self, *, actor: str, request: TradeRequest, request_id: str,
         fingerprint: str,
     ) -> TradeRequestCreationOutcome:
-        repository = self.foundation.repository
-        try:
-            with repository.transaction():
-                existing = self.trade_requests.get_for_business(
-                    request_id, business_id=request.scope.business_id,
-                )
-                if (
-                    existing.scope != request.scope
-                    or existing.created_by != actor
-                    or _tia_request_create_fingerprint(existing) != fingerprint
-                ):
-                    raise TIARequestIdempotencyConflict(
-                        "Idempotency-Key is already bound to a different TIA request",
-                    )
-        except TradeRequestNotFound as exc:
+        existing = self.trade_requests.get_for_business(
+            request_id, business_id=request.scope.business_id,
+        )
+        if (
+            existing.scope != request.scope
+            or existing.created_by != actor
+            or _tia_request_create_fingerprint(existing) != fingerprint
+        ):
             raise TIARequestIdempotencyConflict(
-                "Existing TIA request could not be reconciled for this Idempotency-Key",
-            ) from exc
+                "Idempotency-Key is already bound to a different TIA request",
+            )
         return TradeRequestCreationOutcome(existing.request_id, True)
 
     def create_trade_request_as(

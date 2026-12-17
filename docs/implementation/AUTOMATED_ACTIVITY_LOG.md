@@ -16969,3 +16969,11 @@
 - `06098cbf3f9a` docs(tia): link quick-start and operating decision in handover
 
 <!-- activity-event:push:06098cbf3f9abf11b32298bc8551bc4a5de943e7 -->
+
+## 2026-12-17T03:18:28.854Z — Push to refs/heads/docs/tia-owner-checkpoint-free-first-parallel-work-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61c3f7d49426` docs(tia): link MVP operating policy in phase tracker
+
+<!-- activity-event:push:61c3f7d49426e65828c1e4086df0278a207b910b -->

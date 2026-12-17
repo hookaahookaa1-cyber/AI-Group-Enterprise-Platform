@@ -18498,3 +18498,11 @@
 - `8b717d9116ef` test(tia): verify request idempotency scope binding
 
 <!-- activity-event:push:8b717d9116effe92329116c47e59063d82144880 -->
+
+## 2026-12-17T04:32:11.890Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `72716198f3d9` refactor(tia): share trade request write and audit path
+
+<!-- activity-event:push:72716198f3d9da8e1d8970e69de214df828f6e2f -->

@@ -1366,7 +1366,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             if section.heading == "7A. Operational Analysis Readiness & History"
         )
         self.assertIn("shipping_feasibility: ready_for_analyst", operational_section.body)
-        self.assertIn("SRC-QUANTITY", operational_section.content)
+        self.assertIn("SRC-QUANTITY", operational_section.body)
         assert_connection_idle("after report read-back")
 
         actions = {

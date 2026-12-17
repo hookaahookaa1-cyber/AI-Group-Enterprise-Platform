@@ -225,3 +225,20 @@ PR #1662 merged as `29611dcbef7df3b97595a25f56882e507fc09224`.
 The fake is test-only, in-memory and not imported by `src/`. It is not wired into `CloudRunWorkloadCredentialExchange`; the existing production-facing `InternalWorkloadCredentialIssuer.issue(...)` Protocol remains unchanged. The `test-v1:sha256` fingerprint is a test profile, not the production credential profile or signing algorithm. This proves no production issuer, durable/distributed idempotency, authoritative deployed status, bearer recovery, key custody, production runtime composition or W1 acceptance.
 
 **Next:** continue the bounded W1 mapping of the actual API/worker composition boundary and Foundation identity/permission/grant bindings. Keep the production exchange/issuer integration blocked until the actual issuer and its safe recovery capability are selected and the Owner-reserved provider/key-custody/retention decisions are resolved.
+
+
+### 11.8 Test-only caller reconciliation choreography — 17 December 2026
+
+A follow-up test-only increment adds `TestOnlyIssuanceCoordinator` beside the in-memory fake in `tests/test_cloud_run_workload_identity.py`. It is not imported by `src/` and is not wired into `CloudRunWorkloadCredentialExchange`.
+
+The deterministic choreography now exercises the reviewed caller behavior:
+
+- Query authoritative status using the same stable request ID and immutable claims fingerprint before deciding whether to create or reconcile.
+- Permit first issuance only after `NOT_FOUND_AUTHORITATIVE`.
+- Permit issuer-native re-delivery only for the same immutable intent when status is `ISSUED`.
+- Stop without another issue call for `PENDING`, `OUTCOME_UNKNOWN`, `FAILED_FINAL`, `REVOKED` or `EXPIRED`.
+- Treat mismatched status identity/fingerprint or unsupported state as a hard conflict.
+
+Five additional tests cover authoritative first issuance, commit-then-lost-response reconciliation to the same fake credential, UNKNOWN fail-closed behavior, PENDING fail-closed behavior and terminal-state non-redelivery.
+
+This closes a test-design gap in the caller choreography only. It does not integrate the current Cloud Run exchange, provide a fresh-bootstrap-proof flow, change the production issuer Protocol, or authorize a production API/state store/retry/credential/secret/provider/deployment. W1/#521 remains OPEN; production issuance remains NOT IMPLEMENTED / NOT ACCEPTED.

@@ -840,6 +840,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual("tia.request.create", events[0].action)
         self.assertEqual(EMPLOYEE, events[0].actor_id)
         self.assertEqual("business:BUS-001", events[0].scope_key)
+        authorization_events = tuple(
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+            and event.resource_type == "business" and event.resource_id == "BUS-001"
+        )
+        self.assertEqual(1, len(authorization_events))
+        self.assertEqual("scope-authz-allowed", authorization_events[0].event_id.split(":")[0])
         self.connection.commit()
 
     def test_tia_request_write_rolls_back_when_foundation_action_audit_fails(self):
@@ -862,6 +869,40 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             resource_type="trade_request", resource_id=request.request_id,
         )
         self.assertEqual((), events)
+        authorization_events = tuple(
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+            and event.resource_type == "business" and event.resource_id == "BUS-001"
+        )
+        self.assertEqual((), authorization_events)
+        self.connection.commit()
+
+    def test_tia_request_write_rolls_back_staged_authorization_if_business_write_fails(self):
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
+        original_create = requests.create
+
+        def fail_business_write(record):
+            raise RuntimeError("simulated TIA business write failure")
+
+        requests.create = fail_business_write
+        try:
+            with self.assertRaisesRegex(RuntimeError, "business write failure"):
+                tia.create_trade_request_as(context, request)
+        finally:
+            requests.create = original_create
+
+        with self.assertRaises(TradeRequestNotFound):
+            requests.get(request.request_id)
+        authorization_events = tuple(
+            event for event in self.repository.list_audit_events()
+            if event.action == PERMISSION and event.outcome == "allowed"
+            and event.resource_type == "business" and event.resource_id == "BUS-001"
+        )
+        business_events = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=request.request_id,
+        )
+        self.assertEqual((), authorization_events)
+        self.assertEqual((), business_events)
         self.connection.commit()
 
     def test_tia_request_write_denies_wrong_business_scope_before_persistence(self):

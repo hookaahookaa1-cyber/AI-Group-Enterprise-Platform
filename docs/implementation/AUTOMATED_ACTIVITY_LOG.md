@@ -19724,3 +19724,11 @@
 - `0bef3e196375` test: cover denial-gap source-family conflict
 
 <!-- activity-event:push:0bef3e196375a93c80e01d3135cd8358c77a7179 -->
+
+## 2026-12-17T14:46:30.327Z — Push to refs/heads/test/w1-denial-gap-logical-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b529c5302dd` docs: fix W1 quick-start checkpoint formatting
+
+<!-- activity-event:push:1b529c5302dd75e2ac8b614ac59d862a6fefaf87 -->

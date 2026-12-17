@@ -112,6 +112,30 @@ class CloudRunExchangeTests(unittest.TestCase):
                 self.assertEqual([], issuer.calls)
                 self.assertEqual("denied", audit.events[0]["outcome"])
 
+    def test_issuer_exception_is_not_misreported_as_denied(self):
+        class UnknownOutcomeIssuer:
+            def issue(self, **kwargs):
+                raise TimeoutError("issuer response was lost")
+
+        exchange, _, audit = self.exchange(issuer=UnknownOutcomeIssuer())
+        with self.assertRaises(TimeoutError):
+            exchange.exchange("google-id-token")
+        self.assertEqual([], audit.events)
+
+    def test_post_issue_audit_failure_is_not_misreported_as_denied(self):
+        class FailingIssuedAudit(FakeAudit):
+            def record(self, **kwargs):
+                if kwargs.get("outcome") == "issued":
+                    raise RuntimeError("audit sink unavailable")
+                super().record(**kwargs)
+
+        audit = FailingIssuedAudit()
+        exchange, issuer, _ = self.exchange(audit=audit)
+        with self.assertRaisesRegex(RuntimeError, "audit sink unavailable"):
+            exchange.exchange("google-id-token")
+        self.assertEqual(1, len(issuer.calls))
+        self.assertEqual([], audit.events)
+
     def test_lifetime_is_bounded(self):
         with self.assertRaises(ValueError):
             CloudRunWorkloadCredentialExchange(

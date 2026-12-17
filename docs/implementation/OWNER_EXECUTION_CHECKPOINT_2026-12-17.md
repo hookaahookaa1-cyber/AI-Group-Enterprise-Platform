@@ -323,3 +323,23 @@ The post-merge lookup on merge commit `907f633d06437f75275c2aa344a00355a99391e1`
 - Do not create duplicate launchers, select/activate a production issuer or provider, widen permissions, migrate Agent/Runtime stores, deploy, or perform external/paid actions without the applicable gate.
 
 Current main at this checkpoint: `907f633d06437f75275c2aa344a00355a99391e1`.
+
+
+## 20. TIA progressive product-requirements workspace — PR #1666 (17 December 2026)
+
+- PR #1666 merged to `main` as `a5ddbb9e718392a588b9d8c6d701bd57db30f559` (squash merge).
+- The TIA workspace now consumes the existing Business-scoped, authenticated read-only product-requirements endpoint. It presents product family, request version, missing fields and clarification questions for Initial Discovery, Product Matching and Commercial Qualification.
+- The UI keeps product-family assessment separate from WP2 operational-module readiness. It does not edit request specifications, infer classifications/specifications/origin/customs codes/regulatory eligibility, or create a new permission, route, audit action, schema, migration or persistence path.
+- Added client tests for exact request/Business URL encoding, GET/no-CSRF/no-body semantics and 403 handling; extended Owner Dashboard Playwright coverage with a synthetic crude-fish-oil fixture.
+- All four exact-head PR workflows passed on `4ca4d95d70a5f484d681879215a485418e8b8f9d`: Owner Dashboard Web Build `49986239113`; Owner Dashboard Playwright E2E `49986239221`; Final Enterprise Batch Acceptance `49986239118`; Project Activity Ledger `49986239157`.
+- PR review listing returned no review submissions. The merge action succeeded without bypassing repository protection. Post-merge push workflow lookup returned no runs for the merge SHA; exact-head PR checks are PASS, post-merge CI is NOT RETURNED / NOT CLAIMED.
+- This UI increment does not authorize product-requirement mutation. Owner decision #1575 remains OPEN; proposed permission/audit contract is not approved. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains BLOCKED/GATED.
+
+### Next dependency-safe engineering disposition
+
+1. Keep product-specification mutation blocked until #1575 receives an explicit Owner decision and the W1 durable audit/transaction criteria are accepted.
+2. Continue W1/#521 with exact source-to-runtime mapping of API/worker factory invocation, trusted Foundation identity and workload identity, permission catalogue/grant/scope bindings, and durable denial/recovery. The two portable launchers are present; no concrete in-repository production factory caller has been established. Do not add a duplicate launcher or invent production composition.
+3. Keep DB2-L/#1358 Agent/Runtime PostgreSQL persistence distinct from TIA business request-to-report persistence. No production runtime, provider, credential, secret, paid usage or deployment activation is implied.
+4. Continue independent WP2/WP3/WP4 work only where it does not introduce unapproved product taxonomy, capability, commercial-rights or external-side-effect semantics. Preserve the three pilot unknowns and source provenance.
+
+Current main at this checkpoint: `a5ddbb9e718392a588b9d8c6d701bd57db30f559`.

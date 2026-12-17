@@ -290,7 +290,7 @@ class TIAApplication:
         try:
             with repository.transaction():
                 stored = self._persist_trade_request(actor, stored)
-            return TradeRequestCreationOutcome(stored, False)
+            return TradeRequestCreationOutcome(stored.request_id, False, stored)
         except TradeRequestAlreadyExists:
             return self._resolve_tia_request_create_replay(
                 actor=actor, request=request, request_id=request_id,

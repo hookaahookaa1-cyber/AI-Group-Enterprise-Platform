@@ -18562,3 +18562,14 @@
 - `ef1792ed2bf9` test(tia): verify idempotency key character grammar
 
 <!-- activity-event:push:ef1792ed2bf938da8177bcf49014aa0be3bc5325 -->
+
+## 2026-12-17T04:34:09.288Z — PR #1664 opened: feat(tia): make request creation retry-safe with scoped idempotency
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ef1792ed2bf938da8177bcf49014aa0be3bc5325
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5879831146:ef1792ed2bf938da8177bcf49014aa0be3bc5325 -->

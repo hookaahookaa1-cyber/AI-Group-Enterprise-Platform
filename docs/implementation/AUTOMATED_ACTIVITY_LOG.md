@@ -18843,3 +18843,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49978105519:1:success -->
+
+## 2026-12-17T05:12:54.610Z — Push to refs/heads/fix/tia-idempotency-rebased-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c5c90da9638` rebase TIA request idempotency: docs/architecture/REPOSITORY_CONCURRENCY_IDEMPOTENCY_CONTRACT.md
+
+<!-- activity-event:push:6c5c90da9638f86825256f24f43ca3eefb4d4048 -->

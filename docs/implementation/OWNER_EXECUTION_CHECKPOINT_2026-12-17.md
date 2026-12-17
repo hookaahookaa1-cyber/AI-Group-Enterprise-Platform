@@ -212,3 +212,17 @@ Therefore, do not create duplicate launchers or process lifecycle code. The rema
 The portable runners are process shells; they do not create database stores, Foundation identity, permission grants, audit sinks or providers. The default `src/ai_group_api/app.py::app` remains health/OpenAPI only. TIA Agent Runtime remains SQLite reference; PostgreSQL Agent/Runtime composition remains DB2-L/#1358 OPEN.
 
 The detailed current-main correction is in `docs/implementation/W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md` Section 7. The intended runtime target remains Cloud Run under ADR-003; GCP resources, IAM/service accounts, live secrets, billing and deployment/cutover remain Owner-reserved. This source reconciliation does not close W1/#521 or production gates.
+
+
+## 14. Current-main refresh — PR #1653 (17 December 2026)
+
+- PR #1653 merged as `b99fddda42b23747867c392859f29032ca542d2f`. It is a README-only correction aligning the runtime-entrypoint summary with the already-existing portable API/worker runners and the still-unestablished concrete production factories. No application behavior, identity, permission, persistence, provider or deployment code changed.
+- Post-merge Project Activity Ledger run `49969845243` completed SUCCESS for the merge commit. No broader post-merge Enterprise Batch or application acceptance run is claimed from this lookup.
+- Live issue refresh confirms W1/#521 remains OPEN and DB2-L/#1358 remains OPEN. The open-PR refresh still lists #1633 as OPEN / NOT MERGED; its branch is not used as a base.
+- Current main at this refresh: `b99fddda42b23747867c392859f29032ca542d2f`.
+
+### Continuation disposition
+
+The next W1 dependency is not another launcher: it is the concrete trusted API/worker factory and its Foundation identity, permission/grant, PostgreSQL business and Agent/Runtime bindings. Source evidence still shows `InternalWorkloadCredentialIssuer` and Foundation `CredentialVerifier` as Protocol boundaries, with no production signer/verifier or trusted factory established in repository source. The Cloud Run bootstrap exchange also has an unresolved unknown-issuance-outcome reconciliation boundary; do not blindly retry or add a fake production adapter.
+
+The concrete private runtime host/factory invocation and GCP service-account/IAM, key custody, live secret and deployment choices remain Owner-reserved. Continue provider-neutral contract/test work and dependency-safe W2–W5 work without treating those unresolved boundaries as permission to activate production. W0/W1/DB2-L/TIA Production gates remain open/gated.

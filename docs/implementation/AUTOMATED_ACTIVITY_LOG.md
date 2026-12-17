@@ -20795,3 +20795,14 @@
 - `e7bc4f689645` docs(w1): rebase EC-01 workload exchange delta on main (#1683)
 
 <!-- activity-event:push:e7bc4f689645dbc1dc03736d953719b51a145c5d -->
+
+## 2026-12-17T18:51:24.945Z — PR #1683 closed: docs(W1): refresh EC-01 WorkloadExchange source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 935019c57a84b382bac73041c18a4ff35ce0b888
+- Base: main
+- Merged: true
+- Merge commit: e7bc4f689645dbc1dc03736d953719b51a145c5d
+
+<!-- activity-event:pull_request:closed:5893320256:935019c57a84b382bac73041c18a4ff35ce0b888 -->

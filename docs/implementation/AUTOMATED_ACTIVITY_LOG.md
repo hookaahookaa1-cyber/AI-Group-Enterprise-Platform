@@ -21204,3 +21204,11 @@
 - First line: EC-05 D02 continuation: Draft documentation PR #1688 adds a source-grounded reconciliation of trusted principal vs task/capability binding and resource ancestry fencing: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 
 <!-- activity-event:comment:7817574124 -->
+
+## 2026-12-17T19:10:41.451Z — Push to refs/heads/docs/w1-ec05-task-capability-scope-fence-2026-12-17: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6dfad6454c20` docs(w1): clarify task capability package binding evidence
+
+<!-- activity-event:push:6dfad6454c20c04369c89f789d2528618020994f -->

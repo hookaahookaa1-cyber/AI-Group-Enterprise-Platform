@@ -1,0 +1,119 @@
+# Owner execution checkpoint — 17 December 2026
+
+**Purpose:** durable continuation point for any new TIA / AI Group project conversation. This document records the Owner's latest execution direction, verified repository state, decision boundaries, parallel-work policy and immediate next actions. Revalidate live GitHub state before acting; this is a checkpoint, not a substitute for current source/CI evidence.
+
+## 1. Owner direction confirmed in this conversation
+
+1. The MVP must be measured in a real, controlled operating environment, not only by synthetic tests.
+2. Introduce production-relevant dependencies progressively, preferring free services first, then genuine free tiers or trials. A paid plan, billing activation, paid fallback or spend commitment still requires separate explicit Owner approval.
+3. Use provider-neutral, versioned adapter contracts so providers can be replaced without rewriting TIA domain/application logic. Record latency, quality, reliability, quota, error rates and estimated cost per useful task.
+4. When a decision blocks W0 or W1, explicitly notify the Owner if an Owner decision could resolve it. Explain why it is needed, options, consequences, recommendation and what exact gate/evidence it would close. Do not ask for decisions that are ordinary delegated engineering work.
+5. Do not treat W1 as a blanket prohibition on all W2–W5 development. Continue independent design, implementation and testing in parallel. Only dependent integration, operational acceptance or production activation remains gated where the missing Foundation controls are required.
+6. Keep execution on the agreed critical path; do not divert into unrelated provider/database revalidation ahead of its actual integration step.
+
+## 2. Provider and live-pilot policy
+
+- Use a provider-neutral adapter boundary with versioned contracts, conformance tests, explicit configuration/routing, health/readiness separation, bounded retries/timeouts, quota/error telemetry and safe unavailable behavior.
+- Free-first means use the provider's legitimate free allowance and terms; it does not authorize quota circumvention, account/project rotation to evade limits, or assumed quota multiplication.
+- No automatic paid fallback, upgrade, billing activation or paid service usage.
+- Begin with minimized PUBLIC-only, source-terms-permitted test/pilot content. Do not send confidential, personal, privileged or restricted data without the applicable approved classification, trusted intake and security boundary.
+- Keep outbound supplier/buyer communication, RFQ dispatch, commercial commitments, legal actions and production cutover separately gated.
+- Existing Decision Register entries already record:
+  - DEC-TIA-WPA-001: Gemini Interactions adapter engineering implementation authority for `gemini-3.5-flash-lite`, non-production code/test only.
+  - DEC-TIA-WPA-002: Owner-authorized bounded Gemini Free MVP activation for PUBLIC-only, minimized, terms-permitted content; paid usage/fallback and deployment remain prohibited. Exact project quota, Foundation secret grant, trusted intake resolver and live smoke-test evidence remain prerequisites before the first live request.
+- Do not reinterpret the Owner's recent free-first direction as widening DEC-TIA-WPA-002 data classification or production scope. Confirm exact current model/version, provider terms and quota at integration time.
+
+## 3. W0/W1 and parallel delivery interpretation
+
+- W0 remains ACTIVE / NOT CLOSED. It is the broader AI Group engine completion programme, not a single Owner decision.
+- W1 / Issue #521 remains OPEN. It is a shared Foundation authority/identity/scope/audit/UoW/recovery gate. It blocks dependent acceptance and downstream gated work, not independent coding.
+- W2–W7 remain NOT ACCEPTED unless repository evidence explicitly changes their state.
+- Work in W2–W5 (including W3 departmental/internal capabilities) should be classified per work item:
+  1. **Independent:** proceed now using provider-neutral ports, test doubles and synthetic/local test data.
+  2. **Foundation-dependent integration:** implement the seam and tests now; do not claim integrated acceptance until the required W1 contracts/composition are proven.
+  3. **Protected operation / production activation:** remain gated until trusted identity, exact scope, authorization, audit and transaction/recovery evidence are accepted.
+- Do not assume all of W3 is independent; perform a dependency-level classification from canonical plans and source callsites. Equally, do not block all W3 merely because some operations consume Foundation.
+- Owner decisions should be raised only for genuine reserved matters: unresolved business policy/scope, material risk acceptance, provider selection beyond delegated scope, paid usage, live credentials/permission widening, production cutover, external commitments, legal/financial commitments, or acceptance of a formal gate.
+
+## 4. Latest verified repository / PR checkpoint
+
+Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`.
+
+- Main baseline observed during this checkpoint: `7e8b3bc4b4c81861e309d6bb21cc1df86d9c20d7`.
+- PR #1644 is **MERGED**. It delivered driver-neutral service contracts.
+- PR #1647 (`test(tia): prove full PostgreSQL request-to-report journey`) is **OPEN, NOT MERGED**, head `d17b946fd4727bc77af942b7a115dd93a4684570`, base main, 16 commits ahead / 0 behind at last comparison. Its six exact-head workflows were all successful:
+  - Project Activity Ledger — run `49916319001`
+  - TIA DB2-L AST Census — `49916319388`
+  - TIA Operational Acceptance — `49916318915`
+  - TIA PostgreSQL Persistence Conformance — `49916319318`
+  - W1 D05 AST Audit Producer Census — `49916319191`
+  - Final Enterprise Batch Acceptance Tests — `49916318905`
+- PostgreSQL conformance includes the full Foundation-authenticated TIA request-to-report journey. It is a test-composition result, not W1/DB2-L closure or production runtime acceptance.
+- PR #1647 description still says “CI is pending” despite the successful exact-head runs; update its validation text before merge.
+- PR #1633 (documentation synchronization) is OPEN, NOT MERGED, and was 11 commits ahead / 43 behind main at the observed comparison; do not assume its docs are in main or use its divergent branch as the base for new work. Reconcile/rebase safely if continuing that PR.
+- PR #1644 is merged; do not describe its work as pending.
+- Latest exact status of W0 #510: OPEN; W1 #521: OPEN; DB2-L #1358: OPEN; TIA Production #455: BLOCKED / gated. Re-fetch before acting.
+
+## 5. Technical truth and remaining boundaries
+
+- PostgreSQL business persistence/composition and the complete request-to-report business journey now have meaningful implementation and test evidence.
+- The approved `AI-Group-W1-Test` Supabase project is the canonical TIA MVP database target when the execution path reaches that integration step. Do not re-open Supabase checks as a side task before then.
+- The prior DB2-L reconciliation records 13 TIA business migration components applied to the approved test project; Agent/Runtime tables are excluded from that business migration plan.
+- PostgreSQL Agent/Runtime adapters exist for multiple stores, but no accepted production ToolRegistry/worker/model-provider runtime composition is established by the cited test results.
+- W1 still needs a production-reachable Foundation composition and a concrete protected operation with business write + audit in the same caller-owned UoW, plus allow/deny, audit failure rollback, lost acknowledgement, retry/recovery and restart evidence.
+- Do not claim production readiness, W1/DB2-L closure, or W0 closure from passing CI alone.
+- The existing synthetic sandbox runbook uses in-memory SQLite and fake providers; it is a reference/test harness, not a real provider performance measurement.
+
+## 6. Immediate execution sequence
+
+1. Refresh main, PR #1647, PR #1633 and exact workflow statuses.
+2. Correct PR #1647's stale “CI pending” description. Review dependencies/base and branch protection; merge only when dependency-safe and all required reviews/checks permit.
+3. Continue the Foundation protected-operation vertical slice for W1; do not broaden APIs or staged permissions as a shortcut.
+4. In parallel, map W2–W5 work items into independent / Foundation-dependent / production-gated buckets and start the independent W3 departmental capabilities where source dependencies allow.
+5. Prepare the first live, free-tier provider pilot through the existing adapter boundary. Before the first external request, satisfy DEC-TIA-WPA-002 prerequisites (exact provider/model/version and quota/terms, approved Foundation secret access, trusted PUBLIC-only intake classification, and bounded smoke test). No secrets in source, logs or chat.
+6. At the proper DB integration step, use the approved `AI-Group-W1-Test` target and reconcile current migration state; do not apply migrations speculatively.
+7. Keep outbound commercial actions, paid services, and production cutover separately gated.
+
+## 7. Owner communication contract
+
+Whenever an Owner decision is genuinely required, send a concise decision brief containing:
+- exact decision and why it blocks the next step;
+- options and consequences;
+- recommended option and rationale;
+- exact work/gate it enables and what remains open;
+- cost, security, data and reversibility implications.
+
+If no Owner decision is needed, execute under delegation and report verified evidence. Never ask for secrets/tokens or claim completion without a fresh check.
+
+## 8. Current checkpoint limitation
+
+This document records verified state as of 17 December 2026 and the specific refs above. It does not claim that PR #1647 or #1633 has merged, that any W0/W1/W2–W7 gate has closed, that Gemini has already made a live request, or that a production deployment exists.
+
+
+## 9. Owner clarification — semi-production MVP and human-in-the-loop
+
+The Owner clarified on 17 December 2026 that TIA MVP is not a disposable synthetic experiment. It is intended to operate as a controlled, production-relevant semi-production workflow for as long as eligible free services/free tiers/trials remain available under their terms and quotas. Human interaction is intentionally part of the operating model and must be measured, including active human minutes, waiting time, intervention reason, handoffs, corrections and rework.
+
+The objective is to measure whether TIA can create useful commercial outcomes and whether paid models/services would improve quality, reduce human effort or increase conversion enough to justify their full cost. Compare free and paid alternatives on equivalent task cohorts where paid comparison is separately authorized. This direction does not itself authorize paid calls, billing, paid fallback, new provider activation or spending.
+
+### Owner-approved source-based data classification
+
+- Genuinely public information collected from open websites, public search, geographic search and specialist public portals may be PUBLIC where source terms permit the intended collection, processing and provider transfer.
+- Purchased, licensed, subscription-gated or paid-API data is BUSINESS_CONFIDENTIAL, even if similar facts are available elsewhere online.
+- Direct/private conversations and non-public information obtained through CFO/CEO, buyer, supplier or other counterparty relationship channels are BUSINESS_CONFIDENTIAL, as are non-public offers, quotes, negotiation and deal context.
+- Mixed, unknown or unassessed payloads remain BUSINESS_CONFIDENTIAL and fail closed. Derived content inherits the most restrictive source classification.
+- Public availability does not override source terms, privacy obligations or provider-specific restrictions.
+
+Canonical decision: `DEC-TIA-MVP-OPERATING-001` in `docs/governance/DECISION_REGISTER.md`; full record: `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`.
+
+This clarification does not widen DEC-TIA-WPA-002: Gemini Free remains PUBLIC-only, minimized and source-terms-permitted, with its exact project/model/quota, trusted classification and Foundation prerequisites. It does not waive W0/W1, DB2-L, production, outbound-commercial or paid-service gates.
+
+## 10. Agent continuity and checkpoint-first startup
+
+The repository now has a concise agent entry path:
+1. `docs/implementation/TIA_AGENT_QUICK_START.md`
+2. This Owner checkpoint (or a newer dated checkpoint).
+3. `docs/governance/TIA_EXECUTION_DELEGATION.md`
+4. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`
+
+`AGENTS.md` is updated to require this order and to prohibit a full-project re-audit by default. Agents must refresh live GitHub evidence and inspect only task-relevant specifications/code/tests unless a concrete dependency, conflict or stale checkpoint requires wider review.

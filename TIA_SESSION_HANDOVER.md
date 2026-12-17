@@ -1080,3 +1080,16 @@ Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. The 
 ## Latest W0/TIA handover checkpoint — after PR #1640
 
 Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head Enterprise Batch and Activity Ledger checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. The seven direct AD gaps are consolidated in the Owner Decision Gap Register; no explicit AD-specific decision reference was found in the current Decision Register or Owner Continuity Record, and broader decisions require Owner confirmation. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA production #455 remain open/gated.
+
+
+---
+## Owner execution checkpoint — 17 December 2026
+
+Canonical continuation record: [Owner execution checkpoint — 17 December 2026](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md). It captures the Owner's free-first/live-pilot direction, adapter requirement, decision-escalation contract, W0/W1 interpretation, parallel W2–W5/W3 delivery rule, exact PR/CI checkpoint and immediate execution sequence. Revalidate live GitHub state before acting; the checkpoint is not a gate-closure claim.
+
+
+## TIA agent resume path and MVP operating decision — 17 December 2026
+
+Start new TIA sessions with `docs/implementation/TIA_AGENT_QUICK_START.md`, then the latest Owner checkpoint, `docs/governance/TIA_EXECUTION_DELEGATION.md`, and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`. Refresh live GitHub state and inspect only task-relevant sources; do not repeat a full project audit by default.
+
+Owner decision `DEC-TIA-MVP-OPERATING-001` is recorded in `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`: the MVP is a controlled semi-production pilot using eligible free tiers, with Human-in-the-loop effort measured and ROI assessed. Public, terms-permitted open-web research may be PUBLIC; paid/licensed data and direct/private counterparty conversations are BUSINESS_CONFIDENTIAL; unknown/mixed data fails closed. Gemini Free remains within DEC-TIA-WPA-002's PUBLIC-only limits. No paid usage or production gate is waived.

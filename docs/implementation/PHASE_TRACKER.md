@@ -4137,3 +4137,16 @@ Current main before this batch: `8d8b962e9186efac065f252f43c7f619c7731d3f`. No e
 ## W0 post-PR #1640 checkpoint — 16 December 2026
 
 Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. PR #1640 exact-head checks passed; post-merge Activity Ledger passed; no post-merge Enterprise Batch run was returned. Seven direct AD gaps remain pending explicit Owner disposition; no architecture or requirement scope is inferred. W0 remains ACTIVE / NOT CLOSED.
+
+
+---
+## Owner execution checkpoint — 17 December 2026
+
+See [Owner execution checkpoint](OWNER_EXECUTION_CHECKPOINT_2026-12-17.md) for the durable continuation point. Key interpretation: W1 blocks dependent Foundation integration/acceptance and protected production operations, not independent development across W2–W5. Classify each work item as independent, Foundation-dependent, or production-gated; do not blanket-block W3. W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN; W2–W7 NOT ACCEPTED; DB2-L/#1358 OPEN; TIA Production/#455 gated. Free-first provider pilots may be prepared through replaceable adapters, but the already-recorded DEC-TIA-WPA-002 PUBLIC-only prerequisites must be met before the first live Gemini request; paid fallback/spend remains prohibited absent separate approval.
+
+
+## TIA MVP operating policy and agent continuity — 17 December 2026
+
+- Owner-approved operating decision: `DEC-TIA-MVP-OPERATING-001` — `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`.
+- Agent entry point: `docs/implementation/TIA_AGENT_QUICK_START.md`; governing TIA technical delegation: `docs/governance/TIA_EXECUTION_DELEGATION.md`.
+- This is a controlled, production-relevant semi-production pilot: use eligible free tiers under terms/quota, measure Human-in-the-loop effort and full commercial ROI. Paid use remains separately gated. Gemini Free's DEC-TIA-WPA-002 PUBLIC-only boundary is unchanged. W0/W1 and production gates remain unchanged.

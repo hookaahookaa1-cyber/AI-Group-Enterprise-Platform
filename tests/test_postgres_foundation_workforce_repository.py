@@ -2,6 +2,7 @@
 import os
 import time
 import unittest
+from contextlib import contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from uuid import uuid4
@@ -84,6 +85,25 @@ EMPLOYEE = "EMP-001"
 PERMISSION = "tia.request.read"
 NOW = "2026-12-11T12:00:00+00:00"
 EXPIRES = "2027-12-11T12:00:00+00:00"
+
+
+class _CommitAcknowledgementLossConnection:
+    """Test proxy that can lose one acknowledgement after PostgreSQL committed."""
+
+    def __init__(self, connection):
+        self._connection = connection
+        self.lose_next_commit = False
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+    @contextmanager
+    def transaction(self):
+        with self._connection.transaction():
+            yield
+        if self.lose_next_commit:
+            self.lose_next_commit = False
+            raise OSError("simulated lost PostgreSQL commit acknowledgement")
 
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
@@ -774,7 +794,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.connection.commit()
 
 
-    def _compose_postgres_tia_request_application(self):
+    def _compose_postgres_tia_request_application(self, *, connection_proxy=None):
         self.seed_workforce()
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
         permission = "tia.request.create"
@@ -806,8 +826,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     credential_id=f"credential:{credential}",
                 )
 
+        runtime_repository = (
+            PostgreSQLFoundationWorkforceRepository(connection_proxy)
+            if connection_proxy is not None else self.repository
+        )
         foundation = FoundationApplication(
-            self.repository,
+            runtime_repository,
             workload_credential_verifier=VerifiedCredential(),
             workload_expected_issuer=issuer,
             workload_expected_audience=audience,
@@ -816,7 +840,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "tia-create-request-credential", role_id="ROLE-001", scope=scope,
         )
         self.connection.commit()
-        requests = PostgreSQLTradeRequestRepository(self.connection)
+        requests = PostgreSQLTradeRequestRepository(
+            connection_proxy if connection_proxy is not None else self.connection,
+        )
         tia = TIAApplication(
             foundation, trade_requests=requests, counterparties=None,
             evidence=None, discovery=None, verification=None,
@@ -857,6 +883,46 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(1, len(authorization_events))
         self.assertEqual("scope-authz-allowed", authorization_events[0].event_id.split(":")[0])
+        self.connection.commit()
+
+    def test_tia_request_idempotent_create_recovers_after_lost_commit_ack(self):
+        connection_proxy = _CommitAcknowledgementLossConnection(self.connection)
+        tia, context, requests, request = self._compose_postgres_tia_request_application(
+            connection_proxy=connection_proxy,
+        )
+        idempotency_key = "tia-postgres-create-ack-001"
+        connection_proxy.lose_next_commit = True
+
+        with self.assertRaisesRegex(OSError, "lost PostgreSQL commit acknowledgement"):
+            tia.create_trade_request_idempotently_as(
+                context, request, idempotency_key=idempotency_key,
+            )
+
+        self.assertEqual(0, self.connection.info.transaction_status)
+        committed_rows = self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",
+            ("BUS-001",),
+        ).fetchall()
+        self.assertEqual(1, len(committed_rows))
+        committed_request_id = committed_rows[0][0]
+
+        replay = tia.create_trade_request_idempotently_as(
+            context, request, idempotency_key=idempotency_key,
+        )
+        self.assertTrue(replay.idempotent_replay)
+        self.assertEqual(committed_request_id, replay.request.request_id)
+        self.assertEqual(EMPLOYEE, replay.request.created_by)
+        self.assertEqual(0, self.connection.info.transaction_status)
+        self.assertEqual(1, len(self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",
+            ("BUS-001",),
+        ).fetchall()))
+
+        action_events = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=committed_request_id,
+        )
+        self.assertEqual(1, len(action_events))
+        self.assertEqual("tia.request.create", action_events[0].action)
         self.connection.commit()
 
     def test_tia_request_write_rolls_back_when_foundation_action_audit_fails(self):

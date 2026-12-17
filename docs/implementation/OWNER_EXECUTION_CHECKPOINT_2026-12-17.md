@@ -370,3 +370,14 @@ Current main at this checkpoint: `64480f2f23232643dfe92a4fbacd042104d8debe`.
 - W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains BLOCKED/GATED; product-spec mutation decision #1575 remains OPEN.
 
 Current main at this checkpoint: `6bc39a0dc008530364502ef867596cb25a1e5be5`.
+## 23. W1 Foundation identity / TIA permission source map — PR #1672 (17 December 2026)
+
+- Refreshed the bounded W1 source review against main after PR #1671 (5ab2f64b85c591e99ffe75a05760f97bac13fd17).
+- Recorded the explicit API/worker factory environment contract; Foundation-issued context/session/binding checks; TIA actor lineage; Business-to-exact-Scope derivation; 17 distinct TIA caller-side permission IDs; Foundation catalogue/assignment/role-mapping/grant evaluation; and the separate committed standalone authorization vs staged protected-create UoW paths.
+- Confirmed that tia.operational_analysis.run is an audit action label, while the operational assessment permission input is tia.analysis.run; they must not be conflated.
+- The nine-entry tests/permission_fixtures.py seed is generic test setup, not a TIA or production permission catalogue. No live TIA ACTIVE definitions, role mappings, assignments or Business grants were established.
+- Documentation-only. No runtime, permission, grant, identity, credential, database, audit-anchor, provider, cloud-resource or deployment change. External factory/deployment invocation remains UNKNOWN / OWNER-GATED.
+- Gates unchanged: W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 OPEN.
+
+Current main at this checkpoint: 5ab2f64b85c591e99ffe75a05760f97bac13fd17.
+- Additional W1 finding from the same source trace: scoped authorization success requires a confirmed audit receipt, but a denied authorization remains fail-closed while its audit append is best-effort; an unconfirmed denial is only logged diagnostically. This is not durable denial recovery. D01 denial visibility/recovery remains OPEN pending an approved Foundation contract.

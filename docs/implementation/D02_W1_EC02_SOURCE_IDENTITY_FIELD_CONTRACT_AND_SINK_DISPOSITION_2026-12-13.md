@@ -76,3 +76,21 @@ The D05 matrix still records six injected AccessController callers and 38 inject
 This decision does not close global R1/R2/R8, D05 caller completeness, active permission-catalogue membership, production composition, durable denial-gap visibility, cross-restart recovery, mutating producer semantics, production durability, independent witness custody or W1.
 
 **Disposition:** R1 and R2 ACCEPT-WITH-BOUNDS for the EC-02 single-attempt synchronous authorization event source after the validator implementation; R8 ACCEPT-WITH-BOUNDS only for the direct Foundation-bound sink path and remains OPEN for injected callers and the 11-row D05 population.
+
+
+## 8. Current-main correction — AuthorizedPlatformCommandService six-call source mapping (17 December 2026)
+
+The older statement that six injected `AccessController.require` callers remain is superseded by PR #1514. Current `src/ai_group_platform/authorized_service.py` requires an actual `FoundationApplication` and routes six operations through `check_business_access_as` using a request-guard-bound `TrustedRequestContext`.
+
+Exact source permissions and Business inputs:
+- `publish_event`: `platform.event.publish`, `envelope.business_id`.
+- `create_schedule`: `platform.schedule.manage`, `schedule.business_id`.
+- `set_schedule_enabled`: `platform.schedule.manage`, explicit `business_id`.
+- `get_schedule_status` and `list_schedule_control_history`: `platform.schedule.audit.read`, explicit `business_id`.
+- `list_dead_letters`: `platform.dead_letter.read`, explicit `business_id`.
+
+The six source expressions are no longer injected low-level AccessController calls. Bounded constructor/import searches find only test construction in `test_platform_authorized_service.py`, `test_sla_schedule_control_authorization.py`, and `test_foundation_sla_schedule_control_integration.py`; no non-test source constructor or application factory caller was found. External runtime invocation remains UNKNOWN / OWNER-GATED.
+
+Current inventory is therefore three direct FoundationApplication-owned `AccessController.require` expressions, six Foundation-facade source callers with test-only in-repository construction found, and 38 separate injected `require_scope` bindings still unproven. The 38 must not be conflated with these six.
+
+This narrows source-level R8 uncertainty but proves neither production reachability nor ACTIVE catalogue/grant state. All 11 D05 rows remain UNKNOWN / NOT_PROVABLE; D02 global R8 remains OPEN. See `W1_D02_R8_AUTHORIZED_PLATFORM_CALLER_RECONCILIATION_2026-12-17.md`.

@@ -140,9 +140,28 @@ class TIAApplication:
         self, context: TrustedRequestContext, request: TradeRequest,
     ) -> TradeRequest:
         self._require_shared_uow(self.trade_requests)
+        repository = self.foundation.repository
+        if getattr(repository, "audit_append_staged_is_atomic", False) is True:
+            # One concrete W1 protected-operation slice: the scoped authorization
+            # receipt, TradeRequest write and TIA action audit share this exact UoW.
+            with repository.transaction():
+                try:
+                    actor = self.foundation.check_scope_access_for_protected_operation_as(
+                        context, permission="tia.request.create", scope=request.scope,
+                    )
+                except RecordNotFoundError as exc:
+                    raise TIAAuthorizationError("Business scope is not available") from exc
+                stored = replace(request, created_by=actor)
+                self.trade_requests.create(stored)
+                self._audit(
+                    actor, "tia.request.create", "trade_request",
+                    stored.request_id, stored.scope.business_id,
+                )
+            return stored
+
         actor = self._authorize(context, "tia.request.create", request.scope)
         stored = replace(request, created_by=actor)
-        with self.foundation.repository.transaction():
+        with repository.transaction():
             self.trade_requests.create(stored)
             self._audit(actor, "tia.request.create", "trade_request", stored.request_id, stored.scope.business_id)
         return stored

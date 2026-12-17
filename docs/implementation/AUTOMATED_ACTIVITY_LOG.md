@@ -20982,3 +20982,13 @@
 - `2b9bc68fd52a` docs(w1): reconcile EC-05 exact-scope authorization gap on main (#1685)
 
 <!-- activity-event:push:2b9bc68fd52ac86719953b2e62e69d7bb7b696fa -->
+
+## 2026-12-17T18:57:54.360Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7817247550
+- First line: EC-05 current-main review update (17 Dec): merged documentation-only reconciliation PR #1685 as 2b9bc68fd52ac86719953b2e62e69d7bb7b696fa. Exact-head Final Enterprise Batch Acceptance run 50132055887 and Project Activity Ledger run 501320558
+
+<!-- activity-event:comment:7817247550 -->

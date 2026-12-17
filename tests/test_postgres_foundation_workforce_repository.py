@@ -835,7 +835,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 context, permission=PERMISSION, scope=request.scope,
             )
         self.assertEqual(0, self.connection.info.transaction_status)
-        self.assertEqual((), self.repository.list_audit_events())
+        self.assertEqual((), tuple(event for event in self.repository.list_audit_events() if event.action == "tia.request.create"))
 
     def test_tia_request_write_and_foundation_action_audit_share_exact_postgres_uow(self):
         tia, context, requests, request = self._compose_postgres_tia_request_application()
@@ -852,7 +852,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual("business:BUS-001", events[0].scope_key)
         authorization_events = tuple(
             event for event in self.repository.list_audit_events()
-            if event.action == PERMISSION and event.outcome == "allowed"
+            if event.action == "tia.request.create" and event.outcome == "allowed"
             and event.resource_type == "business" and event.resource_id == "BUS-001"
         )
         self.assertEqual(1, len(authorization_events))

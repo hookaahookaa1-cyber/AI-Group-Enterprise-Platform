@@ -21154,3 +21154,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-ec05-task-capability-scope-fence-2026-12-17:3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6 -->
+
+## 2026-12-17T19:10:05.880Z — Push to refs/heads/docs/w1-ec05-task-capability-scope-fence-2026-12-17: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8747adf103f` docs(w1): reconcile EC-05 task capability and scope fence
+
+<!-- activity-event:push:f8747adf103f52960a1b2546e8832937929ff9b0 -->

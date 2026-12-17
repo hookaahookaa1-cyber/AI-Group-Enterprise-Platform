@@ -96,3 +96,8 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 
 - PR #1660 merged as `903ad601745c1846e77c8ce74a555463b0a1bc2f`; exact-head Final Enterprise Batch `49973561419` and Project Activity Ledger `49973561400` passed. No post-merge push workflow run was returned.
 - Workload issuance reconciliation has an internal Architecture/Security decision-surrogate disposition in Section 11 of `docs/architecture/W1_WORKLOAD_CREDENTIAL_ISSUANCE_RECONCILIATION_DEEP_REVIEW.md`: logical test-only idempotency/status semantics are reviewed-with-conditions; production issuer, key custody and bearer recovery remain gated. Next: test-only provider-neutral issuer interface and deterministic fake conformance.
+
+
+- PR #1661 merged as `bca356311eabd9c9d41306d68684d4b6c6950f4f`: internal Architecture/Security decision-surrogate review approved logical test-only idempotency/status semantics, not production API or provider/key-custody choices.
+- PR #1662 merged as `29611dcbef7df3b97595a25f56882e507fc09224`: test-only in-memory issuer fake and eight conformance cases added; Workload Identity Contract Tests passed 24 total tests (`49974465160`), DB2-L AST Census `49974465182`, Final Enterprise Batch `49974465278` and Activity Ledger `49974465132` passed. No post-merge push workflow run was returned.
+- The test fake is not imported by `src/` or wired to the exchange. Production `InternalWorkloadCredentialIssuer.issue(...)` remains unchanged. Next: continue API/worker composition and Foundation identity/permission/grant mapping; production issuer integration remains gated.

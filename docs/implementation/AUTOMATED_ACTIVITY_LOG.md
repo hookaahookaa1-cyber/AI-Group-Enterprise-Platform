@@ -19984,3 +19984,11 @@
 - Merge commit: d7cb840c4c9b0092472096b89dfdfdebd4218444
 
 <!-- activity-event:pull_request:closed:5892287064:8f4f1a8427d1ded19c39086bdbf5660406b7b6b1 -->
+
+## 2026-12-17T18:10:05.586Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7cb840c4c9b` docs: trace injected require_scope input provenance (#1675)
+
+<!-- activity-event:push:d7cb840c4c9b0092472096b89dfdfdebd4218444 -->

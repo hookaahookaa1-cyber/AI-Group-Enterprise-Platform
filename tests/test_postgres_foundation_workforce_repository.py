@@ -2,6 +2,7 @@
 import os
 import time
 import unittest
+from contextlib import contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from uuid import uuid4
@@ -50,7 +51,10 @@ from group_operating_systems.workforce.agent_models import (
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
-from tia.application import TIAApplication, TIAAuthorizationError
+from tia.application import (
+    TIAApplication, TIAAuthorizationError, TIARequestIdempotencyConflict,
+    _tia_idempotent_request_id,
+)
 from tia.requests.postgres_repository import (
     PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
 )
@@ -857,6 +861,96 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(1, len(authorization_events))
         self.assertEqual("scope-authz-allowed", authorization_events[0].event_id.split(":")[0])
+        self.connection.commit()
+
+    def test_tia_request_idempotent_create_recovers_after_lost_commit_ack(self):
+        tia, context, requests, request = self._compose_postgres_tia_request_application()
+        idempotency_key = "tia-postgres-create-ack-001"
+        self.connection.commit()
+        expected_request_id = _tia_idempotent_request_id(
+            context.principal.employee_id, request.scope, idempotency_key,
+        )
+        self.assertIsNone(self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE request_id = %s",
+            (expected_request_id,),
+        ).fetchone())
+        self.connection.commit()
+        original_transaction = tia.foundation.repository.transaction
+        lost_commit_acknowledgement = False
+        transaction_depth = 0
+
+        @contextmanager
+        def lose_one_commit_acknowledgement():
+            nonlocal lost_commit_acknowledgement, transaction_depth
+            is_outermost = transaction_depth == 0
+            transaction_depth += 1
+            try:
+                with original_transaction():
+                    yield
+            finally:
+                transaction_depth -= 1
+            # Foundation calls transaction() recursively while authorizing. Only
+            # inject after the outermost UoW has really committed, not a savepoint.
+            if is_outermost and not lost_commit_acknowledgement:
+                committed = self.connection.execute(
+                    "SELECT request_id FROM tia_trade_requests WHERE request_id = %s",
+                    (expected_request_id,),
+                ).fetchone()
+                self.connection.rollback()
+                if committed is not None:
+                    lost_commit_acknowledgement = True
+                    raise OSError("simulated lost PostgreSQL commit acknowledgement")
+
+        tia.foundation.repository.transaction = lose_one_commit_acknowledgement
+        try:
+            with self.assertRaisesRegex(OSError, "lost PostgreSQL commit acknowledgement"):
+                tia.create_trade_request_idempotently_as(
+                    context, request, idempotency_key=idempotency_key,
+                )
+        finally:
+            tia.foundation.repository.transaction = original_transaction
+
+        self.assertTrue(lost_commit_acknowledgement)
+        self.assertEqual(0, self.connection.info.transaction_status)
+        committed_rows = self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",
+            ("BUS-001",),
+        ).fetchall()
+        self.assertEqual(1, len(committed_rows))
+        committed_request_id = committed_rows[0][0]
+        self.connection.commit()
+
+        replay = tia.create_trade_request_idempotently_as(
+            context, request, idempotency_key=idempotency_key,
+        )
+        self.assertTrue(replay.idempotent_replay)
+        self.assertEqual(committed_request_id, replay.request_id)
+        self.assertIsNone(replay.request)
+        self.assertEqual(0, self.connection.info.transaction_status)
+        self.assertEqual(1, len(self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",
+            ("BUS-001",),
+        ).fetchall()))
+
+        action_events = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=committed_request_id,
+        )
+        self.assertEqual(1, len(action_events))
+        self.assertEqual("tia.request.create", action_events[0].action)
+
+        with self.assertRaises(TIARequestIdempotencyConflict):
+            tia.create_trade_request_idempotently_as(
+                context, replace(request, title="Changed after lost acknowledgement"),
+                idempotency_key=idempotency_key,
+            )
+        self.assertEqual(1, len(self.connection.execute(
+            "SELECT request_id FROM tia_trade_requests WHERE business_id = %s",
+            ("BUS-001",),
+        ).fetchall()))
+        action_events_after_conflict = self.repository.list_audit_events(
+            resource_type="trade_request", resource_id=committed_request_id,
+        )
+        self.assertEqual(1, len(action_events_after_conflict))
         self.connection.commit()
 
     def test_tia_request_write_rolls_back_when_foundation_action_audit_fails(self):

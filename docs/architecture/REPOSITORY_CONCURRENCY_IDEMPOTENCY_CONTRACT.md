@@ -35,6 +35,7 @@ For an operation with declared scope `S`, operation name `O`, key `K` and canoni
 | Group Task `SQLiteTaskRepository` | Exact `expected_version` predicate; scope and creator are immutable | `task_id` is the record key; duplicate create raises `TaskAlreadyExists`; no separate command key |
 | Group Budget `SQLiteBudgetRepository` | Exact version compare-and-set; scope, creator and idempotency key are immutable | `idempotency_key` is globally unique in this table; exact same plan returns the prior plan; changed content conflicts. Scope of this key is intentionally not changed here |
 | TIA Trade Request `SQLiteTradeRequestRepository` | Exact expected-version update; scope and creator are immutable | `request_id` is the record key; duplicate create raises a domain error; no separate command key |
+| TIA Trade Request API `POST /api/v1/tia/requests` (`tia.request.create`) | Existing create write and TIA action audit share the caller-owned Foundation UoW when atomic staged audit is advertised | Optional `Idempotency-Key`; exact scope is authenticated actor + Group + Company + Business + operation; deterministic `request_id` derived from scope/operation/key; canonical versioned payload digest; exact replay returns original ID only; changed digest conflicts; key/digest are not persisted; no-header legacy path remains non-idempotent |
 | TIA Agent Task `SQLiteAgentTaskStore` | Versioned task state, lease generation and exact attempt fencing | `(business_id, idempotency_key)` uniqueness plus canonical task digest; same request is a no-op, changed digest conflicts |
 | Platform Event Outbox `SQLiteEventOutbox` | Event state transitions use claim-token/lease predicates | `(business_id, idempotency_key)` uniqueness plus exact envelope comparison; same envelope is a no-op, changed envelope or event-ID rebinding conflicts |
 | Platform Schedule Store `SQLiteScheduleStore` | Schedule state is changed through a conditional update | `(schedule_id, idempotency_key)` plus request digest; exact replay is a no-op, changed request conflicts |
@@ -66,3 +67,28 @@ Adopt this contract repository-by-repository using adapter-specific conformance 
 7. Do not standardize or alter Group/Company/Business idempotency scope without the owning domain decision.
 
 The Event Outbox correction is an initial conformance increment, not completion of repository-wide adoption. Production persistence, external audit anchoring, key custody, retention and operational recovery remain governed by #510/#521/#455.
+
+
+## 6. TIA Trade Request API create — operation-specific replay contract
+
+The optional `Idempotency-Key` header on `POST /api/v1/tia/requests` declares this exact operation-specific scope:
+
+- `S = (authenticated employee_id, group_id, company_id, business_id)`
+- `O = tia.request.create`
+- `K = Idempotency-Key`
+- `D = tia-request-create-v1 canonical payload SHA-256 digest`
+
+The stable request ID is derived from `(S, O, K)` and uses the `REQ-` prefix plus 32 uppercase hexadecimal characters (128 bits); legacy no-header IDs remain 16 hex. The raw key and transient payload digest are not stored. The operation is opt-in: without the header, the existing random-ID behavior remains and no replay guarantee is claimed.
+
+For exact S/O/K/D replay, the application re-authorizes the current `tia.request.create` grant, reads the existing request under exact Business scope, verifies creator/scope and recomputes D from stored business fields, then returns the original request ID only. It does not create another TradeRequest or append a second TIA create-action event. A same-S/O/K changed-D request or an unreconcilable existing record is a hard conflict. Reuse across a different actor or exact scope is independent because those dimensions are part of S.
+
+The first create continues to atomically commit the staged allowed Foundation authorization receipt, TradeRequest insert and `tia.request.create` action audit on the exact shared connection. A replay is read-only after a separately committed authorization receipt; it does not widen STAGED eligibility. The existing request row is the durable uniqueness anchor; duplicate ID alone is not enough—exact canonical digest comparison is mandatory before replay.
+
+The endpoint-specific key grammar is 1–256 visible ASCII characters. This is not a global idempotency-key limit or grammar. The key is opaque, non-secret operational metadata and is not logged or retained. The transient digest is versioned, excludes generated ID/creator/timestamps/lifecycle status/version, and includes exact scope plus all business create fields.
+
+HTTP behavior when the header is supplied:
+- first accepted create: 201, normal request representation plus `idempotent_replay=false`;
+- exact replay: 200, only `request_id` and `idempotent_replay=true`;
+- same scoped key with changed payload or mismatched stored creator/scope: 409, no stored request body.
+
+No new schema, table, command receipt store, permission, audit action or migration is introduced. The raw key/digest are absent from audit and logs. See `D04_W1_TIA_REQUEST_CREATE_IDEMPOTENCY_DISPOSITION_2026-12-17.md`.

@@ -10,7 +10,10 @@ from fastapi.testclient import TestClient
 from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import ApprovalRequestStatus, Scope
-from tia.application import TIAApplication
+from tia.application import (
+    TIAApplication, _tia_idempotent_request_id,
+    _validate_tia_request_idempotency_key,
+)
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskReviewService
@@ -247,6 +250,132 @@ class TIARequestApiTests(unittest.TestCase):
     def tearDown(self):
         self.client.close()
         self.connection.close()
+
+    def test_tia_request_idempotency_key_uses_visible_ascii_only(self):
+        with self.assertRaises(ValueError):
+            _validate_tia_request_idempotency_key("clé")
+        with self.assertRaises(ValueError):
+            _validate_tia_request_idempotency_key("key with spaces")
+
+    def test_tia_request_idempotency_identity_is_actor_and_exact_scope_bound(self):
+        key = "same-key"
+        scope = Scope("GRP-TIA", company_id="CO-TIA", business_id="BUS-TIA")
+        other_business = Scope(
+            "GRP-TIA", company_id="CO-TIA", business_id="BUS-OTHER",
+        )
+        self.assertNotEqual(
+            _tia_idempotent_request_id("EMP-001", scope, key),
+            _tia_idempotent_request_id("EMP-001", other_business, key),
+        )
+        self.assertNotEqual(
+            _tia_idempotent_request_id("EMP-001", scope, key),
+            _tia_idempotent_request_id("EMP-002", scope, key),
+        )
+
+    def test_create_trade_request_idempotency_key_replays_after_lost_http_ack(self):
+        payload = {
+            "scope": {
+                "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                "business_id": "BUS-TIA",
+            },
+            "title": "Idempotent crude fish oil request",
+            "product": {"product_name": "Crude Fish Oil"},
+        }
+        key = "a" * 256
+        headers = {**self.headers, "Idempotency-Key": key}
+
+        first = self.client.post(
+            "/api/v1/tia/requests", headers=headers, json=payload,
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        self.assertFalse(first.json()["idempotent_replay"])
+        request_id = first.json()["request_id"]
+        self.assertRegex(request_id, r"^REQ-[0-9A-F]{32}$")
+
+        # Simulate the HTTP acknowledgement being lost after the committed response.
+        replay = self.client.post(
+            "/api/v1/tia/requests", headers=headers, json=payload,
+        )
+        self.assertEqual(replay.status_code, 200, replay.text)
+        self.assertEqual(
+            {"request_id": request_id, "idempotent_replay": True},
+            replay.json(),
+        )
+        records = self.repository.list_for_business("BUS-TIA")
+        self.assertEqual(1, len(records))
+        self.assertEqual(request_id, records[0].request_id)
+        create_events = tuple(
+            event for event in self.foundation.repository.audit_events
+            if event.action == "tia.request.create"
+            and event.resource_type == "trade_request"
+            and event.resource_id == request_id
+        )
+        self.assertEqual(1, len(create_events))
+        stored_json = self.connection.execute(
+            "SELECT record_json FROM tia_trade_requests WHERE request_id = ?",
+            (request_id,),
+        ).fetchone()[0]
+        self.assertNotIn(key, stored_json)
+
+    def test_create_trade_request_same_key_with_changed_payload_conflicts(self):
+        headers = {**self.headers, "Idempotency-Key": "tia-create-conflict-001"}
+        base_payload = {
+            "scope": {
+                "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                "business_id": "BUS-TIA",
+            },
+            "title": "Original request",
+            "product": {"product_name": "Crude Fish Oil"},
+        }
+        first = self.client.post(
+            "/api/v1/tia/requests", headers=headers, json=base_payload,
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        changed_payload = {**base_payload, "title": "Changed request"}
+
+        conflict = self.client.post(
+            "/api/v1/tia/requests", headers=headers, json=changed_payload,
+        )
+        self.assertEqual(conflict.status_code, 409, conflict.text)
+        self.assertEqual("tia_request_idempotency_conflict", conflict.json()["detail"])
+        self.assertEqual(1, len(self.repository.list_for_business("BUS-TIA")))
+        create_events = tuple(
+            event for event in self.foundation.repository.audit_events
+            if event.action == "tia.request.create"
+            and event.resource_type == "trade_request"
+        )
+        self.assertEqual(1, len(create_events))
+
+    def test_create_trade_request_rejects_invalid_idempotency_key(self):
+        headers = {**self.headers, "Idempotency-Key": "not a valid key"}
+        response = self.client.post(
+            "/api/v1/tia/requests",
+            headers=headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Invalid idempotency key",
+                "product": {"product_name": "Crude Fish Oil"},
+            },
+        )
+        self.assertEqual(422, response.status_code, response.text)
+        too_long = self.client.post(
+            "/api/v1/tia/requests",
+            headers={**self.headers, "Idempotency-Key": "a" * 257},
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Oversized idempotency key",
+                "product": {"product_name": "Crude Fish Oil"},
+            },
+        )
+        self.assertEqual(422, too_long.status_code, too_long.text)
+        self.assertEqual((), self.repository.list_for_business("BUS-TIA"))
+        self.assertEqual((), tuple(self.foundation.repository.audit_events))
 
     def test_product_requirements_endpoint_is_progressive_and_read_only(self):
         scenarios = (

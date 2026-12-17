@@ -86,3 +86,5 @@ Do not treat these snapshot states or prior run results as current until refresh
 ## 8. Evidence and closeout
 
 Record exact branch, commit, changed paths, PR/issue, exact-head workflow run IDs/results and remaining gaps. Separate proposed, approved, implemented, tested, merged, operationally accepted and production-ready. Never claim an action or pass without live evidence. Update the Master Execution Plan, Phase Tracker, decision register and checkpoint when their semantic status or next action changes.
+
+- PR #1658: merged as `d3af58d9466e713a2d2bf4faf6e14ec2eda25e20`; all five exact-head workflows passed (Workload Identity Contract, W1 D05 AST, TIA DB2-L AST, Project Activity Ledger, Final Enterprise Batch). Post-merge Project Activity Ledger `49972542421` and W1 D05 AST `49972542498` passed. The change preserves the primary pre-issuer failure when denial-audit append also fails and tests malformed issuer results without misreporting denial; unknown issuance reconciliation remains unresolved.

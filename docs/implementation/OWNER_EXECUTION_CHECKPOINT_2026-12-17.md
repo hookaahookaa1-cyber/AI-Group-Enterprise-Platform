@@ -239,3 +239,18 @@ The concrete private runtime host/factory invocation and GCP service-account/IAM
 ### Continuation disposition
 
 Continue W1 by mapping the concrete workload issuer/verifier trust and reconciliation contract, the actual API/worker factory boundary, and the exact active Foundation permission/grant/scope bindings. Do not add automatic retries after unknown issuance or infer that this reference fix proves production issuance. Keep production runtime, KMS/HSM/key custody, Cloud Run IAM/resources, live secrets and deployment Owner-reserved. Independent W2–W5 work continues under the dependency classification already recorded; provider pilots remain PUBLIC-only/minimized and free-tier only under their separate prerequisites.
+
+
+## 16. Current-main refresh — PR #1658 (17 December 2026)
+
+- PR #1658 merged as `d3af58d9466e713a2d2bf4faf6e14ec2eda25e20`, based on main `4592f4b713a90ce2ded6f215fbd998c4806eeb33`. It updates `src/group_foundation/cloud_run_workload_identity.py` and `tests/test_cloud_run_workload_identity.py`.
+- The pre-issuer denial path now preserves the primary fail-closed exchange exception if the denial audit append also fails, adding only a bounded non-sensitive exception note and suppressing the secondary audit exception as the cause.
+- Added focused tests for denial-audit failure preserving the original AuthenticationError and malformed issuer return values remaining unclassified as a confirmed denial.
+- Exact-head PR checks on `def29bd7135c100e4e946e6799c3c9bdabe6faec` all passed: Workload Identity Contract Tests `49972380762`; W1 D05 AST Audit Producer Census `49972380726`; TIA DB2-L AST Census `49972380622`; Project Activity Ledger `49972380553`; Final Enterprise Batch Acceptance Tests `49972380671`.
+- Post-merge main checks passed: Project Activity Ledger `49972542421` and W1 D05 AST Audit Producer Census `49972542498`.
+- This is a bounded error-preservation and test-coverage increment only. It does not add stable issuance intent/idempotency, issuer status lookup, reconciliation, bearer recovery, retry, a state store, signer/verifier, production identity composition or deployment. Unknown issuance remains unresolved; do not retry automatically or treat this fix as W1 acceptance.
+- Current main at this refresh: `d3af58d9466e713a2d2bf4faf6e14ec2eda25e20`. W0 remains ACTIVE / NOT CLOSED; W1/#521 and DB2-L/#1358 remain OPEN; TIA Production remains BLOCKED/GATED.
+
+### Continuation disposition
+
+Continue W1 with source-grounded mapping of the concrete trusted issuer/verifier, runtime factory invocation, active permission catalogue/role/grant/scope bindings, and durable denial/recovery evidence. The issuance reconciliation semantics remain an Architecture/Security decision boundary under the existing production workload credential contract; do not invent an API, persistence model, key custody strategy or bearer escrow. Keep production runtime, Cloud Run IAM/resources, KMS/HSM/key custody, live secrets and deployment Owner-reserved.

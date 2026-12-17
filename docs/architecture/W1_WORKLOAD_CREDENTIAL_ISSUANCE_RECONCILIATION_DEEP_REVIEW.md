@@ -135,3 +135,10 @@ Re-read the above source and focused tests against the current-main snapshot use
 - `PRODUCTION_WORKLOAD_CREDENTIAL_ISSUER_VERIFIER_CONTRACT.md` §6 already requires fail-closed unknown-outcome handling and stable idempotency/reconciliation; §§7–8 distinguish fake conformance from production acceptance. The current implementation and tests do not yet satisfy that evidence bar.
 
 **Disposition:** the deep review preserves the first-pass findings from PR #752 and adds the concrete post-issue audit-misclassification window plus a candidate state model. That model is conceptual only. Do not add a parallel contract, issuance table, coordinator API, token escrow, idempotency-key format, cryptographic profile, signer, database, KMS/HSM or provider until Architecture/Security review the existing governing contract and approve the semantics. No runtime or production change is made by this review.
+
+
+## 10. Bounded reference fix — do not emit false denial after issuer entry (17 December 2026)
+
+The Cloud Run exchange now separates pre-issuance bootstrap/registration validation from the issuer side effect. It records a `denied` event only for failures before invoking the issuer. Once `InternalWorkloadCredentialIssuer.issue(...)` is entered, issuer exceptions, malformed returned credentials, and post-issuance `issued` audit failures propagate without appending a contradictory `denied` event. Focused tests cover an issuer timeout and a post-issue audit-sink failure.
+
+This is a narrow correction to the reference boundary's audit classification; it does **not** solve unknown issuance. The current Protocol still has no stable request/idempotency correlation, status lookup, reconciliation or safe bearer recovery. The caller may still not know whether a credential was committed. No new state store, API, issuer behavior, token escrow, cryptographic profile, production adapter or retry is introduced. The existing production contract's UNKNOWN/reconciliation requirement remains unsatisfied; W1/#521 remains OPEN.

@@ -416,6 +416,55 @@ class FakeIdempotentWorkloadIssuer:
             entry = self._entries[request_id]
             entry["state"] = state
 
+    def set_pending_state(self, request_id):
+        with self._lock:
+            self._entries[request_id]["state"] = TestIssuanceState.PENDING
+
+
+class TestOnlyIssuancePending(RuntimeError):
+    """A durable issuer intent is pending; no second issue call is permitted."""
+
+
+class TestOnlyIssuanceUnknown(RuntimeError):
+    """Issuer status is not authoritative; creation/retry remains blocked."""
+
+
+class TestOnlyIssuanceCoordinator:
+    """Test-only caller choreography for the reviewed idempotency/status contract.
+
+    This is deliberately not wired to CloudRunWorkloadCredentialExchange or src/.
+    It models only how a future separately approved caller must reconcile a stable
+    caller-held request ID and immutable claims fingerprint.
+    """
+
+    @staticmethod
+    def issue_or_reconcile(issuer, request):
+        status = issuer.get_status(request.request_id, request.claims_fingerprint)
+        if (
+            not isinstance(status, TestIssuanceStatus)
+            or status.request_id != request.request_id
+            or status.claims_fingerprint != request.claims_fingerprint
+        ):
+            raise TestIdempotencyConflict("Issuer status does not match the immutable request")
+        if status.state in {
+            TestIssuanceState.NOT_FOUND_AUTHORITATIVE,
+            TestIssuanceState.ISSUED,
+        }:
+            # NOT_FOUND permits the first create; ISSUED permits only the issuer's
+            # native re-delivery of the exact same credential for this same intent.
+            return issuer.issue_once(request)
+        if status.state is TestIssuanceState.PENDING:
+            raise TestOnlyIssuancePending("Issuer intent is pending; do not create another")
+        if status.state is TestIssuanceState.OUTCOME_UNKNOWN:
+            raise TestOnlyIssuanceUnknown("Issuer status is unknown; do not retry or create another")
+        if status.state in {
+            TestIssuanceState.FAILED_FINAL,
+            TestIssuanceState.REVOKED,
+            TestIssuanceState.EXPIRED,
+        }:
+            raise TestIssuerTerminalState("Terminal issuer intent cannot be re-delivered")
+        raise TestIdempotencyConflict("Issuer returned an unsupported issuance state")
+
 
 class TestOnlyIdempotentIssuerContractTests(unittest.TestCase):
     def test_repeated_same_request_returns_same_credential_once(self):
@@ -509,6 +558,60 @@ class TestOnlyIdempotentIssuerContractTests(unittest.TestCase):
                 with self.assertRaises(TestIssuerTerminalState):
                     issuer.issue_once(request)
                 self.assertEqual(1, issuer.issue_count)
+
+    def test_reconciliation_creates_only_after_authoritative_not_found(self):
+        issuer = FakeIdempotentWorkloadIssuer()
+        request = _test_issuance_request()
+
+        credential = TestOnlyIssuanceCoordinator.issue_or_reconcile(issuer, request)
+
+        self.assertEqual("test-only-bearer:request-001", credential)
+        self.assertEqual(1, issuer.issue_count)
+
+    def test_commit_then_lost_response_is_reconciled_by_same_intent(self):
+        issuer = FakeIdempotentWorkloadIssuer(lose_first_response=True)
+        request = _test_issuance_request()
+
+        with self.assertRaisesRegex(TimeoutError, "lost response"):
+            TestOnlyIssuanceCoordinator.issue_or_reconcile(issuer, request)
+
+        recovered = TestOnlyIssuanceCoordinator.issue_or_reconcile(issuer, request)
+
+        self.assertEqual("test-only-bearer:request-001", recovered)
+        self.assertEqual(1, issuer.issue_count)
+
+    def test_unknown_status_never_triggers_an_issue_attempt(self):
+        issuer = FakeIdempotentWorkloadIssuer(status_available=False)
+        request = _test_issuance_request()
+
+        with self.assertRaises(TestOnlyIssuanceUnknown):
+            TestOnlyIssuanceCoordinator.issue_or_reconcile(issuer, request)
+
+        self.assertEqual(0, issuer.issue_count)
+
+    def test_pending_status_never_triggers_an_issue_attempt(self):
+        issuer = FakeIdempotentWorkloadIssuer()
+        request = _test_issuance_request()
+        issuer.issue_once(request)
+        issuer.set_pending_state(request.request_id)
+        issuer.issue_count = 0
+
+        with self.assertRaises(TestOnlyIssuancePending):
+            TestOnlyIssuanceCoordinator.issue_or_reconcile(issuer, request)
+
+        self.assertEqual(0, issuer.issue_count)
+
+    def test_terminal_status_never_triggers_re_delivery(self):
+        issuer = FakeIdempotentWorkloadIssuer()
+        request = _test_issuance_request()
+        issuer.issue_once(request)
+        issuer.set_terminal_state(request.request_id, TestIssuanceState.REVOKED)
+        issuer.issue_count = 0
+
+        with self.assertRaises(TestIssuerTerminalState):
+            TestOnlyIssuanceCoordinator.issue_or_reconcile(issuer, request)
+
+        self.assertEqual(0, issuer.issue_count)
 
 
 if __name__ == "__main__":

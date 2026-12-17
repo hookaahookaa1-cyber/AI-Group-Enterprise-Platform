@@ -216,7 +216,7 @@ The previous 25% / 42% / 32% figures remain provisional and low–medium confide
 
 Current main: `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a`. PR #1625 fixed the trusted identity read transaction lifecycle; PR #1629 removed the facade-owned transaction and `allow_staged=True` from standalone `check_scope_access_as()`. Standalone authorization now rejects caller-owned transactions and requires default `allow_staged=False` / durable COMMITTED audit.
 
-Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`, TIA excluded); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
+Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: PostgreSQL 519 passed (`49881699151`); Final Enterprise Batch 1,055 passed, 0 failures/errors/skips (`49881699559`; selected TIA API/schema/contract modules included; the final one-shot D01–D09 acceptance sub-suite excludes TIA); Activity Ledger `49881699185`; DB2-L AST `49881699339`; W1 D05 AST `49881699182`; Workload Auth `49881699278`; EC-06 `49881699198`. Post-merge W1 D05 census `49882275792` and Activity Ledger `49882275641` succeeded.
 
 #1623 closed unmerged; #1625 and #1629 merged. W1 remains OPEN/BLOCKING W2; no production protected-operation UoW, production composition, full injected-binding closure, denial durability or independent audit recovery is claimed.
 
@@ -226,3 +226,11 @@ Exact-head checks on #1629 head `b0b7b22318d7232630cfe7f748b73cc273a466dc`: Post
 W1 D05 AST/source census v5 records 43 `require_scope` source calls across 37 files, including 38 injected authorizer Protocol calls. The constructor scan found 194 direct-name candidates across 38 classes, but only three source constructor candidates, all inside an uncalled `build_foundation_group_tool_broker` factory; all 38 classes have test/reference constructors, and `FoundationApplication` itself has test/reference construction only. Six injected `AccessController.require` callers and all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE. Post-merge W1 D05 census `49882275792` passed.
 
 No production source callsite opts into STAGED. The adapters and tests exist, but there is no proven production protected operation that places both the business write and Foundation audit event in the same caller-owned Workforce UoW. Next W1 work must prove the Group API/worker composition root, bind the injected authorizers and active permission IDs, choose one concrete protected operation, and test committed/staged/denial/lost-ack/rollback/restart/recovery behavior. Do not create a generic callback API or widen STAGED by repository type alone.
+
+
+---
+## PR #1631 candidate-promotion authorization ordering — current-main clarification
+
+PR #1631 merged as `a38e4c97a163139524a197c31ff9355147f3e514`. In `TIAApplication.decide_discovery_candidate_as()`, the standalone `tia.counterparty.create` Foundation authorization check now occurs before opening the candidate-promotion write transaction. Candidate status transition, counterparty creation and TIA audit remain atomic in the write UoW. The API test Foundation double rejects authorization while its SQLite connection is already in a transaction.
+
+Exact-head evidence recorded for #1631: TIA Operational Acceptance 49 passed (`49884929968`); Final Enterprise Batch 1,055 passed (`49884929985`); PostgreSQL Conformance 519 passed (`49884930437`); TIA DB2-L AST (`49884930507`); W1 D05 AST (`49884930075`); Project Activity Ledger (`49884930244`). Post-merge W1 D05 AST (`49885281893`) and Activity Ledger (`49885281905`) passed. The overall Final Enterprise Batch includes selected TIA API/schema/contract tests; its final one-shot D01–D09 acceptance sub-suite excludes TIA. This is an internal authorization-ordering correction, not production activation; W1/#521, DB2-L/#1358 and TIA Production/#455 remain open/gated.

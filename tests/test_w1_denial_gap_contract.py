@@ -237,9 +237,11 @@ class DenialGapContractTests(unittest.TestCase):
         first = registry.create(self.request())
         wrong_scope = registry.create(self.request(business_id="BUS-OTHER"))
         wrong_failure = registry.create(self.request(failure_code="append_rejected"))
+        wrong_family = registry.create(self.request(source_family="FND_003_011"))
 
         self.assertEqual(wrong_scope.status, TestOnlyGapStatus.CONFLICT)
         self.assertEqual(wrong_failure.status, TestOnlyGapStatus.CONFLICT)
+        self.assertEqual(wrong_family.status, TestOnlyGapStatus.CONFLICT)
         self.assertEqual(registry.get(first.source_event_id).business_id, "BUS-1")
 
     def test_scope_tuple_rules_cover_group_company_business_and_unresolved_target(self):

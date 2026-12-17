@@ -219,9 +219,11 @@ def register_tia_request_routes(app, tia_application) -> None:
                 if outcome.idempotent_replay:
                     response.status_code = 200
                     return {
-                        "request_id": outcome.request.request_id,
+                        "request_id": outcome.request_id,
                         "idempotent_replay": True,
                     }
+                if outcome.request is None:
+                    raise RuntimeError("created TIA request outcome is missing its record")
                 return {
                     **_request_payload(outcome.request),
                     "idempotent_replay": False,

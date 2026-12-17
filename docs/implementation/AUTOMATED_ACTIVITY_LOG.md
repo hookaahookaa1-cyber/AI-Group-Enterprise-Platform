@@ -16874,3 +16874,11 @@
 - Merge commit: 5a66ac3c731c69c4696d2989c8d4294b8f058a1f
 
 <!-- activity-event:pull_request:synchronize:5878739130:c29056e62c05c328e18d413425b35a8e157ba8f1 -->
+
+## 2026-12-17T03:17:44.670Z — Push to refs/heads/docs/tia-owner-checkpoint-free-first-parallel-work-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7c4b4e1d747` docs(agent): make TIA startup checkpoint-first and authority-aware
+
+<!-- activity-event:push:d7c4b4e1d7472d8d8d68cd0123156eb732278be6 -->

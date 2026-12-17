@@ -65,6 +65,7 @@ Snapshot date: **17 December 2026**. The linked Owner checkpoint contains the de
 - PR #1648: merged as `4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`; exact-head Project Activity Ledger `49966594444`, Final Enterprise Batch `49966576734` and Activity Ledger `49966576771` passed; post-merge Activity Ledger `49968026360` passed. No post-merge Final Enterprise run was returned.
 - PR #1649: merged as `7b52ebbffd0030b1170075f48d6a1289d96654e5`; post-merge Project Activity Ledger `49968386336` passed.
 - PR #1650: merged as `8bfe49a007d08681a5ad275cc4d1571291579359`; all eight exact-head workflows passed, including PostgreSQL Persistence Conformance (536 tests), D05 AST census, TIA Operational Acceptance, DB2-L AST census, EC-06, workload-auth tests, Final Enterprise Batch and Activity Ledger. Post-merge Project Activity Ledger runs `49969269914` and `49969297250` and W1 D05 AST Census `49969269951` all passed.
+- PR #1651 and #1652: merged; #1652 corrected the runtime-entrypoint revalidation and checkpoint/quick-start/handover. PR #1653: merged as `b99fddda42b23747867c392859f29032ca542d2f` (README-only runtime-entrypoint correction); post-merge Project Activity Ledger run `49969845243` passed. Current main at this refresh is `b99fddda42b23747867c392859f29032ca542d2f`.
 
 Do not treat these snapshot states or prior run results as current until refreshed.
 

@@ -286,3 +286,40 @@ Continue W1 with source-grounded mapping of the concrete trusted issuer/verifier
 - This proves only the deterministic in-memory fake's contract behavior. The fake is not imported by `src/`, not wired to `CloudRunWorkloadCredentialExchange`, and does not prove production issuer durability, distributed idempotency, status lookup, bearer recovery, key custody or deployed workload identity. The production-facing `InternalWorkloadCredentialIssuer.issue(...)` Protocol is unchanged.
 - Next W1 action: continue exact source mapping of the actual API/worker composition boundary and Foundation identity/permission/grant bindings. Keep production issuance integration gated pending the real issuer and Owner-reserved provider/key-custody/retention decisions.
 - Current main at this refresh: `29611dcbef7df3b97595a25f56882e507fc09224`. W1/#521 remains OPEN; W0 ACTIVE / NOT CLOSED; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED.
+
+
+## 19. TIA scoped request-create idempotency — PR #1665 merged (17 December 2026)
+
+### Delivery and recovery
+
+- The original PR #1664 was closed without merge. Its final commit `cad0d12fdc010b87dd82f16c667f5eb46b1aa6b2` removed 1,354 files and 277,285 lines; it was not safe to merge.
+- The useful work was recovered from the last intact commit before that deletion and reconstructed on a fresh branch from current main. The clean PR changed exactly seven intended files (533 additions / 15 deletions), with no mass deletions.
+- PR #1665 merged to main as `907f633d06437f75275c2aa344a00355a99391e1`.
+
+### Implemented behavior
+
+- Optional `Idempotency-Key` for `POST /api/v1/tia/requests`, scoped to authenticated employee + exact Group/Company/Business + `tia.request.create`.
+- Versioned canonical SHA-256 fingerprint and deterministic `REQ-` + 32 uppercase hex (128-bit) identifier; no-header callers retain legacy random IDs.
+- Exact replay re-authorizes and verifies stored scope, creator and payload; returns only the original request ID and emits no second TIA create-action event. Changed payload or mismatched stored identity/scope returns 409.
+- Duplicate-key races are isolated in a nested savepoint, preserving the staged authorization receipt in the outer caller-owned UoW while replay is reconciled.
+- Raw key and transient digest are not persisted or logged. No schema/table/migration, permission, audit action, provider, deployment or production activation was introduced.
+
+### Exact-head validation
+
+All six PR #1665 exact-head workflows passed on `4a0a5746a9cc0667850146220b2a6c12157d1a95`:
+- Project Activity Ledger `49981916269`.
+- W1 D05 AST Audit Producer Census `49981916301`.
+- Final Enterprise Batch Acceptance Tests `49981916259`.
+- TIA DB2-L AST Census `49981916305`.
+- TIA PostgreSQL Persistence Conformance `49981916265`.
+- TIA Operational Acceptance `49981916273`.
+
+The post-merge lookup on merge commit `907f633d06437f75275c2aa344a00355a99391e1` returned no push workflow runs. Therefore exact-head PR CI is PASS; post-merge CI is NOT RETURNED / NOT CLAIMED.
+
+### Remaining gates and next action
+
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 OPEN; W2 BLOCKED / NOT ACCEPTED; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED.
+- Continue targeted W1 source mapping of the concrete API/worker factory boundary, Foundation trusted identity, active permission catalogue/grant/scope bindings and denial durability/recovery. The portable launchers exist; no concrete in-repository production factory caller has been established. External deployment wiring remains UNKNOWN.
+- Do not create duplicate launchers, select/activate a production issuer or provider, widen permissions, migrate Agent/Runtime stores, deploy, or perform external/paid actions without the applicable gate.
+
+Current main at this checkpoint: `907f633d06437f75275c2aa344a00355a99391e1`.

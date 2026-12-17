@@ -198,3 +198,17 @@ This is one test-proven protected-operation slice, not W1 closure. It does not p
 No permission catalogue or grant was mutated by PR #1650. Its test fixture seeds the exact permission/grant only in a disposable PostgreSQL schema. The STAGED opt-in remains limited to `tia.request.create` through this one callsite; denial/not-found never accept STAGED and durable denial visibility remains OPEN.
 
 Next: identify the actual production API/worker composition root and bind its trusted workload identity, Foundation implementation, permission catalogue and scope. Then extend the same proven UoW pattern only to a second concrete protected operation after its exact caller and audit policy are proven. Keep W1/#521 OPEN until the common Foundation and recovery requirements are met.
+
+
+## 13. Runtime-entrypoint reconciliation — 17 December 2026
+
+The 16 December API/runtime revalidation had a stale launcher statement. Current-main source inspection confirms the portable process runners are already implemented and merged:
+- `ai-group-api` → `ai_group_api.runner:main`; requires `AI_GROUP_API_FACTORY=module:callable`, starts Uvicorn and never falls back to the health-only module app.
+- `ai-group-tia-worker` → `tia.agents.worker_runner:main`; requires `AI_GROUP_TIA_WORKER_FACTORY=module:callable`, with `worker.run_once` and `close()` contract, bounded polling and graceful batch-boundary shutdown.
+- `build_postgres_tia_composition` is a reusable HTTP composition helper that binds eleven TIA business repositories to the exact caller-owned Foundation PostgreSQL connection; only test callers were found, not a non-test production factory caller.
+
+Therefore, do not create duplicate launchers or process lifecycle code. The remaining missing layer is the concrete trusted API/worker factory and its Foundation identity, permission/grant, PostgreSQL persistence and Agent/Runtime dependencies. No concrete production factory definitions/callers for `AI_GROUP_API_FACTORY` or `AI_GROUP_TIA_WORKER_FACTORY` were found in bounded source searches. External deployment wiring remains UNKNOWN, not assumed absent.
+
+The portable runners are process shells; they do not create database stores, Foundation identity, permission grants, audit sinks or providers. The default `src/ai_group_api/app.py::app` remains health/OpenAPI only. TIA Agent Runtime remains SQLite reference; PostgreSQL Agent/Runtime composition remains DB2-L/#1358 OPEN.
+
+The detailed current-main correction is in `docs/implementation/W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md` Section 7. The intended runtime target remains Cloud Run under ADR-003; GCP resources, IAM/service accounts, live secrets, billing and deployment/cutover remain Owner-reserved. This source reconciliation does not close W1/#521 or production gates.

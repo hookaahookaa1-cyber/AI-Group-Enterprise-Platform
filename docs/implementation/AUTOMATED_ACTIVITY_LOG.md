@@ -20202,3 +20202,13 @@
 - First line: Superseded by the clean current-main replacement PR #1677, merged as `94b127c0afa6212ff8cce8ebaab29d0af4d1054d` after exact-head Project Activity Ledger and Final Enterprise Batch Acceptance both passed on head `b3c501522bcc90f6a07fde82da8b
 
 <!-- activity-event:comment:7816387998 -->
+
+## 2026-12-17T18:26:19.542Z — PR #958 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/958#issuecomment-7816411186
+- First line: Superseded; closing without merge. This one-file F-01–F-04/F-06 test-design subset overlaps the broader #950 findings/test-design package. Its core current-main issues are now represented in the maintained W1 D05 source/action reconciliatio
+
+<!-- activity-event:comment:7816411186 -->

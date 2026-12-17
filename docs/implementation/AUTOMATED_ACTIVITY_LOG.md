@@ -17270,3 +17270,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49968706948:1:success -->
+
+## 2026-12-17T03:35:10.675Z — PR #1650 edited: feat(tia): stage request-create authorization in shared Foundation UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 244b9d2a9ef35d5fa9905545d3a73ab870d845f2
+- Base: main
+- Merged: false
+- Merge commit: bda820fbc5ed8b2261e0bb7a587b1e234e8d2c03
+
+<!-- activity-event:pull_request:edited:5879137565:244b9d2a9ef35d5fa9905545d3a73ab870d845f2 -->

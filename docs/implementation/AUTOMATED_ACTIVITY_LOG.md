@@ -20717,3 +20717,11 @@
 - First line: Superseded by current-main successor #1681, now merged as dcccc839ad81af5164f875bd9d0d161d64a0969d. This first replacement branch was based on the pre-#1679 main and was closed without merge; #1681 is the canonical merged replacement.
 
 <!-- activity-event:comment:7817044275 -->
+
+## 2026-12-17T18:50:11.398Z — Push to refs/heads/docs/w1-ec01-workload-exchange-current-main-delta-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `935019c57a84` docs(w1): rebase EC-01 workload exchange delta on main
+
+<!-- activity-event:push:935019c57a84b382bac73041c18a4ff35ce0b888 -->

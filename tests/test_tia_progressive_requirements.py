@@ -87,6 +87,17 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
                 occurred_at="2026-12-15T22:00:00Z",
             )
 
+    def test_expected_version_rejects_non_integer_values(self):
+        request = sample_request(product=ProductRequirements("Polish Apples"))
+        for invalid_version in (1.0, True, "1"):
+            with self.subTest(expected_version=invalid_version):
+                with self.assertRaisesRegex(ValueError, "expected_version must be an integer"):
+                    apply_requirement_updates(
+                        request, expected_version=invalid_version,
+                        changes={"variety": "Gala"},
+                        occurred_at="2026-12-15T22:00:00Z",
+                    )
+
     def test_changing_an_existing_requirement_requires_reason_or_evidence_reference(self):
         request = sample_request(product=ProductRequirements(
             "Polish Apples", other_requirements=("tia.requirement.variety=Gala",),

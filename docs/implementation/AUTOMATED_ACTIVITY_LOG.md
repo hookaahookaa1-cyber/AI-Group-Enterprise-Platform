@@ -21059,3 +21059,13 @@
 - First line: EC-05 policy-authority crosswalk completed and merged via PR #1686 (`b1375e3f39bc8b1d3157a0ffbc9f7c64375e6035`). Exact-head Final Enterprise Batch Acceptance run 50132986174 and Project Activity Ledger run 50132986236 both passed.
 
 <!-- activity-event:comment:7817369017 -->
+
+## 2026-12-17T19:02:42.445Z — PR #904 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/904#issuecomment-7817371634
+- First line: Additional policy-authority correction from current-main PR #1686 (merged as `b1375e3f39bc8b1d3157a0ffbc9f7c64375e6035`): DEC-TIA-DATA-001 explicitly rejects uploader/creator exclusivity as the general resource-access rule. A valid Agent sh
+
+<!-- activity-event:comment:7817371634 -->

@@ -47,6 +47,37 @@ describe("TIA workspace API security", () => {
     expect(JSON.parse(String(options.body))).toEqual(requestPayload);
   });
 
+  it("reads stage-specific product requirements without a mutation or CSRF header", async () => {
+    const assessment = {
+      request_id: "REQ-1", request_version: 3, product_family: "apples",
+      stage: "product_matching", is_ready_for_stage: false,
+      missing_fields: ["variety", "packaging"],
+      clarification_questions: ["Which variety?", "What packaging is required?"],
+    };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => assessment,
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(tiaApi.productRequirements("REQ/1", "BUS 1", "product_matching"))
+      .resolves.toEqual(assessment);
+
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/requests/REQ%2F1/product-requirements?business_id=BUS%201&stage=product_matching");
+    expect(options.method).toBe("GET");
+    expect(options.credentials).toBe("same-origin");
+    expect(new Headers(options.headers).get("x-csrf-token")).toBeNull();
+    expect(options.body).toBeUndefined();
+  });
+
+  it("surfaces exact-Business authorization denial for product requirement reads", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 403 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(tiaApi.productRequirements("REQ-1", "BUS-OTHER", "product_matching"))
+      .rejects.toThrow(/not authorized to read this request or Business scope/);
+  });
+
   it("keeps candidate decisions inside the exact request and Business scope", async () => {
     vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
     const fetchMock = vi.fn().mockResolvedValue({

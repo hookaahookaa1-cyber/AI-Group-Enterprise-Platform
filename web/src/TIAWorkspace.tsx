@@ -1,5 +1,8 @@
 import { FormEvent, useState } from "react";
-import { tiaApi, TIADiscoveryCandidate, TIATradeRequest, TIATradeRequestInput } from "./api";
+import {
+  tiaApi, TIADiscoveryCandidate, TIAProductRequirementsAssessment,
+  TIAProductRequirementsStage, TIATradeRequest, TIATradeRequestInput,
+} from "./api";
 import TIACommercialWorkflow from "./TIACommercialWorkflow";
 
 const split = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
@@ -17,6 +20,10 @@ export default function TIAWorkspace() {
   const [requests, setRequests] = useState<TIATradeRequest[]>([]);
   const [selected, setSelected] = useState<TIATradeRequest | null>(null);
   const [discovery, setDiscovery] = useState<TIADiscoveryCandidate[]>([]);
+  const [productAssessment, setProductAssessment] = useState<TIAProductRequirementsAssessment | null>(null);
+  const [assessmentStage, setAssessmentStage] = useState<TIAProductRequirementsStage>("product_matching");
+  const [assessmentLoading, setAssessmentLoading] = useState(false);
+  const [assessmentError, setAssessmentError] = useState("");
   const [counterpartyId, setCounterpartyId] = useState<string | null>(null);
   const [counterpartyName, setCounterpartyName] = useState("");
   const [title, setTitle] = useState("");
@@ -43,7 +50,8 @@ export default function TIAWorkspace() {
       const result = await tiaApi.requests(business);
       setRequests(result.items);
       if (selected && !result.items.some(item => item.request_id === selected.request_id)) {
-        setSelected(null); setDiscovery([]); setCounterpartyId(null); setCounterpartyName("");
+        setSelected(null); setDiscovery([]); setProductAssessment(null); setAssessmentError("");
+        setCounterpartyId(null); setCounterpartyName("");
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to load TIA requests.");
@@ -70,7 +78,8 @@ export default function TIAWorkspace() {
       setTitle(""); setProductName(""); setGrade(""); setSupplierCountries("");
       setOriginCountries(""); setTargetCountries(""); setTransitCountries("");
       setBuyerCountry(""); setDestinationCountry(""); setDestinationPorts("");
-      setSelected(created); setDiscovery([]); setCounterpartyId(null); setCounterpartyName("");
+      setSelected(created); setDiscovery([]); setProductAssessment(null); setAssessmentError("");
+      setCounterpartyId(null); setCounterpartyName("");
       const result = await tiaApi.requests(businessId.trim());
       setRequests(result.items);
       setNotice(`Request ${created.request_id} created in Foundation-authorized Business scope.`);
@@ -79,15 +88,42 @@ export default function TIAWorkspace() {
     } finally { setLoading(false); }
   }
 
-  async function openRequest(item: TIATradeRequest) {
-    setSelected(item); setDiscovery([]); setCounterpartyId(null); setCounterpartyName(""); setError(""); setNotice("");
-    setLoading(true);
+  async function loadProductAssessment(item: TIATradeRequest, stage: TIAProductRequirementsStage) {
+    setAssessmentStage(stage);
+    setAssessmentLoading(true);
+    setAssessmentError("");
     try {
-      const result = await tiaApi.discoveryCandidates(item.request_id, item.scope.business_id);
-      setDiscovery(result.items);
+      setProductAssessment(await tiaApi.productRequirements(item.request_id, item.scope.business_id, stage));
     } catch (reason) {
+      setProductAssessment(null);
+      setAssessmentError(reason instanceof Error ? reason.message : "Unable to assess product requirements.");
+    } finally { setAssessmentLoading(false); }
+  }
+
+  async function openRequest(item: TIATradeRequest) {
+    setSelected(item); setDiscovery([]); setProductAssessment(null);
+    setAssessmentStage("product_matching"); setAssessmentError("");
+    setCounterpartyId(null); setCounterpartyName(""); setError(""); setNotice("");
+    setLoading(true);
+    setAssessmentLoading(true);
+    const [candidateResult, assessmentResult] = await Promise.allSettled([
+      tiaApi.discoveryCandidates(item.request_id, item.scope.business_id),
+      tiaApi.productRequirements(item.request_id, item.scope.business_id, "product_matching"),
+    ]);
+    if (candidateResult.status === "fulfilled") {
+      setDiscovery(candidateResult.value.items);
+    } else {
+      const reason = candidateResult.reason;
       setError(reason instanceof Error ? reason.message : "Unable to load discovery candidates.");
-    } finally { setLoading(false); }
+    }
+    if (assessmentResult.status === "fulfilled") {
+      setProductAssessment(assessmentResult.value);
+    } else {
+      const reason = assessmentResult.reason;
+      setAssessmentError(reason instanceof Error ? reason.message : "Unable to assess product requirements.");
+    }
+    setAssessmentLoading(false);
+    setLoading(false);
   }
 
   async function decide(item: TIADiscoveryCandidate, decision: "accept" | "reject") {
@@ -163,6 +199,54 @@ export default function TIAWorkspace() {
         <span>Ports: {selected.destination_ports.join(", ") || "Not specified"}</span>
         <span>Open questions: {selected.completeness.open_questions.length}</span>
       </div>
+      <section className="tia-product-requirements" aria-labelledby="tia-product-requirements-heading">
+        <div className="section-heading">
+          <div>
+            <h2 id="tia-product-requirements-heading">Progressive product requirements</h2>
+            <p>Read-only product-family assessment. Operational module readiness is assessed separately.</p>
+          </div>
+          <span className="pill">Read only</span>
+        </div>
+        <div className="tia-assessment-controls">
+          <label htmlFor="tia-assessment-stage">Assessment stage</label>
+          <select
+            id="tia-assessment-stage"
+            value={assessmentStage}
+            disabled={assessmentLoading}
+            onChange={event => void loadProductAssessment(
+              selected, event.target.value as TIAProductRequirementsStage,
+            )}
+          >
+            <option value="initial_discovery">Initial discovery</option>
+            <option value="product_matching">Product matching</option>
+            <option value="commercial_qualification">Commercial qualification</option>
+          </select>
+        </div>
+        {assessmentLoading && <div className="loading">Assessing product requirements…</div>}
+        {assessmentError && <div className="error" role="alert"><b>Assessment unavailable</b><span>{assessmentError}</span></div>}
+        {productAssessment && <div className="tia-assessment-results" aria-live="polite">
+          <div className="tia-assessment-summary">
+            <span>Product family: <b>{productAssessment.product_family}</b></span>
+            <span>Request version: <b>v{productAssessment.request_version}</b></span>
+            <span className="pill">{productAssessment.is_ready_for_stage ? "Ready for stage" : "Missing information"}</span>
+          </div>
+          <div className="tia-assessment-lists">
+            <div className="tia-assessment-list">
+              <h3>Missing fields</h3>
+              {productAssessment.missing_fields.length
+                ? <ul>{productAssessment.missing_fields.map(field => <li key={field}>{field}</li>)}</ul>
+                : <p>No missing fields for this stage were identified.</p>}
+            </div>
+            <div className="tia-assessment-list">
+              <h3>Clarification questions</h3>
+              {productAssessment.clarification_questions.length
+                ? <ul>{productAssessment.clarification_questions.map(question => <li key={question}>{question}</li>)}</ul>
+                : <p>No clarification questions for this stage.</p>}
+            </div>
+          </div>
+          <p className="coverage-boundary">This assessment does not edit the request or infer product classifications, specifications, origin, customs codes or regulatory eligibility.</p>
+        </div>}
+      </section>
       {!discovery.length ? <div className="empty">No discovery candidates are available for this request. No live discovery is initiated by this view.</div> :
         <div className="table-wrap"><table className="tia-candidate-table"><thead><tr><th>Candidate</th><th>Country / roles</th><th>Source</th><th>Status</th><th>Review</th></tr></thead><tbody>
           {discovery.map(item => <tr key={item.candidate_id}>

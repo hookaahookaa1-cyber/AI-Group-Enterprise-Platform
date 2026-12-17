@@ -83,3 +83,20 @@
 .tia-report details{margin-top:14px;border-top:1px solid #30435e;padding-top:12px}
 .tia-report summary{cursor:pointer;color:#dbe7f7;font-size:11px}
 .tia-report pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:560px;overflow:auto;background:#0b1421;padding:14px;border-radius:7px;color:#c4d0e0;font-size:10px;line-height:1.6}
+
+
+.tia-product-requirements{margin:18px 0 24px;padding:16px;background:#101b2b;border:1px solid #263750;border-radius:10px}
+.tia-assessment-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}
+.tia-assessment-controls label{display:flex;flex-direction:column;gap:7px;color:#91a3bc;font-size:11px}
+.tia-assessment-controls select{min-width:220px;background:#0f1a2a;border:1px solid #30435e;color:#e8edf6;padding:10px 11px;border-radius:7px;font:inherit;font-size:12px}
+.tia-assessment-controls select:focus{outline:2px solid #4c88ed;outline-offset:1px}
+.tia-assessment-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tia-assessment-summary>span:not(.pill){font-size:10px;color:#b8c7dc;padding:8px 10px;background:#142033;border:1px solid #263750;border-radius:7px}
+.tia-assessment-summary b{color:#edf3fc}
+.tia-assessment-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tia-assessment-list{min-width:0;padding:13px;background:#142033;border:1px solid #263750;border-radius:8px}
+.tia-assessment-list h3{font-size:11px;color:#dce8fa;margin:0 0 9px}
+.tia-assessment-list ul{margin:0;padding-left:18px;color:#c4d0e0;font-size:11px;line-height:1.6}
+.tia-assessment-list li{margin:4px 0;overflow-wrap:anywhere}
+.tia-assessment-list p{margin:0;color:#91a3bc;font-size:11px;line-height:1.5}
+@media(max-width:650px){.tia-assessment-lists{grid-template-columns:1fr}.tia-assessment-controls select{width:100%}}

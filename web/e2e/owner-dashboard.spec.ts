@@ -211,6 +211,17 @@ test("loads scoped TIA requests and discovery candidates without triggering live
       }),
     }),
   );
+  await page.route("**/api/v1/tia/requests/REQ-MVP-1/product-requirements?business_id=BUS-1&stage=product_matching", route =>
+    route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        request_id: "REQ-MVP-1", request_version: 1, product_family: "crude_fish_oil",
+        stage: "product_matching", is_ready_for_stage: false,
+        missing_fields: ["grade_or_intended_use", "epa_dha_min_pct", "ffa_max_pct", "totox_max"],
+        clarification_questions: ["Confirm the required grade and intended use.", "What minimum EPA+DHA percentage is required?"],
+      }),
+    }),
+  );
   await page.goto("/");
   await page.getByRole("button", { name: "TIA trade workspace" }).click();
   await page.getByLabel("Group ID").fill("GRP-1");
@@ -221,6 +232,9 @@ test("loads scoped TIA requests and discovery candidates without triggering live
   await page.getByRole("button", { name: /REQ-MVP-1/ }).click();
   await expect(page.getByText("Andes Marine Oils")).toBeVisible();
   await expect(page.getByText("Synthetic source fixture")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Progressive product requirements" })).toBeVisible();
+  await expect(page.getByText("epa_dha_min_pct", { exact: true })).toBeVisible();
+  await expect(page.getByText("What minimum EPA+DHA percentage is required?")).toBeVisible();
   await expect(page.getByRole("button", { name: "Accept" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reject" })).toBeVisible();
 });

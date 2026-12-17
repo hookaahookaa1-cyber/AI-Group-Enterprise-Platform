@@ -49,6 +49,22 @@ export type TIAResearchCoverageResponse = {
   }[];
 };
 
+export type TIAProductRequirementsStage =
+  | "initial_discovery"
+  | "product_matching"
+  | "commercial_qualification"
+  | "operational_analysis";
+
+export type TIAProductRequirementsAssessment = {
+  request_id: string;
+  request_version: number;
+  product_family: string;
+  stage: TIAProductRequirementsStage;
+  is_ready_for_stage: boolean;
+  missing_fields: string[];
+  clarification_questions: string[];
+};
+
 async function get<T>(path: string, statusMessages: Partial<Record<number, string>> = {}): Promise<T> {
   const response = await fetch(path, {
     method: "GET", credentials: "same-origin", cache: "no-store",
@@ -159,6 +175,18 @@ export const tiaApi = {
     ),
   createRequest: (payload: TIATradeRequestInput) =>
     post<TIATradeRequest>("/api/v1/tia/requests", payload),
+  productRequirements: (
+    requestId: string, businessId: string,
+    stage: TIAProductRequirementsStage = "initial_discovery",
+  ) =>
+    get<TIAProductRequirementsAssessment>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/product-requirements?business_id=${encodeURIComponent(businessId)}&stage=${encodeURIComponent(stage)}`,
+      {
+        401: "Sign in with an authorized Foundation session to assess product requirements.",
+        403: "The current session is not authorized to read this request or Business scope.",
+        404: "The TIA product-requirements API is not mounted in this environment.",
+      },
+    ),
   discoveryCandidates: (requestId: string, businessId: string) =>
     get<{ items: TIADiscoveryCandidate[]; count: number }>(
       `/api/v1/tia/requests/${encodeURIComponent(requestId)}/discovery-candidates?business_id=${encodeURIComponent(businessId)}&limit=200`,

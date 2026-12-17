@@ -60,17 +60,17 @@ Snapshot date: **17 December 2026**. The linked Owner checkpoint contains the de
 - TIA Production / Issue #455: OPEN / GATED.
 - Model routing / Issue #417: OPEN.
 - PR #1644: merged.
-- PR #1647: open, not merged; its last recorded exact-head CI passed, but its PR body needs the stale “CI pending” statement corrected and current head/checks refreshed.
+- PR #1647: merged as `01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`; six exact-head workflows passed (runs `49916319001`, `49916319388`, `49916318915`, `49916319318`, `49916319191`, `49916318905`); post-merge Activity Ledger `49968116223` and W1 D05 AST Census `49968116314` passed.
 - PR #1633: open, not merged; known divergent/stale branch. Do not use it as a base or merge wholesale.
-- PR #1648: this documentation checkpoint branch/PR is open. The two workflows on its prior head `39b66f7a870548f028d54b9bae4b4998aeb5f417` (Project Activity Ledger and Final Enterprise Batch) completed successfully; any subsequent commit requires fresh exact-head checks.
+- PR #1648: merged as `4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`; exact-head Project Activity Ledger `49966594444`, Final Enterprise Batch `49966576734` and Activity Ledger `49966576771` passed; post-merge Activity Ledger `49968026360` passed. No post-merge Final Enterprise run was returned.
 
 Do not treat these snapshot states or prior run results as current until refreshed.
 
 ## 7. Immediate execution sequence
 
-1. Refresh PR #1648, its exact head and required workflows; update this quick-start/checkpoint when the material next action changes.
-2. Refresh PR #1647 and correct its stale CI description; merge only if current-base, review, dependency and branch-protection conditions are satisfied.
-3. Continue the W1 production-reachable Foundation composition / protected-operation same-UoW vertical slice.
+1. Continue W1/#521 by proving the real Group API/worker composition root and concrete Foundation bindings; do not invent a generic callback API or widen STAGED by repository type alone.
+2. Select one concrete protected operation only after its production-reachable caller, active permission ID, exact scope and same-connection caller-owned UoW are established; prove committed/staged/denial/lost-ack/rollback/restart/recovery behavior.
+3. Keep #1358 Agent/Runtime PostgreSQL migration/cross-store work distinct from the completed TIA business request-to-report conformance journey; do not infer DB2-L closure.
 4. Classify W2–W5 tasks as (a) independent—proceed now, (b) Foundation-dependent—build seams/tests now but defer integrated acceptance, or (c) protected production activation—keep gated. Start independent work.
 5. Prepare the bounded free-tier operating pilot under existing provider-specific authorization; verify terms, exact model/project/quota, trusted classification, Foundation secret grant and smoke-test requirements before any live request.
 6. Perform database/Supabase integration only when the execution plan reaches that step; use the Owner-confirmed `AI-Group-W1-Test` target and verify migrations then.

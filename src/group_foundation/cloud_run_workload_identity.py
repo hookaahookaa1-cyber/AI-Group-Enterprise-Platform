@@ -85,19 +85,25 @@ class CloudRunWorkloadCredentialExchange:
             ):
                 raise AuthenticationError("Cloud Run workload is not registered or active")
             internal_subject = registration.internal_subject
-            credential = self.issuer.issue(
-                issuer=self.internal_issuer, subject=internal_subject,
-                audience=self.internal_audience, lifetime_seconds=self.lifetime_seconds,
-            )
-            if not isinstance(credential, str) or not credential.strip():
-                raise AuthenticationError("Internal credential issuer returned no credential")
-            self.audit.record(outcome="issued", internal_subject=internal_subject,
-                              reason_code="registered_workload")
-            return credential
         except Exception:
+            # Before the issuer side effect, this exchange can safely record denial.
             self.audit.record(outcome="denied", internal_subject=internal_subject,
                               reason_code="bootstrap_verification_or_exchange_failed")
             raise
+
+        # From this point onward, an exception or malformed response may follow a
+        # committed issuance. Never mislabel that outcome as denied. The governing
+        # reconciliation contract requires an explicit UNKNOWN path; this reference
+        # boundary preserves uncertainty until that interface is approved.
+        credential = self.issuer.issue(
+            issuer=self.internal_issuer, subject=internal_subject,
+            audience=self.internal_audience, lifetime_seconds=self.lifetime_seconds,
+        )
+        if not isinstance(credential, str) or not credential.strip():
+            raise AuthenticationError("Internal credential issuer returned no credential")
+        self.audit.record(outcome="issued", internal_subject=internal_subject,
+                          reason_code="registered_workload")
+        return credential
 
 
 class SQLiteCloudRunWorkloadRegistrationStore:

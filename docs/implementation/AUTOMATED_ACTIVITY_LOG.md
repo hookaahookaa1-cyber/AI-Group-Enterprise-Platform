@@ -20360,3 +20360,13 @@
 - First line: Current-main triage (17 Dec): keep this intentionally red probe open and unmerged. The current W1 D05/D02 evidence still records the EC-05 exact-scope authorization gap as OPEN; the existing uploader-or-Owner behavior is not an approved exa
 
 <!-- activity-event:comment:7816794807 -->
+
+## 2026-12-17T18:40:40.872Z — PR #1068 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1068#issuecomment-7816793927
+- First line: Current-main triage (17 Dec): retain as a separate dormant concept; it is not duplicate TIA/W1 work and should not delay W0–W7. The branch contains a proposed DEC-GROUP-016 and describes the concept as Owner-approved/deferred, but neither t
+
+<!-- activity-event:comment:7816793927 -->

@@ -17522,3 +17522,11 @@
 - `d2df3226520e` docs(tia): checkpoint portable runner and factory boundary
 
 <!-- activity-event:push:d2df3226520e530700b6efd13e3500a437b186b3 -->
+
+## 2026-12-17T03:40:59.852Z — Push to refs/heads/docs/tia-runtime-entrypoint-revalidation-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `46125baf31ce` docs(tia): clarify existing portable runners and missing factories
+
+<!-- activity-event:push:46125baf31ce2c21fbda727f116cbfb24e59abbe -->

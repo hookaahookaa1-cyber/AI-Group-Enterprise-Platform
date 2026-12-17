@@ -17248,3 +17248,14 @@
 - `244b9d2a9ef3` test(w1): refresh require_scope census for protected TIA UoW
 
 <!-- activity-event:push:244b9d2a9ef35d5fa9905545d3a73ab870d845f2 -->
+
+## 2026-12-17T03:34:49.785Z — PR #1650 synchronize: feat(tia): stage request-create authorization in shared Foundation UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 244b9d2a9ef35d5fa9905545d3a73ab870d845f2
+- Base: main
+- Merged: false
+- Merge commit: 1a94519e8edcf6e3c189ddcd872b4af62324abbf
+
+<!-- activity-event:pull_request:synchronize:5879137565:244b9d2a9ef35d5fa9905545d3a73ab870d845f2 -->

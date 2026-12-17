@@ -210,3 +210,18 @@ This review approves the **logical requirements for a test-only, provider-neutra
 The next safe engineering increment may define the test-only interface/fake against these semantics, without a production caller, database schema, token persistence, provider SDK, signer/verifier, credential, permission, secret or deployment. Before any production implementation, the selected issuer must demonstrate idempotent creation, authoritative status and safe same-credential re-delivery or authoritative revocation.
 
 Owner-reserved matters remain unchanged: external provider selection/activation, production signer and key custody/KMS/HSM, live credentials/secrets, issuer/storage topology where it creates an external commitment, bearer retention/deletion policy, Cloud Run IAM/resources, production deployment/cutover and formal W1/Phase 6 acceptance.
+
+
+### 11.7 Test-only fake conformance completed — PR #1662 (17 December 2026)
+
+PR #1662 merged as `29611dcbef7df3b97595a25f56882e507fc09224`.
+
+- Added a test-only `TestOnlyIdempotentIssuer` Protocol, immutable test request/fingerprint types, status model and in-memory `FakeIdempotentWorkloadIssuer` in `tests/test_cloud_run_workload_identity.py`.
+- Extended `.github/workflows/workload-identity-contract-tests.yml` to run both `tests.test_cloud_run_workload_credential_contract` and `tests.test_cloud_run_workload_identity`, and to trigger on changes to the latter.
+- Eight new cases prove fake behavior for same-intent idempotency, immutable fingerprint conflict, concurrent duplicate suppression, commit-then-lost-response re-delivery, unavailable status as UNKNOWN, authoritative not-found, status fingerprint mismatch and terminal revocation/expiry/final-failure.
+- Exact-head Workload Identity Contract Tests `49974465160` passed: 24 tests total, including all eight new cases. TIA DB2-L AST Census `49974465182`, Final Enterprise Batch `49974465278`, Project Activity Ledger `49974465132`, `49974475290`, `49974542885` and push ledger `49974459049` passed.
+- The post-merge push lookup returned no workflow runs for `29611dcbef7df3b97595a25f56882e507fc09224`; no post-merge CI pass is claimed.
+
+The fake is test-only, in-memory and not imported by `src/`. It is not wired into `CloudRunWorkloadCredentialExchange`; the existing production-facing `InternalWorkloadCredentialIssuer.issue(...)` Protocol remains unchanged. The `test-v1:sha256` fingerprint is a test profile, not the production credential profile or signing algorithm. This proves no production issuer, durable/distributed idempotency, authoritative deployed status, bearer recovery, key custody, production runtime composition or W1 acceptance.
+
+**Next:** continue the bounded W1 mapping of the actual API/worker composition boundary and Foundation identity/permission/grant bindings. Keep the production exchange/issuer integration blocked until the actual issuer and its safe recovery capability are selected and the Owner-reserved provider/key-custody/retention decisions are resolved.

@@ -275,3 +275,14 @@ Continue W1 with source-grounded mapping of the concrete trusted issuer/verifier
 - This review unblocks a test-only provider-neutral interface/fake-conformance design. It does not authorize production runtime API changes, a database schema, token persistence, provider SDK, signer/verifier, credentials, permissions, secrets, cloud resources or deployment.
 - Next engineering action: define and test the provider-neutral test-only issuer idempotency/status contract and deterministic fake against the accepted logical semantics. Keep production implementation separately gated.
 - Current main at the preceding verified merge: `903ad601745c1846e77c8ce74a555463b0a1bc2f`. W1/#521 remains OPEN; W0 remains ACTIVE / NOT CLOSED; DB2-L/#1358 and TIA Production/#455 remain OPEN/GATED.
+
+
+## 19. Test-only workload issuer idempotency conformance — PR #1662 (17 December 2026)
+
+- PR #1662 merged as `29611dcbef7df3b97595a25f56882e507fc09224`.
+- Added a test-only provider-neutral issuer Protocol and in-memory fake in `tests/test_cloud_run_workload_identity.py`; no source/runtime integration. Extended `.github/workflows/workload-identity-contract-tests.yml` so the new test module runs on relevant PRs.
+- Exact-head Workload Identity Contract Tests `49974465160`: PASS, 24 tests total including eight new fake-conformance cases. TIA DB2-L AST Census `49974465182`, Final Enterprise Batch `49974465278`, Activity Ledger `49974465132`, `49974475290`, `49974542885` and push ledger `49974459049` all PASS.
+- Post-merge push lookup returned no workflow runs for `29611dcbef7df3b97595a25f56882e507fc09224`; no post-merge CI pass is claimed.
+- This proves only the deterministic in-memory fake's contract behavior. The fake is not imported by `src/`, not wired to `CloudRunWorkloadCredentialExchange`, and does not prove production issuer durability, distributed idempotency, status lookup, bearer recovery, key custody or deployed workload identity. The production-facing `InternalWorkloadCredentialIssuer.issue(...)` Protocol is unchanged.
+- Next W1 action: continue exact source mapping of the actual API/worker composition boundary and Foundation identity/permission/grant bindings. Keep production issuance integration gated pending the real issuer and Owner-reserved provider/key-custody/retention decisions.
+- Current main at this refresh: `29611dcbef7df3b97595a25f56882e507fc09224`. W1/#521 remains OPEN; W0 ACTIVE / NOT CLOSED; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED.

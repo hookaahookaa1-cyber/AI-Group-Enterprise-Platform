@@ -20,7 +20,7 @@ For the optional `Idempotency-Key` header on `POST /api/v1/tia/requests`:
 - **Scope S:** the authenticated employee/principal returned by Foundation plus the exact Group, Company (including NULL where applicable) and Business scope in the authorized request.
 - **Key K:** the caller-supplied opaque header value.
 - **Digest D:** a versioned SHA-256 digest of the canonical immutable create payload. It includes exact scope and all business input fields; it excludes generated `request_id`, creator/timestamps, lifecycle status and version.
-- The stable `request_id` is derived from the versioned tuple `(S, O, K)`, using the existing `REQ-` plus 16 uppercase hexadecimal identifier shape. The raw key is not persisted. The digest is computed transiently and is not persisted.
+- The stable `request_id` is derived from the versioned tuple `(S, O, K)`, using the `REQ-` prefix plus 32 uppercase hexadecimal characters (128 bits) for this deterministic path. Legacy requests without a key retain the current 16-hex random ID. The raw key is not persisted. The digest is computed transiently and is not persisted.
 
 The same key reused by a different authenticated actor or exact scope is independent because those dimensions are part of S. Reuse in the same S/O with a different D is a hard conflict.
 
@@ -57,7 +57,7 @@ No new database column, table, command-receipt store, permission, Foundation aud
 
 Internal Architecture/Security decision-surrogate review accepts this bounded design with the conditions above. It is not independent assurance or a separate human approval. The replay path must remain read-only after authorization; it must not broaden STAGED eligibility. The exact Business scope, actor identity and payload fingerprint must all match before replay is returned.
 
-The 16-hex derived request ID preserves the current `REQ-` identifier shape. A collision or unexpected uniqueness collision is fail-closed: the stored record must match S and D or the operation returns conflict. The identifier is not treated as a security secret.
+The 32-hex derived request ID retains the current `REQ-` prefix while using a 128-bit digest to minimize key aliasing. Legacy no-key request IDs remain 16 hex. Any collision or unexpected uniqueness collision is fail-closed: the stored record must match S and D or the operation returns conflict. The identifier is not treated as a security secret.
 
 ## 7. Explicit non-authorization
 

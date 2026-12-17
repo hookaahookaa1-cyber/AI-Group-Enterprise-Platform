@@ -20625,3 +20625,14 @@
 - `f527f97d7b92` docs(w1): refresh workload exchange source mapping on current main
 
 <!-- activity-event:push:f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9 -->
+
+## 2026-12-17T18:49:19.873Z — PR #1682 opened: docs(W1): refresh EC-01 WorkloadExchange source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5893305167:f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9 -->

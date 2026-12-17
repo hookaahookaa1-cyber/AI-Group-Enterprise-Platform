@@ -19122,3 +19122,14 @@
 - `a5ddbb9e7183` Expose read-only progressive product requirements in TIA workspace
 
 <!-- activity-event:push:a5ddbb9e718392a588b9d8c6d701bd57db30f559 -->
+
+## 2026-12-17T13:42:07.254Z — PR #1666 closed: Expose read-only progressive product requirements in TIA workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ca4d95d70a5f484d681879215a485418e8b8f9d
+- Base: main
+- Merged: true
+- Merge commit: a5ddbb9e718392a588b9d8c6d701bd57db30f559
+
+<!-- activity-event:pull_request:closed:5880608316:4ca4d95d70a5f484d681879215a485418e8b8f9d -->

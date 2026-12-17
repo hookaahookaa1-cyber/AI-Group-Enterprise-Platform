@@ -238,3 +238,13 @@ This list is the bounded set of literal authorization inputs found in the TIA ap
 | Audit | Standalone authorization requires committed audit; protected create has explicit staged atomic boundary | Source boundary established; production durable anchor/read-back not proven |
 
 No production factory, permission, grant, identity, database, audit anchor, credential, provider, cloud resource or deployment was created or changed. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains gated; product-requirement mutation decision #1575 remains OPEN. External deployment wiring remains UNKNOWN.
+### 8.6 Denial-audit durability is not equivalent to fail-closed authorization
+
+Current src/group_foundation/scoped_access.py distinguishes the authorization decision from its denial witness:
+
+- The allowed path calls _append_authorization_audit and raises AuditAppendNotConfirmedError unless it validates a COMMITTED receipt (or an explicitly permitted STAGED receipt within the protected caller UoW).
+- The denial path calls _audit_scope_denial → _append_denial_audit → _append_authorization_audit. If the append is not confirmed, _append_denial_audit emits a payload-free logger.error diagnostic and returns; the original AccessDeniedError/RecordNotFoundError remains the primary result.
+- Consequently, authorization remains fail-closed, but a denied attempt can lack a confirmed durable audit record. A process log is not proof of durable, independently recoverable denial evidence or an operator recovery queue.
+- The code's typed append result vocabulary includes LOOKUP_UNAVAILABLE, ACK_LOSS_CONFIRMED and COMMIT_OUTCOME_UNKNOWN, but the denial helper does not convert an unconfirmed denial receipt into a durable incident/reconciliation artifact.
+
+Disposition: D01 durable-denial visibility/recovery remains OPEN. Do not weaken the denial or silently change its exception semantics. Closure needs an approved durable denial/outbox/incident contract, typed acknowledgement and reconciliation/alerting evidence under W1/#521. This review adds no production change.

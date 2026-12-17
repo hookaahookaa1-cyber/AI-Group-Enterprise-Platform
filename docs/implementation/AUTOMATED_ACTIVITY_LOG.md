@@ -19062,3 +19062,14 @@
 - `b79e5cf7c688` Clarify progressive assessment UI scope
 
 <!-- activity-event:push:b79e5cf7c688f23eb68e836ec30a079f78120d6a -->
+
+## 2026-12-17T05:45:02.605Z — PR #1666 opened: Expose read-only progressive product requirements in TIA workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b79e5cf7c688f23eb68e836ec30a079f78120d6a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5880608316:b79e5cf7c688f23eb68e836ec30a079f78120d6a -->

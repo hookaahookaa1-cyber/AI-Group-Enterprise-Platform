@@ -20676,3 +20676,13 @@
 - `dcccc839ad81` docs(telegram): refresh CEO integration against latest main (#1681)
 
 <!-- activity-event:push:dcccc839ad81af5164f875bd9d0d161d64a0969d -->
+
+## 2026-12-17T18:49:50.867Z — PR #1246 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1246#issuecomment-7817041567
+- First line: Superseded by merged current-main consolidated replacement PR #1681 (commit dcccc839ad81af5164f875bd9d0d161d64a0969d). It reconciles the already-merged #1248/#1251/#1241/#1239 work, preserves the distinct ordinary Owner message vs command e
+
+<!-- activity-event:comment:7817041567 -->

@@ -17954,3 +17954,14 @@
 - `def29bd7135c` fix(foundation): correct workload exchange module docstring
 
 <!-- activity-event:push:def29bd7135c100e4e946e6799c3c9bdabe6faec -->
+
+## 2026-12-17T04:02:07.678Z — PR #1658 synchronize: fix(foundation): preserve primary workload exchange failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: def29bd7135c100e4e946e6799c3c9bdabe6faec
+- Base: main
+- Merged: false
+- Merge commit: 3c77d3d7c8dc039eb50d4257ee58040f71ba8075
+
+<!-- activity-event:pull_request:synchronize:5879462428:def29bd7135c100e4e946e6799c3c9bdabe6faec -->

@@ -122,6 +122,16 @@ class CloudRunExchangeTests(unittest.TestCase):
             exchange.exchange("google-id-token")
         self.assertEqual([], audit.events)
 
+    def test_malformed_issuer_result_is_not_misreported_as_denied(self):
+        class MalformedIssuer:
+            def issue(self, **kwargs):
+                return ""
+
+        exchange, _, audit = self.exchange(issuer=MalformedIssuer())
+        with self.assertRaisesRegex(AuthenticationError, "returned no credential"):
+            exchange.exchange("google-id-token")
+        self.assertEqual([], audit.events)
+
     def test_post_issue_audit_failure_is_not_misreported_as_denied(self):
         class FailingIssuedAudit(FakeAudit):
             def record(self, **kwargs):
@@ -134,6 +144,23 @@ class CloudRunExchangeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "audit sink unavailable"):
             exchange.exchange("google-id-token")
         self.assertEqual(1, len(issuer.calls))
+        self.assertEqual([], audit.events)
+
+    def test_denial_audit_failure_preserves_primary_exchange_error(self):
+        class FailingDeniedAudit(FakeAudit):
+            def record(self, **kwargs):
+                if kwargs.get("outcome") == "denied":
+                    raise RuntimeError("audit sink unavailable")
+                super().record(**kwargs)
+
+        audit = FailingDeniedAudit()
+        exchange, issuer, _ = self.exchange(registration=None, audit=audit)
+        with self.assertRaises(AuthenticationError) as caught:
+            exchange.exchange("google-id-token")
+
+        self.assertEqual("Cloud Run workload is not registered or active", str(caught.exception))
+        self.assertIn("denial audit append also failed", caught.exception.__notes__[0])
+        self.assertEqual([], issuer.calls)
         self.assertEqual([], audit.events)
 
     def test_lifetime_is_bounded(self):

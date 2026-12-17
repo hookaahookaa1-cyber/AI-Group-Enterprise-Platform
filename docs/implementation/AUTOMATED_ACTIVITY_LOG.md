@@ -20765,3 +20765,14 @@
 - First line: Superseded by current-main successor PR #1683, based directly on latest main after #1681 merged. #1682 is now one commit behind/diverged and will not be merged; its one-file content was copied unchanged to #1683.
 
 <!-- activity-event:comment:7817060706 -->
+
+## 2026-12-17T18:50:52.641Z — PR #1682 closed: docs(W1): refresh EC-01 WorkloadExchange source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9
+- Base: main
+- Merged: false
+- Merge commit: 2afa117f55d3a39705facedc1eb63ff3684085ee
+
+<!-- activity-event:pull_request:closed:5893305167:f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9 -->

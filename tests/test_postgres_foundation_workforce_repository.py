@@ -1363,9 +1363,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(EMPLOYEE, report.generated_by)
         operational_section = next(
             section for section in report.sections
-            if section.title == "7A. Operational Analysis Readiness & History"
+            if section.heading == "7A. Operational Analysis Readiness & History"
         )
-        self.assertIn("shipping_feasibility: ready_for_analyst", operational_section.content)
+        self.assertIn("shipping_feasibility: ready_for_analyst", operational_section.body)
         self.assertIn("SRC-QUANTITY", operational_section.content)
         assert_connection_idle("after report read-back")
 

@@ -21260,3 +21260,11 @@
 - `fd6db64c4649` docs(w1): map EC-05 evidence actions to authorization and audit
 
 <!-- activity-event:push:fd6db64c46494799de0de02650f9dc6bc5c56159 -->
+
+## 2026-12-17T19:16:39.535Z — Push to refs/heads/docs/w1-ec05-evidence-action-permission-matrix-2026-12-17: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `625b5685a520` docs(w1): correct EC-05 source baseline reference
+
+<!-- activity-event:push:625b5685a520b8491838c84efee64975c51cbc97 -->

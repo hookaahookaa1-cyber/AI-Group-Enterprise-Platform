@@ -20212,3 +20212,13 @@
 - First line: Superseded; closing without merge. This one-file F-01–F-04/F-06 test-design subset overlaps the broader #950 findings/test-design package. Its core current-main issues are now represented in the maintained W1 D05 source/action reconciliatio
 
 <!-- activity-event:comment:7816411186 -->
+
+## 2026-12-17T18:26:22.493Z — PR #950 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/950#issuecomment-7816412790
+- First line: Superseded; closing without merge. Its source findings and test designs were based on the 6 December 2026 baseline and are overtaken by current-main W1 source/policy reconciliation and later focused work (#1672–#1676). The current D05 produ
+
+<!-- activity-event:comment:7816412790 -->

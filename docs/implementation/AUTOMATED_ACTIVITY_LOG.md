@@ -18514,3 +18514,11 @@
 - `32763d9b1b55` fix(api): keep replay response limited to request ID
 
 <!-- activity-event:push:32763d9b1b552420a044b71fb659d352defc1717 -->
+
+## 2026-12-17T04:32:43.831Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93571952d698` test(w1): assert replay exposes request ID only
+
+<!-- activity-event:push:93571952d698f7c09c0598beac4bd67afd8f19a8 -->

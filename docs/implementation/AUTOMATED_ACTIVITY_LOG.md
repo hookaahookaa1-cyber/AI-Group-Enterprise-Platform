@@ -21212,3 +21212,14 @@
 - `6dfad6454c20` docs(w1): clarify task capability package binding evidence
 
 <!-- activity-event:push:6dfad6454c20c04369c89f789d2528618020994f -->
+
+## 2026-12-17T19:10:46.101Z — PR #1688 synchronize: docs(w1): reconcile EC-05 task/capability binding and scope fence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6dfad6454c20c04369c89f789d2528618020994f
+- Base: main
+- Merged: false
+- Merge commit: 011077312cef2454ddedd321f64fc1949d63e524
+
+<!-- activity-event:pull_request:synchronize:5893638862:6dfad6454c20c04369c89f789d2528618020994f -->

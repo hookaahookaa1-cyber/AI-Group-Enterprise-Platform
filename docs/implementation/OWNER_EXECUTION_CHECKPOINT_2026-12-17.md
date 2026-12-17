@@ -154,3 +154,45 @@ The next task is the real production-reachable Foundation composition / protecte
 - The latest bounded D05/EC-02 evidence still does not establish a production-reachable root for the 38 injected authorizers, the six injected AccessController callers, or all 11 EC-02 rows; prior source census recorded UNKNOWN / NOT_PROVABLE items. Reconcile only the specific source/host path needed for the selected vertical slice.
 
 No W0/W1/DB2-L/TIA Production gate is closed by these merges.
+
+
+## 12. W1 protected-operation increment — PR #1650 merged (17 December 2026)
+
+### Delivery
+
+PR #1650 merged as `8bfe49a007d08681a5ad275cc4d1571291579359`.
+
+It adds the guarded Foundation boundary `FoundationApplication.check_scope_access_for_protected_operation_as`, which rejects calls unless a transaction is already active and the repository explicitly advertises atomic staged audit append. The only current callsite is `TIAApplication.create_trade_request_as` on the marked same-connection PostgreSQL Workforce repository.
+
+For this one operation, the Foundation allowed authorization receipt is STAGED in the caller-owned UoW, then the TradeRequest write and TIA action audit execute in that same UoW. The existing standalone committed authorization path remains for adapters that do not expose the explicit atomic capability. The PostgreSQL tests prove:
+- allowed scoped authorization + TradeRequest + TIA action audit commit on the same connection;
+- direct protected-operation authorization outside an active UoW fails closed;
+- failure of the TIA action audit rolls back the TradeRequest and staged authorization receipt;
+- failure of the TradeRequest write after staged authorization rolls back both;
+- wrong Business scope remains denied before persistence.
+
+Exact-head CI on `20c1ef0aae6d5f8000942c33061ffe2aca2acfdc` passed all eight workflows:
+- TIA Operational Acceptance `49969082069`
+- W1 FND-039-042 Workload Authentication Audit Tests `49969081935`
+- TIA PostgreSQL Persistence Conformance `49969082065` — 536 tests passed
+- W1 D05 AST Audit Producer Census `49969081990`
+- TIA DB2-L AST Census `49969082274`
+- W1 EC-06 Owner Registry Transaction Tests `49969082073`
+- Final Enterprise Batch Acceptance Tests `49969081986`
+- Project Activity Ledger `49969082005`
+
+D05 AST baseline now records 44 `require_scope` calls across 37 files, five direct Foundation access calls and the same 38 injected authorizer Protocol calls. This is a source census delta only, not caller reachability proof.
+
+### Explicit limitations / next W1 work
+
+This is one test-proven protected-operation slice, not W1 closure. It does not prove:
+- a production-reachable Group API/worker host invokes this composition;
+- the production workload credential issuer has a concrete trusted cryptographic implementation and pinned issuer/audience;
+- `tia.request.create` and the remaining TIA permission IDs are active in the deployed permission catalogue with exact Owner-approved role mappings and grants;
+- all 38 injected authorizer Protocol calls and six AccessController callers resolve to concrete Foundation implementations;
+- durable denied-event visibility/reconciliation, lost acknowledgement, restart and recovery behavior for the integrated host;
+- all 11 EC-02 D05 rows or any W0/W1/DB2-L/TIA Production gate acceptance.
+
+No permission catalogue or grant was mutated by PR #1650. Its test fixture seeds the exact permission/grant only in a disposable PostgreSQL schema. The STAGED opt-in remains limited to `tia.request.create` through this one callsite; denial/not-found never accept STAGED and durable denial visibility remains OPEN.
+
+Next: identify the actual production API/worker composition root and bind its trusted workload identity, Foundation implementation, permission catalogue and scope. Then extend the same proven UoW pattern only to a second concrete protected operation after its exact caller and audit policy are proven. Keep W1/#521 OPEN until the common Foundation and recovery requirements are met.

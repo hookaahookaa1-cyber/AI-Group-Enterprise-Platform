@@ -143,3 +143,10 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Foundation source requires ACTIVE catalogue definition, active assignment, covering role-permission mapping, active individual grant, and workforce identity; however, no live TIA catalogue/grant snapshot or production API/worker factory caller is established.
 - tia.analysis.run is the operational-assessment permission input; tia.operational_analysis.run is the audit action, not a permission.
 - This is source mapping only. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 OPEN.- Denial remains fail-closed, but scoped denial-audit append is best-effort; unconfirmed denial evidence is logged diagnostically rather than durably reconciled. D01 denial visibility/recovery remains OPEN.
+
+## 14. W1 denial-gap logical contract — test-only choreography (17 December 2026)
+
+- Added `tests/test_w1_denial_gap_contract.py` with a self-contained in-memory fake for the accepted D01/D02/D04/D05 logical contract.
+- Tests cover source-event idempotency/conflict, exact scope tuple forms, FND-003 unresolved target, closed vocabularies, minimized fields and UTC/fingerprint validation.
+- The fake always returns `UNVERIFIED_FAILURE_DOMAIN`; it has no production imports, system credential, Operations API, database, durable read-back or notification path.
+- No runtime behavior or production state changed. The accepted logical contract does not authorize runtime; W1/#521 remains OPEN / BLOCKING W2 pending Owner topology/identity and remaining source evidence.

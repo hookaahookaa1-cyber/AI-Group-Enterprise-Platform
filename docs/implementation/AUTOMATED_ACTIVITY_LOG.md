@@ -17300,3 +17300,14 @@
 - Merge commit: bda820fbc5ed8b2261e0bb7a587b1e234e8d2c03
 
 <!-- activity-event:pull_request:synchronize:5879137565:54112c1ee8d91d0a818e20b15fd0584ad0bfbcf3 -->
+
+## 2026-12-17T03:35:38.772Z — PR #1650 edited: feat(tia): stage request-create authorization in shared Foundation UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 54112c1ee8d91d0a818e20b15fd0584ad0bfbcf3
+- Base: main
+- Merged: false
+- Merge commit: b1cba7d5051a7a17bc37ead201f62afa5b39979c
+
+<!-- activity-event:pull_request:edited:5879137565:54112c1ee8d91d0a818e20b15fd0584ad0bfbcf3 -->

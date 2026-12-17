@@ -21779,3 +21779,14 @@
 - First line: WP-4 decision preparation advanced in Draft PR #1698: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1698
 
 <!-- activity-event:comment:7824179544 -->
+
+## 2026-12-17T23:12:51.350Z — PR #1698 opened: docs(tia): prepare WP-4 commercial structure decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 37ce5e404621335f2e2786aded94596f7b6fc1c7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5897313778:37ce5e404621335f2e2786aded94596f7b6fc1c7 -->

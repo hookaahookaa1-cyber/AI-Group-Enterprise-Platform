@@ -153,7 +153,9 @@ def apply_requirement_updates(
     """
     if not isinstance(request, TradeRequest):
         raise TypeError("request must be a TradeRequest")
-    if isinstance(expected_version, bool) or expected_version != request.version:
+    if isinstance(expected_version, bool) or not isinstance(expected_version, int):
+        raise ValueError("expected_version must be an integer")
+    if expected_version != request.version:
         raise ValueError("stale trade request version")
     if not isinstance(occurred_at, str) or not occurred_at.strip():
         raise ValueError("occurred_at is required")

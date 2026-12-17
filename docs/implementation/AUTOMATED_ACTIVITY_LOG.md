@@ -20931,3 +20931,14 @@
 - `07224177fd2c` docs(w1): reconcile EC-05 exact-scope authorization gap on main
 
 <!-- activity-event:push:07224177fd2cc171a7cec7243b9f6a87ed009957 -->
+
+## 2026-12-17T18:56:45.593Z — PR #1685 opened: docs(W1): reconcile EC-05 exact-scope authorization on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 07224177fd2cc171a7cec7243b9f6a87ed009957
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5893420541:07224177fd2cc171a7cec7243b9f6a87ed009957 -->

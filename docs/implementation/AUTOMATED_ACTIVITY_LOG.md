@@ -17622,3 +17622,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5879232483:1a9db442c21d0a6fd82b684ceb4a0763e9e37a12 -->
+
+## 2026-12-17T03:42:40.765Z — PR #1653 closed: docs(readme): correct portable runtime entrypoint status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1a9db442c21d0a6fd82b684ceb4a0763e9e37a12
+- Base: main
+- Merged: true
+- Merge commit: b99fddda42b23747867c392859f29032ca542d2f
+
+<!-- activity-event:pull_request:closed:5879232483:1a9db442c21d0a6fd82b684ceb4a0763e9e37a12 -->

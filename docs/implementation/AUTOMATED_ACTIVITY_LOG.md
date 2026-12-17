@@ -18458,3 +18458,11 @@
 - `a94ab43e917a` governance(d04): register scoped TIA request idempotency disposition
 
 <!-- activity-event:push:a94ab43e917aae74cdc890e680cf2c42633b12b6 -->
+
+## 2026-12-17T04:28:36.413Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e39ed5d2780` feat(tia): add scoped idempotent trade request creation
+
+<!-- activity-event:push:2e39ed5d2780e7149a8a5e0bc3d4c3d9eae07f43 -->

@@ -32,10 +32,10 @@ The following family inventory is grounded in the repository rollout record and 
 | Risk reviews | `tia_offer_risk_reviews` | review ID, Group/Business, offer ID, reviewed time | `record_json`; manual/evidence-backed review, no scoring/legal determination |
 | Verification checks | `tia_verification_checks` | check ID, Group/Business, counterparty ID, criterion key, reviewed time | `record_json`; criterion-level human-reviewed evidence record |
 | Operational assessments | `tia_operational_assessments` | family exists in rollout inventory; inspect exact adapter DDL in follow-on AST/DDL census | Model/codec-backed assessment; no customs/tax/legal clearance inference |
-| Reports | TIA reporting PostgreSQL adapter exists in rollout inventory; exact table/DDL requires direct adapter extraction | Not asserted here | Not asserted here |
-| D03 project-version links | TIA-owned link repository and PostgreSQL adapter exist in rollout inventory | Exact table/DDL requires direct adapter extraction | TIA stores immutable references; D03 remains canonical for research masters |
+| Reports | `report_id`, `group_id`, `business_id`, `request_id`, `generated_at` | `record_json`; index `ix_tia_reports_request_order` on `(business_id, request_id, generated_at DESC, report_id)` |
+| D03 project-version links | `link_id`, `request_id`, `request_version`, `project_id`, `project_version`, `group_id`, `company_id`, `business_id`, `created_by`, `created_at` | No JSON payload column; unique `(group_id, company_id, business_id, request_id, request_version)` and unique `(group_id, company_id, business_id, project_id, project_version)`; two matching request/project lookup indexes. TIA stores immutable references; D03 remains canonical for research masters |
 
-**Interpretation:** this inventory is not a full column catalogue. It deliberately does not extrapolate uninspected DDL for reports, operational assessments, research links or agent/runtime stores. D02 must extract every adapter's migration descriptor and compare it to the exact model/codec fields.
+**Interpretation:** this remains a bounded column catalogue, not the complete schema/field catalogue. The exact migration descriptors for operational assessments, reports and D03 links have now been inspected and added above. Agent/Runtime stores and any remaining adapters still require their own DDL-to-model/codec reconciliation. Model attributes encoded in JSON remain distinct from these relational columns.
 
 ### 2.1 Implication for the field catalogue
 
@@ -164,3 +164,22 @@ A focused re-fetch of `src/tia/postgres_runtime.py` (blob SHA `378550b6be2b34b7d
 | Does it compose the complete PostgreSQL Agent/Runtime? | **NO** — the factory's repository map is the business/API set above; it does not construct the Agent/Runtime task, tool/model invocation, model-usage, audit-relay, reconciliation/overrun and worker/ToolRegistry participants. The separate DB2-L census still finds no accepted full PostgreSQL Agent/Runtime production composition. |
 
 This correction narrows the conclusion; it does not change any gate. Business/API factory presence does not establish production invocation, workload identity/grants, read/write audit acknowledgement, cross-store atomicity for every path, Agent/Runtime migration, worker activation or production acceptance. W1/#521, DB2-L/#1358 and production/#455 remain open/gated.
+
+
+## 10. Additional exact DDL extraction — 18 December 2026
+
+The following migration descriptors were re-fetched from current `main` and inspected directly:
+
+| Source | Blob SHA | Migration/table |
+|---|---|---|
+| `src/tia/analysis/operational_postgres_repository.py` | `4eb0deaa774c41e648d10455712ca0d7eb994388` | `OPERATIONAL_ASSESSMENT_POSTGRES_MIGRATIONS` / `tia_operational_assessments` |
+| `src/tia/reporting/postgres_repository.py` | `c6deed58679493862f4cc86ed479d99eb46e9ae0` | `TIA_REPORT_POSTGRES_MIGRATIONS` / `tia_reports` |
+| `src/tia/research_integration/postgres_link_repository.py` | `7ae170a1caddf069830533bcf3d20154e2107c03` | `TIA_D03_LINK_POSTGRES_MIGRATIONS` / `tia_d03_research_project_links` |
+
+Observed details:
+- Operational assessments declare seven relational columns, one primary key, one unique constraint on Business/request/version and a descending request-version index. The payload remains `record_json`.
+- Reports declare six relational columns, one primary key and a request-order index. The payload remains `record_json`.
+- D03 links declare ten relational columns, a primary key, two scope-qualified unique constraints and two scope-qualified lookup indexes. The link table has no `record_json`; its stored row is the immutable TIA-owned request-version ↔ D03 project-version reference.
+- The corresponding migration verification queries assert expected column/index presence. These are source-level migration definitions, not live-schema inspection or proof a particular deployment has applied them.
+
+This extraction closes only the three previously uninspected business-table DDL rows in §2. It does not complete the Agent/Runtime DDL inventory, model/codec reconciliation, field classification, authorization mapping or production verification.

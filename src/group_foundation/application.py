@@ -705,6 +705,35 @@ class FoundationApplication:
         employee_id = self._trusted_employee_id(context)
         self.access.require_scope(employee_id, permission, scope)
 
+    def check_scope_access_for_protected_operation_as(
+        self, context: TrustedRequestContext, *, permission: str, scope: Scope,
+    ) -> str:
+        """Authorize one protected write inside its caller-owned Foundation UoW.
+
+        This is deliberately separate from standalone check_scope_access_as:
+        it accepts STAGED only when the active repository explicitly attests
+        same-connection atomic audit append. The caller must keep the protected
+        write in this exact outer transaction and own commit/rollback.
+        """
+        connection = getattr(self.repository, "connection", None)
+        connection_info = getattr(connection, "info", None)
+        if (
+            connection_info is None
+            or getattr(connection_info, "transaction_status", 0) == 0
+            or getattr(self.repository, "audit_append_staged_is_atomic", False) is not True
+            or not callable(getattr(self.repository, "append_audit_once_staged", None))
+        ):
+            raise AuditAppendNotConfirmedError(
+                "Protected-operation authorization requires an active Foundation "
+                "UoW with an explicitly atomic staged-audit repository"
+            )
+
+        employee_id = self._trusted_employee_id(context)
+        self.access.require_scope(
+            employee_id, permission, scope, allow_staged=True,
+        )
+        return employee_id
+
     def grant_scoped_permission_as_owner(
         self, context: TrustedRequestContext, *, grant_id: str,
         subject_id: str, permission: str, scope: Scope,

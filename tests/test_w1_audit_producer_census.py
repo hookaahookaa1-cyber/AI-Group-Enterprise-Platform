@@ -291,7 +291,7 @@ def test_service():
         source_root = Path(__file__).resolve().parents[1] / "src"
         report = build_census(source_root, reference_roots=[source_root.parent / "tests"])
         self.assertEqual(report["parse_error_count"], 0)
-        self.assertEqual(report["require_scope_call_count"], 43)
+        self.assertEqual(report["require_scope_call_count"], 44)
         self.assertEqual(report["require_scope_caller_file_count"], 37)
         self.assertEqual(report["require_scope_target_class_count"], 38)
         # Includes the second FoundationApplication composition used by the PostgreSQL TIA journey test.
@@ -311,7 +311,7 @@ def test_service():
         self.assertEqual(
             report["require_scope_classification_counts"],
             {
-                "direct_foundation_access": 4,
+                "direct_foundation_access": 5,
                 "group_tool_broker_adapter": 1,
                 "injected_authorizer_port": 38,
             },

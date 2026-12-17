@@ -20278,3 +20278,14 @@
 - `01fe68fa8e12` docs: refresh EC-12 secret gateway integration test plan (#1678)
 
 <!-- activity-event:push:01fe68fa8e12b07b2256652c95c7f3c4b78420aa -->
+
+## 2026-12-17T18:38:45.669Z — PR #910 closed: TIA EC-12: draft ToolBroker-to-Secret gateway end-to-end test plan
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 131311bdbceef1cee668f0c2fde93d1fde633651
+- Base: main
+- Merged: false
+- Merge commit: a464478afd51ba40fb7582a922a6d08285d60b20
+
+<!-- activity-event:pull_request:closed:5656991338:131311bdbceef1cee668f0c2fde93d1fde633651 -->

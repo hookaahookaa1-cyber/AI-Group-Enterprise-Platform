@@ -142,7 +142,8 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - TIA API authorization uses a Foundation-issued context, revalidated session/identity binding, and a Business lookup to derive exact Group/Company/Business scope. The 17 caller-side TIA permission IDs are recorded in W1_D05_EC02_API_RUNTIME_ENTRYPOINT_REVALIDATION_2026-12-16.md Section 8.
 - Foundation source requires ACTIVE catalogue definition, active assignment, covering role-permission mapping, active individual grant, and workforce identity; however, no live TIA catalogue/grant snapshot or production API/worker factory caller is established.
 - tia.analysis.run is the operational-assessment permission input; tia.operational_analysis.run is the audit action, not a permission.
-- This is source mapping only. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 OPEN.- Denial remains fail-closed, but scoped denial-audit append is best-effort; unconfirmed denial evidence is logged diagnostically rather than durably reconciled. D01 denial visibility/recovery remains OPEN.
+- This is source mapping only. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 OPEN.
+- Denial remains fail-closed, but scoped denial-audit append is best-effort; unconfirmed denial evidence is logged diagnostically rather than durably reconciled. D01 denial visibility/recovery remains OPEN.
 
 ## 14. W1 denial-gap logical contract — test-only choreography (17 December 2026)
 

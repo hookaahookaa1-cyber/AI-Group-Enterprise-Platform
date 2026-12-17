@@ -21038,3 +21038,14 @@
 - `b1375e3f39bc` docs(w1): reconcile EC-05 with approved Owner data-access policy (#1686)
 
 <!-- activity-event:push:b1375e3f39bc8b1d3157a0ffbc9f7c64375e6035 -->
+
+## 2026-12-17T19:02:33.331Z — PR #1686 closed: docs(W1): align EC-05 with approved Owner resource-access decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 291691f5d490345983185714e88b8244d72893e7
+- Base: main
+- Merged: true
+- Merge commit: b1375e3f39bc8b1d3157a0ffbc9f7c64375e6035
+
+<!-- activity-event:pull_request:closed:5893494365:291691f5d490345983185714e88b8244d72893e7 -->

@@ -18891,3 +18891,11 @@
 - `6ab9622ef7ec` rebase TIA request idempotency: tests/test_postgres_foundation_workforce_repository.py
 
 <!-- activity-event:push:6ab9622ef7ecf46561f90c5b55086a2a28311470 -->
+
+## 2026-12-17T05:13:02.033Z — Push to refs/heads/fix/tia-idempotency-rebased-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `889e8509f795` rebase TIA request idempotency: src/ai_group_api/tia_requests.py
+
+<!-- activity-event:push:889e8509f795d244a66b52891de7b419c0d44487 -->

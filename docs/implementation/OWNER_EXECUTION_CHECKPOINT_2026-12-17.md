@@ -183,6 +183,8 @@ Exact-head CI on `20c1ef0aae6d5f8000942c33061ffe2aca2acfdc` passed all eight wor
 
 D05 AST baseline now records 44 `require_scope` calls across 37 files, five direct Foundation access calls and the same 38 injected authorizer Protocol calls. This is a source census delta only, not caller reachability proof.
 
+Post-merge Project Activity Ledger runs `49969269914` and `49969297250` and W1 D05 AST Census run `49969269951` also passed on merge commit `8bfe49a007d08681a5ad275cc4d1571291579359`.
+
 ### Explicit limitations / next W1 work
 
 This is one test-proven protected-operation slice, not W1 closure. It does not prove:

@@ -19850,3 +19850,14 @@
 - `5889f82ea30c` docs: update W1 D02 caller inventory
 
 <!-- activity-event:push:5889f82ea30c9059f9d9c86610ca52c6b2336d8a -->
+
+## 2026-12-17T14:52:51.280Z — PR #1674 opened: docs: reconcile D02 R8 platform authorization callers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8be108e4dbf61fbfc91a7d05c76f89e7230fe70d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5889056199:8be108e4dbf61fbfc91a7d05c76f89e7230fe70d -->

@@ -21115,3 +21115,13 @@
 - `3e9d95e6cc34` docs(w1): map EC-05 resource targets to canonical scope sources (#1687)
 
 <!-- activity-event:push:3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6 -->
+
+## 2026-12-17T19:05:00.269Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7817428947
+- First line: EC-05 resource-to-scope source map merged via PR #1687 (`3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`). Exact-head Final Enterprise Batch Acceptance run 50133497657 and Project Activity Ledger run 50133497748 both passed.
+
+<!-- activity-event:comment:7817428947 -->

@@ -381,3 +381,13 @@ Current main at this checkpoint: `6bc39a0dc008530364502ef867596cb25a1e5be5`.
 
 Current main at this checkpoint: 5ab2f64b85c591e99ffe75a05760f97bac13fd17.
 - Additional W1 finding from the same source trace: scoped authorization success requires a confirmed audit receipt, but a denied authorization remains fail-closed while its audit append is best-effort; an unconfirmed denial is only logged diagnostically. This is not durable denial recovery. D01 denial visibility/recovery remains OPEN pending an approved Foundation contract.
+
+## 24. W1 D01 denial-gap logical contract choreography — test-only (17 December 2026)
+
+- Added `tests/test_w1_denial_gap_contract.py` and `docs/implementation/W1_D01_DENIAL_GAP_TEST_ONLY_CONTRACT_CHOREOGRAPHY_2026-12-17.md` on a clean branch from main after PR #1672 (`f4e14edd99dd623379e9f0a99be73fbe36a90a68`).
+- The self-contained test fake exercises the already accepted D01/D02/D04/D05/Architecture-Security logical contract: original source-event ID + immutable fingerprint/source-family/exact-scope/failure-code conflict tuple; exact replay; conflict without overwrite; closed vocabularies; exact scope shapes; FND-003 unresolved-target constraints; minimized record fields.
+- The fake always returns `UNVERIFIED_FAILURE_DOMAIN` and no durability attestation. It cannot claim durable success, has no production imports/caller, no credential/system principal, no Operations API, no database or notification.
+- This is test-only contract choreography, not the trusted Operations boundary, physical independent failure domain, source-event read-back/reconciler, D02 R8 completion, 11 D05 row closure or W1 acceptance.
+- No production source, schema, migration, permission, identity, credential, provider, cloud resource or deployment changed. Original denial semantics remain unchanged.
+- Validation is pending exact-head CI; no test pass is claimed until workflows complete.
+- Gates unchanged: W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED; product-spec mutation decision #1575 OPEN.

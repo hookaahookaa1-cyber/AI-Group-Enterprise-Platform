@@ -19952,3 +19952,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5892287064:8f4f1a8427d1ded19c39086bdbf5660406b7b6b1 -->
+
+## 2026-12-17T17:48:35.662Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7815183576
+- First line: 17 Dec 2026 — Follow-up source review is in PR #1675: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1675. It classifies the 38 previously inventoried injected `require_scope` inputs (constructor scalars/maps, sour
+
+<!-- activity-event:comment:7815183576 -->

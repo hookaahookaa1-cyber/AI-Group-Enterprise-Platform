@@ -21194,3 +21194,13 @@
 - First line: EC-05 D02 source reconciliation continued in Draft PR #1688: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1688
 
 <!-- activity-event:comment:7817573327 -->
+
+## 2026-12-17T19:10:24.590Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7817574124
+- First line: EC-05 D02 continuation: Draft documentation PR #1688 adds a source-grounded reconciliation of trusted principal vs task/capability binding and resource ancestry fencing: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
+
+<!-- activity-event:comment:7817574124 -->

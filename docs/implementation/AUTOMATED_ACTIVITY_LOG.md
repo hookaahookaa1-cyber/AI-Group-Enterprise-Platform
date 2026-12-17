@@ -18466,3 +18466,11 @@
 - `2e39ed5d2780` feat(tia): add scoped idempotent trade request creation
 
 <!-- activity-event:push:2e39ed5d2780e7149a8a5e0bc3d4c3d9eae07f43 -->
+
+## 2026-12-17T04:28:58.266Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `569719173152` feat(api): support retry-safe TIA request creation
+
+<!-- activity-event:push:5697191731521a7962310b44107c87a0b99d0bfe -->

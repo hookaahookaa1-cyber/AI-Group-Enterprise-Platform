@@ -402,3 +402,12 @@ Current main at this checkpoint: 5ab2f64b85c591e99ffe75a05760f97bac13fd17.
 - Current distinct inventory: 3 direct FoundationApplication `AccessController.require` expressions; 6 Foundation-facade source callers (test-only construction found); 38 separate injected `require_scope` bindings still unproven.
 - Added `docs/implementation/W1_D02_R8_AUTHORIZED_PLATFORM_CALLER_RECONCILIATION_2026-12-17.md`; D02 and D05 records updated. No runtime, catalogue, grant, credential, schema, provider, or deployment change.
 - D02 R8 and all 11 D05 rows remain OPEN / UNKNOWN; W1/#521 remains OPEN / BLOCKING W2. Gates otherwise unchanged.
+
+
+## 26. Injected require_scope input provenance — bounded source review (17 December 2026)
+
+- Added `docs/implementation/W1_D05_EC02_INJECTED_REQUIRE_SCOPE_INPUT_PROVENANCE_2026-12-17.md` to classify the 38 previously inventoried injected `require_scope` call expressions by permission-input source, actor expression, scope source, and constructor/reachability evidence.
+- Permission inputs include constructor scalars/maps, source-defined maps/constants, fixed source-enforced values, and manifest-derived values. Exact source constraints were confirmed for SLA Review report/workflow, Incident, Internal Notification, SLA Dead Letter and SLA Clock; none proves ACTIVE catalogue/grant state or Foundation binding.
+- Most actor expressions use `trusted.principal.employee_id`, but same-instance Foundation context provenance remains unproven. Scope inputs include caller-supplied, stored-record, and event/envelope-derived scopes.
+- No production-reachable Foundation composition root is demonstrated for the 38 injected population. No production source, schema, migration, permission, grant, identity, credential, runtime, provider, cloud resource or deployment changed.
+- D02 R8 OPEN; all 11 D05 EC-02 rows UNKNOWN / NOT_PROVABLE; D01 durable denial visibility/recovery OPEN; W1/#521 OPEN / BLOCKING W2. DB2-L/#1358 OPEN; TIA Production/#455 gated; #1575 owner decision OPEN.

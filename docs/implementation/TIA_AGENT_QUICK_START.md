@@ -160,3 +160,10 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Bounded constructor searches found only test construction; production reachability remains UNKNOWN. This does not close D02 R8 or any D05 row.
 - The 38 injected `require_scope` bindings remain a separate open population.
 - See `W1_D02_R8_AUTHORIZED_PLATFORM_CALLER_RECONCILIATION_2026-12-17.md`.
+
+
+## 16. Injected require_scope input provenance — 17 December 2026
+
+- See `W1_D05_EC02_INJECTED_REQUIRE_SCOPE_INPUT_PROVENANCE_2026-12-17.md` for the bounded 38-binding review: permission input classes, actor/scope provenance, exact source-enforced exceptions, and evidence required per binding.
+- Constructor-supplied permission maps/scalars and source-defined permission constants are source evidence only; they do not prove ACTIVE catalogue/grants or a Foundation authorizer binding.
+- No production-reachable Foundation composition root is demonstrated for the 38 injected calls. D02 R8 and all 11 D05 rows remain open/unknown; W1/#521 remains OPEN / BLOCKING W2. No production behavior changed.

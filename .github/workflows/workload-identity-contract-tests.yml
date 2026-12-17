@@ -8,6 +8,7 @@ on:
       - "src/group_foundation/cloud_run_workload_identity.py"
       - "src/group_foundation/trusted_identity.py"
       - "tests/test_cloud_run_workload_credential_contract.py"
+      - "tests/test_cloud_run_workload_identity.py"
 
 permissions:
   contents: read
@@ -23,4 +24,7 @@ jobs:
       - name: Run end-to-end workload identity contract tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_cloud_run_workload_credential_contract
+        run: |
+          python -m unittest -v \
+            tests.test_cloud_run_workload_credential_contract \
+            tests.test_cloud_run_workload_identity

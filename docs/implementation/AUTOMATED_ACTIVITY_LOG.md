@@ -18396,3 +18396,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49974692311:1:success -->
+
+## 2026-12-17T04:23:21.988Z — PR #1663 edited: docs(w1): checkpoint test-only issuer conformance evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4280319fd28dc99c896cfb49183fb62f40534094
+- Base: main
+- Merged: false
+- Merge commit: 713e374a7a077eccfa90ff721870643877919e10
+
+<!-- activity-event:pull_request:edited:5879665468:4280319fd28dc99c896cfb49183fb62f40534094 -->

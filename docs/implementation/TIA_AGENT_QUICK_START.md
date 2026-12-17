@@ -109,3 +109,13 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Clean PR #1665 merged as `907f633d06437f75275c2aa344a00355a99391e1`. It adds opt-in `Idempotency-Key` support for `tia.request.create`, exact actor/Group/Company/Business scoping, versioned payload fingerprinting, 128-bit deterministic request IDs, exact replay, changed-payload conflict, and nested-savepoint recovery. The raw key and transient digest are not persisted; no schema migration or new permission was added.
 - All six exact-head workflows passed: Project Activity Ledger `49981916269`; W1 D05 AST `49981916301`; Final Enterprise Batch `49981916259`; TIA DB2-L AST `49981916305`; TIA PostgreSQL Persistence `49981916265`; TIA Operational Acceptance `49981916273`. No post-merge push workflow result was returned at refresh; no post-merge CI pass is claimed.
 - W1/#521 remains OPEN; W0 ACTIVE / NOT CLOSED; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED. Continue with source-grounded W1 API/worker factory and Foundation identity/permission/grant mapping; do not create duplicate launchers or infer external deployment wiring.
+
+
+## 10. Current-main refresh — progressive product requirements UI (17 December 2026)
+
+- PR #1666 merged as `a5ddbb9e718392a588b9d8c6d701bd57db30f559`.
+- Exact-head workflows on `4ca4d95d70a5f484d681879215a485418e8b8f9d`: Owner Dashboard Web Build `49986239113`, Owner Dashboard Playwright E2E `49986239221`, Final Enterprise Batch Acceptance `49986239118`, Project Activity Ledger `49986239157` — all PASS.
+- The TIA workspace now shows the existing read-only product-family assessment by request version and stage, including missing fields and clarification questions. It does not add a write route or infer product specifications/classifications.
+- No post-merge push workflows were returned for the merge SHA; exact-head CI is PASS and post-merge CI is NOT CLAIMED.
+- Owner decision #1575 remains OPEN. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED.
+- Continue W1 with source-grounded API/worker factory and Foundation identity/permission/grant mapping. Do not add duplicate launchers, infer production factory bindings, or activate production identity/deployment.

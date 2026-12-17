@@ -226,3 +226,16 @@ Examples include the task-creation, HR, Legal, Operations query, Venture/Strateg
 ### 12.5 Next safe evidence step
 
 Continue by tracing only existing non-test constructor callsites and exact permission-map suppliers for the listed services. If no in-repository non-test construction exists, retain that as a negative bounded finding and do not create one as an incidental D05 fix. External runtime binding remains UNKNOWN until its separately governed runtime boundary is identified and evidenced.
+
+
+## 13. Current-main correction — six platform-command callers are Foundation-facade calls (17 December 2026)
+
+The 14 December section above is superseded only for the six former `AuthorizedPlatformCommandService` low-level calls. PR #1514 replaced them with six calls to `FoundationApplication.check_business_access_as`; the service constructor now requires an actual FoundationApplication, and each operation supplies a request-guard-bound trusted context plus exact Business ID and source-visible permission:
+- `platform.event.publish`
+- `platform.schedule.manage` (two operations)
+- `platform.schedule.audit.read` (two operations)
+- `platform.dead_letter.read`
+
+Bounded constructor/import searches find only three test construction sites and no non-test source factory/caller. Thus these six are now **Foundation-facade source callers with production reachability UNKNOWN**, not injected low-level AccessController calls.
+
+The current inventory is three direct FoundationApplication `AccessController.require` expressions, six Foundation-facade calls above, and 38 separate injected `require_scope` bindings. The 38 remain unproven. No active catalogue/grant snapshot or external runtime composition was inspected. All 11 D05 rows remain UNKNOWN / NOT_PROVABLE; D02 global R8 remains OPEN.

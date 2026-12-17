@@ -226,3 +226,16 @@ The detailed current-main correction is in `docs/implementation/W1_D05_EC02_API_
 The next W1 dependency is not another launcher: it is the concrete trusted API/worker factory and its Foundation identity, permission/grant, PostgreSQL business and Agent/Runtime bindings. Source evidence still shows `InternalWorkloadCredentialIssuer` and Foundation `CredentialVerifier` as Protocol boundaries, with no production signer/verifier or trusted factory established in repository source. The Cloud Run bootstrap exchange also has an unresolved unknown-issuance-outcome reconciliation boundary; do not blindly retry or add a fake production adapter.
 
 The concrete private runtime host/factory invocation and GCP service-account/IAM, key custody, live secret and deployment choices remain Owner-reserved. Continue provider-neutral contract/test work and dependency-safe W2–W5 work without treating those unresolved boundaries as permission to activate production. W0/W1/DB2-L/TIA Production gates remain open/gated.
+
+
+## 15. Current-main refresh — PR #1656 (17 December 2026)
+
+- PR #1656 merged as `3677158e5ac00ad98806d0a080755b31d8cf1d19`, based on main after PR #1654. Its three-file change separates pre-issuer validation failures from failures after entering the internal credential issuer. The exchange now records `denied` only before the issuer side effect; issuer exceptions and post-issue audit failures no longer generate a contradictory denial event.
+- Exact-head PR checks all passed: Workload Identity Contract Tests `49971549089`; W1 D05 AST Audit Producer Census `49971549117`; TIA DB2-L AST Census `49971549067`; Project Activity Ledger `49971549063`; Final Enterprise Batch Acceptance Tests `49971549128`.
+- This is an audit-classification correction only. It does not resolve unknown issuance: no stable idempotency/request correlation, issuance status lookup, reconciliation, or safe bearer recovery exists. No production issuer, retry, token escrow, new state store, credential, permission, secret, or deployment was introduced.
+- Post-merge Project Activity Ledger `49971779842` and W1 D05 AST Census `49971779788` were in progress at checkpoint refresh; no result is claimed here.
+- Current main at this refresh: `3677158e5ac00ad98806d0a080755b31d8cf1d19`. W1/#521 and DB2-L/#1358 remain OPEN; W0 remains ACTIVE / NOT CLOSED; TIA Production remains BLOCKED/GATED.
+
+### Continuation disposition
+
+Continue W1 by mapping the concrete workload issuer/verifier trust and reconciliation contract, the actual API/worker factory boundary, and the exact active Foundation permission/grant/scope bindings. Do not add automatic retries after unknown issuance or infer that this reference fix proves production issuance. Keep production runtime, KMS/HSM/key custody, Cloud Run IAM/resources, live secrets and deployment Owner-reserved. Independent W2–W5 work continues under the dependency classification already recorded; provider pilots remain PUBLIC-only/minimized and free-tier only under their separate prerequisites.

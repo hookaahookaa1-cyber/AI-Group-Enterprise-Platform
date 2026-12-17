@@ -20330,3 +20330,13 @@
 - First line: Current-main triage (17 Dec): this is a useful, non-duplicative TIA research-method design, especially the staged discovery → website inspection → jurisdiction/claim-specific official-source checks → independent corroboration → claim-level 
 
 <!-- activity-event:comment:7816782459 -->
+
+## 2026-12-17T18:40:04.284Z — PR #1246 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1246#issuecomment-7816783424
+- First line: Current-main triage (17 Dec): keep this as the broader Telegram integration/UI blueprint reference, but do not merge its historical branch as-is (825 commits behind main). The previously referenced ingress (#1248), command/outbox test (#124
+
+<!-- activity-event:comment:7816783424 -->

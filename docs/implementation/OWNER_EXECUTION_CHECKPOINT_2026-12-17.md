@@ -360,3 +360,13 @@ Current main at this checkpoint: `a5ddbb9e718392a588b9d8c6d701bd57db30f559`.
 Continue bounded source mapping of the actual API/worker factory invocation and Foundation trusted identity, permission-catalogue, role/grant and exact-scope bindings. Preserve the distinction between portable launchers, test-only factories and production composition. Continue denial durability/recovery evidence without adding an unapproved production issuer API or automatic retry. W1/#521 remains OPEN; DB2-L/#1358 remains OPEN; W2–W7 remain unaccepted; TIA Production/#455 remains gated.
 
 Current main at this checkpoint: `64480f2f23232643dfe92a4fbacd042104d8debe`.
+
+## 22. Test-only PostgreSQL operational assessment in TIA report journey — PR #1670 (17 December 2026)
+
+- PR #1670 merged to `main` as `6bc39a0dc008530364502ef867596cb25a1e5be5`; tested head: `9785cdd4b2247ad2b5c3641d884d67fb081fbace`.
+- Extended the existing disposable-PostgreSQL TIA request-to-report integration journey with a selected `SHIPPING_FEASIBILITY` assessment using synthetic wheat inputs and explicit source references. The test asserts assessment version 1, `ready_for_analyst`, shared-connection idleness, persisted report-section evidence (including `SRC-QUANTITY`), and the `tia.operational_analysis.run` audit action.
+- Exact-head checks on `9785cdd4b2247ad2b5c3641d884d67fb081fbace` all passed: PostgreSQL Persistence Conformance, Enterprise Batch Tests, TIA DB2-L AST Census, and Project Activity Ledger.
+- The change is confined to `tests/test_postgres_foundation_workforce_repository.py`; no production source, schema, migration, permission, credential, provider, deployment, or external side effect changed. This validates the test journey only; it does not close DB2-L or authorize production activation.
+- W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains BLOCKED/GATED; product-spec mutation decision #1575 remains OPEN.
+
+Current main at this checkpoint: `6bc39a0dc008530364502ef867596cb25a1e5be5`.

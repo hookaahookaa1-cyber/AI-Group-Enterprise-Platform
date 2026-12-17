@@ -129,3 +129,10 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - The helper remains test-only and is not wired into the current Cloud Run exchange or imported by `src/`. No production issuance/retry/API/store/credential/permission/provider/deployment change occurred.
 - No post-merge push workflows were returned; exact-head CI PASS, post-merge CI NOT CLAIMED.
 - W1/#521 remains OPEN; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED. Continue source-grounded API/worker factory and Foundation identity/permission/grant mapping.
+
+## 12. Current-main refresh — PostgreSQL operational assessment report journey (17 December 2026)
+
+- PR #1670 merged as `6bc39a0dc008530364502ef867596cb25a1e5be5`; tested head `9785cdd4b2247ad2b5c3641d884d67fb081fbace`.
+- The existing disposable-PostgreSQL TIA request-to-report integration test now exercises selected shipping-feasibility assessment, persistence as version 1, readiness status, unified-report evidence and the exact Foundation audit action.
+- Exact-head PostgreSQL Persistence Conformance, Enterprise Batch Tests, TIA DB2-L AST Census and Project Activity Ledger all passed. Test-only change; no production/runtime/schema/permission/provider/deployment change.
+- W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 OPEN; TIA Production/#455 BLOCKED/GATED; #1575 OPEN.

@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import ApprovalRequestStatus, Scope
-from tia.application import TIAApplication
+from tia.application import TIAApplication, _tia_idempotent_request_id
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskReviewService
@@ -247,6 +247,21 @@ class TIARequestApiTests(unittest.TestCase):
     def tearDown(self):
         self.client.close()
         self.connection.close()
+
+    def test_tia_request_idempotency_identity_is_actor_and_exact_scope_bound(self):
+        key = "same-key"
+        scope = Scope("GRP-TIA", company_id="CO-TIA", business_id="BUS-TIA")
+        other_business = Scope(
+            "GRP-TIA", company_id="CO-TIA", business_id="BUS-OTHER",
+        )
+        self.assertNotEqual(
+            _tia_idempotent_request_id("EMP-001", scope, key),
+            _tia_idempotent_request_id("EMP-001", other_business, key),
+        )
+        self.assertNotEqual(
+            _tia_idempotent_request_id("EMP-001", scope, key),
+            _tia_idempotent_request_id("EMP-002", scope, key),
+        )
 
     def test_create_trade_request_idempotency_key_replays_after_lost_http_ack(self):
         payload = {

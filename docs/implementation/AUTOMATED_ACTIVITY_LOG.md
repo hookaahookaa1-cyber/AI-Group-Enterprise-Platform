@@ -18234,3 +18234,11 @@
 - `3a96fa9ea3db` test(w1): add idempotent workload issuer contract fake
 
 <!-- activity-event:push:3a96fa9ea3db902cfa6918a327e9037b91ef0f79 -->
+
+## 2026-12-17T04:15:50.618Z — Push to refs/heads/test/w1-workload-issuer-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e0d201f8ec6c` style(tests): keep workload issuer contract imports at module top
+
+<!-- activity-event:push:e0d201f8ec6c80bae05c22366980e39ef11751b1 -->

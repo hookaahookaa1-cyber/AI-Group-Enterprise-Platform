@@ -20696,3 +20696,14 @@
 - First line: Superseded by merged current-main consolidated replacement PR #1681 (commit dcccc839ad81af5164f875bd9d0d161d64a0969d). It reconciles the already-merged #1248/#1251/#1241/#1239 work, preserves the distinct ordinary Owner message vs command e
 
 <!-- activity-event:comment:7817042308 -->
+
+## 2026-12-17T18:49:56.242Z — PR #1681 closed: docs(telegram): refresh CEO conversation integration on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7751eda13711bd3683d57281cf1d56f8ec53f81c
+- Base: main
+- Merged: true
+- Merge commit: dcccc839ad81af5164f875bd9d0d161d64a0969d
+
+<!-- activity-event:pull_request:closed:5893278107:7751eda13711bd3683d57281cf1d56f8ec53f81c -->

@@ -17341,3 +17341,14 @@
 - `20c1ef0aae6d` test(tia): assert staged create authorization by exact permission
 
 <!-- activity-event:push:20c1ef0aae6d5f8000942c33061ffe2aca2acfdc -->
+
+## 2026-12-17T03:36:56.167Z — PR #1650 synchronize: feat(tia): stage request-create authorization in shared Foundation UoW
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 20c1ef0aae6d5f8000942c33061ffe2aca2acfdc
+- Base: main
+- Merged: false
+- Merge commit: b1cba7d5051a7a17bc37ead201f62afa5b39979c
+
+<!-- activity-event:pull_request:synchronize:5879137565:20c1ef0aae6d5f8000942c33061ffe2aca2acfdc -->

@@ -18434,3 +18434,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-request-create-idempotency-20261217:00895d4a180a82ea47ffc4d36e42c25ee1b6865e -->
+
+## 2026-12-17T04:27:42.188Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec6a0b7a17da` docs(tia): define scoped request-create idempotency disposition
+
+<!-- activity-event:push:ec6a0b7a17dad8192844dc07fbfb34921a82d019 -->

@@ -21993,3 +21993,14 @@
 - `683c60c12776` docs(tia): add Trade Request field traceability catalogue
 
 <!-- activity-event:push:683c60c1277688648276663f62ddd7f1a908f265 -->
+
+## 2026-12-17T23:24:48.261Z — PR #1701 opened: docs(tia): add Trade Request field traceability catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 683c60c1277688648276663f62ddd7f1a908f265
+- Base: main
+- Merged: false
+- Merge commit: aae6590f11beb2ec277ad3b2bea86cacd77cd0b4
+
+<!-- activity-event:pull_request:opened:5897458130:683c60c1277688648276663f62ddd7f1a908f265 -->

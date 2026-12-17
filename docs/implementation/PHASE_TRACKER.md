@@ -4150,3 +4150,12 @@ See [Owner execution checkpoint](OWNER_EXECUTION_CHECKPOINT_2026-12-17.md) for t
 - Owner-approved operating decision: `DEC-TIA-MVP-OPERATING-001` — `docs/implementation/DEC-TIA-MVP-OPERATING-001_FREE_FIRST_SEMIPRODUCTION_MEASUREMENT.md`.
 - Agent entry point: `docs/implementation/TIA_AGENT_QUICK_START.md`; governing TIA technical delegation: `docs/governance/TIA_EXECUTION_DELEGATION.md`.
 - This is a controlled, production-relevant semi-production pilot: use eligible free tiers under terms/quota, measure Human-in-the-loop effort and full commercial ROI. Paid use remains separately gated. Gemini Free's DEC-TIA-WPA-002 PUBLIC-only boundary is unchanged. W0/W1 and production gates remain unchanged.
+
+
+## Continuation update — 17 December 2026 (PRs #1648 / #1647 merged)
+
+- PR #1648 merged as `4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`: checkpoint-first agent continuity, TIA execution delegation and `DEC-TIA-MVP-OPERATING-001`.
+- PR #1647 merged as `01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`: Foundation-authenticated TIA business request-to-report PostgreSQL test journey. Six exact-head workflows and post-merge Activity Ledger/W1 D05 census passed. This remains test evidence, not production acceptance.
+- Next W1/#521 slice: prove the actual Group API/worker host and production-reachable Foundation composition, map injected authorizers and active permission IDs, then prove one real protected operation's same-connection UoW and denial/lost-ack/recovery semantics. Do not introduce generic callbacks or blanket STAGED.
+- #510, #521, #1358, #455 and #417 remain OPEN; W0/W1/DB2-L/production gates remain open.
+- Canonical details: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`.

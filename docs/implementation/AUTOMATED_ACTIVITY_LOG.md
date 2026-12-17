@@ -16901,3 +16901,11 @@
 - Merge commit: 7370a7323dd753f7af78ddf3833008c3592fbb35
 
 <!-- activity-event:pull_request:synchronize:5878739130:68a3e312bd3c910e1956e6cc07bab4c620d21c80 -->
+
+## 2026-12-17T03:17:51.954Z — Push to refs/heads/docs/tia-owner-checkpoint-free-first-parallel-work-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e13f0d69829` docs(tia): extend owner checkpoint with MVP operating policy and agent resume path
+
+<!-- activity-event:push:0e13f0d698290c9edfa0fb4ba412f651e78e9ffa -->

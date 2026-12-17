@@ -1,6 +1,6 @@
-import unittest
 import hashlib
 import json
+import unittest
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import Enum
@@ -275,7 +275,10 @@ class TestIssuanceRequest:
             self.request_id, self.claims_fingerprint, self.issuer,
             self.subject, self.audience,
         )
-        if any(not isinstance(value, str) or not value.strip() for value in values):
+        if any(
+            not isinstance(value, str) or not value.strip()
+            for value in values
+        ):
             raise ValueError("Test issuance identifiers and claims must be non-empty")
         if len(self.request_id) > 128:
             raise ValueError("Test issuance request ID is too long")
@@ -359,6 +362,12 @@ class FakeIdempotentWorkloadIssuer:
     def issue_once(self, request: TestIssuanceRequest) -> str:
         if not isinstance(request, TestIssuanceRequest):
             raise ValueError("A test issuance request is required")
+        expected_fingerprint = _test_claims_fingerprint(
+            issuer=request.issuer, subject=request.subject,
+            audience=request.audience, lifetime_seconds=request.lifetime_seconds,
+        )
+        if request.claims_fingerprint != expected_fingerprint:
+            raise ValueError("Test issuance claims fingerprint does not match its claims")
         with self._lock:
             entry = self._entries.get(request.request_id)
             if entry is not None:
@@ -448,6 +457,7 @@ class TestOnlyIdempotentIssuerContractTests(unittest.TestCase):
 
         status = issuer.get_status(request.request_id, request.claims_fingerprint)
         self.assertEqual(TestIssuanceState.ISSUED, status.state)
+        self.assertFalse(hasattr(status, "credential"))
         recovered = issuer.issue_once(request)
 
         self.assertEqual("test-only-bearer:request-001", recovered)

@@ -18538,3 +18538,11 @@
 - `c07666d69010` test(api): cover idempotency key byte-boundary behavior
 
 <!-- activity-event:push:c07666d690101a20804a36754dd054fa6a2e9eee -->
+
+## 2026-12-17T04:33:11.690Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b214a1ebde03` test(w1): assert TIA idempotency conflict stays fail-closed
+
+<!-- activity-event:push:b214a1ebde03cd47adf4c452afc4400c69bb966d -->

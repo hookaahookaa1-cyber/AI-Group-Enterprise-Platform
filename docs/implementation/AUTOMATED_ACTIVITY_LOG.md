@@ -17554,3 +17554,14 @@
 - `a4c2259c06b2` docs(tia): update handover with runtime factory clarification
 
 <!-- activity-event:push:a4c2259c06b251f867ebe0c7ed054ba83a271240 -->
+
+## 2026-12-17T03:41:34.895Z — PR #1652 opened: docs(w1): reconcile portable API and worker entrypoints
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a4c2259c06b251f867ebe0c7ed054ba83a271240
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5879221625:a4c2259c06b251f867ebe0c7ed054ba83a271240 -->

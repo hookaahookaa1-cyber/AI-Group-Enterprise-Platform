@@ -17987,3 +17987,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:49972380671:1:success -->
+
+## 2026-12-17T04:03:15.283Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3af58d9466e` fix(foundation): preserve primary workload exchange failures (#1658)
+
+<!-- activity-event:push:d3af58d9466e713a2d2bf4faf6e14ec2eda25e20 -->

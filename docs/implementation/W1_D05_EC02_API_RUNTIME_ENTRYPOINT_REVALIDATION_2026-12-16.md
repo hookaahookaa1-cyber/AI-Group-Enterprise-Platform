@@ -43,12 +43,15 @@ Current `src/tia/agents/runtime.py` defines `build_tia_agent_runtime(...)`. It e
 
 This is a separate TIA Agent authorization path and must not be counted as closing the Group OS EC-02 authorizer binding gap.
 
-### 2.4 Declared application launch surface
+### 2.4 Declared application launch surface — historical 16 December snapshot
 
-Current `pyproject.toml` declares one console script:
-`ai-group-model-research = ai_group_platform.model_research_runner:main`.
+At the time of the original 16 December review, the portable API/worker process entrypoint implementation had not yet been incorporated into this revalidation document. The original statement that only the model-research console command existed is superseded by the 17 December current-main correction in Section 7 below.
 
-It does not declare an API launcher or TIA worker launcher. The research runner is a separate gated one-shot command, not a Group OS/TIA service composition root.
+The current process commands are:
+- `ai-group-api = ai_group_api.runner:main`
+- `ai-group-tia-worker = tia.agents.worker_runner:main`
+
+These are portable process/lifecycle entrypoints, not concrete TIA or Group Foundation service factories.
 
 ## 3. Search results and limits
 
@@ -56,7 +59,10 @@ Current-main exact-name searches:
 - `create_owner_model_intelligence_app(`: source definition plus one test caller.
 - `build_owner_model_intelligence_services(`: source definition and internal call from the app factory only.
 - `create_app(`: source factory/default module construction and numerous test constructions; no result establishes a production composition root for the 38 injected authorizers.
-- `uvicorn`, `gunicorn`, and `ai_group_api.app:app`: no source launcher result; matches were documentation references only.
+- `uvicorn`: now used by `src/ai_group_api/runner.py` to serve the explicitly factory-composed ASGI app.
+- `ai_group_api.app:app`: remains the health/OpenAPI-only default; the portable runner deliberately does not fall back to it.
+- `gunicorn`: no current source launcher evidence was found in the bounded search.
+- `AI_GROUP_API_FACTORY` and `AI_GROUP_TIA_WORKER_FACTORY`: exact-name source results are the two runner consumers; no in-repository concrete production factory definition/caller was established.
 
 These are bounded indexed-source searches. They do not inspect a hosting provider, external deployment repository, container command injected by an operator, runtime process, reflection, generated code, or private environment variables. External wiring remains UNKNOWN.
 
@@ -131,3 +137,50 @@ Exact-head evidence on e29c895ac3fec9e056b8f2fefe4331413df53754:
 - Project Activity Ledger #49688899822 — PASS.
 
 Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production Foundation binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## 7. Current-main correction — portable process entrypoints are present; concrete factories remain absent (17 December 2026)
+
+**Current main baseline:** `0dc0a5cc6c5f51fb90b4a3b9269d5100ea71a03b` (after PR #1651 merge).
+
+The 16 December text above is now reconciled against the merged WP-E portable runtime implementation:
+
+### 7.1 API process
+
+- `pyproject.toml` declares `ai-group-api = ai_group_api.runner:main`.
+- `src/ai_group_api/runner.py::build_configured_app` requires `AI_GROUP_API_FACTORY=package.module:callable`, resolves it through `load_factory`, invokes it and rejects a non-ASGI result.
+- The runner then starts Uvicorn with bounded host/port and graceful-shutdown settings.
+- It does not fall back to `src/ai_group_api/app.py::app`; the module-level `app = create_app()` remains health/OpenAPI only and has no Foundation/TIA business services.
+
+### 7.2 TIA worker process
+
+- `pyproject.toml` declares `ai-group-tia-worker = tia.agents.worker_runner:main`.
+- `src/tia/agents/worker_runner.py` requires `AI_GROUP_TIA_WORKER_FACTORY=package.module:callable`.
+- The factory result must expose `worker.run_once(limit, worker_id)` and `close()`; the runner handles bounded polling and graceful batch-boundary stop/cleanup.
+- The runner does not construct database stores, Foundation identity, permissions, authorization, audit sinks, provider adapters or a TIA Agent Runtime.
+
+### 7.3 TIA PostgreSQL HTTP composition
+
+`src/tia/postgres_runtime.py::build_postgres_tia_composition` is a real reusable composition helper. It builds eleven TIA business repositories and the TIA HTTP application over the exact caller-owned PostgreSQL connection shared with the supplied FoundationApplication. It does not own/close the connection, migrate schemas, start workers or activate providers.
+
+Exact-name bounded source search for `build_postgres_tia_composition(` returned its source definition, its documentation and test callers only; no non-test production API/worker factory caller was established. The helper therefore proves that the composition can be constructed, not that the deployed process invokes it.
+
+### 7.4 What is and is not established
+
+| Capability | Current evidence | Disposition |
+|---|---|---|
+| Portable API process launcher | `ai-group-api`, explicit factory loader, Uvicorn and bounded shutdown | IMPLEMENTED / CI-tested |
+| Portable TIA worker process launcher | `ai-group-tia-worker`, explicit managed runtime factory, batch-boundary shutdown and close | IMPLEMENTED / CI-tested |
+| TIA business HTTP composition helper | `build_postgres_tia_composition`, eleven PostgreSQL repositories and same Foundation connection | IMPLEMENTED / integration-tested |
+| Concrete production API factory | No source definition/caller found for `AI_GROUP_API_FACTORY` | NOT ESTABLISHED |
+| Concrete production TIA worker factory | No source definition/caller found for `AI_GROUP_TIA_WORKER_FACTORY` | NOT ESTABLISHED |
+| PostgreSQL TIA Agent/Runtime worker | Existing Agent runtime remains SQLite reference; no PostgreSQL Agent Runtime composition established | OPEN — DB2-L/#1358 |
+| External deployment invocation / Cloud Run service wiring | Not inspectable from repository-only evidence; no deployment/secret/IAM activation was performed | UNKNOWN / OWNER-GATED |
+
+### 7.5 Correct next dependency
+
+Do not create another launcher or duplicate process lifecycle. The next technical work is to prepare the concrete factory contract only after the trusted production runtime boundary, identity issuer/verifier, exact Foundation connection, permission catalogue/grants, and PostgreSQL Agent/Runtime persistence dependencies are proven. The portable runners should remain thin, provider-neutral process shells.
+
+The intended runtime target remains Cloud Run under ADR-003. GCP project/account/region/billing, service accounts/IAM, live secret bindings, cloud resource creation and deployment/cutover remain Owner-reserved. No such resource or service was activated by this review.
+
+This correction supersedes only the stale launcher statement in the 16 December source revalidation. It does not change W0/W1/DB2-L/TIA Production gates or prove any production runtime composition.

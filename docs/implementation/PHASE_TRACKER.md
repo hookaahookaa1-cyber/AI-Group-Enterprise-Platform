@@ -4159,3 +4159,12 @@ See [Owner execution checkpoint](OWNER_EXECUTION_CHECKPOINT_2026-12-17.md) for t
 - Next W1/#521 slice: prove the actual Group API/worker host and production-reachable Foundation composition, map injected authorizers and active permission IDs, then prove one real protected operation's same-connection UoW and denial/lost-ack/recovery semantics. Do not introduce generic callbacks or blanket STAGED.
 - #510, #521, #1358, #455 and #417 remain OPEN; W0/W1/DB2-L/production gates remain open.
 - Canonical details: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`.
+
+
+## W1 continuation — PR #1650 merged (17 December 2026)
+
+- PR #1650 merged as `8bfe49a007d08681a5ad275cc4d1571291579359`: one concrete `tia.request.create` operation now stages its allowed Foundation authorization receipt inside the same caller-owned PostgreSQL UoW as the TradeRequest write and TIA action audit. Standalone calls reject STAGED; write/audit failures roll back the staged receipt.
+- All eight exact-head workflows passed, including PostgreSQL Persistence Conformance (536 tests) and D05 AST census. Current source count: 44 `require_scope` calls / 37 caller files / five direct Foundation access calls; 38 injected authorizer Protocol calls remain unchanged.
+- This is one bounded test-proven slice. Production API/worker composition, concrete workload issuer/verifier, production permission catalogue/grants, remaining authorizer bindings, denial durability/recovery and complete W1 evidence remain open.
+- Next W1/#521 work: prove the actual production host/composition root and its trusted Foundation/permission bindings; extend the UoW pattern only after a second concrete caller is source-proven. W1 remains OPEN.
+- Exact evidence: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`.

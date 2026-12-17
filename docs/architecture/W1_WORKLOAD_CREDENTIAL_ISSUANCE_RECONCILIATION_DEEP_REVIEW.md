@@ -142,3 +142,71 @@ Re-read the above source and focused tests against the current-main snapshot use
 The Cloud Run exchange now separates pre-issuance bootstrap/registration validation from the issuer side effect. It records a `denied` event only for failures before invoking the issuer. Once `InternalWorkloadCredentialIssuer.issue(...)` is entered, issuer exceptions, malformed returned credentials, and post-issuance `issued` audit failures propagate without appending a contradictory `denied` event. Focused tests cover an issuer timeout and a post-issue audit-sink failure.
 
 This is a narrow correction to the reference boundary's audit classification; it does **not** solve unknown issuance. The current Protocol still has no stable request/idempotency correlation, status lookup, reconciliation or safe bearer recovery. The caller may still not know whether a credential was committed. No new state store, API, issuer behavior, token escrow, cryptographic profile, production adapter or retry is introduced. The existing production contract's UNKNOWN/reconciliation requirement remains unsatisfied; W1/#521 remains OPEN.
+
+
+## 11. Internal Architecture/Security decision-surrogate review — 17 December 2026
+
+**Authority:** DEC-AUTH-001..004 interim decision-surrogate delegation across D01–D09.  
+**Disposition:** **REVIEWED-WITH-CONDITIONS — logical contract direction and test-only conformance planning; production runtime NOT AUTHORIZED.**  
+**Review character:** internal Architecture/Security decision-surrogate review, not independent assurance, a separate human approval, or Owner acceptance.
+
+### 11.1 Accepted logical requirements
+
+The existing production contract and Sections 3–7 above support the following bounded direction for a future provider-neutral issuance interface:
+
+1. **Stable request identity:** the trusted runtime caller supplies one opaque idempotency/request identifier before its first exchange attempt and preserves it across retries and process restarts. It is not a secret and grants no authority. The exchange binds it to the verified bootstrap issuer/subject, the exact active internal registration and the intended internal principal. Reuse by another principal/registration is a hard conflict.
+2. **Immutable claims binding:** the trusted exchange computes a versioned canonical fingerprint over every security-relevant issuance input, including internal issuer, internal subject, exact audience, lifetime, credential profile/version and any allow-listed claims. The same request identifier with a different fingerprint is rejected; it is never interpreted as an update. The canonicalization and fingerprint version must be explicit and testable.
+3. **Issuer idempotency:** the issuer must treat repeated submission of the same request identifier and fingerprint as one logical issuance. It must not create a second credential. The issuer is authoritative for whether its side effect committed.
+4. **Authoritative status:** the issuer must expose a status query for the same request identifier and fingerprint. A terminal non-issuance result may be accepted only when the issuer defines an authoritative consistency/linearization guarantee. An eventually consistent or unavailable lookup remains UNKNOWN; an unqualified “not found” is not proof of non-issuance.
+5. **No permission side effect:** the issuance request and result carry identity only. Foundation continues to resolve role, exact scope, permission grants and approvals independently at every protected operation.
+
+These are logical contract requirements, not a selection of a concrete provider, persistence store, token format or cryptographic implementation.
+
+### 11.2 Bootstrap replay interaction
+
+- Every presented bootstrap proof remains subject to one-time replay consumption. Re-presenting the same consumed proof is rejected.
+- A retry using a fresh, independently verified bootstrap proof for the same active registered workload may query/reconcile the already-bound request identifier and fingerprint. It may not create a second intent or broaden the claims.
+- A request identifier cannot be reused across a different verified external subject, internal registration, internal principal or claims fingerprint.
+- Reconciliation is not a replay bypass and does not convert a previous UNKNOWN result into FAILED_FINAL without an authoritative issuer result.
+
+### 11.3 Bearer response recovery — preferred direction and hard condition
+
+- **Preferred logical direction:** the issuer supports safe re-delivery of the exact same credential for the same immutable request identifier/fingerprint after current registration, credential, audience, expiry and key-status checks. Re-delivery must not create a second credential or extend its authority/lifetime.
+- The application/Foundation layer must not introduce a local plaintext bearer store or a new application-side token escrow as a shortcut.
+- If the issuer cannot safely re-deliver the same credential, a new issuance must remain blocked until the issuer can authoritatively confirm revocation/terminal non-delivery of the prior credential. Otherwise the outcome remains UNKNOWN and quarantined.
+- The exact issuer-side recovery mechanism, storage, cryptographic key custody, access separation, retention and deletion behavior are not selected here. Those are implementation and Owner-reserved boundaries.
+
+### 11.4 Truthful outcome and audit semantics
+
+The logical issuance lifecycle must distinguish:
+- pre-issuer validation denial;
+- issuer-confirmed issuance;
+- authoritative final non-issuance;
+- outcome unknown / reconciliation pending;
+- subsequent revocation or expiry.
+
+Once the issuer side effect may have started, the system must not record a generic denial as a substitute for UNKNOWN. These are logical states only: no new Foundation audit action string, producer classification, D05 eligibility or retention policy is approved by this review.
+
+### 11.5 Test-only conformance direction
+
+A deterministic fake issuer may be used to design and test the logical contract before any production signer is selected. Minimum cases:
+
+- same request identifier/fingerprint submitted concurrently produces one issuance;
+- same request identifier/fingerprint repeated after success returns the same issuance result without a second credential;
+- same request identifier with a different fingerprint is rejected;
+- issuer commit followed by lost response is reconciled to the same issuance;
+- authoritative terminal non-issuance is distinguished from unavailable/eventually consistent status;
+- fresh bootstrap proof reconciles the same request while reuse of the consumed proof is denied;
+- process restart, concurrent reconciliation, registration/key revocation and expiry are fail-closed;
+- post-issuer audit failure remains UNKNOWN/confirmed according to authoritative issuer state, never false denial;
+- bearer values and key material are absent from logs, audit, task records and diagnostic payloads.
+
+Fake tests prove protocol behavior only. They do not establish production signing, distributed idempotency, durable storage, KMS/HSM custody, deployment composition or availability.
+
+### 11.6 Explicit limits and next action
+
+This review approves the **logical requirements for a test-only, provider-neutral interface and deterministic fake-conformance design**. It does not approve production runtime changes or resolve the implementation-specific response-recovery mechanism.
+
+The next safe engineering increment may define the test-only interface/fake against these semantics, without a production caller, database schema, token persistence, provider SDK, signer/verifier, credential, permission, secret or deployment. Before any production implementation, the selected issuer must demonstrate idempotent creation, authoritative status and safe same-credential re-delivery or authoritative revocation.
+
+Owner-reserved matters remain unchanged: external provider selection/activation, production signer and key custody/KMS/HSM, live credentials/secrets, issuer/storage topology where it creates an external commitment, bearer retention/deletion policy, Cloud Run IAM/resources, production deployment/cutover and formal W1/Phase 6 acceptance.

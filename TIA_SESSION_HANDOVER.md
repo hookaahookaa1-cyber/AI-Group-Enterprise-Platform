@@ -1107,3 +1107,8 @@ Continue from `docs/implementation/TIA_AGENT_QUICK_START.md` and `docs/implement
 PR #1650 merged (`8bfe49a007d08681a5ad275cc4d1571291579359`). The `tia.request.create` path now stages its allowed Foundation authorization receipt in the same caller-owned PostgreSQL UoW as the TradeRequest write and TIA action audit. Eight exact-head workflows passed, including PostgreSQL conformance (536 tests) and W1 D05 AST census. This is one bounded protected-operation slice, not W1 closure or production composition acceptance.
 
 Next: prove the real Group API/worker production root, concrete trusted workload issuer/verifier, active permission catalogue/grants and remaining authorizer bindings; then prove denial visibility, lost-ack and recovery. W1/#521, DB2-L/#1358 and production remain open. Resume from `docs/implementation/TIA_AGENT_QUICK_START.md` and the updated 17 December Owner checkpoint.
+
+
+## Runtime factory boundary clarification — 17 December 2026
+
+Current source has portable `ai-group-api` and `ai-group-tia-worker` launchers, requiring explicit `AI_GROUP_API_FACTORY` / `AI_GROUP_TIA_WORKER_FACTORY`. They are process shells only. `build_postgres_tia_composition` is a reusable HTTP factory but has no non-test production caller established. Do not create duplicate launchers; the next missing layer is the trusted concrete API/worker factory and its Foundation/permission/PostgreSQL Agent Runtime bindings. DB2-L/#1358 and W1/#521 remain open; Cloud Run resources and deployment remain Owner-gated. See the updated 17 December Owner checkpoint and runtime-entrypoint revalidation Section 7.

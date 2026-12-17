@@ -92,3 +92,7 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 
 - PR #1659: merged as `ffec687d9b6b42ef3329cf265bb5b6aa7b7fa701`; exact-head Final Enterprise Batch `49972680634` and Project Activity Ledger `49972680653` passed; duplicate ledger run `49972804705` failed in append-event (cause unavailable in returned job metadata); post-merge Activity Ledger `49972804916` passed.
 - Current-main W1 workload trust revalidation: `docs/implementation/W1_WORKLOAD_IDENTITY_CURRENT_MAIN_REVALIDATION_2026-12-17.md`. It confirms the Cloud Run bootstrap verifier is not the internal workload signer/verifier; the issuer/verifier and production factories remain unimplemented/unestablished in repository source. Unknown issuance remains fail-closed; no blind retry, new API/store, bearer escrow or production identity activation.
+
+
+- PR #1660 merged as `903ad601745c1846e77c8ce74a555463b0a1bc2f`; exact-head Final Enterprise Batch `49973561419` and Project Activity Ledger `49973561400` passed. No post-merge push workflow run was returned.
+- Workload issuance reconciliation has an internal Architecture/Security decision-surrogate disposition in Section 11 of `docs/architecture/W1_WORKLOAD_CREDENTIAL_ISSUANCE_RECONCILIATION_DEEP_REVIEW.md`: logical test-only idempotency/status semantics are reviewed-with-conditions; production issuer, key custody and bearer recovery remain gated. Next: test-only provider-neutral issuer interface and deterministic fake conformance.

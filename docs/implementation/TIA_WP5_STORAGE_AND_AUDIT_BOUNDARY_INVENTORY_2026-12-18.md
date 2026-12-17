@@ -12,7 +12,7 @@
 2. The PostgreSQL adapters generally store a small set of relational identity/scope/filter/version columns plus a `record_json TEXT NOT NULL` payload. Model fields encoded inside JSON are not independently addressable catalogued columns in the reviewed DDL. The catalogue must therefore distinguish **model attribute**, **JSON payload path**, **relational index/constraint column**, and **API projection**.
 3. TIAApplication is an injected application facade. It contains 25 `self._audit(...)` callsites (26 textual occurrences including the helper definition), nine direct `self._authorize(...)` occurrences and four `_require_shared_uow(...)` occurrences (including its definition). These counts are a static snapshot, not proof every possible write path is covered.
 4. The facade's `_require_shared_uow` rejects split connections only when the Foundation repository exposes a connection. If it exposes no connection, the method returns without proving a shared transaction. This is an important unresolved composition case, not a reason to infer atomicity.
-5. `create_app` supports optional TIA injection and verifies that the TIA facade and API share the same FoundationApplication. The module-level default `app = create_app()` is created without TIA injection; no production TIA composition root is identified by the bounded source review. External deployment wiring remains UNKNOWN.
+5. `create_app` supports optional TIA injection and verifies that the TIA facade and API share the same FoundationApplication. The module-level default `app = create_app()` is created without TIA injection. A non-test **business/API composition factory does exist** in `src/tia/postgres_runtime.py::build_postgres_tia_composition`; however, the bounded review does not identify an in-repository production deployment invocation or a complete PostgreSQL Agent/Runtime composition. External deployment wiring remains UNKNOWN.
 6. The eight documented read/list audit actions occur after the data read/filter. They use Foundation audit append, outcome `completed`, a generated TIA event ID and Business scope. The read and append are not shown as one atomic transaction. The exact action policy disposition is FOUNDATION_ONLY in the referenced W1 decision record, but W1's overall contract remains open.
 7. The current evidence is sufficient to define a concrete next inventory and acceptance plan. It is not sufficient to mark WP5-ACC-001/003/004/007 passed, approve any field classification, or close W1.
 
@@ -82,7 +82,7 @@ The current request-create path uses `tia.request.create`, an actor/scope/key-bo
 - installs correlation middleware;
 - the module-level default ASGI app is created with `create_app()` and no TIA argument.
 
-The bounded source reconciliation records that no non-test in-repository TIAApplication composition root was identified. This does not prove external deployment wiring is absent. TIA route exposure and production activation remain UNKNOWN.
+The earlier broad statement that no non-test in-repository TIAApplication composition root exists is corrected by the additional source inspection: `src/tia/postgres_runtime.py` defines `build_postgres_tia_composition`. The factory constructs the 11 listed PostgreSQL business repositories (TradeRequest, Counterparty, Evidence, Discovery, Verification, Offer, RFQ, CommercialAnalysis, RiskReview, OperationalAssessment and Report), composes their services into `TIAApplication`, and calls `create_app(..., tia_application=tia_application)`. It rejects a non-psycopg-like connection, requires `foundation_application.repository.connection is connection`, and checks each business repository retains that exact connection. It does not apply migrations, close/commit the connection, start workers, activate providers or perform outbound commercial actions. Its docstring leaves connection lifecycle, schema preparation and authentication configuration to the caller. The bounded call-site review still does not identify a production deployment invocation. The factory does not compose the Agent/Runtime participants listed in the DB2-L inventory (task store, tool/model invocation ledgers, model usage guard/audit relay, reconciliation/overrun, Discovery tool adapter and worker/ToolRegistry). Therefore: business/API composition factory = PRESENT; production deployment wiring = UNKNOWN; full governed PostgreSQL Agent/Runtime composition = NOT IDENTIFIED / BLOCKED. TIA route exposure and production activation remain UNKNOWN.
 
 The current W1 D02 revalidation documents eight read/list operations whose audit append follows the data read:
 
@@ -146,3 +146,21 @@ No schema change or runtime rewrite should be used to compensate for missing inv
 - PostgreSQL repository adapters listed in §2 — table/column/index migration descriptors and record_json codecs.
 
 This is a bounded source review at the stated main SHA. It is not a complete AST/static-analysis run, live database inspection, deployed API test, external environment audit or production readiness assessment.
+
+
+## 9. Composition-factory correction — 18 December 2026
+
+A focused re-fetch of `src/tia/postgres_runtime.py` (blob SHA `378550b6be2b34b7dce108f144608afe503ed540`) establishes a concrete non-test business/API composition factory. This section supersedes any earlier sentence in this document that could be read as saying no TIA composition factory exists.
+
+| Question | Evidence-backed disposition |
+|---|---|
+| Is there a PostgreSQL TIA business/API composition factory in source? | **PRESENT** — `build_postgres_tia_composition(connection, foundation_application=...)`. |
+| Which business repositories does it compose? | 11: trade requests, counterparties, evidence, discovery, verifications, offers, RFQs, commercial analyses, risk reviews, operational assessments and reports. |
+| Does it compose services and the TIA facade? | Yes — constructs discovery, verification, website inspection, offer intake, commercial analysis, risk review, operational assessment and reporting services, then injects them into `TIAApplication`. |
+| Does it expose the TIA API routes? | Yes — passes the composed facade to `create_app(..., tia_application=tia_application)`; `create_app` registers request, commercial, outreach, analysis and reporting routers. |
+| What connection guard is present? | Requires `foundation_application.repository.connection is connection`; each of the 11 repositories must retain the identical connection object. An optional research-project-link repository is also checked for exact connection identity. |
+| Does it manage schema or connection lifecycle? | No — schemas must already be prepared; connection lifecycle remains caller-owned; the factory does not migrate, commit, close, start workers or activate providers. |
+| Is it invoked by a production deployment in this repository? | **NOT IDENTIFIED** in the bounded source/call-site evidence reviewed here. This is not proof external deployment wiring is absent. |
+| Does it compose the complete PostgreSQL Agent/Runtime? | **NO** — the factory's repository map is the business/API set above; it does not construct the Agent/Runtime task, tool/model invocation, model-usage, audit-relay, reconciliation/overrun and worker/ToolRegistry participants. The separate DB2-L census still finds no accepted full PostgreSQL Agent/Runtime production composition. |
+
+This correction narrows the conclusion; it does not change any gate. Business/API factory presence does not establish production invocation, workload identity/grants, read/write audit acknowledgement, cross-store atomicity for every path, Agent/Runtime migration, worker activation or production acceptance. W1/#521, DB2-L/#1358 and production/#455 remain open/gated.

@@ -16882,3 +16882,11 @@
 - `d7c4b4e1d747` docs(agent): make TIA startup checkpoint-first and authority-aware
 
 <!-- activity-event:push:d7c4b4e1d7472d8d8d68cd0123156eb732278be6 -->
+
+## 2026-12-17T03:17:46.521Z — Push to refs/heads/docs/tia-owner-checkpoint-free-first-parallel-work-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68a3e312bd3c` docs(agent): use checkpoint-first continuation protocol
+
+<!-- activity-event:push:68a3e312bd3c910e1956e6cc07bab4c620d21c80 -->

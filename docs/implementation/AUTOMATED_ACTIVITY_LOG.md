@@ -21310,3 +21310,11 @@
 - First line: EC-05 action/authorization/audit separation is now documented in Draft PR #1689: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1689
 
 <!-- activity-event:comment:7817757434 -->
+
+## 2026-12-17T19:20:19.098Z — Push to refs/heads/docs/w1-ec05-consolidated-acceptance-ledger-2026-12-17: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `372dd367a381` docs(w1): consolidate EC-05 acceptance ledger
+
+<!-- activity-event:push:372dd367a381b349316aedba6c756125c035f0db -->

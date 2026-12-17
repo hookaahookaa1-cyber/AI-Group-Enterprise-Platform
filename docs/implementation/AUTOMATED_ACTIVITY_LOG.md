@@ -18530,3 +18530,11 @@
 - `d8e9ef163941` fix(tia): return only request ID on idempotent replay
 
 <!-- activity-event:push:d8e9ef163941e886653c5bf58b59a0e584e026d7 -->
+
+## 2026-12-17T04:32:58.431Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c07666d69010` test(api): cover idempotency key byte-boundary behavior
+
+<!-- activity-event:push:c07666d690101a20804a36754dd054fa6a2e9eee -->

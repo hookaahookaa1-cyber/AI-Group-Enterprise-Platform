@@ -17730,3 +17730,14 @@
 - `bc7dace2cce5` test(foundation): cover unknown workload issuance outcome
 
 <!-- activity-event:push:bc7dace2cce5a7881afb62840bbb354fb9fa43c1 -->
+
+## 2026-12-17T03:54:24.421Z — PR #1655 opened: fix(foundation): preserve unknown workload issuance outcomes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e37bbc205f65ceb995386088ff43431d44c4372c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5879379860:e37bbc205f65ceb995386088ff43431d44c4372c -->

@@ -27,6 +27,7 @@ class TestOnlyGapRequest:
     failure_code: str
     observed_at: datetime
     correlation_id: str
+    scope_refs_from_trusted_context: bool = False
 
 
 @dataclass(frozen=True)
@@ -112,8 +113,14 @@ class TestOnlyDenialGapRegistry:
         elif request.scope_kind == "BUSINESS":
             valid_scope = bool(request.group_id) and bool(request.company_id) and bool(request.business_id)
         elif request.scope_kind == "SYSTEM_UNRESOLVED_TARGET":
-            valid_scope = request.business_id is None and (
-                request.company_id is None or bool(request.group_id)
+            valid_scope = (
+                request.source_family == "FND_003_011"
+                and request.business_id is None
+                and (request.company_id is None or bool(request.group_id))
+                and (
+                    not (request.group_id or request.company_id)
+                    or request.scope_refs_from_trusted_context is True
+                )
             )
         else:
             valid_scope = False
@@ -253,11 +260,34 @@ class DenialGapContractTests(unittest.TestCase):
                 group_id="GRP-PROVEN",
                 company_id="CO-PROVEN",
                 business_id=None,
+                scope_refs_from_trusted_context=True,
             ),
         )
         for request in cases:
             with self.subTest(scope=request.scope_kind, ids=(request.group_id, request.company_id, request.business_id)):
                 TestOnlyDenialGapRegistry._validate(request)
+
+    def test_unresolved_target_rejects_unproven_parent_scope_and_non_fnd003_family(self):
+        invalid = (
+            self.request(
+                source_family="FND_003_011",
+                scope_kind="SYSTEM_UNRESOLVED_TARGET",
+                group_id="GRP-GUESSED",
+                company_id=None,
+                business_id=None,
+            ),
+            self.request(
+                source_family="FND_028_029",
+                scope_kind="SYSTEM_UNRESOLVED_TARGET",
+                group_id=None,
+                company_id=None,
+                business_id=None,
+            ),
+        )
+        for request in invalid:
+            with self.subTest(request=request):
+                with self.assertRaises(ValueError):
+                    TestOnlyDenialGapRegistry._validate(request)
 
     def test_invalid_scope_tuples_are_rejected(self):
         invalid = (

@@ -17573,3 +17573,14 @@
 - `f61fb936cac0` docs(w1): reconcile portable API and worker entrypoints
 
 <!-- activity-event:push:f61fb936cac0b52f581d4242a45cca6fb6e9103a -->
+
+## 2026-12-17T03:41:42.939Z — PR #1652 closed: docs(w1): reconcile portable API and worker entrypoints
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a4c2259c06b251f867ebe0c7ed054ba83a271240
+- Base: main
+- Merged: true
+- Merge commit: f61fb936cac0b52f581d4242a45cca6fb6e9103a
+
+<!-- activity-event:pull_request:closed:5879221625:a4c2259c06b251f867ebe0c7ed054ba83a271240 -->

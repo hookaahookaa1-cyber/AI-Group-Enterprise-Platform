@@ -19081,3 +19081,14 @@
 - `4ca4d95d70a5` Cover progressive TIA product requirements in dashboard E2E
 
 <!-- activity-event:push:4ca4d95d70a5f484d681879215a485418e8b8f9d -->
+
+## 2026-12-17T05:45:33.285Z — PR #1666 synchronize: Expose read-only progressive product requirements in TIA workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ca4d95d70a5f484d681879215a485418e8b8f9d
+- Base: main
+- Merged: false
+- Merge commit: b99aab6741479a383823249d645c6ea96f1affff
+
+<!-- activity-event:pull_request:synchronize:5880608316:4ca4d95d70a5f484d681879215a485418e8b8f9d -->

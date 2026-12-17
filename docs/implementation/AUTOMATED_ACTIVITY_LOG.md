@@ -19587,3 +19587,14 @@
 - `669cdc9c8675` docs: record scoped denial audit durability gap
 
 <!-- activity-event:push:669cdc9c86758a7dd307869ad5e1c7e44b3c7920 -->
+
+## 2026-12-17T14:39:28.022Z — PR #1672 synchronize: docs: map TIA Foundation identity and permission source boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 669cdc9c86758a7dd307869ad5e1c7e44b3c7920
+- Base: main
+- Merged: false
+- Merge commit: e3d28aa1ccf998695ca6914c46ef7aff40c88679
+
+<!-- activity-event:pull_request:synchronize:5888793374:669cdc9c86758a7dd307869ad5e1c7e44b3c7920 -->

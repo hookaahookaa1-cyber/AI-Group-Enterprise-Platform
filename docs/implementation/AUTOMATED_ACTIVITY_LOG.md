@@ -18366,3 +18366,11 @@
 - `3169492eaf9b` docs(w1): checkpoint test-only issuer contract evidence
 
 <!-- activity-event:push:3169492eaf9ba2eb42b5391dd3632f7185dbfa70 -->
+
+## 2026-12-17T04:18:54.957Z — Push to refs/heads/docs/w1-test-only-issuer-contract-checkpoint-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4280319fd28d` docs(tia): refresh quick start after issuer fake tests
+
+<!-- activity-event:push:4280319fd28dc99c896cfb49183fb62f40534094 -->

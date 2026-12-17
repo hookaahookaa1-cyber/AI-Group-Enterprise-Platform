@@ -151,16 +151,18 @@ class TIAApplication:
         self, context: TrustedRequestContext, *, business_id: str, limit: int = 100,
     ) -> tuple[TradeRequest, ...]:
         actor = self._authorize_business(context, "tia.request.read", business_id)
-        records = self.trade_requests.list_for_business(business_id, limit=limit)
-        self._audit(actor, "tia.request.list", "trade_request_collection", business_id, business_id)
+        with self.foundation.repository.transaction():
+            records = self.trade_requests.list_for_business(business_id, limit=limit)
+            self._audit(actor, "tia.request.list", "trade_request_collection", business_id, business_id)
         return records
 
     def get_trade_request_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
     ) -> TradeRequest:
         actor = self._authorize_business(context, "tia.request.read", business_id)
-        request = self.trade_requests.get_for_business(request_id, business_id=business_id)
-        self._audit(actor, "tia.request.read", "trade_request", request_id, business_id)
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            self._audit(actor, "tia.request.read", "trade_request", request_id, business_id)
         return request
 
     def list_discovery_candidates_as(
@@ -169,25 +171,21 @@ class TIAApplication:
     ):
         if self.discovery is None:
             raise RuntimeError("Discovery repository is not configured")
-        # Reject unknown Business scopes locally; older Foundation facades do
-        # not expose a business-level denial helper, and must not be called
-        # through a missing method on this read path.
-        if self.foundation.repository.get_business(business_id) is None:
-            raise TIAAuthorizationError("Business scope is not available")
         actor = self._authorize_business(context, "tia.request.read", business_id)
-        request = self.trade_requests.get_for_business(
-            request_id, business_id=business_id,
-        )
-        records = self.discovery.repository.list_for_request(
-            request_id, business_id=business_id, limit=limit,
-        )
-        # The repository filters by Business; retain the complete request scope
-        # (including Company) as the authorization boundary for returned records.
-        scoped_records = tuple(item for item in records if item.scope == request.scope)
-        self._audit(
-            actor, "tia.discovery.candidates.list",
-            "discovery_candidate_collection", request_id, business_id,
-        )
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            records = self.discovery.repository.list_for_request(
+                request_id, business_id=business_id, limit=limit,
+            )
+            # The repository filters by Business; retain the complete request scope
+            # (including Company) as the authorization boundary for returned records.
+            scoped_records = tuple(item for item in records if item.scope == request.scope)
+            self._audit(
+                actor, "tia.discovery.candidates.list",
+                "discovery_candidate_collection", request_id, business_id,
+            )
         return scoped_records
 
     def transition_trade_request_as(
@@ -196,13 +194,13 @@ class TIAApplication:
     ) -> TradeRequest:
         self._require_shared_uow(self.trade_requests)
         actor = self._authorize_business(context, "tia.request.transition", business_id)
-        current = self.trade_requests.get_for_business(request_id, business_id=business_id)
-        if current.version != expected_version:
-            raise TradeRequestConcurrencyConflict(request_id)
-        updated = TradeRequestLifecycle.transition(
-            current, target=target, actor_id=actor, occurred_at=occurred_at,
-        )
         with self.foundation.repository.transaction():
+            current = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            if current.version != expected_version:
+                raise TradeRequestConcurrencyConflict(request_id)
+            updated = TradeRequestLifecycle.transition(
+                current, target=target, actor_id=actor, occurred_at=occurred_at,
+            )
             self.trade_requests.save(updated, expected_version=expected_version)
             self._audit(actor, "tia.request.transition", "trade_request", request_id, business_id)
         return updated
@@ -275,10 +273,11 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
-        link = self.research_project_links.get_for_request(
-            request_id=request.request_id, request_version=request.version,
-            scope=request.scope,
-        )
+        with self.foundation.repository.transaction():
+            link = self.research_project_links.get_for_request(
+                request_id=request.request_id, request_version=request.version,
+                scope=request.scope,
+            )
         if link is None or link.project_id != project_id:
             raise TIAResearchIntegrationError(
                 "No exact-scope immutable D03 project link exists for this TIA request version"
@@ -323,8 +322,9 @@ class TIAApplication:
         self, context: TrustedRequestContext, *, counterparty_id: str, business_id: str,
     ) -> CounterpartyProfile:
         actor = self._authorize_business(context, "tia.counterparty.read", business_id)
-        item = self.counterparties.get(counterparty_id, business_id=business_id)
-        self._audit(actor, "tia.counterparty.read", "counterparty", counterparty_id, business_id)
+        with self.foundation.repository.transaction():
+            item = self.counterparties.get(counterparty_id, business_id=business_id)
+            self._audit(actor, "tia.counterparty.read", "counterparty", counterparty_id, business_id)
         return item
 
     def list_counterparty_evidence_as(
@@ -332,31 +332,32 @@ class TIAApplication:
         counterparty_id: str, business_id: str, limit: int = 200,
     ) -> tuple[EvidenceItem, ...]:
         actor = self._authorize_business(context, "tia.counterparty.read", business_id)
-        counterparty = self.counterparties.get(
-            counterparty_id, business_id=business_id,
-        )
-        records = self.evidence.list_for_subject(
-            counterparty_id, business_id=business_id,
-            subject_type="counterparty", limit=limit,
-        )
-        scoped = tuple(item for item in records if item.scope == counterparty.scope)
-        self._audit(
-            actor, "tia.evidence.list", "evidence_collection",
-            counterparty_id, business_id,
-        )
+        with self.foundation.repository.transaction():
+            counterparty = self.counterparties.get(
+                counterparty_id, business_id=business_id,
+            )
+            records = self.evidence.list_for_subject(
+                counterparty_id, business_id=business_id,
+                subject_type="counterparty", limit=limit,
+            )
+            scoped = tuple(item for item in records if item.scope == counterparty.scope)
+            self._audit(
+                actor, "tia.evidence.list", "evidence_collection",
+                counterparty_id, business_id,
+            )
         return scoped
 
     def add_evidence_as(
         self, context: TrustedRequestContext, item: EvidenceItem,
     ) -> EvidenceItem:
         actor = self._authorize(context, "tia.evidence.add", item.scope)
-        if item.subject_type == "counterparty":
-            self.counterparties.get(item.subject_id, business_id=item.scope.business_id)
-        elif item.subject_type == "trade_request":
-            self.trade_requests.get_for_business(item.subject_id, business_id=item.scope.business_id)
-        else:
-            raise ValueError("TIA evidence must reference a registered counterparty or trade request")
         with self.foundation.repository.transaction():
+            if item.subject_type == "counterparty":
+                self.counterparties.get(item.subject_id, business_id=item.scope.business_id)
+            elif item.subject_type == "trade_request":
+                self.trade_requests.get_for_business(item.subject_id, business_id=item.scope.business_id)
+            else:
+                raise ValueError("TIA evidence must reference a registered counterparty or trade request")
             self.evidence.add_evidence(item)
             self._audit(actor, "tia.evidence.add", "evidence", item.evidence_id, item.scope.business_id)
         return item
@@ -366,8 +367,8 @@ class TIAApplication:
         request_id: str, business_id: str, adapter: DiscoveryAdapter,
     ) -> DiscoveryRunResult:
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
-        request = self.trade_requests.get_for_business(request_id, business_id=business_id)
         with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
             result = self.discovery.run(request, adapter)
             self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
         return result
@@ -382,31 +383,31 @@ class TIAApplication:
         if self.discovery is None:
             raise RuntimeError("Discovery repository is not configured")
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
-        candidate = self.discovery.repository.get_for_request(
-            candidate_id, request_id=request_id, business_id=business_id,
-        )
-        request = self.trade_requests.get_for_business(
-            request_id, business_id=business_id,
-        )
-        if candidate.scope != request.scope:
-            raise ValueError("Discovery candidate scope does not match its trade request")
-        counterparty_id = "CP-" + candidate_id.removeprefix("DCR-")
-        if candidate.status == DiscoveryCandidateStatus.ACCEPTED:
-            if decision == "reject":
-                raise ValueError("An accepted discovery candidate cannot be rejected")
-            return candidate, self.counterparties.get(
-                counterparty_id, business_id=business_id,
+        with self.foundation.repository.transaction():
+            candidate = self.discovery.repository.get_for_request(
+                candidate_id, request_id=request_id, business_id=business_id,
             )
-        if candidate.status == DiscoveryCandidateStatus.REJECTED:
-            if decision == "accept":
-                raise ValueError("A rejected discovery candidate cannot be accepted")
-            return candidate, None
-        if candidate.status != DiscoveryCandidateStatus.DISCOVERED:
-            raise ValueError("Only discovered candidates can be decided")
-        # Both permission checks are standalone Foundation evaluations.
-        # Complete them before opening the caller-owned write UoW; the
-        # Foundation facade intentionally rejects authorization calls made
-        # inside an already-open transaction.
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            if candidate.scope != request.scope:
+                raise ValueError("Discovery candidate scope does not match its trade request")
+            counterparty_id = "CP-" + candidate_id.removeprefix("DCR-")
+            if candidate.status == DiscoveryCandidateStatus.ACCEPTED:
+                if decision == "reject":
+                    raise ValueError("An accepted discovery candidate cannot be rejected")
+                return candidate, self.counterparties.get(
+                    counterparty_id, business_id=business_id,
+                )
+            if candidate.status == DiscoveryCandidateStatus.REJECTED:
+                if decision == "accept":
+                    raise ValueError("A rejected discovery candidate cannot be accepted")
+                return candidate, None
+            if candidate.status != DiscoveryCandidateStatus.DISCOVERED:
+                raise ValueError("Only discovered candidates can be decided")
+
+        # Complete both standalone Foundation authorization evaluations before
+        # opening the caller-owned write UoW.
         if decision == "accept":
             self._authorize(context, "tia.counterparty.create", candidate.scope)
 
@@ -453,8 +454,8 @@ class TIAApplication:
         adapter: WebsiteInspectionAdapter | None = None,
     ) -> tuple[EvidenceItem, ...]:
         actor = self._authorize_business(context, "tia.website.inspect", business_id)
-        item = self.counterparties.get(counterparty_id, business_id=business_id)
         with self.foundation.repository.transaction():
+            item = self.counterparties.get(counterparty_id, business_id=business_id)
             records = self.website_inspection.inspect(item, adapter)
             for record in records:
                 self._audit(actor, "tia.evidence.add.website_inspection", "evidence", record.evidence_id, business_id)
@@ -468,8 +469,8 @@ class TIAApplication:
         rationale: str, reviewed_at: str,
     ) -> VerificationCheck:
         actor = self._authorize_business(context, "tia.verification.record", business_id)
-        item = self.counterparties.get(counterparty_id, business_id=business_id)
         with self.foundation.repository.transaction():
+            item = self.counterparties.get(counterparty_id, business_id=business_id)
             check = self.verification.record(
                 business_id=business_id,
                 group_id=item.scope.group_id,
@@ -490,11 +491,12 @@ class TIAApplication:
         counterparty_id: str, business_id: str, limit: int = 200,
     ) -> tuple[VerificationCheck, ...]:
         actor = self._authorize_business(context, "tia.counterparty.read", business_id)
-        self.counterparties.get(counterparty_id, business_id=business_id)
-        records = self.verification.verification_repository.list_for_counterparty(
-            counterparty_id, business_id=business_id, limit=limit,
-        )
-        self._audit(actor, "tia.verification.list", "verification_check_collection", counterparty_id, business_id)
+        with self.foundation.repository.transaction():
+            self.counterparties.get(counterparty_id, business_id=business_id)
+            records = self.verification.verification_repository.list_for_counterparty(
+                counterparty_id, business_id=business_id, limit=limit,
+            )
+            self._audit(actor, "tia.verification.list", "verification_check_collection", counterparty_id, business_id)
         return records
 
     def create_rfq_as(
@@ -503,16 +505,16 @@ class TIAApplication:
         if self.rfqs is None:
             raise RuntimeError("RFQ repository is not configured")
         actor = self._authorize(context, "tia.rfq.create", rfq.scope)
-        request = self.trade_requests.get_for_business(
-            rfq.request_id, business_id=rfq.scope.business_id,
-        )
-        if request.scope != rfq.scope:
-            raise ValueError("RFQ and trade request must have identical scope")
-        self.counterparties.get(
-            rfq.counterparty_id, business_id=rfq.scope.business_id,
-        )
         stored = replace(rfq, created_by=actor)
         with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                rfq.request_id, business_id=rfq.scope.business_id,
+            )
+            if request.scope != rfq.scope:
+                raise ValueError("RFQ and trade request must have identical scope")
+            self.counterparties.get(
+                rfq.counterparty_id, business_id=rfq.scope.business_id,
+            )
             self.rfqs.create(stored)
             self._audit(actor, "tia.rfq.create", "rfq_draft", stored.rfq_id, stored.scope.business_id)
         return stored
@@ -523,8 +525,9 @@ class TIAApplication:
         if self.rfqs is None:
             raise RuntimeError("RFQ repository is not configured")
         actor = self._authorize_business(context, "tia.rfq.read", business_id)
-        item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
-        self._audit(actor, "tia.rfq.read", "rfq_draft", rfq_id, business_id)
+        with self.foundation.repository.transaction():
+            item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
+            self._audit(actor, "tia.rfq.read", "rfq_draft", rfq_id, business_id)
         return item
 
     def submit_rfq_for_approval_as(
@@ -534,42 +537,47 @@ class TIAApplication:
         if self.rfqs is None:
             raise RuntimeError("RFQ repository is not configured")
         actor = self._authorize_business(context, "tia.rfq.submit", business_id)
-        item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
-        if item.status.value == "ready_for_approval" and item.approval_request_id:
-            return item
-        approval_id = f"APR-RFQ-{item.rfq_id}"
-        existing = self.foundation.repository.get_approval_request(approval_id)
-        if existing is None:
-            self.foundation.create_approval_request_as(
-                context,
-                request_id=approval_id,
-                action="tia.rfq.dispatch",
-                business_id=business_id,
-            )
-            self.foundation.submit_approval_request_as(context, approval_id)
-        else:
-            if (
-                existing.action != "tia.rfq.dispatch"
-                or existing.scope_key != f"business:{business_id}"
-                or existing.requester_id != actor
-                or existing.preparer_id != actor
-            ):
-                raise RFQValidationError("Existing approval reference does not match this RFQ and actor")
-            if existing.status == ApprovalRequestStatus.DRAFT:
-                self.foundation.submit_approval_request_as(context, approval_id)
-            elif existing.status in {
-                ApprovalRequestStatus.REJECTED,
-                ApprovalRequestStatus.WITHDRAWN,
-            }:
-                raise RFQValidationError("The linked Foundation approval request is no longer active")
-        updated = RFQDraftLifecycle.transition(
-            item,
-            target="ready_for_approval",
-            actor_id=actor,
-            occurred_at=occurred_at,
-            approval_request_id=approval_id,
-        )
+        # RFQ state, Foundation approval request creation/submission, and the
+        # TIA action audit share one caller-owned connection and one UoW. The
+        # nested Foundation workflow transactions become savepoints under this
+        # outer transaction; a failure cannot leave a submitted approval with
+        # an unchanged RFQ (or the reverse).
         with self.foundation.repository.transaction():
+            item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
+            if item.status.value == "ready_for_approval" and item.approval_request_id:
+                return item
+            approval_id = f"APR-RFQ-{item.rfq_id}"
+            existing = self.foundation.repository.get_approval_request(approval_id)
+            if existing is None:
+                self.foundation.create_approval_request_as(
+                    context,
+                    request_id=approval_id,
+                    action="tia.rfq.dispatch",
+                    business_id=business_id,
+                )
+                self.foundation.submit_approval_request_as(context, approval_id)
+            else:
+                if (
+                    existing.action != "tia.rfq.dispatch"
+                    or existing.scope_key != f"business:{business_id}"
+                    or existing.requester_id != actor
+                    or existing.preparer_id != actor
+                ):
+                    raise RFQValidationError("Existing approval reference does not match this RFQ and actor")
+                if existing.status == ApprovalRequestStatus.DRAFT:
+                    self.foundation.submit_approval_request_as(context, approval_id)
+                elif existing.status in {
+                    ApprovalRequestStatus.REJECTED,
+                    ApprovalRequestStatus.WITHDRAWN,
+                }:
+                    raise RFQValidationError("The linked Foundation approval request is no longer active")
+            updated = RFQDraftLifecycle.transition(
+                item,
+                target="ready_for_approval",
+                actor_id=actor,
+                occurred_at=occurred_at,
+                approval_request_id=approval_id,
+            )
             self.rfqs.save(updated, expected_version=item.version)
             self._audit(actor, "tia.rfq.submit_for_approval", "rfq_draft", rfq_id, business_id)
         return updated
@@ -593,10 +601,11 @@ class TIAApplication:
         if self.offers is None:
             raise RuntimeError("Offer repository is not configured")
         actor = self._authorize_business(context, "tia.offer.read", business_id)
-        result = self.offers.list_for_request(
-            request_id, business_id=business_id, limit=limit,
-        )
-        self._audit(actor, "tia.offer.read", "trade_request", request_id, business_id)
+        with self.foundation.repository.transaction():
+            result = self.offers.list_for_request(
+                request_id, business_id=business_id, limit=limit,
+            )
+            self._audit(actor, "tia.offer.read", "trade_request", request_id, business_id)
         return result
 
     def analyze_offers_as(

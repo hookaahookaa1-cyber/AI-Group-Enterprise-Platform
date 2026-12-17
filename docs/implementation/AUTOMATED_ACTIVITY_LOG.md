@@ -17374,3 +17374,11 @@
 - Merge commit: 66b362ac7b7761a2e89ecc71e04be3434ab1d324
 
 <!-- activity-event:pull_request:edited:5879137565:20c1ef0aae6d5f8000942c33061ffe2aca2acfdc -->
+
+## 2026-12-17T03:38:19.110Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8bfe49a007d0` feat(tia): stage request-create authorization in shared Foundation UoW
+
+<!-- activity-event:push:8bfe49a007d08681a5ad275cc4d1571291579359 -->

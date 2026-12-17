@@ -18546,3 +18546,11 @@
 - `b214a1ebde03` test(w1): assert TIA idempotency conflict stays fail-closed
 
 <!-- activity-event:push:b214a1ebde03cd47adf4c452afc4400c69bb966d -->
+
+## 2026-12-17T04:33:26.088Z — Push to refs/heads/feat/tia-request-create-idempotency-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `76700e6ac73c` fix(tia): return structured outcome for non-staged create
+
+<!-- activity-event:push:76700e6ac73c6e2c245b5ff2b2d7b1f10442405c -->

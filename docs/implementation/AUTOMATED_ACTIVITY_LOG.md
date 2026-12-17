@@ -20340,3 +20340,13 @@
 - First line: Current-main triage (17 Dec): keep this as the broader Telegram integration/UI blueprint reference, but do not merge its historical branch as-is (825 commits behind main). The previously referenced ingress (#1248), command/outbox test (#124
 
 <!-- activity-event:comment:7816783424 -->
+
+## 2026-12-17T18:40:21.581Z — PR #1254 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1254#issuecomment-7816785126
+- First line: Current-main triage (17 Dec): this contract adds a useful precise conversation integration boundary and should be retained together with #1246, not merged independently in its historical form (823 commits behind main). Its evidence says #12
+
+<!-- activity-event:comment:7816785126 -->

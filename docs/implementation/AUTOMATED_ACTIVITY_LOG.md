@@ -19933,3 +19933,11 @@
 - `8f4f1a8427d1` docs: add require_scope provenance quick start note
 
 <!-- activity-event:push:8f4f1a8427d1ded19c39086bdbf5660406b7b6b1 -->
+
+## 2026-12-17T17:48:05.346Z — Push to refs/heads/docs/w1-require-scope-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7c6c4993b047` docs: append require_scope input provenance trace
+
+<!-- activity-event:push:7c6c4993b047daea1b2005aeb8d5b9249cdb4938 -->

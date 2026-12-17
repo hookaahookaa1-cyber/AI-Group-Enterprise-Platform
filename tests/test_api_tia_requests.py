@@ -272,7 +272,7 @@ class TIARequestApiTests(unittest.TestCase):
             "title": "Idempotent crude fish oil request",
             "product": {"product_name": "Crude Fish Oil"},
         }
-        key = "tia-create-ack-001"
+        key = "a" * 256
         headers = {**self.headers, "Idempotency-Key": key}
 
         first = self.client.post(
@@ -351,6 +351,19 @@ class TIARequestApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(422, response.status_code, response.text)
+        too_long = self.client.post(
+            "/api/v1/tia/requests",
+            headers={**self.headers, "Idempotency-Key": "a" * 257},
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Oversized idempotency key",
+                "product": {"product_name": "Crude Fish Oil"},
+            },
+        )
+        self.assertEqual(422, too_long.status_code, too_long.text)
         self.assertEqual((), self.repository.list_for_business("BUS-TIA"))
         self.assertEqual((), tuple(self.foundation.repository.audit_events))
 

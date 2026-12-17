@@ -179,3 +179,13 @@ Exact-head evidence on e29c895ac3fec9e056b8f2fefe4331413df53754:
 - Project Activity Ledger #49688899822 — PASS.
 
 Disposition unchanged: all 11 D05 EC-02 rows remain UNKNOWN / NOT_PROVABLE; no production Foundation binding or grant is inferred; D02 R8 and D01 durable-denial gap remain open; W1/#521 remains OPEN / BLOCKING W2.
+
+
+## 8.4 Current-main permission/actor/scope input provenance — 17 December 2026
+
+- Added `docs/implementation/W1_D05_EC02_INJECTED_REQUIRE_SCOPE_INPUT_PROVENANCE_2026-12-17.md` after a bounded manual source review of the 38 previously inventoried injected `require_scope` call expressions.
+- Classified permission inputs as constructor scalars, constructor maps, source-defined maps/constants, fixed source-enforced values, manifest-derived values, and separate direct Foundation parameters.
+- Confirmed exact source constraints for SLA Review report, SLA Review case workflow, Incident, Internal Notification, SLA Dead Letter, and SLA Clock. These do not establish ACTIVE catalogue rows, grants, or Foundation authorizer object identity.
+- Most actor expressions are `trusted.principal.employee_id`; this does not prove Foundation-issued same-instance context. Scope inputs include caller-supplied scopes, stored-record scopes, and assembled event/envelope scopes; no universal authoritative scope resolution is established.
+- No production-reachable Foundation composition root was found for the 38 injected population. The three source constructor candidates remain confined to the uncalled Group Tool factory; 35 classes have no direct-name constructor candidate in `src/`.
+- No runtime, catalogue, grant, identity, credential, database, provider, cloud resource, or deployment change. D02 R8 and all 11 D05 EC-02 rows remain open/unknown; D01 durable denial visibility/recovery and W1/#521 remain open.

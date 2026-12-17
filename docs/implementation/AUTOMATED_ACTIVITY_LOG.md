@@ -19901,3 +19901,11 @@
 - First line: ## D02 R8 current-main caller inventory correction — PR #1674 merged (17 December 2026)
 
 <!-- activity-event:comment:7809901008 -->
+
+## 2026-12-17T17:47:16.775Z — Git ref create: branch docs/w1-require-scope-input-provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w1-require-scope-input-provenance:1519d02bb3e528a9be85c95b494ba93a124ec333 -->

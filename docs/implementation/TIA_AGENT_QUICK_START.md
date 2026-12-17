@@ -151,3 +151,12 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Tests cover source-event idempotency/conflict, exact scope tuple forms, FND-003 unresolved target, closed vocabularies, minimized fields and UTC/fingerprint validation.
 - The fake always returns `UNVERIFIED_FAILURE_DOMAIN`; it has no production imports, system credential, Operations API, database, durable read-back or notification path.
 - No runtime behavior or production state changed. The accepted logical contract does not authorize runtime; W1/#521 remains OPEN / BLOCKING W2 pending Owner topology/identity and remaining source evidence.
+
+
+## 15. D02 R8 caller inventory correction — 17 December 2026
+
+- The six former low-level `AuthorizedPlatformCommandService` `AccessController.require` calls were replaced by trusted `FoundationApplication.check_business_access_as` calls after PR #1514.
+- The constructor now requires a concrete FoundationApplication; six operations pass request-guard-bound context and exact Business scope with source-visible permissions.
+- Bounded constructor searches found only test construction; production reachability remains UNKNOWN. This does not close D02 R8 or any D05 row.
+- The 38 injected `require_scope` bindings remain a separate open population.
+- See `W1_D02_R8_AUTHORIZED_PLATFORM_CALLER_RECONCILIATION_2026-12-17.md`.

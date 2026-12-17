@@ -20646,3 +20646,14 @@
 - First line: 17 Dec bounded current-main revalidation update: the 11-port inventory's 20 focused source/test path+blob references were checked against current main. All 20 paths still exist; 18/20 blobs are unchanged; only `src/group_foundation/cloud_ru
 
 <!-- activity-event:comment:7817031451 -->
+
+## 2026-12-17T18:49:30.797Z — PR #1682 ready_for_review: docs(W1): refresh EC-01 WorkloadExchange source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9
+- Base: main
+- Merged: false
+- Merge commit: 2afa117f55d3a39705facedc1eb63ff3684085ee
+
+<!-- activity-event:pull_request:ready_for_review:5893305167:f527f97d7b925f8c3ef7165ed6e6f7d656cdaba9 -->

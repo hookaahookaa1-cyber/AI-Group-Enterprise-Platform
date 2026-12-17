@@ -18875,3 +18875,11 @@
 - `53dc10617574` rebase TIA request idempotency: docs/governance/DECISION_REGISTER.md
 
 <!-- activity-event:push:53dc1061757450801e3c70c4c1931a19ffe31272 -->
+
+## 2026-12-17T05:13:04.741Z — Push to refs/heads/fix/tia-idempotency-rebased-20261217: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `11e635050f0d` rebase TIA request idempotency: tests/test_api_tia_requests.py
+
+<!-- activity-event:push:11e635050f0dda54db8c1e6c005c43334b37eaf7 -->

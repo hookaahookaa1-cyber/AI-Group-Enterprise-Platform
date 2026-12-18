@@ -140,8 +140,8 @@ Source: `src/tia/provenance/models.py`. Every field below is BUSINESS_CONFIDENTI
 
 | Value object | Field groups | Provenance / SoR boundary |
 |---|---|---|
-| OfferFactEvidenceLink | Offer ID, field key, EvidenceItem ID, source locator, extraction method, link actor/time, mapping review state/reviewer/time, optional ClaimAssessment reference | Offer and EvidenceItem remain their own SoRs; link maps one field to one source item; mapping review is not claim confirmation |
-| AnalysisInputProvenance | Analysis/input key/kind, value state/value text, unit/currency/base currency, source reference/evidence IDs, observed/collected/valid-until times, provider, assumption rationale, recording actor/time | Raw value and source lineage only; assumptions remain explicitly separate; no cost/FX calculation or Finance actual |
+| OfferFactEvidenceLink | Offer ID/version, field key/subkey, exact field-value snapshot, EvidenceItem ID, source locator, extraction method, link actor/time, mapping review state/reviewer/time, optional ClaimAssessment reference | Offer and EvidenceItem remain their own SoRs; link maps one field to one source item; mapping review is not claim confirmation |
+| AnalysisInputProvenance | Analysis/offer/input key/kind, value state/value text, unit/currency/base currency, source reference/evidence IDs, observed/collected/valid-until times, provider, assumption rationale, recording actor/time | Raw value and source lineage only; assumptions remain explicitly separate; no cost/FX calculation or Finance actual |
 | DiscoveryIdentityLink | DiscoveryCandidate and CounterpartyProfile IDs, match method/state, evidence IDs, rationale, creator/time, reviewer/time, supersession ref | Explicit reviewed association only; normalized name/country is a hint, not identity proof; no merge or status promotion |
 | ReportLineageLink | Report/section/source-record IDs, source record kind/version, evidence IDs, source observed time, snapshot generation time, explicit lineage-gap note | Immutable report snapshot lineage; no live refresh or claim of currentness |
 
@@ -162,3 +162,14 @@ The pure `tia.provenance.validation` functions now validate:
 - ReportLineageLink against report ID/scope/generated time, section heading, source-record register and evidence IDs included in both section and report.
 
 These are in-memory cross-record checks only. They do not inspect source text to decide claim support, independently verify identity, read repositories, authorize access, persist links or produce durable audit.
+
+
+## 14. Exact source-record validation semantics — 2026-12-19
+
+The in-memory validators now enforce:
+- `OfferFactEvidenceLink`: exact Offer ID/version, fact-value snapshot, EvidenceItem ID in the Offer's source evidence list, EvidenceItem scope and counterparty subject. QUALITY_SPEC uses a required fact subkey.
+- `AnalysisInputProvenance`: exact CommercialAnalysisRecord ID/scope and offer snapshot; raw CostComponent amount, currency, base currency and explicit `per_tonne` unit; exact FX snapshot rate and source/base currency pair; required missing components remain UNKNOWN rather than NOT_APPLICABLE or zero.
+- `DiscoveryIdentityLink`: exact candidate/profile IDs and scope; referenced evidence must belong to either exact candidate or counterparty subject.
+- `ReportLineageLink`: exact report snapshot time, section heading, source record register and section/report evidence lists; a gap must be present in report limitations or open items.
+
+These checks still operate only on objects supplied in memory. They do not read repositories, inspect source content to decide claim support, merge identities or persist lineage.

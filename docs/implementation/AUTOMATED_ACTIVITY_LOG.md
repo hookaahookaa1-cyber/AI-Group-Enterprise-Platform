@@ -23797,3 +23797,14 @@
 - `249bb2fdebcf` docs(tia): define WP3 intake governance decision contract
 
 <!-- activity-event:push:249bb2fdebcfd8adaa8f6ea1bcf25e7836776665 -->
+
+## 2026-12-18T21:50:52.209Z — PR #1696 synchronize: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 249bb2fdebcfd8adaa8f6ea1bcf25e7836776665
+- Base: main
+- Merged: false
+- Merge commit: 62bdc6f32f009b816c21da812d6c7e3a75c50df4
+
+<!-- activity-event:pull_request:synchronize:5897257490:249bb2fdebcfd8adaa8f6ea1bcf25e7836776665 -->

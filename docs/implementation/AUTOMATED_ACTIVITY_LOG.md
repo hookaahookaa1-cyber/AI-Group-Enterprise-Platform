@@ -25886,3 +25886,14 @@
 - `f44377a66ffc` docs(tia): add provenance field inventory to WP5 catalogue
 
 <!-- activity-event:push:f44377a66ffc745cdee7b4b1b151ef5ff4768091 -->
+
+## 2026-12-18T22:42:46.993Z — PR #1707 synchronize: docs(tia): reconcile integrated WP5 traceability findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f44377a66ffc745cdee7b4b1b151ef5ff4768091
+- Base: main
+- Merged: false
+- Merge commit: a6b403d53e7f3f853b27719a385d457707599bfe
+
+<!-- activity-event:pull_request:synchronize:5914232247:f44377a66ffc745cdee7b4b1b151ef5ff4768091 -->

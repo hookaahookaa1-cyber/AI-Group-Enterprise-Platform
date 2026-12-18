@@ -25167,3 +25167,11 @@
 - `bf610e0ddd8a` docs(tia): resolve WP4 delegated commercial decisions
 
 <!-- activity-event:push:bf610e0ddd8a16a1d8e4c6440e5fdfec813abaec -->
+
+## 2026-12-18T22:30:32.195Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3733e6e6cd97` docs(tia): link WP4 decisions into WP5 traceability
+
+<!-- activity-event:push:3733e6e6cd97d6a89fd95020e5dfbb05e2bd520c -->

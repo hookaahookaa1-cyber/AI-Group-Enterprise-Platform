@@ -22792,3 +22792,14 @@
 - `c9adda26da8d` docs(tia): add EC-08 decision dependency ledger
 
 <!-- activity-event:push:c9adda26da8db5b0e418a90372c5547e33c5d647 -->
+
+## 2026-12-18T20:30:39.727Z — PR #1711 opened: docs(tia): reconcile EC-08 D02 decision dependencies
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c9adda26da8db5b0e418a90372c5547e33c5d647
+- Base: main
+- Merged: false
+- Merge commit: 6e63bf2b03e9a315dc1a6d9a4f8c31113fd83505
+
+<!-- activity-event:pull_request:opened:5914487453:c9adda26da8db5b0e418a90372c5547e33c5d647 -->

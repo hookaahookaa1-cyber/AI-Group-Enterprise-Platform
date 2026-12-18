@@ -26819,3 +26819,14 @@
 - `35ca5940cf1f` test(w1): assert shared registry audit connection identity
 
 <!-- activity-event:push:35ca5940cf1f7d5109bf0986692d7742f68718ce -->
+
+## 2026-12-18T23:34:45.697Z — PR #1716 synchronize: test(w1): prove shared UoW aborts on unknown audit append
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 35ca5940cf1f7d5109bf0986692d7742f68718ce
+- Base: main
+- Merged: false
+- Merge commit: 3681ac41f057829de0fd5b78be4a19212f2509e1
+
+<!-- activity-event:pull_request:synchronize:5916674253:35ca5940cf1f7d5109bf0986692d7742f68718ce -->

@@ -24887,3 +24887,11 @@
 - `90af637a35f2` test(tia): verify intake references remain within exact scope
 
 <!-- activity-event:push:90af637a35f2529086b57b2ebabc6bbdfd08946e -->
+
+## 2026-12-18T22:27:06.643Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e32706296f3a` docs(tia): record WP2 WP3 in-memory reference validation evidence
+
+<!-- activity-event:push:e32706296f3a2f8a68d95db2b0b0b33449c4d157 -->

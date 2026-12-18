@@ -24033,3 +24033,14 @@
 - `05e456fc7cfd` docs(tia): record delegated initial capability category baseline
 
 <!-- activity-event:push:05e456fc7cfde28c525c2e1c25a8230487c09196 -->
+
+## 2026-12-18T22:08:16.248Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ccb430d861fb48acba32157929a5e4c7533d51a2
+- Base: main
+- Merged: false
+- Merge commit: 41b5308233a2db562a421d25a606c2fb64cd7a1c
+
+<!-- activity-event:pull_request:synchronize:5897257490:ccb430d861fb48acba32157929a5e4c7533d51a2 -->

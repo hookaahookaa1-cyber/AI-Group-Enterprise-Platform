@@ -22081,3 +22081,11 @@
 - First line: WP-5 Counterparty field slice opened as Draft PR #1702. It reconciles all nine CounterpartyProfile top-level attributes and nested scope, enum values, NFKC/casefold/whitespace normalization, codec, seven-column PostgreSQL projection and uni
 
 <!-- activity-event:comment:7851752978 -->
+
+## 2026-12-18T19:57:04.686Z — Push to refs/heads/docs/tia-wp5-evidence-claim-assessment-catalogue-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0536b02b2205` docs(tia): add evidence and claim assessment field catalogue
+
+<!-- activity-event:push:0536b02b2205b80c261a1b625e9336c31e1f49a1 -->

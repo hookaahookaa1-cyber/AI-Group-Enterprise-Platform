@@ -82,3 +82,14 @@ Future acceptance must prove classification is enforced at the service boundary,
 **DEC-TIA-WP5-CLASSIFICATION-001: APPROVED UNDER OWNER-DELEGATED INTERIM D05 DECISION-SURROGATE AUTHORITY — BOUNDED FIELD SET ONLY.**
 
 This closes the D05-perspective classification decision for the listed new WP-2/WP-3/WP-4 pure-domain fields. It does not close the TIA-wide working matrix, classify existing record families, approve source rights, select retention, grant access, authorize provider transfer or open W1/production.
+
+
+## 9. WP-5 provenance fields included — 2026-12-19
+
+The same bounded BUSINESS_CONFIDENTIAL field assignment applies to the new pure WP-5 provenance objects:
+- `OfferFactEvidenceLink`: Offer/field/evidence IDs, source locator, extraction method, mapping reviewer/state and ClaimAssessment reference.
+- `AnalysisInputProvenance`: analysis/input identifiers, raw cost/FX value, unit/currency/base currency, source/evidence references, observed/collected/validity times, provider, assumption rationale and recording attribution.
+- `DiscoveryIdentityLink`: candidate/profile IDs, match method/state, evidence, rationale, reviewer and supersession references.
+- `ReportLineageLink`: report/section/source-record IDs, source version, evidence IDs, observed time, snapshot generation time and lineage-gap note.
+
+The source EvidenceItem, Offer, Analysis, DiscoveryCandidate, CounterpartyProfile and TIAReport records retain their own SoR classification. The internal field-to-evidence/identity/lineage mapping is BUSINESS_CONFIDENTIAL because it exposes internal commercial analysis and entity-resolution context. This does not classify or copy the underlying source content differently in its SoR.

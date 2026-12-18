@@ -228,3 +228,14 @@ D01 task/workflow design is now approved under interim role substitution at the 
 `DEC-TIA-D07-LINKAGE-001` selects a conceptual many-to-many association between TIAIntakeSignal and D07 OpportunityRecord, mediated by an explicit, versioned, evidence-backed link. The initial relationship meaning is CONTRIBUTES_EVIDENCE_TO and is non-authorizing.
 
 No association record/table/API/permission, cross-scope access, synchronization or automatic promotion is implemented or authorized. A D07 OpportunityRecord must already satisfy D07's own entry/evidence requirements independently of the capability signal. TIA and D07 lifecycles remain independent. W1/#521 remains blocking.
+
+
+## 16. Bounded classification application — 2026-12-19
+
+`DEC-TIA-WP2-WP3-CLASSIFICATION-001` applies the existing Owner-approved DEC-TIA-MVP-OPERATING-001 source-based classification rules:
+- qualifying public source material may be PUBLIC only where source terms permit the intended use;
+- paid/licensed/private counterparty and commercial material remains BUSINESS_CONFIDENTIAL;
+- WP-2 internal capability assessments and WP-3 TIAIntakeSignal aggregates default to BUSINESS_CONFIDENTIAL because they include internal research, hypotheses, appraisal and commercial prioritization;
+- mixed/unknown/source-rights-uncertain material fails closed as BUSINESS_CONFIDENTIAL.
+
+This is a bounded operational application, not a new universal TIA taxonomy or legal opinion. No runtime access or external transfer is granted. Retention, legal hold, deletion, legal basis and source-right determinations remain open.

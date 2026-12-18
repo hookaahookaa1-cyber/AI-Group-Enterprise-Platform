@@ -25151,3 +25151,11 @@
 - Merge commit: d1407563908064c88fc10b83076e6f3dbb77f058
 
 <!-- activity-event:pull_request:synchronize:5897313778:9d80d1ac4a6f4088e404cce7b9deb53503b357a3 -->
+
+## 2026-12-18T22:30:22.024Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d80d1ac4a6f` docs(tia): decide WP4 conflict and allocation controls
+
+<!-- activity-event:push:9d80d1ac4a6f4088e404cce7b9deb53503b357a3 -->

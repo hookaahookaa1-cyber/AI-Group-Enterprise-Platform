@@ -23869,3 +23869,14 @@
 - First line: Added the Owner-facing decision pack: `docs/implementation/TIA_WP2_WP3_OWNER_DECISION_PACK_2026-12-18.md`.
 
 <!-- activity-event:comment:7854348799 -->
+
+## 2026-12-18T21:52:15.188Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b89dc1bb12ed0eab186d6a191b24f4ffedb345cf
+- Base: main
+- Merged: false
+- Merge commit: 2e6d910063dcaf54086cea60128a3648f48ab462
+
+<!-- activity-event:pull_request:synchronize:5897257490:b89dc1bb12ed0eab186d6a191b24f4ffedb345cf -->

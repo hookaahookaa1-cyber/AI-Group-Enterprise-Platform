@@ -241,3 +241,115 @@ def validate_report_lineage_link(link: ReportLineageLink, report: TIAReport) -> 
         raise ProvenanceReferenceError("source record is not present in the report snapshot")
     if link.lineage_gap_note is not None and link.lineage_gap_note not in report.limitations and link.lineage_gap_note not in report.open_items:
         raise ProvenanceReferenceError("lineage gap note must be surfaced in report limitations or open items")
+
+
+def validate_offer_evidence_coverage(
+    offer: Offer,
+    links: tuple[OfferFactEvidenceLink, ...],
+    evidence_items: tuple[EvidenceItem, ...],
+) -> None:
+    """Require a reviewed field mapping for every material non-empty Offer fact."""
+    if not isinstance(offer, Offer):
+        raise TypeError("offer must be an Offer")
+    if not isinstance(links, tuple) or any(not isinstance(item, OfferFactEvidenceLink) for item in links):
+        raise TypeError("links must be a tuple of OfferFactEvidenceLink values")
+    evidence_by_id = _index_evidence(evidence_items)
+    mapped: set[tuple[OfferFactKey, str | None]] = set()
+    link_ids: set[str] = set()
+    for link in links:
+        if link.link_id in link_ids:
+            raise ProvenanceReferenceError("duplicate Offer field evidence link ID")
+        link_ids.add(link.link_id)
+        evidence = evidence_by_id.get(link.evidence_id)
+        if evidence is None:
+            raise ProvenanceReferenceError(f"Offer evidence {link.evidence_id} was not supplied")
+        validate_offer_fact_evidence_link(link, offer, evidence)
+        if link.state != FieldMappingState.MAPPING_REVIEWED:
+            raise ProvenanceReferenceError("Offer field coverage requires a reviewed mapping")
+        mapped.add((link.fact_key, link.fact_subkey))
+
+    required: set[tuple[OfferFactKey, str | None]] = {
+        (OfferFactKey.PRICE, None),
+        (OfferFactKey.CURRENCY, None),
+        (OfferFactKey.QUANTITY_MIN, None),
+        (OfferFactKey.QUANTITY_MAX, None),
+        (OfferFactKey.INCOTERM, None),
+        (OfferFactKey.DELIVERY_PORT, None),
+        (OfferFactKey.QUOTED_AT, None),
+    }
+    if offer.valid_until is not None:
+        required.add((OfferFactKey.VALID_UNTIL, None))
+    if offer.payment_terms:
+        required.add((OfferFactKey.PAYMENT_TERMS, None))
+    if offer.lead_time_days is not None:
+        required.add((OfferFactKey.LEAD_TIME, None))
+    for spec in offer.quality_specs:
+        required.add((OfferFactKey.QUALITY_SPEC, spec.key))
+    missing = required - mapped
+    if missing:
+        raise ProvenanceReferenceError(f"Offer material facts lack reviewed evidence mappings: {sorted((key.value, subkey) for key, subkey in missing)}")
+
+
+def validate_analysis_provenance_coverage(
+    analysis_record: CommercialAnalysisRecord,
+    provenance_records: tuple[AnalysisInputProvenance, ...],
+    evidence_items: tuple[EvidenceItem, ...],
+) -> None:
+    """Require a provenance state for each required cost input and used FX basis."""
+    if not isinstance(analysis_record, CommercialAnalysisRecord):
+        raise TypeError("analysis_record must be a CommercialAnalysisRecord")
+    if not isinstance(provenance_records, tuple) or any(
+        not isinstance(item, AnalysisInputProvenance) for item in provenance_records
+    ):
+        raise TypeError("provenance_records must be a tuple of AnalysisInputProvenance values")
+    keys: set[tuple[str, str]] = set()
+    for item in provenance_records:
+        key = (item.offer_id, item.input_key)
+        if key in keys:
+            raise ProvenanceReferenceError("duplicate provenance record for the same offer/input key")
+        keys.add(key)
+        validate_analysis_input_provenance(item, analysis_record, evidence_items)
+
+    for snapshot in analysis_record.scenario_snapshots:
+        required_keys = set(snapshot.required_component_keys)
+        present_components = {component.key: component for component in snapshot.cost_components}
+        for component_key in present_components:
+            required_keys.add(component_key)
+        for input_key in required_keys:
+            if (snapshot.offer_id, input_key) not in keys:
+                raise ProvenanceReferenceError(f"missing provenance state for required input {input_key}")
+        if snapshot.offer_fx_rate_to_base is not None and (snapshot.offer_id, "offer_fx_rate_to_base") not in keys:
+            raise ProvenanceReferenceError("missing provenance for offer FX rate")
+        for component in snapshot.cost_components:
+            fx_key = f"component_fx_rate_to_base:{component.key}"
+            if component.fx_rate_to_base is not None and (snapshot.offer_id, fx_key) not in keys:
+                raise ProvenanceReferenceError(f"missing provenance for component FX rate {component.key}")
+        if (
+            snapshot.selling_price_fx_rate_to_base is not None
+            and (snapshot.offer_id, "selling_price_fx_rate_to_base") not in keys
+        ):
+            raise ProvenanceReferenceError("missing provenance for selling-price FX rate")
+
+
+def validate_report_lineage_coverage(
+    report: TIAReport,
+    lineage_links: tuple[ReportLineageLink, ...],
+) -> None:
+    """Require each report section to have source lineage or an explicit surfaced gap."""
+    if not isinstance(report, TIAReport):
+        raise TypeError("report must be a TIAReport")
+    if not isinstance(lineage_links, tuple) or any(
+        not isinstance(item, ReportLineageLink) for item in lineage_links
+    ):
+        raise TypeError("lineage_links must be a tuple of ReportLineageLink values")
+    link_ids: set[str] = set()
+    sections_covered: set[str] = set()
+    for link in lineage_links:
+        if link.lineage_id in link_ids:
+            raise ProvenanceReferenceError("duplicate report lineage link ID")
+        link_ids.add(link.lineage_id)
+        validate_report_lineage_link(link, report)
+        sections_covered.add(link.section_key)
+    missing = {section.heading for section in report.sections} - sections_covered
+    if missing:
+        raise ProvenanceReferenceError(f"report sections lack lineage or explicit gap records: {sorted(missing)}")

@@ -25870,3 +25870,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50403827620:1:skipped -->
+
+## 2026-12-18T22:42:40.963Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `43ea147052b9` docs(tia): extend WP5 classification to provenance fields
+
+<!-- activity-event:push:43ea147052b9557080e8c866d6d4fe5a0ad0e2c5 -->

@@ -148,3 +148,23 @@ Explicitly:
 - WP-2/WP-3 package acceptance remains OPEN / NOT ACCEPTED.
 
 **Conclusion:** the repository contains useful but separate foundations: TIA counterparty/evidence and request-bound discovery, plus D07's evidence-backed Group opportunity lifecycle and pre-evidence founder VentureIntake. It does not yet contain the capability-only intake or TIA–D07 integration needed to connect them. Preserve that gap explicitly rather than manufacturing demand or creating a duplicate opportunity master.
+
+
+---
+
+## 8. Delegated decision update — 2026-12-19
+
+Under `DEC-AUTH-004` and `DEC-TIA-WP3-INTAKE-001`, the conceptual WP-3 TIA intake SoR is now selected as a separate bounded `TIAIntakeSignal`. It is distinct from TradeRequest, DiscoveryCandidate, CounterpartyProfile, capability assertions, Offer and D07 OpportunityRecord.
+
+D07 remains the canonical Group opportunity identity/lifecycle. The no-fabricated-demand and no-automatic-promotion rules in this document are confirmed as the operating boundary. No D07 link cardinality, synchronization or promotion API is selected.
+
+Update to the decision table in §6:
+- **WP-3 intake conceptual SoR:** APPROVED UNDER DELEGATION — separate bounded TIAIntakeSignal.
+- **Signal meaning:** APPROVED UNDER DELEGATION — research lead only; no proof of demand or capability.
+- **D07 canonical identity/lifecycle boundary:** CONFIRMED UNDER DELEGATION.
+- **Classification, purpose/transfer policy, retention/legal hold/deletion:** OPEN pending D05 policy/professional determinations and relevant Data Owner application.
+- **D03 evidence appraisal and source-specific freshness method:** not yet finalized for WP-2/WP-3 integration; no universal TTL.
+- **D07 typed link/cardinality/promotion contract:** OPEN.
+- **D02 runtime/persistence/access/audit/recovery:** BLOCKED by W1/#521.
+
+This addendum is a decision-surrogate action, not independent D07 or departmental assurance. WP23-01–WP23-15 remain future acceptance obligations; none is passed by this conceptual decision.

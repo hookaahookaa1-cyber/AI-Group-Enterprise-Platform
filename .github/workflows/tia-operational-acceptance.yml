@@ -10,6 +10,10 @@ on:
     paths:
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "src/tia/requests/**"
+      - "src/tia/capabilities/**"
+      - "src/tia/intake/**"
+      - "tests/test_tia_capabilities.py"
+      - "tests/test_tia_intake.py"
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"
       - "src/tia/application.py"
@@ -73,6 +77,8 @@ jobs:
         run: |
           python -m pytest -v \
             tests/test_tia_application.py \
+            tests/test_tia_capabilities.py \
+            tests/test_tia_intake.py \
             tests/test_tia_trade_requests.py \
             tests/test_api_tia_requests.py \
             tests/test_tia_operational_analysis_engine.py \

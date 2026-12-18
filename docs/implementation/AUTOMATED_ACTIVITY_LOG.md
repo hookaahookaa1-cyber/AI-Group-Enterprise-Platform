@@ -25802,3 +25802,11 @@
 - `986f5cbbe09b` feat(tia): require explicit report lineage gap metadata
 
 <!-- activity-event:push:986f5cbbe09b078628a55b0a05cafdd5dd0575cb -->
+
+## 2026-12-18T22:41:53.314Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a6a060ae11e` test(tia): cover WP5 provenance and identity link invariants
+
+<!-- activity-event:push:2a6a060ae11e37956abcdec4bbd9f45ed3bd87b5 -->

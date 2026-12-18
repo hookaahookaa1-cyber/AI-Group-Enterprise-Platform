@@ -25748,3 +25748,11 @@
 - First line: WP5 D05 field-level decision added: DEC-TIA-WP5-CLASSIFICATION-001 assigns BUSINESS_CONFIDENTIAL to every field in the new WP2 CounterpartyCapabilityAssertion, WP3 TIAIntakeSignal and WP4 TIACommercialContext domain aggregates and nested ob
 
 <!-- activity-event:comment:7855344078 -->
+
+## 2026-12-18T22:41:21.070Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f433295fcf00` docs(tia): decide WP5 source and identity provenance semantics
+
+<!-- activity-event:push:f433295fcf004c9c05305f609ea434ba78318cf9 -->

@@ -25159,3 +25159,11 @@
 - `9d80d1ac4a6f` docs(tia): decide WP4 conflict and allocation controls
 
 <!-- activity-event:push:9d80d1ac4a6f4088e404cce7b9deb53503b357a3 -->
+
+## 2026-12-18T22:30:28.016Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf610e0ddd8a` docs(tia): resolve WP4 delegated commercial decisions
+
+<!-- activity-event:push:bf610e0ddd8a16a1d8e4c6440e5fdfec813abaec -->

@@ -17,6 +17,9 @@ from tia.provenance import (
     ReportSourceRecordKind,
     ProvenanceReferenceError,
     validate_analysis_input_provenance,
+    validate_analysis_provenance_coverage,
+    validate_offer_evidence_coverage,
+    validate_report_lineage_coverage,
     validate_discovery_identity_link,
     validate_offer_fact_evidence_link,
     validate_report_lineage_link,
@@ -630,6 +633,162 @@ class InMemoryProvenanceReferenceValidationTests(unittest.TestCase):
                 ),
                 report_without_note,
             )
+
+
+class ProvenanceCoverageTests(unittest.TestCase):
+    def _reviewed_offer_links(self, offer):
+        specs = [
+            (OfferFactKey.PRICE, None, "1250.00"),
+            (OfferFactKey.CURRENCY, None, "USD"),
+            (OfferFactKey.QUANTITY_MIN, None, "500"),
+            (OfferFactKey.QUANTITY_MAX, None, "1000"),
+            (OfferFactKey.INCOTERM, None, "CIF Incoterms 2020"),
+            (OfferFactKey.DELIVERY_PORT, None, "Shanghai"),
+            (OfferFactKey.QUOTED_AT, None, "2026-12-19T09:00:00Z"),
+            (OfferFactKey.QUALITY_SPEC, "EPA+DHA", "25 %"),
+        ]
+        return tuple(
+            OfferFactEvidenceLink(
+                link_id=f"OFEL-COVERAGE-{index}", scope=SCOPE,
+                offer_id=offer.offer_id, offer_version=offer.version,
+                fact_key=fact_key, fact_subkey=subkey,
+                fact_value_snapshot=value, evidence_id="EV-001",
+                source_locator=f"page 2, field {index}", extraction_method="manual",
+                linked_by="operator", linked_at="2026-12-19T10:00:00Z",
+                state=FieldMappingState.MAPPING_REVIEWED,
+                mapping_reviewed_by="reviewer", mapping_reviewed_at="2026-12-19T10:15:00Z",
+            )
+            for index, (fact_key, subkey, value) in enumerate(specs, start=1)
+        )
+
+    def test_offer_coverage_requires_reviewed_mapping_for_every_material_fact(self):
+        offer = sample_offer()
+        validate_offer_evidence_coverage(
+            offer, self._reviewed_offer_links(offer), (sample_evidence(),)
+        )
+
+    def test_offer_coverage_rejects_missing_or_unreviewed_field_mapping(self):
+        offer = sample_offer()
+        links = self._reviewed_offer_links(offer)
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_offer_evidence_coverage(offer, links[:-1], (sample_evidence(),))
+        unreviewed = tuple(
+            OfferFactEvidenceLink(
+                link_id=link.link_id, scope=link.scope, offer_id=link.offer_id,
+                offer_version=link.offer_version, fact_key=link.fact_key,
+                fact_subkey=link.fact_subkey, fact_value_snapshot=link.fact_value_snapshot,
+                evidence_id=link.evidence_id, source_locator=link.source_locator,
+                extraction_method=link.extraction_method, linked_by=link.linked_by,
+                linked_at=link.linked_at,
+            ) if link.fact_key == OfferFactKey.PRICE else link
+            for link in links
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_offer_evidence_coverage(offer, unreviewed, (sample_evidence(),))
+
+    def _analysis_provenance_records(self):
+        common = dict(
+            scope=SCOPE, analysis_id="AN-001", offer_id="OFFER-001",
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+        )
+        return (
+            AnalysisInputProvenance(
+                provenance_id="AIP-COVER-FREIGHT", input_key="freight",
+                input_kind=AnalysisInputKind.FREIGHT,
+                value_state=AnalysisInputValueState.SOURCE_STATED, value_text="100",
+                unit="per_tonne", currency="USD", base_currency="USD",
+                source_reference="carrier quote",
+                source_evidence_ids=("EV-COST",),
+                source_observed_at="2026-12-19T09:30:00Z",
+                collected_at="2026-12-19T09:40:00Z", **common,
+            ),
+            AnalysisInputProvenance(
+                provenance_id="AIP-COVER-INSURANCE", input_key="insurance",
+                input_kind=AnalysisInputKind.INSURANCE,
+                value_state=AnalysisInputValueState.UNKNOWN, value_text=None,
+                **common,
+            ),
+            AnalysisInputProvenance(
+                provenance_id="AIP-COVER-OFFER-FX", input_key="offer_fx_rate_to_base",
+                input_kind=AnalysisInputKind.FX_RATE,
+                value_state=AnalysisInputValueState.SOURCE_STATED, value_text="1",
+                currency="USD", base_currency="USD", source_reference="FX source",
+                source_evidence_ids=("EV-FX",),
+                source_observed_at="2026-12-19T09:00:00Z",
+                collected_at="2026-12-19T09:05:00Z", **common,
+            ),
+            AnalysisInputProvenance(
+                provenance_id="AIP-COVER-COMP-FX", input_key="component_fx_rate_to_base:freight",
+                input_kind=AnalysisInputKind.FX_RATE,
+                value_state=AnalysisInputValueState.SOURCE_STATED, value_text="1",
+                currency="USD", base_currency="USD", source_reference="FX source",
+                source_evidence_ids=("EV-COMP-FX",),
+                source_observed_at="2026-12-19T09:00:00Z",
+                collected_at="2026-12-19T09:05:00Z", **common,
+            ),
+        )
+
+    def test_analysis_provenance_coverage_requires_each_cost_and_used_fx_input(self):
+        evidence = (
+            sample_evidence("EV-COST"),
+            sample_evidence("EV-FX"),
+            sample_evidence("EV-COMP-FX"),
+        )
+        validate_analysis_provenance_coverage(
+            sample_analysis_record(), self._analysis_provenance_records(), evidence
+        )
+
+    def test_analysis_provenance_coverage_rejects_missing_required_or_fx_record(self):
+        evidence = (
+            sample_evidence("EV-COST"),
+            sample_evidence("EV-FX"),
+            sample_evidence("EV-COMP-FX"),
+        )
+        records = self._analysis_provenance_records()
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_provenance_coverage(
+                sample_analysis_record(), tuple(item for item in records if item.input_key != "insurance"), evidence
+            )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_provenance_coverage(
+                sample_analysis_record(),
+                tuple(item for item in records if item.input_key != "component_fx_rate_to_base:freight"),
+                evidence,
+            )
+
+    def test_report_lineage_coverage_requires_each_section_or_visible_gap(self):
+        note = "No evidence was available for the market overview."
+        report = TIAReport(
+            report_id="RPT-COVER", request_id="REQ-001", scope=SCOPE,
+            generated_by="reporter", generated_at="2026-12-19T12:00:00Z",
+            title="Coverage report",
+            sections=(
+                ReportSection("Offer Details", "Offer facts.", ("EV-001",)),
+                ReportSection("Market Overview", "No source found.", ()),
+            ),
+            counterparty_ids=("CP-001",), discovery_candidate_ids=(), rfq_ids=(),
+            offer_ids=("OFFER-001",), verification_check_ids=(), analysis_ids=(),
+            risk_review_ids=(), evidence_ids=("EV-001",), open_items=(), limitations=(note,),
+            markdown="# Coverage report",
+        )
+        links = (
+            ReportLineageLink(
+                lineage_id="RLL-COVER-OFFER", scope=SCOPE, report_id="RPT-COVER",
+                section_key="Offer Details", source_record_kind=ReportSourceRecordKind.OFFER,
+                source_record_id="OFFER-001", generated_at=report.generated_at,
+                evidence_ids=("EV-001",), source_record_version=1,
+                source_observed_at="2026-12-19T11:00:00Z",
+            ),
+            ReportLineageLink(
+                lineage_id="RLL-COVER-GAP", scope=SCOPE, report_id="RPT-COVER",
+                section_key="Market Overview", source_record_kind=ReportSourceRecordKind.OTHER,
+                source_record_id="MARKET-SOURCE-UNKNOWN", generated_at=report.generated_at,
+                lineage_gap_note=note,
+            ),
+        )
+        validate_report_lineage_coverage(report, links)
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_report_lineage_coverage(report, links[:1])
 
 
 if __name__ == "__main__":

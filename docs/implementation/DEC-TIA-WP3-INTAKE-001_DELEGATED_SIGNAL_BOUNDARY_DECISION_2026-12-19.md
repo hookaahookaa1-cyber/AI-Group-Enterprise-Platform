@@ -164,3 +164,8 @@ O-4 is not an Owner decision to be repeatedly requested. It is a statement of th
 The Owner may accept, reject or override this decision under DEC-AUTH-004. No Owner response is required for routine continuation within the stated scope.
 
 **Next execution:** update the WP-2/WP-3 design traceability to use TIAIntakeSignal as the conceptual TIA intake SoR, retain D07 as the canonical Group opportunity SoR, and carry the above boundaries into the integrated acceptance plan. Do not begin runtime persistence or activation before W1 and the applicable D05 controls.
+
+
+## 9. Pure domain implementation follow-through — 2026-12-19
+
+The preliminary-design-only boundary is superseded only to the extent stated in `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`: pure immutable domain types and deterministic validation/transition functions are now implemented and tested. This does not authorize persistence, DDL/migrations, repositories, codecs, APIs, permissions, Agent tools, D07 writes/links, providers, external transfer or production behavior. W1/#521 remains the prerequisite for durable persistence, trusted identity, audit and activation.

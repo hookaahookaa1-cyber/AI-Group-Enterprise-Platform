@@ -24052,3 +24052,14 @@
 - `4d865c1d2ce5` docs(tia): reconcile WP-2 decision packet with category decision
 
 <!-- activity-event:push:4d865c1d2ce5be5625449da982ff7d0a29f18f97 -->
+
+## 2026-12-18T22:08:19.242Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4d865c1d2ce5be5625449da982ff7d0a29f18f97
+- Base: main
+- Merged: false
+- Merge commit: 342e73fe2b1f93d3d28fb9e8ef5ffaa2545cdb4e
+
+<!-- activity-event:pull_request:synchronize:5897257490:4d865c1d2ce5be5625449da982ff7d0a29f18f97 -->

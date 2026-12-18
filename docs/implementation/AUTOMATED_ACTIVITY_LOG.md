@@ -25708,3 +25708,11 @@
 - Merge commit: 90deea117360d68c1474979f7a472312b85c2945
 
 <!-- activity-event:pull_request:synchronize:5914232247:1024657341b6078f1deadcba8d3cd9b2139746d3 -->
+
+## 2026-12-18T22:39:10.677Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `213aa83afeee` docs(tia): decide field classification for WP2 WP3 WP4 domain fields
+
+<!-- activity-event:push:213aa83afeee59b439776e388f9f0e38c0d6e4c1 -->

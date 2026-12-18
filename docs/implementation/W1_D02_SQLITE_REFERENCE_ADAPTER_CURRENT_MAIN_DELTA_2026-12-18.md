@@ -33,15 +33,21 @@ The earlier PR #1288 review remains historically accurate for its stated baselin
 
 The current contract and SQLite adapter require a non-empty `transaction_ref` when joining an active caller-owned transaction. The adapter's same-process `_staged_by_transaction` map can detect a mismatched reference while local ownership evidence exists.
 
-That string is not intrinsically bound by the receipt type to a UoW object, connection identity, database transaction ID, or authenticated caller. After adapter restart, the local map is empty by design; restart resolution relies on the serialized receipt, the outer owner's asserted transaction outcome, and authoritative exact read-back.
+The wider current-main composition provides meaningful local safeguards that must be distinguished from the value type alone:
+- `SQLiteRepositoryUnitOfWorkFactory` creates the transaction reference (`sqlite-uow:{uuid}`) and exposes it through the yielded UoW object;
+- the factory verifies every registered repository exposes the exact same SQLite connection object;
+- the UoW owns commit/rollback and records `COMMITTED`, `ROLLED_BACK` or `UNKNOWN`;
+- integration tests exercise staged append through that UoW for commit, rollback, shared registry/audit atomicity and lost outer-commit acknowledgement.
+
+However, `FoundationAuditAppendReceipt.transaction_ref` itself remains a plain string, and `SQLiteFoundationAuditAppendAdapter.append` validates only that a non-empty string accompanies an active connection transaction. It does not receive the UoW object or independently verify that the supplied string came from that UoW. The local staged map detects a mismatched reference only when the map contains a matching identity; after restart the map is absent by design. Restart resolution therefore relies on the serialized receipt, the outer owner's asserted transaction outcome, and authoritative exact read-back.
 
 Therefore:
-- the outer UoW owner must remain the authority that supplies the transaction outcome;
-- callers must obtain the reference from the actual UoW composition, not invent or reuse arbitrary strings;
+- the outer UoW owner remains the authority that supplies the transaction outcome;
+- the approved composition path must source the reference from the actual UoW object and preserve the exact shared-connection registration;
 - a receipt/transaction reference must not be treated as independent proof of caller identity or transaction ownership;
-- any stronger cross-process ownership proof requires an explicit accepted contract and evidence, not an inferred property of this SQLite adapter.
+- stronger cross-process authenticated ownership requires an explicit accepted contract and evidence, not an inferred property of this SQLite adapter.
 
-This is a composition/authority constraint, not a reason to reintroduce the four corrected findings.
+This is a composition/authority constraint with existing local UoW safeguards, not a claim that the intended UoW path lacks connection identity checks.
 
 ### 3.2 NOT_FOUND_COMPLETE remains adapter-specific
 
@@ -51,9 +57,9 @@ The generic `ExactEventLookupResult` enum does not itself carry a completeness t
 
 ## 4. Required focused checks before any stronger claim
 
-The current tests now cover the four prior findings. For a stronger adapter/port acceptance claim, retain or add explicit tests for:
-1. a forged or mismatched transaction reference after adapter restart, and the boundary between caller-authenticated receipt custody versus a plain serialized value;
-2. transaction outcome supplied by the actual outer UoW owner, including contradictory COMMITTED/REJECTED claims;
+The current tests now cover the four prior findings and the SQLite UoW factory's exact shared-connection registration, generated transaction reference, owner outcomes, commit/rollback, shared registry/audit atomicity and lost-commit-ack reconciliation. For a stronger adapter/port acceptance claim, retain or add explicit tests for:
+1. the boundary between the approved UoW-supplied reference and an arbitrary caller-supplied reference, including forged/mismatched receipt behavior after adapter restart;
+2. transaction outcome supplied by the actual outer UoW owner, including contradictory COMMITTED/REJECTED claims and a restart-safe proof that the outcome belongs to the same transaction reference;
 3. authoritative NOT_FOUND_COMPLETE behavior under lock, connection failure, snapshot and concurrent-writer conditions for each future adapter;
 4. conflict quarantine/handling at the producer boundary, not only the adapter's CONFLICT receipt.
 

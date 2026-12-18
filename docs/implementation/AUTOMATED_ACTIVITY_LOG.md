@@ -26280,3 +26280,14 @@
 - `efc5c91672f7` docs(tia): record WP5 provenance validator test evidence
 
 <!-- activity-event:push:efc5c91672f7b866895b8d2cf8be371dab5c7cb3 -->
+
+## 2026-12-18T22:48:55.026Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: efc5c91672f7b866895b8d2cf8be371dab5c7cb3
+- Base: main
+- Merged: false
+- Merge commit: 350fc85680369e83e28888edce51a31667b5d1a5
+
+<!-- activity-event:pull_request:synchronize:5914232247:efc5c91672f7b866895b8d2cf8be371dab5c7cb3 -->

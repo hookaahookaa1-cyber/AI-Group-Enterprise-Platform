@@ -24944,3 +24944,11 @@
 - Merge commit: beccfc76f99b59d2ad153151d80feb5e32c7d6e4
 
 <!-- activity-event:pull_request:synchronize:5897257490:ab6984f7a7211fd9ff2fa964ea787f50e7680d0c -->
+
+## 2026-12-18T22:27:21.242Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ddfcfc2593c` docs(tia): record WP2 WP3 in-memory reference validation evidence
+
+<!-- activity-event:push:0ddfcfc2593c2306e0dd2af622ee54d53815aeb5 -->

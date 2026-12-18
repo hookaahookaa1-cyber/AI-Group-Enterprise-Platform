@@ -23626,3 +23626,11 @@
 - First line: ## CAP acceptance traceability added
 
 <!-- activity-event:comment:7854037779 -->
+
+## 2026-12-18T21:42:11.331Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe616e59643c` docs(tia): define WP1 WP2 product capability boundary
+
+<!-- activity-event:push:fe616e59643ccc61cb4329293257d50ad939ba7d -->

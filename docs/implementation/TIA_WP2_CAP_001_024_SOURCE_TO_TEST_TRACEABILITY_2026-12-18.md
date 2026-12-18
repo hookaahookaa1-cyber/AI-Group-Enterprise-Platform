@@ -111,3 +111,10 @@ The conceptual WP-2 design baselines are now recorded:
 - `DEC-TIA-WP2-EVIDENCE-001`: proposition-specific source appraisal, source-class limits, temporal semantics and conflict/unknown handling approved as an internal D03-perspective design baseline.
 
 These decisions resolve preliminary design dependencies only. They do not implement or accept the capability model. CAP-001–CAP-024 remain **NOT PASSED**. Exact-scope authorization, audit, persistence, idempotency, recovery, D05 policy and DB2-L/W1 dependencies remain open or blocked as stated above.
+
+
+## 9. D06 financial-use decision update — 2026-12-19
+
+`DEC-TIA-WP2-FINANCE-001` establishes the internal scenario boundary for capability quantities and published rates. CAP-005, CAP-011, CAP-012, CAP-013, CAP-014 and CAP-023 must test that missing/incomparable units, periods, sites, methods and attribution remain UNKNOWN; capacity, availability, stock, Offer and financial actuals remain distinct; and no unsupported aggregation or financial inference occurs.
+
+The decision is a design baseline only. No CAP test is passed; D06 independent assurance is not claimed; no accounting, payment, fee or financial commitment is authorized.

@@ -26005,3 +26005,14 @@
 - `24a36ce3d124` test(tia): bind provenance tests to offer and analysis versions
 
 <!-- activity-event:push:24a36ce3d124a945b50571d97f750b9802d6f133 -->
+
+## 2026-12-18T22:45:09.224Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 24a36ce3d124a945b50571d97f750b9802d6f133
+- Base: main
+- Merged: false
+- Merge commit: 251706a5678c358296fa63a406235dc4b038925f
+
+<!-- activity-event:pull_request:synchronize:5914232247:24a36ce3d124a945b50571d97f750b9802d6f133 -->

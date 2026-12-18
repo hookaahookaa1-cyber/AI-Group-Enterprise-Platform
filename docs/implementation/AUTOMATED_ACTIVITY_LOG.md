@@ -25608,3 +25608,11 @@
 - `63af9b6af2e9` revert: remove WP5 catalogue accidentally written to main
 
 <!-- activity-event:push:63af9b6af2e90e2ba856bfe5ff07032db03f67d2 -->
+
+## 2026-12-18T22:37:31.734Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca1309946c78` docs(tia): add WP2 WP3 WP4 domain field catalogue
+
+<!-- activity-event:push:ca1309946c7808ac81b758e982d90ce96a4e22b4 -->

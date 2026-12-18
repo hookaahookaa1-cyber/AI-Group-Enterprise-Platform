@@ -26546,3 +26546,14 @@
 - `bd90505df2a6` docs(tia): record WP5 provenance coverage gate evidence
 
 <!-- activity-event:push:bd90505df2a6049813c430d52c3bfe478f9aaf16 -->
+
+## 2026-12-18T22:52:23.369Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bd90505df2a6049813c430d52c3bfe478f9aaf16
+- Base: main
+- Merged: false
+- Merge commit: 77a5b9cd03c5e79f7477125c9e8c50e5ab270c34
+
+<!-- activity-event:pull_request:synchronize:5914232247:bd90505df2a6049813c430d52c3bfe478f9aaf16 -->

@@ -186,3 +186,41 @@ This review is not:
 - PR #1704 — Verification & Website Inspection Lineage
 - PR #1705 — Offer, Analysis & Risk Traceability
 - PR #1706 — RFQ Approval & Report Traceability
+
+
+## 10. Delegated WP-2/WP-3/WP-4 decisions and code evidence — 2026-12-19
+
+The earlier statement that WP-2/WP-4 semantic options remained open is superseded by the following bounded interim decisions under the Owner's clarification of DEC-AUTH-004. These are assistant decision-surrogate records for unstaffed functions, not separate departmental human/Agent approvals or independent assurance.
+
+### Decisions now recorded
+- WP-2/WP-3: `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001` authorizes pure immutable capability/intake domain types and in-memory reference validation only.
+- WP-4: `DEC-TIA-WP4-SEMANTICS-001`, `DEC-TIA-WP4-RIGHTS-001`, `DEC-TIA-WP4-REMUNERATION-001` and `DEC-TIA-WP4-CONFLICT-ALLOCATION-001` resolve the conceptual commercial axes, D05/D06 boundaries, conflict and participant allocation semantics.
+- WP-4 implementation: `DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001` authorizes pure immutable commercial-context types and tests only.
+
+### Implemented pure-domain evidence
+- WP-2/WP-3: CounterpartyCapabilityAssertion, TIAIntakeSignal, pure lifecycle transition, exact-scope in-memory reference validators, and integrated capability-to-intake research test. TIA Operational Acceptance run **50401699352**: **101 passed, 1 warning** at code head `bbec8d743bc653ae6b5464bed0ec42a71afe883d`.
+- WP-4: TIACommercialContext, transaction/commitment axes, sourced directional relationships, descriptive TIARole, D05 contract references, non-binding remuneration scenarios, conflict disclosures and participant-level allocations/comparability. TIA Operational Acceptance run **50402698274**: **82 passed, 1 warning** at code head `c05cf14f5830c6a033d7968448ac1cd64020a70d`.
+- WP-5 field catalogue addendum: `TIA_WP5_WP2_WP3_WP4_DOMAIN_FIELD_CATALOGUE_ADDENDUM_2026-12-19.md`.
+
+These are pure in-memory tests, not a single integrated WP-5 batch. No new persistence, migration, repository, API, permission, provider, external transfer, legal interpretation, Finance posting, D07 write or production behavior is implemented.
+
+### Classification and policy reconciliation
+
+The original §5 statement that every TIA classification is UNASSESSED remains true at the **field-level**. A bounded application of the existing Owner-approved TIA MVP source-based handling direction was separately recorded for WP-2/WP-3:
+- qualifying public source fragments may be PUBLIC only where source terms permit intended use;
+- internal WP-2 capability assessments and WP-3 TIAIntakeSignal aggregates default BUSINESS_CONFIDENTIAL;
+- mixed/unknown/source-rights-uncertain content fails closed as BUSINESS_CONFIDENTIAL.
+
+This does not create a universal TIA taxonomy or field-level classification catalogue. WP-4 aggregate interim handling is BUSINESS_CONFIDENTIAL in the field-catalogue addendum, pending D05 field-level review. Retention, legal hold, deletion, legal basis, audience, provider transfer and exact permission remain OPEN/UNASSESSED as applicable.
+
+### Remaining integrated WP-5 issues
+
+- INT-01/INT-02: exact-scope authorization, trusted identity, durable audit append/ack/read-back and UNKNOWN recovery remain BLOCKED by W1/#521.
+- INT-03: cross-store transaction/outbox reconciliation remains OPEN.
+- INT-04: field-level classification, purpose, audience, transfer, retention, legal hold and destruction remain OPEN.
+- INT-05/INT-06/INT-07/INT-08: cost/FX provenance, offer fact-to-evidence mapping, immutable discovery-to-counterparty identity links, and report evidence lineage remain OPEN.
+- INT-09: RFQ dispatch/receipt remains NOT IMPLEMENTED and Owner-reserved.
+- INT-10/INT-11/INT-12: report snapshot/read API, ClaimAssessment facade decision and stable field-catalogue automation remain OPEN.
+- INT-13: one integrated WP-1 through WP-5 acceptance batch remains NOT RUN.
+
+W1/#521, DB2-L/#1358, W7 and production/#455 remain open/gated. No phase acceptance or production readiness is claimed.

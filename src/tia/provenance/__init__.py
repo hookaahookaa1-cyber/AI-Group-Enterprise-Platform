@@ -27,3 +27,20 @@ __all__ = [
     "ReportLineageLink",
     "ReportSourceRecordKind",
 ]
+
+
+from .validation import (
+    ProvenanceReferenceError,
+    validate_analysis_input_provenance,
+    validate_discovery_identity_link,
+    validate_offer_fact_evidence_link,
+    validate_report_lineage_link,
+)
+
+__all__ += [
+    "ProvenanceReferenceError",
+    "validate_analysis_input_provenance",
+    "validate_discovery_identity_link",
+    "validate_offer_fact_evidence_link",
+    "validate_report_lineage_link",
+]

@@ -25967,3 +25967,11 @@
 - Merge commit: 92968f23aed35cf7f49be28aaf597c3874c4010c
 
 <!-- activity-event:pull_request:edited:5914232247:6aca88ce7d20e09aa5de28aa5053476e750e448d -->
+
+## 2026-12-18T22:44:45.715Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dea6b8fc8608` feat(tia): bind provenance links to exact offer version and analysis offer
+
+<!-- activity-event:push:dea6b8fc8608fb4b084f30f5fc3cf8556723f898 -->

@@ -32,6 +32,9 @@ __all__ = [
 from .validation import (
     ProvenanceReferenceError,
     validate_analysis_input_provenance,
+    validate_analysis_provenance_coverage,
+    validate_offer_evidence_coverage,
+    validate_report_lineage_coverage,
     validate_discovery_identity_link,
     validate_offer_fact_evidence_link,
     validate_report_lineage_link,
@@ -40,6 +43,9 @@ from .validation import (
 __all__ += [
     "ProvenanceReferenceError",
     "validate_analysis_input_provenance",
+    "validate_analysis_provenance_coverage",
+    "validate_offer_evidence_coverage",
+    "validate_report_lineage_coverage",
     "validate_discovery_identity_link",
     "validate_offer_fact_evidence_link",
     "validate_report_lineage_link",

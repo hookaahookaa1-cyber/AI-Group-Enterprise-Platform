@@ -24025,3 +24025,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50398541444:1:skipped -->
+
+## 2026-12-18T22:08:15.603Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05e456fc7cfd` docs(tia): record delegated initial capability category baseline
+
+<!-- activity-event:push:05e456fc7cfde28c525c2e1c25a8230487c09196 -->

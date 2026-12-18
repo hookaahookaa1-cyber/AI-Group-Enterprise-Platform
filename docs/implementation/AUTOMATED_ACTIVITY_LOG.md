@@ -23946,3 +23946,14 @@
 - `670c74607fd1` docs(tia): reconcile WP-3 governance with delegated decision
 
 <!-- activity-event:push:670c74607fd1ce1c6ce31e6d8be4fe60bf32940e -->
+
+## 2026-12-18T22:07:13.172Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 670c74607fd1ce1c6ce31e6d8be4fe60bf32940e
+- Base: main
+- Merged: false
+- Merge commit: 5b4681e185cdcead7fda9b7849cd3bfcf4dcd266
+
+<!-- activity-event:pull_request:synchronize:5897257490:670c74607fd1ce1c6ce31e6d8be4fe60bf32940e -->

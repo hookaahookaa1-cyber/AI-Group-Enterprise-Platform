@@ -18,6 +18,7 @@ on:
       - "src/ai_group_api/tia_requests.py"
       - "src/ai_group_api/tia_reporting.py"
       - "tests/test_tia_trade_requests.py"
+      - "tests/test_tia_progressive_requirements.py"
       - "tests/test_api_tia_requests.py"
       - "tests/test_tia_operational_analysis_engine.py"
       - "tests/test_tia_operational_assessment_orchestration.py"
@@ -74,6 +75,7 @@ jobs:
           python -m pytest -v \
             tests/test_tia_application.py \
             tests/test_tia_trade_requests.py \
+            tests/test_tia_progressive_requirements.py \
             tests/test_api_tia_requests.py \
             tests/test_tia_operational_analysis_engine.py \
             tests/test_tia_operational_assessment_orchestration.py \

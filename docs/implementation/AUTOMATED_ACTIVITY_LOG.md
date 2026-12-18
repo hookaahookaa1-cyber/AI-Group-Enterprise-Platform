@@ -23789,3 +23789,11 @@
 - First line: Correction to my preceding note: after the PR metadata refresh, GitHub reports `mergeable=true` (not false). The branch still compares as 8 commits ahead / 2 behind `main` (`diverged`). I have not rebased, force-updated, or merged it; merge
 
 <!-- activity-event:comment:7854261539 -->
+
+## 2026-12-18T21:50:47.533Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `249bb2fdebcf` docs(tia): define WP3 intake governance decision contract
+
+<!-- activity-event:push:249bb2fdebcfd8adaa8f6ea1bcf25e7836776665 -->

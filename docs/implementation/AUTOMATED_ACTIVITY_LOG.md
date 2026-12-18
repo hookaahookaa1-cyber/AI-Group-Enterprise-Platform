@@ -25738,3 +25738,13 @@
 - Merge commit: d4e7258687b21ac34de31d29343b685e61154d2c
 
 <!-- activity-event:pull_request:edited:5914232247:1024657341b6078f1deadcba8d3cd9b2139746d3 -->
+
+## 2026-12-18T22:39:24.398Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7855344078
+- First line: WP5 D05 field-level decision added: DEC-TIA-WP5-CLASSIFICATION-001 assigns BUSINESS_CONFIDENTIAL to every field in the new WP2 CounterpartyCapabilityAssertion, WP3 TIAIntakeSignal and WP4 TIACommercialContext domain aggregates and nested ob
+
+<!-- activity-event:comment:7855344078 -->

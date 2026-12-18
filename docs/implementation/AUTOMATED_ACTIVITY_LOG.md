@@ -24473,3 +24473,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50399215198:1:skipped -->
+
+## 2026-12-18T22:12:22.698Z — PR #1696 edited: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1a56eab066d45b7e598e789dd13e3fc13fcc732
+- Base: main
+- Merged: false
+- Merge commit: e6a0b324fd738cd49aea1b3fc12e02173996b97e
+
+<!-- activity-event:pull_request:edited:5897257490:b1a56eab066d45b7e598e789dd13e3fc13fcc732 -->

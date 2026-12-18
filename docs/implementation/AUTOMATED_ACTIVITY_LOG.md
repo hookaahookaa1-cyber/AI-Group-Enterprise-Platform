@@ -23968,3 +23968,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50398339764:1:skipped -->
+
+## 2026-12-18T22:07:24.411Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2962a7f67dca` docs(tia): reconcile D07 traceability with delegated intake decision
+
+<!-- activity-event:push:2962a7f67dca78376d868f8f3f79b32c572a19e1 -->

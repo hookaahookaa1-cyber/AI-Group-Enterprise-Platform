@@ -51,3 +51,15 @@ A D05ContractReference is an opaque pointer to an existing D05 record, not a TIA
 The code is deliberately pure and non-persistent. It can be developed and unit-tested without opening W1. Future integrated acceptance still requires D05/D06/D07 approved interfaces, exact-scope service authorization, durable persistence, concurrency/idempotency, audit append/ack/read-back, failure recovery, legal/Finance handoff, D07 association integration and operational pilot evidence.
 
 W1/#521 remains OPEN/BLOCKING for persistence, identity, authorization, audit and activation. DB2-L/#1358, W7 and production/#455 remain separate gates. No fee schedule, legal right, tax treatment or Owner-reserved commercial commitment is approved.
+
+
+## 6. Implementation and test evidence — 2026-12-19
+
+The pure WP-4 slice is implemented in:
+- `src/tia/commercial_context/models.py`: independent transaction structure/commitment axes, sourced participants and directional relationship assertions, non-authorizing TIARole assertions, opaque D05 contract references, non-binding RemunerationScenario, factual ConflictDisclosure, participant-level source allocations and TIACommercialContext.
+- `allocations_comparable` returns only a comparability result when scope, product/service, unit, period, grade, site/route, currency, price basis and delivery basis all match. It never aggregates values.
+- `tests/test_tia_commercial_context.py`: positive/negative tests for scope, provenance, participant references, role non-authorization, D05 references, remuneration incompleteness, conflict disclosures and allocation comparability.
+
+For code head `c05cf14f5830c6a033d7968448ac1cd64020a70d`, TIA Operational Acceptance run **50402698274: SUCCESS — 82 passed, 1 warning**. The warning is a Node.js URL parser deprecation emitted by tooling. TIA DB2-L and W1 D05 AST checks were not part of this push event; the previous WP-4 run at head `da49b6df57eadaf207fad44bed85dcd14d8d329b` reported both AST census checks SUCCESS. Project Activity Ledger run **50402698269** initially failed after a branch conflict retry followed by a transient GitHub HTTP 500; a failed-job retry was queued. Final Enterprise Batch Acceptance remains skipped by workflow conditions.
+
+This is pure-domain test evidence, not WP-4 runtime/package acceptance, legal/accounting approval, CAP acceptance or production readiness.

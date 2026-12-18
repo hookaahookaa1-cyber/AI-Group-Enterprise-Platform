@@ -24376,3 +24376,13 @@
 - First line: D07 linkage design is now also decided under interim role substitution: DEC-TIA-D07-LINKAGE-001 selects a conceptual many-to-many, explicit, versioned, evidence-backed association between TIAIntakeSignal and D07 OpportunityRecord, with the 
 
 <!-- activity-event:comment:7854749980 -->
+
+## 2026-12-18T22:11:25.588Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7854750538
+- First line: D07 linkage design is now also decided under interim role substitution: DEC-TIA-D07-LINKAGE-001 selects a conceptual many-to-many, explicit, versioned, evidence-backed association between TIAIntakeSignal and D07 OpportunityRecord, with the 
+
+<!-- activity-event:comment:7854750538 -->

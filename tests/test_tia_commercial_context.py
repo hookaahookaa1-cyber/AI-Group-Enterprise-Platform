@@ -249,5 +249,37 @@ class CommercialContextTests(unittest.TestCase):
             context(relationships=(relation,))
 
 
+    def test_known_transaction_axes_require_evidence_references(self):
+        with self.assertRaises(ValueError):
+            context(transaction_structure=TransactionStructure.SOURCING_SERVICE)
+        with self.assertRaises(ValueError):
+            context(supply_commitment_pattern=SupplyCommitmentPattern.RECURRING)
+
+    def test_operational_tia_role_requires_source_and_served_party(self):
+        with self.assertRaises(ValueError):
+            TIARoleAssertion(
+                role_assertion_id="ROLE-004", scope=SCOPE,
+                activity=TIARoleActivity.SOURCING_COORDINATOR,
+                served_party_ref="CP-BUYER",
+            )
+
+    def test_allocation_source_values_require_evidence(self):
+        with self.assertRaises(ValueError):
+            ParticipantAllocation(
+                allocation_id="ALLOC-4", scope=SCOPE, participant_ref="CP-SELLER",
+                quantity_source_value="100", unit="tonnes",
+            )
+
+    def test_amount_requires_explicit_calculation_base(self):
+        with self.assertRaises(ValueError):
+            RemunerationScenario(
+                scenario_id="REM-5", scope=SCOPE,
+                scenario_type=RemunerationScenarioType.FIXED_SERVICE_FEE,
+                calculation_base=RemunerationCalculationBase.UNKNOWN,
+                proposed_amount=Decimal("1000"), currency="USD",
+                assumptions=("Illustrative.",),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

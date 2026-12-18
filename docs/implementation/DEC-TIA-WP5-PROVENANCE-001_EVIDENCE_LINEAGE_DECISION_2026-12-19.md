@@ -86,3 +86,8 @@ The pure provenance package includes deterministic validators over already suppl
 - Report lineage must match the exact report snapshot, section heading, source-record register and section/report evidence registers. Missing evidence/version/observation notes must be surfaced in report limitations or open items.
 
 These checks validate references and snapshots only. They do not decide whether the source supports the fact, establish legal identity, classify claims, query repositories, authorize access or persist audit history. D03 claim assessment remains a separate review.
+
+
+## 10. Validation test evidence — 2026-12-19
+
+TIA Operational Acceptance run `50404692857` completed **SUCCESS — 120 passed, 1 warning** at code head `bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3`. Project Activity Ledger run `50404692790` completed SUCCESS. This confirms pure model/reference-validator behavior only; no persisted lineage, API, permissions, ClaimAssessment facade or integrated WP5 acceptance is claimed.

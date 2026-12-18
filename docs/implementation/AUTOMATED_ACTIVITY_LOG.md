@@ -24424,3 +24424,11 @@
 - Merge commit: 1ea1ad145d5f80872e1da21a20ce7c7e2faacf1c
 
 <!-- activity-event:pull_request:synchronize:5897257490:48d7ac7f4dfe8eeb1cb7e215f9b80e861ce116de -->
+
+## 2026-12-18T22:12:07.209Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d1328db60182` docs(tia): add bounded classification decision to WP-3 governance
+
+<!-- activity-event:push:d1328db6018251739062b43207090d4b59b20cb1 -->

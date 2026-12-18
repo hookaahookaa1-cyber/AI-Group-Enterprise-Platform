@@ -44,6 +44,11 @@ The branch `main` was re-read at the exact commit shown above. Its tree state is
 | `tests/test_postgres_foundation_workforce_repository.py` | `59f9a5eadd44d5bd82424792682d6314a437f1e9` | Integration test for FoundationApplication composition and authenticate/authorize/revoke over PostgreSQL; this packet did not rerun it |
 | `scripts/tia_db2l_dependency_census.py` | `fa6f432509a6c2aee1bd3469dce8626b57797567` | Bounded read-only AST census; documented static-analysis limitations |
 | `tests/test_tia_postgres_discovery_tool_adapter.py` | `a9b1a025716fc0ca6d1ec7cf9fec4f6c1aee648c` | Disposable PostgreSQL integration tests for the Discovery destination adapter |
+| `src/group_operating_systems/workforce/postgres_agent_repository.py` | `7419e157365c31cc950dcc5d435a5e34636d7772` | PostgreSQL capability profile/version/reservation participant |
+| `src/tia/agents/audit_sink.py` | `b6d82699fb4c1f6beb11838f20687bb038aab2ef` | FoundationRegistryToolAuditSink; legacy append-only adapter, no typed receipt or exact lookup contract |
+| `src/tia/agents/tool_broker.py` | `922636fe5d60788d6e612a92055cfbd76c4126f9` | Provider-neutral ToolBroker and ToolAuditSink Protocol; record_attempt returns no receipt |
+| `src/tia/agents/model_provider_registry.py` | `7d855cf1da9a7c6939a4208514b626a6e03f666a` | RoutedLLMRoleExecutor; SQLite-typed usage guard and explicit shared-connection validation |
+| `src/tia/agents/postgres_model_usage_audit.py` | `d5138b3fd916233e6dbe2ece843724fcdff19f86` | PostgreSQL model-usage audit relay with append-or-confirm / quarantine protocol |
 
 These hashes identify the fetched files on this baseline. They are not a claim that tests were run in this documentation task.
 
@@ -95,6 +100,22 @@ The historical exact-head evidence is recorded in the 15 December reconciliation
 | Repository deployment wiring | Exact-name searches for `build_tia_agent_runtime(`, `PostgreSQLAgentTaskStore(`, `PostgreSQLDiscoveryCandidateToolAdapter(`, `PostgreSQLModelInvocationLedger(` and `AI_GROUP_TIA_WORKER_FACTORY` show definitions/tests/runner consumers in the inspected results | External host configuration is outside this repository search; external deployment wiring remains UNKNOWN |
 
 The business HTTP factory does not close the Agent Runtime gap. The module-level default API app still has no injected TIA application. The generic `FoundationApplication` implements the workload authorization methods exercised by the TIA Foundation authorization port, and its PostgreSQL-backed path is integration-tested; what is not established is a trusted non-test factory that configures its credential verifier, expected issuer/audience and credential provider, composes the full PostgreSQL Agent Runtime, and is invoked by the worker/API launchers. The worker launcher is intentionally factory-driven and must not be given a fabricated production factory or a test identity.
+
+### 4.1 Agent Runtime compatibility gaps after the PostgreSQL adapters
+
+The source inventory now separates adapter existence from runtime compatibility:
+
+| Concern | Existing PostgreSQL/reference source | Exact remaining issue |
+|---|---|---|
+| Workforce eligibility and capacity | `PostgreSQLFoundationWorkforcePort` + `PostgreSQLAgentCapabilityRepository` + `PostgreSQLAgentTaskStore` | Test integration proves exact-connection candidate resolution, reservation, claim/fencing and attempt history; no production factory wires the complete graph. |
+| Tool invocation/effect ledger | `PostgreSQLTIAToolInvocationLedger` + `PostgreSQLDiscoveryCandidateToolAdapter` | Bounded integration tests exist; tool adapter registration and the complete runtime composition remain caller-supplied. |
+| Model attempt and usage quota | `PostgreSQLModelInvocationLedger` + `PostgreSQLModelUsageGuard` | `RoutedLLMRoleExecutor` is annotated against `SQLiteModelUsageGuard` and its checks/documentation say SQLite, even though both adapters expose a connection. Do not assume PostgreSQL compatibility solely from structural similarity; an explicit conformance seam is needed before composition. |
+| Model-usage Foundation audit | `PostgreSQLModelUsageAuditOutboxRelay` | A PostgreSQL relay exists with append-or-confirm and quarantine behavior; it is not wired by `build_tia_agent_runtime`, which explicitly constructs `SQLiteModelUsageAuditOutboxRelay`. |
+| ToolBroker audit | `ToolAuditSink` / `FoundationRegistryToolAuditSink` | The Protocol returns `None`; the Foundation sink calls only `append_audit`, generates a fresh `tia-audit:{uuid}` per call, and exposes no stable event identity, typed append receipt or exact event lookup. The existence of `PostgreSQLFoundationAuditStore` typed receipts does not make this legacy sink use them. W1/D02/EC-08 must settle the contract before a production PostgreSQL sink is implemented or treated as accepted. |
+| Runtime builder and lifecycle | `build_tia_agent_runtime` + portable `ai-group-tia-worker` runner | Builder is explicitly SQLite-bound (`SQLiteAgentTaskStore`, SQLite model-usage relay and exact SQLite connection checks); the launcher expects an injected managed factory with `worker.run_once` and `close()`. Neither is a PostgreSQL production factory. |
+| Provider execution | `ModelProviderAdapterRegistry` and `RoutedLLMRoleExecutor` | Paid model targets are explicitly disabled pending #455; this work must not add paid providers, select a vendor, or enable provider execution. |
+
+This narrows the next technical task: a **contract and conformance design** for the PostgreSQL runtime composition, not another persistence adapter and not immediate production factory activation. It must preserve distinct task, tool invocation, model invocation, model-usage, reconciliation and audit state machines; define which components share the exact caller-owned TIA connection; document the separate Foundation append/confirm connection and recovery boundary; and leave unresolved ToolBroker audit semantics blocked on W1 decisions.
 
 ## 5. Transaction and state-machine boundaries
 

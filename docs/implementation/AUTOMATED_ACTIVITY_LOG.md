@@ -24245,3 +24245,11 @@
 - `157b52a812b3` docs(tia): record delegated D06 capability finance boundary
 
 <!-- activity-event:push:157b52a812b37d52ac2f5f2bf790d0e2a0a362c1 -->
+
+## 2026-12-18T22:10:06.060Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fbbadae0cbf6` docs(tia): link CAP acceptance to finance boundary decision
+
+<!-- activity-event:push:fbbadae0cbf6e0a9503907b625684165a6e68773 -->

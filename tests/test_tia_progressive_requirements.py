@@ -1,9 +1,11 @@
 """Acceptance tests for progressive product-family requirements."""
 from dataclasses import replace
 from decimal import Decimal
+import sqlite3
 import unittest
 
-from tia.requests.models import ProductRequirements, RequestStage
+from tia.requests.models import OperationalModule, ProductRequirements, RequestStage, TradeType
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.requests.progressive_requirements import (
     apply_requirement_updates,
     assess_product_requirements,
@@ -265,6 +267,64 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
                 changes={"epa_dha_min_pct": "not-a-number"},
                 occurred_at="2026-12-18T15:00:00Z",
             )
+
+    def test_typed_updates_survive_repository_round_trip_without_mutating_request_configuration(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            repository = SQLiteTradeRequestRepository(connection)
+            request = sample_request(
+                product=ProductRequirements("Crude Fish Oil"),
+                trade_type=TradeType.CROSS_TRADE,
+                supplier_countries=("Peru", "Morocco", "Mauritania"),
+                origin_countries=("Peru",),
+                buyer_country="China",
+                destination_country="China",
+                transit_countries=(),
+                selected_operational_modules=(
+                    OperationalModule.SHIPPING_FEASIBILITY,
+                    OperationalModule.LANDED_COST,
+                ),
+            )
+            repository.create(request)
+
+            updated = apply_requirement_updates(
+                request,
+                expected_version=1,
+                changes={
+                    "grade_or_intended_use": "Food-grade",
+                    "epa_dha_min_pct": "25.5",
+                    "ffa_max_pct": "8.0",
+                },
+                occurred_at="2026-12-18T21:00:00Z",
+                change_reason="Buyer issued a revised specification.",
+            )
+            repository.save(updated, expected_version=1)
+            loaded = repository.get(request.request_id)
+
+            self.assertEqual(loaded, updated)
+            self.assertEqual(loaded.product.grade_or_intended_use, "Food-grade")
+            self.assertEqual(loaded.product.epa_dha_min_pct, Decimal("25.5"))
+            self.assertEqual(loaded.product.ffa_max_pct, Decimal("8.0"))
+            self.assertEqual(loaded.trade_type, TradeType.CROSS_TRADE)
+            self.assertEqual(loaded.supplier_countries, ("Peru", "Morocco", "Mauritania"))
+            self.assertEqual(loaded.origin_countries, ("Peru",))
+            self.assertEqual(loaded.buyer_country, "China")
+            self.assertEqual(loaded.destination_country, "China")
+            self.assertEqual(loaded.transit_countries, ())
+            self.assertEqual(
+                loaded.selected_operational_modules,
+                (OperationalModule.SHIPPING_FEASIBILITY, OperationalModule.LANDED_COST),
+            )
+            self.assertEqual(
+                assess_product_requirements(
+                    loaded, stage=RequestStage.PRODUCT_MATCHING,
+                ).missing_fields,
+                ("totox_max",),
+            )
+            self.assertEqual(request.product.grade_or_intended_use, None)
+            self.assertEqual(request.version, 1)
+        finally:
+            connection.close()
 
     def test_existing_product_specifications_remain_authoritative(self):
         request = sample_request(

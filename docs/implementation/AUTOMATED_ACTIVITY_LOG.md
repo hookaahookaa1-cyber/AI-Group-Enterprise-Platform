@@ -24405,3 +24405,11 @@
 - `e6ae2b4512b1` docs(tia): record delegated TIA-D07 association decision
 
 <!-- activity-event:push:e6ae2b4512b16c31a63ce6203783d7e523b47621 -->
+
+## 2026-12-18T22:12:00.223Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48d7ac7f4dfe` docs(tia): apply approved classification policy to WP-2 WP-3
+
+<!-- activity-event:push:48d7ac7f4dfe8eeb1cb7e215f9b80e861ce116de -->

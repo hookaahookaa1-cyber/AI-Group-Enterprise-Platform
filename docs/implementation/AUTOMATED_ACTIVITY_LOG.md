@@ -24755,3 +24755,11 @@
 - Merge commit: a76649a3562b9a7488e726419664d1560f66a88b
 
 <!-- activity-event:pull_request:synchronize:5897257490:9253ac72283f71a9b73698830dab0441d8af9d47 -->
+
+## 2026-12-18T22:25:15.566Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b431cf840259` docs(tia): record WP2 WP3 domain implementation evidence
+
+<!-- activity-event:push:b431cf840259a8a5c30d3878998b46630b320954 -->

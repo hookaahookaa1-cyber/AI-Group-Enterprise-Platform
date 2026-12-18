@@ -24558,3 +24558,11 @@
 - `51bb3f002606` feat(tia): add capability-led intake signal domain model
 
 <!-- activity-event:push:51bb3f0026066a7f27cb38061d18bd79aebd21a0 -->
+
+## 2026-12-18T22:23:28.393Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88b31255a6c3` feat(tia): add pure intake lifecycle transition contract
+
+<!-- activity-event:push:88b31255a6c39576957a2561ecfe690ddd98a9db -->

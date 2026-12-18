@@ -154,6 +154,8 @@ class CommercialParticipant:
         if not isinstance(self.function, ParticipantFunction):
             raise ValueError("function must be a ParticipantFunction")
         _validate_text_tuple(self.source_refs, "source_refs")
+        if self.function not in {ParticipantFunction.UNKNOWN, ParticipantFunction.OTHER} and not self.source_refs:
+            raise ValueError("a sourced participant function requires source_refs")
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,9 +221,11 @@ class TIARoleAssertion:
         if self.activity == TIARoleActivity.NO_REPRESENTATION_CLAIMED:
             if self.served_party_ref is not None:
                 raise ValueError("no-representation assertion must not name a served party")
-        elif self.activity not in {TIARoleActivity.UNKNOWN, TIARoleActivity.OTHER}:
+        elif self.activity != TIARoleActivity.UNKNOWN:
             if self.served_party_ref is None:
                 raise ValueError("an operational TIA role must identify the party served")
+            if self.source_ref is None:
+                raise ValueError("an operational TIA role requires a source reference")
 
 
 @dataclass(frozen=True, slots=True)
@@ -303,6 +307,8 @@ class RemunerationScenario:
                 raise ValueError("proposed_amount must be a finite Decimal when provided")
             if self.currency is None:
                 raise ValueError("currency is required when proposed_amount is provided")
+            if self.calculation_base == RemunerationCalculationBase.UNKNOWN:
+                raise ValueError("a proposed amount requires an explicit calculation base")
         if self.currency is not None and not re.fullmatch(r"[A-Z]{3}", self.currency):
             raise ValueError("currency must be a three-letter uppercase code")
         if self.proposed_rate_text is not None and self.calculation_base == RemunerationCalculationBase.UNKNOWN:
@@ -350,6 +356,7 @@ class ParticipantAllocation:
     allocation_id: str
     scope: Scope
     participant_ref: str
+    product_service_ref: str | None = None
     quantity_source_value: str | None = None
     unit: str | None = None
     period: str | None = None
@@ -357,6 +364,7 @@ class ParticipantAllocation:
     site_or_route: str | None = None
     currency: str | None = None
     price_source_value: str | None = None
+    price_basis: str | None = None
     delivery_basis: str | None = None
     allocated_quantity_source_value: str | None = None
     unallocated_quantity_source_value: str | None = None
@@ -368,8 +376,8 @@ class ParticipantAllocation:
         _required_text(self.participant_ref, "participant_ref")
         _validate_scope(self.scope)
         for name in (
-            "quantity_source_value", "unit", "period", "product_grade", "site_or_route",
-            "currency", "price_source_value", "delivery_basis",
+            "product_service_ref", "quantity_source_value", "unit", "period", "product_grade", "site_or_route",
+            "currency", "price_source_value", "price_basis", "delivery_basis",
             "allocated_quantity_source_value", "unallocated_quantity_source_value",
             "shortfall_quantity_source_value",
         ):
@@ -377,13 +385,23 @@ class ParticipantAllocation:
         if self.currency is not None and not re.fullmatch(r"[A-Z]{3}", self.currency):
             raise ValueError("currency must be a three-letter uppercase code")
         _validate_text_tuple(self.evidence_refs, "evidence_refs")
+        sourced_values = (
+            self.quantity_source_value, self.price_source_value,
+            self.allocated_quantity_source_value, self.unallocated_quantity_source_value,
+            self.shortfall_quantity_source_value,
+        )
+        if any(value is not None for value in sourced_values) and not self.evidence_refs:
+            raise ValueError("source quantity/price values require evidence_refs")
 
 
 def allocations_comparable(left: ParticipantAllocation, right: ParticipantAllocation) -> bool:
     """Return whether source dimensions align; this function never aggregates values."""
     if not isinstance(left, ParticipantAllocation) or not isinstance(right, ParticipantAllocation):
         raise TypeError("both values must be ParticipantAllocation instances")
-    dimensions = ("unit", "period", "product_grade", "site_or_route", "currency", "delivery_basis")
+    dimensions = (
+        "product_service_ref", "unit", "period", "product_grade", "site_or_route",
+        "currency", "price_basis", "delivery_basis",
+    )
     if left.scope != right.scope:
         return False
     for name in dimensions:
@@ -404,6 +422,8 @@ class TIACommercialContext:
     transaction_structure: TransactionStructure = TransactionStructure.UNKNOWN
     supply_commitment_pattern: SupplyCommitmentPattern = SupplyCommitmentPattern.UNKNOWN
     d07_link_reference: str | None = None
+    transaction_structure_evidence_refs: tuple[str, ...] = ()
+    supply_commitment_evidence_refs: tuple[str, ...] = ()
     participants: tuple[CommercialParticipant, ...] = ()
     relationships: tuple[CommercialRelationshipAssertion, ...] = ()
     tia_roles: tuple[TIARoleAssertion, ...] = ()
@@ -422,6 +442,12 @@ class TIACommercialContext:
         if not isinstance(self.supply_commitment_pattern, SupplyCommitmentPattern):
             raise ValueError("supply_commitment_pattern must be a SupplyCommitmentPattern")
         _optional_text(self.d07_link_reference, "d07_link_reference")
+        _validate_text_tuple(self.transaction_structure_evidence_refs, "transaction_structure_evidence_refs")
+        _validate_text_tuple(self.supply_commitment_evidence_refs, "supply_commitment_evidence_refs")
+        if self.transaction_structure != TransactionStructure.UNKNOWN and not self.transaction_structure_evidence_refs:
+            raise ValueError("a known transaction structure requires evidence references")
+        if self.supply_commitment_pattern != SupplyCommitmentPattern.UNKNOWN and not self.supply_commitment_evidence_refs:
+            raise ValueError("a known supply/commitment pattern requires evidence references")
         collections = (
             ("participants", self.participants, CommercialParticipant, "participant_ref"),
             ("relationships", self.relationships, CommercialRelationshipAssertion, "relationship_id"),

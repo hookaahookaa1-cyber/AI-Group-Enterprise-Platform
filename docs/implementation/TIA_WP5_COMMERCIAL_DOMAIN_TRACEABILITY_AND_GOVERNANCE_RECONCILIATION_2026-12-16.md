@@ -181,3 +181,10 @@ WP-4's routine conceptual decisions are recorded in:
 - `DEC-TIA-WP4-CONFLICT-ALLOCATION-001` — conflict disclosure/review is explicit, dual representation is not assumed, and participant-level allocation is preserved.
 
 These are interim assistant decision-surrogate records under DEC-AUTH-004, not separate D05/D06/D07 human approvals or independent assurance. They do not approve field-level classification/retention, legal basis, Finance posting, runtime permissions or W1 controls. No WP-4 runtime implementation or production acceptance is claimed.
+
+
+## 12. WP-4 pure domain implementation evidence — 2026-12-19
+
+The WP-4 non-persistent implementation is recorded in `DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001` and the commercial-context domain package. It covers independent transaction axes, directional sourced participant relationships, descriptive TIARole, D05 contract references, non-binding remuneration scenarios, factual conflict disclosures and participant-level allocations. It does not create legal/Finance actuals or a second D07 opportunity master.
+
+TIA Operational Acceptance run 50402698274 completed SUCCESS (82 passed, 1 warning) at code head `c05cf14f5830c6a033d7968448ac1cd64020a70d`. The Project Activity Ledger run experienced a transient GitHub HTTP 500 after a branch conflict retry; a failed-job retry was queued. These tests do not accept runtime persistence, field-level policy, legal/tax interpretation, Finance posting, W1 or production.

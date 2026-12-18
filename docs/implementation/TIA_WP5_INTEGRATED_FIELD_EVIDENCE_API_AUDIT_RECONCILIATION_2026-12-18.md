@@ -224,3 +224,17 @@ This does not create a universal TIA taxonomy or field-level classification cata
 - INT-13: one integrated WP-1 through WP-5 acceptance batch remains NOT RUN.
 
 W1/#521, DB2-L/#1358, W7 and production/#455 remain open/gated. No phase acceptance or production readiness is claimed.
+
+
+## 11. Bounded field-level classification decision — 2026-12-19
+
+`DEC-TIA-WP5-CLASSIFICATION-001` now assigns BUSINESS_CONFIDENTIAL to every field in the newly introduced pure WP-2 CounterpartyCapabilityAssertion, WP-3 TIAIntakeSignal and WP-4 TIACommercialContext domain types and their nested value objects.
+
+This is a bounded D05-perspective decision under Owner-delegated interim role substitution. It does not establish a universal TIA classification taxonomy or reclassify existing TradeRequest, CounterpartyProfile, EvidenceItem, Offer, CommercialAnalysis, RFQ, D05, D06 or D07 records.
+
+The source distinction in DEC-TIA-MVP-OPERATING-001 remains:
+- original qualifying public source records may remain PUBLIC only where terms permit intended use;
+- source content embedded/associated with internal commercial appraisal, prioritization, relationship, conflict or remuneration context is BUSINESS_CONFIDENTIAL in the TIA aggregate;
+- paid/licensed/private/mixed/unknown/source-rights-uncertain content is BUSINESS_CONFIDENTIAL and fails closed.
+
+The earlier statement that all TIA field classifications are UNASSESSED remains true for the wider TIA field catalogue and existing record families; it is superseded only for this bounded new field set. Retention duration, legal hold, deletion, legal basis, audience beyond internal need-to-know, provider transfer and runtime permission remain OPEN/NOT AUTHORIZED. No DDL, API, persistence or classification enforcement is implemented. W1/#521 remains blocking.

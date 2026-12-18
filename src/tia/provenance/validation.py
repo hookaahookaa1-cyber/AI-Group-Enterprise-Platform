@@ -162,12 +162,14 @@ def validate_analysis_input_provenance(
             raise ProvenanceReferenceError("cost provenance currency does not match the analysis snapshot")
         if provenance.base_currency != analysis_record.base_currency:
             raise ProvenanceReferenceError("cost provenance base currency does not match the analysis")
-        if provenance.unit is not None and provenance.unit != "per_tonne":
-            raise ProvenanceReferenceError("cost component unit must be per_tonne")
+        if provenance.unit != "per_tonne":
+            raise ProvenanceReferenceError("cost component unit must be explicitly per_tonne")
     elif component is not None:
         raise ProvenanceReferenceError("cost input cannot be UNKNOWN/NOT_APPLICABLE when snapshot contains it")
-    elif provenance.input_key not in snapshot.required_component_keys and provenance.value_state == AnalysisInputValueState.UNKNOWN:
+    elif provenance.value_state == AnalysisInputValueState.UNKNOWN and provenance.input_key not in snapshot.required_component_keys:
         raise ProvenanceReferenceError("UNKNOWN input is not a required component in the analysis snapshot")
+    elif provenance.value_state == AnalysisInputValueState.NOT_APPLICABLE and provenance.input_key in snapshot.required_component_keys:
+        raise ProvenanceReferenceError("a required component cannot be marked NOT_APPLICABLE")
 
 
 def validate_discovery_identity_link(
@@ -194,6 +196,8 @@ def validate_discovery_identity_link(
             raise ProvenanceReferenceError(f"identity evidence {evidence_id} was not supplied")
         if item.scope != link.scope:
             raise ProvenanceReferenceError(f"identity evidence {evidence_id} is outside the link scope")
+        if item.subject_id not in {candidate.candidate_id, counterparty.counterparty_id}:
+            raise ProvenanceReferenceError(f"identity evidence {evidence_id} is not attached to the candidate or counterparty")
     if link.state == DiscoveryIdentityLinkState.REVIEWED_MATCH and not link.evidence_ids:
         raise ProvenanceReferenceError("reviewed identity match requires supplied evidence")
 
@@ -232,7 +236,7 @@ def validate_report_lineage_link(link: ReportLineageLink, report: TIAReport) -> 
     elif link.source_record_kind == ReportSourceRecordKind.RISK_REVIEW:
         known = link.source_record_id in report.risk_review_ids
     else:
-        known = bool(link.evidence_ids)
+        known = bool(link.evidence_ids) or link.lineage_gap_note is not None
     if not known:
         raise ProvenanceReferenceError("source record is not present in the report snapshot")
     if link.lineage_gap_note is not None and link.lineage_gap_note not in report.limitations and link.lineage_gap_note not in report.open_items:

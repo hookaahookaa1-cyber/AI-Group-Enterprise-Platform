@@ -24574,3 +24574,11 @@
 - `8f7da98f4055` feat(tia): expose intake domain types
 
 <!-- activity-event:push:8f7da98f4055eedf22bb450db1d029740dc40e4e -->
+
+## 2026-12-18T22:23:33.409Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `244133f7d1d7` test(tia): cover intake signal and lifecycle invariants
+
+<!-- activity-event:push:244133f7d1d716d755a93814563211da336de76f -->

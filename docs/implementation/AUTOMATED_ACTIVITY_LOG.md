@@ -26619,3 +26619,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50405464759:1:skipped -->
+
+## 2026-12-18T22:53:29.185Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7855640680
+- First line: Added OWNER-DEC-TIA-W1-001 decision pack to PR #1710. It requests approval for Option A: provider-neutral W1 Foundation transaction/audit/outbox/workload-identity baseline first, then DB2-L TIA runtime integration after W1 conformance. No p
+
+<!-- activity-event:comment:7855640680 -->

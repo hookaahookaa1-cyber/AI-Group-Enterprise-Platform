@@ -24830,3 +24830,11 @@
 - Merge commit: 85551d033901d45e1029ec7f4336b3f27ac3acab
 
 <!-- activity-event:pull_request:synchronize:5897257490:00d2e3e0c88943b08f9ae60665bc4d10c9a0a2dc -->
+
+## 2026-12-18T22:26:11.084Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `00d2e3e0c889` feat(tia): export intake reference validator
+
+<!-- activity-event:push:00d2e3e0c88943b08f9ae60665bc4d10c9a0a2dc -->

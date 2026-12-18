@@ -25000,3 +25000,11 @@
 - `52fc29cef07b` test(tia): add integrated WP2 WP3 domain acceptance scenario
 
 <!-- activity-event:push:52fc29cef07b25a82e2e020fcdcc5027227fa046 -->
+
+## 2026-12-18T22:28:09.275Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bbec8d743bc6` ci(tia): run integrated WP2 WP3 domain acceptance scenario
+
+<!-- activity-event:push:bbec8d743bc653ae6b5464bed0ec42a71afe883d -->

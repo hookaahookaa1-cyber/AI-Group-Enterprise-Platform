@@ -25121,3 +25121,11 @@
 - `2842c9abdd2f` docs(tia): decide WP4 D05 contractual rights boundary
 
 <!-- activity-event:push:2842c9abdd2fcbc685e306223e2ec522e150a7dd -->
+
+## 2026-12-18T22:30:04.968Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd031bbb1c4e` docs(tia): decide WP4 non-binding remuneration scenario boundary
+
+<!-- activity-event:push:bd031bbb1c4e38f5e452696df0057209aac07fcd -->

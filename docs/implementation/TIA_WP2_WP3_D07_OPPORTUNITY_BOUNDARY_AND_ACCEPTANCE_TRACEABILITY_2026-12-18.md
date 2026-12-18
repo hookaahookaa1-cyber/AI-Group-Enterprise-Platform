@@ -168,3 +168,10 @@ Update to the decision table in §6:
 - **D02 runtime/persistence/access/audit/recovery:** BLOCKED by W1/#521.
 
 This addendum is a decision-surrogate action, not independent D07 or departmental assurance. WP23-01–WP23-15 remain future acceptance obligations; none is passed by this conceptual decision.
+
+
+## 9. D01 workflow decision update — 2026-12-19
+
+`DEC-TIA-WP3-WORKFLOW-001` defines the conceptual lifecycle for TIAIntakeSignal: RECEIVED → TRIAGE → RESEARCH → EVIDENCE_REVIEW, with PARKED, READY_FOR_D07_REVIEW, REJECTED and CLOSED_NO_ACTION branches under explicit reason/evidence controls.
+
+This workflow is independent of TradeRequest, Offer and D07 stage lifecycle. READY_FOR_D07_REVIEW is a hand-off only, not an opportunity or promotion. No workflow runtime, task API, permission, persistence or audit implementation is authorized; W1/#521 and D05 policy gates remain open.

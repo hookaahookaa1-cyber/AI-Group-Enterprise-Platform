@@ -16,7 +16,7 @@ The current bounded disposition is:
 3. The existing `build_tia_agent_runtime` remains an explicitly SQLite-bound reference composition. Exact-name searches on this baseline find its executable call site in tests, not a production composition caller.
 4. `build_postgres_tia_composition` is a reusable PostgreSQL **business HTTP** composition helper. It is not a PostgreSQL Agent Runtime factory and does not start workers or construct the complete Agent/Runtime participant graph.
 5. The portable `ai-group-tia-worker` runner is only a process shell. It requires an externally supplied `AI_GROUP_TIA_WORKER_FACTORY`; the repository search found the runner consumer and test configuration, not a concrete production factory.
-6. The PostgreSQL Agent/Runtime adapters and their exact-connection tests do not close the full DB2-L objective. The PostgreSQL Foundation workload-authentication/session/authorization application boundary, production Agent Runtime composition, complete indirect connection graph, independent failure domains, backup/restore and recovery acceptance remain open.
+6. A PostgreSQL-backed Foundation workload-authentication/session/authorization application path is already implemented and integration-tested: the generic `FoundationApplication` composes PostgreSQL identity binding/session/replay participants when given `PostgreSQLFoundationWorkforceRepository`, and the test exercises authenticate, exact-scope permission check, audit and session revocation. The remaining gap is not missing Foundation application functionality; it is the absence of a demonstrated trusted production factory that configures the verifier/issuer/audience and binds this application into the TIA worker/API composition. Complete Agent Runtime composition, indirect connection graph, independent failure domains, backup/restore and recovery acceptance remain open.
 
 Therefore no new Discovery adapter should be written, no Agent/Runtime migration should be added to the business migration plan, and no PostgreSQL Agent Runtime should be activated as a shortcut around W1/#521 or TIA production/#455.
 
@@ -36,8 +36,12 @@ The branch `main` was re-read at the exact commit shown above. Its tree state is
 | `src/tia/agents/postgres_reconciliation.py` | `38303be1a283d926c2be94d509def458682a6ce4` | TIA reconciliation/usage-overrun participant composition |
 | `src/tia/agents/runtime.py` | `38b875e4d14a734725ca5a4d079140af7bec61ab` | SQLite-bound reference Agent Runtime factory |
 | `src/tia/postgres_runtime.py` | `378550b6be2b34b7dce108f144608afe503ed540` | PostgreSQL business HTTP composition only |
-| `src/group_foundation/postgres_workforce_repository.py` | `559cfdde45e1557b5ab3578397a79351bfad6fe8` | Bounded Foundation PostgreSQL workforce/authorization write adapter; not full FoundationApplication |
-| `src/group_foundation/postgres_authorization_read_store.py` | `4489fd675109d25e683adf3a11ae7559787ffc35` | Scoped authorization read adapter; explicitly not full FoundationApplication |
+| `src/group_foundation/postgres_workforce_repository.py` | `559cfdde45e1557b5ab3578397a79351bfad6fe8` | Bounded Foundation PostgreSQL workforce/authorization write adapter; intentionally a repository participant, composed by the generic FoundationApplication |
+| `src/group_foundation/postgres_authorization_read_store.py` | `4489fd675109d25e683adf3a11ae7559787ffc35` | Scoped authorization read adapter; one participant within the PostgreSQL-backed FoundationApplication composition |
+| `src/group_foundation/postgres_identity_stores.py` | `3f5...` | PostgreSQL identity-binding and session CRUD participants |
+| `src/group_foundation/postgres_trusted_identity.py` | `a...` | PostgreSQL one-time workload credential replay guard |
+| `src/group_foundation/application.py` | `...` | Generic FoundationApplication selects PostgreSQL identity/session/replay participants from the PostgreSQL repository and implements workload authentication, scope authorization and session revocation |
+| `tests/test_postgres_foundation_workforce_repository.py` | `59f9a5eadd44d5bd82424792682d6314a437f1e9` | Integration test for FoundationApplication composition and authenticate/authorize/revoke over PostgreSQL; this packet did not rerun it |
 | `scripts/tia_db2l_dependency_census.py` | `fa6f432509a6c2aee1bd3469dce8626b57797567` | Bounded read-only AST census; documented static-analysis limitations |
 | `tests/test_tia_postgres_discovery_tool_adapter.py` | `a9b1a025716fc0ca6d1ec7cf9fec4f6c1aee648c` | Disposable PostgreSQL integration tests for the Discovery destination adapter |
 
@@ -87,10 +91,10 @@ The historical exact-head evidence is recorded in the 15 December reconciliation
 | PostgreSQL Agent/Runtime adapters | Individual adapters exist and enforce their documented local connection/transaction contracts | That all adapters are constructed together by a production factory |
 | SQLite Agent Runtime | `build_tia_agent_runtime` composes the reference worker/broker path using SQLite-bound stores and relays | PostgreSQL runtime compatibility or production use |
 | TIA worker launcher | `ai-group-tia-worker` loads `AI_GROUP_TIA_WORKER_FACTORY`; returned object must expose `worker.run_once` and `close()` | It does not construct Foundation, persistence, permissions, audit sinks, provider registry or Agent Runtime |
-| Foundation PostgreSQL stores | Workforce, identity/session and scoped-authorization storage participants exist | Full PostgreSQL Foundation workload credential authentication, session issuance/revocation, exact-scope permission decision and corresponding audit application boundary |
+| Foundation PostgreSQL application path | `FoundationApplication(self.repository)` automatically composes the repository's PostgreSQL identity-binding/session stores and creates `PostgreSQLWorkloadCredentialReplayStore` when none is injected; the test configures a verifier/issuer/audience and exercises workload authenticate, scoped authorization with durable audit, and self-revocation | No concrete in-repository production factory/configuration caller is established; verifier/issuer/audience provisioning, trusted credential provider wiring and deployment invocation remain external/Owner-gated or UNKNOWN |
 | Repository deployment wiring | Exact-name searches for `build_tia_agent_runtime(`, `PostgreSQLAgentTaskStore(`, `PostgreSQLDiscoveryCandidateToolAdapter(`, `PostgreSQLModelInvocationLedger(` and `AI_GROUP_TIA_WORKER_FACTORY` show definitions/tests/runner consumers in the inspected results | External host configuration is outside this repository search; external deployment wiring remains UNKNOWN |
 
-The business HTTP factory does not close the Agent Runtime gap. The module-level default API app still has no injected TIA application. The worker launcher is intentionally factory-driven and must not be given a fabricated production factory or a test identity.
+The business HTTP factory does not close the Agent Runtime gap. The module-level default API app still has no injected TIA application. The generic FoundationApplication can serve as the PostgreSQL workload-authorization port in tests; what is not established is a trusted non-test factory that configures its credential verifier, expected issuer/audience and credential provider, composes the full PostgreSQL Agent Runtime, and is invoked by the worker/API launchers. The worker launcher is intentionally factory-driven and must not be given a fabricated production factory or a test identity.
 
 ## 5. Transaction and state-machine boundaries
 
@@ -154,7 +158,7 @@ At the time of this review:
 - External deployment invocation: UNKNOWN.
 - No runtime/test execution was performed by this documentation packet.
 
-No production readiness, cross-database atomicity, full history completeness, independent witness, quarantine release, production database cutover, provider activation, external data transfer, RFQ dispatch, outreach or contract commitment is claimed or authorized.
+No production readiness, production factory invocation, cross-database atomicity, full history completeness, independent witness, quarantine release, production database cutover, provider activation, external data transfer, RFQ dispatch, outreach or contract commitment is claimed or authorized.
 
 ---
 End of reconciliation.

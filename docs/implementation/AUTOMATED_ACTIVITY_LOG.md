@@ -25956,3 +25956,14 @@
 - First line: WP5 provenance pure-domain slice completed. Added OfferFactEvidenceLink (field-specific source locator/evidence mapping), AnalysisInputProvenance (SOURCE_STATED vs ASSUMPTION vs UNKNOWN/NOT_APPLICABLE, no zero defaults), DiscoveryIdentityLi
 
 <!-- activity-event:comment:7855433160 -->
+
+## 2026-12-18T22:43:36.302Z — PR #1707 edited: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6aca88ce7d20e09aa5de28aa5053476e750e448d
+- Base: main
+- Merged: false
+- Merge commit: 92968f23aed35cf7f49be28aaf597c3874c4010c
+
+<!-- activity-event:pull_request:edited:5914232247:6aca88ce7d20e09aa5de28aa5053476e750e448d -->

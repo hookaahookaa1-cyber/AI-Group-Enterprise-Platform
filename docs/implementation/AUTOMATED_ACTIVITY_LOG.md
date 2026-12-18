@@ -26629,3 +26629,14 @@
 - First line: Added OWNER-DEC-TIA-W1-001 decision pack to PR #1710. It requests approval for Option A: provider-neutral W1 Foundation transaction/audit/outbox/workload-identity baseline first, then DB2-L TIA runtime integration after W1 conformance. No p
 
 <!-- activity-event:comment:7855640680 -->
+
+## 2026-12-18T22:53:35.731Z — PR #1710 edited: docs(tia): consolidate W1 INT-A and DB2-L gate reconciliations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 300a1a9ef0093455bedc170cbe7d5c6d751f19d1
+- Base: main
+- Merged: false
+- Merge commit: 3e939f88b0c244a886f24200362a9cb552d86166
+
+<!-- activity-event:pull_request:edited:5914356045:300a1a9ef0093455bedc170cbe7d5c6d751f19d1 -->

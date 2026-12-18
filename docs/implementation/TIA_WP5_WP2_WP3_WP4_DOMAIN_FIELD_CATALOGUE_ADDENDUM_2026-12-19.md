@@ -178,3 +178,13 @@ These checks still operate only on objects supplied in memory. They do not read 
 ## 15. In-memory validator test result — 2026-12-19
 
 TIA Operational Acceptance run `50404692857`: **SUCCESS — 120 passed, 1 warning**, code head `bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3`. Project Activity Ledger `50404692790`: SUCCESS. The tests include exact Offer version/value/evidence matching, cost/FX snapshot matching, explicit UNKNOWN handling, reviewed discovery identity references and report snapshot/section lineage-gap surfacing. No repository lookup or persistence was tested.
+
+
+## 16. Provenance coverage validation — 2026-12-19
+
+The WP5 provenance package includes three coverage gates:
+- Offer: all material non-empty quote facts and each quality-spec key require a reviewed field-to-EvidenceItem mapping.
+- Commercial analysis: every required/present cost component and every used FX basis requires a provenance state; SOURCE_STATED and ASSUMPTION remain distinct; required missing inputs remain UNKNOWN.
+- Report: every section requires one or more source-lineage links or an explicit surfaced gap; every section EvidenceItem must be included in the section's lineage mapping.
+
+TIA Operational Acceptance run `50405198870`: **132 passed, 1 warning**, code head `c83f88385df7492408d621814a72023f43e94cb0`. Project Activity Ledger run `50405198854`: SUCCESS. No persisted coverage enforcement is implemented.

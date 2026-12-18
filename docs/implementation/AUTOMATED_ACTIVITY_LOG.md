@@ -23361,3 +23361,14 @@
 - `827d902a6861` ci(tia): include progressive requirements in operational acceptance
 
 <!-- activity-event:push:827d902a68614c2003d894e3a6b9a00fae9012a8 -->
+
+## 2026-12-18T21:01:36.938Z — PR #1715 synchronize: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 827d902a68614c2003d894e3a6b9a00fae9012a8
+- Base: main
+- Merged: false
+- Merge commit: e35930e44d03f4b1e3243348a2c630022868919b
+
+<!-- activity-event:pull_request:synchronize:5914770743:827d902a68614c2003d894e3a6b9a00fae9012a8 -->

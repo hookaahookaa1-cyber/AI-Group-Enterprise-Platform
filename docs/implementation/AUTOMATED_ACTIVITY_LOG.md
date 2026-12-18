@@ -26768,3 +26768,14 @@
 - Merge commit: 0a6068187d49f713bc8d637902c2174534c94405
 
 <!-- activity-event:pull_request:edited:5914356045:e6cb7955c73a4acfd810a950c9817bc98775f3a2 -->
+
+## 2026-12-18T23:30:17.817Z — PR #1716 ready_for_review: test(w1): prove shared UoW aborts on unknown audit append
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c7b246def5c64e50e5340153691d5bd64913cb77
+- Base: main
+- Merged: false
+- Merge commit: 3681ac41f057829de0fd5b78be4a19212f2509e1
+
+<!-- activity-event:pull_request:ready_for_review:5916674253:c7b246def5c64e50e5340153691d5bd64913cb77 -->

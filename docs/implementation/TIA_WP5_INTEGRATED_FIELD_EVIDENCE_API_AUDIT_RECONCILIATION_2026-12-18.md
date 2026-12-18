@@ -1,0 +1,188 @@
+# TIA WP-5 — Integrated Field, Evidence, API and Audit Reconciliation
+**Date:** 2026-12-18  
+**Reviewed baseline:** `main` at `3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`  
+**Related work:** Issue #1053; PRs #1699–#1706  
+**Status:** INTEGRATION REVIEW / DECISION REGISTER — DOCUMENTATION ONLY; NOT WP5 ACCEPTANCE
+
+## 1. Executive disposition
+
+The eight WP5 packets collectively provide a useful bounded source inventory across the TIA commercial lifecycle, but they do **not** yet form an approved, complete field catalogue or acceptance case. The integrated review finds:
+
+1. **Domain field coverage:** TradeRequest/ProductRequirements, CounterpartyProfile, EvidenceItem/ClaimAssessment, VerificationCheck/website inspection, Offer/CommercialAnalysis/RiskReview, RFQDraft and TIAReport have bounded field/source inventories. The crosswalk also points to D07, D05 and D06 records as external Systems of Record (SoR), not TIA-owned replacements.
+2. **Storage and API coverage:** PostgreSQL/SQLite/codec/API projections are described in separate slices. The D02 inventory identifies a PostgreSQL business/API composition factory, but no verified production invocation and no accepted full Agent/Runtime composition.
+3. **Evidence lineage:** source lineage is uneven. The clearest gaps are cost/FX input provenance, field-specific linkage of supplier quote facts to evidence, discovery-candidate-to-counterparty identity linkage, operational-input evidence linkage, and ClaimAssessment's lack of an authorized facade/API workflow.
+4. **Authority and audit:** observed permissions/actions are not equivalent to accepted W1 enforcement. Read-after-access audit, append acknowledgement/read-back, correlation, cross-store atomicity, retry/UNKNOWN recovery and exact-scope authorization remain subject to W1.
+5. **Policy:** all TIA field classifications remain UNASSESSED. Purpose, audience, transfer, retention, legal hold and field-level permissions are not approved by these packets.
+6. **External effects:** current RFQ approval handoff is not an external send. No outbound RFQ delivery producer/receipt was found. Any dispatch/outreach capability requires separate owner decisions and accepted controls.
+7. **Acceptance:** reference tests are identified, not executed as one integrated WP5 batch. No WP5 acceptance ID is passed by this review.
+
+## 2. Source packet manifest
+
+The following exact document blobs were fetched from their respective PR branches for this reconciliation:
+
+| PR | Packet | Document blob SHA |
+|---|---|---|
+| #1699 | Field Traceability Crosswalk | `d00142743cf10cdb6f7564dcea95e432882befd9` |
+| #1700 | Storage/API/Audit Boundary Inventory | `527fb71979750af2df688b3cf51800be936f93ef` |
+| #1701 | Trade Request Field Catalogue | `073997592e6b78cf7408862729d6ddbe2db6b3f9` |
+| #1702 | Counterparty Field Catalogue | `737a8a78b86e68589433bf059c4fca476d935214` |
+| #1703 | Evidence & ClaimAssessment Field Catalogue | `cda50a81234f01ed08cd588caa0559b4353e2dc7` |
+| #1704 | Verification & Website Inspection Lineage | `2da7915d59bbdd59178ce659910156efcdb1c8cb` |
+| #1705 | Offer, Analysis & Risk Traceability | `da9d7ae906d25ede3b5fdc0d4be0d34e825eb9dd` |
+| #1706 | RFQ Approval & Report Traceability | `1d278d7c73d2f537f3503732c2e625305e7eec9d` |
+
+These are document blob hashes, not source-code acceptance hashes. Each packet states its own source basis and limitations; this integrated review does not widen those bounded inspections.
+
+## 3. Integrated domain-to-evidence coverage
+
+| Domain family | Current observed SoR / artifact | Evidence and trace state | Integrated disposition |
+|---|---|---|---|
+| Trade request / product requirements | TIA TradeRequest + nested ProductRequirements | Request origin, scope, actor/version and completeness are represented; Product/Service identity/taxonomy remains a WP1 proposal | Bounded field catalogue exists; classifications and lifecycle policy remain open |
+| Counterparty | TIA CounterpartyProfile | Source refs/website/status and normalized name; identity is not independently verified merely by profile existence or unique name/country key | Do not equate profile, legal entity, capability or authority |
+| Source evidence / claim assessment | EvidenceItem + ClaimAssessment repository model | Evidence source/collection/observation context and reviewer assessment are distinct; Company scope is JSON-only in inspected evidence persistence/query coordinates | Evidence persistence exists; no ClaimAssessment facade/API workflow was found in the bounded review |
+| Website verification | VerificationCheck + website inspection EvidenceItems | Criterion-level reviewer outcome links evidence IDs; retrieval/parser lineage is partially described | No automatic legal eligibility or verified status; freshness/classification/provider-transfer rules remain open |
+| Supplier offer | Offer + OfferQualitySpec | Offer evidence checked for same Business/counterparty/scope, not per-field support for price, quantity, Incoterm, port or quality | Supplier quotation snapshot, not stock, capability, accepted order or contract |
+| Commercial analysis | CommercialAnalysisRecord / immutable scenario snapshot | Numeric cost and FX values/assumptions retained, but no source-evidence IDs, source URL, observed-at, provider or validity lineage for CostComponent/FX inputs | Material provenance gap; cannot independently reconstruct cost/FX source inputs |
+| Risk review | Manual OfferRiskReview | Severity/disposition/rationale entered by reviewer; evidence references exist | Human review record, not automated scoring, legal/compliance determination or clearance |
+| RFQ | RFQDraft + Foundation ApprovalRequest | Draft and approval reference recorded; current repository retains current version, not append-only content history | Approval handoff exists; outbound send/delivery producer not evidenced |
+| Commercial report | TIAReport snapshot | Evidence IDs linked for offers, verification and risk; discovery candidates and operational inputs have weaker evidence linkage | Stored snapshot, not live view, independent verification or decision/approval record |
+| Group opportunity | D07 OpportunityRecord / BusinessCase / revenue evidence | Canonical Group opportunity identity and lifecycle remains D07-owned | TIA must reference only under approved link/access contract |
+| Legal rights / contracts | D05 LegalEntityRecord / ContractRecord | D05 owns legal entity, contract, clause, review and signatory records | TIA cannot create or infer legal rights |
+| Finance actuals | D06 invoice/tax/settlement/journal records | D06 owns financial conventions and actuals | TIA estimates are not Finance postings, tax conclusions or actual settlements |
+
+## 4. Cross-packet reconciliation findings
+
+### 4.1 RFQ future-state language vs current implementation
+
+The #1699 transition crosswalk describes RFQ draft/revise/approve/dispatch/receipt as a business transition requiring separate evidence. That row is a **future acceptance requirement**, not a statement that all those transitions exist today.
+
+The #1706 source trace establishes the current bounded state:
+- RFQDraft states: DRAFT, READY_FOR_APPROVAL, REJECTED, CANCELLED.
+- TIA action: `tia.rfq.submit_for_approval`.
+- Foundation ApprovalRequest action: `tia.rfq.dispatch`, Owner-reserved authority basis.
+- No outbound delivery adapter, send route, attempt record, receipt or supplier response proof was found.
+
+**Reconciliation:** preserve the crosswalk row as a target-state requirement but annotate dispatch/receipt as NOT IMPLEMENTED / NOT EVIDENCED. Never treat an ApprovalRequest in submitted status as approved or delivered.
+
+### 4.2 API findings are router-specific, not contradictory
+
+The #1705 packet reports that `src/ai_group_api/tia_commercial.py` does not register offer intake/list, commercial analysis or risk-review routes. It explicitly bounds that statement to that router.
+
+The #1706 and inspected API factory show those capabilities are distributed across separate modules:
+- `tia_outreach.py`: RFQ create/read/submit-for-approval and offer receive/list.
+- `tia_analysis.py`: analysis and risk-review routes.
+- `tia_reporting.py`: report generation POST route.
+- `tia_commercial.py`: request/counterparty/evidence/verification/website-inspection routes.
+
+The reporting module has POST report generation; no report GET/list route was found in that module. This is not evidence that all TIA HTTP routes are absent. Route registration requires an injected TIA application and exact Foundation application identity; the module-level default ASGI app is created without TIA injection.
+
+**Reconciliation:** no conflict between #1705 and #1706. Keep route-gap statements scoped to the named router and operation. Production route exposure remains UNKNOWN until deployment invocation is verified.
+
+### 4.3 PostgreSQL composition factory vs production deployment
+
+The #1700 correction establishes that `build_postgres_tia_composition` exists and composes the 11 TIA business repositories into TIAApplication/API using the same exact caller-owned connection as Foundation.
+
+It does not establish:
+- that a production deployment invokes this factory;
+- production schema preparation/migrations or connection lifecycle;
+- workload identity/grants or complete audit append/read-back;
+- the full DB2-L Agent/Runtime participants (task store, tool/model invocation ledgers, model usage controls, audit relay, reconciliation/overrun, worker and ToolRegistry).
+
+**Reconciliation:** Business/API composition factory = PRESENT; production invocation = UNKNOWN; full governed Agent/Runtime composition = NOT IDENTIFIED / BLOCKED. No deployment or production-readiness claim follows.
+
+### 4.4 Evidence and claim semantics
+
+Keep these distinct:
+- EvidenceItem = source/observation record;
+- ClaimAssessment = reviewer-attributed classification of a claim;
+- VerificationCheck = criterion-specific review outcome;
+- CounterpartyProfile status = profile lifecycle state, not proof of legal identity or capability.
+
+The EvidenceItem/ClaimAssessment repository supports persistence, but the bounded inspection found no authorized ClaimAssessment create/list facade method or HTTP route. Do not infer an end-user assessment workflow from repository support alone.
+
+The EvidenceItem relational projection omits Company scope and stores several source/claim details and evidence associations in JSON. The inspected evidence association query coordinates do not include Company scope. This is a D02 exact-scope and storage-projection item, not a permission to widen access.
+
+### 4.5 Report linkage and freshness
+
+The TIAReport is a stored generated snapshot. Current report aggregation:
+- uses direct offer-to-counterparty links where present;
+- also matches discovery candidates to counterparties by normalized legal name and country, which is heuristic rather than an immutable identity link;
+- links EvidenceItem IDs from offer, verification and risk-review paths;
+- renders discovery source URLs/names without EvidenceItem IDs in that report builder;
+- renders operational assessment source_reference/observed_at text without expanding those inputs into the report EvidenceItem register;
+- does not automatically refresh when source records change.
+
+**Reconciliation:** report existence is not proof of identity resolution, source completeness, freshness or independent corroboration. The heuristic link and missing source-evidence expansions require explicit product/D03 decisions.
+
+### 4.6 Commercial input provenance
+
+The most material quantified analysis lineage gap is the CostComponent/FX input boundary: numeric values and free-text assumptions/exclusions are snapshotted, but source evidence identifiers, URL/reference, observation time, provider and validity metadata are absent from those input records.
+
+Separately, offer source evidence membership does not prove that a particular evidence item supports each individual price, quantity, Incoterm, delivery port or quality field.
+
+**Reconciliation:** keep cost/FX source reconstruction and offer fact-to-evidence mapping as separate acceptance items. Do not infer freight, FX validity, tax, customs or landed-cost completeness from a COMPLETE scenario status.
+
+## 5. Integrated issue register
+
+| ID | Priority | Gap / required outcome | Accountable boundary | Status |
+|---|---|---|---|---|
+| INT-01 | P0 | Exact-scope authorization, actor identity, denial and UNKNOWN semantics for all read/write actions | D02 / Foundation / W1 | BLOCKED by W1 |
+| INT-02 | P0 | Durable audit append/ack/read-back, read-after-access failure, correlation, retry and recovery per operation | D02 / Foundation / W1 | BLOCKED by W1 |
+| INT-03 | P0 | Same-UoW or accepted outbox/reconciliation proof for each cross-store mutation; do not generalize a helper/callsite count | D02 / Foundation / DB2-L | OPEN |
+| INT-04 | P1 | Field-level classification, purpose, audience, transfer, retention, legal hold and destruction decisions | D05 + Data Owners; D03 provenance/jurisdiction | UNASSESSED / OWNER DECISION |
+| INT-05 | P1 | CostComponent and FX input source lineage and validity; reconstructable evidence chain | TIA Data Owner / D03 / D06 | NOT IMPLEMENTED IN MODEL REVIEW |
+| INT-06 | P1 | Map each offer quotation fact to source evidence span/document/page and extraction/review method | TIA Data Owner / D03 | OPEN |
+| INT-07 | P1 | Immutable reviewed discovery-candidate ↔ counterparty identity link; remove or qualify name/country heuristic | TIA Data Owner / D03 | OPEN |
+| INT-08 | P1 | Evidence-link operational assessment inputs and discovery candidates into report lineage, or state why not | TIA Data Owner / D03 | OPEN |
+| INT-09 | P1 | RFQ approval decision, versioned approved content, recipient authority and distinct outbound dispatch/receipt workflow | Owner / D05 / D02 | NOT IMPLEMENTED; OWNER-RESERVED |
+| INT-10 | P1 | Report snapshot version/supersession/freshness and authenticated read/list route decision | TIA Data Owner / D02 / D03 | OPEN |
+| INT-11 | P1 | ClaimAssessment authorized facade/API workflow, or explicit decision to keep repository-only | TIA Data Owner / D02 / D05 | OPEN |
+| INT-12 | P2 | Stable catalogue IDs/versioning, field-to-source-to-storage-to-API mapping and automated orphan detection | D02 + Data Owners | OPEN |
+| INT-13 | P2 | Complete integrated positive/negative acceptance batch tied to exact final commit and gate decisions | D02 / QA / W1 | NOT RUN |
+
+Priority is an engineering sequencing recommendation only; it does not create delegated authority or change governance ownership.
+
+## 6. Proposed integrated acceptance sequence
+
+These are recommended work packages, not passed tests or approved runtime changes:
+
+1. **INT-A — D02/W1 contract reconciliation:** exact action/permission/resource/scope matrix; actor binding; read/write denial; audit append/ack/read-back; correlation; same-UoW/outbox and UNKNOWN recovery. This must wait for W1/#521 and DB2-L contracts.
+2. **INT-B — Field catalogue completion:** stable dataset/field IDs; source requirement/decision; owner/steward; SoR; model/codec/column/API projection; exact scope; classification/handling decision; evidence/freshness; permission/audit; migration and acceptance references.
+3. **INT-C — Evidence lineage closure:** offer fact-to-source mapping; cost/FX source provenance; discovery identity links; operational input evidence; report section-to-record/evidence references; ClaimAssessment workflow decision.
+4. **INT-D — Lifecycle and external-effect separation:** RFQ approval decision and content snapshot semantics; keep dispatch/receipt unimplemented until Owner/D05/D02 decisions and all required safety controls exist.
+5. **INT-E — Integrated tests:** run exact-scope positive/negative, stale-version, replay, audit-failure, append-UNKNOWN, source conflict/supersession, report snapshot/freshness, evidence-link and API composition tests on one exact final commit. Record pass/fail/skip distinctly; skipped is not passed.
+
+## 7. Gate and authority status
+
+- W1 / Issue #521: OPEN / BLOCKING W2.
+- DB2-L / #1358: OPEN.
+- W2–W7: NOT ACCEPTED.
+- Production / #455: GATED.
+- D03 provenance/jurisdiction: Owner-reserved.
+- TIA field classifications: UNASSESSED.
+- WP1–WP4 semantic decision options referenced by the crosswalk: remain open unless a separately recorded owner decision says otherwise.
+- PRs #1699–#1706: Draft/open documentation packets; no merge or phase acceptance is claimed by this document. GitHub merge metadata fields are not treated as merge proof where `merged=false` and `merged_at=null`.
+
+No runtime, schema, migration, permission, provider, external communication, legal/financial action, deployment or production change is proposed or authorized.
+
+## 8. Explicit non-claims
+
+This review is not:
+- a complete AST or repository-wide source audit;
+- a field-level classification or data-transfer approval;
+- proof of production deployment or full Agent/Runtime composition;
+- proof of W1 durable audit, shared transaction or recovery acceptance;
+- proof that an RFQ was sent/delivered or an offer accepted;
+- proof that a report is current, complete, independently verified or a commercial/legal decision;
+- acceptance of WP5, W1/#521, DB2-L/#1358, W2–W7 or production release.
+
+## 9. Source packet links
+
+- PR #1699 — Field Traceability Crosswalk
+- PR #1700 — Storage/API/Audit Boundary Inventory
+- PR #1701 — Trade Request Field Catalogue
+- PR #1702 — Counterparty Field Catalogue
+- PR #1703 — Evidence & ClaimAssessment Field Catalogue
+- PR #1704 — Verification & Website Inspection Lineage
+- PR #1705 — Offer, Analysis & Risk Traceability
+- PR #1706 — RFQ Approval & Report Traceability

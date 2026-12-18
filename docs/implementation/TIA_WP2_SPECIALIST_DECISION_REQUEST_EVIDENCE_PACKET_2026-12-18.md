@@ -181,3 +181,14 @@ This is the assistant's interim D03 decision-surrogate record, not separate D03 
 - no revenue, commission, fee, payable, invoice, settlement or accounting actual is inferred.
 
 This is an interim assistant D06 decision-surrogate record, not separate Finance approval. No financial commitment, payment, accounting mutation or external action is authorized.
+
+
+## 14. Bounded D05 classification application recorded — 2026-12-19
+
+`DEC-TIA-WP2-WP3-CLASSIFICATION-001` applies the existing Owner-approved source-based classification policy to the WP-2/WP-3 design:
+- source fragments may be PUBLIC only if genuinely public and source terms permit intended collection/processing/transfer;
+- paid/licensed data, private conversations, quotes and non-public commercial context remain BUSINESS_CONFIDENTIAL;
+- internal WP-2 capability assessments and WP-3 TIAIntakeSignal aggregates default to BUSINESS_CONFIDENTIAL;
+- mixed/unknown/source-rights-uncertain content fails closed as BUSINESS_CONFIDENTIAL.
+
+This is a bounded interim D05-perspective policy application, not a new universal taxonomy, legal opinion or independent D05 review. No provider transfer or runtime access is authorized. Retention, legal hold, deletion, legal basis and specific source rights remain open.

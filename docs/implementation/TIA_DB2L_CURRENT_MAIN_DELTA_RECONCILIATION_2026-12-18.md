@@ -1,0 +1,160 @@
+# TIA DB2-L current-main delta reconciliation — 18 December 2026
+
+**Parent:** Issue #1358 — TIA Agent/runtime persistence and cross-store audit consistency  
+**Baseline:** `main` at `3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`  
+**Disposition:** Bounded source/call-site reconciliation; documentation only. No runtime, schema, migration, provider, credential, database, deployment or production changes.  
+**Supersedes:** stale statements in the 14 December reconciliation that described the PostgreSQL Discovery destination adapter as missing. The 15 December current-main reconciliation already corrected that finding; this note refreshes the exact source baseline and records the 18 December continuation boundary.
+
+## 1. Executive result
+
+The current `main` baseline confirms that the PostgreSQL Discovery Candidate destination adapter is implemented. It is **not** the remaining SQLite-only gap.
+
+The current bounded disposition is:
+
+1. The PostgreSQL task store, fenced tool invocation ledger, model invocation ledger, model usage guard, model-usage audit relay, reconciliation/overrun stores, and Discovery Candidate destination adapters exist.
+2. The Discovery PostgreSQL destination is explicitly injected and requires the exact same psycopg connection object across task store, invocation ledger, TradeRequest repository and Discovery repository. Its transaction revalidates the task/worker/attempt/fencing tuple, immutable task policy, started invocation claim and payload digest, Business scope, and `IN_DISCOVERY` request lifecycle before candidate insertion.
+3. The existing `build_tia_agent_runtime` remains an explicitly SQLite-bound reference composition. Exact-name searches on this baseline find its executable call site in tests, not a production composition caller.
+4. `build_postgres_tia_composition` is a reusable PostgreSQL **business HTTP** composition helper. It is not a PostgreSQL Agent Runtime factory and does not start workers or construct the complete Agent/Runtime participant graph.
+5. The portable `ai-group-tia-worker` runner is only a process shell. It requires an externally supplied `AI_GROUP_TIA_WORKER_FACTORY`; the repository search found the runner consumer and test configuration, not a concrete production factory.
+6. The PostgreSQL Agent/Runtime adapters and their exact-connection tests do not close the full DB2-L objective. The PostgreSQL Foundation workload-authentication/session/authorization application boundary, production Agent Runtime composition, complete indirect connection graph, independent failure domains, backup/restore and recovery acceptance remain open.
+
+Therefore no new Discovery adapter should be written, no Agent/Runtime migration should be added to the business migration plan, and no PostgreSQL Agent Runtime should be activated as a shortcut around W1/#521 or TIA production/#455.
+
+## 2. Exact baseline and source evidence
+
+The branch `main` was re-read at the exact commit shown above. The current source blobs fetched for this review are:
+
+| Source | Blob SHA | Current evidence |
+|---|---|---|
+| `src/tia/discovery/postgres_tool_adapter.py` | `12a5fedf0419f91f1395cfa878dac3e02e3cc72e` | PostgreSQL Discovery destination adapter; exact-connection guard and fenced write transaction |
+| `src/tia/discovery/tool_adapter.py` | `c0f979a94cf4fbd729fb45ee5dadfe2ae4978fff` | SQLite reference adapter; same candidate contract and no-blind-replay warning |
+| `src/tia/agents/postgres_task_store.py` | `ea668a9d491b851e10da0d606f0277b8b9e2657b` | Caller-owned PostgreSQL task store; workforce/capability participation and lease/fencing |
+| `src/tia/agents/postgres_invocation_ledger.py` | `38a41b42d74ae6b28a8108f79d60e21252bb2e1f` | Fenced invocation claim; exact task-store connection identity |
+| `src/tia/agents/postgres_model_invocation_ledger.py` | `601539c15d68ec81c722fe0b4d3a5c21f400ad81` | Separate model-attempt state machine; advisory-lock serialization |
+| `src/tia/agents/postgres_model_usage_governance.py` | `7300e99e2ec8759b45d7f1a7e1cbcd3e3272916e` | Business-scoped LOCAL/FREE reservation and source outbox transactions |
+| `src/tia/agents/postgres_model_usage_audit.py` | `d5138b3fd916233e6dbe2ece843724fcdff19f86` | Foundation append/confirm relay; source ACK after exact event confirmation |
+| `src/tia/agents/postgres_reconciliation.py` | `38303be1a283d926c2be94d509def458682a6ce4` | TIA reconciliation/usage-overrun participant composition |
+| `src/tia/agents/runtime.py` | `38b875e4d14a734725ca5a4d079140af7bec61ab` | SQLite-bound reference Agent Runtime factory |
+| `src/tia/postgres_runtime.py` | `378550b6be2b34b7dce108f144608afe503ed540` | PostgreSQL business HTTP composition only |
+| `src/group_foundation/postgres_workforce_repository.py` | `559cfdde45e1557b5ab3578397a79351bfad6fe8` | Bounded Foundation PostgreSQL workforce/authorization write adapter; not full FoundationApplication |
+| `src/group_foundation/postgres_authorization_read_store.py` | `4489fd675109d25e683adf3a11ae7559787ffc35` | Scoped authorization read adapter; explicitly not full FoundationApplication |
+| `scripts/tia_db2l_dependency_census.py` | `fa6f432509a6c2aee1bd3469dce8626b57797567` | Bounded read-only AST census; documented static-analysis limitations |
+| `tests/test_tia_postgres_discovery_tool_adapter.py` | `a9b1a025716fc0ca6d1ec7cf9fec4f6c1aee648c` | Disposable PostgreSQL integration tests for the Discovery destination adapter |
+
+These hashes identify the fetched files on this baseline. They are not a claim that tests were run in this documentation task.
+
+## 3. Discovery Candidate destination — corrected status
+
+### 3.1 Implemented PostgreSQL adapter
+
+`PostgreSQLDiscoveryCandidateToolAdapter` exists in `src/tia/discovery/postgres_tool_adapter.py`. Its constructor requires:
+- a caller-managed psycopg connection with cursor and transaction support;
+- `PostgreSQLAgentTaskStore`;
+- `PostgreSQLTIAToolInvocationLedger`;
+- `PostgreSQLTradeRequestRepository`;
+- `PostgreSQLDiscoveryRepository`.
+
+It compares the exact `connection` object exposed by all four participants with the supplied connection and rejects any mismatch. The fenced write uses a caller-owned transaction and revalidates:
+- exact Business scope and complete invocation identity;
+- payload shape and canonical SHA-256 digest;
+- current task, worker, attempt and fencing generation;
+- immutable task policy and allowed role/worker binding;
+- started invocation claim, scope and payload digest;
+- TradeRequest exact scope and `IN_DISCOVERY` state;
+- existing Discovery natural-key uniqueness for duplicate suppression.
+
+The tool is an internal candidate destination only. It does not fetch websites, call a provider, contact a counterparty or send an RFQ.
+
+### 3.2 Existing test evidence and its limit
+
+`tests/test_tia_postgres_discovery_tool_adapter.py` contains disposable-PostgreSQL integration cases for:
+- successful fenced candidate creation in exact Business scope;
+- natural-key duplicate suppression;
+- stale fencing generation;
+- wrong scope and wrong request lifecycle;
+- mixed-connection rejection;
+- lost destination COMMIT acknowledgement, with the candidate durable but the invocation remaining non-replayable and requiring reconciliation.
+
+The historical exact-head evidence is recorded in the 15 December reconciliation: PR #1488 PostgreSQL 17 conformance **488 passed**, plus its bounded Discovery/Operational/Enterprise/Census/Ledger checks. This is historical evidence for that exact PR head, not a fresh test run on 18 December.
+
+**Disposition:** adapter exists and has focused integration evidence. No replacement adapter or duplicate effect journal is needed.
+
+## 4. Current composition boundary
+
+| Layer | Current source fact | What it does not prove |
+|---|---|---|
+| TIA business PostgreSQL repositories | Eleven repositories are constructed by `build_postgres_tia_composition` over the caller's exact connection shared with the supplied Foundation application | Agent task/worker/model/tool runtime composition |
+| PostgreSQL Agent/Runtime adapters | Individual adapters exist and enforce their documented local connection/transaction contracts | That all adapters are constructed together by a production factory |
+| SQLite Agent Runtime | `build_tia_agent_runtime` composes the reference worker/broker path using SQLite-bound stores and relays | PostgreSQL runtime compatibility or production use |
+| TIA worker launcher | `ai-group-tia-worker` loads `AI_GROUP_TIA_WORKER_FACTORY`; returned object must expose `worker.run_once` and `close()` | It does not construct Foundation, persistence, permissions, audit sinks, provider registry or Agent Runtime |
+| Foundation PostgreSQL stores | Workforce, identity/session and scoped-authorization storage participants exist | Full PostgreSQL Foundation workload credential authentication, session issuance/revocation, exact-scope permission decision and corresponding audit application boundary |
+| Repository deployment wiring | Exact-name searches for `build_tia_agent_runtime(`, `PostgreSQLAgentTaskStore(`, `PostgreSQLDiscoveryCandidateToolAdapter(`, `PostgreSQLModelInvocationLedger(` and `AI_GROUP_TIA_WORKER_FACTORY` show definitions/tests/runner consumers in the inspected results | External host configuration is outside this repository search; external deployment wiring remains UNKNOWN |
+
+The business HTTP factory does not close the Agent Runtime gap. The module-level default API app still has no injected TIA application. The worker launcher is intentionally factory-driven and must not be given a fabricated production factory or a test identity.
+
+## 5. Transaction and state-machine boundaries
+
+Do not merge these into one generic ledger:
+
+| State machine | Bounded transaction evidence | Remaining boundary |
+|---|---|---|
+| Agent task claim / lease / capacity | PostgreSQL task store joins workforce and Group capability checks/reservation and attempt/fencing writes on one caller-owned connection | No complete production runtime wiring |
+| Tool invocation | Fenced claim validates task lease on the exact same connection; destination candidate write revalidates claim/digest and writes candidate under one transaction | Tool invocation completion and destination effect remain separate lifecycle transitions; crash/lost-ack requires reconciliation, not blind replay |
+| Model invocation | Separate ledger; each lifecycle status/event transition is atomic; attempt creation serializes task/idempotency pair with transaction advisory lock | Not the tool ledger and not proof of one global task/model transaction |
+| LOCAL/FREE model usage | Quota/reservation/lifecycle/outbox transition uses one TIA-side transaction | Foundation audit delivery is a separate durable boundary |
+| Model-usage audit relay | Source outbox is ACKed only after Foundation append-or-confirm and exact event read-back | Not a distributed transaction; real TCP COMMIT-ack loss can leave Foundation outcome UNKNOWN and source quarantined |
+| Reconciliation / usage overrun | TIA invocation, provider usage, reconciliation case/outbox and optional live Foundation approval revalidator use exact same TIA-side connection where composed | No global Foundation/TIA transaction or approved quarantine release |
+| Business request create | The bounded `tia.request.create` protected-operation slice is merged and uses one caller-owned PostgreSQL UoW for the allowed Foundation authorization receipt, TradeRequest write and TIA action audit | One vertical slice only; not general proof for other mutations or complete workload identity/runtime |
+
+Accepted FND-079 behavior remains binding: quarantined rows are terminal/read-only until a separately approved same-identity reconciliation/release capability exists. A fresh read proving the Foundation event exists does not itself grant authority to release the source hold. Do not manually update quarantined rows, weaken terminal guards, or introduce blind replay.
+
+## 6. Migration boundary
+
+The 13-component TIA business migration plan applied on the explicitly approved `AI-Group-W1-Test` database is a business-schema result only. It intentionally excludes Agent/Runtime tables while #1358 and the Foundation cross-store transaction/audit boundary remain open.
+
+The existence of PostgreSQL adapters, disposable integration tests or a business HTTP composition helper does not authorize:
+- adding Agent/Runtime tables to the business migration plan;
+- running Agent/Runtime migrations against Supabase or another database;
+- production connection-pool, worker or runtime activation;
+- replication, cutover, backup-provider or restore-order decisions.
+
+## 7. Reproducible census status on this baseline
+
+The current AST scanner source is present and bounded. Its own documented limitations remain:
+- no resolution of reflection, dynamic imports, runtime-generated factories or external repositories;
+- connection-like parameter names and transaction calls are indicators, not proof of physical connection identity or transaction ownership;
+- source call-site matches do not prove production reachability or runtime activation.
+
+The historical census artifact recorded in the 15 December reconciliation is tied to an earlier PR baseline, not this 18 December main SHA. Targeted exact-name searches on the current baseline still show:
+- `build_tia_agent_runtime`: definition/export and test call sites;
+- PostgreSQL Agent/Runtime constructors: integration/conformance test call sites;
+- `PostgreSQLDiscoveryCandidateToolAdapter`: test construction;
+- `AI_GROUP_TIA_WORKER_FACTORY`: runner consumer and test configuration, no concrete in-repository factory definition in the returned matches.
+
+A fresh AST census artifact was **not** generated for this packet. Do not reuse historical file counts as if freshly measured on this baseline.
+
+## 8. Remaining #1358 work — dependency-ordered
+
+1. **Complete current-main consumer census:** run the existing AST census on a fresh governed main baseline and review the artifact; trace any indirect/dynamic consumers the scanner cannot resolve. Do not infer completeness from the previous 21 direct SQLite-import count.
+2. **Close Foundation application boundary:** establish the accepted PostgreSQL workload credential issuer/verifier, identity binding, session lifecycle/revocation/replay, exact-scope authorization and audit application contract under W1/#521. Existing stores/read adapters are not a substitute.
+3. **Define the complete Agent Runtime composition contract:** only after item 2, map every required adapter and external dependency (task store, worker, ToolRegistry, tool/model ledgers, model usage guard, audit relay, reconciliation/overrun, Foundation ports, provider bindings) to one explicit caller-owned lifecycle and transaction topology. No duplicate launcher.
+4. **Prove the remaining cross-store failure domains:** independent Foundation/TIA storage and administrative failure domains, PostgreSQL server crash/power/storage loss, backup/restore ordering and measured RPO/RTO. Preserve the already-proven child-process and real TCP ACK-loss cases as bounded evidence; do not repeat or overstate them.
+5. **Resolve quarantine only through a separately approved capability:** no implementation or state transition is authorized by this packet.
+6. **Only after accepted gates:** propose any remaining schema/migration or runtime changes, preserving SQLite conformance and the exact per-operation failure matrix.
+
+## 9. Live gate and non-claims
+
+At the time of this review:
+- Issue #1358: OPEN.
+- W1 / #521: OPEN / BLOCKING W2.
+- TIA production / #455: OPEN / GATED.
+- W2–W7: NOT ACCEPTED.
+- Agent/Runtime schema migration: NOT INCLUDED in the accepted business migration plan.
+- PostgreSQL Agent Runtime production composition: NOT ESTABLISHED.
+- External deployment invocation: UNKNOWN.
+- No runtime/test execution was performed by this documentation packet.
+
+No production readiness, cross-database atomicity, full history completeness, independent witness, quarantine release, production database cutover, provider activation, external data transfer, RFQ dispatch, outreach or contract commitment is claimed or authorized.
+
+---
+End of reconciliation.

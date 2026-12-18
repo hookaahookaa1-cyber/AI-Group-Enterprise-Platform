@@ -173,3 +173,8 @@ The in-memory validators now enforce:
 - `ReportLineageLink`: exact report snapshot time, section heading, source record register and section/report evidence lists; a gap must be present in report limitations or open items.
 
 These checks still operate only on objects supplied in memory. They do not read repositories, inspect source content to decide claim support, merge identities or persist lineage.
+
+
+## 15. In-memory validator test result — 2026-12-19
+
+TIA Operational Acceptance run `50404692857`: **SUCCESS — 120 passed, 1 warning**, code head `bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3`. Project Activity Ledger `50404692790`: SUCCESS. The tests include exact Offer version/value/evidence matching, cost/FX snapshot matching, explicit UNKNOWN handling, reviewed discovery identity references and report snapshot/section lineage-gap surfacing. No repository lookup or persistence was tested.

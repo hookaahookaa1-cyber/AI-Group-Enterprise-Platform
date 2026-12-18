@@ -212,3 +212,12 @@ The following remain OPEN or BLOCKED:
 - WP-2/WP-3 integrated acceptance evidence; GOV-01–GOV-12 remain NOT PASSED.
 
 This is an interim assistant decision-surrogate record, not an independent departmental review or legal/professional sign-off. It creates no identity, permission, runtime activation, provider, external communication, spend or production authorization.
+
+
+## 14. D01 workflow decision update — 2026-12-19
+
+`DEC-TIA-WP3-WORKFLOW-001` selects the conceptual TIAIntakeSignal workflow states: RECEIVED, TRIAGE, RESEARCH, EVIDENCE_REVIEW, PARKED, READY_FOR_D07_REVIEW, REJECTED and CLOSED_NO_ACTION.
+
+The workflow state is separate from claim assessment, counterparty verification, source freshness and legal review. READY_FOR_D07_REVIEW is only a hand-off state. No VERIFIED, QUALIFIED_OPPORTUNITY, D07_CREATED, PROMOTED, CONTRACTED or AVAILABLE state is part of the intake lifecycle.
+
+D01 task/workflow design is now approved under interim role substitution at the conceptual level. No task API, workflow API, permission, persistence, audit producer, retention rule or runtime transition is authorized. W1/#521 and D05 policy boundaries remain in force.

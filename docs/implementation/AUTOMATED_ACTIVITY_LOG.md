@@ -26035,3 +26035,14 @@
 - `989c70c208e6` feat(tia): validate WP5 provenance against supplied source records
 
 <!-- activity-event:push:989c70c208e66f6d5bfe410bbfd4375be48df359 -->
+
+## 2026-12-18T22:45:25.354Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 989c70c208e66f6d5bfe410bbfd4375be48df359
+- Base: main
+- Merged: false
+- Merge commit: 7695cd973e0b9bf5de3e88394ee3d34bdbf30185
+
+<!-- activity-event:pull_request:synchronize:5914232247:989c70c208e66f6d5bfe410bbfd4375be48df359 -->

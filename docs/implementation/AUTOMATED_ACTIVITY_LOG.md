@@ -26473,3 +26473,11 @@
 - Merge commit: 6966245f2b67282b57e0ce77f65c4a7ff0f8d8be
 
 <!-- activity-event:pull_request:synchronize:5914232247:3630792ca9702d149acb5df9281a9a725919627b -->
+
+## 2026-12-18T22:50:39.816Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3630792ca970` test(tia): reject report evidence omitted from lineage coverage
+
+<!-- activity-event:push:3630792ca9702d149acb5df9281a9a725919627b -->

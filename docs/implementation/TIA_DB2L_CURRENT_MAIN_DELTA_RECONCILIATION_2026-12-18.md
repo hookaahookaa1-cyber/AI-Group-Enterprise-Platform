@@ -1,7 +1,7 @@
 # TIA DB2-L current-main delta reconciliation — 18 December 2026
 
 **Parent:** Issue #1358 — TIA Agent/runtime persistence and cross-store audit consistency  
-**Baseline:** `main` at `3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`  
+**Baseline:** `main` at `36c72f04ecc13e15b2d22696cc8cd2566838da3b` (revert commit restoring the pre-accidental-write tree state)  
 **Disposition:** Bounded source/call-site reconciliation; documentation only. No runtime, schema, migration, provider, credential, database, deployment or production changes.  
 **Supersedes:** stale statements in the 14 December reconciliation that described the PostgreSQL Discovery destination adapter as missing. The 15 December current-main reconciliation already corrected that finding; this note refreshes the exact source baseline and records the 18 December continuation boundary.
 
@@ -22,7 +22,7 @@ Therefore no new Discovery adapter should be written, no Agent/Runtime migration
 
 ## 2. Exact baseline and source evidence
 
-The branch `main` was re-read at the exact commit shown above. The current source blobs fetched for this review are:
+The branch `main` was re-read at the exact commit shown above. Its tree state is the restored pre-accidental-write state; the preceding source baseline commit was `3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`. The current source blobs fetched for this review are:
 
 | Source | Blob SHA | Current evidence |
 |---|---|---|

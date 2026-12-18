@@ -25670,3 +25670,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50403340404:1:skipped -->
+
+## 2026-12-18T22:39:05.061Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8d6e41ccfa6` docs(tia): apply WP5 field classification decision to catalogue
+
+<!-- activity-event:push:e8d6e41ccfa60df150cb30715df668011044331e -->

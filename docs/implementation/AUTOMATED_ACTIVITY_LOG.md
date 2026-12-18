@@ -23976,3 +23976,14 @@
 - `2962a7f67dca` docs(tia): reconcile D07 traceability with delegated intake decision
 
 <!-- activity-event:push:2962a7f67dca78376d868f8f3f79b32c572a19e1 -->
+
+## 2026-12-18T22:07:26.350Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a027bcd477a64b502f87e7c2a0f18e4505b21143
+- Base: main
+- Merged: false
+- Merge commit: 912deaf5203c62d757936a6ee9a5a6d2c14e45ea
+
+<!-- activity-event:pull_request:synchronize:5897257490:a027bcd477a64b502f87e7c2a0f18e4505b21143 -->

@@ -24150,3 +24150,14 @@
 - `4fbb45459520` docs(tia): add delegated source appraisal baseline to matrix
 
 <!-- activity-event:push:4fbb4545952021f49a2927287d12612336379850 -->
+
+## 2026-12-18T22:09:32.536Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 974d0f37d718f429f1b873f848cf0947e52a4d7f
+- Base: main
+- Merged: false
+- Merge commit: b41695fefd63b54ce38ec6e5f154928361d58266
+
+<!-- activity-event:pull_request:synchronize:5897257490:974d0f37d718f429f1b873f848cf0947e52a4d7f -->

@@ -24566,3 +24566,11 @@
 - `88b31255a6c3` feat(tia): add pure intake lifecycle transition contract
 
 <!-- activity-event:push:88b31255a6c39576957a2561ecfe690ddd98a9db -->
+
+## 2026-12-18T22:23:30.701Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f7da98f4055` feat(tia): expose intake domain types
+
+<!-- activity-event:push:8f7da98f4055eedf22bb450db1d029740dc40e4e -->

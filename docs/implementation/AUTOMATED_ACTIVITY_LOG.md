@@ -24109,3 +24109,14 @@
 - `b7c8e267b136` docs(tia): reconcile CAP traceability with delegated decisions
 
 <!-- activity-event:push:b7c8e267b13691a4a5286e81ae371fda33051d1c -->
+
+## 2026-12-18T22:09:01.045Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b7c8e267b13691a4a5286e81ae371fda33051d1c
+- Base: main
+- Merged: false
+- Merge commit: 181e90c05f7f70c33cb132f1cb2fd0c2951f06fd
+
+<!-- activity-event:pull_request:synchronize:5897257490:b7c8e267b13691a4a5286e81ae371fda33051d1c -->

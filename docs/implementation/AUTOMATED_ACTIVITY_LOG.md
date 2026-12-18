@@ -24838,3 +24838,11 @@
 - `00d2e3e0c889` feat(tia): export intake reference validator
 
 <!-- activity-event:push:00d2e3e0c88943b08f9ae60665bc4d10c9a0a2dc -->
+
+## 2026-12-18T22:26:11.682Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6f753f578ddf` test(tia): verify capability references against existing scoped records
+
+<!-- activity-event:push:6f753f578ddf0ed6f3cc24b1a868131e1db43467 -->

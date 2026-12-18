@@ -23645,3 +23645,14 @@
 - Merge commit: 797baac4530ab34fce71cc9b81872dde15a3f845
 
 <!-- activity-event:pull_request:synchronize:5897257490:fe616e59643ccc61cb4329293257d50ad939ba7d -->
+
+## 2026-12-18T21:42:22.083Z — PR #1696 edited: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fe616e59643ccc61cb4329293257d50ad939ba7d
+- Base: main
+- Merged: false
+- Merge commit: 6b1c090a4d2deaf661fc66ec747cc7a6a66b34b1
+
+<!-- activity-event:pull_request:edited:5897257490:fe616e59643ccc61cb4329293257d50ad939ba7d -->

@@ -25638,3 +25638,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50403142862:1:skipped -->
+
+## 2026-12-18T22:37:52.899Z — PR #1707 edited: docs(tia): reconcile integrated WP5 traceability findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ca1309946c7808ac81b758e982d90ce96a4e22b4
+- Base: main
+- Merged: false
+- Merge commit: 88351efed255ce781a42c6fe72fe67a2d5abba66
+
+<!-- activity-event:pull_request:edited:5914232247:ca1309946c7808ac81b758e982d90ce96a4e22b4 -->

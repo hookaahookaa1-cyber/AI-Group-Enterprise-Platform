@@ -24101,3 +24101,11 @@
 - `abbd220c04d8` docs(tia): record delegated D03 source appraisal decision
 
 <!-- activity-event:push:abbd220c04d820dba3b7f6aa84ff0b9ff0ab4294 -->
+
+## 2026-12-18T22:09:01.077Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b7c8e267b136` docs(tia): reconcile CAP traceability with delegated decisions
+
+<!-- activity-event:push:b7c8e267b13691a4a5286e81ae371fda33051d1c -->

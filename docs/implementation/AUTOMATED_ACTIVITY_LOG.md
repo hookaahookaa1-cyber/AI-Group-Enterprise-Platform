@@ -24074,3 +24074,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50398576319:1:skipped -->
+
+## 2026-12-18T22:08:43.750Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5f378741974` docs(tia): decide WP-2 source appraisal design baseline
+
+<!-- activity-event:push:c5f378741974f4e0d2b5850202beb86f34121e49 -->

@@ -24795,3 +24795,11 @@
 - Merge commit: a4280301bf4ba0b395e1b12b98452981e451126d
 
 <!-- activity-event:pull_request:edited:5897257490:b431cf840259a8a5c30d3878998b46630b320954 -->
+
+## 2026-12-18T22:25:44.746Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b17fe5db2013` feat(tia): validate capability profile and evidence references
+
+<!-- activity-event:push:b17fe5db201326a1e3b71b99a8d274b27784788b -->

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-18  
 **Work item:** Issue #1053, WP-4  
-**Status:** DECISION SUPPORT — RECOMMENDATIONS ONLY; NOT AN APPROVED RUNTIME CONTRACT  
+**Status:** DELEGATED CONCEPTUAL DECISIONS RECORDED — NOT AN APPROVED RUNTIME CONTRACT  
 **Baseline:** `main` at branch creation  
 **Inputs:** `TIA_WP4_OPPORTUNITY_COMMERCIAL_STRUCTURE_SOURCE_RECONCILIATION_2026-12-16.md`; `TIA_COMMERCIAL_DOMAIN_IMPLEMENTATION_PACKAGE_MAP_2026-12-09.md`; `TIA_COMMERCIAL_DOMAIN_SOURCE_TO_CODE_REVIEW_2026-12-09.md`; `TIA_CAPABILITY_LED_INTAKE_AND_COMMERCIAL_STRUCTURE_PROPOSAL_2026-12-09.md`; `TIA_D07_OPPORTUNITY_LINKAGE_CONTRACT_PROPOSAL_2026-12-09.md`; `TIA_WP5_COMMERCIAL_DOMAIN_TRACEABILITY_AND_GOVERNANCE_RECONCILIATION_2026-12-16.md`; `TRACEABILITY_MATRIX.md`; DEC-GROUP-004; DEC-VIS-001; D05/D06/D07 source reconciliations; W1/#521.
 
@@ -324,3 +324,32 @@ This packet does not:
 - close W0/W1/W7, accept W2–W7 or authorize TIA production.
 
 **Disposition:** WP-4 now has a decision-ready option set for independent commercial dimensions, D05 rights references, D06 remuneration conventions, conflict review and multi-party allocation. The next valid step is attributable decisions by EMP-001, D05, D06 and D07/Group authority. Runtime work remains blocked by W1 and the existing TIA-after-W7 sequence.
+
+
+## 8. Delegated decision resolution — 2026-12-19
+
+Under the Owner's clarification of DEC-AUTH-004, routine WP-4 commercial and specialist-perspective design decisions have been resolved by the assistant as interim decision surrogate for the unstaffed functions. This is not a separate D05/D06/D07 human or Agent approval, legal opinion, accounting opinion or independent assurance.
+
+| Decision | Resolution |
+|---|---|
+| OD-05.1 Commercial context / D07 SoR | D07 remains canonical Group opportunity; TIA keeps only its own scoped commercial context and approved references. |
+| OD-05.2 TransactionType | Two independent axes: transaction structure and supply/commitment pattern; UNKNOWN/OTHER remain explicit. |
+| OD-05.3 RelationshipType | Directional, participant-specific, opportunity/agreement-context assertion; no legal authority inference. |
+| OD-05.4 TIARole | Operational activity and party-served assertion; explicit no-representation default; no legal or binding authority. |
+| OD-05.5 Agency/brokerage/intermediation/principal trading | Not inferred or authorized; principal trading deferred and requires separate Owner approval. |
+| OD-05.6 ContractualRight | Reference only to D05 authoritative ContractRecord/clause evidence; no TIA contract/right master or independent legal interpretation. |
+| OD-05.7/08 Remuneration | Non-binding scenario only, explicit payer/payee/basis/formula/trigger/timing/expenses/assumptions; no default rates or fee entitlement. |
+| OD-05.9 Finance handoff | D06 remains authoritative for invoices, tax, settlements, journals and actuals; TIA cannot create or mutate them. |
+| OD-05.10 Conflict/dual representation | Disclosure and review are explicit; dual representation is not assumed; unresolved material conflict blocks affected activity. |
+| OD-05.11 Multi-party allocation | Preserve participant-level identities/scopes/quantities/terms; aggregate only demonstrably comparable measures. |
+| OD-05.12 Contract evidence | Source document, extracted text, review, approval and execution remain distinct D05-controlled layers. |
+| OD-05.13 Taxonomy stewardship | EMP-001 temporary TIA Data Owner; D05 legal-right vocabulary and D06 financial conventions remain within their respective functional boundaries. |
+| OD-05.14 Classification/W1 | Existing approved classification direction and W1 controls remain; no new access, retention or transfer permission is created. |
+
+Decision records:
+- `DEC-TIA-WP4-SEMANTICS-001`
+- `DEC-TIA-WP4-RIGHTS-001`
+- `DEC-TIA-WP4-REMUNERATION-001`
+- `DEC-TIA-WP4-CONFLICT-ALLOCATION-001`
+
+All decisions are conceptual/operational boundaries only. No WP-4 runtime model, schema, repository, API, permission, calculation engine, D05/D06 write, external action or production behavior is authorized. W1/#521 and the existing W0–W7/TIA-after-W7 sequence remain in force.

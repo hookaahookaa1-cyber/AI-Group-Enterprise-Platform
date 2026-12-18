@@ -22897,3 +22897,14 @@
 - `377c2d1e2270` docs(tia): normalize EC-08 ledger table separator
 
 <!-- activity-event:push:377c2d1e2270e01b2dec44ad9a85df12d1e3b570 -->
+
+## 2026-12-18T20:37:15.864Z — PR #1711 synchronize: docs(tia): reconcile EC-08 D02 decision dependencies
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 377c2d1e2270e01b2dec44ad9a85df12d1e3b570
+- Base: main
+- Merged: false
+- Merge commit: 5dcb8e309a430c07e0770952648490dfd24fe09f
+
+<!-- activity-event:pull_request:synchronize:5914487453:377c2d1e2270e01b2dec44ad9a85df12d1e3b570 -->

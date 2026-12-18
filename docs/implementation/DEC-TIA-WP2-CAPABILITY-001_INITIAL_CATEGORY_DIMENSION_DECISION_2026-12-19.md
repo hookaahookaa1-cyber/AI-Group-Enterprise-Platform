@@ -120,3 +120,8 @@ No test was run and no CAP case is marked passed by this decision.
 This decision closes the initial category-family and conceptual minimum-dimension selection for design work. It does not close specialist policy, source-right, legal, technical-custody, W1, W7, production or integrated acceptance gates.
 
 The Owner may accept, reject or override this internal decision under the existing delegation record. No Owner response is required for routine continuation within the stated scope.
+
+
+## 10. Pure domain implementation follow-through — 2026-12-19
+
+The six selected capability families are represented by the pure immutable model in `src/tia/capabilities/models.py` under `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`. This does not create a taxonomy registry, database schema, repository, API, permission, matcher or ranking system. The model preserves original source wording/dimension values and defaults assessment to UNASSESSED. The focused tests passed in TIA Operational Acceptance run 50401037348 at head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`; CAP-001–CAP-024 remain NOT PASSED as integrated acceptance.

@@ -24413,3 +24413,14 @@
 - `48d7ac7f4dfe` docs(tia): apply approved classification policy to WP-2 WP-3
 
 <!-- activity-event:push:48d7ac7f4dfe8eeb1cb7e215f9b80e861ce116de -->
+
+## 2026-12-18T22:12:03.757Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 48d7ac7f4dfe8eeb1cb7e215f9b80e861ce116de
+- Base: main
+- Merged: false
+- Merge commit: 1ea1ad145d5f80872e1da21a20ce7c7e2faacf1c
+
+<!-- activity-event:pull_request:synchronize:5897257490:48d7ac7f4dfe8eeb1cb7e215f9b80e861ce116de -->

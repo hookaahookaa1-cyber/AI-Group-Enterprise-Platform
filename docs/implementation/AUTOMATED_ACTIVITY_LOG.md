@@ -23634,3 +23634,14 @@
 - `fe616e59643c` docs(tia): define WP1 WP2 product capability boundary
 
 <!-- activity-event:push:fe616e59643ccc61cb4329293257d50ad939ba7d -->
+
+## 2026-12-18T21:42:15.196Z — PR #1696 synchronize: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fe616e59643ccc61cb4329293257d50ad939ba7d
+- Base: main
+- Merged: false
+- Merge commit: 797baac4530ab34fce71cc9b81872dde15a3f845
+
+<!-- activity-event:pull_request:synchronize:5897257490:fe616e59643ccc61cb4329293257d50ad939ba7d -->

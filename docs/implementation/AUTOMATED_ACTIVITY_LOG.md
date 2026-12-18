@@ -24306,3 +24306,11 @@
 - First line: Delegated decision work continued under DEC-AUTH-004. New records on the WP-2/WP-3 branch: DEC-TIA-WP3-INTAKE-001 (TIAIntakeSignal conceptual SoR, research-lead meaning, D07 boundary); DEC-TIA-WP2-CAPABILITY-001 (six initial capability fami
 
 <!-- activity-event:comment:7854729046 -->
+
+## 2026-12-18T22:10:58.199Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `431d8650e6ee` docs(tia): decide capability signal to D07 linkage model
+
+<!-- activity-event:push:431d8650e6ee31854e82d6364131efad888c4451 -->

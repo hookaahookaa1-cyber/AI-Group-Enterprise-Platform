@@ -23453,3 +23453,14 @@
 - First line: ## Owner decision — WP-2 recommended defaults (preliminary domain approval)
 
 <!-- activity-event:comment:7853917936 -->
+
+## 2026-12-18T21:32:25.519Z — PR #1696 synchronize: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cc065693d422ca6c6a2ee95e758a6b00aa6dd549
+- Base: main
+- Merged: false
+- Merge commit: f8a800b44d33069dce92e7af3a940c0fdce54cec
+
+<!-- activity-event:pull_request:synchronize:5897257490:cc065693d422ca6c6a2ee95e758a6b00aa6dd549 -->

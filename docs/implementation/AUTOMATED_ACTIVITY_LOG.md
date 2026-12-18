@@ -26342,3 +26342,11 @@
 - First line: WP5 provenance implementation now includes deterministic in-memory cross-record validators. OfferFactEvidenceLink checks exact Offer version/value/evidence; AnalysisInputProvenance checks exact analysis/offer snapshot, cost/FX values and cu
 
 <!-- activity-event:comment:7855557502 -->
+
+## 2026-12-18T22:49:46.884Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `72562eb09de0` feat(tia): add WP5 provenance coverage validators
+
+<!-- activity-event:push:72562eb09de009abfd625236b66908450971ea11 -->

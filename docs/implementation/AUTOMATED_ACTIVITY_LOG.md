@@ -26522,3 +26522,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50405206174:1:skipped -->
+
+## 2026-12-18T22:52:12.481Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cff9101caa58` docs(tia): record WP5 provenance coverage gate evidence
+
+<!-- activity-event:push:cff9101caa58a4c981b65c899d36c0d882e620c6 -->

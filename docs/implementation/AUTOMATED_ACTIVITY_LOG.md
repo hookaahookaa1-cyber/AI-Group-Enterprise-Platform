@@ -25294,3 +25294,11 @@
 - `aa87c9854e3c` feat(tia): expose WP4 commercial context domain types
 
 <!-- activity-event:push:aa87c9854e3cdbc35ae7adf6f772b224061d5ff6 -->
+
+## 2026-12-18T22:33:10.284Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da49b6df57ea` ci(tia): include WP4 commercial context tests
+
+<!-- activity-event:push:da49b6df57eadaf207fad44bed85dcd14d8d329b -->

@@ -23987,3 +23987,11 @@
 - Merge commit: 912deaf5203c62d757936a6ee9a5a6d2c14e45ea
 
 <!-- activity-event:pull_request:synchronize:5897257490:a027bcd477a64b502f87e7c2a0f18e4505b21143 -->
+
+## 2026-12-18T22:07:27.533Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a027bcd477a6` docs(tia): apply interim role substitution to specialist work queue
+
+<!-- activity-event:push:a027bcd477a64b502f87e7c2a0f18e4505b21143 -->

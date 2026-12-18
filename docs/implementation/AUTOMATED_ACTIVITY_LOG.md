@@ -22044,3 +22044,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5914037853:ffc863b5c27065de4737f1372415ed008a22283e -->
+
+## 2026-12-18T19:56:25.880Z — Push to refs/heads/docs/tia-wp5-counterparty-field-catalogue-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffc863b5c270` docs(tia): add Counterparty field traceability catalogue
+
+<!-- activity-event:push:ffc863b5c27065de4737f1372415ed008a22283e -->

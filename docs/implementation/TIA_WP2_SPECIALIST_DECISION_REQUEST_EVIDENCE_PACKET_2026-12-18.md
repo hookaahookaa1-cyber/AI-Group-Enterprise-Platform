@@ -168,3 +168,16 @@ No CAP-001–CAP-024 case is passed. W1/#521 remains OPEN/BLOCKING runtime work.
 - no numeric TTL or universal confidence threshold is selected; unresolved evidence remains UNKNOWN/CONFLICTING as appropriate.
 
 This is the assistant's interim D03 decision-surrogate record, not separate D03 approval or independent assurance. D05 legal/regulatory and information-governance determinations remain open. No CAP test is passed.
+
+
+## 13. D06 financial-use boundary recorded — 2026-12-19
+
+`DEC-TIA-WP2-FINANCE-001` resolves the routine D06-perspective financial-modeling boundary:
+- capacity/output/throughput remain source claims with original unit, period, location, category, method and attribution;
+- internal scenario use requires comparability and explicit assumption/uncertainty labels;
+- nominal or historical capacity is not current availability, committed allocation, stock or Offer quantity;
+- incomparable measures are not aggregated or converted;
+- published rates remain non-binding source claims, not Offers, contract rates or actual costs;
+- no revenue, commission, fee, payable, invoice, settlement or accounting actual is inferred.
+
+This is an interim assistant D06 decision-surrogate record, not separate Finance approval. No financial commitment, payment, accounting mutation or external action is authorized.

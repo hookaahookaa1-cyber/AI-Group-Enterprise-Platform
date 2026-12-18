@@ -31,10 +31,13 @@ on:
       - feat/tia-operational-analysis-engine
       - feat/tia-operational-orchestration-reporting
       - feat/tia-end-to-end-operational-acceptance
+      - docs/tia-wp5-integrated-reconciliation-2026-12-18
       - ci/tia-operational-acceptance-tests
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
       - "src/tia/requests/**"
+      - "src/tia/provenance/**"
+      - "tests/test_tia_provenance.py"
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"
       - "src/tia/application.py"
@@ -75,6 +78,7 @@ jobs:
         run: |
           python -m pytest -v \
             tests/test_tia_application.py \
+            tests/test_tia_provenance.py \
             tests/test_tia_provenance.py \
             tests/test_tia_trade_requests.py \
             tests/test_api_tia_requests.py \

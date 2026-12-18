@@ -26410,3 +26410,14 @@
 - `0afc9036278f` test(tia): add WP5 provenance coverage acceptance cases
 
 <!-- activity-event:push:0afc9036278fba41f7cff7961d8797cbbfc9c93c -->
+
+## 2026-12-18T22:50:19.903Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0afc9036278fba41f7cff7961d8797cbbfc9c93c
+- Base: main
+- Merged: false
+- Merge commit: 10caccb2a01b727eb2a66a6e261b8124256bc76b
+
+<!-- activity-event:pull_request:synchronize:5914232247:0afc9036278fba41f7cff7961d8797cbbfc9c93c -->

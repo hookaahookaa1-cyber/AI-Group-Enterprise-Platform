@@ -23410,3 +23410,14 @@
 - `3a7dcb6dacf5` test(tia): reject non-integer progressive request versions
 
 <!-- activity-event:push:3a7dcb6dacf5cb9aa70bd7e4aaf493167f4c260a -->
+
+## 2026-12-18T21:08:11.704Z — PR #1715 synchronize: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3a7dcb6dacf5cb9aa70bd7e4aaf493167f4c260a
+- Base: main
+- Merged: false
+- Merge commit: a8b8379dc0e3fbfe9977969366148f0edddfdf9e
+
+<!-- activity-event:pull_request:synchronize:5914770743:3a7dcb6dacf5cb9aa70bd7e4aaf493167f4c260a -->

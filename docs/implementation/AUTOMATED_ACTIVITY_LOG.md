@@ -25332,3 +25332,11 @@
 - `8a7427aef6fd` test(tia): cover WP4 commercial context invariants
 
 <!-- activity-event:push:8a7427aef6fd98e47796a9ab9e5f7fd34c24ac94 -->
+
+## 2026-12-18T22:34:08.225Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `105038c4a4a1` feat(tia): require provenance for WP4 commercial assertions
+
+<!-- activity-event:push:105038c4a4a10cddb1257e65840083bd51c5bf50 -->

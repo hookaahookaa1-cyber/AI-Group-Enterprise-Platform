@@ -23293,3 +23293,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50386917437:1:skipped -->
+
+## 2026-12-18T20:58:07.915Z — Push to refs/heads/feat/tia-wp1-request-configuration-boundary-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d8280fcab9a4` fix(tia): keep typed requirement provenance canonical
+
+<!-- activity-event:push:d8280fcab9a4d3e7cfee0089d597e964225d4a83 -->

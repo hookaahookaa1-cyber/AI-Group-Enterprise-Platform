@@ -25286,3 +25286,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50402413250:1:skipped -->
+
+## 2026-12-18T22:33:00.080Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa87c9854e3c` feat(tia): expose WP4 commercial context domain types
+
+<!-- activity-event:push:aa87c9854e3cdbc35ae7adf6f772b224061d5ff6 -->

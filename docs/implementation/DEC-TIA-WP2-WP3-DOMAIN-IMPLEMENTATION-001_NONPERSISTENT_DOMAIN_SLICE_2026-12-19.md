@@ -55,3 +55,14 @@ The implementation is deliberately limited to pure domain behavior so it can be 
 The package is not accepted by model tests alone. Future integration acceptance must add exact-scope service authorization, evidence-reference integrity, persistence/version concurrency, idempotency, durable audit append/ack/read-back, failure recovery, cross-Business isolation, D07 hand-off and operational pilot evidence.
 
 W1/#521 remains OPEN/BLOCKING for persistence and activation. DB2-L/#1358, W7 and production/#455 remain separate gates. No production or paid-service decision is made here.
+
+
+## 6. In-memory reference validation follow-through — 2026-12-19
+
+The pure slice now also includes:
+- `validate_capability_assertion_references`: checks a supplied CounterpartyProfile matches the assertion's counterparty ID and exact Scope, and checks each supplied EvidenceItem matches exact Scope, counterparty subject and claim key.
+- `validate_intake_signal_references`: checks supplied counterparty, capability-assertion and evidence references exist in the supplied in-memory set and remain within the signal's exact Scope; capability assertions must point to a counterparty explicitly referenced by the signal.
+
+These functions perform no I/O, do not query a repository, do not authorize the supplied records and do not prove persisted reference integrity. They are deterministic cross-record validators only.
+
+The expanded TIA Operational Acceptance run **50401410265** completed **SUCCESS** at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e`: **99 passed, 1 warning**. The warning is a Starlette/httpx TestClient deprecation notice. Final Enterprise Batch Acceptance was skipped by workflow conditions. No WP-2/WP-3 package or CAP integrated acceptance is claimed.

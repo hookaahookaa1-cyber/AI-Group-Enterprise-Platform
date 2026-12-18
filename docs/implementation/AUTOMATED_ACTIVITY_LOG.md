@@ -24082,3 +24082,14 @@
 - `c5f378741974` docs(tia): decide WP-2 source appraisal design baseline
 
 <!-- activity-event:push:c5f378741974f4e0d2b5850202beb86f34121e49 -->
+
+## 2026-12-18T22:08:47.585Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c5f378741974f4e0d2b5850202beb86f34121e49
+- Base: main
+- Merged: false
+- Merge commit: c767bebbac20321c2cf58a77a370069d6b6a1ac1
+
+<!-- activity-event:pull_request:synchronize:5897257490:c5f378741974f4e0d2b5850202beb86f34121e49 -->

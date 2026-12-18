@@ -24196,3 +24196,14 @@
 - `e4bc6d2739b1` docs(tia): add WP-3 lifecycle decision to D07 traceability
 
 <!-- activity-event:push:e4bc6d2739b1566cd3c754d6f014ae9b2e0f4867 -->
+
+## 2026-12-18T22:09:47.083Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e4bc6d2739b1566cd3c754d6f014ae9b2e0f4867
+- Base: main
+- Merged: false
+- Merge commit: 4479bae629179543bdb8b0fea6321951100ecfe5
+
+<!-- activity-event:pull_request:synchronize:5897257490:e4bc6d2739b1566cd3c754d6f014ae9b2e0f4867 -->

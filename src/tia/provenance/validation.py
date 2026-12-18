@@ -19,6 +19,7 @@ from .models import (
     AnalysisInputValueState,
     DiscoveryIdentityLink,
     DiscoveryIdentityLinkState,
+    FieldMappingState,
     OfferFactEvidenceLink,
     OfferFactKey,
     ReportLineageLink,

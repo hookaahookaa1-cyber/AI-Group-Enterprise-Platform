@@ -543,5 +543,94 @@ class InMemoryProvenanceReferenceValidationTests(unittest.TestCase):
             )
 
 
+    def test_cost_input_requires_explicit_per_tonne_unit(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-COST-UNIT", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED, value_text="100",
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+            currency="USD", base_currency="USD",
+            source_reference="carrier quote Q-001",
+            source_evidence_ids=("EV-COST",),
+            source_observed_at="2026-12-19T09:30:00Z",
+            collected_at="2026-12-19T09:40:00Z",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_input_provenance(
+                provenance, sample_analysis_record(), (sample_evidence("EV-COST"),)
+            )
+
+    def test_required_component_cannot_be_marked_not_applicable(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-NA-INS", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="insurance",
+            input_kind=AnalysisInputKind.INSURANCE,
+            value_state=AnalysisInputValueState.NOT_APPLICABLE, value_text=None,
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_input_provenance(provenance, sample_analysis_record(), ())
+
+    def test_discovery_identity_link_rejects_evidence_for_unrelated_subject(self):
+        candidate = sample_candidate()
+        profile = sample_counterparty()
+        link = DiscoveryIdentityLink(
+            link_id="DIL-UNRELATED", scope=SCOPE, candidate_id="CAND-001",
+            counterparty_id="CP-001",
+            match_method=DiscoveryMatchMethod.MANUAL_EVIDENCE_REVIEW,
+            state=DiscoveryIdentityLinkState.REVIEWED_MATCH,
+            rationale="Evidence must attach to one of the two exact records.",
+            created_by="operator", created_at="2026-12-19T10:00:00Z",
+            evidence_ids=("EV-OTHER",), reviewed_by="reviewer",
+            reviewed_at="2026-12-19T10:15:00Z",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_discovery_identity_link(
+                link, candidate, profile,
+                (sample_evidence("EV-OTHER", subject_id="CP-OTHER"),),
+            )
+
+    def test_report_lineage_gap_must_be_visible_in_report(self):
+        note = "No source evidence or source version was available."
+        report = TIAReport(
+            report_id="RPT-GAP", request_id="REQ-001", scope=SCOPE,
+            generated_by="reporter", generated_at="2026-12-19T12:00:00Z",
+            title="Report with explicit lineage gap",
+            sections=(ReportSection("Market Overview", "Research gap.", ()),),
+            counterparty_ids=(), discovery_candidate_ids=(), rfq_ids=(),
+            offer_ids=(), verification_check_ids=(), analysis_ids=(),
+            risk_review_ids=(), evidence_ids=(), open_items=(), limitations=(note,),
+            markdown="# Report",
+        )
+        link = ReportLineageLink(
+            lineage_id="RLL-GAP", scope=SCOPE, report_id="RPT-GAP",
+            section_key="Market Overview", source_record_kind=ReportSourceRecordKind.OTHER,
+            source_record_id="SOURCE-UNKNOWN", generated_at=report.generated_at,
+            lineage_gap_note=note,
+        )
+        validate_report_lineage_link(link, report)
+        report_without_note = TIAReport(
+            report_id="RPT-GAP-2", request_id="REQ-001", scope=SCOPE,
+            generated_by="reporter", generated_at="2026-12-19T12:00:00Z",
+            title="Report without surfaced gap",
+            sections=(ReportSection("Market Overview", "Research gap.", ()),),
+            counterparty_ids=(), discovery_candidate_ids=(), rfq_ids=(),
+            offer_ids=(), verification_check_ids=(), analysis_ids=(),
+            risk_review_ids=(), evidence_ids=(), open_items=(), limitations=(),
+            markdown="# Report",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_report_lineage_link(
+                ReportLineageLink(
+                    lineage_id="RLL-GAP-2", scope=SCOPE, report_id="RPT-GAP-2",
+                    section_key="Market Overview", source_record_kind=ReportSourceRecordKind.OTHER,
+                    source_record_id="SOURCE-UNKNOWN", generated_at=report_without_note.generated_at,
+                    lineage_gap_note=note,
+                ),
+                report_without_note,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

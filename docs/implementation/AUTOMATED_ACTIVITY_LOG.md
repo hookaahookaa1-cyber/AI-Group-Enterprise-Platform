@@ -25084,3 +25084,13 @@
 - Merge commit: 9522185c4e0924e23b1e6ae50d827f688506b2b1
 
 <!-- activity-event:pull_request:edited:5897257490:a586c8b1b3a3890d4daec0316236afda7902ffd7 -->
+
+## 2026-12-18T22:29:12.275Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7855121512
+- First line: Integrated WP-2 → WP-3 scenario added: existing scoped CounterpartyProfile + EvidenceItem → capability assertion → TIAIntakeSignal, then research lifecycle parks the signal because independently supported buyer/problem evidence for D07 is m
+
+<!-- activity-event:comment:7855121512 -->

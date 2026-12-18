@@ -23151,3 +23151,14 @@
 - `39fc7c5dc60c` test(tia): enforce product versus geography update boundary
 
 <!-- activity-event:push:39fc7c5dc60cdc487562ed72a42c915e47eb32e7 -->
+
+## 2026-12-18T20:51:49.507Z — PR #1715 opened: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 39fc7c5dc60cdc487562ed72a42c915e47eb32e7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5914770743:39fc7c5dc60cdc487562ed72a42c915e47eb32e7 -->

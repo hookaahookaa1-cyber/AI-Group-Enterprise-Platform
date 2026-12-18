@@ -26421,3 +26421,11 @@
 - Merge commit: 10caccb2a01b727eb2a66a6e261b8124256bc76b
 
 <!-- activity-event:pull_request:synchronize:5914232247:0afc9036278fba41f7cff7961d8797cbbfc9c93c -->
+
+## 2026-12-18T22:50:28.758Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62c01a5c5008` fix(tia): require lineage coverage for every report section evidence item
+
+<!-- activity-event:push:62c01a5c50082bacac6898d74c8e384ea2dc674f -->

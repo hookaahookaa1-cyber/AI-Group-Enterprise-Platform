@@ -24172,3 +24172,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50398777286:1:skipped -->
+
+## 2026-12-18T22:09:38.631Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `974d0f37d718` docs(tia): decide WP-3 intake workflow lifecycle under delegation
+
+<!-- activity-event:push:974d0f37d718f429f1b873f848cf0947e52a4d7f -->

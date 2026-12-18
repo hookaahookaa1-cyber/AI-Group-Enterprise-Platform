@@ -66,3 +66,12 @@ The pure slice now also includes:
 These functions perform no I/O, do not query a repository, do not authorize the supplied records and do not prove persisted reference integrity. They are deterministic cross-record validators only.
 
 The expanded TIA Operational Acceptance run **50401410265** completed **SUCCESS** at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e`: **99 passed, 1 warning**. The warning is a Starlette/httpx TestClient deprecation notice. Final Enterprise Batch Acceptance was skipped by workflow conditions. No WP-2/WP-3 package or CAP integrated acceptance is claimed.
+
+
+## 7. Integrated WP-2 → WP-3 scenario evidence — 2026-12-19
+
+Added `tests/test_tia_wp2_wp3_domain_integration.py` and wired it into TIA Operational Acceptance. The test creates a scoped existing CounterpartyProfile and EvidenceItem, validates a WP-2 capability assertion against them, then creates and validates a WP-3 TIAIntakeSignal referencing the same scoped party/evidence/assertion. It advances the signal through triage, research and evidence review, then parks it because buyer/problem evidence is not sufficient for D07 entry. It asserts no synthetic buyer or D07 opportunity identity is created and proves a cross-Business join is rejected.
+
+At head `bbec8d743bc653ae6b5464bed0ec42a71afe883d`, TIA Operational Acceptance run **50401699352** completed **SUCCESS — 101 passed, 1 warning**. The warning is a Starlette/httpx TestClient deprecation notice. TIA DB2-L AST Census **50401699368: SUCCESS**; W1 D05 AST Audit Producer Census **50401699354: SUCCESS**; Project Activity Ledger **50401699378: SUCCESS**; Final Enterprise Batch Acceptance **50401699353: SKIPPED** by workflow conditions.
+
+This is integrated pure-domain test evidence, not persistent/runtime package acceptance or CAP-001–CAP-024 acceptance.

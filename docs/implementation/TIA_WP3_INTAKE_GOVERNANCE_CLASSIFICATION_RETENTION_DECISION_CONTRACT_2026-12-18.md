@@ -257,3 +257,10 @@ The successful TIA Operational Acceptance run 50401037348 covers the new model/l
 WP-3 now has a pure validator for supplied counterparty, capability assertion and source-evidence references. It rejects missing references, cross-scope records and a capability assertion whose counterparty is not explicitly listed on the signal. It performs no I/O and does not replace application authorization, persisted foreign-key integrity or durable audit.
 
 TIA Operational Acceptance run 50401410265 completed SUCCESS with 99 passed and 1 warning at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e`. This does not change D05 classification/retention/source-right gates or W1 persistence and activation gates.
+
+
+## 19. Integrated WP-2/WP-3 domain test evidence — 2026-12-19
+
+A focused integrated test now verifies the capability-to-intake research path using already supplied, exact-scope CounterpartyProfile and EvidenceItem records. The signal is explicitly parked when independent D07 buyer/problem evidence is missing; no buyer, TradeRequest or D07 OpportunityRecord is synthesized. A cross-Business combination fails validation.
+
+TIA Operational Acceptance run 50401699352 completed SUCCESS (101 passed, 1 warning). The test proves only pure in-memory domain behavior. It does not authorize or establish persistence, access control, retention/deletion, classification enforcement, provider transfer, D07 linking or production activation.

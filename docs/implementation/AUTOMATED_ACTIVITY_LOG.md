@@ -24698,3 +24698,11 @@
 - `2be2dabf83b3` docs(tia): record WP2 WP3 domain implementation evidence
 
 <!-- activity-event:push:2be2dabf83b3f7943eb0c5145338c5ea9d9c6a8e -->
+
+## 2026-12-18T22:25:00.292Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9253ac72283f` docs(tia): record WP2 WP3 domain implementation evidence
+
+<!-- activity-event:push:9253ac72283f71a9b73698830dab0441d8af9d47 -->

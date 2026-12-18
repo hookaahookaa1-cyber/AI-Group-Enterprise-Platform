@@ -26174,3 +26174,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50404566308:1:skipped -->
+
+## 2026-12-18T22:47:08.721Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1573a2af04891e1edeaff763b596c1ae7ec36ae
+- Base: main
+- Merged: false
+- Merge commit: ca39bc6dd5430b00f63e0b0e3a660f0fac164a11
+
+<!-- activity-event:pull_request:synchronize:5914232247:b1573a2af04891e1edeaff763b596c1ae7ec36ae -->

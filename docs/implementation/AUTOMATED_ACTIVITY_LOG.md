@@ -22878,3 +22878,14 @@
 - `ce98b2ae068c` docs(tia): correct EC-08 D02 decision boundary
 
 <!-- activity-event:push:ce98b2ae068ce8a9d4f33fd11b04dd24dd6f2b2f -->
+
+## 2026-12-18T20:36:59.889Z — PR #1711 synchronize: docs(tia): reconcile EC-08 D02 decision dependencies
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ce98b2ae068ce8a9d4f33fd11b04dd24dd6f2b2f
+- Base: main
+- Merged: false
+- Merge commit: 6e63bf2b03e9a315dc1a6d9a4f8c31113fd83505
+
+<!-- activity-event:pull_request:synchronize:5914487453:ce98b2ae068ce8a9d4f33fd11b04dd24dd6f2b2f -->

@@ -32,9 +32,12 @@ on:
       - feat/tia-operational-orchestration-reporting
       - feat/tia-end-to-end-operational-acceptance
       - ci/tia-operational-acceptance-tests
+      - docs/tia-wp4-commercial-structure-decision-options-2026-12-18
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
       - "src/tia/requests/**"
+      - "src/tia/commercial_context/**"
+      - "tests/test_tia_commercial_context.py"
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"
       - "src/tia/application.py"

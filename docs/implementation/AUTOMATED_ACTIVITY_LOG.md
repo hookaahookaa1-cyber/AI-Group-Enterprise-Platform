@@ -24325,3 +24325,11 @@
 - Merge commit: 791bdbe5e13474ed2fe5e96e3619feaa348a62c4
 
 <!-- activity-event:pull_request:synchronize:5897257490:431d8650e6ee31854e82d6364131efad888c4451 -->
+
+## 2026-12-18T22:11:04.396Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f38a203f2f82` docs(tia): reconcile WP-3 governance with D07 linkage decision
+
+<!-- activity-event:push:f38a203f2f8294a71f610b82855898d7d9234435 -->

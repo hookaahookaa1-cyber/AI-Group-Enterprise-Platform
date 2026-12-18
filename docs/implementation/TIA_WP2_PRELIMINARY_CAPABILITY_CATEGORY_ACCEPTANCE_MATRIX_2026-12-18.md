@@ -85,3 +85,21 @@ The following is a planning map, not test execution evidence. The CAP identifier
 This matrix does not approve a final taxonomy, runtime schema, API, repository, permission, migration, provider, external data transfer, outreach, RFQ, procurement, legal conclusion or production release. It does not mark any CAP scenario as passed.
 
 **Next permitted work:** use this matrix to prepare a decision packet for EMP-001 and the relevant D03/D05/D06/D02 specialists. Record each specialist decision with its source/evidence and authority; retain unresolved items as OPEN/UNKNOWN. Runtime implementation remains blocked by W1/#521 and all applicable project gates.
+
+
+---
+
+## 7. Delegated initial category decision — 2026-12-19
+
+`DEC-TIA-WP2-CAPABILITY-001` selects the following six initial capability families for the TIA pilot design: Goods supply/manufacture; Export/import/distribution; Transport/freight services; Port/terminal operations; Warehousing/handling; Inspection/testing services.
+
+Insurance, brokerage, agency/intermediary and other specialist services are deferred from the initial slice. Legal representation, rights-bearing relationships, regulated status, licence, market-access and certification-validity conclusions are not capability categories to be inferred by TIA; preserve source claims and route applicable legal meaning to D05.
+
+The category-specific minimum dimensions in DEC-TIA-WP2-CAPABILITY-001 are the approved conceptual design baseline. They are recorded only where supported by source/evidence; missing or ambiguous values remain UNKNOWN/unresolved. This is not a final taxonomy, runtime vocabulary, schema, field catalogue or permission to implement.
+
+The matrix's §5 status is updated:
+- Initial pilot category families and conceptual minimum dimensions: **APPROVED UNDER DELEGATION — PRELIMINARY DESIGN BASELINE**.
+- Final taxonomy governance, regulated/legal interpretation and any source-right/retention/classification policy: **OPEN / D05 or other applicable policy gate**.
+- Source appraisal and numeric freshness thresholds: **no universal threshold selected; source-specific methodology remains to be completed**.
+- D02 technical contract and runtime implementation: **BLOCKED by W1/#521**.
+- CAP-001–CAP-024: **NOT PASSED**.

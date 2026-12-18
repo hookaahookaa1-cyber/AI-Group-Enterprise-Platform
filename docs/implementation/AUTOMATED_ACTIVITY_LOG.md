@@ -24803,3 +24803,11 @@
 - `b17fe5db2013` feat(tia): validate capability profile and evidence references
 
 <!-- activity-event:push:b17fe5db201326a1e3b71b99a8d274b27784788b -->
+
+## 2026-12-18T22:25:51.117Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `11ad915bee0a` feat(tia): export capability reference validator
+
+<!-- activity-event:push:11ad915bee0a018ff6d3893829b2e2456c953df1 -->

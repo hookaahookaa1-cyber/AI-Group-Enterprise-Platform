@@ -170,3 +170,14 @@ Current gate status remains: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2�
 ## 10. Recommended next step
 
 Use this reconciliation as the basis for a bounded owner decision packet and D02 field inventory. Once field-level classification, retention, D07 linkage, D05/D06 contracts and W1 access/audit/persistence contracts are accepted, implement WP-1 through WP-4 integration as one coherent runtime batch with the consolidated cross-package acceptance suite described above.
+
+
+## 11. WP-4 delegated decision reconciliation — 2026-12-19
+
+WP-4's routine conceptual decisions are recorded in:
+- `DEC-TIA-WP4-SEMANTICS-001` — transaction structure and supply/commitment pattern remain separate; RelationshipType is directional/contextual; TIARole is operational and non-authorizing.
+- `DEC-TIA-WP4-RIGHTS-001` — D05 remains the authoritative legal contract/right SoR; TIA stores references only under future approved integration.
+- `DEC-TIA-WP4-REMUNERATION-001` — remuneration remains a non-binding scenario; no rates, fee entitlement, tax treatment or Finance actual is inferred.
+- `DEC-TIA-WP4-CONFLICT-ALLOCATION-001` — conflict disclosure/review is explicit, dual representation is not assumed, and participant-level allocation is preserved.
+
+These are interim assistant decision-surrogate records under DEC-AUTH-004, not separate D05/D06/D07 human approvals or independent assurance. They do not approve field-level classification/retention, legal basis, Finance posting, runtime permissions or W1 controls. No WP-4 runtime implementation or production acceptance is claimed.

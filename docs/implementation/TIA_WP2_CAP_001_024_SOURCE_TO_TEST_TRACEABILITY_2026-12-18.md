@@ -153,3 +153,10 @@ The non-persistent domain slice now includes two deterministic validators:
 Tests cover valid references, missing references, mismatched counterparty, claim key mismatch and cross-Business records. TIA Operational Acceptance run **50401410265** at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e` completed **SUCCESS: 99 passed, 1 warning**.
 
 These are in-memory reference checks, not repository lookups, service authorization, database constraints, persisted referential integrity or cross-Business access-control proof. CAP-001–CAP-024 remain NOT PASSED as integrated acceptance.
+
+
+## 12. Integrated WP-2 → WP-3 domain scenario — 2026-12-19
+
+The new integrated scenario verifies the path from an existing scoped CounterpartyProfile and EvidenceItem to a capability assertion and then to a capability-led TIAIntakeSignal. It validates references at both boundaries, advances the signal through the permitted research states, and parks it when buyer/problem evidence is not sufficient for D07 entry. A negative case proves a cross-Business join is rejected.
+
+TIA Operational Acceptance run **50401699352** completed **SUCCESS — 101 passed, 1 warning** at head `bbec8d743bc653ae6b5464bed0ec42a71afe883d`. This is integrated non-persistent domain evidence only. It does not prove repository persistence, trusted authorization, durable audit, D07 integration or CAP-001–CAP-024 acceptance.

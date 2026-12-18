@@ -23575,3 +23575,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50393008656:1:skipped -->
+
+## 2026-12-18T21:37:13.549Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9765bc21ce99` docs(tia): map WP-2 CAP scenarios to source and acceptance gaps
+
+<!-- activity-event:push:9765bc21ce999f2842182cd87f92ab9e7bb09538 -->

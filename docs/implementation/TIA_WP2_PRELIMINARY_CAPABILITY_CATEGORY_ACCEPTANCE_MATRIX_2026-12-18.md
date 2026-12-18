@@ -115,3 +115,10 @@ The matrix's §5 status is updated:
 - No numeric TTL, confidence threshold or automatic freshness promotion is selected.
 
 This is an internal design decision, not an independent D03 review, source certification, legal determination or permission for external processing. D05 policy and W1 gates remain unchanged.
+
+
+## 9. Pure domain implementation follow-through — 2026-12-19
+
+Under `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`, the six selected families now have a pure immutable assertion representation in `src/tia/capabilities/models.py`. The model keeps source wording, evidence references, exact Group/Business scope, source-precision geography, original dimension values and optional unit/period/basis/location/resource attribution. New assertions default to UNASSESSED; there is no VERIFIED state and no inference from CounterpartyRole.
+
+This implements only the domain-object layer. It does not implement category-specific persistence, reference integrity against a stored CounterpartyProfile/EvidenceItem, freshness evaluation, matching, aggregation, service authorization, audit or API behavior. The focused tests passed in TIA Operational Acceptance run 50401037348 at head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`. CAP-001–CAP-024 remain NOT PASSED as integrated acceptance.

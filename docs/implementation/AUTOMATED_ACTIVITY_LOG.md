@@ -24397,3 +24397,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50399048110:1:skipped -->
+
+## 2026-12-18T22:11:26.116Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e6ae2b4512b1` docs(tia): record delegated TIA-D07 association decision
+
+<!-- activity-event:push:e6ae2b4512b16c31a63ce6203783d7e523b47621 -->

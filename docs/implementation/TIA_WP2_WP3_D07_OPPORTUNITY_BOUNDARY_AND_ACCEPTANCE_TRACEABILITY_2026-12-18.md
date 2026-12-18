@@ -182,3 +182,14 @@ This workflow is independent of TradeRequest, Offer and D07 stage lifecycle. REA
 `DEC-TIA-D07-LINKAGE-001` resolves the conceptual TIA–D07 cardinality: many-to-many through an explicit, versioned, evidence-backed association. The initial link type is CONTRIBUTES_EVIDENCE_TO, meaning only that a TIA signal's evidence may inform a specific existing D07 opportunity. It does not qualify the counterparty or prove demand, availability, commitment or contract.
 
 A capability-only signal remains TIA-only until a D07 OpportunityRecord independently satisfies D07's own required fields and evidence rules. No automatic promotion, merge, synchronization or lifecycle mutation occurs. This does not authorize runtime link implementation or cross-scope access; W1/#521 remains blocking.
+
+
+## 11. Pure WP-2/WP-3 domain implementation evidence — 2026-12-19
+
+The non-persistent domain slice is implemented under `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`:
+- WP-2 capability assertions attach by counterparty ID and exact Group/Business scope and retain evidence IDs, source wording, original dimensions and explicit assessment state.
+- WP-3 TIAIntakeSignal retains origin, source/evidence references, related existing record IDs, source-precision geography and typed hypotheses; it has no buyer_id or D07 opportunity ID.
+- Pure lifecycle transitions preserve version increments and return an in-memory transition-intent with actor, reason, timestamp and evidence references.
+- READY_FOR_D07_REVIEW requires a prepared hand-off reference but creates no D07 record or association.
+
+TIA Operational Acceptance run 50401037348 passed at head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`, including the two new focused test modules. This is not integrated WP23 acceptance. No persistence, API, permissions, durable audit, D07 association or synchronization was implemented. W1/#521 remains blocking for those controls.

@@ -23685,3 +23685,14 @@
 - `1eb6644395fb` docs(tia): map WP1 WP2 integration test evidence
 
 <!-- activity-event:push:1eb6644395fbf07c941fe1066409b708417ad0ab -->
+
+## 2026-12-18T21:44:08.968Z — PR #1696 synchronize: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1eb6644395fbf07c941fe1066409b708417ad0ab
+- Base: main
+- Merged: false
+- Merge commit: 6b1c090a4d2deaf661fc66ec747cc7a6a66b34b1
+
+<!-- activity-event:pull_request:synchronize:5897257490:1eb6644395fbf07c941fe1066409b708417ad0ab -->

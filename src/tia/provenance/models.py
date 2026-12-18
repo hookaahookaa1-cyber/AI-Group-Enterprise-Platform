@@ -140,11 +140,11 @@ class OfferFactEvidenceLink:
     fact_key: OfferFactKey
     fact_value_snapshot: str
     evidence_id: str
-    fact_subkey: str | None = None
     source_locator: str
     extraction_method: str
     linked_by: str
     linked_at: str
+    fact_subkey: str | None = None
     state: FieldMappingState = FieldMappingState.UNASSESSED
     mapping_reviewed_by: str | None = None
     mapping_reviewed_at: str | None = None

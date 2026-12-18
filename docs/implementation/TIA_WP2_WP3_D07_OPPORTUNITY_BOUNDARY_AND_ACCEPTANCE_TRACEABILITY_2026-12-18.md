@@ -193,3 +193,10 @@ The non-persistent domain slice is implemented under `DEC-TIA-WP2-WP3-DOMAIN-IMP
 - READY_FOR_D07_REVIEW requires a prepared hand-off reference but creates no D07 record or association.
 
 TIA Operational Acceptance run 50401037348 passed at head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`, including the two new focused test modules. This is not integrated WP23 acceptance. No persistence, API, permissions, durable audit, D07 association or synchronization was implemented. W1/#521 remains blocking for those controls.
+
+
+## 12. In-memory link validation and latest test evidence — 2026-12-19
+
+The pure domain slice adds WP-2 and WP-3 reference validators. They verify exact Group/Business scope across supplied capability assertions, existing counterparty profiles and EvidenceItems, plus claim/subject consistency for capability evidence. No repository, authorization, D07 association or persistence is involved.
+
+TIA Operational Acceptance run **50401410265** completed **SUCCESS** at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e`: **99 passed, 1 warning**. The warning is a Starlette/httpx deprecation notice. The final Enterprise Batch workflow was skipped. D07 linkage remains conceptual only; no opportunity or association record is created.

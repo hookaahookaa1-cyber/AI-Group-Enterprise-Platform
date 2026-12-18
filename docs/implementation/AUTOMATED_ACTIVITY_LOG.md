@@ -24550,3 +24550,11 @@
 - Merge commit: b4b2177b7dc3987daf93e420c78f29470e6ee9d2
 
 <!-- activity-event:pull_request:synchronize:5897257490:a4c4e4e7b1553c87d7cf66b3f055c1d6f1fbd8c8 -->
+
+## 2026-12-18T22:23:26.191Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `51bb3f002606` feat(tia): add capability-led intake signal domain model
+
+<!-- activity-event:push:51bb3f0026066a7f27cb38061d18bd79aebd21a0 -->

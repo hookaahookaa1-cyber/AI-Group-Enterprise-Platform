@@ -24180,3 +24180,11 @@
 - `974d0f37d718` docs(tia): decide WP-3 intake workflow lifecycle under delegation
 
 <!-- activity-event:push:974d0f37d718f429f1b873f848cf0947e52a4d7f -->
+
+## 2026-12-18T22:09:40.327Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc96c61985c1` docs(tia): reconcile WP-3 governance with D01 workflow decision
+
+<!-- activity-event:push:fc96c61985c1dc7e08c261a15ea9d4003245b062 -->

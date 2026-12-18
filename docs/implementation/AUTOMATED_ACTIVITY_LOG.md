@@ -23483,3 +23483,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50392721640:1:skipped -->
+
+## 2026-12-18T21:33:01.307Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fc92134d6b9` docs(tia): add WP-2 preliminary capability acceptance matrix
+
+<!-- activity-event:push:1fc92134d6b939eb8979168a0e2aef98a9b4b3cf -->

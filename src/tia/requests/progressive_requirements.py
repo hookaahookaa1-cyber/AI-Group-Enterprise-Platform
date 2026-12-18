@@ -161,7 +161,14 @@ def apply_requirement_updates(
         raise ValueError("at least one requirement change is required")
     family = identify_product_family(request.product.product_name)
     profile = next((item[2] for item in _PROFILES if item[0] == family), ())
-    allowed = {item.key for item in profile}
+    # Geography remains part of TradeRequest configuration, not ProductRequirements.
+    # The owner-approved requirements-update contract is product-only; accepting
+    # these keys here would persist shadow values in other_requirements while the
+    # authoritative request geography stayed unchanged.
+    allowed = {
+        item.key for item in profile
+        if item.key not in {"origin_countries", "destination_country"}
+    }
     normalized: dict[str, str] = {}
     for key, value in changes.items():
         if key not in allowed:

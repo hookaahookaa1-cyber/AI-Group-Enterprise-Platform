@@ -25340,3 +25340,11 @@
 - `105038c4a4a1` feat(tia): require provenance for WP4 commercial assertions
 
 <!-- activity-event:push:105038c4a4a10cddb1257e65840083bd51c5bf50 -->
+
+## 2026-12-18T22:34:10.188Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eadd12742534` test(tia): enforce source and comparability requirements in WP4
+
+<!-- activity-event:push:eadd12742534f948df8ccf7dae425c687cbb8264 -->

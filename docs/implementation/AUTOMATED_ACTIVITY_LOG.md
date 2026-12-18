@@ -23677,3 +23677,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50394308920:1:skipped -->
+
+## 2026-12-18T21:44:07.528Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1eb6644395fb` docs(tia): map WP1 WP2 integration test evidence
+
+<!-- activity-event:push:1eb6644395fbf07c941fe1066409b708417ad0ab -->

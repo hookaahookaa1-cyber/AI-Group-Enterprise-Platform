@@ -91,3 +91,13 @@ These checks validate references and snapshots only. They do not decide whether 
 ## 10. Validation test evidence — 2026-12-19
 
 TIA Operational Acceptance run `50404692857` completed **SUCCESS — 120 passed, 1 warning** at code head `bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3`. Project Activity Ledger run `50404692790` completed SUCCESS. This confirms pure model/reference-validator behavior only; no persisted lineage, API, permissions, ClaimAssessment facade or integrated WP5 acceptance is claimed.
+
+
+## 11. Coverage validators and test evidence — 2026-12-19
+
+The pure provenance package now also exposes:
+- `validate_offer_evidence_coverage`: every material non-empty Offer fact (including each quality-spec key) must have a mapping reviewed by a named reviewer; source mapping review is still not claim confirmation.
+- `validate_analysis_provenance_coverage`: every required/present cost component and every used offer/component/selling-price FX basis must have an explicit SOURCE_STATED, ASSUMPTION or UNKNOWN provenance record; no required input can be silently omitted or marked NOT_APPLICABLE.
+- `validate_report_lineage_coverage`: every report section must have source lineage or a surfaced gap, and every evidence ID in a section must be covered by a lineage link.
+
+TIA Operational Acceptance run `50405198870` completed **SUCCESS — 132 passed, 1 warning** at code head `c83f88385df7492408d621814a72023f43e94cb0`. Project Activity Ledger run `50405198854` completed SUCCESS. These are pure in-memory coverage tests only.

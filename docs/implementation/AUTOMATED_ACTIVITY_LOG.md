@@ -25775,3 +25775,11 @@
 - `494d327de24c` feat(tia): add pure WP5 provenance domain types
 
 <!-- activity-event:push:494d327de24cdc4d33ccb7509d9b8942ae2a4dfd -->
+
+## 2026-12-18T22:41:35.891Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `97f2669a993a` feat(tia): expose WP5 provenance value objects
+
+<!-- activity-event:push:97f2669a993a1fd567486559cbfd8268c3608391 -->

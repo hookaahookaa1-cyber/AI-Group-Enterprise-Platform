@@ -23173,3 +23173,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50385869262:1:skipped -->
+
+## 2026-12-18T20:55:09.503Z — Push to refs/heads/feat/tia-wp1-request-configuration-boundary-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aab8ea37b8cf` fix(tia): read geography from authoritative request fields
+
+<!-- activity-event:push:aab8ea37b8cff9adcecff5be405ec4cf65a6e26f -->

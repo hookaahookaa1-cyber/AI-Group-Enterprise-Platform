@@ -142,3 +142,17 @@ The following remain hard boundaries:
 - No spending, paid provider activation, credentials, external transfer, outreach, RFQ, binding commitment or production action is authorized by this operating instruction.
 
 `DEC-TIA-WP3-INTAKE-001` resolves the conceptual WP-3 intake boundary and supersedes the Owner-facing O-1/O-2/O-3 questions. The remaining rows in this packet are a work queue for the assistant's delegated analysis and decision work, with only genuine professional, independent-assurance, Owner-reserved and Foundation gates held.
+
+
+---
+
+## 11. WP-2 initial category/dimension decision recorded — 2026-12-19
+
+`DEC-TIA-WP2-CAPABILITY-001` resolves EMP-001 routine commercial-domain items WP2-EMP-01 and WP2-EMP-02 under the assistant's interim role-substitution authority:
+- Initial pilot families selected: goods supply/manufacture; export/import/distribution; transport/freight services; port/terminal operations; warehousing/handling; inspection/testing services.
+- Deferred: insurance, brokerage, agency/intermediary and other specialist services; rights-bearing and legal-status assertions are not inferred.
+- Category-specific conceptual minimum dimensions are recorded in the decision. They are source-dependent and are not mandatory database columns.
+
+This does not approve a final enterprise taxonomy or runtime vocabulary. It does not decide D05 legal interpretation, classification, source rights, privacy, retention, legal hold, deletion or transfer policy. It does not select numeric freshness TTLs or create a capability score. D03 source-appraisal methodology, D06 financial calculation rules where relevant, and D02/W1 technical controls remain distinct work items; the assistant will continue their routine internal analysis under role substitution without fabricating independent assurance.
+
+No CAP-001–CAP-024 case is passed. W1/#521 remains OPEN/BLOCKING runtime work.

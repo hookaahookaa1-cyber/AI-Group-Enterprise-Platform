@@ -103,3 +103,15 @@ The matrix's §5 status is updated:
 - Source appraisal and numeric freshness thresholds: **no universal threshold selected; source-specific methodology remains to be completed**.
 - D02 technical contract and runtime implementation: **BLOCKED by W1/#521**.
 - CAP-001–CAP-024: **NOT PASSED**.
+
+
+## 8. D03 source-appraisal design decision — 2026-12-19
+
+`DEC-TIA-WP2-EVIDENCE-001` records the initial D03-perspective evidence-method baseline under interim role substitution:
+- Evidence fitness is proposition-specific; no universal source ranking.
+- Search/directories are discovery leads; company websites and declarations prove only what was stated; official registries prove only their registered facts; issuer evidence is limited to its issued scope/period; inspections prove observations at the observed place/time; transaction records prove historical events, not current capacity.
+- Source identity, exact wording, subject/scope, publication/as-of, observation, collection, assessment and expiry/revalidation times remain distinct.
+- Conflicting, stale, inaccessible, ambiguous or incomparable evidence remains unresolved/CONFLICTING/UNKNOWN as supported.
+- No numeric TTL, confidence threshold or automatic freshness promotion is selected.
+
+This is an internal design decision, not an independent D03 review, source certification, legal determination or permission for external processing. D05 policy and W1 gates remain unchanged.

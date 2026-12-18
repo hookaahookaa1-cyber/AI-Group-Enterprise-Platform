@@ -25256,3 +25256,11 @@
 - `60768532a600` docs(tia): authorize non-persistent WP4 commercial domain slice
 
 <!-- activity-event:push:60768532a600861f37db169fbe10d105f4e75384 -->
+
+## 2026-12-18T22:32:44.346Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `848075b3866b` feat(tia): add pure WP4 commercial context domain model
+
+<!-- activity-event:push:848075b3866b7c4acdc11984a269fa6455bced4c -->

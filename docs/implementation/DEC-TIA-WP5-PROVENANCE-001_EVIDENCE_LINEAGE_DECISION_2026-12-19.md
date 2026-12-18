@@ -75,3 +75,14 @@ The pure provenance value objects may be developed and tested in isolation. No D
 **DEC-TIA-WP5-PROVENANCE-001: APPROVED UNDER OWNER-DELEGATED INTERIM ROLE SUBSTITUTION — PURE PROVENANCE CONTRACT ONLY.**
 
 This closes the routine D03/D06/D01 semantic decisions for the named evidence-lineage gaps. It does not accept WP-5, authorize existing model/schema changes, or waive W1/DB2-L/production gates.
+
+
+## 9. In-memory reference validation follow-through — 2026-12-19
+
+The pure provenance package includes deterministic validators over already supplied objects:
+- Offer field links must match exact Offer ID/version, current field-value snapshot, source EvidenceItem ID and exact scope; the evidence must be in the Offer's source evidence references and belong to the Offer's counterparty.
+- Analysis input provenance must match the exact CommercialAnalysisRecord and offer snapshot. Cost inputs are checked against the source amount/currency/base currency; FX inputs are checked against the explicit currency pair and snapshot rate. UNKNOWN cannot contradict a value already present in the snapshot.
+- Discovery identity links must match exact DiscoveryCandidate and CounterpartyProfile IDs/scopes; all supplied evidence IDs must exist in the supplied set and match scope.
+- Report lineage must match the exact report snapshot, section heading, source-record register and section/report evidence registers. Missing evidence/version/observation notes must be surfaced in report limitations or open items.
+
+These checks validate references and snapshots only. They do not decide whether the source supports the fact, establish legal identity, classify claims, query repositories, authorize access or persist audit history. D03 claim assessment remains a separate review.

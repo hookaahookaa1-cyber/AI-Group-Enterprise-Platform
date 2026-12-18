@@ -24520,3 +24520,11 @@
 - `05ca35e2cfb4` feat(tia): add immutable counterparty capability assertion model
 
 <!-- activity-event:push:05ca35e2cfb41c232cde46576cd195b8f30ca621 -->
+
+## 2026-12-18T22:22:52.112Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4c4e4e7b155` feat(tia): expose capability domain types
+
+<!-- activity-event:push:a4c4e4e7b1553c87d7cf66b3f055c1d6f1fbd8c8 -->

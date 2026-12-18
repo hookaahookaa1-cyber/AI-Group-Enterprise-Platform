@@ -25810,3 +25810,11 @@
 - `2a6a060ae11e` test(tia): cover WP5 provenance and identity link invariants
 
 <!-- activity-event:push:2a6a060ae11e37956abcdec4bbd9f45ed3bd87b5 -->
+
+## 2026-12-18T22:41:56.281Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c23c0257519f` ci(tia): include WP5 provenance acceptance tests
+
+<!-- activity-event:push:c23c0257519f214e4c72afd5b5abfbf328996b29 -->

@@ -22158,3 +22158,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50377172251:1:skipped -->
+
+## 2026-12-18T20:00:26.310Z — PR #1704 opened: docs(tia): catalogue verification and website evidence lineage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 29501613bd9e674a26e0d3a8541c248574b569df
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5914083215:29501613bd9e674a26e0d3a8541c248574b569df -->

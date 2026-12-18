@@ -24275,3 +24275,14 @@
 - Merge commit: 4377922bd7485451bb101b3d8a86a67d69819ee6
 
 <!-- activity-event:pull_request:synchronize:5897257490:5c5fde5c3bca46cbcc402603db640e7ddcd5767e -->
+
+## 2026-12-18T22:10:23.970Z — PR #1696 edited: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fbbadae0cbf6e0a9503907b625684165a6e68773
+- Base: main
+- Merged: false
+- Merge commit: 791bdbe5e13474ed2fe5e96e3619feaa348a62c4
+
+<!-- activity-event:pull_request:edited:5897257490:fbbadae0cbf6e0a9503907b625684165a6e68773 -->

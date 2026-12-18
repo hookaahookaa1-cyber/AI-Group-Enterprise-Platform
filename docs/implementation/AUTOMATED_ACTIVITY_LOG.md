@@ -24366,3 +24366,13 @@
 - Merge commit: 1ea1ad145d5f80872e1da21a20ce7c7e2faacf1c
 
 <!-- activity-event:pull_request:edited:5897257490:e6ae2b4512b16c31a63ce6203783d7e523b47621 -->
+
+## 2026-12-18T22:11:20.153Z — PR #1696 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1696#issuecomment-7854749980
+- First line: D07 linkage design is now also decided under interim role substitution: DEC-TIA-D07-LINKAGE-001 selects a conceptual many-to-many, explicit, versioned, evidence-backed association between TIAIntakeSignal and D07 OpportunityRecord, with the 
+
+<!-- activity-event:comment:7854749980 -->

@@ -23938,3 +23938,11 @@
 - First line: ## Delegated WP-2/WP-3 decision recorded — 2026-12-19
 
 <!-- activity-event:comment:7854657778 -->
+
+## 2026-12-18T22:07:11.507Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `670c74607fd1` docs(tia): reconcile WP-3 governance with delegated decision
+
+<!-- activity-event:push:670c74607fd1ce1c6ce31e6d8be4fe60bf32940e -->

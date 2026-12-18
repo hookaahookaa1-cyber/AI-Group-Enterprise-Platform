@@ -25541,3 +25541,13 @@
 - Merge commit: 0ed05cf929f7fec6b58a26e45ad37281e1f47d10
 
 <!-- activity-event:pull_request:edited:5897313778:749eaf60fc0b7fd9ef59d37c46d0b6576f22c25c -->
+
+## 2026-12-18T22:36:04.503Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7855263988
+- First line: WP-4 has moved from decision options to a pure domain slice. Added TIACommercialContext with separate transaction structure/commitment axes, sourced directional relationships, operational non-authorizing TIARole assertions, D05 contract ref
+
+<!-- activity-event:comment:7855263988 -->

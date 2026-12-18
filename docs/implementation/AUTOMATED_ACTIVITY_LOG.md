@@ -23249,3 +23249,14 @@
 - `0985251ef1f0` test(tia): enforce canonical typed product requirement updates
 
 <!-- activity-event:push:0985251ef1f07bcb7a6054d89fff2fbd5ebcfe0f -->
+
+## 2026-12-18T20:57:28.481Z — PR #1715 synchronize: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0985251ef1f07bcb7a6054d89fff2fbd5ebcfe0f
+- Base: main
+- Merged: false
+- Merge commit: d1c903883cfdc7ba1e9cbe3bee1d86f858831ac5
+
+<!-- activity-event:pull_request:synchronize:5914770743:0985251ef1f07bcb7a6054d89fff2fbd5ebcfe0f -->

@@ -239,3 +239,14 @@ No association record/table/API/permission, cross-scope access, synchronization 
 - mixed/unknown/source-rights-uncertain material fails closed as BUSINESS_CONFIDENTIAL.
 
 This is a bounded operational application, not a new universal TIA taxonomy or legal opinion. No runtime access or external transfer is granted. Retention, legal hold, deletion, legal basis and source-right determinations remain open.
+
+
+## 17. WP-3 pure domain implementation update — 2026-12-19
+
+`DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001` authorizes and records the pure non-persistent implementation:
+- `TIAIntakeSignal` represents a sourced capability/market/service research lead, distinct from TradeRequest, Offer and D07 OpportunityRecord.
+- Buyer segment, customer problem, demand, quantity, price and solution are only typed hypotheses, not canonical facts.
+- The eight-state lifecycle is implemented as a pure transition function with attributable transition-intent data. This object is not durable history or audit.
+- External-source signals require evidence references; internal research may retain an internal origin reference without pretending to have external evidence.
+
+The successful TIA Operational Acceptance run 50401037348 covers the new model/lifecycle tests. It does not establish persistence, access control, classification enforcement, retention, legal hold, deletion, source rights, external transfer or D07 linkage. Those remain governed by the existing open policy/W1 gates.

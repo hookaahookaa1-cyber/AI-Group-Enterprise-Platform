@@ -250,3 +250,10 @@ This is a bounded operational application, not a new universal TIA taxonomy or l
 - External-source signals require evidence references; internal research may retain an internal origin reference without pretending to have external evidence.
 
 The successful TIA Operational Acceptance run 50401037348 covers the new model/lifecycle tests. It does not establish persistence, access control, classification enforcement, retention, legal hold, deletion, source rights, external transfer or D07 linkage. Those remain governed by the existing open policy/W1 gates.
+
+
+## 18. In-memory scope/reference validation and test evidence — 2026-12-19
+
+WP-3 now has a pure validator for supplied counterparty, capability assertion and source-evidence references. It rejects missing references, cross-scope records and a capability assertion whose counterparty is not explicitly listed on the signal. It performs no I/O and does not replace application authorization, persisted foreign-key integrity or durable audit.
+
+TIA Operational Acceptance run 50401410265 completed SUCCESS with 99 passed and 1 warning at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e`. This does not change D05 classification/retention/source-right gates or W1 persistence and activation gates.

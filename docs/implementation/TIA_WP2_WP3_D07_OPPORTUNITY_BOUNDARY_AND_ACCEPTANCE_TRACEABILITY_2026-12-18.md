@@ -200,3 +200,10 @@ TIA Operational Acceptance run 50401037348 passed at head `f82d6771e40bc4095afcb
 The pure domain slice adds WP-2 and WP-3 reference validators. They verify exact Group/Business scope across supplied capability assertions, existing counterparty profiles and EvidenceItems, plus claim/subject consistency for capability evidence. No repository, authorization, D07 association or persistence is involved.
 
 TIA Operational Acceptance run **50401410265** completed **SUCCESS** at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e`: **99 passed, 1 warning**. The warning is a Starlette/httpx deprecation notice. The final Enterprise Batch workflow was skipped. D07 linkage remains conceptual only; no opportunity or association record is created.
+
+
+## 13. Integrated WP-2/WP-3 research-lead scenario evidence — 2026-12-19
+
+The integrated domain test demonstrates that sourced capability evidence can be carried from an existing CounterpartyProfile into a capability assertion and a TIAIntakeSignal without inventing buyer demand. The signal is parked when D07's independent buyer/problem entry evidence is absent; no D07 opportunity or link is created. Cross-Business record combinations are rejected by the pure reference validator.
+
+TIA Operational Acceptance run 50401699352 completed SUCCESS with 101 passed and 1 warning at head `bbec8d743bc653ae6b5464bed0ec42a71afe883d`. W1 D05 AST Census 50401699354 and TIA DB2-L AST Census 50401699368 also succeeded. This does not accept D07 linkage runtime, W1, DB2-L, or the full WP-2/WP-3 packages.

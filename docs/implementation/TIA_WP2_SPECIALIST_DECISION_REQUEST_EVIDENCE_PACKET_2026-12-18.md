@@ -156,3 +156,15 @@ The following remain hard boundaries:
 This does not approve a final enterprise taxonomy or runtime vocabulary. It does not decide D05 legal interpretation, classification, source rights, privacy, retention, legal hold, deletion or transfer policy. It does not select numeric freshness TTLs or create a capability score. D03 source-appraisal methodology, D06 financial calculation rules where relevant, and D02/W1 technical controls remain distinct work items; the assistant will continue their routine internal analysis under role substitution without fabricating independent assurance.
 
 No CAP-001–CAP-024 case is passed. W1/#521 remains OPEN/BLOCKING runtime work.
+
+
+## 12. D03 source-appraisal baseline recorded — 2026-12-19
+
+`DEC-TIA-WP2-EVIDENCE-001` resolves the routine D03-perspective design work for initial source appraisal and provenance:
+- claim fitness is proposition-specific, not a universal source ranking;
+- self-declaration, website publication, official registry, issuer document, independent inspection and historical transaction evidence retain distinct evidential meanings;
+- no source proves more than its actual subject, scope, jurisdiction and period;
+- source wording and provenance plus publication/as-of, observation, collection, assessment and expiry times remain distinct;
+- no numeric TTL or universal confidence threshold is selected; unresolved evidence remains UNKNOWN/CONFLICTING as appropriate.
+
+This is the assistant's interim D03 decision-surrogate record, not separate D03 approval or independent assurance. D05 legal/regulatory and information-governance determinations remain open. No CAP test is passed.

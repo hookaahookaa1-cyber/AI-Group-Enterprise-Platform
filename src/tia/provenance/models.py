@@ -136,8 +136,11 @@ class OfferFactEvidenceLink:
     link_id: str
     scope: Scope
     offer_id: str
+    offer_version: int
     fact_key: OfferFactKey
+    fact_value_snapshot: str
     evidence_id: str
+    fact_subkey: str | None = None
     source_locator: str
     extraction_method: str
     linked_by: str
@@ -149,13 +152,20 @@ class OfferFactEvidenceLink:
 
     def __post_init__(self) -> None:
         for name in (
-            "link_id", "offer_id", "evidence_id", "source_locator",
+            "link_id", "offer_id", "fact_value_snapshot", "evidence_id", "source_locator",
             "extraction_method", "linked_by",
         ):
             _text(getattr(self, name), name)
         _scope(self.scope)
+        if isinstance(self.offer_version, bool) or not isinstance(self.offer_version, int) or self.offer_version < 1:
+            raise ValueError("offer_version must be a positive integer")
         if not isinstance(self.fact_key, OfferFactKey):
             raise ValueError("fact_key must be an OfferFactKey")
+        _optional_text(self.fact_subkey, "fact_subkey")
+        if self.fact_key in {OfferFactKey.QUALITY_SPEC, OfferFactKey.OTHER} and self.fact_subkey is None:
+            raise ValueError("quality/other field mapping requires fact_subkey")
+        if self.fact_key not in {OfferFactKey.QUALITY_SPEC, OfferFactKey.OTHER} and self.fact_subkey is not None:
+            raise ValueError("fact_subkey is valid only for QUALITY_SPEC or OTHER")
         if not isinstance(self.state, FieldMappingState):
             raise ValueError("state must be a FieldMappingState")
         _timestamp(self.linked_at, "linked_at")
@@ -175,6 +185,7 @@ class AnalysisInputProvenance:
     provenance_id: str
     scope: Scope
     analysis_id: str
+    offer_id: str
     input_key: str
     input_kind: AnalysisInputKind
     value_state: AnalysisInputValueState
@@ -193,7 +204,7 @@ class AnalysisInputProvenance:
     assumption_rationale: str | None = None
 
     def __post_init__(self) -> None:
-        for name in ("provenance_id", "analysis_id", "input_key", "recorded_by"):
+        for name in ("provenance_id", "analysis_id", "offer_id", "input_key", "recorded_by"):
             _text(getattr(self, name), name)
         _scope(self.scope)
         if not isinstance(self.input_kind, AnalysisInputKind):

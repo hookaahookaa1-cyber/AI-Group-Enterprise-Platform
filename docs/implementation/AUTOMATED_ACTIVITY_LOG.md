@@ -24620,3 +24620,14 @@
 - `f82d6771e40b` ci(tia): include WP2 WP3 domain acceptance tests
 
 <!-- activity-event:push:f82d6771e40bc4095afcbd97d0cc8be6cf132467 -->
+
+## 2026-12-18T22:23:48.056Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f82d6771e40bc4095afcbd97d0cc8be6cf132467
+- Base: main
+- Merged: false
+- Merge commit: 74daabab0d533dcb21da28247843bdd9fd7c75fb
+
+<!-- activity-event:pull_request:synchronize:5897257490:f82d6771e40bc4095afcbd97d0cc8be6cf132467 -->

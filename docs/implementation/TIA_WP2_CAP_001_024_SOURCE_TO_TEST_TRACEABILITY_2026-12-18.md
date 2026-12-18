@@ -100,3 +100,14 @@ Passing model/unit tests alone cannot establish package acceptance or production
 This register does not approve or implement a capability model, table, repository, API, Agent tool, migration, permission, matcher, ranking, score, provider, external data transfer, outreach, RFQ, procurement, legal conclusion or production release. It does not close W0/W1/W7 or accept WP-2.
 
 **Next step:** record attributable EMP-001/D03/D05/D06 decisions against the named CAP dependencies, then reconcile accepted semantics with D02/Foundation W1 contracts before any runtime proposal.
+
+
+---
+
+## 8. Delegated decision updates — 2026-12-19
+
+The conceptual WP-2 design baselines are now recorded:
+- `DEC-TIA-WP2-CAPABILITY-001`: six initial category families and category-specific conceptual minimum dimensions approved under interim role substitution.
+- `DEC-TIA-WP2-EVIDENCE-001`: proposition-specific source appraisal, source-class limits, temporal semantics and conflict/unknown handling approved as an internal D03-perspective design baseline.
+
+These decisions resolve preliminary design dependencies only. They do not implement or accept the capability model. CAP-001–CAP-024 remain **NOT PASSED**. Exact-scope authorization, audit, persistence, idempotency, recovery, D05 policy and DB2-L/W1 dependencies remain open or blocked as stated above.

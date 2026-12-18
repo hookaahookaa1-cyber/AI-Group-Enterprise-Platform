@@ -260,3 +260,15 @@ The pure WP5 provenance validators now check exact Offer ID/version/value snapsh
 TIA Operational Acceptance run `50404692857` completed **SUCCESS — 120 passed, 1 warning** at code head `bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3`. Project Activity Ledger run `50404692790` completed SUCCESS.
 
 INT-05/06/07/08 now have decision records, pure value objects and in-memory reference validators. Their persisted integration, service authorization, durable audit and end-to-end acceptance remain OPEN. This is not WP5 package acceptance; INT-01/02/03/04/09/10/11/12/13 remain gated/open as previously recorded.
+
+
+## 14. WP-5 provenance coverage gates and latest test result — 2026-12-19
+
+The pure provenance package now includes exact-reference validators plus coverage gates:
+- Offer coverage requires a reviewed mapping for every material non-empty Offer fact and each quality-spec subkey.
+- Analysis coverage requires provenance for every required/present cost component and every used FX basis; SOURCE_STATED, ASSUMPTION and UNKNOWN remain distinct.
+- Report coverage requires each section to have source lineage or an explicit surfaced gap and requires every section EvidenceItem to be mapped.
+
+TIA Operational Acceptance run `50405198870` completed **SUCCESS — 132 passed, 1 warning** at code head `c83f88385df7492408d621814a72023f43e94cb0`. Project Activity Ledger run `50405198854` completed SUCCESS.
+
+INT-05/06/07/08 now have conceptual decisions, pure value objects, in-memory reference validators and coverage gates. Their persisted integration, API/permission enforcement, durable audit, source-content assessment and end-to-end acceptance remain OPEN. This is not integrated WP5 package acceptance; INT-01/02/03/04/09/10/11/12/13 remain gated/open.

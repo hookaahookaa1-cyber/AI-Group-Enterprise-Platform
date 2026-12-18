@@ -24879,3 +24879,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50401410278:1:skipped -->
+
+## 2026-12-18T22:26:23.943Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90af637a35f2` test(tia): verify intake references remain within exact scope
+
+<!-- activity-event:push:90af637a35f2529086b57b2ebabc6bbdfd08946e -->

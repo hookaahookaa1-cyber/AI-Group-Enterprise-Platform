@@ -132,3 +132,17 @@ Source distinction:
 - D05 ContractRecord and D06 Finance records remain their own SoRs; TIA references are BUSINESS_CONFIDENTIAL pointers, not copied legal/financial content.
 
 Retention duration, archive/legal-hold/deletion trigger, legal basis, external transfer, provider/subprocessor use and runtime access are still OPEN/NOT AUTHORIZED. No TTL/deletion/access control is implemented. W1/#521 remains blocking for persistence and enforcement.
+
+
+## 11. WP-5 provenance value-object field inventory — 2026-12-19
+
+Source: `src/tia/provenance/models.py`. Every field below is BUSINESS_CONFIDENTIAL under `DEC-TIA-WP5-CLASSIFICATION-001`; retention, legal hold, deletion and runtime access remain OPEN.
+
+| Value object | Field groups | Provenance / SoR boundary |
+|---|---|---|
+| OfferFactEvidenceLink | Offer ID, field key, EvidenceItem ID, source locator, extraction method, link actor/time, mapping review state/reviewer/time, optional ClaimAssessment reference | Offer and EvidenceItem remain their own SoRs; link maps one field to one source item; mapping review is not claim confirmation |
+| AnalysisInputProvenance | Analysis/input key/kind, value state/value text, unit/currency/base currency, source reference/evidence IDs, observed/collected/valid-until times, provider, assumption rationale, recording actor/time | Raw value and source lineage only; assumptions remain explicitly separate; no cost/FX calculation or Finance actual |
+| DiscoveryIdentityLink | DiscoveryCandidate and CounterpartyProfile IDs, match method/state, evidence IDs, rationale, creator/time, reviewer/time, supersession ref | Explicit reviewed association only; normalized name/country is a hint, not identity proof; no merge or status promotion |
+| ReportLineageLink | Report/section/source-record IDs, source record kind/version, evidence IDs, source observed time, snapshot generation time, explicit lineage-gap note | Immutable report snapshot lineage; no live refresh or claim of currentness |
+
+These are pure in-memory value objects. They do not query repositories or verify that referenced IDs exist. D03 evidence appraisal, exact-scope service authorization, persisted referential integrity and durable audit remain future acceptance requirements under W1.

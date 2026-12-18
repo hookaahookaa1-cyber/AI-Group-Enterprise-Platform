@@ -25975,3 +25975,14 @@
 - `dea6b8fc8608` feat(tia): bind provenance links to exact offer version and analysis offer
 
 <!-- activity-event:push:dea6b8fc8608fb4b084f30f5fc3cf8556723f898 -->
+
+## 2026-12-18T22:44:49.621Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dea6b8fc8608fb4b084f30f5fc3cf8556723f898
+- Base: main
+- Merged: false
+- Merge commit: 92968f23aed35cf7f49be28aaf597c3874c4010c
+
+<!-- activity-event:pull_request:synchronize:5914232247:dea6b8fc8608fb4b084f30f5fc3cf8556723f898 -->

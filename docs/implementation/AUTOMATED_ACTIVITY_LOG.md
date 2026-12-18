@@ -23320,3 +23320,14 @@
 - `f8633aa056a9` test(tia): cover progressive update persistence round trip
 
 <!-- activity-event:push:f8633aa056a98e750a412b24be1c8464eb8a8d1d -->
+
+## 2026-12-18T20:59:32.758Z — PR #1715 synchronize: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f8633aa056a98e750a412b24be1c8464eb8a8d1d
+- Base: main
+- Merged: false
+- Merge commit: 3b135748e4d7f35f62d359c394730a8630a807f3
+
+<!-- activity-event:pull_request:synchronize:5914770743:f8633aa056a98e750a412b24be1c8464eb8a8d1d -->

@@ -24512,3 +24512,11 @@
 - `99b917922a18` docs(tia): authorize non-persistent WP2 WP3 domain slice
 
 <!-- activity-event:push:99b917922a1865edd9572fab3e66b9fadb668ebf -->
+
+## 2026-12-18T22:22:48.545Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05ca35e2cfb4` feat(tia): add immutable counterparty capability assertion model
+
+<!-- activity-event:push:05ca35e2cfb41c232cde46576cd195b8f30ca621 -->

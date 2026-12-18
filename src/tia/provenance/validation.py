@@ -344,12 +344,27 @@ def validate_report_lineage_coverage(
         raise TypeError("lineage_links must be a tuple of ReportLineageLink values")
     link_ids: set[str] = set()
     sections_covered: set[str] = set()
+    evidence_by_section: dict[str, set[str]] = {}
+    gap_sections: set[str] = set()
     for link in lineage_links:
         if link.lineage_id in link_ids:
             raise ProvenanceReferenceError("duplicate report lineage link ID")
         link_ids.add(link.lineage_id)
         validate_report_lineage_link(link, report)
         sections_covered.add(link.section_key)
+        evidence_by_section.setdefault(link.section_key, set()).update(link.evidence_ids)
+        if link.lineage_gap_note is not None:
+            gap_sections.add(link.section_key)
     missing = {section.heading for section in report.sections} - sections_covered
     if missing:
         raise ProvenanceReferenceError(f"report sections lack lineage or explicit gap records: {sorted(missing)}")
+    for section in report.sections:
+        missing_evidence = set(section.evidence_ids) - evidence_by_section.get(section.heading, set())
+        if missing_evidence:
+            raise ProvenanceReferenceError(
+                f"report section {section.heading} has evidence without field lineage: {sorted(missing_evidence)}"
+            )
+        if not section.evidence_ids and section.heading not in gap_sections:
+            raise ProvenanceReferenceError(
+                f"report section {section.heading} without evidence requires an explicit lineage gap"
+            )

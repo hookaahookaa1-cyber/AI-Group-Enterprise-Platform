@@ -791,5 +791,39 @@ class ProvenanceCoverageTests(unittest.TestCase):
             validate_report_lineage_coverage(report, links[:1])
 
 
+    def test_report_lineage_coverage_rejects_unlinked_section_evidence(self):
+        note = "No evidence was available for the market overview."
+        report = TIAReport(
+            report_id="RPT-ORPHAN", request_id="REQ-001", scope=SCOPE,
+            generated_by="reporter", generated_at="2026-12-19T12:00:00Z",
+            title="Report with unlinked evidence",
+            sections=(
+                ReportSection("Offer Details", "Offer facts.", ("EV-001", "EV-002")),
+                ReportSection("Market Overview", "No source found.", ()),
+            ),
+            counterparty_ids=("CP-001",), discovery_candidate_ids=(), rfq_ids=(),
+            offer_ids=("OFFER-001",), verification_check_ids=(), analysis_ids=(),
+            risk_review_ids=(), evidence_ids=("EV-001", "EV-002"), open_items=(),
+            limitations=(note,), markdown="# Report",
+        )
+        links = (
+            ReportLineageLink(
+                lineage_id="RLL-ORPHAN-OFFER", scope=SCOPE, report_id="RPT-ORPHAN",
+                section_key="Offer Details", source_record_kind=ReportSourceRecordKind.OFFER,
+                source_record_id="OFFER-001", generated_at=report.generated_at,
+                evidence_ids=("EV-001",), source_record_version=1,
+                source_observed_at="2026-12-19T11:00:00Z",
+            ),
+            ReportLineageLink(
+                lineage_id="RLL-ORPHAN-GAP", scope=SCOPE, report_id="RPT-ORPHAN",
+                section_key="Market Overview", source_record_kind=ReportSourceRecordKind.OTHER,
+                source_record_id="MARKET-SOURCE-UNKNOWN", generated_at=report.generated_at,
+                lineage_gap_note=note,
+            ),
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_report_lineage_coverage(report, links)
+
+
 if __name__ == "__main__":
     unittest.main()

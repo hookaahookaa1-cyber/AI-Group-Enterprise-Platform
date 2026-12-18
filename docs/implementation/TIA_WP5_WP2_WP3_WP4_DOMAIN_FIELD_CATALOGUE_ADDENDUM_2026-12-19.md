@@ -151,3 +151,14 @@ These are pure in-memory value objects. They do not query repositories or verify
 ## 12. Provenance test evidence — 2026-12-19
 
 TIA Operational Acceptance run `50403820866` completed SUCCESS with **94 passed, 1 warning** at code head `c4cd101843bda04c1cd0393b9aacd6b9c9d0b595`, including the new `tests/test_tia_provenance.py` module. Project Activity Ledger run `50403820823` completed SUCCESS. These tests prove only pure value-object invariants; no persisted lineage, source-ID lookup, API, permission or durable audit is accepted.
+
+
+## 13. WP-5 provenance validation boundary — 2026-12-19
+
+The pure `tia.provenance.validation` functions now validate:
+- OfferFactEvidenceLink against exact Offer ID/version/value snapshot, source evidence membership, counterparty subject and scope;
+- AnalysisInputProvenance against exact CommercialAnalysisRecord/offer snapshot, raw CostComponent values, FX snapshot value and currency pair;
+- DiscoveryIdentityLink against exact candidate/profile IDs and scopes plus supplied evidence references;
+- ReportLineageLink against report ID/scope/generated time, section heading, source-record register and evidence IDs included in both section and report.
+
+These are in-memory cross-record checks only. They do not inspect source text to decide claim support, independently verify identity, read repositories, authorize access, persist links or produce durable audit.

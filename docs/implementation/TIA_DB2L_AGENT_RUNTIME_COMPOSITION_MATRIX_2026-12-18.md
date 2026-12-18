@@ -115,7 +115,7 @@ Do not create a duplicate worker launcher, duplicate Foundation identity store, 
 | `src/tia/agents/worker_runner.py` | `c4b9f7dadcf6ee852bd9add716ecdfbf7a32e278` |
 | `src/tia/postgres_runtime.py` | `378550b6be2b34b7dce108f144608afe503ed540` |
 | `src/tia/agents/postgres_task_store.py` | `ea668a9d491b851e10da0d606f0277b8b9e2657b` |
-| `src/tia/agents/postgres_invocation_ledger.py` | `8108f79d60e21252bb2e1f` |
+| `src/tia/agents/postgres_invocation_ledger.py` | `38a41b42d74ae6b28a8108f79d60e21252bb2e1f` |
 | `src/tia/agents/postgres_model_invocation_ledger.py` | `601539c15d68ec81c722fe0b4d3a5c21f400ad81` |
 | `src/tia/agents/postgres_model_usage_governance.py` | `7300e99e2ec8759b45d7f1a7e1cbcd3e3272916e` |
 | `src/tia/agents/postgres_model_usage_audit.py` | `d5138b3fd916233e6dbe2ece843724fcdff19f86` |

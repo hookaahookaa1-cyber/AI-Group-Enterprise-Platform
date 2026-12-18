@@ -24237,3 +24237,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50398852131:1:skipped -->
+
+## 2026-12-18T22:10:04.021Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `157b52a812b3` docs(tia): record delegated D06 capability finance boundary
+
+<!-- activity-event:push:157b52a812b37d52ac2f5f2bf790d0e2a0a362c1 -->

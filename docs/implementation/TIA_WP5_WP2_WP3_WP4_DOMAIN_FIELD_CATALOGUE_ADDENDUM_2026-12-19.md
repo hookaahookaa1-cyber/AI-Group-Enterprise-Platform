@@ -1,7 +1,7 @@
 # TIA WP-5 Domain Field Catalogue Addendum — WP-2 / WP-3 / WP-4
 
 **Date:** 2026-12-19  
-**Status:** IMPLEMENTED PURE-DOMAIN FIELD INVENTORY — FIELD-LEVEL POLICY UNASSESSED  
+**Status:** IMPLEMENTED PURE-DOMAIN FIELD INVENTORY — BOUNDED FIELD CLASSIFICATION ASSIGNED; RETENTION/ACCESS OPEN  
 **Related:** Issue #1053; PR #1707; DEC-TIA-DATA-002; DEC-AUTH-004; DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001; DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001; W1/#521.
 
 ## 1. Purpose and limits
@@ -117,3 +117,18 @@ These tests are not a single integrated WP-5 batch and do not accept W1, DB2-L, 
 6. QA/Data Owners: one integrated WP-1 through WP-5 acceptance batch with exact commit, test IDs, field catalogue and policy versions.
 
 No Owner-reserved decision is requested by this addendum. It does not change production, spending, external communication or project-shape boundaries.
+
+
+## 10. D05 field-level classification update — 2026-12-19
+
+Decision `DEC-TIA-WP5-CLASSIFICATION-001` assigns **BUSINESS_CONFIDENTIAL** to every field in the WP-2 CounterpartyCapabilityAssertion, WP-3 TIAIntakeSignal and WP-4 TIACommercialContext aggregates and their nested value objects. This includes identifiers, scope, participant/counterparty references, source/origin wording and references, evidence IDs, raw dimensions/quantities/prices, geography, hypotheses, assessments, workflow states, versions, D05/D06/D07 opaque references, remuneration assumptions, conflict disclosures and participant allocations.
+
+The earlier "UNASSESSED per field" entries in §§3–6 are superseded only for these specific newly introduced domain fields. The TIA-wide classification working matrix and all existing record families remain UNASSESSED unless separately decided.
+
+Source distinction:
+- Original source records remain classified under their own source/rights context. A genuinely public source EvidenceItem may remain PUBLIC only where source terms permit intended collection, processing and transfer.
+- A public fragment copied or associated with internal capability appraisal, intake prioritization, commercial relationship, conflict or remuneration context is BUSINESS_CONFIDENTIAL in the TIA aggregate.
+- Mixed/unknown/source-rights-uncertain content fails closed as BUSINESS_CONFIDENTIAL.
+- D05 ContractRecord and D06 Finance records remain their own SoRs; TIA references are BUSINESS_CONFIDENTIAL pointers, not copied legal/financial content.
+
+Retention duration, archive/legal-hold/deletion trigger, legal basis, external transfer, provider/subprocessor use and runtime access are still OPEN/NOT AUTHORIZED. No TTL/deletion/access control is implemented. W1/#521 remains blocking for persistence and enforcement.

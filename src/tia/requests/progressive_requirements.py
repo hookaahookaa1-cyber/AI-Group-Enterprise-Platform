@@ -8,7 +8,7 @@ the current request codec and existing persisted records.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Mapping
 
 from .models import ProductRequirements, RequestStage, TradeRequest
@@ -120,10 +120,16 @@ def _current_requirement_value(
     """Return the currently authoritative value without changing its source."""
     if key == "grade_or_intended_use":
         return request.product.grade_or_intended_use
-    if key == "epa_dha_min_pct" and request.product.epa_dha_min_pct is not None:
-        return str(request.product.epa_dha_min_pct)
-    if key == "ffa_max_pct" and request.product.ffa_max_pct is not None:
-        return str(request.product.ffa_max_pct)
+    if key == "epa_dha_min_pct":
+        return (
+            str(request.product.epa_dha_min_pct)
+            if request.product.epa_dha_min_pct is not None else None
+        )
+    if key == "ffa_max_pct":
+        return (
+            str(request.product.ffa_max_pct)
+            if request.product.ffa_max_pct is not None else None
+        )
     if key in attributes:
         return attributes[key]
     if key == "origin_countries" and request.origin_countries:
@@ -204,7 +210,7 @@ def apply_requirement_updates(
         if key in normalized:
             try:
                 typed_changes[key] = Decimal(normalized.pop(key))
-            except Exception as exc:
+            except InvalidOperation as exc:
                 raise ValueError(f"{key} must be a valid decimal percentage") from exc
 
     # Do not let legacy shadow entries override canonical typed product fields.

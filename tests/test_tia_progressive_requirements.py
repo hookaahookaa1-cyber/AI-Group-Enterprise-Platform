@@ -201,6 +201,71 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
             ("origin_countries",),
         )
 
+    def test_typed_product_requirement_updates_write_canonical_fields(self):
+        request = sample_request(
+            product=ProductRequirements(
+                "Crude Fish Oil",
+                grade_or_intended_use="Feed-grade",
+                epa_dha_min_pct=Decimal("20"),
+                ffa_max_pct=Decimal("12"),
+            ),
+        )
+        updated = apply_requirement_updates(
+            request,
+            expected_version=1,
+            changes={
+                "grade_or_intended_use": "Food-grade",
+                "epa_dha_min_pct": "25.5",
+                "ffa_max_pct": "8.0",
+            },
+            occurred_at="2026-12-18T15:00:00Z",
+            change_reason="Buyer issued a revised specification.",
+        )
+        self.assertEqual(updated.product.grade_or_intended_use, "Food-grade")
+        self.assertEqual(updated.product.epa_dha_min_pct, Decimal("25.5"))
+        self.assertEqual(updated.product.ffa_max_pct, Decimal("8.0"))
+        self.assertFalse(any(
+            item.startswith((
+                "tia.requirement.grade_or_intended_use=",
+                "tia.requirement.epa_dha_min_pct=",
+                "tia.requirement.ffa_max_pct=",
+            ))
+            for item in updated.product.other_requirements
+        ))
+        self.assertEqual(
+            assess_product_requirements(updated, stage=RequestStage.PRODUCT_MATCHING).missing_fields,
+            ("totox_max",),
+        )
+        self.assertEqual(request.product.grade_or_intended_use, "Feed-grade")
+        self.assertEqual(request.product.epa_dha_min_pct, Decimal("20"))
+
+    def test_legacy_typed_product_shadows_do_not_override_canonical_fields(self):
+        request = sample_request(
+            product=ProductRequirements(
+                "Crude Fish Oil",
+                other_requirements=(
+                    "tia.requirement.grade_or_intended_use=Food-grade",
+                    "tia.requirement.epa_dha_min_pct=25",
+                    "tia.requirement.ffa_max_pct=8",
+                ),
+            ),
+        )
+        result = assess_product_requirements(request, stage=RequestStage.PRODUCT_MATCHING)
+        self.assertEqual(
+            result.missing_fields,
+            ("grade_or_intended_use", "epa_dha_min_pct", "ffa_max_pct", "totox_max"),
+        )
+
+    def test_invalid_typed_percentage_update_fails_closed(self):
+        request = sample_request(product=ProductRequirements("Crude Fish Oil"))
+        with self.assertRaisesRegex(ValueError, "valid decimal percentage"):
+            apply_requirement_updates(
+                request,
+                expected_version=1,
+                changes={"epa_dha_min_pct": "not-a-number"},
+                occurred_at="2026-12-18T15:00:00Z",
+            )
+
     def test_existing_product_specifications_remain_authoritative(self):
         request = sample_request(
             product=ProductRequirements(

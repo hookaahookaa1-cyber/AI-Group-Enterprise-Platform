@@ -24218,3 +24218,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50398813045:1:skipped -->
+
+## 2026-12-18T22:09:55.892Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c5fde5c3bca` docs(tia): decide WP-2 capability financial use boundary
+
+<!-- activity-event:push:5c5fde5c3bca46cbcc402603db640e7ddcd5767e -->

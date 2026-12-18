@@ -26,8 +26,8 @@ class OfferFieldEvidenceLinkTests(unittest.TestCase):
         item = OfferFactEvidenceLink(
             link_id="OFEL-001",
             scope=SCOPE,
-            offer_id="OFFER-001",
-            fact_key=OfferFactKey.PRICE,
+            offer_id="OFFER-001", offer_version=1,
+            fact_key=OfferFactKey.PRICE, fact_value_snapshot="1250.00",
             evidence_id="EV-001",
             source_locator="page 2, table 1, row 4, price column",
             extraction_method="manual_review",
@@ -45,8 +45,8 @@ class OfferFieldEvidenceLinkTests(unittest.TestCase):
     def test_reviewed_mapping_requires_reviewer_and_time(self):
         with self.assertRaises(ValueError):
             OfferFactEvidenceLink(
-                link_id="OFEL-002", scope=SCOPE, offer_id="OFFER-001",
-                fact_key=OfferFactKey.INCOTERM, evidence_id="EV-002",
+                link_id="OFEL-002", scope=SCOPE, offer_id="OFFER-001", offer_version=1,
+                fact_key=OfferFactKey.INCOTERM, fact_value_snapshot="CIF Incoterms 2020", evidence_id="EV-002",
                 source_locator="page 3, terms section", extraction_method="manual",
                 linked_by="operator", linked_at="2026-12-19T10:00:00Z",
                 state=FieldMappingState.MAPPING_REVIEWED,
@@ -72,7 +72,7 @@ class OfferFieldEvidenceLinkTests(unittest.TestCase):
 class AnalysisInputProvenanceTests(unittest.TestCase):
     def test_source_stated_fx_requires_currency_pair_and_source_timestamps(self):
         item = AnalysisInputProvenance(
-            provenance_id="AIP-001", scope=SCOPE, analysis_id="AN-001",
+            provenance_id="AIP-001", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
             input_key="usd_to_eur_fx", input_kind=AnalysisInputKind.FX_RATE,
             value_state=AnalysisInputValueState.SOURCE_STATED, value_text="0.92",
             recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
@@ -90,7 +90,7 @@ class AnalysisInputProvenanceTests(unittest.TestCase):
     def test_source_stated_input_requires_evidence_reference(self):
         with self.assertRaises(ValueError):
             AnalysisInputProvenance(
-                provenance_id="AIP-002", scope=SCOPE, analysis_id="AN-001",
+                provenance_id="AIP-002", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
                 input_key="freight", input_kind=AnalysisInputKind.FREIGHT,
                 value_state=AnalysisInputValueState.SOURCE_STATED, value_text="1200",
                 recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
@@ -102,13 +102,13 @@ class AnalysisInputProvenanceTests(unittest.TestCase):
     def test_assumption_requires_explicit_rationale(self):
         with self.assertRaises(ValueError):
             AnalysisInputProvenance(
-                provenance_id="AIP-003", scope=SCOPE, analysis_id="AN-001",
+                provenance_id="AIP-003", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
                 input_key="insurance", input_kind=AnalysisInputKind.INSURANCE,
                 value_state=AnalysisInputValueState.ASSUMPTION, value_text="0.3%",
                 recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
             )
         item = AnalysisInputProvenance(
-            provenance_id="AIP-004", scope=SCOPE, analysis_id="AN-001",
+            provenance_id="AIP-004", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
             input_key="insurance", input_kind=AnalysisInputKind.INSURANCE,
             value_state=AnalysisInputValueState.ASSUMPTION, value_text="0.3%",
             recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
@@ -118,7 +118,7 @@ class AnalysisInputProvenanceTests(unittest.TestCase):
 
     def test_unknown_input_has_no_synthetic_value(self):
         item = AnalysisInputProvenance(
-            provenance_id="AIP-005", scope=SCOPE, analysis_id="AN-001",
+            provenance_id="AIP-005", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
             input_key="port_charges", input_kind=AnalysisInputKind.PORT_CHARGES,
             value_state=AnalysisInputValueState.UNKNOWN, value_text=None,
             recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
@@ -126,7 +126,7 @@ class AnalysisInputProvenanceTests(unittest.TestCase):
         self.assertIsNone(item.value_text)
         with self.assertRaises(ValueError):
             AnalysisInputProvenance(
-                provenance_id="AIP-006", scope=SCOPE, analysis_id="AN-001",
+                provenance_id="AIP-006", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
                 input_key="port_charges", input_kind=AnalysisInputKind.PORT_CHARGES,
                 value_state=AnalysisInputValueState.UNKNOWN, value_text="0",
                 recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
@@ -135,7 +135,7 @@ class AnalysisInputProvenanceTests(unittest.TestCase):
     def test_fx_input_requires_both_currencies(self):
         with self.assertRaises(ValueError):
             AnalysisInputProvenance(
-                provenance_id="AIP-007", scope=SCOPE, analysis_id="AN-001",
+                provenance_id="AIP-007", scope=SCOPE, analysis_id="AN-001", offer_id="OFF-001",
                 input_key="fx", input_kind=AnalysisInputKind.FX_RATE,
                 value_state=AnalysisInputValueState.ASSUMPTION, value_text="0.92",
                 recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",

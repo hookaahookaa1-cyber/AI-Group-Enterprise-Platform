@@ -26500,3 +26500,14 @@
 - `c83f88385df7` fix(tia): import WP5 field mapping state in coverage validator
 
 <!-- activity-event:push:c83f88385df7492408d621814a72023f43e94cb0 -->
+
+## 2026-12-18T22:51:32.003Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c83f88385df7492408d621814a72023f43e94cb0
+- Base: main
+- Merged: false
+- Merge commit: 5236b93698a9ed0a2a8a8180173cb48a154e2a8b
+
+<!-- activity-event:pull_request:synchronize:5914232247:c83f88385df7492408d621814a72023f43e94cb0 -->

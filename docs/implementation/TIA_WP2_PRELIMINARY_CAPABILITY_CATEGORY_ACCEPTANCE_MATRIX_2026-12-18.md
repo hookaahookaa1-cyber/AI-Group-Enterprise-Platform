@@ -122,3 +122,10 @@ This is an internal design decision, not an independent D03 review, source certi
 Under `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`, the six selected families now have a pure immutable assertion representation in `src/tia/capabilities/models.py`. The model keeps source wording, evidence references, exact Group/Business scope, source-precision geography, original dimension values and optional unit/period/basis/location/resource attribution. New assertions default to UNASSESSED; there is no VERIFIED state and no inference from CounterpartyRole.
 
 This implements only the domain-object layer. It does not implement category-specific persistence, reference integrity against a stored CounterpartyProfile/EvidenceItem, freshness evaluation, matching, aggregation, service authorization, audit or API behavior. The focused tests passed in TIA Operational Acceptance run 50401037348 at head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`. CAP-001–CAP-024 remain NOT PASSED as integrated acceptance.
+
+
+## 10. In-memory reference validation — 2026-12-19
+
+WP-2 now validates a supplied capability assertion against an already supplied CounterpartyProfile and EvidenceItem set: exact party ID/scope, evidence scope, counterparty subject and claim key must match. WP-3 validates supplied counterparty/capability/evidence references against the signal's exact scope. These checks do not read repositories or enforce authorization.
+
+The expanded test set passed in TIA Operational Acceptance run 50401410265: 99 passed, 1 warning. Persistence, durable integrity, concurrency, audit, service authorization and integrated CAP acceptance remain open.

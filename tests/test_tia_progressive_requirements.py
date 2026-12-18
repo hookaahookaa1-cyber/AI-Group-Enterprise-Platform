@@ -131,6 +131,34 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
                 occurred_at="2026-12-15T22:00:00Z",
             )
 
+
+    def test_geography_requirements_cannot_be_written_as_product_attributes(self):
+        request = sample_request(
+            product=ProductRequirements("Thermal Coal"),
+            origin_countries=(),
+            destination_country=None,
+        )
+        for key, value in (
+            ("destination_country", "Egypt"),
+            ("origin_countries", "Poland"),
+        ):
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, "unsupported requirement key"):
+                    apply_requirement_updates(
+                        request,
+                        expected_version=1,
+                        changes={key: value},
+                        occurred_at="2026-12-18T12:00:00Z",
+                    )
+
+        self.assertIsNone(request.destination_country)
+        self.assertEqual(request.origin_countries, ())
+        self.assertFalse(any(
+            item.startswith("tia.requirement.destination_country=")
+            or item.startswith("tia.requirement.origin_countries=")
+            for item in request.product.other_requirements
+        ))
+
     def test_existing_product_specifications_remain_authoritative(self):
         request = sample_request(
             product=ProductRequirements(

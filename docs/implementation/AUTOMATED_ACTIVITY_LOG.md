@@ -25916,3 +25916,11 @@
 - `43f0bb675762` docs(tia): reconcile WP5 with evidence lineage implementation
 
 <!-- activity-event:push:43f0bb6757627dd7d2409384221a29d53c8ce7de -->
+
+## 2026-12-18T22:43:06.003Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6aca88ce7d20` docs(tia): record provenance test evidence in WP5 catalogue
+
+<!-- activity-event:push:6aca88ce7d20e09aa5de28aa5053476e750e448d -->

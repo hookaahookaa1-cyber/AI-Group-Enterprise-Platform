@@ -24504,3 +24504,11 @@
 - First line: Applied the existing Owner-approved DEC-TIA-MVP-OPERATING-001 classification direction to WP-2/WP-3 through DEC-TIA-WP2-WP3-CLASSIFICATION-001: qualifying public source fragments may be PUBLIC only subject to terms; internal capability asse
 
 <!-- activity-event:comment:7854771759 -->
+
+## 2026-12-18T22:22:46.865Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99b917922a18` docs(tia): authorize non-persistent WP2 WP3 domain slice
+
+<!-- activity-event:push:99b917922a1865edd9572fab3e66b9fadb668ebf -->

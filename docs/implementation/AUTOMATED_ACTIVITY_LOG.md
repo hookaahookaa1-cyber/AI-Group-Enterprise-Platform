@@ -23840,3 +23840,11 @@
 - First line: WP-3 governance decision contract added in commit 249bb2fdebcfd8adaa8f6ea1bcf25e7836776665.
 
 <!-- activity-event:comment:7854324623 -->
+
+## 2026-12-18T21:52:02.274Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b89dc1bb12ed` docs(tia): add WP2 WP3 owner decision pack
+
+<!-- activity-event:push:b89dc1bb12ed0eab186d6a191b24f4ffedb345cf -->

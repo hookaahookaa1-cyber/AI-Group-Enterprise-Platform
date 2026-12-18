@@ -22784,3 +22784,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-ec08-decision-dependency-ledger-2026-12-18:36c72f04ecc13e15b2d22696cc8cd2566838da3b -->
+
+## 2026-12-18T20:30:32.375Z — Push to refs/heads/docs/tia-ec08-decision-dependency-ledger-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9adda26da8d` docs(tia): add EC-08 decision dependency ledger
+
+<!-- activity-event:push:c9adda26da8db5b0e418a90372c5547e33c5d647 -->

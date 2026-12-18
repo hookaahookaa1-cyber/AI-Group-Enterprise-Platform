@@ -26462,3 +26462,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50405071374:1:skipped -->
+
+## 2026-12-18T22:50:39.756Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3630792ca9702d149acb5df9281a9a725919627b
+- Base: main
+- Merged: false
+- Merge commit: 6966245f2b67282b57e0ce77f65c4a7ff0f8d8be
+
+<!-- activity-event:pull_request:synchronize:5914232247:3630792ca9702d149acb5df9281a9a725919627b -->

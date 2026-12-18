@@ -23880,3 +23880,11 @@
 - Merge commit: 2e6d910063dcaf54086cea60128a3648f48ab462
 
 <!-- activity-event:pull_request:synchronize:5897257490:b89dc1bb12ed0eab186d6a191b24f4ffedb345cf -->
+
+## 2026-12-18T22:06:34.153Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eea15f46d701` docs(tia): record delegated WP-3 intake boundary decision
+
+<!-- activity-event:push:eea15f46d70181556476ee47301903f7ed03e1f9 -->

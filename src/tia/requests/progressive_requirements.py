@@ -8,6 +8,7 @@ the current request codec and existing persisted records.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from typing import Mapping
 
 from .models import ProductRequirements, RequestStage, TradeRequest
@@ -78,21 +79,18 @@ def _attributes(product: ProductRequirements) -> dict[str, str]:
 
 
 def _has_value(request: TradeRequest, key: str, attributes: Mapping[str, str]) -> bool:
-    # Geography has one authoritative home on TradeRequest. Ignore any legacy
-    # tia.requirement.* shadow values that may have been persisted on ProductRequirements.
+    # Canonical fields take precedence over legacy tia.requirement.* shadows.
     if key == "origin_countries":
         return bool(request.origin_countries)
     if key == "destination_country":
         return bool(request.destination_country)
-    if key in attributes:
-        return True
     if key == "grade_or_intended_use":
         return bool(request.product.grade_or_intended_use)
     if key == "epa_dha_min_pct":
         return request.product.epa_dha_min_pct is not None
     if key == "ffa_max_pct":
         return request.product.ffa_max_pct is not None
-    return False
+    return key in attributes
 
 
 def assess_product_requirements(
@@ -120,14 +118,14 @@ def _current_requirement_value(
     request: TradeRequest, key: str, attributes: Mapping[str, str],
 ) -> str | None:
     """Return the currently authoritative value without changing its source."""
-    if key in attributes:
-        return attributes[key]
     if key == "grade_or_intended_use":
         return request.product.grade_or_intended_use
     if key == "epa_dha_min_pct" and request.product.epa_dha_min_pct is not None:
         return str(request.product.epa_dha_min_pct)
     if key == "ffa_max_pct" and request.product.ffa_max_pct is not None:
         return str(request.product.ffa_max_pct)
+    if key in attributes:
+        return attributes[key]
     if key == "origin_countries" and request.origin_countries:
         return ", ".join(request.origin_countries)
     if key == "destination_country":
@@ -198,10 +196,28 @@ def apply_requirement_updates(
         raise ValueError(
             "changing an existing requirement value requires change_reason or evidence_reference"
         )
+    typed_changes: dict[str, object] = {}
+    for key in ("grade_or_intended_use",):
+        if key in normalized:
+            typed_changes[key] = normalized.pop(key)
+    for key in ("epa_dha_min_pct", "ffa_max_pct"):
+        if key in normalized:
+            try:
+                typed_changes[key] = Decimal(normalized.pop(key))
+            except Exception as exc:
+                raise ValueError(f"{key} must be a valid decimal percentage") from exc
+
+    # Do not let legacy shadow entries override canonical typed product fields.
+    for key in ("grade_or_intended_use", "epa_dha_min_pct", "ffa_max_pct"):
+        existing.pop(key, None)
     existing.update(normalized)
     retained = tuple(item for item in request.product.other_requirements
                      if not item.startswith(_PREFIX))
     updated_attributes = tuple(f"{_PREFIX}{key}={value}"
                                for key, value in sorted(existing.items()))
-    updated_product = replace(request.product, other_requirements=retained + updated_attributes)
+    updated_product = replace(
+        request.product,
+        **typed_changes,
+        other_requirements=retained + updated_attributes,
+    )
     return replace(request, product=updated_product, version=request.version + 1, updated_at=occurred_at)

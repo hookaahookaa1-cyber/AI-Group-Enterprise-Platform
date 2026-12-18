@@ -23736,3 +23736,14 @@
 - `3e917f582374` docs(tia): add WP2 WP3 D07 opportunity boundary traceability
 
 <!-- activity-event:push:3e917f58237459117f1301559c81dd460118a2f7 -->
+
+## 2026-12-18T21:47:40.043Z — PR #1696 edited: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3e917f58237459117f1301559c81dd460118a2f7
+- Base: main
+- Merged: false
+- Merge commit: 62bdc6f32f009b816c21da812d6c7e3a75c50df4
+
+<!-- activity-event:pull_request:edited:5897257490:3e917f58237459117f1301559c81dd460118a2f7 -->

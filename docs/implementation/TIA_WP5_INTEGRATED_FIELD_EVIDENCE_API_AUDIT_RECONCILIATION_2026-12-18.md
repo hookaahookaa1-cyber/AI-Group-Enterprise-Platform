@@ -238,3 +238,16 @@ The source distinction in DEC-TIA-MVP-OPERATING-001 remains:
 - paid/licensed/private/mixed/unknown/source-rights-uncertain content is BUSINESS_CONFIDENTIAL and fails closed.
 
 The earlier statement that all TIA field classifications are UNASSESSED remains true for the wider TIA field catalogue and existing record families; it is superseded only for this bounded new field set. Retention duration, legal hold, deletion, legal basis, audience beyond internal need-to-know, provider transfer and runtime permission remain OPEN/NOT AUTHORIZED. No DDL, API, persistence or classification enforcement is implemented. W1/#521 remains blocking.
+
+
+## 12. Evidence-lineage and identity-link decision/implementation — 2026-12-19
+
+`DEC-TIA-WP5-PROVENANCE-001` resolves the routine D03/D06/D01 semantics for the named lineage gaps:
+- Offer fact-to-evidence mapping is one field key → one EvidenceItem ID with source locator, extraction method and separate mapping review metadata; mapping review is not claim confirmation.
+- Cost/FX inputs distinguish SOURCE_STATED, ASSUMPTION, UNKNOWN and NOT_APPLICABLE; source-stated values require evidence/source/observed/collected time, assumptions require rationale, FX requires explicit currency pair, and missing values never become zero.
+- DiscoveryCandidate-to-CounterpartyProfile identity is an explicit reviewed link; normalized name/country is a hint only; no auto-merge, profile creation or role/status promotion.
+- ReportLineageLink ties report section to source record/version, EvidenceItem IDs and snapshot time; missing evidence/version/observation is an explicit lineage gap.
+
+Pure value objects are implemented in `src/tia/provenance/models.py` and tested in `tests/test_tia_provenance.py`. TIA Operational Acceptance run **50403820866** completed **SUCCESS — 94 passed, 1 warning** at code head `c4cd101843bda04c1cd0393b9aacd6b9c9d0b595`. Project Activity Ledger run **50403820823: SUCCESS**.
+
+These are in-memory contracts only. They do not query/verify existing Offer, EvidenceItem, Analysis, DiscoveryCandidate, CounterpartyProfile or TIAReport records, and do not modify those existing models. INT-05/06/07/08 now have conceptual contracts and pure value objects, but persisted integration, field lineage enforcement, authorization, audit and package acceptance remain OPEN. ClaimAssessment facade/API (INT-11), RFQ dispatch (INT-09, Owner-reserved), and integrated WP5 acceptance (INT-13) remain OPEN/NOT IMPLEMENTED.

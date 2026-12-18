@@ -41,9 +41,9 @@ This inventory does not close W1/#521, DB2-L/#1358, W2–W7, D03 provenance/juri
 | Commercial HTTP route module | `src/ai_group_api/tia_commercial.py` | `7dc5e282fc9fdec6e5faef7b2386b30735e4ad0e` |
 | PostgreSQL composition | `src/tia/postgres_runtime.py` | `378550b6be2b34b7dce108f144608afe503ed540` |
 | Offer intake tests | `tests/test_tia_offer_intake.py` | `134f7d6f7437efde590a2e9239b57f06cc43a0c2` |
-| Analysis/risk application tests | `tests/test_tia_analysis_risk_application.py` | `[source test identified in bounded repository search; blob SHA not recorded in this packet]` |
-| Commercial analysis record tests | `tests/test_tia_commercial_analysis_records.py` | `[source test identified in bounded repository search; blob SHA not recorded in this packet]` |
-| Phase 5 end-to-end tests | `tests/test_tia_phase5_end_to_end.py` | `[source test identified in bounded repository search; blob SHA not recorded in this packet]` |
+| Analysis/risk application tests | `tests/test_tia_analysis_risk_application.py` | `ba48baaead2609db72850e63e04be9c0f0524256` |
+| Commercial analysis record tests | `tests/test_tia_commercial_analysis_records.py` | `a474571b14744949463b3aceff2f1318d4aa32e2` |
+| Phase 5 end-to-end tests | `tests/test_tia_phase5_end_to_end.py` | `50cfd831494c4c4270a3c4d0def1ec8aa59a9fa7` |
 
 ## 3. Supplier Offer field catalogue
 

@@ -118,3 +118,27 @@ If no decision is made, record OPEN with the accountable owner and next evidence
 - WP-2 runtime contract and package acceptance: **NOT ACCEPTED**.
 
 **Next action:** obtain attributable decisions from the named authorities and reconcile them into the authoritative registers before preparing any runtime implementation proposal.
+
+
+---
+
+## 10. Interim role-substitution operating instruction — 2026-12-19
+
+This packet must be interpreted with `DEC-AUTH-004`. The current assistant is the Owner-delegated interim decision surrogate across D01–D09 while the roles remain unstaffed. Therefore, routine internal decisions listed for EMP-001, D03, D06, D01 and other departments are to be analyzed, decided, documented and progressed by the assistant from the relevant functional perspective; they are not a queue awaiting nonexistent departmental Agents or employees.
+
+The assistant must:
+- make the bounded commercial/domain decisions within the temporary EMP-001 Data Owner assignment;
+- make routine workflow decisions from the D01 perspective;
+- make ordinary source-appraisal and provenance design choices from the D03 perspective, preserving unknown/conflicting evidence and not claiming independent verification;
+- make ordinary financial-modeling/measurement design choices from the D06 perspective without creating financial commitments or accounting actuals;
+- make technical custody/design decisions from the D02 perspective only within accepted architecture and W1 gates;
+- document the actual authority basis as **assistant interim decision surrogate**, never as a separate human/production-Agent approval.
+
+The following remain hard boundaries:
+- D05 legal/regulatory conclusions, qualified legal opinions, and any genuinely professional sign-off are not fabricated; where required, hold only the affected conclusion/action.
+- Classification/retention/legal-hold/deletion/source-right/transfer policy remains subject to D05 policy authority and any Owner-reserved determination.
+- D07 lifecycle representation/link decisions must preserve the canonical Group opportunity model; the assistant may make routine internal D07-perspective decisions under role substitution but must not claim independent D07 review.
+- D02 runtime persistence/access/audit/recovery implementation remains blocked by W1/#521 and related accepted contracts.
+- No spending, paid provider activation, credentials, external transfer, outreach, RFQ, binding commitment or production action is authorized by this operating instruction.
+
+`DEC-TIA-WP3-INTAKE-001` resolves the conceptual WP-3 intake boundary and supersedes the Owner-facing O-1/O-2/O-3 questions. The remaining rows in this packet are a work queue for the assistant's delegated analysis and decision work, with only genuine professional, independent-assurance, Owner-reserved and Foundation gates held.

@@ -78,6 +78,12 @@ def _attributes(product: ProductRequirements) -> dict[str, str]:
 
 
 def _has_value(request: TradeRequest, key: str, attributes: Mapping[str, str]) -> bool:
+    # Geography has one authoritative home on TradeRequest. Ignore any legacy
+    # tia.requirement.* shadow values that may have been persisted on ProductRequirements.
+    if key == "origin_countries":
+        return bool(request.origin_countries)
+    if key == "destination_country":
+        return bool(request.destination_country)
     if key in attributes:
         return True
     if key == "grade_or_intended_use":
@@ -86,10 +92,6 @@ def _has_value(request: TradeRequest, key: str, attributes: Mapping[str, str]) -
         return request.product.epa_dha_min_pct is not None
     if key == "ffa_max_pct":
         return request.product.ffa_max_pct is not None
-    if key == "origin_countries":
-        return bool(request.origin_countries)
-    if key == "destination_country":
-        return bool(request.destination_country)
     return False
 
 

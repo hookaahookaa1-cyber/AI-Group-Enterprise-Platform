@@ -26589,3 +26589,11 @@
 - First line: WP5 coverage gates are now implemented in the pure provenance package: every material Offer fact and quality-spec key needs a reviewed field-evidence mapping; every required/present cost component and used FX basis needs an explicit provena
 
 <!-- activity-event:comment:7855624091 -->
+
+## 2026-12-18T22:53:15.338Z — Push to refs/heads/docs/tia-w1-db2l-consolidated-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `300a1a9ef009` docs(tia): prepare W1 owner architecture decision pack
+
+<!-- activity-event:push:300a1a9ef0093455bedc170cbe7d5c6d751f19d1 -->

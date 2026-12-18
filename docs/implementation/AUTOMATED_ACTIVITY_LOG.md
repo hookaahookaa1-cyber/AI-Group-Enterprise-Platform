@@ -25616,3 +25616,14 @@
 - `ca1309946c78` docs(tia): add WP2 WP3 WP4 domain field catalogue
 
 <!-- activity-event:push:ca1309946c7808ac81b758e982d90ce96a4e22b4 -->
+
+## 2026-12-18T22:37:34.982Z — PR #1707 synchronize: docs(tia): reconcile integrated WP5 traceability findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ca1309946c7808ac81b758e982d90ce96a4e22b4
+- Base: main
+- Merged: false
+- Merge commit: b85a9790f8c4df06756559b12280d467a0ebd3e9
+
+<!-- activity-event:pull_request:synchronize:5914232247:ca1309946c7808ac81b758e982d90ce96a4e22b4 -->

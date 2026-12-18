@@ -26231,3 +26231,14 @@
 - Merge commit: 476d0aa36dd68a28ed2a92d70d2768d766afe381
 
 <!-- activity-event:pull_request:synchronize:5914232247:f07ddbc555fa842987963a3818a0dad9f835a521 -->
+
+## 2026-12-18T22:48:14.708Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3
+- Base: main
+- Merged: false
+- Merge commit: 29233a2ee8ac17b4d7899b19dedf18d6a2e7cede
+
+<!-- activity-event:pull_request:synchronize:5914232247:bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3 -->

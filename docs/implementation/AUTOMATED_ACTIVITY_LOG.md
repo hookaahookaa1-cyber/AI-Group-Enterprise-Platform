@@ -23583,3 +23583,14 @@
 - `9765bc21ce99` docs(tia): map WP-2 CAP scenarios to source and acceptance gaps
 
 <!-- activity-event:push:9765bc21ce999f2842182cd87f92ab9e7bb09538 -->
+
+## 2026-12-18T21:37:16.911Z — PR #1696 edited: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9765bc21ce999f2842182cd87f92ab9e7bb09538
+- Base: main
+- Merged: false
+- Merge commit: 797baac4530ab34fce71cc9b81872dde15a3f845
+
+<!-- activity-event:pull_request:edited:5897257490:9765bc21ce999f2842182cd87f92ab9e7bb09538 -->

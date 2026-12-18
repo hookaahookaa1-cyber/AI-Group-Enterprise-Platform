@@ -23464,3 +23464,11 @@
 - Merge commit: f8a800b44d33069dce92e7af3a940c0fdce54cec
 
 <!-- activity-event:pull_request:synchronize:5897257490:cc065693d422ca6c6a2ee95e758a6b00aa6dd549 -->
+
+## 2026-12-18T21:32:24.662Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc065693d422` docs(tia): record preliminary WP-2 owner domain decision
+
+<!-- activity-event:push:cc065693d422ca6c6a2ee95e758a6b00aa6dd549 -->

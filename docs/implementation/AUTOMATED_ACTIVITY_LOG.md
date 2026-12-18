@@ -23301,3 +23301,14 @@
 - `d8280fcab9a4` fix(tia): keep typed requirement provenance canonical
 
 <!-- activity-event:push:d8280fcab9a4d3e7cfee0089d597e964225d4a83 -->
+
+## 2026-12-18T20:58:12.426Z — PR #1715 edited: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d8280fcab9a4d3e7cfee0089d597e964225d4a83
+- Base: main
+- Merged: false
+- Merge commit: 3b135748e4d7f35f62d359c394730a8630a807f3
+
+<!-- activity-event:pull_request:edited:5914770743:d8280fcab9a4d3e7cfee0089d597e964225d4a83 -->

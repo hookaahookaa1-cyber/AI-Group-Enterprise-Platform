@@ -221,3 +221,10 @@ This is an interim assistant decision-surrogate record, not an independent depar
 The workflow state is separate from claim assessment, counterparty verification, source freshness and legal review. READY_FOR_D07_REVIEW is only a hand-off state. No VERIFIED, QUALIFIED_OPPORTUNITY, D07_CREATED, PROMOTED, CONTRACTED or AVAILABLE state is part of the intake lifecycle.
 
 D01 task/workflow design is now approved under interim role substitution at the conceptual level. No task API, workflow API, permission, persistence, audit producer, retention rule or runtime transition is authorized. W1/#521 and D05 policy boundaries remain in force.
+
+
+## 15. D07 linkage decision update — 2026-12-19
+
+`DEC-TIA-D07-LINKAGE-001` selects a conceptual many-to-many association between TIAIntakeSignal and D07 OpportunityRecord, mediated by an explicit, versioned, evidence-backed link. The initial relationship meaning is CONTRIBUTES_EVIDENCE_TO and is non-authorizing.
+
+No association record/table/API/permission, cross-scope access, synchronization or automatic promotion is implemented or authorized. A D07 OpportunityRecord must already satisfy D07's own entry/evidence requirements independently of the capability signal. TIA and D07 lifecycles remain independent. W1/#521 remains blocking.

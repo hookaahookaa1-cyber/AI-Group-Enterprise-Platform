@@ -25848,3 +25848,14 @@
 - `c4cd101843bd` ci(tia): trigger WP5 provenance acceptance tests
 
 <!-- activity-event:push:c4cd101843bda04c1cd0393b9aacd6b9c9d0b595 -->
+
+## 2026-12-18T22:42:20.443Z — PR #1707 synchronize: docs(tia): reconcile integrated WP5 traceability findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c4cd101843bda04c1cd0393b9aacd6b9c9d0b595
+- Base: main
+- Merged: false
+- Merge commit: f4b5a05686971dfebe940cecd9e2fb894483096b
+
+<!-- activity-event:pull_request:synchronize:5914232247:c4cd101843bda04c1cd0393b9aacd6b9c9d0b595 -->

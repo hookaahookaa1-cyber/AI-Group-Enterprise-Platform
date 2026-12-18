@@ -28,7 +28,7 @@ SCOPE = Scope("GRP-001", business_id="BUS-TIA")
 
 
 def participant(ref, function):
-    return CommercialParticipant(ref, SCOPE, function)
+    return CommercialParticipant(ref, SCOPE, function, source_refs=(f"party-role-source:{ref}",))
 
 
 def context(**overrides):
@@ -59,6 +59,8 @@ class CommercialContextTests(unittest.TestCase):
         item = context(
             transaction_structure=TransactionStructure.GOODS_PURCHASE_OR_RESALE,
             supply_commitment_pattern=SupplyCommitmentPattern.SPOT,
+            transaction_structure_evidence_refs=("EV-TYPE-1",),
+            supply_commitment_evidence_refs=("EV-PATTERN-1",),
         )
         self.assertEqual(item.transaction_structure, TransactionStructure.GOODS_PURCHASE_OR_RESALE)
         self.assertEqual(item.supply_commitment_pattern, SupplyCommitmentPattern.SPOT)
@@ -107,6 +109,7 @@ class CommercialContextTests(unittest.TestCase):
             role_assertion_id="ROLE-002", scope=SCOPE,
             activity=TIARoleActivity.INFORMATION_PROVIDER,
             served_party_ref="CP-BUYER",
+            source_ref="internal-scope-note:SN-001",
         )
         item = context(tia_roles=(no_rep, role))
         self.assertEqual(len(item.tia_roles), 2)
@@ -206,28 +209,33 @@ class CommercialContextTests(unittest.TestCase):
     def test_allocations_are_preserved_and_only_comparable_when_all_axes_match(self):
         left = ParticipantAllocation(
             allocation_id="ALLOC-1", scope=SCOPE, participant_ref="CP-SELLER",
-            quantity_source_value="1,000", unit="tonnes", period="per shipment",
-            product_grade="crude fish oil", site_or_route="Callao to Shanghai",
-            currency="USD", price_source_value="1,200", delivery_basis="CIF Shanghai",
+            product_service_ref="product:crude-fish-oil", quantity_source_value="1,000",
+            unit="tonnes", period="per shipment", product_grade="crude fish oil",
+            site_or_route="Callao to Shanghai", currency="USD", price_source_value="1,200",
+            price_basis="per tonne", delivery_basis="CIF Shanghai", evidence_refs=("EV-ALLOC-1",),
         )
         right = ParticipantAllocation(
             allocation_id="ALLOC-2", scope=SCOPE, participant_ref="CP-SELLER",
-            quantity_source_value="500", unit="tonnes", period="per shipment",
-            product_grade="crude fish oil", site_or_route="Callao to Shanghai",
-            currency="USD", price_source_value="1,250", delivery_basis="CIF Shanghai",
+            product_service_ref="product:crude-fish-oil", quantity_source_value="500",
+            unit="tonnes", period="per shipment", product_grade="crude fish oil",
+            site_or_route="Callao to Shanghai", currency="USD", price_source_value="1,250",
+            price_basis="per tonne", delivery_basis="CIF Shanghai", evidence_refs=("EV-ALLOC-2",),
         )
         different_period = ParticipantAllocation(
             allocation_id="ALLOC-3", scope=SCOPE, participant_ref="CP-SELLER",
-            quantity_source_value="500", unit="tonnes", period="per year",
-            product_grade="crude fish oil", site_or_route="Callao to Shanghai",
-            currency="USD", price_source_value="1,250", delivery_basis="CIF Shanghai",
+            product_service_ref="product:crude-fish-oil", quantity_source_value="500",
+            unit="tonnes", period="per year", product_grade="crude fish oil",
+            site_or_route="Callao to Shanghai", currency="USD", price_source_value="1,250",
+            price_basis="per tonne", delivery_basis="CIF Shanghai", evidence_refs=("EV-ALLOC-3",),
         )
         self.assertTrue(allocations_comparable(left, right))
         self.assertFalse(allocations_comparable(left, different_period))
 
     def test_context_rejects_cross_scope_children_and_unknown_participants(self):
         wrong_scope = Scope("GRP-001", business_id="BUS-OTHER")
-        party = CommercialParticipant("CP-X", wrong_scope, ParticipantFunction.SUPPLIER)
+        party = CommercialParticipant(
+            "CP-X", wrong_scope, ParticipantFunction.SUPPLIER, source_refs=("role-source:CP-X",)
+        )
         with self.assertRaises(ValueError):
             context(participants=(party,))
         relation = CommercialRelationshipAssertion(

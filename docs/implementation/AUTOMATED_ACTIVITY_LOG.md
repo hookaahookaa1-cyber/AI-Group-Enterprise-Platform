@@ -23181,3 +23181,11 @@
 - `aab8ea37b8cf` fix(tia): read geography from authoritative request fields
 
 <!-- activity-event:push:aab8ea37b8cff9adcecff5be405ec4cf65a6e26f -->
+
+## 2026-12-18T20:55:15.747Z — Push to refs/heads/feat/tia-wp1-request-configuration-boundary-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d61051a4d61e` test(tia): reject legacy geography shadow values in qualification
+
+<!-- activity-event:push:d61051a4d61e18e9916fd8ccd50de92ec092242c -->

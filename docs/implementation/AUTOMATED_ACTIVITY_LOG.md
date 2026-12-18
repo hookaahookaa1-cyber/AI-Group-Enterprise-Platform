@@ -26350,3 +26350,14 @@
 - `72562eb09de0` feat(tia): add WP5 provenance coverage validators
 
 <!-- activity-event:push:72562eb09de009abfd625236b66908450971ea11 -->
+
+## 2026-12-18T22:49:50.985Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 72562eb09de009abfd625236b66908450971ea11
+- Base: main
+- Merged: false
+- Merge commit: 86b805aee8af60a4817030af546f506efd2c4cbe
+
+<!-- activity-event:pull_request:synchronize:5914232247:72562eb09de009abfd625236b66908450971ea11 -->

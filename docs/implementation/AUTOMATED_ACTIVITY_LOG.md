@@ -26579,3 +26579,13 @@
 - Merge commit: 9c194d75e08f4b070756780e4fa4f5ce15367e9a
 
 <!-- activity-event:pull_request:edited:5914232247:bd90505df2a6049813c430d52c3bfe478f9aaf16 -->
+
+## 2026-12-18T22:52:33.389Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7855624091
+- First line: WP5 coverage gates are now implemented in the pure provenance package: every material Offer fact and quality-spec key needs a reviewed field-evidence mapping; every required/present cost component and used FX basis needs an explicit provena
+
+<!-- activity-event:comment:7855624091 -->

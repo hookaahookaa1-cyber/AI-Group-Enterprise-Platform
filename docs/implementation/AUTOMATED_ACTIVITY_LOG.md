@@ -26220,3 +26220,14 @@
 - `f07ddbc555fa` docs(tia): refine WP5 provenance field and validation catalogue
 
 <!-- activity-event:push:f07ddbc555fa842987963a3818a0dad9f835a521 -->
+
+## 2026-12-18T22:48:14.376Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f07ddbc555fa842987963a3818a0dad9f835a521
+- Base: main
+- Merged: false
+- Merge commit: 476d0aa36dd68a28ed2a92d70d2768d766afe381
+
+<!-- activity-event:pull_request:synchronize:5914232247:f07ddbc555fa842987963a3818a0dad9f835a521 -->

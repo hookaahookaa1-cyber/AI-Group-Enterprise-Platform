@@ -613,6 +613,10 @@ class FoundationAuditRegistryUnitOfWorkIntegrationTests(unittest.TestCase):
         staged = None
         with self.assertRaisesRegex(RuntimeError, "audit append was not confirmed"):
             with factory.transaction() as uow:
+                self.assertIs(
+                    uow.repository("registry").connection,
+                    uow.repository("foundation_audit").connection,
+                )
                 uow.repository("registry").add_group(
                     Group("G-AUDIT-UNKNOWN", "Audit Unknown Group"),
                 )

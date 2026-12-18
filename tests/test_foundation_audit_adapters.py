@@ -600,6 +600,48 @@ class FoundationAuditRegistryUnitOfWorkIntegrationTests(unittest.TestCase):
             ExactEventDisposition.FOUND_MATCH,
         )
 
+    def test_audit_append_unknown_aborts_registry_and_audit_as_one_uow(self):
+        class AppendErrorAdapter(SQLiteFoundationAuditAppendAdapter):
+            def _insert_or_compare(self, envelope):
+                raise sqlite3.OperationalError("simulated audit append uncertainty")
+
+        failing_audit = AppendErrorAdapter(self.connection)
+        factory = SQLiteRepositoryUnitOfWorkFactory(
+            self.connection,
+            repositories={"registry": self.registry, "foundation_audit": failing_audit},
+        )
+        staged = None
+        with self.assertRaisesRegex(RuntimeError, "audit append was not confirmed"):
+            with factory.transaction() as uow:
+                uow.repository("registry").add_group(
+                    Group("G-AUDIT-UNKNOWN", "Audit Unknown Group"),
+                )
+                staged = uow.repository("foundation_audit").append(
+                    envelope(source_event_id="registry:group:G-AUDIT-UNKNOWN:created"),
+                    transaction_ref=uow.transaction_ref,
+                )
+                self.assertEqual(staged.disposition, AppendDisposition.UNKNOWN)
+                self.assertEqual(staged.transaction_ref, uow.transaction_ref)
+                raise RuntimeError("audit append was not confirmed")
+
+        self.assertEqual(uow.outcome, UnitOfWorkOutcome.ROLLED_BACK)
+        resolved = failing_audit.resolve_staged(
+            staged, transaction_outcome=AppendDisposition.REJECTED,
+        )
+        self.assertEqual(resolved.disposition, AppendDisposition.REJECTED)
+        self.assertIsNone(
+            self.connection.execute(
+                "SELECT group_id FROM groups WHERE group_id = ?",
+                ("G-AUDIT-UNKNOWN",),
+            ).fetchone(),
+        )
+        self.assertEqual(
+            failing_audit.read_exact(
+                envelope(source_event_id="registry:group:G-AUDIT-UNKNOWN:created"),
+            ).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
     def test_shared_uow_rollback_refreshes_registry_cache_and_rejects_audit(self):
         with self.assertRaisesRegex(RuntimeError, "abort shared work"):
             with self.factory.transaction() as uow:

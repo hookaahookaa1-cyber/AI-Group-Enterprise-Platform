@@ -305,5 +305,9 @@ class ReportLineageLink:
         if self.source_observed_at is not None:
             _timestamp(self.source_observed_at, "source_observed_at")
         _optional_text(self.lineage_gap_note, "lineage_gap_note")
-        if not self.evidence_ids and self.lineage_gap_note is None:
-            raise ValueError("lineage without evidence must explicitly record the gap")
+        if (
+            not self.evidence_ids
+            or self.source_record_version is None
+            or self.source_observed_at is None
+        ) and self.lineage_gap_note is None:
+            raise ValueError("missing evidence/version/observation must explicitly record the lineage gap")

@@ -23491,3 +23491,14 @@
 - `1fc92134d6b9` docs(tia): add WP-2 preliminary capability acceptance matrix
 
 <!-- activity-event:push:1fc92134d6b939eb8979168a0e2aef98a9b4b3cf -->
+
+## 2026-12-18T21:33:02.611Z — PR #1696 synchronize: docs(tia): prepare WP-2 capability decision options
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1fc92134d6b939eb8979168a0e2aef98a9b4b3cf
+- Base: main
+- Merged: false
+- Merge commit: c03e18b9132da90aac03692c1633e87bf5ca5818
+
+<!-- activity-event:pull_request:synchronize:5897257490:1fc92134d6b939eb8979168a0e2aef98a9b4b3cf -->

@@ -25794,3 +25794,11 @@
 - Merge commit: d4e7258687b21ac34de31d29343b685e61154d2c
 
 <!-- activity-event:pull_request:synchronize:5914232247:97f2669a993a1fd567486559cbfd8268c3608391 -->
+
+## 2026-12-18T22:41:50.319Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `986f5cbbe09b` feat(tia): require explicit report lineage gap metadata
+
+<!-- activity-event:push:986f5cbbe09b078628a55b0a05cafdd5dd0575cb -->

@@ -251,3 +251,12 @@ The earlier statement that all TIA field classifications are UNASSESSED remains 
 Pure value objects are implemented in `src/tia/provenance/models.py` and tested in `tests/test_tia_provenance.py`. TIA Operational Acceptance run **50403820866** completed **SUCCESS — 94 passed, 1 warning** at code head `c4cd101843bda04c1cd0393b9aacd6b9c9d0b595`. Project Activity Ledger run **50403820823: SUCCESS**.
 
 These are in-memory contracts only. They do not query/verify existing Offer, EvidenceItem, Analysis, DiscoveryCandidate, CounterpartyProfile or TIAReport records, and do not modify those existing models. INT-05/06/07/08 now have conceptual contracts and pure value objects, but persisted integration, field lineage enforcement, authorization, audit and package acceptance remain OPEN. ClaimAssessment facade/API (INT-11), RFQ dispatch (INT-09, Owner-reserved), and integrated WP5 acceptance (INT-13) remain OPEN/NOT IMPLEMENTED.
+
+
+## 13. Provenance validators and acceptance result — 2026-12-19
+
+The pure WP5 provenance validators now check exact Offer ID/version/value snapshot and EvidenceItem membership; exact AnalysisRecord/offer snapshot cost and FX values/currency pairs; explicit UNKNOWN versus NOT_APPLICABLE behavior; exact DiscoveryCandidate/CounterpartyProfile IDs and evidence subject scope; and report snapshot/section/evidence register plus visible lineage gaps.
+
+TIA Operational Acceptance run `50404692857` completed **SUCCESS — 120 passed, 1 warning** at code head `bf71e40aa96c7d39f375ab22c89b7c1d057ae2c3`. Project Activity Ledger run `50404692790` completed SUCCESS.
+
+INT-05/06/07/08 now have decision records, pure value objects and in-memory reference validators. Their persisted integration, service authorization, durable audit and end-to-end acceptance remain OPEN. This is not WP5 package acceptance; INT-01/02/03/04/09/10/11/12/13 remain gated/open as previously recorded.

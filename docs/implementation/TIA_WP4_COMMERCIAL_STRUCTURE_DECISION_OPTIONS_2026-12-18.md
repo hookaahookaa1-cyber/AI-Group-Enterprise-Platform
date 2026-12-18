@@ -353,3 +353,12 @@ Decision records:
 - `DEC-TIA-WP4-CONFLICT-ALLOCATION-001`
 
 All decisions are conceptual/operational boundaries only. No WP-4 runtime model, schema, repository, API, permission, calculation engine, D05/D06 write, external action or production behavior is authorized. W1/#521 and the existing W0–W7/TIA-after-W7 sequence remain in force.
+
+
+## 9. Non-persistent WP-4 domain implementation follow-through — 2026-12-19
+
+Under `DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001`, the pure commercial-context types are implemented in `src/tia/commercial_context/models.py`. The model preserves independent transaction-structure and commitment-pattern axes, scoped participant references, directional sourced relationships, descriptive/non-authorizing TIARole assertions, opaque D05 contract references, non-binding remuneration assumptions, factual conflict disclosures and participant-level allocation source values. No D07 identity or stage is copied; only an opaque D07 link reference may be held.
+
+The test suite enforces evidence for known transaction axes, participant role sources, operational TIARole source/served party, contract clause references, remuneration assumptions/currency/base, conflict scope and participant allocations. Allocation comparability requires all dimensions to match and does not perform aggregation.
+
+TIA Operational Acceptance run 50402698274 passed at code head `c05cf14f5830c6a033d7968448ac1cd64020a70d` with 82 passed and 1 warning. No persistence, API, permission, legal interpretation, remuneration calculation, Finance posting, D05/D06 write, D07 association, external action or production behavior was implemented.

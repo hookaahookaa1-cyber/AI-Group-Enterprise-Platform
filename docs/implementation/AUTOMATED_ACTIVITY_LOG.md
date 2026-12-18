@@ -22870,3 +22870,11 @@
 - First line: A focused source-grounded Agent/Runtime PostgreSQL composition matrix is now available in Draft PR #1712: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1712
 
 <!-- activity-event:comment:7852613037 -->
+
+## 2026-12-18T20:36:56.117Z — Push to refs/heads/docs/tia-ec08-decision-dependency-ledger-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce98b2ae068c` docs(tia): correct EC-08 D02 decision boundary
+
+<!-- activity-event:push:ce98b2ae068ce8a9d4f33fd11b04dd24dd6f2b2f -->

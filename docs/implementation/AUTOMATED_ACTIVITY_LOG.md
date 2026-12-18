@@ -26065,3 +26065,14 @@
 - `a35e2ce26d11` feat(tia): export WP5 in-memory provenance validators
 
 <!-- activity-event:push:a35e2ce26d1105195075e94c8a805ce202748e3f -->
+
+## 2026-12-18T22:45:31.923Z — PR #1707 synchronize: feat(tia): add WP5 provenance domain slice and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a35e2ce26d1105195075e94c8a805ce202748e3f
+- Base: main
+- Merged: false
+- Merge commit: a8dae0f79b2e0bddcdde9c527f0a1acbab843980
+
+<!-- activity-event:pull_request:synchronize:5914232247:a35e2ce26d1105195075e94c8a805ce202748e3f -->

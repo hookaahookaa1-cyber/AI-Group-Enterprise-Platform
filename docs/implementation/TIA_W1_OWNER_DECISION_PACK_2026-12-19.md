@@ -2,7 +2,7 @@
 
 **Decision ID:** OWNER-DEC-TIA-W1-001  
 **Date:** 2026-12-19  
-**Status:** PENDING OWNER DECISION — NO IMPLEMENTATION AUTHORIZED BY THIS PACK  
+**Status:** APPROVED — PROVIDER-NEUTRAL NON-PRODUCTION IMPLEMENTATION AUTHORIZED (2026-12-19)  
 **Related:** Parent #510; W1/#521; TIA DB2-L/#1358; production gate #455; PR #1710; DEC-AUTH-004; TIA-DEC-2026-12-10-01.
 
 ## 1. Why this decision is being requested
@@ -91,4 +91,6 @@ If not approved, no W1 architecture implementation or DB2-L runtime migration pr
 
 ## 7. Decision status
 
-**PENDING OWNER DECISION.** No response is inferred. This pack is a request for the single cross-group architecture direction above, not an approval record.
+**APPROVED — OPTION A (2026-12-19).** The Owner explicitly replied “نعم” in the TIA project conversation. The approval was recorded on W1/#521, DB2-L/#1358 and this PR on 2026-12-19. It authorizes provider-neutral non-production W1 contracts, implementation and conformance tests, followed by DB2-L inventory/integration and then TIA runtime integration after W1 conformance.
+
+All exclusions in §5 remain in force. This decision does not itself establish W1, DB2-L, W7 or production acceptance. Each gate remains open until its evidence and acceptance criteria are independently satisfied.

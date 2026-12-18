@@ -22889,3 +22889,11 @@
 - Merge commit: 6e63bf2b03e9a315dc1a6d9a4f8c31113fd83505
 
 <!-- activity-event:pull_request:synchronize:5914487453:ce98b2ae068ce8a9d4f33fd11b04dd24dd6f2b2f -->
+
+## 2026-12-18T20:37:11.935Z — Push to refs/heads/docs/tia-ec08-decision-dependency-ledger-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `377c2d1e2270` docs(tia): normalize EC-08 ledger table separator
+
+<!-- activity-event:push:377c2d1e2270e01b2dec44ad9a85df12d1e3b570 -->

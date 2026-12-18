@@ -24811,3 +24811,11 @@
 - `11ad915bee0a` feat(tia): export capability reference validator
 
 <!-- activity-event:push:11ad915bee0a018ff6d3893829b2e2456c953df1 -->
+
+## 2026-12-18T22:25:51.463Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `913994dec529` feat(tia): validate intake signal record references
+
+<!-- activity-event:push:913994dec529f77d5e2e65da05e7c5ad620a6f30 -->

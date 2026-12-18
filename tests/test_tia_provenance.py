@@ -15,7 +15,21 @@ from tia.provenance import (
     OfferFactKey,
     ReportLineageLink,
     ReportSourceRecordKind,
+    ProvenanceReferenceError,
+    validate_analysis_input_provenance,
+    validate_discovery_identity_link,
+    validate_offer_fact_evidence_link,
+    validate_report_lineage_link,
 )
+from decimal import Decimal
+from tia.offers.models import Offer, OfferQualitySpec
+from tia.evidence.models import EvidenceItem, EvidencePolarity
+from tia.companies.models import CounterpartyProfile, CounterpartyRole
+from tia.discovery.models import CandidateSeed, DiscoveryCandidate
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
+from tia.analysis.records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
+from tia.analysis.landed_cost import CostComponent, LandedCostResult, LandedCostStatus
+from tia.reporting.models import ReportSection, TIAReport
 
 
 SCOPE = Scope("GRP-001", business_id="BUS-TIA")
@@ -55,15 +69,15 @@ class OfferFieldEvidenceLinkTests(unittest.TestCase):
     def test_field_mapping_requires_exact_source_and_offset_timestamp(self):
         with self.assertRaises(ValueError):
             OfferFactEvidenceLink(
-                link_id="OFEL-003", scope=SCOPE, offer_id="OFFER-001",
-                fact_key=OfferFactKey.PRICE, evidence_id="EV-003",
+                link_id="OFEL-003", scope=SCOPE, offer_id="OFFER-001", offer_version=1,
+                fact_key=OfferFactKey.PRICE, fact_value_snapshot="1250.00", evidence_id="EV-003",
                 source_locator="", extraction_method="manual",
                 linked_by="operator", linked_at="2026-12-19T10:00:00Z",
             )
         with self.assertRaises(ValueError):
             OfferFactEvidenceLink(
-                link_id="OFEL-004", scope=SCOPE, offer_id="OFFER-001",
-                fact_key=OfferFactKey.PRICE, evidence_id="EV-004",
+                link_id="OFEL-004", scope=SCOPE, offer_id="OFFER-001", offer_version=1,
+                fact_key=OfferFactKey.PRICE, fact_value_snapshot="1250.00", evidence_id="EV-004",
                 source_locator="page 2", extraction_method="manual",
                 linked_by="operator", linked_at="2026-12-19T10:00:00",
             )
@@ -237,6 +251,295 @@ class ReportLineageLinkTests(unittest.TestCase):
                 source_record_id="OFFER-001", evidence_ids=("EV-001",),
                 source_observed_at="2026-12-19T09:00:00Z",
                 generated_at="2026-12-19T10:00:00Z",
+            )
+
+
+def sample_offer(**overrides):
+    values = dict(
+        offer_id="OFFER-001",
+        request_id="REQ-001",
+        counterparty_id="CP-001",
+        scope=SCOPE,
+        source_reference="EMAIL-001",
+        quoted_at="2026-12-19T09:00:00Z",
+        price_per_tonne=Decimal("1250.00"),
+        currency="USD",
+        quantity_min_tonnes=Decimal("500"),
+        quantity_max_tonnes=Decimal("1000"),
+        incoterm_code="CIF",
+        delivery_port="Shanghai",
+        quality_specs=(OfferQualitySpec("EPA+DHA", "25", "%"),),
+        source_evidence_ids=("EV-001",),
+        created_by="operator",
+        created_at="2026-12-19T09:05:00Z",
+    )
+    values.update(overrides)
+    return Offer(**values)
+
+
+def sample_evidence(evidence_id="EV-001", **overrides):
+    values = dict(
+        evidence_id=evidence_id,
+        scope=SCOPE,
+        subject_type="counterparty",
+        subject_id="CP-001",
+        claim_key="offer_quote",
+        source_url="https://supplier.example/quote",
+        source_name="Supplier quotation",
+        collected_at="2026-12-19T09:10:00Z",
+        observation="Supplier quote contains the mapped offer facts.",
+        polarity=EvidencePolarity.SUPPORTS,
+    )
+    values.update(overrides)
+    return EvidenceItem(**values)
+
+
+def sample_analysis_record():
+    snapshot = AnalysisScenarioSnapshot(
+        offer_id="OFFER-001",
+        offer_price_per_tonne="1250.00",
+        offer_currency="USD",
+        offer_fx_rate_to_base="1",
+        required_component_keys=("freight", "insurance"),
+        cost_components=(CostComponent("freight", Decimal("100"), "USD", Decimal("1")),),
+        selling_price_per_tonne=None,
+        selling_price_currency=None,
+        selling_price_fx_rate_to_base=None,
+        assumptions=(),
+        excluded_costs=(),
+    )
+    result = LandedCostResult(
+        offer_id="OFFER-001",
+        base_currency="USD",
+        status=LandedCostStatus.INCOMPLETE,
+        base_price_per_tonne=Decimal("1250"),
+        additional_costs_per_tonne=Decimal("100"),
+        total_landed_cost_per_tonne=None,
+        missing_components=("insurance",),
+        gross_margin_per_tonne=None,
+        gross_margin_percent=None,
+        assumptions=(),
+        excluded_costs=(),
+    )
+    return CommercialAnalysisRecord(
+        analysis_id="AN-001",
+        request_id="REQ-001",
+        scope=SCOPE,
+        base_currency="USD",
+        analyst_id="analyst",
+        analyzed_at="2026-12-19T09:30:00Z",
+        scenario_snapshots=(snapshot,),
+        results=(result,),
+        ranked_offer_ids=(),
+        ranking_complete=False,
+    )
+
+
+def sample_candidate():
+    request = TradeRequest(
+        request_id="REQ-001",
+        scope=SCOPE,
+        title="Crude Fish Oil",
+        buyer_mode=BuyerMode.BUYER_FIRST,
+        product=ProductRequirements("Crude Fish Oil"),
+        target_countries=("Peru",),
+        created_by="operator",
+        created_at="2026-12-19T08:00:00Z",
+    )
+    seed = CandidateSeed(
+        legal_name="Pacific Marine Oils S.A.",
+        country="Peru",
+        roles=(CounterpartyRole.SUPPLIER,),
+        source_url="https://directory.example/profile",
+        source_name="Public supplier directory",
+        discovered_at="2026-12-19T08:10:00Z",
+    )
+    return DiscoveryCandidate.from_seed(candidate_id="CAND-001", request=request, seed=seed)
+
+
+def sample_counterparty(**overrides):
+    values = dict(
+        counterparty_id="CP-001",
+        scope=SCOPE,
+        legal_name="Pacific Marine Oils S.A.",
+        country="Peru",
+        roles=(CounterpartyRole.SUPPLIER,),
+        source_refs=("https://directory.example/profile",),
+    )
+    values.update(overrides)
+    return CounterpartyProfile(**values)
+
+
+class InMemoryProvenanceReferenceValidationTests(unittest.TestCase):
+    def test_offer_fact_link_matches_exact_offer_version_value_and_evidence(self):
+        offer = sample_offer()
+        evidence = sample_evidence()
+        link = OfferFactEvidenceLink(
+            link_id="OFEL-VALID", scope=SCOPE, offer_id="OFFER-001",
+            offer_version=1, fact_key=OfferFactKey.PRICE,
+            fact_value_snapshot="1250.00", evidence_id="EV-001",
+            source_locator="page 2, price row", extraction_method="manual",
+            linked_by="reviewer", linked_at="2026-12-19T10:00:00Z",
+        )
+        validate_offer_fact_evidence_link(link, offer, evidence)
+
+    def test_offer_fact_link_rejects_stale_version_value_or_unlinked_evidence(self):
+        offer = sample_offer()
+        evidence = sample_evidence()
+        base = dict(
+            link_id="OFEL-INVALID", scope=SCOPE, offer_id="OFFER-001",
+            offer_version=1, fact_key=OfferFactKey.PRICE,
+            fact_value_snapshot="1250.00", evidence_id="EV-001",
+            source_locator="page 2, price row", extraction_method="manual",
+            linked_by="reviewer", linked_at="2026-12-19T10:00:00Z",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_offer_fact_evidence_link(
+                OfferFactEvidenceLink(**{**base, "offer_version": 2}), offer, evidence
+            )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_offer_fact_evidence_link(
+                OfferFactEvidenceLink(**{**base, "fact_value_snapshot": "1300.00"}), offer, evidence
+            )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_offer_fact_evidence_link(
+                OfferFactEvidenceLink(**{**base, "evidence_id": "EV-OTHER"}), offer, evidence
+            )
+
+    def test_quality_spec_link_requires_exact_subkey_and_value(self):
+        offer = sample_offer()
+        link = OfferFactEvidenceLink(
+            link_id="OFEL-Q", scope=SCOPE, offer_id="OFFER-001",
+            offer_version=1, fact_key=OfferFactKey.QUALITY_SPEC,
+            fact_subkey="EPA+DHA", fact_value_snapshot="25 %",
+            evidence_id="EV-001", source_locator="page 2, quality table",
+            extraction_method="manual", linked_by="reviewer",
+            linked_at="2026-12-19T10:00:00Z",
+        )
+        validate_offer_fact_evidence_link(link, offer, sample_evidence())
+
+    def test_analysis_cost_input_matches_snapshot_and_evidence_scope(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-COST", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED, value_text="100",
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+            unit="per_tonne", currency="USD", base_currency="USD",
+            source_reference="carrier quote Q-001",
+            source_evidence_ids=("EV-COST",),
+            source_observed_at="2026-12-19T09:30:00Z",
+            collected_at="2026-12-19T09:40:00Z",
+        )
+        validate_analysis_input_provenance(
+            provenance, sample_analysis_record(),
+            (sample_evidence("EV-COST"),),
+        )
+
+    def test_analysis_cost_input_rejects_value_mismatch_and_unknown_present_component(self):
+        analysis = sample_analysis_record()
+        evidence = (sample_evidence("EV-COST"),)
+        base = dict(
+            provenance_id="AIP-COST-X", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED, value_text="101",
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+            unit="per_tonne", currency="USD", base_currency="USD",
+            source_reference="carrier quote Q-001",
+            source_evidence_ids=("EV-COST",),
+            source_observed_at="2026-12-19T09:30:00Z",
+            collected_at="2026-12-19T09:40:00Z",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_input_provenance(AnalysisInputProvenance(**base), analysis, evidence)
+        unknown_present = AnalysisInputProvenance(
+            provenance_id="AIP-UNKNOWN", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.UNKNOWN, value_text=None,
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_input_provenance(unknown_present, analysis, ())
+
+    def test_unknown_required_cost_component_remains_unknown_not_zero(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-UNKNOWN-INS", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="insurance",
+            input_kind=AnalysisInputKind.INSURANCE,
+            value_state=AnalysisInputValueState.UNKNOWN, value_text=None,
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+        )
+        validate_analysis_input_provenance(provenance, sample_analysis_record(), ())
+
+    def test_offer_fx_provenance_matches_snapshot_currency_pair(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-FX", scope=SCOPE, analysis_id="AN-001",
+            offer_id="OFFER-001", input_key="offer_fx_rate_to_base",
+            input_kind=AnalysisInputKind.FX_RATE,
+            value_state=AnalysisInputValueState.SOURCE_STATED, value_text="1",
+            recorded_by="analyst", recorded_at="2026-12-19T10:00:00Z",
+            currency="USD", base_currency="USD",
+            source_reference="fx source",
+            source_evidence_ids=("EV-FX",),
+            source_observed_at="2026-12-19T09:00:00Z",
+            collected_at="2026-12-19T09:05:00Z",
+        )
+        validate_analysis_input_provenance(
+            provenance, sample_analysis_record(), (sample_evidence("EV-FX"),)
+        )
+
+    def test_discovery_identity_link_requires_exact_candidate_profile_and_evidence_scope(self):
+        candidate = sample_candidate()
+        profile = sample_counterparty()
+        evidence = sample_evidence("EV-IDENTITY")
+        link = DiscoveryIdentityLink(
+            link_id="DIL-VALID", scope=SCOPE, candidate_id="CAND-001",
+            counterparty_id="CP-001",
+            match_method=DiscoveryMatchMethod.MANUAL_EVIDENCE_REVIEW,
+            state=DiscoveryIdentityLinkState.REVIEWED_MATCH,
+            rationale="Independent registry identifier and source evidence were reviewed.",
+            created_by="operator", created_at="2026-12-19T10:00:00Z",
+            evidence_ids=("EV-IDENTITY",), reviewed_by="reviewer",
+            reviewed_at="2026-12-19T10:15:00Z",
+        )
+        validate_discovery_identity_link(link, candidate, profile, (evidence,))
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_discovery_identity_link(
+                link, candidate, sample_counterparty(scope=Scope("GRP-001", business_id="BUS-OTHER")),
+                (evidence,),
+            )
+
+    def test_report_lineage_link_matches_snapshot_section_and_evidence(self):
+        report = TIAReport(
+            report_id="RPT-001", request_id="REQ-001", scope=SCOPE,
+            generated_by="reporter", generated_at="2026-12-19T12:00:00Z",
+            title="Commercial report",
+            sections=(ReportSection("Offer Details", "Price and delivery terms.", ("EV-001",)),),
+            counterparty_ids=("CP-001",), discovery_candidate_ids=("CAND-001",),
+            rfq_ids=(), offer_ids=("OFFER-001",), verification_check_ids=(),
+            analysis_ids=("AN-001",), risk_review_ids=(), evidence_ids=("EV-001",),
+            open_items=(), limitations=(), markdown="# Commercial report",
+        )
+        link = ReportLineageLink(
+            lineage_id="RLL-VALID", scope=SCOPE, report_id="RPT-001",
+            section_key="Offer Details", source_record_kind=ReportSourceRecordKind.OFFER,
+            source_record_id="OFFER-001", generated_at=report.generated_at,
+            evidence_ids=("EV-001",), source_record_version=1,
+            source_observed_at="2026-12-19T11:00:00Z",
+        )
+        validate_report_lineage_link(link, report)
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_report_lineage_link(
+                ReportLineageLink(
+                    lineage_id="RLL-BAD", scope=SCOPE, report_id="RPT-001",
+                    section_key="Offer Details", source_record_kind=ReportSourceRecordKind.OFFER,
+                    source_record_id="OFFER-001", generated_at=report.generated_at,
+                    evidence_ids=("EV-OTHER",), source_record_version=1,
+                    source_observed_at="2026-12-19T11:00:00Z",
+                ),
+                report,
             )
 
 

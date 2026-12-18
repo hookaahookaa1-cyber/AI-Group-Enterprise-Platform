@@ -14,7 +14,12 @@ from tia.intake import (
     SignalHypothesis,
     TIAIntakeSignal,
     transition_signal,
+    IntakeReferenceError,
+    validate_intake_signal_references,
 )
+from tia.companies.models import CounterpartyProfile, CounterpartyRole
+from tia.evidence.models import EvidenceItem, EvidencePolarity
+from tia.capabilities import CapabilityFamily, CounterpartyCapabilityAssertion
 
 
 def signal(**overrides):
@@ -192,6 +197,116 @@ class IntakeLifecycleTests(unittest.TestCase):
         self.assertEqual(intent.signal_id, "SIG-001")
         self.assertFalse(hasattr(intent, "audit_receipt"))
         self.assertFalse(hasattr(intent, "committed_at"))
+
+
+def linked_counterparty(scope=None, counterparty_id="CP-001"):
+    return CounterpartyProfile(
+        counterparty_id=counterparty_id,
+        scope=scope or Scope("GRP-001", business_id="BUS-TIA"),
+        legal_name="Pacific Marine Oils S.A.",
+        country="Peru",
+        roles=(CounterpartyRole.SUPPLIER,),
+        source_refs=("https://example.org/company",),
+    )
+
+
+def linked_evidence(scope=None):
+    return EvidenceItem(
+        evidence_id="EV-001",
+        scope=scope or Scope("GRP-001", business_id="BUS-TIA"),
+        subject_type="counterparty",
+        subject_id="CP-001",
+        claim_key="goods_supply.crude_fish_oil",
+        source_url="https://example.org/company/capabilities",
+        source_name="Company capability page",
+        collected_at="2026-12-19T08:00:00Z",
+        observation="The page states that the company supplies crude fish oil.",
+        polarity=EvidencePolarity.SUPPORTS,
+    )
+
+
+def linked_capability(scope=None, counterparty_id="CP-001"):
+    return CounterpartyCapabilityAssertion(
+        assertion_id="CAPA-001",
+        scope=scope or Scope("GRP-001", business_id="BUS-TIA"),
+        counterparty_id=counterparty_id,
+        family=CapabilityFamily.GOODS_SUPPLY_MANUFACTURE,
+        activity="supplies crude fish oil",
+        claim_key="goods_supply.crude_fish_oil",
+        source_wording="The company states that it supplies crude fish oil.",
+        evidence_ids=("EV-001",),
+    )
+
+
+class IntakeReferenceValidationTests(unittest.TestCase):
+    def test_signal_references_resolve_within_exact_business_scope(self):
+        validate_intake_signal_references(
+            signal(),
+            counterparties=(linked_counterparty(),),
+            capability_assertions=(),
+            evidence_items=(linked_evidence(),),
+        )
+
+    def test_missing_or_cross_business_counterparty_is_rejected(self):
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                signal(), counterparties=(), capability_assertions=(),
+                evidence_items=(linked_evidence(),),
+            )
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                signal(),
+                counterparties=(linked_counterparty(
+                    scope=Scope("GRP-001", business_id="BUS-OTHER"),
+                ),),
+                capability_assertions=(),
+                evidence_items=(linked_evidence(),),
+            )
+
+    def test_cross_business_source_evidence_is_rejected(self):
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                signal(),
+                counterparties=(linked_counterparty(),),
+                capability_assertions=(),
+                evidence_items=(linked_evidence(
+                    scope=Scope("GRP-001", business_id="BUS-OTHER"),
+                ),),
+            )
+
+    def test_capability_reference_must_match_scope_and_signal_counterparty(self):
+        linked_signal = signal(capability_assertion_ids=("CAPA-001",))
+        validate_intake_signal_references(
+            linked_signal,
+            counterparties=(linked_counterparty(),),
+            capability_assertions=(linked_capability(),),
+            evidence_items=(linked_evidence(),),
+        )
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                linked_signal,
+                counterparties=(linked_counterparty(),),
+                capability_assertions=(linked_capability(
+                    scope=Scope("GRP-001", business_id="BUS-OTHER"),
+                ),),
+                evidence_items=(linked_evidence(),),
+            )
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                linked_signal,
+                counterparties=(linked_counterparty(),),
+                capability_assertions=(linked_capability(counterparty_id="CP-OTHER"),),
+                evidence_items=(linked_evidence(),),
+            )
+
+    def test_missing_capability_reference_is_rejected(self):
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                signal(capability_assertion_ids=("CAPA-MISSING",)),
+                counterparties=(linked_counterparty(),),
+                capability_assertions=(),
+                evidence_items=(linked_evidence(),),
+            )
 
 
 if __name__ == "__main__":

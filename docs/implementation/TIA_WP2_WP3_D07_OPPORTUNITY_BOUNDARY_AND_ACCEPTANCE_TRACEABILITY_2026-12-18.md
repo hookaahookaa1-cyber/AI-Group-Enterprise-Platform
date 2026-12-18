@@ -175,3 +175,10 @@ This addendum is a decision-surrogate action, not independent D07 or departmenta
 `DEC-TIA-WP3-WORKFLOW-001` defines the conceptual lifecycle for TIAIntakeSignal: RECEIVED → TRIAGE → RESEARCH → EVIDENCE_REVIEW, with PARKED, READY_FOR_D07_REVIEW, REJECTED and CLOSED_NO_ACTION branches under explicit reason/evidence controls.
 
 This workflow is independent of TradeRequest, Offer and D07 stage lifecycle. READY_FOR_D07_REVIEW is a hand-off only, not an opportunity or promotion. No workflow runtime, task API, permission, persistence or audit implementation is authorized; W1/#521 and D05 policy gates remain open.
+
+
+## 10. D07 linkage decision — 2026-12-19
+
+`DEC-TIA-D07-LINKAGE-001` resolves the conceptual TIA–D07 cardinality: many-to-many through an explicit, versioned, evidence-backed association. The initial link type is CONTRIBUTES_EVIDENCE_TO, meaning only that a TIA signal's evidence may inform a specific existing D07 opportunity. It does not qualify the counterparty or prove demand, availability, commitment or contract.
+
+A capability-only signal remains TIA-only until a D07 OpportunityRecord independently satisfies D07's own required fields and evidence rules. No automatic promotion, merge, synchronization or lifecycle mutation occurs. This does not authorize runtime link implementation or cross-scope access; W1/#521 remains blocking.

@@ -98,3 +98,10 @@ These are requirements only. W1/#521 remains OPEN/BLOCKING; no runtime persisten
 **DEC-TIA-WP3-WORKFLOW-001: APPROVED UNDER OWNER-DELEGATED INTERIM ROLE SUBSTITUTION — CONCEPTUAL WORKFLOW BASELINE ONLY.**
 
 This closes the routine D01-perspective conceptual lifecycle design for TIAIntakeSignal. It does not claim independent D01 assurance, authorize implementation, select retention/deletion policy, or change D07's canonical opportunity lifecycle.
+
+
+## 8. Pure lifecycle implementation follow-through — 2026-12-19
+
+The conceptual state graph in this decision is implemented as a pure function in `src/tia/intake/lifecycle.py` under `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`. It returns a new immutable signal and an in-memory transition-intent containing prior/next version, source/target status, actor, time, reason, evidence references and optional hand-off reference.
+
+This does not persist a transition, create a durable audit event, establish trusted actor identity, provide idempotency/concurrency, or prove a commit. W1/#521 remains blocking for those controls and any workflow API/runtime activation. TIA Operational Acceptance run 50401037348 passed the focused lifecycle tests at the recorded head.

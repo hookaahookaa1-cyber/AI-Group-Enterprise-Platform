@@ -24044,3 +24044,11 @@
 - Merge commit: 41b5308233a2db562a421d25a606c2fb64cd7a1c
 
 <!-- activity-event:pull_request:synchronize:5897257490:ccb430d861fb48acba32157929a5e4c7533d51a2 -->
+
+## 2026-12-18T22:08:15.903Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4d865c1d2ce5` docs(tia): reconcile WP-2 decision packet with category decision
+
+<!-- activity-event:push:4d865c1d2ce5be5625449da982ff7d0a29f18f97 -->

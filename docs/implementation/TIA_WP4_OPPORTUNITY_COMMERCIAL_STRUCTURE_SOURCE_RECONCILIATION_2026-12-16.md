@@ -172,3 +172,14 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain NO
 ## 11. Recommended next step
 
 Obtain the named D05/D06/TIA Data Owner/D07 decisions and resolve the WP-3-to-D07 linkage dependency before runtime design. Once those decisions and W1 contracts are accepted, implement WP-3/WP-4 integrations as one coherent commercial-context batch with one consolidated acceptance suite. Do not infer agency, brokerage, contractual rights, commission entitlement, tax treatment, payable fees or actual revenue.
+
+
+## 12. Delegated WP-4 decision outcomes — 2026-12-19
+
+The routine conceptual decisions prepared by this reconciliation are now recorded under the Owner's DEC-AUTH-004 interim role-substitution direction:
+- `DEC-TIA-WP4-SEMANTICS-001`: D07 canonical opportunity boundary; two-axis TransactionType; directional RelationshipType; operational, non-authorizing TIARole.
+- `DEC-TIA-WP4-RIGHTS-001`: D05 ContractRecord remains authoritative; TIA may only reference it through a future approved integration; no inferred agency/brokerage/exclusivity/authority or duplicate rights lifecycle.
+- `DEC-TIA-WP4-REMUNERATION-001`: non-binding scenario only; no default rates, fee entitlement, tax treatment, payable, invoice or Finance actual.
+- `DEC-TIA-WP4-CONFLICT-ALLOCATION-001`: explicit conflict disclosure/review, no assumed dual representation, participant-level allocation and comparability-only aggregation.
+
+These are assistant interim decision-surrogate records, not independent departmental approvals or professional legal/accounting opinions. No runtime schema, repository, API, calculator, D05/D06 write, external action or production behavior is authorized. W1/#521 and TIA-after-W7 sequencing remain unchanged.

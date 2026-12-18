@@ -24652,3 +24652,11 @@
 - First line: WP-2/WP-3 have moved into the first code slice under DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001. Added immutable CounterpartyCapabilityAssertion, typed dimensions/geography, TIAIntakeSignal with explicit hypotheses, and pure lifecycle transi
 
 <!-- activity-event:comment:7855021333 -->
+
+## 2026-12-18T22:24:48.327Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d495f428be16` docs(tia): record WP2 WP3 domain implementation evidence
+
+<!-- activity-event:push:d495f428be165d51dcfa6f4c87bda0ba41346a0b -->

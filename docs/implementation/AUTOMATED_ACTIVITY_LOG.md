@@ -25094,3 +25094,14 @@
 - First line: Integrated WP-2 → WP-3 scenario added: existing scoped CounterpartyProfile + EvidenceItem → capability assertion → TIAIntakeSignal, then research lifecycle parks the signal because independently supported buyer/problem evidence for D07 is m
 
 <!-- activity-event:comment:7855121512 -->
+
+## 2026-12-18T22:29:18.062Z — PR #1696 synchronize: feat(tia): add WP-2 capability and WP-3 intake domain slice
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a586c8b1b3a3890d4daec0316236afda7902ffd7
+- Base: main
+- Merged: false
+- Merge commit: 6895fc5bb728d27e5b1a0382ce5a018848aba61a
+
+<!-- activity-event:pull_request:synchronize:5897257490:a586c8b1b3a3890d4daec0316236afda7902ffd7 -->

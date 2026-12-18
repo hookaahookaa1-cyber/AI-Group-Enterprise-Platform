@@ -159,6 +159,48 @@ class ProgressiveProductRequirementTests(unittest.TestCase):
             for item in request.product.other_requirements
         ))
 
+    def test_legacy_geography_shadow_attributes_do_not_satisfy_request_geography(self):
+        coal = sample_request(
+            product=ProductRequirements(
+                "Thermal Coal",
+                other_requirements=("tia.requirement.destination_country=Egypt",),
+            ),
+            destination_country=None,
+        )
+        apples = sample_request(
+            product=ProductRequirements(
+                "Polish Apples",
+                other_requirements=("tia.requirement.destination_country=Egypt",),
+            ),
+            destination_country=None,
+        )
+        fish_oil = sample_request(
+            product=ProductRequirements(
+                "Crude Fish Oil",
+                other_requirements=("tia.requirement.origin_countries=Poland",),
+            ),
+            origin_countries=(),
+        )
+
+        self.assertEqual(
+            assess_product_requirements(
+                coal, stage=RequestStage.COMMERCIAL_QUALIFICATION,
+            ).missing_fields,
+            ("destination_country",),
+        )
+        self.assertEqual(
+            assess_product_requirements(
+                apples, stage=RequestStage.COMMERCIAL_QUALIFICATION,
+            ).missing_fields,
+            ("destination_country",),
+        )
+        self.assertEqual(
+            assess_product_requirements(
+                fish_oil, stage=RequestStage.COMMERCIAL_QUALIFICATION,
+            ).missing_fields,
+            ("origin_countries",),
+        )
+
     def test_existing_product_specifications_remain_authoritative(self):
         request = sample_request(
             product=ProductRequirements(

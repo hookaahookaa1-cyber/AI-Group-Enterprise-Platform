@@ -25226,3 +25226,14 @@
 - First line: WP-4 routine conceptual decisions are now resolved under DEC-AUTH-004 role substitution and recorded in PR #1698: DEC-TIA-WP4-SEMANTICS-001 (two-axis TransactionType, directional RelationshipType, operational/non-authorizing TIARole, D07 re
 
 <!-- activity-event:comment:7855151129 -->
+
+## 2026-12-18T22:30:43.927Z — PR #1698 edited: docs(tia): prepare WP-4 commercial structure decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3733e6e6cd97d6a89fd95020e5dfbb05e2bd520c
+- Base: main
+- Merged: false
+- Merge commit: beaf63c3c6d74e33815a43b03147a649414ba0ca
+
+<!-- activity-event:pull_request:edited:5897313778:3733e6e6cd97d6a89fd95020e5dfbb05e2bd520c -->

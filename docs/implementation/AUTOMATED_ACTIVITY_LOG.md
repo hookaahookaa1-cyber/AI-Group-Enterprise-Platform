@@ -24582,3 +24582,11 @@
 - `244133f7d1d7` test(tia): cover intake signal and lifecycle invariants
 
 <!-- activity-event:push:244133f7d1d716d755a93814563211da336de76f -->
+
+## 2026-12-18T22:23:31.776Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d890edbb7704` test(tia): cover capability assertion invariants
+
+<!-- activity-event:push:d890edbb77042f4840126f56717df049b2bfff13 -->

@@ -63,3 +63,8 @@ The pure WP-4 slice is implemented in:
 For code head `c05cf14f5830c6a033d7968448ac1cd64020a70d`, TIA Operational Acceptance run **50402698274: SUCCESS — 82 passed, 1 warning**. The warning is a Node.js URL parser deprecation emitted by tooling. TIA DB2-L and W1 D05 AST checks were not part of this push event; the previous WP-4 run at head `da49b6df57eadaf207fad44bed85dcd14d8d329b` reported both AST census checks SUCCESS. Project Activity Ledger run **50402698269** initially failed after a branch conflict retry followed by a transient GitHub HTTP 500; a failed-job retry was queued. Final Enterprise Batch Acceptance remains skipped by workflow conditions.
 
 This is pure-domain test evidence, not WP-4 runtime/package acceptance, legal/accounting approval, CAP acceptance or production readiness.
+
+
+## 7. Activity-ledger retry result — 2026-12-19
+
+The Project Activity Ledger run `50402698269` was retried after the initial transient GitHub HTTP 500/branch-conflict failure and subsequently completed **SUCCESS**. This closes the activity-ledger recording issue for the tested code head; it does not change the WP-4 package, W1 or production acceptance boundaries.

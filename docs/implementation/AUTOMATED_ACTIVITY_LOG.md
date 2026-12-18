@@ -22110,3 +22110,14 @@
 - First line: WP-5 EvidenceItem/ClaimAssessment field slice opened as Draft PR #1703. It reconciles 12 EvidenceItem and 10 ClaimAssessment top-level fields, enum and timestamp semantics, codecs, PostgreSQL/SQLite schema projections and repository contrac
 
 <!-- activity-event:comment:7851768621 -->
+
+## 2026-12-18T19:57:25.166Z — PR #1703 opened: docs(tia): add Evidence and ClaimAssessment field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0536b02b2205b80c261a1b625e9336c31e1f49a1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5914046452:0536b02b2205b80c261a1b625e9336c31e1f49a1 -->

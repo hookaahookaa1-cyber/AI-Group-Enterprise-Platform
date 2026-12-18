@@ -23910,3 +23910,11 @@
 - Merge commit: 8ac0ff9bfd79ffa7009f9903280156e734514750
 
 <!-- activity-event:pull_request:synchronize:5897257490:eea15f46d70181556476ee47301903f7ed03e1f9 -->
+
+## 2026-12-18T22:06:50.875Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2156a2eb9ea` docs(tia): supersede owner questions with delegated decisions
+
+<!-- activity-event:push:a2156a2eb9eabffb79a13de6ebb9ee1da571fdd1 -->

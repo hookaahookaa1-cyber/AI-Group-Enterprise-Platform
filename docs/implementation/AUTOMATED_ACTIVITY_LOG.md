@@ -23546,3 +23546,11 @@
 - Merge commit: e86594260bcec7c7caf05171da17c83b4c55d8cd
 
 <!-- activity-event:pull_request:edited:5897257490:52cb4ff2987a0877dda333cab5f5d0258343c97d -->
+
+## 2026-12-18T21:34:18.227Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `52cb4ff2987a` docs(tia): add WP-2 specialist decision request packet
+
+<!-- activity-event:push:52cb4ff2987a0877dda333cab5f5d0258343c97d -->

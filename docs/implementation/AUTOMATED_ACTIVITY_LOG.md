@@ -25038,3 +25038,11 @@
 - `f4144ae9cac4` docs(tia): record integrated WP2 WP3 scenario evidence
 
 <!-- activity-event:push:f4144ae9cac46fbb73ca218406adf74eafe32d42 -->
+
+## 2026-12-18T22:28:55.069Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ecdfe687ec6` docs(tia): record integrated WP2 WP3 scenario evidence
+
+<!-- activity-event:push:5ecdfe687ec6ce0c9e75ace07207296b137fe424 -->

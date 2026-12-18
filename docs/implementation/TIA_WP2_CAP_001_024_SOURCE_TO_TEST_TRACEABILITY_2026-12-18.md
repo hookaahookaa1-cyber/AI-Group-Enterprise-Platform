@@ -118,3 +118,27 @@ These decisions resolve preliminary design dependencies only. They do not implem
 `DEC-TIA-WP2-FINANCE-001` establishes the internal scenario boundary for capability quantities and published rates. CAP-005, CAP-011, CAP-012, CAP-013, CAP-014 and CAP-023 must test that missing/incomparable units, periods, sites, methods and attribution remain UNKNOWN; capacity, availability, stock, Offer and financial actuals remain distinct; and no unsupported aggregation or financial inference occurs.
 
 The decision is a design baseline only. No CAP test is passed; D06 independent assurance is not claimed; no accounting, payment, fee or financial commitment is authorized.
+
+
+---
+
+## 10. Non-persistent WP-2/WP-3 domain implementation evidence — 2026-12-19
+
+Decision: `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`.
+
+### Implemented pure domain slice
+- `src/tia/capabilities/models.py`: immutable `CounterpartyCapabilityAssertion`, six bounded `CapabilityFamily` values, source-worded dimensions, raw source values, optional original unit/period/basis/location/resource-holder/conditions, source-precision geography, evidence IDs, assessment states that contain no VERIFIED value, and version/supersession metadata.
+- `src/tia/intake/models.py`: immutable `TIAIntakeSignal`, origin/provenance references, exact Group/Business scope, evidence and existing-record references, source-precision geography, and separately typed hypotheses for buyer segment/problem/demand/quantity/price/solution.
+- `src/tia/intake/lifecycle.py`: pure transition function for the eight approved lifecycle states. It requires actor/reason/time; evidence is required for evidence review and D07 hand-off; a prepared hand-off reference is required for READY_FOR_D07_REVIEW. The returned transition-intent is in-memory only, not a durable audit event or commit receipt.
+- `tests/test_tia_capabilities.py` and `tests/test_tia_intake.py`: focused positive/negative model and lifecycle tests.
+
+### Exact CI evidence
+For head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`:
+- TIA Operational Acceptance run **50401037348 / run 126: SUCCESS**; the job executed the two new test modules together with the existing TIA request/API/operational/reporting acceptance set.
+- TIA DB2-L AST Census run **50401037326: SUCCESS**.
+- Project Activity Ledger PR run **50401037349: SUCCESS**.
+- W1 D05 AST Audit Producer Census run **50401037301: IN PROGRESS** at the last check.
+- Final Enterprise Batch Acceptance run **50401037378: SKIPPED** by workflow conditions.
+
+### Acceptance status — unchanged
+The successful TIA workflow proves the selected test command passed at this head. It does **not** mean CAP-001–CAP-024 passed. In particular, persistence, evidence-reference integrity, profile/counterparty cross-record scope, version concurrency, idempotency, durable audit, authorization, cross-Business isolation, recovery, D07 linkage and operational pilot acceptance remain unimplemented/unaccepted. Existing and new tests are domain/foundation evidence only.

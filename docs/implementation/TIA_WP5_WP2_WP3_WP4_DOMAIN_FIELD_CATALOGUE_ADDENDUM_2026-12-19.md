@@ -146,3 +146,8 @@ Source: `src/tia/provenance/models.py`. Every field below is BUSINESS_CONFIDENTI
 | ReportLineageLink | Report/section/source-record IDs, source record kind/version, evidence IDs, source observed time, snapshot generation time, explicit lineage-gap note | Immutable report snapshot lineage; no live refresh or claim of currentness |
 
 These are pure in-memory value objects. They do not query repositories or verify that referenced IDs exist. D03 evidence appraisal, exact-scope service authorization, persisted referential integrity and durable audit remain future acceptance requirements under W1.
+
+
+## 12. Provenance test evidence — 2026-12-19
+
+TIA Operational Acceptance run `50403820866` completed SUCCESS with **94 passed, 1 warning** at code head `c4cd101843bda04c1cd0393b9aacd6b9c9d0b595`, including the new `tests/test_tia_provenance.py` module. Project Activity Ledger run `50403820823` completed SUCCESS. These tests prove only pure value-object invariants; no persisted lineage, source-ID lookup, API, permission or durable audit is accepted.

@@ -24314,3 +24314,14 @@
 - `431d8650e6ee` docs(tia): decide capability signal to D07 linkage model
 
 <!-- activity-event:push:431d8650e6ee31854e82d6364131efad888c4451 -->
+
+## 2026-12-18T22:11:02.492Z — PR #1696 synchronize: docs(tia): reconcile WP-2 capability and WP-3 intake decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 431d8650e6ee31854e82d6364131efad888c4451
+- Base: main
+- Merged: false
+- Merge commit: 791bdbe5e13474ed2fe5e96e3619feaa348a62c4
+
+<!-- activity-event:pull_request:synchronize:5897257490:431d8650e6ee31854e82d6364131efad888c4451 -->

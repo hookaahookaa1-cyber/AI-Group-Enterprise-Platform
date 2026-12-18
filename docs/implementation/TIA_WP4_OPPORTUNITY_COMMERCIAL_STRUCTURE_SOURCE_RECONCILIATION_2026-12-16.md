@@ -183,3 +183,10 @@ The routine conceptual decisions prepared by this reconciliation are now recorde
 - `DEC-TIA-WP4-CONFLICT-ALLOCATION-001`: explicit conflict disclosure/review, no assumed dual representation, participant-level allocation and comparability-only aggregation.
 
 These are assistant interim decision-surrogate records, not independent departmental approvals or professional legal/accounting opinions. No runtime schema, repository, API, calculator, D05/D06 write, external action or production behavior is authorized. W1/#521 and TIA-after-W7 sequencing remain unchanged.
+
+
+## 13. WP-4 pure domain implementation and validation — 2026-12-19
+
+The conceptual decisions are now represented by a pure non-persistent domain slice under `DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001`. It preserves independent TransactionStructure and SupplyCommitmentPattern, participant-scoped directional relationships, operational/non-authorizing TIARole assertions, opaque D05 contract references, non-binding remuneration scenarios, factual conflict disclosures and source-level participant allocations.
+
+The model does not calculate fees, infer rights, establish legal clearance, create D05/D06/D07 records or aggregate participant quantities. TIA Operational Acceptance run 50402698274 passed (82 passed, 1 warning) at code head `c05cf14f5830c6a033d7968448ac1cd64020a70d`. This is not integrated WP-4 package acceptance; W1 and the W0–W7/TIA-after-W7 sequence remain unchanged.

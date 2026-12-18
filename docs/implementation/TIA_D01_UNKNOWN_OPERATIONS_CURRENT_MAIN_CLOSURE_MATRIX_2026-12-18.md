@@ -3,7 +3,7 @@
 **Date:** 2026-12-18  
 **Baseline:** restored `main` at `36c72f04ecc13e15b2d22696cc8cd2566838da3b`  
 **Status:** INTERNAL SOURCE RECONCILIATION — NOT A D01 ACCEPTANCE / NO RUNTIME AUTHORIZATION  
-**Related:** #521, #1358, #455; D01-W1-A9-001; D02 PR #1257; D02 consolidated review PR #1286; D02 adapter review PR #1288; EC-08 D02 ledger PR #1711.
+**Related:** #521, #1358, #455; D01-W1-A9-001; D02 PR #1257; D02 consolidated review PR #1286; D02 adapter review PR #1288; D02 current-main delta PR #1714; EC-08 D02 ledger PR #1711.
 
 > This document separates already-implemented bounded ToolBroker sequencing from the remaining operational ownership, durable evidence, and cross-domain acceptance requirements. It does not create a new queue, service, state model, operator authority, SLA, or production procedure.
 
@@ -26,7 +26,7 @@ This is bounded source-level implementation evidence, consistent with D01-W1-A9-
 | D01 UNKNOWN business/audit review (9 Dec) | Business effect, invocation ledger, reconciliation case, audit delivery and operator resolution are separate facts. | Accepted persisted schema or operational service. |
 | D01/D02 A9 implementation gate (12 Dec, current-main revalidation 14 Dec) | Current source has independent attempts and ALREADY_UNKNOWN stop behavior. | Durable hook/case acknowledgement, stable EC-08 audit identity, exact event confirmation, production restart recovery. |
 | D02 PR #1257 | Generic append/ack semantics selected for fresh Architecture/Security review: stable identity abstraction, versioned immutable equality, staged UoW receipt, COMMITTED/REJECTED/UNKNOWN, exact lookup outcomes, transaction ownership. | Cross-domain acceptance, production implementation or EC-08 producer mapping. |
-| D02 PR #1288 | Identifies SQLite reference adapter gaps: begin/lock rejection without exact absence proof; caller-UoW transaction/staged tracking loss; process-local staged resolution; conflict collapsed into rejection. | Conformant reference adapter or production adapter acceptance. |
+| D02 PR #1288 and current-main delta PR #1714 | PR #1288 recorded four SQLite reference-adapter gaps on its earlier baseline. PR #1714 reconciles current main: all four have source/test-presence corrections (UNKNOWN on begin failure; caller-UoW error retains reference; staged receipt exact read-back after restart; conflict remains CONFLICT). | The PR #1288 findings are historical, not current-main defects. PR #1714 identifies the narrower remaining opaque-string UoW reference/receipt trust boundary and adapter-specific NOT_FOUND_COMPLETE proof obligation. Neither PR establishes production adapter or cross-domain D02 acceptance. |
 | D04-W1-EC08-002 / D05-W1-FND061-001 | Bounded event minimization and actor/effect treatment for exact EC-08 row. | Generic D01 operational lifecycle, witness bridge or complete source/scope census. |
 
 ## 3. Current source facts and operational consequences
@@ -53,7 +53,7 @@ An exception or a `None` return cannot prove that a case is absent or committed.
 
 `ToolAuditSink.record_attempt` returns `None`. `FoundationRegistryToolAuditSink` uses legacy `append_audit`, generates a new random `tia-audit:{uuid}` event ID per call, and has no exact-event lookup. Therefore a timeout/exception cannot be classified as definite rejection, and an ambiguous retry cannot safely mint a new event identity.
 
-The deterministic append/ack semantics in D02 PR #1257 are the generic design basis, but the ToolBroker adapter, final EC-08 immutable projection, transaction owner, exact primary read-back and complete-history/failure-domain evidence remain unaccepted.
+The deterministic append/ack semantics in D02 PR #1257 are the generic design basis, but the ToolBroker adapter, final EC-08 immutable projection, transaction owner, exact primary read-back and complete-history/failure-domain evidence remain unaccepted. The four SQLite reference-adapter findings from the earlier PR #1288 baseline are corrected in current main as source/test-presence findings (tracked in PR #1714); this does not make the legacy ToolBroker sink conformant.
 
 ### 3.4 Business effect and usage/settlement
 
@@ -90,7 +90,7 @@ The test plan's presence is not proof the tests ran. SQLite reference tests are 
 ## 6. Dependency-ordered closure
 
 1. **D01:** decide the operational owner, queue/escalation, inspection/resolution and restart-recovery procedures in §4.
-2. **D02:** close exact EC-08 branch/event mapping, hook result and append receipt contracts, identity/preimage, exact read-back and caller error semantics; reconcile current adapter defects from PR #1288.
+2. **D02:** close exact EC-08 branch/event mapping, hook result and append receipt contracts, identity/preimage, exact read-back and caller error semantics; consume the current-main constraints and remaining ownership/completeness proof obligations recorded in PR #1714 (rather than treating the four historical PR #1288 findings as still open).
 3. **D04:** accept case/audit receipt fields, provenance, minimization, retention and operator-access records.
 4. **D05:** close exact actor, effect, scope and witness dispositions for the reachable producer paths; preserve UNKNOWN where attribution is not provable.
 5. **Foundation + Architecture/Security:** accept concrete transaction ownership, durable receipt/read-back, completeness, restart behavior and common-mode failure boundaries.
@@ -102,6 +102,7 @@ The test plan's presence is not proof the tests ran. SQLite reference tests are 
 - TIA DB2-L / #1358 remains OPEN.
 - TIA production integration / #455 remains gated.
 - PR #1711 is a separate EC-08 D02 documentation reconciliation; it is not D01 operational acceptance.
+- PR #1714 reconciles the current-main SQLite reference adapter against PR #1288; it does not migrate the legacy ToolBroker sink or authorize producer wiring.
 - No runtime, API, schema, migration, permission, credential, provider, transaction, retention, deployment, production, external communication or financial action is changed or authorized here.
 - No tests were executed for this documentation-only matrix.
 

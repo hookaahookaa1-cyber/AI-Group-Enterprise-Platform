@@ -190,3 +190,25 @@ A decision is not complete merely because a PR merges or CI passes. The decision
 - The 8-file documentation PR remains draft and unmerged; its CI/mergeability state does not satisfy these decisions.
 
 **Recommended sequence:** obtain EMP-001's explicit WP-3 record/SoR and lifecycle decision; obtain D05's field-level classification/retention/purpose decisions with source-owner input; obtain D03's evidence/freshness methodology; obtain D07's capability-led representation and link decision; then let D02 map only the accepted contract to W1 technical controls and integrated acceptance tests. No one approval substitutes for the others.
+
+
+---
+
+## 13. Delegated decision update — 2026-12-19
+
+**Superseding decision:** `DEC-TIA-WP3-INTAKE-001` records the conceptual/domain decision under the Owner-approved interim role-substitution authority (DEC-AUTH-004), with the assistant acting transparently as the unstaffed EMP-001/D01/D07 decision surrogate for routine internal matters.
+
+The following earlier open statements are superseded only to the extent stated:
+- Section 3's aggregate/SoR choice is no longer undecided: select a separate bounded conceptual `TIAIntakeSignal` as the TIA intake-signal SoR. This is not a runtime class/table or persistence authorization.
+- Section 10's WP-3 aggregate-vs-extension decision is APPROVED UNDER DELEGATION — conceptual/domain scope only.
+- The D07 boundary is confirmed: D07 OpportunityRecord remains the canonical Group opportunity identity/lifecycle; no automatic TIA-to-D07 creation, promotion, merge, synchronization or stage transition.
+
+The following remain OPEN or BLOCKED:
+- D05 field-level classification, privacy/legal basis, legal interpretation, retention, legal hold, archive/deletion and professional legal determinations.
+- Source-specific collection/retention/transfer rights and any external provider or cross-border transfer.
+- Numeric freshness thresholds or universal TTLs; unknown/incomparable timestamps remain UNKNOWN.
+- Detailed D07 representation/link cardinality and promotion contract beyond the no-automatic-promotion boundary.
+- D02 runtime schema, persistence, access, audit, recovery and enforcement pending W1/#521 and applicable DB2-L controls.
+- WP-2/WP-3 integrated acceptance evidence; GOV-01–GOV-12 remain NOT PASSED.
+
+This is an interim assistant decision-surrogate record, not an independent departmental review or legal/professional sign-off. It creates no identity, permission, runtime activation, provider, external communication, spend or production authorization.

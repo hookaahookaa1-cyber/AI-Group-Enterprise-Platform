@@ -142,3 +142,14 @@ For head `f82d6771e40bc4095afcbd97d0cc8be6cf132467`:
 
 ### Acceptance status — unchanged
 The successful TIA workflow proves the selected test command passed at this head. It does **not** mean CAP-001–CAP-024 passed. In particular, persistence, evidence-reference integrity, profile/counterparty cross-record scope, version concurrency, idempotency, durable audit, authorization, cross-Business isolation, recovery, D07 linkage and operational pilot acceptance remain unimplemented/unaccepted. Existing and new tests are domain/foundation evidence only.
+
+
+## 11. In-memory cross-record validation evidence — 2026-12-19
+
+The non-persistent domain slice now includes two deterministic validators:
+- WP-2 validates that the supplied CounterpartyProfile ID and exact Scope match the capability assertion, and that every supplied EvidenceItem reference matches exact Scope, counterparty subject and claim key.
+- WP-3 validates that supplied counterparty, capability-assertion and source-evidence references exist in the supplied in-memory record sets and match the signal's exact Group/Business scope; a linked capability assertion must refer to a counterparty listed on the signal.
+
+Tests cover valid references, missing references, mismatched counterparty, claim key mismatch and cross-Business records. TIA Operational Acceptance run **50401410265** at code head `90af637a35f2529086b57b2ebabc6bbdfd08946e` completed **SUCCESS: 99 passed, 1 warning**.
+
+These are in-memory reference checks, not repository lookups, service authorization, database constraints, persisted referential integrity or cross-Business access-control proof. CAP-001–CAP-024 remain NOT PASSED as integrated acceptance.

@@ -22550,3 +22550,13 @@
 - `8d7ebe74b574` docs(tia): pin DB2-L reconciliation to restored main head
 
 <!-- activity-event:push:8d7ebe74b57478dc464d68ee016a07fcc222ac77 -->
+
+## 2026-12-18T20:21:06.844Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7852280327
+- First line: Consolidated current-main documentation is now in Draft PR #1710: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1710
+
+<!-- activity-event:comment:7852280327 -->

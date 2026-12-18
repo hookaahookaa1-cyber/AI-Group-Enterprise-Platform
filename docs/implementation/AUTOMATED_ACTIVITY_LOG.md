@@ -25878,3 +25878,11 @@
 - `43ea147052b9` docs(tia): extend WP5 classification to provenance fields
 
 <!-- activity-event:push:43ea147052b9557080e8c866d6d4fe5a0ad0e2c5 -->
+
+## 2026-12-18T22:42:42.810Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f44377a66ffc` docs(tia): add provenance field inventory to WP5 catalogue
+
+<!-- activity-event:push:f44377a66ffc745cdee7b4b1b151ef5ff4768091 -->

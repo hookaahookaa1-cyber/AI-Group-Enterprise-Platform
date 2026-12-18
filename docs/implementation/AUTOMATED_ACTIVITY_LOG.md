@@ -22919,3 +22919,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50383396941:1:skipped -->
+
+## 2026-12-18T20:37:22.727Z — PR #1711 edited: docs(tia): reconcile EC-08 D02 decision dependencies
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 377c2d1e2270e01b2dec44ad9a85df12d1e3b570
+- Base: main
+- Merged: false
+- Merge commit: 2eb7abc9b191e3db86e3bdf5bfbc71eedcfe6002
+
+<!-- activity-event:pull_request:edited:5914487453:377c2d1e2270e01b2dec44ad9a85df12d1e3b570 -->

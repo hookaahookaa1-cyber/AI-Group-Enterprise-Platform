@@ -6032,3 +6032,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5925269637:f42be8a45dfd9ef53c74f4f57629e3ad842df72f -->
+
+## 2026-12-19T15:53:30.462Z — PR #1755 closed: docs: record W1 denial ack-loss evidence and preserve WP2 CAP status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f42be8a45dfd9ef53c74f4f57629e3ad842df72f
+- Base: main
+- Merged: true
+- Merge commit: 4ff6037e098066cb88e7411752ecf507cbccf4a2
+
+<!-- activity-event:pull_request:closed:5925269637:f42be8a45dfd9ef53c74f4f57629e3ad842df72f -->

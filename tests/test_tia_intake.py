@@ -340,6 +340,23 @@ class IntakeReferenceValidationTests(unittest.TestCase):
                 evidence_items=(linked_evidence(),),
             )
 
+    def test_capability_assertion_requires_its_exact_evidence_in_signal(self):
+        linked_signal = signal(capability_assertion_ids=("CAPA-001",))
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                linked_signal,
+                counterparties=(linked_counterparty(),),
+                capability_assertions=(linked_capability(),),
+                evidence_items=(),
+            )
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                signal(capability_assertion_ids=("CAPA-001",), source_evidence_ids=("EV-OTHER",)),
+                counterparties=(linked_counterparty(),),
+                capability_assertions=(linked_capability(),),
+                evidence_items=(linked_evidence(),),
+            )
+
     def test_missing_capability_reference_is_rejected(self):
         with self.assertRaises(IntakeReferenceError):
             validate_intake_signal_references(

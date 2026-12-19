@@ -6823,3 +6823,13 @@
 - `0ccb40485554` docs(w1): propose unified workload auth attempt and scope contract
 
 <!-- activity-event:push:0ccb404855548d72eec5f571a644531cd7114242 -->
+
+## 2026-12-19T17:17:59.930Z — PR #1756 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1756#issuecomment-7871329108
+- First line: Added matrix §13 in commit `0ccb404855548d72eec5f571a644531cd7114242`: comparative Option A/B/C/D evaluation; preferred-for-review candidate is caller-held opaque attempt handle (A), with TIA's already durable worker attempt ID (D) supplied
+
+<!-- activity-event:comment:7871329108 -->

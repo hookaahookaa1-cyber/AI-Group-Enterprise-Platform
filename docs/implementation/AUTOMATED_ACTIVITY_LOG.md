@@ -4715,3 +4715,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50434346778:1:skipped -->
+
+## 2026-12-19T02:54:11.485Z — PR #1743 opened: docs(tia): consolidate WP5 source traceability packets
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b222a5d9d68ca9e886b9561d0084c5334d39208d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5918619911:b222a5d9d68ca9e886b9561d0084c5334d39208d -->

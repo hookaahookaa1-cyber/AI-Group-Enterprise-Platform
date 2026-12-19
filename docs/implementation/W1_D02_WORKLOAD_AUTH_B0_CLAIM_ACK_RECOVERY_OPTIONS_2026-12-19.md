@@ -64,3 +64,15 @@ If no durable caller exists, the honest state after lost claim response remains 
 **No existing caller-correlated claim receipt was found. Option A is the only candidate carried forward, conditional on identifying an already-governed durable caller; no such source is established by this review.** B is unsafe under concurrent worker processes; C is semantically wrong; D needs key/generation decisions; E duplicates state. No implementation option is selected or authorized.
 
 Documentation-only. No source, tests, schema, migration, API, worker, credential, runtime, retention, incident/hold or production behavior changed. No tests were run. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+## 7. PostgreSQL lost-claim-COMMIT-ack characterization evidence
+
+PR #1757 adds the test-only case `test_claim_commit_ack_loss_preserves_unknown_lease_without_replay` in `tests/test_tia_postgres_agent_task_store.py`. On exact head `c0db641c3b42ea44f75fb398899fa7c6a78ca60e`, the TIA PostgreSQL Persistence Conformance workflow `50521733401` completed SUCCESS with **554 passed** (17.63 seconds). The DB2-L AST Census `50521733405` and Project Activity Ledger `50521733428` also completed SUCCESS. Final Enterprise Batch Acceptance Tests `50521733418` was SKIPPED and is not a passing result.
+
+The new test injects a lost acknowledgement after the underlying PostgreSQL claim transaction commits. It verifies that the caller receives no lease, while the durable task row remains IN_PROGRESS with one attempt, claim token, expiry and `last_attempt_id`; exactly one matching `claimed` event exists. After expiry, the next claim does not reissue the lease and instead moves the task to `NEEDS_REVIEW` with `LEASE_EXPIRED_OUTCOME_UNKNOWN`, preserving the event sequence `claimed` then `lease_expired_outcome_unknown`.
+
+**What this evidence establishes:** the existing PostgreSQL task-store behavior under this injected post-COMMIT acknowledgement loss and its conservative expiry classification, for this tested path.
+
+**What it does not establish:** caller-correlated pre-claim intent, exact same-intent lease/token recovery, process-restart recovery, authoritative absence after rollback, SQLite/PostgreSQL parity for this new fault case, a durable supervisor, operator reconciliation/incident ownership, or D01 acceptance. The test does not change the option comparison in §3–§6: no option is selected or authorized.
+
+Evidence is test-only and exact-head scoped. PR #1757 remains open/draft at the time of this note; PR #1756 remains an unmerged design worksheet. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

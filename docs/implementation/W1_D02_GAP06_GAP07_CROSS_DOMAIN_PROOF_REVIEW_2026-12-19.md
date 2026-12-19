@@ -236,3 +236,44 @@ For Task Output itself, whether its current digest and evidence-reference count 
 Where earlier sections describe “fingerprint preimage and `reason` treatment” as wholly OPEN, read that as referring only to any **new source-specific or cross-domain preimage** not already covered by the D04/D05 metadata guardrail. The bounded Foundation witness rule is already decided: `reason` and its digest are excluded by default. Similarly, GAP-07's design requirements (pinned snapshot, stable cursor, deterministic order, count/root/terminal proof and read-only use) are already approved as guardrails; the per-source adapter/API and conformance evidence remain open.
 
 **Net status unchanged:** GAP-06 and GAP-07 remain OPEN because source-specific mappings, exact scope authority, production compositions/adapters and required evidence are not complete. W1/#521 and DB2-L/#1358 remain OPEN. No fresh review, implementation acceptance, production authorization or phase-gate closure is claimed.
+
+
+## 11. GAP-07 Foundation history versus exact-event confirmation — current-main source trace
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`. Inspected `src/group_foundation/repository.py`, `src/group_foundation/sqlite_repository.py`, `src/group_foundation/postgres_audit_store.py`, `src/group_foundation/application.py`, `src/tia/agents/reconciliation_outbox.py` and `src/tia/agents/model_usage_audit.py`.
+
+### 11.1 Two different read contracts — do not conflate
+
+| Read path | Current source behavior | What it proves | What it does not prove |
+|---|---|---|---|
+| `lookup_audit_event(expected)` — SQLite | Requires a valid event ID and an idle connection; reads by exact event ID; returns FOUND_EXACT, FOUND_CONFLICT, NOT_FOUND_COMPLETE or UNKNOWN_INCOMPLETE. | Exact event identity/content comparison; NOT_FOUND_COMPLETE is based on the unique event-ID lookup when the local query succeeds. | Full-history enumeration, a retained interval, snapshot token, cursor or complete stream manifest. |
+| `lookup_audit_event(expected)` — PostgreSQL | Reads by exact event ID on the primary; rejects read-replica use; returns UNKNOWN_INCOMPLETE for active caller transaction or lookup failure; returns exact/conflict/not-found statuses. | Authoritative primary exact-event confirmation, including explicit UNKNOWN when lookup is not authoritative/available. | Full-history enumeration or proof that all source producers/events are covered. |
+| `list_audit_events(filters)` — SQLite | Applies optional correlation/resource filters and returns every matching row ordered by occurred_at and rowid. No page/cursor/snapshot/completeness result. | A filtered query result at the time of that query. | Stable snapshot across pages/restarts, high-water bound, count/root/terminal proof, or a machine-verifiable completeness assertion. |
+| `list_audit_events(filters)` — PostgreSQL | Applies optional correlation/resource filters and returns every matching row ordered by occurred_at plus deterministic tie-break fields. No page/cursor/snapshot/completeness result. | Chronologically ordered filtered rows from that query. | Stable snapshot across pages/restarts, high-water bound, count/root/terminal proof, or a machine-verifiable completeness assertion. |
+
+**Finding:** exact-event confirmation and complete-history enumeration are separate capabilities. The former now has a typed status contract in the SQLite/PostgreSQL adapters; the latter remains insufficient for GAP-07. A successful exact lookup must not be presented as complete stream coverage, and an unbounded list result must not be promoted to a pinned complete snapshot.
+
+### 11.2 TIA relay call-site alignment
+
+1. `ReconciliationOutboxRelay` constructs a deterministic Foundation event ID from its source outbox ID. On append exception it calls `list_audit_events(resource_type, resource_id)`, filters the result by event ID and exact dataclass equality, and acknowledges the source only after that match. Failure leaves the source pending. This is conservative with respect to acknowledgement, but it does not use the Foundation exact-event lookup contract.
+2. `SQLiteModelUsageAuditOutboxRelay` similarly calls `list_audit_events(resource_type, resource_id)` in `_confirm_existing`, filters by event ID and compares all immutable event fields. A missing list result returns false; the relay then attempts append or leaves the source pending after failure. This does not establish a complete history read.
+3. Both relays therefore have a candidate source-stable outbox identity and exact expected event content, but their current confirmation path is list-based. The presence of `lookup_audit_event` in the Foundation repository protocol is not evidence that these relays use it.
+4. The model-usage relay's actor resolver and frozen `foundation_actor_id` are source-level identity safeguards. They do not replace source event identity, source scope proof, a typed append receipt or GAP-07 enumeration evidence.
+5. No runtime code is changed by this review. Any future relay alignment must be a separately reviewed implementation slice with adapter compatibility, caller transaction/idle-connection behavior, conflict/UNKNOWN handling, restart tests and source acknowledgement ordering.
+
+### 11.3 Scope-key mapping boundary
+
+- Foundation's access-control helper `scope_key(business_id)` constructs only `business:<id>`; the registry's authorization snapshot independently derives Business, Company or Group keys from a typed `Scope`.
+- The TIA reconciliation and model-usage relays construct `business:<business_id>` from their own source rows. That is a direct source-field mapping for those bounded Business-scoped rows, not a general resolver for arbitrary opaque Foundation `scope_key` values.
+- The inspected source does not establish an authoritative, bidirectional resolver for every historical `scope_key` into a validated Group/Company/Business tuple. String prefix parsing or trusting a caller-supplied scope string would not establish that authority.
+- For each future cross-domain row, retain the typed source scope tuple and prove its relation to the Foundation target scope using an authoritative registry lookup in the same reviewed authorization boundary. If the source has only an opaque key and no authoritative resolver, classify scope as UNKNOWN / NOT_PROVABLE and fail closed.
+
+### 11.4 Required GAP-07 / GAP-06 evidence updates
+
+- GAP-07 must keep two explicit evidence tracks: (A) exact-event lookup for append/ack recovery; (B) complete bounded enumeration for producer/history coverage. Neither substitutes for the other.
+- For complete enumeration, the future source contract still needs a pinned snapshot/high-water, deterministic total order, authenticated bound cursor, stable retained interval, page count, total count, ordered digest/root, terminal proof, expiry/restart behavior and explicit COMPLETE/PARTIAL/UNKNOWN result.
+- For exact-event recovery, require the expected source event ID and immutable content; accept only FOUND_EXACT; classify FOUND_CONFLICT as quarantine; classify UNKNOWN_INCOMPLETE as UNKNOWN; treat NOT_FOUND_COMPLETE only as evidence to retry the same identity under the approved source protocol, never as permission to mint a replacement ID.
+- Existing relays' list-based confirmation is a source-level implementation gap to assess in a later code work package. This document does not approve or implement that change.
+- No new D05 policy inclusion, D04 fingerprint preimage, shared event schema, source scope authority, retention rule, adapter API, runtime composition or production behavior is approved here.
+
+**Disposition:** GAP-07 remains OPEN. Foundation has a bounded exact-event lookup contract, but no complete-history enumeration contract. The TIA relay callsites inspected do not yet consume the exact-event lookup method. GAP-06 scope mapping remains source-specific; the Business-key construction in these two relays does not resolve arbitrary opaque Foundation scope keys. W1/#521 and DB2-L/#1358 remain OPEN.

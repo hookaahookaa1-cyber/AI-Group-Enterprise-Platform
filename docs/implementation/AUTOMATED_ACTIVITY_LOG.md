@@ -6440,3 +6440,13 @@
 - First line: ## WA-01–WA-05 source evidence crosswalk added
 
 <!-- activity-event:comment:7871000764 -->
+
+## 2026-12-19T16:57:49.457Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7871001213
+- First line: TIA W1 update — PR #1756 now contains a source-grounded WA-01–WA-05 crosswalk (commit `13b0fd707ce1edb09a1e06d4fc76376f791f9d36`). It distinguishes the replay key from a stable attempt handle, documents current credential/claims minimizatio
+
+<!-- activity-event:comment:7871001213 -->

@@ -188,3 +188,12 @@ The WP5 provenance package includes three coverage gates:
 - Report: every section requires one or more source-lineage links or an explicit surfaced gap; every section EvidenceItem must be included in the section's lineage mapping.
 
 TIA Operational Acceptance run `50405198870`: **132 passed, 1 warning**, code head `c83f88385df7492408d621814a72023f43e94cb0`. Project Activity Ledger run `50405198854`: SUCCESS. No persisted coverage enforcement is implemented.
+
+
+## 17. Report lineage source-register limitation — 2026-12-19
+
+The current `TIAReport` snapshot exposes typed source-ID registers for request, discovery candidate, counterparty, offer, verification check, analysis and risk review. It does not expose typed registers for operational assessments or identity links, nor a general arbitrary-source register.
+
+Accordingly, `validate_report_lineage_link` cannot establish membership of an `OPERATIONAL_ASSESSMENT`, `IDENTITY_LINK` or `OTHER` source ID from evidence-list membership alone. Those source kinds require an explicit lineage-gap note surfaced in the report's limitations or open items. This is deliberately fail-closed: an EvidenceItem reference is not proof that an unregistered source-record ID belongs to the report snapshot.
+
+This is an in-memory validation constraint only. It does not add report fields, persistence, repository lookup or API behavior.

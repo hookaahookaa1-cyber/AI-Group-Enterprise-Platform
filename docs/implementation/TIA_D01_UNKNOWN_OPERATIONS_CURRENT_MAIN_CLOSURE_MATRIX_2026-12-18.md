@@ -122,3 +122,17 @@ This confirms a concrete UNKNOWN outcome for the Foundation workload-auth path. 
 PR #1723's bounded denial matrix covers unmapped subject, inactive binding, role/assignment mismatch, human workforce binding presented as virtual agent, and success-audit append failure rollback. It does not establish the complete invalid issuer/audience/expiry/identity/assignment matrix or denial-audit append-failure recovery.
 
 **Disposition:** D01 operational closure remains OPEN. Existing ToolBroker A9 sequencing evidence remains bounded to its exact action path; the new Foundation workload-auth test is characterization only and does not close the operational ownership, alerting, escalation, same-identity recovery, process-loss or restore requirements.
+
+
+## Current-main addendum — Foundation workload-auth UNKNOWN scenarios (19 December 2026)
+
+The PostgreSQL test-only work in PRs #1726, #1730, #1732, #1734, #1735 and #1738 now characterizes the following workload-auth outcomes:
+
+- **Success transaction commit-ack loss:** session + success audit committed; caller receives an exception before trusted context/session ID; replay marker remains; blind retry is denied.
+- **Denial append rejected before commit:** no denial audit or session; raw sink exception escapes; replay marker remains if already consumed by the validation stage.
+- **Denial audit committed but acknowledgement lost:** denial audit exists; replay marker remains; no session; caller receives OperationalError instead of AccessDeniedError; no caller-visible event ID/typed receipt.
+- Failure injection covers all three observed denial actions and underlying validation causes including verifier exception, malformed claims, issuer/audience mismatch, expiry, future timestamps, excessive lifetime, missing credential ID/credential, duplicate replay, unmapped subject, principal denial and assignment denial.
+
+These tests do not create a production UNKNOWN state, quarantine/incident record, trusted incident API, alert, same-identity status/read-back, process-loss recovery or operational runbook acceptance. The random per-call event ID and generic target do not give the caller a stable recovery handle.
+
+**D01 disposition:** use the D01 draft scenario in §14 of `D01_W1_AUDIT_ACKNOWLEDGEMENT_QUARANTINE_INCIDENT_STATE_MODEL_DRAFT.md` as a bounded operational-handling proposal only. Named owner/on-call route, alert transport, severity/SLA, escalation, retry limits and restore/restart drills remain NOT ESTABLISHED. D01/#521 and DB2-L/#1358 remain OPEN; production/#455 remains gated. No runtime/schema/API/permission/credential/provider/retention/deployment change is authorized.

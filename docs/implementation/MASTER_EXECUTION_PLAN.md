@@ -4143,3 +4143,43 @@ The portable API and TIA worker process entrypoints are already implemented: `ai
 ## Execution closeout — TIA request-create idempotency (17 December 2026)
 
 PR #1665 merged to main as `907f633d06437f75275c2aa344a00355a99391e1`, after reconstructing the useful scoped-idempotency increment from unsafe PR #1664 onto a clean main-based branch. The old PR was closed without merge because its final commit deleted 1,354 files / 277,285 lines. The clean PR changed seven intended files only. It adds opt-in, actor-and-exact-scope-bound `tia.request.create` idempotency, versioned payload fingerprinting, deterministic 128-bit request IDs, exact replay/conflict behavior and nested-savepoint recovery while preserving the staged authorization receipt. Raw key/digest are not stored; no schema migration, permission or production activation was added. All six exact-head workflows passed (run IDs in Owner checkpoint Section 19). No post-merge push workflow was returned; post-merge CI is not claimed. This increment does not close W0, W1/#521, DB2-L/#1358 or TIA Production/#455. Next dependency-safe action remains targeted W1 factory/identity/permission mapping and denial durability/recovery; production composition/deployment stays gated.
+
+
+## W1 continuation — current-main GAP-06/GAP-07 cross-domain proof review (19 December 2026)
+
+- Baseline: `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`; documentation work branch: `tia/w1-d02-d05-gap06-gap07-contract-proof-review-2026-12-19`.
+- Added `docs/implementation/W1_D02_GAP06_GAP07_CROSS_DOMAIN_PROOF_REVIEW_2026-12-19.md` as a D02 internal synthesis / review packet. It consolidates the current-main D05 schema-v5 AST census, the 11-port inventory and D05-W1-SOURCE-PORT-002 boundaries, GAP-06 source-specific mapping requirements, GAP-07 snapshot/cursor/count/root/terminal proof requirements, and D01/D04 constraints.
+- No new policy class or port inclusion is created. Only the five exact Task Output actions remain included by the existing bounded D05 decision; WorkloadExchange remains deferred; task creation/transition/handoff/OperationsRead/EvaluationRun remain not included by that decision; the four workforce/talent profile/matching ports remain unclassified.
+- Key proof gaps remain: 38 injected `require_scope` bindings unproven; no production composition proven for the 11 injected audit ports; no accepted fingerprint preimage/`reason` treatment; no authoritative opaque Foundation `scope_key` resolver; no Foundation snapshot/high-water/cursor/completeness contract; D01 durable denial visibility/quarantine/recovery and D04 source-specific lifecycle review remain open.
+- This is documentation-only and explicitly DRAFT / NOT ACCEPTED. No runtime, API, schema, migration, permission, identity, credential, provider, retention, deployment, production activation or phase-gate change.
+- Next: obtain/record bounded source-specific review dispositions for the exact open D05/D04/Architecture-Security questions; only then prepare any implementation proposal. GAP-06, GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+### TaskOutputAuditSink five-action source-row appendix — 19 December 2026
+
+- Extended `W1_D02_GAP06_GAP07_CROSS_DOMAIN_PROOF_REVIEW_2026-12-19.md` with an exact five-row source appendix for `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted` and `output.review.rejected`, grounded in current-main `tasks/outputs.py` and its focused tests.
+- The appendix records per-action trigger, actor, target, exact scope, correlation, payload-free metadata, UoW position and known test evidence. It distinguishes the queue-read sentinel/aggregate event from per-output transitions, and distinguishes the business idempotency key from a not-yet-defined audit event identity.
+- Source inspection confirms `TaskOutputAuditSink.record_task_output_event(**event) -> None`; it has no typed receipt, exact read-back or durable identity. Service connection checks cover task/contract/output repositories, not the injected sink. Tests use a fake sink and do not prove production composition or durability.
+- D05's exact five-action policy inclusion is unchanged. Technical production conformance remains NOT_PROVABLE; no new action, event identity, sink, schema, API or runtime behavior is authorized.
+
+
+## W1 continuation — Foundation exact-event lookup vs GAP-07 history enumeration (19 December 2026)
+
+- Rechecked PR #1718 exact head `5fef044634a7eb4d040a2fb812f9bf599ec3e6a0`, main `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`, and open issues #521 / #1358. PR remains Draft/open; latest-head Project Activity Ledger succeeds, while Final Enterprise Batch is SKIPPED. No application-test pass or merge is claimed.
+- Extended `W1_D02_GAP06_GAP07_CROSS_DOMAIN_PROOF_REVIEW_2026-12-19.md` §11 with bounded source findings from Foundation SQLite/PostgreSQL repositories and TIA reconciliation/model-usage relays.
+- Foundation adapters expose typed exact-event lookup (FOUND_EXACT / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN_INCOMPLETE), with PostgreSQL lookup restricted to the authoritative primary. This is an exact-record recovery contract, not a full-history enumeration contract.
+- Both Foundation `list_audit_events` implementations remain unbounded filtered reads without pinned snapshot, cursor, high-water, count/root or terminal completeness proof. GAP-07 history coverage remains OPEN.
+- TIA `ReconciliationOutboxRelay` and `SQLiteModelUsageAuditOutboxRelay` use list-and-filter confirmation after append errors rather than the exact-event lookup method. Their current failure path leaves the source pending; no unsafe acknowledgement is inferred. Any alignment is a separate reviewed code slice.
+- The inspected TIA relays derive `business:<business_id>` from typed source Business fields. This does not provide a general authoritative resolver for arbitrary opaque Foundation scope keys; unknown scope remains NOT_PROVABLE.
+- Documentation-only. No runtime code, schema, API, policy class, permission, provider, credential, retention, deployment or production behavior changed. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+## W1 continuation — additional source-specific GAP-06 traces (19 December 2026)
+
+- Extended the D02 internal proof review §12 from current-main source inspection of OperationsReadAuditSink, EvaluationRunAuditSink, TalentMatchAuditSink and AgentCapabilityMatchAuditSink.
+- OperationsRead declares six exact read operation literals. Successful read results are returned only after the audit call inside a supplied transaction context; constructor connection checks cover task/contract/handoff repositories, not the audit sink. The sink returns no typed receipt and carries no stable per-read event ID or result manifest. D05 remains NOT INCLUDED in EC-07.
+- EvaluationRun declares exactly evaluation.started, evaluation.completed, and evaluation.replay. Source order is start audit → fixture execution → repository create → completion audit; runner has no transaction-context parameter or shared sink/repository connection proof. Run ID is reused across lifecycle actions; sink has no typed receipt or exact read-back. D05 remains NOT INCLUDED in EC-07.
+- Human TalentMatch and AgentCapabilityMatch both call their sinks after successful capacity/task-slot reservation, without a local transaction context in the verifier. A sink failure may leave the reservation unless caller-owned transaction/compensation is separately proven. Neither sink has a stable decision ID or typed receipt/read-back.
+- Human and AI matching payloads remain distinct. Human matching includes competency gaps and capacity/effort metadata; AI matching includes missing capability/tool-version and concurrency metadata. Both require source-specific D04 purpose/minimization review; both remain UNCLASSIFIED under D05.
+- This is source documentation only. No source implementation, policy disposition, schema/API, runtime, permissions, identity, credentials, providers, retention, deployment or production behavior changed.
+- Latest documentation branch commit: dfffcf9eaaf2147d130bc2cd5b92f6497ac074ee; The earlier PR #1718 branch is superseded by a refreshed documentation branch based on current main. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.

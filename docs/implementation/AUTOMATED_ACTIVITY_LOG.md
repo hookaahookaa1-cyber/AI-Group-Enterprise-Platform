@@ -4920,3 +4920,14 @@
 - First line: PR #1743 merged: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1743
 
 <!-- activity-event:comment:7859623753 -->
+
+## 2026-12-19T02:54:59.764Z — PR #1706 closed: docs(tia): catalogue RFQ approval and report traceability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f243bdfb5cc3ff2589cba49e0c0c79d7ccbbfdd7
+- Base: main
+- Merged: false
+- Merge commit: 99c0a74db3ceb48a082eee88b4e577582792b56c
+
+<!-- activity-event:pull_request:closed:5914189143:f243bdfb5cc3ff2589cba49e0c0c79d7ccbbfdd7 -->

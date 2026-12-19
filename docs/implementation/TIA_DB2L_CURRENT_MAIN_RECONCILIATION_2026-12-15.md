@@ -521,3 +521,26 @@ The TIA DB2-L dependency census artifact from workflow run `50428274345` (head `
 **Bounded interpretation:** this census strengthens the distinction between implemented PostgreSQL adapters and an activated/composed PostgreSQL TIA runtime. It does not prove global absence: reflection, dynamic imports, runtime-generated factories and external repositories are not resolved. Connection-like parameters and transaction calls are indicators, not proof of shared identity/transaction ownership; call-site matches do not establish production reachability.
 
 **Disposition:** no production TIA runtime composition or cutover is evidenced. Continue the complete participant/transaction-owner and cross-store recovery inventory. Runtime builder/provider-neutral composition remains sequenced after W1 Foundation conformance under Option A; W1/#521 and DB2-L/#1358 remain OPEN. No runtime/schema/API/permission/credential/provider/deployment change is authorized by this census.
+
+
+## 16. PostgreSQL workload-auth denial-audit failure characterization — 19 December 2026
+
+PR #1730 merged as `c3f258be1adf196cbd7d599a49f00f155504483b`. It adds a test-only PostgreSQL characterization in `tests/test_postgres_foundation_workforce_repository.py`:
+
+- A synthetic credential verifies for an unmapped subject. The replay marker is consumed by the separate replay-store transaction before Foundation workforce resolution.
+- A disposable PostgreSQL trigger rejects the subsequent `identity.workload.authentication.failure` audit insert.
+- `FoundationApplication.authenticate_virtual_agent()` propagates the database sink exception instead of returning its intended `AccessDeniedError`.
+- The denial-audit transaction rolls back; no denial event and no identity session are persisted.
+- The earlier replay marker remains committed, and the PostgreSQL connection returns idle after the failed append.
+
+Exact-head validation on `fc35604e5e150baf52b349f217d8591ed09a4f35`:
+- TIA PostgreSQL Persistence Conformance run `50430750776`: SUCCESS — 549 passed in 26.88s.
+- TIA DB2-L AST Census run `50430750773`: SUCCESS.
+- Project Activity Ledger run `50430750802`: SUCCESS.
+- Final Enterprise Batch run `50430750840`: SKIPPED.
+
+**Bounded interpretation:** the test covers the unmapped-subject / credential-verification-failure audit branch only. Source inspection also shows separate principal-denied and assignment-denied branches using the same `_append_audit_in_transaction` helper, but their audit-failure cases are not independently tested here. Do not claim the full denial matrix is closed.
+
+**D01 consequence:** the replay marker is durable while the intended denial record is absent and the caller sees a database exception rather than a typed domain denial. This is fail-closed with respect to session creation, but it leaves an audit-evidence gap and an ambiguous caller-visible result. No typed UNKNOWN, durable recovery/quarantine record, same-identity status/read-back operation, process-loss recovery or retry protocol is implemented. Do not blindly retry or create a replacement credential identity.
+
+No production code, schema, API, permission, identity, credential, provider, runtime, retention, deployment or external effect changed. DB2-L/#1358, W1/#521 and production/#455 remain OPEN/GATED.

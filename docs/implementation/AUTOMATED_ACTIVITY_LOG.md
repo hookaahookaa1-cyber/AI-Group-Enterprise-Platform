@@ -7384,3 +7384,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50520306454:1:skipped -->
+
+## 2026-12-19T17:56:51.902Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7871905414
+- First line: Clarification to B0 claim recovery analysis: inspected `TIAAgentWorker.run_once()` and confirmed it directly calls `store.claim(limit, now, worker_id)`; the class contract says caller owns scheduling/process lifecycle. The in-repository wor
+
+<!-- activity-event:comment:7871905414 -->

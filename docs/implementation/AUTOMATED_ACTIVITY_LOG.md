@@ -3889,3 +3889,30 @@
 - Merge commit: 9c194d75e08f4b070756780e4fa4f5ce15367e9a
 
 <!-- activity-event:pull_request:synchronize:5914232247:39de266fa5d3f827005261ee529b99f47eb34f62 -->
+
+## 2026-12-19T02:39:44.302Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2ef2e7c831e7` docs(w1): reconcile merged auth and replay migration proof
+- `aa641fc7fed4` test(foundation): cover postgres workload auth denial and atomicity
+- `783fe9f43061` test(w1): refresh D05 census baseline and clarify replay migration ownership
+- `e1fdf9146a0c` docs(db2l): record postgres workload auth denial matrix evidence
+- `c0aef8a1e1fa` test(foundation): characterize workload auth commit ack loss
+- `298dffd770ab` docs(db2l): record workload auth commit ack unknown evidence
+- `e3a4e844938e` docs(db2l): record fresh agent runtime consumer census
+- `dc712e8ba3ba` fix(tia): preserve request geography boundary in WP-1 requirements
+- `6979e51cbb72` docs(tia): consolidate current W1 D02 and DB2-L evidence packets
+- `c3f258be1adf` test(foundation): characterize workload denial audit failure
+- `8553f9f1177b` docs(d01): record workload denial audit failure evidence
+- `39d391330338` test(foundation): characterize principal and assignment denial audit failures
+- `7c774246ab90` docs(d01): record complete workload auth denial failure matrix
+- `6981ddace696` test(foundation): cover workload credential validation audit failures
+- `a11ab03adade` test(foundation): cover workload claim audience and lifetime denial paths
+- `cdb19c7efe9f` docs(d01): record expanded workload credential failure matrix
+- `61ee7a4a1b69` docs(d02): map workload auth denial identity and recovery gap
+- `1f013d6f3388` test(foundation): characterize workload denial audit commit ack loss
+- `b39ebe7f9ac2` docs(d01): distinguish workload denial audit commit ack loss
+- `39de266fa5d3` Merge current main and reconcile WP5 provenance workflow
+
+<!-- activity-event:push:39de266fa5d3f827005261ee529b99f47eb34f62 -->

@@ -708,3 +708,18 @@ This is test-only characterization, not a production fix. The test covers only t
 **D01 disposition:** denial-audit failure can suppress the intended domain denial and leave the caller with a raw sink error while replay remains consumed. No session is created, so the path remains fail-closed for access; however, denial evidence is absent and caller outcome is not typed/recoverable. Explicit UNKNOWN/status resolution, same-identity recovery, process-loss handling, and operational quarantine/escalation remain open. No blind retry or replacement identity.
 
 No production code/schema/API/permission/credential/provider/runtime/retention/deployment change. D01, GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN/GATED.
+
+
+## 22. Complete observed workload-auth denial-audit failure injection matrix — 19 December 2026
+
+PR #1732 merged as `39d3913303385656d257305cb3203491ce725318`, extending PR #1730's PostgreSQL failure characterization. Test-only injection now covers each of the three denial-audit branches in `FoundationApplication.authenticate_virtual_agent()`:
+
+| Branch | Action | Characterized result |
+|---|---|---|
+| Credential verification/replay rejection or unmapped subject | `identity.workload.authentication.failure` | PR #1730: raw database sink exception escapes; replay remains consumed; no denial audit/session. |
+| Invalid/inactive/non-virtual principal | `identity.workload.authentication.denied` | PR #1732: raw database sink exception escapes; replay remains consumed; no denial audit/session. |
+| Missing active role/scope assignment | `identity.workload.assignment.denied` | PR #1732: raw database sink exception escapes; replay remains consumed; no denial audit/session. |
+
+Exact-head PostgreSQL conformance on PR #1732: **550 passed in 27.14s** (run `50431139805`); TIA DB2-L AST (`50431139796`) and Project Activity Ledger (`50431139777`) succeeded. Final Enterprise Batch (`50431139791`) was skipped for this PR. Separately, PR #1731's exact-head Final Enterprise Batch passed 1,055 D01-D09/shared enterprise tests; that result is not a substitute for the PostgreSQL persistence run.
+
+**Disposition:** all three observed denial audit append paths have bounded failure-injection tests, but production exception mapping and recovery are unchanged. The failure remains fail-closed for session issuance, while denial evidence is missing and the caller sees a persistence exception. No typed UNKNOWN, status/read-back recovery, process-loss recovery, quarantine workflow, or safe retry/reconciliation mechanism has been implemented. D01 is not closed; no production changes or new authorization are implied.

@@ -4273,3 +4273,14 @@
 - First line: PR #1707 is merged: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1707
 
 <!-- activity-event:comment:7859493645 -->
+
+## 2026-12-19T02:45:48.838Z — PR #1707 closed: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 08ff0e662f422ca6607e5f0bb4e685365d3068c0
+- Base: main
+- Merged: true
+- Merge commit: 60d0bc4d2a1fa49316e91c18a8b8bda68c876df3
+
+<!-- activity-event:pull_request:closed:5914232247:08ff0e662f422ca6607e5f0bb4e685365d3068c0 -->

@@ -1095,3 +1095,11 @@
 - `d409a648822f` fix(foundation): reject replay-table trigger drift during migration
 
 <!-- activity-event:push:d409a648822fc657740b7e14c2c784bc02ec5c32 -->
+
+## 2026-12-19T01:41:08.879Z — Push to refs/heads/tia/foundation-workload-replay-checksummed-migration-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6dafc9d14e78` test(foundation): assert migration idle state before readback
+
+<!-- activity-event:push:6dafc9d14e78921379dd0d97cb86ccf5b9b5097c -->

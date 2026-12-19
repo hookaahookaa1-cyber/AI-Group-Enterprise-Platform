@@ -1014,3 +1014,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50426541313:1:success -->
+
+## 2026-12-19T01:39:41.841Z — Push to refs/heads/tia/foundation-workload-replay-checksummed-migration-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d54782f49f30` test(foundation): preserve caller transaction during replay migration verify
+
+<!-- activity-event:push:d54782f49f309b09600e66e2164887c3239a6d2c -->

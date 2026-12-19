@@ -68,3 +68,12 @@ This is pure-domain test evidence, not WP-4 runtime/package acceptance, legal/ac
 ## 7. Activity-ledger retry result — 2026-12-19
 
 The Project Activity Ledger run `50402698269` was retried after the initial transient GitHub HTTP 500/branch-conflict failure and subsequently completed **SUCCESS**. This closes the activity-ledger recording issue for the tested code head; it does not change the WP-4 package, W1 or production acceptance boundaries.
+
+
+## 8. Merged exact-head implementation evidence — 2026-12-19
+
+The WP-4 pure commercial-context package is merged in PR #1698 as `fb7e0d6c9b5ed6ca9c2ab2e57b9feae4abc01b5a`.
+
+The exact code head `eb669c474d1d372753621f2196fd506c23a8feae` passed TIA Operational Acceptance run `50434149652`: **173 passed, 1 warning**. W1 D05 AST `50434149630`, TIA DB2-L AST `50434149640`, and Project Activity Ledger `50434149740` completed SUCCESS. Final Enterprise Batch run `50434149654` was SKIPPED by workflow conditions.
+
+This remains a pure, non-persistent context model. It does not create D05 rights, D06 financial actuals, D07 links, remuneration entitlements/calculations, legal/accounting approvals, external activity or production behavior. WP-4 package acceptance and W1/DB2-L/production gates remain open.

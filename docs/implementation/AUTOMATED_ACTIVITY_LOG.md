@@ -7657,3 +7657,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50522260027:1:skipped -->
+
+## 2026-12-19T18:15:17.888Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `83c9a9d13ece` feat(research): export AD-044 experiment domain records
+
+<!-- activity-event:push:83c9a9d13ece9790b187a8736969a75f26227f5d -->

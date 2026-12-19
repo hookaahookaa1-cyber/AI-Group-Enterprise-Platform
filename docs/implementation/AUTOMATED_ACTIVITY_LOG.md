@@ -4060,3 +4060,14 @@
 - `7baf5b648472` test(w1): refresh require-scope constructor census baseline
 
 <!-- activity-event:push:7baf5b64847270122bb6107555ba278949210198 -->
+
+## 2026-12-19T02:41:38.517Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7baf5b64847270122bb6107555ba278949210198
+- Base: main
+- Merged: false
+- Merge commit: 0099b1fc07d96b8b3664509852ad9c3f27ad0e10
+
+<!-- activity-event:pull_request:synchronize:5914232247:7baf5b64847270122bb6107555ba278949210198 -->

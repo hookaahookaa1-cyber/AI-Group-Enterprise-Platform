@@ -784,3 +784,24 @@ Exact-head PostgreSQL conformance passed **552 tests in 21.13s** (run `504322400
 This is distinct from PRs #1730/#1732/#1734/#1735, which inject audit append failure before commit and confirm that no denial event persists. Both classes leave no session and preserve the replay marker, but one has a durable denial event and the other does not. The thrown exception alone cannot distinguish them.
 
 **D01 disposition:** caller-visible outcome remains ambiguous; no typed UNKNOWN, stable caller-known event identity, exact read-back/status endpoint, durable quarantine/incident state, same-identity reconciliation or process-loss recovery exists. No blind retry or replacement identity. No production change or new D01/D02/D04/D05 decision is implied.
+
+
+## 26. Typed denial-receipt reference pattern and workload-auth design questions
+
+An existing Foundation source pattern is available for comparison, but is not automatically reusable as a workload-auth contract:
+
+- `ScopedAccessMixin._append_authorization_audit(event)` uses `append_audit_once` and validates `tia.foundation.audit-append.v1`, exact event ID, content SHA-256, typed status/result code and transaction-reference constraints.
+- Its denial wrapper preserves the primary `AccessDeniedError` / `RecordNotFoundError` and emits a fixed payload-free diagnostic when the receipt is unconfirmed.
+- It does not create a durable denial-gap/quarantine/incident record, prove alert delivery, or implement process-loss recovery.
+- The workload-auth producer is a different class and currently uses `_append_audit_in_transaction` + `append_audit`, with no typed receipt. Its tests show that raw append/commit errors escape instead of the intended domain denial.
+
+D02 should assess, without assuming reuse, a workload-auth-specific receipt/identity contract covering:
+1. Stable attempt/event identity known before append and durably associated with replay state.
+2. Minimal immutable content and canonical fingerprint (D04 review required).
+3. Explicit transaction owner across replay consumption, denial audit and session+success audit.
+4. Typed COMMITTED / REJECTED / UNKNOWN semantics and exact receipt validation.
+5. Same-identity status/read-back that does not depend on complete history listing.
+6. Durable UNKNOWN quarantine/incident handling, alert ownership, escalation, restart and retry limits under D01.
+7. Exact D05 action/actor/scope mapping for each denial branch; no wildcard.
+
+No event-ID derivation, claims fingerprint, credential linkage, transaction topology, API/schema, D05 inclusion, retry policy or runtime implementation is selected here. The existing typed helper is a design reference only; it is not evidence that workload-auth conforms. D01/GAP-06/GAP-07 remain OPEN.

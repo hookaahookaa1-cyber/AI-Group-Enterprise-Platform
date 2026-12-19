@@ -4080,3 +4080,14 @@
 - `a0302b17d394` Merge latest main into WP5 provenance package
 
 <!-- activity-event:push:a0302b17d39426c35a58538247500f8968ad0654 -->
+
+## 2026-12-19T02:42:00.820Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a0302b17d39426c35a58538247500f8968ad0654
+- Base: main
+- Merged: false
+- Merge commit: d82d4b3037bdcf21340f6e536586538ac9f990aa
+
+<!-- activity-event:pull_request:synchronize:5914232247:a0302b17d39426c35a58538247500f8968ad0654 -->

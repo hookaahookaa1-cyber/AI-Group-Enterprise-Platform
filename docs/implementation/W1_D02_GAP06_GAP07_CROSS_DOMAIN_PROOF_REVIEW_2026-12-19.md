@@ -277,3 +277,68 @@ Where earlier sections describe “fingerprint preimage and `reason` treatment�
 - No new D05 policy inclusion, D04 fingerprint preimage, shared event schema, source scope authority, retention rule, adapter API, runtime composition or production behavior is approved here.
 
 **Disposition:** GAP-07 remains OPEN. Foundation has a bounded exact-event lookup contract, but no complete-history enumeration contract. The TIA relay callsites inspected do not yet consume the exact-event lookup method. GAP-06 scope mapping remains source-specific; the Business-key construction in these two relays does not resolve arbitrary opaque Foundation scope keys. W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+## 12. Additional source-specific traces — OperationsRead, EvaluationRun and workforce matching
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`. Inspected:
+- `src/group_operating_systems/operations/query_service.py`
+- `src/group_operating_systems/evaluation/runner.py`
+- `src/group_operating_systems/hr/matching.py`
+- `src/group_operating_systems/workforce/agent_matching.py`
+
+These are source-contract findings only. They do not change the controlling D05 port dispositions: OperationsRead and EvaluationRun remain NOT INCLUDED in EC-07; TalentMatch and AgentCapabilityMatch remain UNCLASSIFIED.
+
+### 12.1 OperationsReadAuditSink — read success is gated by audit call, but receipt is untyped
+
+- Exact source operation literals observed: `task.read`, `task.list`, `handoff.read`, `handoff.list`, `service_catalog.read`, `operations.workload_report`. The first four and report reads query task/handoff repositories; catalog read assembles approved service/task catalogue entries.
+- Every inspected successful path invokes `record_operations_read` inside the supplied `transaction_context` before returning the read result. Therefore, a sink exception propagates and the service does not return the assembled result through that call. This is a useful fail-closed response boundary; it is not proof that the audit append is durable.
+- Constructor verifies the task, execution-contract and handoff repositories share a connection. It does **not** verify that the injected audit sink shares that connection or participates in the transaction.
+- The sink receives principal ID, employee ID, operation, resource reference, typed Scope, caller correlation ID and result count. It receives no stable per-read audit event ID, exact result manifest/digest, typed append receipt or exact read-back contract. `resource_ref="scope"` is an aggregate scope-level reference for list/report operations; count alone is not a deterministic manifest of returned records.
+- The source declares six operation values, but D05 inclusion remains absent. Do not treat the fact that a read is audited or that its response is withheld on sink exception as policy approval or durable acknowledgement.
+
+**GAP-06 disposition:** fail-closed response behavior is source-visible; sink transaction participation, durable identity/receipt/read-back, complete result binding and production composition are NOT_PROVABLE. D05 decision remains required before any EC-07 inclusion.
+
+### 12.2 EvaluationRunAuditSink — three lifecycle calls span a non-atomic execution/persistence sequence
+
+- Exact action literals observed: `evaluation.replay`, `evaluation.started`, `evaluation.completed`.
+- Replay path: an existing idempotency-key record is checked against suite ID/version; on a match the sink receives the existing run ID, suite ref, status and case counts, then the stored record is returned. A mismatched suite raises conflict.
+- New-run path: a generated run ID is audited as `evaluation.started` **before** case execution. The runner executes isolated injected fixtures, computes results, creates an immutable run record through the repository, then calls `evaluation.completed`.
+- The runner constructor accepts repository and sink independently. The inspected runner does not accept a transaction context and does not verify shared connection/atomic participation. The completion audit follows `repository.create(record)`; a completion-sink exception can therefore occur after the run record has been created. A subsequent same-key invocation takes the replay branch, not a dedicated completion-recovery branch.
+- The start event uses run ID and suite reference plus status/case counts; completion and replay use the same run ID. This provides a candidate run-level correlation identity for the lifecycle, but the sink contract has no typed receipt, exact event lookup or per-action immutable event ID. Run ID must not be silently treated as three distinct event IDs.
+- `EvaluationRunRecord` stores full case-level checks, evidence refs, output digests, failure reasons and warnings. The audit sink receives only run-level suite/status/count metadata, which is a meaningful minimization boundary; the D04 purpose and lifecycle of the underlying run record remain separate from the audit envelope.
+
+**GAP-06 disposition:** source-local run identity and action vocabulary are visible; start/execute/persist/complete are not one proven atomic unit. Commit-then-lost-ack, completion audit failure, restart and replay behavior need explicit D01/D02 evidence. D05 remains NOT INCLUDED in EC-07; no inclusion inferred.
+
+### 12.3 TalentMatchAuditSink — capacity reservation precedes eligible-decision audit
+
+- The human matching verifier resolves principal to employee, verifies active in-scope assignment, authorizes matching access, loads the profile, computes eligibility and attempts a capacity reservation.
+- For ineligible decisions, the sink is called before raising `AssigneeIneligible`. If capacity reservation fails, a failure audit is attempted before raising. For eligible decisions, capacity is reserved first and the audit sink is called afterward.
+- The verifier exposes the profile repository connection but has no transaction-context argument and does not itself wrap reservation plus audit in an explicit UoW. Caller-level composition may exist, but is not proven by this bounded source trace.
+- The sink receives task/employee/scope, eligibility, reason codes, matched competencies/gaps and effort/remaining-capacity values. It does not receive a stable match-decision ID, qualification/experience/conflict references or a typed receipt/read-back contract.
+- A sink exception after successful reservation may leave capacity reserved unless a caller-owned transaction or separately proven compensation path covers it. Do not claim rollback/compensation from this source alone.
+
+**GAP-06/D04 disposition:** source identity is task + employee + scope only; no immutable decision ID. The metadata is more limited than a full HR profile but still contains competency/capacity information requiring purpose/minimization and access review. D05 classification remains UNCLASSIFIED.
+
+### 12.4 AgentCapabilityMatchAuditSink — separate AI capability evidence and reservation boundary
+
+- The agent verifier independently resolves principal to employee, checks active assignment, requires profile access at Group scope, binds profile principal reference, loads active task count and evaluates capability/tool/competency eligibility.
+- Ineligible decisions and reservation failures are audited before raising. For eligible decisions, `reserve_task_slot` is called before the success audit. The verifier exposes the profile repository connection but has no transaction-context argument or explicit local UoW around slot reservation plus audit.
+- The sink receives task/employee/scope, eligible flag, reason codes, missing capabilities, missing tool versions, competency gaps, active task count and maximum concurrency. It does not receive a stable match-decision ID or typed receipt/read-back.
+- A sink exception after a successful slot reservation may leave the reservation in place unless a caller-owned transaction or separately proven compensation path covers it. This is a recovery question, not evidence that the reservation is rolled back.
+- Keep this AI capability matching evidence separate from human TalentMatch and from AgentCapabilityProfile records. Similar method shape does not make their data, policy class or access boundary interchangeable.
+
+**GAP-06/D04 disposition:** no stable decision identity, explicit transaction owner or typed durable acknowledgement is established. Capability/tool-version/concurrency metadata needs its own purpose/minimization review. D05 remains UNCLASSIFIED.
+
+### 12.5 Cross-source matrix update
+
+| Source | Source identity currently visible | Transaction / side-effect ordering | Audit acknowledgement | Current D05 status |
+|---|---|---|---|---|
+| OperationsRead | Caller correlation + operation/resource; no per-read event ID | Read assembly and audit call inside supplied transaction context; sink connection not checked | `None`; no typed receipt/read-back | NOT INCLUDED in EC-07 |
+| EvaluationRun | Run ID + suite + action; one run ID spans lifecycle actions | Start audit → execute → repository create → completion audit; no shared UoW proven | `None`; no typed receipt/read-back | NOT INCLUDED in EC-07 |
+| TalentMatch | Task + employee + Scope; no decision ID | Capacity reservation precedes eligible audit; no local UoW shown | `None`; no typed receipt/read-back | UNCLASSIFIED |
+| AgentCapabilityMatch | Task + employee + Scope; no decision ID | Task-slot reservation precedes eligible audit; no local UoW shown | `None`; no typed receipt/read-back | UNCLASSIFIED |
+
+**Implementation priority:** do not solve these four sources with one generic bridge. First obtain exact D05 disposition for the currently excluded/unclassified sources; then, only for any explicitly included action, define source-local identity, transaction owner, durable append receipt, exact read-back, UNKNOWN/quarantine and restart/compensation behavior. Any human/AI workforce metadata mapping also requires source-specific D04 review.
+
+**Disposition:** these traces strengthen the source-specific matrix but do not close any GAP. OperationsRead/EvaluationRun remain excluded; TalentMatch/AgentCapabilityMatch remain unclassified; all four lack source-level proof of a durable typed sink acknowledgement. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.

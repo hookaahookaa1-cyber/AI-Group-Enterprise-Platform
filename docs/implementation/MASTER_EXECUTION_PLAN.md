@@ -4172,3 +4172,14 @@ PR #1665 merged to main as `907f633d06437f75275c2aa344a00355a99391e1`, after rec
 - TIA `ReconciliationOutboxRelay` and `SQLiteModelUsageAuditOutboxRelay` use list-and-filter confirmation after append errors rather than the exact-event lookup method. Their current failure path leaves the source pending; no unsafe acknowledgement is inferred. Any alignment is a separate reviewed code slice.
 - The inspected TIA relays derive `business:<business_id>` from typed source Business fields. This does not provide a general authoritative resolver for arbitrary opaque Foundation scope keys; unknown scope remains NOT_PROVABLE.
 - Documentation-only. No runtime code, schema, API, policy class, permission, provider, credential, retention, deployment or production behavior changed. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+## W1 continuation — additional source-specific GAP-06 traces (19 December 2026)
+
+- Extended the D02 internal proof review §12 from current-main source inspection of OperationsReadAuditSink, EvaluationRunAuditSink, TalentMatchAuditSink and AgentCapabilityMatchAuditSink.
+- OperationsRead declares six exact read operation literals. Successful read results are returned only after the audit call inside a supplied transaction context; constructor connection checks cover task/contract/handoff repositories, not the audit sink. The sink returns no typed receipt and carries no stable per-read event ID or result manifest. D05 remains NOT INCLUDED in EC-07.
+- EvaluationRun declares exactly evaluation.started, evaluation.completed, and evaluation.replay. Source order is start audit → fixture execution → repository create → completion audit; runner has no transaction-context parameter or shared sink/repository connection proof. Run ID is reused across lifecycle actions; sink has no typed receipt or exact read-back. D05 remains NOT INCLUDED in EC-07.
+- Human TalentMatch and AgentCapabilityMatch both call their sinks after successful capacity/task-slot reservation, without a local transaction context in the verifier. A sink failure may leave the reservation unless caller-owned transaction/compensation is separately proven. Neither sink has a stable decision ID or typed receipt/read-back.
+- Human and AI matching payloads remain distinct. Human matching includes competency gaps and capacity/effort metadata; AI matching includes missing capability/tool-version and concurrency metadata. Both require source-specific D04 purpose/minimization review; both remain UNCLASSIFIED under D05.
+- This is source documentation only. No source implementation, policy disposition, schema/API, runtime, permissions, identity, credentials, providers, retention, deployment or production behavior changed.
+- Latest documentation branch commit: dfffcf9eaaf2147d130bc2cd5b92f6497ac074ee; PR #1718 remains Draft pending latest-head checks. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.

@@ -184,3 +184,113 @@ class PrototypeEvaluation:
     @property
     def approved_product_or_service(self) -> bool:
         return False
+
+
+@dataclass(frozen=True, slots=True)
+class SolutionValidationCriterionResult:
+    """Observed result for one pre-declared solution validation criterion."""
+
+    criterion_id: str
+    validation_dimension: str
+    expected: str
+    observed: str
+    disposition: CriterionDisposition
+    evidence_refs: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        _identifier(self.criterion_id, "criterion_id")
+        _text(self.validation_dimension, "validation_dimension", 128)
+        _text(self.expected, "expected", 512)
+        _text(self.observed, "observed", 1024)
+        object.__setattr__(self, "disposition", CriterionDisposition(self.disposition))
+        object.__setattr__(self, "evidence_refs", _references(self.evidence_refs, "evidence_refs"))
+
+
+@dataclass(frozen=True, slots=True)
+class SolutionValidationRecord:
+    """Bounded validation evidence; never a deployment or adoption approval."""
+
+    validation_id: str
+    solution_ref: str
+    solution_version: str
+    scope: Scope
+    validation_objective: str
+    intended_context: str
+    tested_scope: str
+    environment: ExperimentEnvironment
+    outcome: ExperimentOutcome
+    criteria: tuple[SolutionValidationCriterionResult, ...]
+    limitations: str
+    evidence_refs: tuple[str, ...]
+    prepared_by: str
+    validated_at: datetime
+    independent_review_required: bool = False
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
+    invalidation_reason: str | None = None
+    version: int = 1
+
+    def __post_init__(self) -> None:
+        for field_name in ("validation_id", "solution_ref", "solution_version", "prepared_by"):
+            _identifier(getattr(self, field_name), field_name)
+        if not isinstance(self.scope, Scope):
+            raise ValueError("Exact Foundation scope is required")
+        for field_name in ("validation_objective", "intended_context", "tested_scope", "limitations"):
+            _text(getattr(self, field_name), field_name)
+        object.__setattr__(self, "environment", ExperimentEnvironment(self.environment))
+        object.__setattr__(self, "outcome", ExperimentOutcome(self.outcome))
+        if self.environment not in {
+            ExperimentEnvironment.SYNTHETIC,
+            ExperimentEnvironment.ISOLATED_NON_PRODUCTION,
+        }:
+            raise ValueError("Solution validation is limited to synthetic or isolated non-production environments")
+        if not isinstance(self.criteria, tuple) or not 1 <= len(self.criteria) <= 50:
+            raise ValueError("Solution validation requires 1–50 immutable criterion results")
+        if any(not isinstance(item, SolutionValidationCriterionResult) for item in self.criteria):
+            raise ValueError("Every criterion must be a SolutionValidationCriterionResult")
+        criterion_ids = tuple(item.criterion_id for item in self.criteria)
+        if len(set(criterion_ids)) != len(criterion_ids):
+            raise ValueError("Solution validation criterion IDs must be unique")
+        dispositions = {item.disposition for item in self.criteria}
+        if self.outcome == ExperimentOutcome.VALIDATED and dispositions != {CriterionDisposition.MET}:
+            raise ValueError("VALIDATED requires every declared criterion to be MET")
+        if self.outcome == ExperimentOutcome.FAILED and CriterionDisposition.NOT_MET not in dispositions:
+            raise ValueError("FAILED requires at least one criterion to be NOT_MET")
+        if self.outcome == ExperimentOutcome.INCONCLUSIVE and not dispositions.intersection({
+            CriterionDisposition.INCONCLUSIVE, CriterionDisposition.NOT_TESTED,
+        }):
+            raise ValueError("INCONCLUSIVE requires an inconclusive or untested criterion")
+        object.__setattr__(self, "evidence_refs", _references(self.evidence_refs, "evidence_refs"))
+        object.__setattr__(self, "validated_at", _utc(self.validated_at, "validated_at"))
+        if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
+            raise ValueError("Validation version must be a positive integer")
+        if not isinstance(self.independent_review_required, bool):
+            raise ValueError("independent_review_required must be boolean")
+        if self.reviewed_by is None:
+            if self.reviewed_at is not None:
+                raise ValueError("reviewed_at requires reviewed_by")
+        else:
+            _identifier(self.reviewed_by, "reviewed_by")
+            if self.reviewed_at is None:
+                raise ValueError("reviewed_by requires reviewed_at")
+            object.__setattr__(self, "reviewed_at", _utc(self.reviewed_at, "reviewed_at"))
+            if self.reviewed_by == self.prepared_by:
+                raise ValueError("Solution validation review must be independent")
+        if self.independent_review_required and self.reviewed_by is None:
+            raise ValueError("This validation requires independent review before acceptance")
+        if self.outcome == ExperimentOutcome.INVALIDATED:
+            _text(self.invalidation_reason, "invalidation_reason")
+        elif self.invalidation_reason is not None:
+            raise ValueError("invalidation_reason is only valid for an invalidated validation")
+
+    @property
+    def validated_within_scope(self) -> bool:
+        return self.outcome == ExperimentOutcome.VALIDATED
+
+    @property
+    def production_readiness_proven(self) -> bool:
+        return False
+
+    @property
+    def adoption_approved(self) -> bool:
+        return False

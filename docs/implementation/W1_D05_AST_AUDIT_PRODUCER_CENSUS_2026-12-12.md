@@ -104,3 +104,15 @@ The scanner now resolves simple `from module import Symbol as Alias` bindings wh
 The fixture suite adds source and test cases for aliased service constructors and aliased factory imports. The reviewed repository baseline remains the existing 43 `require_scope` calls / 38 target classes / 194 direct-name constructor candidates unless exact-head execution demonstrates a changed count. Schema version is now v5.
 
 This extension is source evidence only. It does not establish active permission catalogue membership, grants, production reachability, Foundation-bound authorizer composition, durable audit/denial acknowledgement, or promotion of any D05 EC-02 row. All 11 rows remain UNKNOWN / NOT_PROVABLE pending the required evidence.
+
+
+## Current-main revalidation checkpoint — 19 December 2026
+
+The source tree has advanced since the last recorded v5 census on 16 December. This checkpoint deliberately reruns the existing AST census workflow against the current-main source snapshot rather than assuming the earlier 425-source / 353-reference-file counts remain current.
+
+- Revalidation base: `main` at `3354ddd2f7ff5d10be6f4e740de2d3609c4369af` (post-merge of PR #1716; test-only merge).
+- The existing census utility and fixture suite are reused; no duplicate scanner is introduced.
+- Exact refreshed counts and any baseline drift will be recorded after the W1 D05 AST Census workflow completes on this branch.
+- Static results remain source inventory only. They do not prove runtime reachability, configured production composition, active permission/grant state, D05 eligibility, D02 transaction/ack conformance, witness coverage, or W1 acceptance.
+
+This is documentation and non-production verification only. No runtime, schema, permission, identity, credential, provider, deployment or production state is changed.

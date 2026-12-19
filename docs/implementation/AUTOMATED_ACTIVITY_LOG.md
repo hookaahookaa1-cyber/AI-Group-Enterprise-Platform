@@ -4333,3 +4333,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50433799412:1:skipped -->
+
+## 2026-12-19T02:48:40.271Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e273aede3e3e` fix(tia): tighten WP3 intake evidence and lifecycle invariants
+
+<!-- activity-event:push:e273aede3e3e8dd1b275f629fd151a1f98fcd8d2 -->

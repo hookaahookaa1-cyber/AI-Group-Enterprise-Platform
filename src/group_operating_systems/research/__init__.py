@@ -11,7 +11,7 @@ from .experimentation import (
 )
 from .innovation_validation import (
     CriterionDisposition, PrototypeCriterionResult, ProofOfConceptRecord,
-    PrototypeEvaluation,
+    PrototypeEvaluation, SolutionValidationCriterionResult, SolutionValidationRecord,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
@@ -25,5 +25,5 @@ __all__=[
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",
     "ExperimentDesign","ExperimentResult",
     "CriterionDisposition","PrototypeCriterionResult","ProofOfConceptRecord",
-    "PrototypeEvaluation",
+    "PrototypeEvaluation", "SolutionValidationCriterionResult", "SolutionValidationRecord",
 ]

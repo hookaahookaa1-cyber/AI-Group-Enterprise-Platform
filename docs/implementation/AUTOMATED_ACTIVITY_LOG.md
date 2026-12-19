@@ -3282,3 +3282,13 @@
 - First line: PR #1736 merged as `cdb19c7efe9f99b72eddc188a8ec374d618dc652`, documenting the expanded workload-credential validation failure-injection matrix.
 
 <!-- activity-event:comment:7859286183 -->
+
+## 2026-12-19T02:30:09.413Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7859286492
+- First line: PR #1736 merged as `cdb19c7efe9f99b72eddc188a8ec374d618dc652`, updating canonical W1/D02/DB2-L evidence with the expanded workload credential validation failure matrix. Exact-head TIA DB2-L AST and Activity Ledger succeeded; Final Enterpris
+
+<!-- activity-event:comment:7859286492 -->

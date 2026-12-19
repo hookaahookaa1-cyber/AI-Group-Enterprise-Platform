@@ -492,11 +492,11 @@ Exact-head results on `f98b0f590b3d0451ef84b26e091371504629e6eb`:
 - W1 D05 AST Audit Producer Census run `50425915452`: SUCCESS.
 - Push Activity Ledger `50425910062` and pull-request Activity Ledger `50425915413` / `50425926056`: SUCCESS.
 - Final Enterprise Batch Acceptance Tests run `50425915387`: SKIPPED; no enterprise batch pass is claimed.
-PR #1719 is merged. These exact-head tests are bounded CI evidence, not DB2-L/W1 or production acceptance. PR #1720 separately proposes checksummed replay-table migration ownership; its validation remains pending and no production schema migration is authorized.
+PR #1719 is merged. These exact-head tests are bounded CI evidence, not DB2-L/W1 or production acceptance. PR #1720 merged as `3f8267bf30dc92b7c2a57e4949468cd6d22b6060`, implementing checksummed replay-table migration ownership in code and tests. No production schema migration or cutover was run.
 
 ### 14.3 Remaining acceptance limits
 
-1. `PostgreSQLWorkloadCredentialReplayStore` initializes `workload_credential_replays` with direct `CREATE TABLE IF NOT EXISTS`, not the shared checksummed PostgreSQL migration runner used by the identity/session adapters. The replay migration ownership/disposition remains open.
+1. Current main now routes `workload_credential_replays` through the shared checksummed PostgreSQL migration runner under component `group_foundation.workload_credential_replays`, version 1. Exact verification covers the four columns, composite primary key, row invariants and absence of non-internal triggers; legacy tables are adopted only after verification. PR #1720 exact-head PostgreSQL conformance passed 542 tests. No production database migration/cutover was run.
 2. Replay consumption is a separate adapter-owned committed transaction before identity binding/assignment validation and before session+audit creation. Do not flatten this into a single transaction or claim cross-store atomicity.
 3. The integrated test uses a synthetic verifier. No production credential issuer/provider, key custody/rotation, attestation or live credential integration is established.
 4. The successful integrated path does not by itself prove the full PostgreSQL denial matrix, denial-audit durability for every invalid binding/identity/assignment case, session/audit rollback injection, or session+audit commit-ack-loss/UNKNOWN recovery.

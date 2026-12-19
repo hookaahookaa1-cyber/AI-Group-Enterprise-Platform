@@ -6252,3 +6252,13 @@
 - First line: Correction to the mergeability observation in my previous update: the normalized PR metadata and raw GitHub REST response disagreed. The raw PR endpoint currently reports `mergeable=true` / `mergeable_state=unstable`. The explicit compare a
 
 <!-- activity-event:comment:7870248149 -->
+
+## 2026-12-19T16:07:26.724Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7870248486
+- First line: تصحيح لحالة قابلية الدمج المذكورة في تحديثي السابق: اختلفت استجابة أداة PR المعيارية عن GitHub REST. الاستجابة الخام تقول `mergeable=true` و`mergeable_state=unstable`. المقارنة مع main عند `4ff6037e098066cb88e7411752ecf507cbccf4a2` تقول `di
+
+<!-- activity-event:comment:7870248486 -->

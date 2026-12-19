@@ -878,3 +878,14 @@
 - `6e8af8f6d6ea` docs(db2l): record postgres auth transaction conformance result
 
 <!-- activity-event:push:6e8af8f6d6eac3f78469f6f8368a23a2ffc9d6c0 -->
+
+## 2026-12-19T01:34:56.932Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6e8af8f6d6eac3f78469f6f8368a23a2ffc9d6c0
+- Base: main
+- Merged: false
+- Merge commit: bfcc37016686c1c19be87148542f3a7b941ac8ff
+
+<!-- activity-event:pull_request:synchronize:5917192650:6e8af8f6d6eac3f78469f6f8368a23a2ffc9d6c0 -->

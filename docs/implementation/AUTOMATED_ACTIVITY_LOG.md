@@ -1373,3 +1373,14 @@
 - Merge commit: 3a1fbcdb54b3cc4e582c0097a7957d332a250336
 
 <!-- activity-event:pull_request:ready_for_review:5918047480:18913b6e4618ad66e610e75a8d4d7669ea408ccd -->
+
+## 2026-12-19T01:44:39.054Z — PR #1722 edited: docs(w1): reconcile merged auth and replay migration proof
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 623c976b068eddbc1ee06993d1170717200c7dc2
+- Base: main
+- Merged: false
+- Merge commit: faabbbae4fce3d6905b4f8ffa35474bd95c64211
+
+<!-- activity-event:pull_request:edited:5918041158:623c976b068eddbc1ee06993d1170717200c7dc2 -->

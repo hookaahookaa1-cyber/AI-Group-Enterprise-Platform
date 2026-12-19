@@ -141,6 +141,8 @@ class TIAIntakeSignal:
         if self.origin_kind in {IntakeOriginKind.PUBLIC_SOURCE, IntakeOriginKind.DIRECT_COUNTERPARTY}:
             if not self.source_evidence_ids:
                 raise ValueError("external-source intake requires at least one evidence reference")
+        if self.origin_kind == IntakeOriginKind.DIRECT_COUNTERPARTY and not self.counterparty_ids:
+            raise ValueError("direct-counterparty intake requires an explicit counterparty reference")
         for name in (
             "source_evidence_ids", "counterparty_ids",
             "capability_assertion_ids", "product_service_refs",
@@ -159,6 +161,10 @@ class TIAIntakeSignal:
         hypothesis_ids = tuple(item.hypothesis_id for item in self.hypotheses)
         if len(set(hypothesis_ids)) != len(hypothesis_ids):
             raise ValueError("hypothesis IDs must be unique")
+        source_evidence = set(self.source_evidence_ids)
+        for hypothesis in self.hypotheses:
+            if not set(hypothesis.evidence_ids).issubset(source_evidence):
+                raise ValueError("hypothesis evidence must be included in the signal source evidence references")
         if self.geography is not None and not isinstance(self.geography, IntakeGeography):
             raise ValueError("geography must be an IntakeGeography")
         if not isinstance(self.status, IntakeSignalStatus):

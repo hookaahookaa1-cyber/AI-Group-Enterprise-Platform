@@ -397,8 +397,9 @@ The current-main PostgreSQL test file contains the following relevant cases:
 
 #### 11.4 Current verification state for this evidence package
 
-- PR #1756 head `68848778dd86871fa1174523c7654cbdfb4211b2`: Project Activity Ledger run `50514562863` completed SUCCESS.
-- Final Enterprise Batch run `50514549683` completed SKIPPED; its only job, `enterprise-batch-tests`, was also SKIPPED. This is not a test pass.
+- PR #1756 documentation head `33c142bb0a1f1d4d099dcd44666fbb2119b89b64`: Project Activity Ledger run `50515641128` completed SUCCESS. A second ledger run `50515652441` was still IN_PROGRESS at the last poll; it is not counted as a pass or failure.
+- On the preceding PR head `68848778dd86871fa1174523c7654cbdfb4211b2`, Project Activity Ledger run `50514562863` completed SUCCESS.
+- Final Enterprise Batch for the current documentation head, run `50515641113`, completed SKIPPED; its job `enterprise-batch-tests` was also SKIPPED. The preceding head's Final Enterprise Batch run `50514549683` was likewise SKIPPED. Neither is a test pass.
 - No application tests were run for the documentation-only PR #1756 update. No test result is claimed for this package's current documentation head.
 - PR #1756 remains OPEN / Draft / unmerged. PR #1750 remains OPEN / Draft / unmerged.
 - W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

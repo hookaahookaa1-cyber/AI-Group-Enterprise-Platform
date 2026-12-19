@@ -1103,3 +1103,14 @@
 - `6dafc9d14e78` test(foundation): assert migration idle state before readback
 
 <!-- activity-event:push:6dafc9d14e78921379dd0d97cb86ccf5b9b5097c -->
+
+## 2026-12-19T01:41:11.341Z — PR #1720 synchronize: fix(foundation): manage workload replay schema through checksummed migrations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6dafc9d14e78921379dd0d97cb86ccf5b9b5097c
+- Base: main
+- Merged: false
+- Merge commit: 4a27baf8a33d2a634630b7f43c954a0c183e98cd
+
+<!-- activity-event:pull_request:synchronize:5918008541:6dafc9d14e78921379dd0d97cb86ccf5b9b5097c -->

@@ -4458,3 +4458,11 @@
 - Merge commit: 57e02a32248b742d83d8dcf47a3e614ddbc53443
 
 <!-- activity-event:pull_request:edited:5897257490:b1054f2926a40825e50f4dbe1fbfbd26a093acc8 -->
+
+## 2026-12-19T02:49:45.836Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1054f2926a4` test(tia): correct direct-counterparty evidence fixture
+
+<!-- activity-event:push:b1054f2926a40825e50f4dbe1fbfbd26a093acc8 -->

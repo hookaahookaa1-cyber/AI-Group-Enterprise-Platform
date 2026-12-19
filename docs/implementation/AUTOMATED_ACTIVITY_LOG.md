@@ -6519,3 +6519,11 @@
 - First line: Follow-on WA-06–WA-09 source evidence is now in the matrix (head `fb95ceafa9b6b25580a0c00c6bb7070de67ee49e`). It traces: replay consume as an independently committed operation; session+success-audit as one Foundation repository UoW; exact p
 
 <!-- activity-event:comment:7871017216 -->
+
+## 2026-12-19T17:00:09.692Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a16c6f35fe8b` docs(w1): add WA-10 to WA-12 D01 source crosswalk
+
+<!-- activity-event:push:a16c6f35fe8b51497ebf4d0cec7e5b8f32cbacd9 -->

@@ -552,6 +552,66 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(session_count, 0)
         self.connection.commit()
 
+    def test_workload_auth_denial_audit_failure_preserves_replay_but_surfaces_sink_error(self):
+        self.seed_workforce()
+        self.connection.commit()
+        app, issuer = self._workload_application_for_subject("unmapped-audit-failure-subject")
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        self.connection.execute(
+            """CREATE FUNCTION reject_workload_denial_audit()
+               RETURNS trigger LANGUAGE plpgsql AS $workload_denial_audit$
+               BEGIN
+                   IF NEW.action = 'identity.workload.authentication.failure' THEN
+                       RAISE EXCEPTION 'injected workload denial audit failure';
+                   END IF;
+                   RETURN NEW;
+               END;
+               $workload_denial_audit$"""
+        )
+        self.connection.execute(
+            """CREATE TRIGGER reject_workload_denial_audit
+               BEFORE INSERT ON audit_events
+               FOR EACH ROW EXECUTE FUNCTION reject_workload_denial_audit()"""
+        )
+        self.connection.commit()
+
+        # The replay marker is consumed before workforce resolution. The
+        # subsequent denial-audit append fails, so the sink exception escapes
+        # instead of the intended AccessDeniedError; the audit transaction rolls
+        # back, but the independently committed replay marker remains.
+        with self.assertRaises(psycopg.errors.RaiseException):
+            app.authenticate_virtual_agent(
+                "denial-audit-failure-credential",
+                role_id="ROLE-001", scope=scope,
+            )
+
+        self.assertEqual(0, self.connection.info.transaction_status)
+        self.assertEqual(
+            1,
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (
+                    issuer, "unmapped-audit-failure-subject",
+                    "credential:denial-audit-failure-credential",
+                ),
+            ).fetchone()[0],
+        )
+        self.assertEqual(
+            0,
+            self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+        )
+        self.assertEqual(
+            0,
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.failure'
+                     AND outcome='denied'"""
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
     def test_workload_auth_rejects_inactive_binding_and_persists_failure_audit(self):
         self.seed_workforce()
         issuer = "https://workload.example"

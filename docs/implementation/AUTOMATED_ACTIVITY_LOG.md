@@ -3518,3 +3518,11 @@
 - `7541cb97e4ed` docs(db2l): record denial audit commit ack loss
 
 <!-- activity-event:push:7541cb97e4ede71472d7a307ea380fe30c935c7f -->
+
+## 2026-12-19T02:34:40.934Z — Push to refs/heads/docs/d01-denial-audit-commit-ack-loss-evidence-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44c823423467` docs(d01): distinguish denial audit append and ack loss
+
+<!-- activity-event:push:44c8234234675853d139f65a5ee5ab8ce4f33b4e -->

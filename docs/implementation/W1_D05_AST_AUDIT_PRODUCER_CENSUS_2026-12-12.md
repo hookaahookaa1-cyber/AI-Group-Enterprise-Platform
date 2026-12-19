@@ -116,3 +116,31 @@ The source tree has advanced since the last recorded v5 census on 16 December. T
 - Static results remain source inventory only. They do not prove runtime reachability, configured production composition, active permission/grant state, D05 eligibility, D02 transaction/ack conformance, witness coverage, or W1 acceptance.
 
 This is documentation and non-production verification only. No runtime, schema, permission, identity, credential, provider, deployment or production state is changed.
+
+### Exact-head result — 19 December 2026
+
+- Tested branch head: `a2c1ab91356362006f7ea89f32e4b17a3b5bce60`; base: `main` at `3354ddd2f7ff5d10be6f4e740de2d3609c4369af`.
+- W1 D05 AST Census workflow run: [50414842729](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50414842729) — **SUCCESS**. Fixture test, source scan, summary publication and artifact upload all succeeded. Artifact: `w1-d05-ast-audit-producer-census` (ID `17278512594`).
+- Report schema v5; **427 source Python files** and **356 test/reference Python files** scanned; **0 parse errors** in either tree.
+
+| Measure | 16 Dec artifact (schema v4) | 19 Dec artifact (schema v5) |
+|---|---:|---:|
+| Foundation AuditEvent constructor expressions | 85 | 85 |
+| Constructor-containing callables | 69 | 69 |
+| Constructor-callable caller candidates | 99 | 99 |
+| Non-Foundation AuditEvent constructors | 1 | 1 |
+| Audit-like call candidates | 661 | 663 |
+| Audit/witness type declarations | 67 | 67 |
+| Audit-like port declarations | 25 | 25 |
+| `require_scope` call expressions | 43 | 44 |
+| `require_scope` caller files | 37 | 37 |
+| `require_scope` target classes | 38 | 38 |
+| Constructor-call candidates for those classes | 194 | 197 |
+
+The `require_scope` classification changed from 4 direct Foundation access / 1 GroupToolBroker / 38 injected-authorizer calls to **5 / 1 / 38**. The net new source call is in `FoundationApplication.check_scope_access_for_protected_operation_as` (the standalone `check_scope_access_as` call moved with surrounding source edits). Source inspection confirms the new method requires an active caller-owned Foundation UoW and an explicitly atomic staged-audit repository before calling `require_scope(..., allow_staged=True)`; it is a protected-operation authorization boundary, distinct from standalone authorization.
+
+The three source constructor-candidate classes remain `FoundationAuditAppendWitnessAuthorizer`, `FoundationGroupToolAuthorizer` and `GroupToolBroker`. The only source factory candidate remains `build_foundation_group_tool_broker`, with **zero source callers**. All 38 target classes have test/reference constructor candidates; the source scan still does not establish a production-reachable Foundation authorizer composition. All 38 injected-authorizer call expressions remain unbound by this census.
+
+The Foundation constructor count remains 85, including the three previously identified read-side reconstructions; the measured count therefore does not itself establish a new producer family. Two additional audit-like call candidates were found, but their runtime semantics require source review before classification.
+
+**Interpretation:** this exact-head run refreshes static inventory only. It does not prove runtime reachability, production composition, active catalogue/grant state, D05 policy eligibility, D02 transaction/ack conformance, witness coverage, or W1 acceptance. The 38 injected bindings, D02 R8, D01 durable-denial visibility/recovery, GAP-06/GAP-07 and W1/#521 remain open.

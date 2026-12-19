@@ -638,3 +638,28 @@ The Foundation audit history API also does not yet provide GAP-07 pinned snapsho
 - D05 must confirm the exact policy/action boundary before any new cross-domain witness mapping; do not infer a wildcard or include these actions in EC-07.
 - Architecture/Security review the concrete proposal and failure-domain/read-back model; D01 then converts only an accepted contract into an operational procedure.
 - No runtime/API/schema/migration/permission/credential/provider/retention/deployment or production change is made or authorized. W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.
+
+
+## 20. Workload-auth denial-audit COMMIT acknowledgement loss — 19 December 2026
+
+PR #1738 merged as `1f013d6f33889f9653dcc65243a1a2404f1e6e11`. It adds a PostgreSQL test-only characterization where the denial audit transaction commits successfully, but the application loses the COMMIT acknowledgement:
+
+- A valid synthetic credential for an unmapped subject consumes the replay marker in the separate replay-store transaction.
+- `authenticate_virtual_agent()` attempts the `identity.workload.authentication.failure` audit append.
+- The real Foundation repository transaction commits the denial event; an injected exception is raised immediately after commit.
+- The caller receives `psycopg.OperationalError` rather than the intended `AccessDeniedError`.
+- Exact database inspection confirms the denial event exists, the replay marker remains, no session exists, and the connection is idle.
+- The committed event uses a random per-call event ID and generic `workload_credential / credential_attempt` target. The caller receives neither that ID nor a typed receipt/read-back handle.
+
+Exact-head validation on `9943f298755902e5c7436b2371dba1f3aeb0b8e2`:
+- TIA PostgreSQL Persistence Conformance run `50432240063`: SUCCESS — 552 passed in 21.13s.
+- TIA DB2-L AST Census run `50432239916`: SUCCESS.
+- Project Activity Ledger run `50432240132`: SUCCESS.
+- Final Enterprise Batch run `50432239914`: SKIPPED.
+
+### Distinguish the two denial-audit failure outcomes
+
+- PRs #1730/#1732/#1734/#1735 inject append rejection before commit: no denial event is persisted; replay state is retained according to the validation stage; no session is created; raw sink exception escapes.
+- PR #1738 injects acknowledgement loss after commit: the denial event is persisted, replay remains, no session is created, but caller still receives a raw persistence exception and cannot identify the event through a returned receipt.
+
+**D01/GAP-06 consequence:** both outcomes fail closed for session creation, but they are different durable states. Without a caller-known stable event/attempt identity and typed receipt/status lookup, the caller cannot distinguish them safely. Do not retry, mint a replacement identity, or infer event absence from the exception. Typed UNKNOWN, same-identity read-back/reconciliation, durable quarantine/incident handling and process-loss recovery remain unimplemented. No production code/schema/API/permission/credential/provider/runtime/deployment change.

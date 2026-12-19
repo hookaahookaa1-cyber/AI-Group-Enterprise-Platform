@@ -749,3 +749,20 @@ Exact-head results:
 Together with PR #1732, this also covers the separate principal-denied and assignment-denied audit actions. The matrix is bounded to the observed FoundationApplication paths and synthetic verifier; it does not prove a live credential provider or production TIA runtime composition.
 
 **D01 remains open:** no production exception mapping change, typed UNKNOWN, durable quarantine/incident record, same-identity status/read-back recovery, process-loss recovery or approved retry/reconciliation capability was added. No blind replay or replacement credential identity is allowed. No production code/schema/API/permission/credential/provider/runtime/retention/deployment change.
+
+
+## 24. Foundation workload-auth denial producers — source identity, typed receipt and recovery gap
+
+Current-main source inspection of `FoundationApplication.authenticate_virtual_agent()` identifies three denial producers: credential-verification/replay/binding failure (`identity.workload.authentication.failure`), invalid/non-virtual principal (`identity.workload.authentication.denied`), and missing active role/scope assignment (`identity.workload.assignment.denied`).
+
+Each branch creates a new random UUID event ID at append time. The first uses the constant target `workload_credential / credential_attempt`; the other two target the principal ID. Scope keys are respectively `identity:workload`, `employee:{employee_id}`, and `business:{business_id}`. None is durably bound to the replay credential identity or to a recoverable authentication-attempt record before append. The method calls `_append_audit_in_transaction` and does not expose a typed append receipt, exact read-back handle, or durable status to the caller.
+
+The replay marker is committed in a separate adapter-owned transaction before binding/workforce/assignment resolution. The session+success-audit transaction occurs later. The failure-injection PRs #1730/#1732/#1734/#1735 establish that a failed denial-audit append rolls back the denial event, creates no session, preserves any replay marker already consumed, and leaks the raw persistence exception instead of the intended AccessDeniedError. PR #1726 separately proves the success transaction can commit while the caller loses the acknowledgement before receiving the context/session ID.
+
+**GAP-06:** without a stable source identity bound to the attempt and immutable content, exact-event read-back cannot safely reconcile a lost denial-audit acknowledgement. A random event ID generated only inside the call and the generic target `credential_attempt` are not a durable attempt identity.
+
+**GAP-07:** current Foundation exact-event lookup is not a complete-history enumeration contract; no pinned snapshot/high-water, deterministic cursor/page, counts/root or terminal completeness proof is established.
+
+**D01/D02/D04/D05 dependency:** D01 requires UNKNOWN/quarantine/same identity/no blind retry/fresh authorization; D02 must propose a source-specific identity/receipt/recovery contract; D04 must review any credential linkage/minimization; D05 must confirm the exact policy/action boundary before witness mapping. Architecture/Security review follows the concrete proposal. This is a source analysis and dependency ordering only, not a decision or authorization.
+
+No bearer credential or raw token material should enter audit. No new event ID derivation, claims fingerprint, schema, API, replay association, recovery endpoint, permission, provider, retention, deployment or production behavior is approved. D01, GAP-06/GAP-07, W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.

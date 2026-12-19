@@ -4610,3 +4610,30 @@
 - Merge commit: 12778b4d062822f3ef1a6936a4f612f6aed861f9
 
 <!-- activity-event:pull_request:ready_for_review:5897313778:eb669c474d1d372753621f2196fd506c23a8feae -->
+
+## 2026-12-19T02:52:07.350Z — Push to refs/heads/docs/tia-wp4-commercial-structure-decision-options-2026-12-18: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0aef8a1e1fa` test(foundation): characterize workload auth commit ack loss
+- `298dffd770ab` docs(db2l): record workload auth commit ack unknown evidence
+- `e3a4e844938e` docs(db2l): record fresh agent runtime consumer census
+- `dc712e8ba3ba` fix(tia): preserve request geography boundary in WP-1 requirements
+- `6979e51cbb72` docs(tia): consolidate current W1 D02 and DB2-L evidence packets
+- `c3f258be1adf` test(foundation): characterize workload denial audit failure
+- `8553f9f1177b` docs(d01): record workload denial audit failure evidence
+- `39d391330338` test(foundation): characterize principal and assignment denial audit failures
+- `7c774246ab90` docs(d01): record complete workload auth denial failure matrix
+- `6981ddace696` test(foundation): cover workload credential validation audit failures
+- `a11ab03adade` test(foundation): cover workload claim audience and lifetime denial paths
+- `cdb19c7efe9f` docs(d01): record expanded workload credential failure matrix
+- `61ee7a4a1b69` docs(d02): map workload auth denial identity and recovery gap
+- `1f013d6f3388` test(foundation): characterize workload denial audit commit ack loss
+- `b39ebe7f9ac2` docs(d01): distinguish workload denial audit commit ack loss
+- `b1c5b86d45cf` docs(d02): compare workload auth typed receipt design boundary
+- `2c87cc0d41b2` docs(d01): add workload auth unknown runbook scenario
+- `60d0bc4d2a1f` feat(tia): add WP5 provenance models and validators
+- `8feccc7d0489` feat(tia): add WP2 capability and WP3 intake domain slice
+- `eb669c474d1d` Merge current main into WP4 commercial context package
+
+<!-- activity-event:push:eb669c474d1d372753621f2196fd506c23a8feae -->

@@ -504,3 +504,20 @@ PR #1719 is merged. These exact-head tests are bounded CI evidence, not DB2-L/W1
 6. No independent witness, complete GAP-07 history enumeration, independent Foundation/TIA failure domains, backup/restore or production runtime activation follows from this application test.
 
 **Disposition:** bounded PostgreSQL Foundation authentication/session application code and tests exist; the earlier claim of total absence is superseded. Replay migration ownership is now implemented, and the denied-path plus commit-ack-loss characterization tests are in current main. DB2-L/#1358 remains OPEN pending explicit UNKNOWN recovery/status lookup, process-loss recovery, full Agent/Runtime consumer/participant inventory, production TIA composition, cross-store recovery and backup/restore evidence. W1/#521 and production/#455 remain separately OPEN/GATED.
+
+
+## 15. Fresh bounded Agent/Runtime consumer census
+
+The TIA DB2-L dependency census artifact from workflow run `50428274345` (head `03a4ec8ef93bc54cd7c5bcfd50d8160479a6832e`) was downloaded and inspected after PR #1727. It reports:
+
+- 355 source Python files and 356 test/reference Python files.
+- 410 files with bounded connection/transaction/target-symbol indicators: 167 source files and 243 test files.
+- 14 target-symbol families in the report. For the inspected PostgreSQL Agent/Runtime adapter symbols, observed constructor call sites are test-only; no source call-site construction was found.
+- `build_tia_agent_runtime` has 11 call sites, all in `tests/test_tia_runtime_composition.py`; its source definition remains `src/tia/agents/runtime.py`.
+- The source runtime builder remains SQLite-bound: it accepts `SQLiteAgentTaskStore` and directly constructs `SQLiteModelUsageAuditOutboxRelay` and `SQLiteTIAReconciliationStore`.
+- The census finds test-only constructor call sites for `PostgreSQLAgentTaskStore`, `PostgreSQLTIAToolInvocationLedger`, `PostgreSQLModelInvocationLedger`, `PostgreSQLModelUsageAuditOutboxRelay`, `PostgreSQLModelUsageGuard`, `PostgreSQLTIAReconciliationStore` and `PostgreSQLDiscoveryCandidateToolAdapter`.
+- Existing PostgreSQL source adapters are present separately, including task store, tool invocation ledger, model invocation ledger, model usage audit/governance, reconciliation and Foundation workforce port. Their presence does not establish a PostgreSQL Agent/Runtime composition.
+
+**Bounded interpretation:** this census strengthens the distinction between implemented PostgreSQL adapters and an activated/composed PostgreSQL TIA runtime. It does not prove global absence: reflection, dynamic imports, runtime-generated factories and external repositories are not resolved. Connection-like parameters and transaction calls are indicators, not proof of shared identity/transaction ownership; call-site matches do not establish production reachability.
+
+**Disposition:** no production TIA runtime composition or cutover is evidenced. Continue the complete participant/transaction-owner and cross-store recovery inventory. Runtime builder/provider-neutral composition remains sequenced after W1 Foundation conformance under Option A; W1/#521 and DB2-L/#1358 remain OPEN. No runtime/schema/API/permission/credential/provider/deployment change is authorized by this census.

@@ -5401,3 +5401,14 @@
 - Merge commit: 7ceafc1e12dc09259dead9e8315dbba1cd72a198
 
 <!-- activity-event:pull_request:edited:5918695088:b716ceb74711a6f612366db53d68b6997435c194 -->
+
+## 2026-12-19T03:04:09.571Z — PR #1747 closed: docs(db2l): add postgres participant transaction owner matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b716ceb74711a6f612366db53d68b6997435c194
+- Base: main
+- Merged: true
+- Merge commit: a9614ec0dc146f207ccec0c0f4c1c66467f392f3
+
+<!-- activity-event:pull_request:closed:5918695088:b716ceb74711a6f612366db53d68b6997435c194 -->

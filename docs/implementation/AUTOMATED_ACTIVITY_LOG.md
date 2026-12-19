@@ -6242,3 +6242,13 @@
 - First line: Updated the draft design on branch `docs/w1-workload-auth-denial-identity-recovery-draft-2026-12-19` (head `83730ca82b6a7b947ec890cfeb3c1a04f4bebffe`).
 
 <!-- activity-event:comment:7870243425 -->
+
+## 2026-12-19T16:07:25.658Z — PR #1750 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1750#issuecomment-7870248149
+- First line: Correction to the mergeability observation in my previous update: the normalized PR metadata and raw GitHub REST response disagreed. The raw PR endpoint currently reports `mergeable=true` / `mergeable_state=unstable`. The explicit compare a
+
+<!-- activity-event:comment:7870248149 -->

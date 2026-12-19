@@ -122,3 +122,13 @@
 - Merge commit: 9a766d7eac38a29c7689031b96bc43d14a40ace9
 
 <!-- activity-event:pull_request:synchronize:5917192650:5fef044634a7eb4d040a2fb812f9bf599ec3e6a0 -->
+
+## 2026-12-19T00:39:17.532Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7857575913
+- First line: Reconciled the PR #1718 review packet against the existing controlling D01/D04/D05 and Architecture/Security records. Important correction: the Foundation-to-witness D04/D05 metadata decision already excludes raw `reason` and its digest by 
+
+<!-- activity-event:comment:7857575913 -->

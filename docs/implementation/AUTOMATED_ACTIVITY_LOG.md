@@ -4020,3 +4020,14 @@
 - First line: PR #1742 merged as `2c87cc0d41b27535b9b7d406d400767cbb9bf45c`, adding a draft D01 workload-auth UNKNOWN scenario to the acknowledgement/quarantine/incident model and current-main closure matrix.
 
 <!-- activity-event:comment:7859423950 -->
+
+## 2026-12-19T02:40:26.370Z — PR #1742 closed: docs(d01): add workload auth unknown runbook scenario
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d89b005bba6946f6a5e04bc701dfd4ac99f6c6c
+- Base: main
+- Merged: true
+- Merge commit: 2c87cc0d41b27535b9b7d406d400767cbb9bf45c
+
+<!-- activity-event:pull_request:closed:5918499216:8d89b005bba6946f6a5e04bc701dfd4ac99f6c6c -->

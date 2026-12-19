@@ -171,7 +171,7 @@ Current-main PostgreSQL tests include:
 - `test_workload_credential_validation_denial_audit_failures_preserve_replay_state`
 - `test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit`
 - `test_workload_denial_audit_commit_ack_loss_leaves_durable_denial_but_unknown_caller`
-- `test_workload_principal_and_assignment_commit_ack_loss_preserve_unknown_outcomes` (merged PR #1754)
+- `test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes` (merged PR #1754)
 - `test_workload_auth_denial_audit_failure_preserves_replay_but_surfaces_sink_error`
 - `test_workload_principal_and_assignment_audit_failures_preserve_replay`
 - `test_workload_auth_commit_ack_loss_leaves_caller_outcome_unknown_without_blind_replay`

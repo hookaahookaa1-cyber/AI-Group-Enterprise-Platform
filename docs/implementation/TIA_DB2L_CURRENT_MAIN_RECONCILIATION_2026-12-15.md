@@ -484,7 +484,7 @@ This section supersedes the stale negative finding in §7.8 and the original Fou
 
 The successful authentication integration test previously called `self.connection.commit()` immediately after `authenticate_virtual_agent()`. Source inspection traced this to a plain SELECT in `PostgreSQLIdentityBindingStore.get()`: the external binding lookup opened an implicit psycopg transaction before the Foundation session+audit transaction began. The latter nested under that transaction and depended on caller-side commit.
 
-Draft PR #1719 (`f98b0f590b3d0451ef84b26e091371504629e6eb`) changes standalone binding reads to own/close a read transaction when idle and to participate without closing a caller-owned transaction when one is active. Its tests require idle return, fresh-connection visibility of the session and success audit without a caller commit, and preservation of caller-owned UoW state.
+PR #1719 was merged as `71a39e555bb3cc55113163a187eaf6976ca6d067`. It changes standalone binding reads to own/close a read transaction when idle and to participate without closing a caller-owned transaction when one is active. Its tests require idle return, fresh-connection visibility of the session and success audit without a caller commit, and preservation of caller-owned UoW state.
 
 Exact-head results on `f98b0f590b3d0451ef84b26e091371504629e6eb`:
 - TIA PostgreSQL Persistence Conformance run `50425915429`: SUCCESS — **538 passed in 16.27s**.
@@ -492,7 +492,7 @@ Exact-head results on `f98b0f590b3d0451ef84b26e091371504629e6eb`:
 - W1 D05 AST Audit Producer Census run `50425915452`: SUCCESS.
 - Push Activity Ledger `50425910062` and pull-request Activity Ledger `50425915413` / `50425926056`: SUCCESS.
 - Final Enterprise Batch Acceptance Tests run `50425915387`: SKIPPED; no enterprise batch pass is claimed.
-PR #1719 remains Draft/open and is not merged. These exact-head tests are bounded CI evidence, not DB2-L/W1 or production acceptance.
+PR #1719 is merged. These exact-head tests are bounded CI evidence, not DB2-L/W1 or production acceptance. PR #1720 separately proposes checksummed replay-table migration ownership; its validation remains pending and no production schema migration is authorized.
 
 ### 14.3 Remaining acceptance limits
 

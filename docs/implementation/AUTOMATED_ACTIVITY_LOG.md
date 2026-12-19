@@ -2457,3 +2457,14 @@
 - Merge commit: e13bbe02797d04b6cd6264581aa208e517f782d4
 
 <!-- activity-event:pull_request:edited:5914689964:b6d48fd17a92f7fc11f25d4c1735d16e481a570a -->
+
+## 2026-12-19T02:16:55.443Z — PR #1711 edited: docs(tia): reconcile EC-08 D02 decision dependencies
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 377c2d1e2270e01b2dec44ad9a85df12d1e3b570
+- Base: main
+- Merged: false
+- Merge commit: 2eb7abc9b191e3db86e3bdf5bfbc71eedcfe6002
+
+<!-- activity-event:pull_request:edited:5914487453:377c2d1e2270e01b2dec44ad9a85df12d1e3b570 -->

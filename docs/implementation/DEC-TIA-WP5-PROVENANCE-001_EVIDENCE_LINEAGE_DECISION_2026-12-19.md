@@ -101,3 +101,12 @@ The pure provenance package now also exposes:
 - `validate_report_lineage_coverage`: every report section must have source lineage or a surfaced gap, and every evidence ID in a section must be covered by a lineage link.
 
 TIA Operational Acceptance run `50405198870` completed **SUCCESS — 132 passed, 1 warning** at code head `c83f88385df7492408d621814a72023f43e94cb0`. Project Activity Ledger run `50405198854` completed SUCCESS. These are pure in-memory coverage tests only.
+
+
+## 12. Report lineage fail-closed refinement — 2026-12-19
+
+The merged WP-5 provenance implementation adds a fail-closed rule for `ReportLineageLink`: the current `TIAReport` has typed source-ID registers for request, discovery candidate, counterparty, offer, verification check, analysis and risk review, but no typed register for operational assessments, identity links or arbitrary source kinds.
+
+For `OPERATIONAL_ASSESSMENT`, `IDENTITY_LINK` and `OTHER`, an EvidenceItem reference alone cannot establish source-record membership. The validator therefore requires an explicit lineage-gap note surfaced in report limitations or open items. No new report fields, repository lookup or persistence was added.
+
+This refinement is covered by PR #1707's exact-head TIA Operational Acceptance (**116 passed, 1 warning**). It narrows the pure contract only; persisted lineage and integrated WP-5 acceptance remain open.

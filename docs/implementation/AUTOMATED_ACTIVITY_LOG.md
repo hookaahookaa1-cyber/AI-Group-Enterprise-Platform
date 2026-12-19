@@ -82,3 +82,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50418932113:1:skipped -->
+
+## 2026-12-19T00:33:49.018Z — PR #1718 edited: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c3876b59d56f92976b0632d432cfd0d50e17b74b
+- Base: main
+- Merged: false
+- Merge commit: 9a766d7eac38a29c7689031b96bc43d14a40ace9
+
+<!-- activity-event:pull_request:edited:5917192650:c3876b59d56f92976b0632d432cfd0d50e17b74b -->

@@ -237,7 +237,10 @@ def validate_report_lineage_link(link: ReportLineageLink, report: TIAReport) -> 
     elif link.source_record_kind == ReportSourceRecordKind.RISK_REVIEW:
         known = link.source_record_id in report.risk_review_ids
     else:
-        known = bool(link.evidence_ids) or link.lineage_gap_note is not None
+        # The current TIAReport snapshot has no typed register for operational
+        # assessments, identity links or arbitrary source kinds. Evidence IDs
+        # alone cannot prove that source_record_id belongs to this report.
+        known = link.lineage_gap_note is not None
     if not known:
         raise ProvenanceReferenceError("source record is not present in the report snapshot")
     if link.lineage_gap_note is not None and link.lineage_gap_note not in report.limitations and link.lineage_gap_note not in report.open_items:

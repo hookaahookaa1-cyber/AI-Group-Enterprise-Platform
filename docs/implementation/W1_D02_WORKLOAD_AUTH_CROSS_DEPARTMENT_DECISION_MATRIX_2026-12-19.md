@@ -810,3 +810,81 @@ Read §14 with these corrections:
 **Disposition:** WA-01 and WA-04 remain OPEN. WA-02/WA-07 remain OPEN. WA-12 remains REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE. WA-13 remains PREPARED, NOT ACCEPTED. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
 
 **Non-authorization:** documentation-only. No source, tests, schema, API, permissions, credentials, replay/session/audit behavior, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or authorized. No tests run for this documentation update.
+
+
+## 16. T2 replay-to-attempt binding alternatives and expiry constraints
+
+**Status:** D02/D04 OPTION ANALYSIS — NO DATA MODEL OR IMPLEMENTATION SELECTED.
+
+### 16.1 Required invariant
+
+For a replay consume whose COMMIT acknowledgement is lost, a caller that already knows the opaque attempt handle must be able to query the authoritative replay source and distinguish:
+- this exact attempt durably consumed this replay identity;
+- this replay identity was already consumed by another attempt;
+- the attempt is authoritatively known not to have consumed it;
+- the source cannot prove any of the above.
+
+The attempt reference and replay uniqueness decision must be written in the same replay transaction. A later update to an attempt table cannot close the crash window between replay COMMIT and that later update.
+
+### 16.2 Storage alternatives
+
+| Option | Atomic binding mechanism | Benefits | Material constraints |
+|---|---|---|---|
+| R1 — add opaque attempt reference to replay row | Add an approved attempt-reference column to \`workload_credential_replays\`; insert replay key + reference in the same adapter-owned transaction | One row is the replay decision and its attempt binding; direct exact lookup by attempt reference | Changes the four-column table contract; needs SQLite compatibility/migration design, PostgreSQL checksummed migration, D04 approval, retention/expiry policy, unique-attempt semantics and migration/backfill treatment for existing rows |
+| R2 — companion binding table | Insert replay row and \`(attempt_id, replay_key)\` binding row in the same adapter-owned transaction | Keeps replay uniqueness table shape conceptually separate; explicit relationship can have its own constraints | Two tables must always be written/cleaned atomically in the same transaction; constraints and cleanup must prevent orphan/multiple bindings; still a schema and D04 decision |
+| R3 — external attempt coordinator / later binding | Commit replay first, then write attempt mapping elsewhere | Superficially avoids changing replay schema | **Rejected as insufficient** unless a proven atomic coordinator spans both commits. A crash/lost acknowledgement between commits leaves the exact gap §14/§15 identify; no later best-effort write repairs it |
+| R4 — derive attempt identity from credential identity | Compute a stable key from issuer/subject/credential ID | Avoids explicit caller-provided replay link | Does not provide a caller-known handle before verification/replay; creates deterministic credential correlation and key/retention risks; not approved by D04 and does not satisfy §13's pre-side-effect handle requirement |
+
+R1 and R2 are both viable *shapes for review*, not selected recommendations. R3 is not a recovery protocol. R4 is inconsistent with the pre-verification attempt-handle requirement and remains outside approval.
+
+### 16.3 Expiry and completeness
+
+The current replay adapter deletes expired replay markers during a later consume. That behavior is valid for replay prevention, but it creates a strict recovery constraint if replay rows also become the only attempt-to-replay witness:
+
+- An unresolved attempt must not lose its replay binding merely because the credential replay TTL elapsed.
+- The replay anti-reuse retention window and the attempt/recovery evidence retention window serve different purposes and must not be conflated.
+- If a compact binding is retained after replay expiry, D04 must approve its minimum fields, retention, deletion, legal hold, access and backup/restore behavior.
+- If no binding is retained, the attempt ledger must preserve enough approved evidence to resolve the outcome without reconstructing it from an expired replay row.
+- Absence from the replay table after expiry is **not** proof that the attempt never consumed the credential. It cannot yield NOT_FOUND_COMPLETE.
+- Expiry cleanup must not delete a replay row while its attempt remains UNKNOWN or while an approved recovery/hold obligation is active.
+
+This means the existing \`expires_at\` replay-marker semantics cannot automatically be reused as the attempt-status retention policy.
+
+### 16.4 Proposed logical replay result (contract shape only)
+
+A future attempt-aware replay port may need a typed result rather than the current boolean:
+
+- \`CONSUMED_BY_THIS_ATTEMPT\`: exact replay key is bound to this attempt; continue status resolution without re-submitting the credential.
+- \`ALREADY_CONSUMED_OTHER_ATTEMPT\`: replay key belongs to a different attempt; reject without disclosing the other attempt handle.
+- \`NOT_CONSUMED_COMPLETE\`: authoritative primary proves no committed replay decision for this attempt/replay key and retention guarantees make absence meaningful.
+- \`UNKNOWN_INCOMPLETE\`: source unavailable, transaction acknowledgement uncertain, stale/incomplete lookup, expired evidence or binding conflict.
+
+This is not a proposal to expose issuer/subject/credential identifiers to callers. The public status surface should accept the attempt handle and authorized namespace only. The replay adapter may compare its protected internal replay key without returning it.
+
+### 16.5 Concurrency and lifecycle rules requiring D02
+
+1. One attempt handle is immutable and bound to one canonical request envelope; changed role/scope/namespace or request content returns CONFLICT.
+2. One attempt may bind at most one credential replay decision unless D02 explicitly defines a multi-credential attempt model.
+3. One replay key can be consumed by at most one attempt.
+4. Concurrent same-attempt calls must serialize; they must not both proceed to create sessions or emit duplicate semantic outcomes.
+5. A different attempt presenting an already-consumed replay key receives a generic denial; no cross-attempt existence oracle is exposed.
+6. A process restart resumes by attempt handle and exact state lookup, never by blind credential retry.
+7. Event IDs for denial/success are stable per semantic action and allocated before their append attempt; attempt ID is not reused as event ID.
+8. Session recovery returns only a newly authorized context; it never reconstructs or returns the original CSRF secret.
+9. A hold cannot be released by TTL expiry, missing row, replay rejection, or operator convenience. Release evidence and authority belong to D01.
+10. Attempt and replay cleanup must be coordinated with unresolved-state retention, restore ordering and legal hold.
+
+### 16.6 Decision owners
+
+- **D02:** select the replay-binding contract shape, uniqueness rules, typed outcomes, concurrency/fencing and exact completeness semantics.
+- **D04:** decide whether R1 or R2 is acceptable; define field minimization, sensitivity, readers, retention/expiry, legal hold, deletion, backup/restore and evidence preservation. No digest/HMAC/derived credential key is implied.
+- **D05:** approve the source-action actor/resource/scope envelope separately from replay linkage; attempt correlation does not establish witness policy.
+- **D01:** define the operational UNKNOWN hold and release process, including unavailable hold channel behavior. A typed database status alone is not an operational incident workflow.
+- **Architecture/Security:** review cross-tenant attempt-handle isolation, enumeration resistance, entropy, replay-conflict disclosure, concurrency, failure-domain and recovery-read threats.
+- **Owner:** approve any new schema/retention/transaction contract reserved to Owner.
+
+### 16.7 Disposition
+
+R1/R2 remain unselected. R3 does not close the replay-to-binding crash window. R4 does not satisfy pre-side-effect caller identity and raises unapproved correlation concerns. Expired replay absence is not authoritative attempt absence. The T2 design remains incomplete until D02 selects a same-transaction binding shape, D04 approves its lifecycle, and tests prove commit-ack loss, process restart, expiry, concurrency, cross-attempt conflict and authoritative lookup completeness for both SQLite reference and PostgreSQL adapters.
+
+No schema, migration, API, credential linkage, retention, replay behavior, tests or runtime change is authorized. WA-01/WA-04 and W1 remain OPEN.

@@ -352,3 +352,69 @@ The current code and tests provide useful failure characterization, but do not i
 **Evidence classification:** Designed (D01 draft / EC-02 design direction); Implemented (bounded Business incident lifecycle, local notification inbox and SLA-specific linkage); Tested (selected SLA rollback/replay and workload-auth PostgreSQL ambiguity characterization); Not implemented/proven (workload-auth UNKNOWN persistence, quarantine, trusted incident creation, trusted notification creation, independent failure domain, external alert delivery, named Operations ownership, same-identity recovery, process-loss recovery and operational acceptance).
 
 **Non-authorization:** documentation-only. No source, test, schema, API, permission, role, queue, credential, provider, retry, replay, incident, notification, retention, deployment or production behavior changed or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+### 11. WA-13 — Internal technical acceptance evidence package
+
+**Package status:** PREPARED FOR INTERNAL TECHNICAL REVIEW — NOT ACCEPTED; OWNER GATE NOT SUBMITTED OR CLOSED.  
+**Evidence baseline:** repository `main` at `4ff6037e098066cb88e7411752ecf507cbccf4a2`; source files and test names below were inspected on that baseline. PR #1756 is a documentation working branch and remains Draft.
+
+#### 11.1 Authority and review boundary
+
+- DEC-AUTH-001/002/004 and DEC-W1-001 provide delegated authority for routine internal technical analysis, source review, test design/execution and evidence preparation within the approved project boundaries.
+- DEC-GROUP-003 establishes Owner-led internal verification for this private project. External AD-040 appointment is deferred and is not a prerequisite to internal delivery. This does not authorize an independent-assurance or certification claim.
+- The Owner retains final program/W1 gate acceptance and reserved decisions. This package is not an Owner approval, departmental sign-off, Architecture/Security closure, W1 exit or production authorization.
+- WA-12 remains OPEN. A fresh source-specific Architecture/Security challenge is still required; generic D02 semantics and prior EC-02 reviews do not close it.
+- WA-01–WA-11 remain OPEN or conditional as stated in this matrix. Therefore this package can establish review readiness and evidence traceability, but cannot recommend implementation release or mark WA-13 accepted.
+
+#### 11.2 Evidence inventory — source-observed
+
+| Evidence item | Exact repository location / observed boundary | Classification and limit |
+|---|---|---|
+| Workload authentication producer | `src/group_foundation/application.py:208` — `authenticate_virtual_agent()`; `:289` — `_append_audit_in_transaction()` | IMPLEMENTED source behavior. Current producer still follows the legacy append path; it does not establish typed append-once receipt wiring or stable same-attempt recovery. |
+| Workforce repository append boundary | `src/group_foundation/postgres_workforce_repository.py:338` — `append_audit()`; `:347` — `append_audit_once()`; `:351` — `append_audit_once_staged()` | IMPLEMENTED adapter capabilities. Their existence does not prove the workload-auth producer invokes them or that caller/outer transaction ownership is correct for this producer. |
+| Typed audit-store boundary | `src/group_foundation/postgres_audit_store.py:129` — legacy `append_audit()`; `:221` — typed `append_audit_once()` | IMPLEMENTED adapter capability. Exact event lookup/typed outcomes do not by themselves prove complete history enumeration, independent durability or source-producer integration. |
+| Current source-to-test crosswalk | `tests/test_postgres_foundation_workforce_repository.py` | TESTED only for the exact named cases below and their tested PostgreSQL fixtures/configuration. No broader W1 guarantee is inferred. |
+| Source-specific D02 design worksheet | PR #1750, Draft and unmerged | DESIGNED only. Attempt identity options remain unselected; no contract or implementation authorization. |
+| Cross-department decision matrix | This PR #1756, Draft and unmerged | DOCUMENTED working reconciliation only; not a departmental contract or acceptance. |
+
+#### 11.3 Exact test evidence currently identified
+
+The current-main PostgreSQL test file contains the following relevant cases:
+
+- `test_workload_credential_validation_denial_audit_failures_preserve_replay_state`
+- `test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit`
+- `test_workload_denial_audit_commit_ack_loss_leaves_durable_denial_but_unknown_caller`
+- `test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes`
+- `test_workload_auth_commit_ack_loss_leaves_caller_outcome_unknown_without_blind_replay`
+- `test_workload_success_audit_failure_rolls_back_session_but_keeps_replay_marker`
+- `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`
+
+**Additional merged exact-head evidence:** PR #1754 added `test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes`. Its test head was `6b3e5374181cd9e7c92655557f1d8b804bd85ae2`, merged as `1da242668607f3bb76317f215cbe253302ea9181`. The recorded exact-head checks were PostgreSQL Persistence Conformance run `50506987806`, Final Enterprise Batch run `50506987875`, TIA DB2-L AST Census run `50506987861`, and Project Activity Ledger run `50506987855`, all SUCCESS.
+
+**What these tests establish:** selected denial persistence/rollback behavior, replay-marker preservation, and caller-visible UNKNOWN after specified commit-ack-loss scenarios. The merged PR #1754 test specifically covers principal and assignment denial events under commit-then-lost-ack.
+
+**What they do not establish:** pre-side-effect durable attempt identity; typed append-once producer wiring; exact same-attempt authoritative read-back; complete-history proof; process-loss/restart recovery; durable workload-auth UNKNOWN/quarantine/incident handling; successful session recovery when the original caller did not receive a session ID; approved retention/metadata; or W1/DB2-L acceptance.
+
+#### 11.4 Current verification state for this evidence package
+
+- PR #1756 head `68848778dd86871fa1174523c7654cbdfb4211b2`: Project Activity Ledger run `50514562863` completed SUCCESS.
+- Final Enterprise Batch run `50514549683` completed SKIPPED; its only job, `enterprise-batch-tests`, was also SKIPPED. This is not a test pass.
+- No application tests were run for the documentation-only PR #1756 update. No test result is claimed for this package's current documentation head.
+- PR #1756 remains OPEN / Draft / unmerged. PR #1750 remains OPEN / Draft / unmerged.
+- W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+#### 11.5 WA-13 review checklist and disposition
+
+| Review question | Current disposition | Required next evidence/action |
+|---|---|---|
+| Is delegated authority for internal technical evidence preparation established? | YES, within DEC-AUTH-001/002/004, DEC-W1-001 and TIA delegation limits | Preserve the authority boundary and decision trace. |
+| Is the workload-auth producer contract accepted? | NO — WA-01–WA-11 remain open/conditional | Resolve source-specific identity, metadata, event mapping, transaction, read-back, recovery, D01 and D04 requirements. |
+| Is source-specific Architecture/Security challenge complete? | NO — WA-12 OPEN | Conduct and record the fresh source-specific challenge against the consolidated contract and adversarial evidence. |
+| Are the cited tests evidence of selected behaviors? | YES, narrowly and only at their exact commits/configurations | Retain exact test names, commit SHAs and workflow run IDs; do not generalize beyond tested branches. |
+| Does the current PR head have a passing full enterprise test batch? | NO — Final Enterprise Batch SKIPPED | Run the applicable required checks when a code-bearing, reviewable head exists and the workflow is eligible; do not treat SKIPPED as SUCCESS. |
+| Has W1 or DB2-L been formally accepted? | NO | Present the complete closure evidence and residual-risk record to the Owner/governed gate; obtain explicit acceptance. |
+| Is external independent assurance required for private internal delivery? | NO, deferred by DEC-GROUP-003 | Make no independent assurance/certification claim; revisit only if the Owner elects that path. |
+
+**WA-13 disposition:** INTERNAL TECHNICAL EVIDENCE PACKAGE PREPARED; TECHNICAL ACCEPTANCE NOT DECLARED; OWNER GATE OPEN. The present evidence is sufficient to support a bounded internal review of what is implemented and tested, and to identify the remaining blockers. It is not sufficient to accept the workload-auth contract, close WA-12, close W1/#521, close DB2-L/#1358, authorize W2, or authorize production.
+
+**Non-authorization:** this section is documentation-only. It does not change source, tests, schema, API, permissions, credentials, providers, replay/session behavior, retention, incident/quarantine/notification behavior, runtime, deployment or production configuration.

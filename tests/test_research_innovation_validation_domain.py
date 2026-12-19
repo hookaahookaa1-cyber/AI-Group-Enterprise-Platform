@@ -149,5 +149,71 @@ class InnovationValidationDomainTests(unittest.TestCase):
         self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
 
 
+    def solution_criterion(self, **changes):
+        from group_operating_systems.research.innovation_validation import SolutionValidationCriterionResult
+        values = dict(
+            criterion_id="SVC-001", validation_dimension="functional_fit",
+            expected="The defined workflow completes", observed="Workflow completed in test fixture",
+            disposition=CriterionDisposition.MET, evidence_refs=("EVD-SV-001",),
+        )
+        values.update(changes)
+        return SolutionValidationCriterionResult(**values)
+
+    def solution_validation(self, **changes):
+        from group_operating_systems.research.innovation_validation import SolutionValidationRecord
+        values = dict(
+            validation_id="SV-001", solution_ref="SOLUTION-001", solution_version="0.8-test",
+            scope=self.scope, validation_objective="Validate bounded functional suitability",
+            intended_context="Internal controlled workflow", tested_scope="Synthetic fixture only",
+            environment=ExperimentEnvironment.SYNTHETIC, outcome=ExperimentOutcome.VALIDATED,
+            criteria=(self.solution_criterion(),), limitations="No live data or production use",
+            evidence_refs=("EVD-SV-RESULT-001",), prepared_by="EMP-RESEARCHER",
+            validated_at=self.completed,
+        )
+        values.update(changes)
+        return SolutionValidationRecord(**values)
+
+    def test_solution_validation_requires_scope_evidence_and_criteria(self):
+        for field, value in (
+            ("scope", "BUS-001"), ("evidence_refs", ()), ("criteria", ()),
+            ("validated_at", datetime(2026, 12, 22, 17)),
+        ):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.solution_validation(**{field: value})
+
+    def test_solution_validation_outcome_must_match_criterion_observations(self):
+        with self.assertRaises(ValueError):
+            self.solution_validation(criteria=(
+                self.solution_criterion(disposition=CriterionDisposition.NOT_MET),
+            ))
+        failed = self.solution_validation(
+            outcome=ExperimentOutcome.FAILED,
+            criteria=(self.solution_criterion(disposition=CriterionDisposition.NOT_MET),),
+        )
+        self.assertEqual(failed.outcome, ExperimentOutcome.FAILED)
+        inconclusive = self.solution_validation(
+            outcome=ExperimentOutcome.INCONCLUSIVE,
+            criteria=(self.solution_criterion(disposition=CriterionDisposition.NOT_TESTED),),
+        )
+        self.assertFalse(inconclusive.validated_within_scope)
+
+    def test_solution_validation_does_not_approve_adoption_or_production(self):
+        record = self.solution_validation()
+        self.assertTrue(record.validated_within_scope)
+        self.assertFalse(record.production_readiness_proven)
+        self.assertFalse(record.adoption_approved)
+
+    def test_solution_validation_invalidation_and_independent_review(self):
+        with self.assertRaises(ValueError):
+            self.solution_validation(outcome=ExperimentOutcome.INVALIDATED)
+        with self.assertRaises(ValueError):
+            self.solution_validation(independent_review_required=True)
+        reviewed = self.solution_validation(
+            independent_review_required=True, reviewed_by="EMP-REVIEWER",
+            reviewed_at=self.completed,
+        )
+        self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+
+
 if __name__ == "__main__":
     unittest.main()

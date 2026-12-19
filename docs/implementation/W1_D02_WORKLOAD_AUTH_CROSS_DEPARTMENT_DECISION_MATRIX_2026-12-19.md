@@ -724,3 +724,89 @@ A replay-row lookup by issuer/subject/credential ID is not attempt-status lookup
 **Disposition:** WA-01 and WA-04 remain OPEN. WA-02/WA-07 remain OPEN as in §13. WA-12 remains REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE. WA-13 remains PREPARED FOR INTERNAL TECHNICAL REVIEW — NOT ACCEPTED. D02/D04/D05/D01 and Architecture/Security decisions remain outstanding.
 
 **Non-authorization:** documentation-only. No source, tests, schema, API, permissions, credentials, provider, replay/session/audit behavior, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or authorized. No tests run for this documentation update. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+
+## 15. Reconciliation with the accepted replay transaction boundary
+
+**Status:** CORRECTIVE SOURCE RECONCILIATION — supersedes the §14 characterization of T1 as the preferred feasibility direction. No implementation selected or authorized.
+
+### 15.1 Controlling existing contract
+
+The repository already records a deliberate, tested transaction contract for both reference SQLite and PostgreSQL Foundation workload replay:
+
+- `SQLiteWorkloadCredentialReplayStore` schema initialization participates in a caller-owned schema transaction, but each `consume()` requires an idle connection and owns its cleanup + unique-insert commit/rollback.
+- `PostgreSQLWorkloadCredentialReplayStore` has the same consume ownership: it rejects a non-idle connection, then commits cleanup + replay insertion in its own `connection.transaction()`.
+- `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` explicitly lists this adapter as a counterexample that must remain unchanged and says to preserve its independent consume commit boundary.
+- The current-main DB2-L reconciliation states: replay consumption is deliberately separate and must not be flattened into one transaction with binding/assignment validation and session+audit creation.
+- The current-main W1 GAP-06/GAP-07 review repeats that same ordering and distinguishes the replay marker from later session/audit writes.
+
+This is stronger than a local implementation detail. It is a current project contract supported by adapter tests and repeated governing reconciliation records. §14's T1 wording was therefore too permissive: it presented a single-UoW rewrite as the preferred feasibility path without first reopening that accepted boundary.
+
+### 15.2 Corrected T1 disposition
+
+**T1 — merge replay consumption into the authentication UoW — NOT ELIGIBLE UNDER THE CURRENT CONTRACT.**
+
+It is not a routine adapter refactor and must not be treated as the default solution. It would:
+- change the explicit idle-connection / adapter-owned consume contract;
+- alter the accepted replay-before-binding/assignment/session ordering;
+- invalidate or require deliberate replacement of existing transaction-ownership tests;
+- require coordinated SQLite reference and PostgreSQL adapter decisions, not just a PostgreSQL change;
+- reopen the Foundation cross-store persistence decision and Architecture/Security review.
+
+T1 may be reconsidered only if the Owner explicitly reopens the controlling transaction-boundary decision and the relevant Foundation/Architecture authorities accept a replacement contract. Until then, preserve the independent replay commit. No source or test change is authorized by §14.
+
+### 15.3 Revised design space while preserving replay independence
+
+The design problem is not “make every operation one transaction.” It is “make each independently committed boundary recoverable by a caller-known stable attempt identity, without blind credential replay.”
+
+The only candidate worth carrying forward under the existing boundary is a **T2 hand-off protocol**, still unselected and subject to D02/D04/D05/D01/Architecture/Security review:
+
+1. **Attempt registration:** create a caller-known opaque attempt handle and bind it to an immutable, minimized request envelope before credential side effects. Registration has its own commit/ack-loss lookup contract.
+2. **Replay consume:** preserve the replay adapter's independent transaction. To resolve its commit-ack loss by attempt, the replay commit needs an approved, stable attempt reference stored atomically with the replay key (or an equally strong binding written in the exact same replay transaction). A later best-effort write to another table is not sufficient.
+3. **Post-replay decision:** principal/assignment checks remain after replay consumption as today. A crash after replay commit but before a decision must be discoverable as an incomplete attempt, not mistaken for a denial or success.
+4. **Denial outcome:** the denial event and the attempt's terminal denial classification should be committed under one explicitly owned outcome UoW where the source topology permits. A failure before that commit leaves the attempt unresolved/held; D01 must define the real hold path and error precedence.
+5. **Success outcome:** the session, success event and attempt's success/session reference should commit in one explicitly owned outcome UoW where the source topology permits. Lost acknowledgement is resolved by attempt handle; do not require the caller to know a session ID it never received.
+6. **Recovery:** a same-attempt status read uses the authoritative attempt source and replay binding, then revalidates current identity, role, exact scope, binding, session and authorization before issuing any fresh context. It never returns prior CSRF material.
+
+This candidate does **not** claim a distributed transaction. If attempt, replay, session and audit records do not share a proven transaction domain, every independently committed transition needs a stable hand-off and exact authoritative read-back. Any uncloseable gap remains UNKNOWN.
+
+### 15.4 Data and compatibility consequences
+
+A replay-to-attempt reference is not currently present in the four-column replay table. Adding it, introducing a companion binding table, or persisting any deterministic/pseudonymous credential correlation value is a D04-governed data-model decision, not an implied implementation detail.
+
+Before such a field can be considered, D04 must decide:
+- the minimum value needed to bind one replay consume to one attempt;
+- whether the handle itself is opaque, caller-generated, namespace-scoped and non-secret;
+- whether the replay record should store the handle or a separate reference;
+- authorized read paths and cross-tenant non-disclosure;
+- retention/expiry alignment between replay markers and attempt recovery;
+- deletion, legal hold, backup/restore and incident evidence obligations;
+- whether the same design is acceptable in both SQLite reference and PostgreSQL adapters.
+
+No raw credential, token, JTI, claims payload, digest, HMAC or deterministic derivation is approved by this section.
+
+### 15.5 Corrected transaction-ownership facts
+
+The current PostgreSQL identity-binding adapter now closes its standalone read transaction: `get()` wraps its SELECT in `connection.transaction()` when the connection is idle, while participating without taking ownership inside an existing UoW. Therefore the earlier implicit-SELECT transaction hazard recorded in historical review evidence must not be repeated as a current-main defect.
+
+This does not make replay part of the session/audit UoW. The replay adapter still requires an idle connection and commits independently. The session+success-audit write is still grouped in the repository UoW, while the exact outer commit owner must be verified from the actual composition/caller for each deployment; test composition alone does not establish production ownership.
+
+### 15.6 Required amendments to §14 interpretation
+
+Read §14 with these corrections:
+
+- §14.4 T1 is a rejected-by-current-contract option, not the preferred feasibility path. Reopening it requires explicit Owner and Architecture/F​​oundation decision.
+- §14.4 T2 is the only candidate family consistent with the current replay boundary, but it is incomplete until the replay commit contains an approved same-transaction attempt binding and every later outcome boundary has exact recovery.
+- “Same authoritative PostgreSQL connection” is not sufficient evidence of atomicity; transaction owner and adapter commit semantics govern.
+- The same independent replay contract exists in SQLite reference and PostgreSQL adapters. Any future change must reconcile both and their conformance tests.
+- No new status, field, table, event identity, credential correlation, recovery API, incident queue, permission or retention behavior is selected.
+
+### 15.7 Disposition
+
+**Corrected finding:** the current project contract intentionally keeps replay consumption in its own adapter-owned commit boundary. The attempt-recovery design must bridge that boundary; it must not erase it by assumption.
+
+**Next decision request:** D02 should specify the exact T2 attempt-to-replay binding and recovery protocol while preserving the independent consume commit. D04 must approve the minimum linkage and lifecycle. D05 must finalize source action/actor/scope semantics. D01 must define UNKNOWN hold and release authority. Architecture/Security must review the revised protocol. Owner approval is required for any reopening of the replay transaction contract.
+
+**Disposition:** WA-01 and WA-04 remain OPEN. WA-02/WA-07 remain OPEN. WA-12 remains REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE. WA-13 remains PREPARED, NOT ACCEPTED. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+**Non-authorization:** documentation-only. No source, tests, schema, API, permissions, credentials, replay/session/audit behavior, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or authorized. No tests run for this documentation update.

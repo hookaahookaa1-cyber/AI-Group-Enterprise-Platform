@@ -133,3 +133,16 @@ The source snapshot is bounded to the named files; it is not a complete generate
 - No external communication, paid usage, confidential transfer, production activation, cutover or gate waiver is authorized.
 
 **Status: SOURCE-RECONCILIATION ONLY — POSTGRESQL TIA AGENT RUNTIME COMPOSITION REMAINS NOT ACCEPTED.**
+
+
+## Current-main addendum — 19 December 2026
+
+This 18 December matrix is retained as a dated source snapshot. The following later evidence should be read alongside, not retroactively projected into, its original baseline:
+
+- PR #1728 merged a fresh bounded AST dependency census (run `50428274345`, head `03a4ec8ef93bc54cd7c5bcfd50d8160479a6832e)): 355 source Python files, 356 test/reference files, 410 connection/transaction/target-symbol indicator files (167 source, 243 tests).
+- The census found no source call-site construction for the inspected PostgreSQL Agent/Runtime adapter symbols; observed constructor calls are test-only. `build_tia_agent_runtime` has 11 call sites, all tests; its source definition remains in `src/tia/agents/runtime.py`.
+- The source runtime builder remains typed to `SQLiteAgentTaskStore` and directly composes `SQLiteModelUsageAuditOutboxRelay` and `SQLiteTIAReconciliationStore`. Existing PostgreSQL adapters remain separate from production runtime composition.
+- PR #1723 added bounded PostgreSQL Foundation workload-auth denial/rollback tests (547 passed on exact head); PR #1726 added commit-ack-loss characterization (548 passed on exact head). The latter shows a committed session+success-audit can coexist with a caller error before context/session ID return; replay remains consumed and blind retry is denied. This is UNKNOWN characterization, not recovery.
+- Replay schema migration ownership was resolved by PR #1720 using the shared checksummed migration runner; no production schema migration/cutover occurred.
+
+**Current disposition:** no PostgreSQL TIA Agent/Runtime production composition or activation is evidenced. Complete participant/transaction-owner inventory, explicit UNKNOWN same-identity status/read-back and process-loss recovery, cross-store recovery, independent failure-domain evidence, GAP-07 enumeration, backup/restore and W1 conformance remain open. Runtime composition remains sequenced after W1 Foundation conformance under Option A. AST limitations remain: reflection, dynamic imports, runtime-generated factories and external repositories are not resolved; call-site presence/absence is not proof of production reachability.

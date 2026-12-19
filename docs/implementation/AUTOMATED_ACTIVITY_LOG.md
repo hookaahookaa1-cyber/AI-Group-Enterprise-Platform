@@ -7665,3 +7665,14 @@
 - `83c9a9d13ece` feat(research): export AD-044 experiment domain records
 
 <!-- activity-event:push:83c9a9d13ece9790b187a8736969a75f26227f5d -->
+
+## 2026-12-19T18:15:26.302Z — PR #1758 opened: feat(research): add bounded AD-044 experiment domain reference
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83c9a9d13ece9790b187a8736969a75f26227f5d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5926753792:83c9a9d13ece9790b187a8736969a75f26227f5d -->

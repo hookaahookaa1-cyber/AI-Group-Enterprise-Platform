@@ -111,3 +111,14 @@
 - `5fef044634a7` docs(w1): reconcile existing D01-D05 and ArchSec guardrails
 
 <!-- activity-event:push:5fef044634a7eb4d040a2fb812f9bf599ec3e6a0 -->
+
+## 2026-12-19T00:39:16.376Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5fef044634a7eb4d040a2fb812f9bf599ec3e6a0
+- Base: main
+- Merged: false
+- Merge commit: 9a766d7eac38a29c7689031b96bc43d14a40ace9
+
+<!-- activity-event:pull_request:synchronize:5917192650:5fef044634a7eb4d040a2fb812f9bf599ec3e6a0 -->

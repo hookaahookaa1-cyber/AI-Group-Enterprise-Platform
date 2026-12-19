@@ -1217,3 +1217,14 @@
 - `3f8267bf30dc` fix(foundation): manage workload replay schema through checksummed migrations
 
 <!-- activity-event:push:3f8267bf30dc92b7c2a57e4949468cd6d22b6060 -->
+
+## 2026-12-19T01:42:59.940Z — PR #1720 closed: fix(foundation): manage workload replay schema through checksummed migrations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6dafc9d14e78921379dd0d97cb86ccf5b9b5097c
+- Base: main
+- Merged: true
+- Merge commit: 3f8267bf30dc92b7c2a57e4949468cd6d22b6060
+
+<!-- activity-event:pull_request:closed:5918008541:6dafc9d14e78921379dd0d97cb86ccf5b9b5097c -->

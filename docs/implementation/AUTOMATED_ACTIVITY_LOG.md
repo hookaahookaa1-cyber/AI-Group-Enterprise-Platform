@@ -7725,3 +7725,14 @@
 - `dbe421f49eb4` feat(research): add bounded PoC and prototype evaluation records
 
 <!-- activity-event:push:dbe421f49eb400598ec2619dc9bc0415f127a85d -->
+
+## 2026-12-19T18:17:25.682Z — PR #1758 synchronize: feat(research): add bounded AD-044 experiment domain reference
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dbe421f49eb400598ec2619dc9bc0415f127a85d
+- Base: main
+- Merged: false
+- Merge commit: 6671a6746189ea707b5a2b87f8a2950303cc9a97
+
+<!-- activity-event:pull_request:synchronize:5926753792:dbe421f49eb400598ec2619dc9bc0415f127a85d -->

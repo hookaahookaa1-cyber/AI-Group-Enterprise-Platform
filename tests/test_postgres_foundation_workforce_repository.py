@@ -710,6 +710,94 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.connection.commit()
 
+    def test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes(self):
+        self.seed_workforce()
+        self.repository.add_employee(Employee("EMP-HUMAN-ACK", "Human Worker", "human"))
+        self.repository.add_identity(PrincipalIdentity(
+            "IDENT-HUMAN-ACK", "EMP-HUMAN-ACK", "virtual_agent", IdentityStatus.ACTIVE,
+        ))
+        issuer = "https://workload.example"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, "human-denial-ack-subject", "IDENT-HUMAN-ACK", "EMP-HUMAN-ACK", True,
+        ))
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, "assignment-denial-ack-subject", "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        cases = (
+            {
+                "subject": "human-denial-ack-subject",
+                "credential": "human-denial-ack-credential",
+                "role_id": "ROLE-001",
+                "action": "identity.workload.authentication.denied",
+                "event_prefix": "audit:workload-authentication:principal-denied:",
+                "actor_id": "SYSTEM",
+                "resource_id": "IDENT-HUMAN-ACK",
+                "scope_key": "employee:EMP-HUMAN-ACK",
+            },
+            {
+                "subject": "assignment-denial-ack-subject",
+                "credential": "assignment-denial-ack-credential",
+                "role_id": "ROLE-NOT-ASSIGNED",
+                "action": "identity.workload.assignment.denied",
+                "event_prefix": "audit:workload-authentication:assignment-denied:",
+                "actor_id": EMPLOYEE,
+                "resource_id": "IDENT-001",
+                "scope_key": "business:BUS-001",
+            },
+        )
+
+        original_transaction = self.repository.transaction
+        for case in cases:
+            app, _ = self._workload_application_for_subject(case["subject"])
+
+            @contextmanager
+            def commit_then_lose_denial_acknowledgement():
+                with original_transaction():
+                    yield
+                raise psycopg.OperationalError(
+                    "injected principal/assignment denial-audit commit acknowledgement loss"
+                )
+
+            self.repository.transaction = commit_then_lose_denial_acknowledgement
+            try:
+                with self.assertRaises(psycopg.OperationalError):
+                    app.authenticate_virtual_agent(
+                        case["credential"], role_id=case["role_id"], scope=scope,
+                    )
+            finally:
+                self.repository.transaction = original_transaction
+
+            self.assertEqual(0, self.connection.info.transaction_status)
+            replay_count = self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (
+                    issuer, case["subject"], f"credential:{case['credential']}",
+                ),
+            ).fetchone()[0]
+            self.assertEqual(1, replay_count)
+
+            denial_rows = self.connection.execute(
+                """SELECT event_id, actor_id, resource_type, resource_id, scope_key, outcome
+                   FROM audit_events WHERE action=%s""",
+                (case["action"],),
+            ).fetchall()
+            self.assertEqual(1, len(denial_rows))
+            self.assertTrue(denial_rows[0][0].startswith(case["event_prefix"]))
+            self.assertEqual(case["actor_id"], denial_rows[0][1])
+            self.assertEqual("workload_identity", denial_rows[0][2])
+            self.assertEqual(case["resource_id"], denial_rows[0][3])
+            self.assertEqual(case["scope_key"], denial_rows[0][4])
+            self.assertEqual("denied", denial_rows[0][5])
+            self.assertEqual(
+                0, self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+            )
+
+        self.connection.commit()
+
     def test_workload_auth_denial_audit_failure_preserves_replay_but_surfaces_sink_error(self):
         self.seed_workforce()
         self.connection.commit()

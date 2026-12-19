@@ -478,3 +478,129 @@ These are bounded source/test facts. They do not establish same-attempt recovery
 WA-12 remains OPEN FOR CLOSURE until the applicable blockers are resolved and the consolidated source-specific contract is reviewed against the final proposed design and adversarial tests. WA-01–WA-11 retain their existing OPEN/conditional dispositions. A material change to source, identity, transaction or recovery design requires a follow-up challenge.
 
 **Non-authorization:** documentation-only. No application source, tests, schema, API, permissions, credentials, provider, replay/session behavior, audit behavior, incident/quarantine, notification, retention, deployment or production configuration changed or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+## 13. Unified attempt-identity and exact-scope contract proposal (WA-01 / WA-02 / WA-04 / WA-07)
+
+**Status:** DESIGN PROPOSAL FOR D02/D04/D05 AND OWNER REVIEW — NO OPTION SELECTED; NO IMPLEMENTATION AUTHORIZED.  
+**Evidence baseline:** current-main source inspected at `4ff6037e098066cb88e7411752ecf507cbccf4a2`; current source-specific design worksheet PR #1750 at `08b67ec52dca6b5eff26c7b04b18acc555589609`.  
+**Purpose:** consolidate the four attempt-identity options into one provider-neutral contract candidate and close the ambiguity between logical attempt, credential replay, semantic audit event, invocation and session identities.
+
+### 13.1 Decision principles
+
+1. The recovery handle must be known to the trusted caller **before** the first irreversible side effect, including replay-marker consumption.
+2. The handle identifies one logical authentication attempt only. It is not a credential, proof of identity, replay exemption, authorization grant, session ID or audit event ID.
+3. Credential replay identity remains independently authoritative and one-time. Reusing an attempt handle cannot make a consumed credential reusable.
+4. One attempt may produce several semantic events. Attempt ID, invocation ID, credential replay identity, event ID and session ID remain separate typed identities with separate lifecycles.
+5. A retry with the same attempt and identical immutable request is a status/recovery operation, not a second authentication attempt. Reuse with changed principal evidence, role, scope, operation or request content is a conflict.
+6. No raw credential, signature, token, full claims, provider payload or unbounded exception text is retained in attempt, audit, incident or diagnostic records.
+7. The selected design must survive process restart and commit-then-lost-ack at each independently committed boundary. If evidence is incomplete, the result remains UNKNOWN; it is not inferred absent.
+
+### 13.2 Evaluation of the four options
+
+| Option | Before-replay handle | Process/restart recovery | Provider-neutral Foundation callers | D04/linkability exposure | Main unresolved issue |
+|---|---|---|---|---|---|
+| A — caller-held opaque attempt ID | YES, if mandatory and validated before verifier/replay side effects | Strongest caller-known recovery path; depends on durable binding/status records | YES, as a Foundation contract | Low-to-moderate; depends on retention and reuse domain | Trusted caller must create and preserve a high-entropy idempotency key; caller boundary and collision/reuse controls must be specified |
+| B — deterministic opaque identity from verified credential identity | NO, not available until verification reveals the credential identity | Potentially strong after verification | Potentially | Moderate-to-high due to stable correlation; keyed derivation introduces key custody | Does not solve a lost response at the replay-consumption boundary unless an independent lookup key already exists |
+| C — server-generated ID persisted with replay consumption | NO, the newly generated ID can itself be lost with the response | Strong only if another pre-existing lookup key exists | YES | Depends on stored mapping and access | Circular lost-ack problem: caller cannot query by an identifier it never received |
+| D — existing TIA worker attempt ID | YES only when TIA has durably created it before calling Foundation | Strong for that TIA workflow if worker restart preserves it | NO, not for every Foundation caller | Depends on worker attempt retention and cross-system access | It is a source of Option A's caller-held key for TIA, not a universal Foundation contract |
+
+**Comparative conclusion:** B and C alone do not solve the pre-replay lost-ack problem. D is valuable for TIA but is not a universal Foundation interface. A is the only option that can satisfy the pre-side-effect caller-known-handle requirement across Foundation callers, provided its trust boundary and persistence contract are accepted.
+
+### 13.3 Preferred candidate for review (not selected)
+
+The preferred candidate to take into D02/D04/D05 review is:
+
+- **Foundation contract:** require a caller-supplied, high-entropy opaque `auth_attempt_id` (Option A) before any verifier/replay side effect. Foundation validates its syntax/size and binds it once to a canonical request envelope.
+- **TIA adapter:** when the caller is the TIA worker, supply its already durable worker attempt ID (Option D) as the value of `auth_attempt_id`; do not mint a second independent TIA attempt identity. This is an adapter mapping, not permission to make all Foundation callers depend on TIA internals.
+- **Credential binding:** after cryptographic verification, bind the attempt to the verified credential identity and resolved principal without persisting bearer material. The exact representation of issuer/subject/credential-ID linkage, whether a keyed pseudonymous reference is needed, key custody and retention remain D04/D05/Architecture-Security decisions. No digest, HMAC, raw JTI or additional column is approved here.
+- **Replay:** keep the existing replay identity and one-time consume semantics separate. The replay marker is not the attempt record and does not prove the later audit/session outcome. The contract must explicitly resolve the crash window between replay commit and durable attempt-to-replay binding; no claim of atomicity is made by this proposal.
+- **Events:** derive or allocate one stable event identity per semantic action only after D02 accepts an immutable, versioned event-identity mapping. Do not reuse `auth_attempt_id` as an event ID. Distinguish the four current action classes: credential/replay/binding failure, principal denial, assignment denial and authentication success. Any additional incomplete-context denial path identified in §12 must first receive a D05 source-action disposition.
+- **Recovery:** status lookup accepts the attempt handle plus an authorized scope and returns only a typed state and minimum non-secret result. It never replays the credential, returns raw claims, reveals CSRF material, or searches broadly by subject. Session recovery, if accepted, must issue a fresh trusted context only after rechecking active binding, principal, role, exact scope, session status/expiry/revocation and current authorization.
+
+This candidate uses A as the portable contract and D as a TIA-specific source of the same caller-known key. It does **not** choose the final identity algorithm, field set, schema, API or transaction topology.
+
+### 13.4 Identity separation and immutable request envelope
+
+The D02 contract should keep these identities distinct:
+
+| Identity | Meaning | Must not be used as |
+|---|---|---|
+| `auth_attempt_id` | Caller-known handle for one logical authentication attempt, established before side effects | Credential, replay key, event ID or session ID |
+| `invocation_id` | One process/API invocation; may change on retry | Stable attempt or semantic event identity |
+| Credential replay identity | Existing verified issuer + subject + credential ID tuple used for one-time consumption | Caller recovery handle or authorization |
+| `event_id` | Stable identity for one immutable semantic audit action | Attempt ID or transaction ID |
+| `session_id` | Identity of a committed authenticated session | Recovery handle unless an approved attempt-to-session mapping exists |
+| Transaction/receipt identity | Adapter/transaction-specific commit and acknowledgement evidence | Cross-boundary logical attempt identity |
+
+The canonical request envelope should include only fields D02/D04/D05 approve. Candidate semantic inputs are operation kind, requested role, requested scope, and a versioned caller/tenant namespace. Principal and credential binding are added only after successful verification. Canonicalization, Unicode rules, namespace ownership, field immutability, collision handling and conflict comparison must be specified before implementation. A fingerprint may accelerate comparison but cannot replace full canonical-content equality.
+
+### 13.5 Unified scope contract candidate
+
+Current source evidence shows the assignment predicate requires an exact Group match but treats a null Company or Business on an assignment as a broad match. The `Scope` dataclass permits optional Company and Business IDs and performs no organizational hierarchy validation itself. This is not enough evidence to infer that broad assignments are intended inheritance grants.
+
+The candidate contract is:
+
+1. Treat scope as a structured tuple `(group_id, company_id, business_id)`, never a parsed string or inferred ancestry.
+2. Resolve every supplied identifier against the authoritative Group → Company → Business relationship before authorization. Reject unknown, inactive, mismatched or cross-parent combinations.
+3. Define whether a request is Group-wide, Company-wide or Business-specific explicitly. Do not silently interpret `None` as wildcard.
+4. An assignment with a null descendant may authorize descendants only if the authoritative D05 policy explicitly defines that grant mode, its source, actor, approval and audit semantics. Otherwise require exact tuple equality.
+5. A Business-specific assignment must not authorize a sibling Business, a different Company or a different Group. A Company-wide grant must not be inferred from a Business-scoped assignment.
+6. The decision must record the exact requested scope and the exact grant scope separately, using only D05-approved provenance fields. The policy must define whether a descendant authorization is an explicit inheritance decision or a direct exact match.
+7. Missing hierarchy records, ambiguous parentage, unavailable scope evidence or inconsistent tuples fail closed and produce a typed authorization result; they must not be converted into a broader match.
+
+**Open D05/Owner question:** is a null Company/Business assignment an intentional ancestor-level grant, or merely an incomplete/legacy record? Until that question is answered with authoritative domain evidence and adversarial tests, the current broad-match behavior must not be treated as approved inheritance.
+
+### 13.6 Required state and transaction contract questions
+
+The preferred candidate is not implementable until D02 resolves the following boundaries:
+
+- How does the caller create and durably retain `auth_attempt_id` before the first call?
+- Which durable source first binds the attempt ID to the immutable request envelope?
+- What happens if attempt registration commits but acknowledgement is lost?
+- What happens if replay consumption commits before the attempt-to-replay binding commits?
+- Can replay consumption and attempt binding share one transaction without violating current adapter ownership, or must the protocol use a typed recoverable intermediate state?
+- Which source is authoritative for attempt status, event receipt and session reference? How are disagreement and stale replicas represented as UNKNOWN?
+- How does exact same-attempt lookup distinguish FOUND_EXACT, FOUND_CONFLICT, NOT_FOUND_COMPLETE and UNKNOWN_INCOMPLETE?
+- What independent evidence proves NOT_FOUND_COMPLETE for this attempt source, without confusing it with GAP-07 complete-history enumeration?
+- How does success-session recovery avoid returning the original CSRF secret while still allowing a safe fresh context?
+- Which D01 owner/queue/transport resolves long-lived UNKNOWN, and what happens if that channel itself is unavailable?
+- Which D04/D05 fields, access purposes, retention, legal-hold, deletion and history-read/export permissions are accepted?
+
+No transaction ordering or atomicity claim is selected in this section. In particular, Option A solves caller knowledge of the handle; it does not by itself solve durable state registration, replay binding or multi-store atomicity.
+
+### 13.7 Minimum adversarial acceptance suite for the candidate
+
+Before any source integration, tests must cover at least:
+
+1. Missing, malformed, low-entropy or unauthorized attempt handle is rejected before verifier/replay invocation.
+2. Same attempt + same canonical request is recognized as the same logical attempt after process restart.
+3. Same attempt + changed role, scope, operation, namespace or credential binding is a conflict; no overwrite.
+4. Two concurrent invocations with the same attempt cannot create two replay consumptions, semantic events or sessions.
+5. Attempt-registration commit with lost acknowledgement is recovered by the caller-known handle.
+6. Replay commit with lost acknowledgement is resolved without credential replay or replacement attempt.
+7. Process loss between replay consumption and attempt-to-replay binding yields a typed recoverable state, never inferred success/absence.
+8. Each denial action and success has its own stable event ID and immutable full-content comparison.
+9. Typed append receipt and exact primary read-back are exercised through the actual workload-auth producer, not only adapter unit tests.
+10. Caller-owned transaction returns STAGED only; outer transaction owner resolves final COMMITTED/REJECTED/UNKNOWN.
+11. Incomplete, stale, filtered or replica-only lookup returns UNKNOWN_INCOMPLETE, not NOT_FOUND_COMPLETE.
+12. Session+success-audit commit with lost acknowledgement is resolved by the same attempt handle without returning the old CSRF secret.
+13. Revoked principal, changed binding, removed assignment, changed role/scope, expired session or revoked session blocks recovery.
+14. Group/Company/Business tests cover exact matches, permitted explicit ancestor grants, sibling rejection, mismatched parentage, missing hierarchy and null/legacy assignment fields.
+15. The additional incomplete-context denial path in §12 receives an explicit D05 action disposition and matching tests.
+16. No raw credential, bearer token, signature, full claims, unbounded exception or unapproved digest appears in persisted records, logs or operator output.
+17. D01 UNKNOWN hold/incident creation, operator resolution and failed notification transport are tested only after the actual owner/queue/transport contract is accepted.
+
+### 13.8 Decision request and current disposition
+
+| Decision owner | Exact question | Current status |
+|---|---|---|
+| D02 | Accept caller-known opaque attempt handle as the preferred candidate, and define immutable request, replay binding, event IDs, transaction and receipt/read-back semantics | PROPOSED — OPEN |
+| D04 | Approve or reject each proposed linkage field, purpose, sensitivity, access, retention, legal hold, deletion, recovery and history/export behavior | OPEN — NO FIELD APPROVED |
+| D05 | Decide exact Group/Company/Business grant semantics, null-descendant behavior, actor/resource/scope mapping and additional denial action census | OPEN |
+| D01 | Define trusted UNKNOWN hold, operational owner/queue, resolution evidence and alert/transport failure behavior | OPEN |
+| Architecture/Security | Re-review the final source-specific contract, threat model, transaction/failure domains, key custody, replay and recovery controls | REVIEWED-WITH-BLOCKERS; FOLLOW-UP REQUIRED |
+| Owner | Resolve reserved policy choices and formally accept the applicable W1 gate after evidence is complete | NOT SUBMITTED / OPEN |
+
+**Disposition:** Option A with a TIA-specific Option D adapter is the preferred design candidate for review, not an accepted decision. No Option A/B/C/D has been selected. WA-01/02/04/07 remain OPEN pending the listed decisions and proof. WA-12 remains REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE. WA-13 remains prepared for internal technical review, not accepted.
+
+**Non-authorization:** documentation-only. No source, test, schema, API, permissions, credential, provider, replay/session, audit, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

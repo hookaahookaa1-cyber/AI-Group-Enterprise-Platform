@@ -30,7 +30,7 @@
 | WA-09 | Recover successful session after commit acknowledgement loss | D02; D01; Architecture/Security | OPEN. Current caller may not receive session_id; `resume_session(session_id)` is not attempt-based recovery. | Same-attempt authorized lookup of minimum committed session reference; recheck principal, external binding, current role/scope authorization, expiry and revocation; never return bearer/CSRF secrets; restart tests. | D02 + Arch/Sec |
 | WA-10 | UNKNOWN hold, quarantine and operational resolution | D01; D02; Architecture/Security | D01 accepts operational principles with conditions; workload-auth handling remains a draft extension. Trusted incident creation/delivery and ownership are unproven. | Source-specific state transitions, exact affected boundary, trusted existing incident/outbox application boundary, deduplication and separate delivery receipt; no direct low-level writes or parallel queue. No invented owner, queue, severity, SLA, retry budget or escalation target. | D01 + D02 + Arch/Sec |
 | WA-11 | Sensitivity, ownership, retention, legal hold, deletion, archival and historical-read/export | D04; D05/Legal; Owner where reserved | OPEN. D04 accepts provenance/minimization objectives with conditions but explicitly does not assign sensitivity taxonomy or named owners, set lifecycle values or grant historical-read/export. | Explicit records classification vs sensitivity distinction; named accountable data owner/steward/custodian where required; approved retention/legal-hold/deletion/access/export rules; access-history evidence. | D04/D05; Owner reserved matters |
-| WA-12 | Source-specific Architecture/Security challenge | Architecture/Security | Generic D02 semantics accepted with conditions; cross-class review remains REVIEWED-WITH-BLOCKERS. | Review this exact matrix, current source/call-site mapping, trust boundary, failure-domain assumptions, actor/scope, exact lookup, session recovery and fault-test results. | Arch/Sec |
+| WA-12 | Source-specific Architecture/Security challenge | Architecture/Security | **REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE** after the internal source-specific challenge in §12. No workload-auth contract or implementation is accepted. | Resolve the blockers in §12 and obtain the required D02/D04/D05/D01 dispositions; re-review material source/contract changes before implementation. | Arch/Sec |
 | WA-13 | Internal technical acceptance and Owner gate | Assistant under delegated mandate; Owner for reserved authority | Routine source analysis and bounded tests may proceed within delegation. Formal W1/phase acceptance and reserved decisions remain with Owner/governed gate. | Exact-head source/test evidence, limitations, unresolved risk register and explicit Owner acceptance where required. | Owner / W1 gate |
 | WA-14 | External independent assurance | Owner only if commercialization path later requires it | NOT A CURRENT INTERNAL BLOCKER under DEC-GROUP-003. AD-040 reviewer appointment is deferred; do not claim independent assurance. | Only if Owner later elects commercialization or otherwise reactivates an external assurance requirement. | Deferred; not on internal critical path |
 
@@ -326,7 +326,7 @@ The current code and tests provide useful failure characterization, but do not i
 - The cross-class Architecture/Security reconciliation is **REVIEWED-WITH-BLOCKERS**, not acceptance. It states that source identity/operation correlation, actor/scope binding, typed durable acknowledgement, complete enumeration, trusted incident creation, independent failure domains and operational evidence remain unresolved.
 - The review explicitly records that the D01 acknowledgement/quarantine model has no trusted incident/notification creation path or external delivery evidence; D04's lifecycle values remain open.
 - The EC-02 denial-gap Architecture/Security challenge is **REVIEWED-WITH-CONDITIONS for logical design only**. It requires authenticated system/source identity, exact scope including unresolved target, same-source idempotency/read-back and separately verified failure-domain proof. It does not approve workload-auth implementation.
-- The owner-led 9 December review accepted only generic D02 append/ack semantics with conditions. It is not a source-specific review of the current workload-auth matrix, and cannot be used to claim that WA-01–WA-11 are technically accepted.
+- The owner-led 9 December review accepted only generic D02 append/ack semantics with conditions. It is not a source-specific review of the current workload-auth matrix. A bounded source-specific internal challenge is now recorded in §12; its disposition is REVIEWED-WITH-BLOCKERS, not acceptance, and it does not technically accept WA-01–WA-11.
 
 **Required challenge package**
 1. Exact workload-auth source/call-site and test crosswalk WA-01–WA-11, including the current denial and success commit-ack-loss evidence.
@@ -337,7 +337,7 @@ The current code and tests provide useful failure characterization, but do not i
 6. Explicit list of unresolved blockers, accepted assumptions and non-authorizations; no self-certification of review closure.
 
 **Disposition**
-- WA-12 remains OPEN pending a fresh source-specific Architecture/Security challenge of the consolidated workload-auth contract and evidence. Existing generic or EC-02 reviews do not satisfy this gate.
+- WA-12 has received the bounded internal source-specific challenge in §12 and is **REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE**. Existing generic or EC-02 reviews alone did not satisfy the gate; this challenge identifies unresolved source-specific blockers and is not acceptance.
 - The challenge must be recorded as an internal technical review with its independence limitations disclosed. It must not be described as independent assurance or certification.
 - Do not implement source/schema/API/permission/incident/notification/replay/recovery changes until the source-specific contract and required technical challenge are accepted.
 
@@ -347,7 +347,7 @@ The current code and tests provide useful failure characterization, but do not i
 |---|---|---|---|
 | WA-10 D01 UNKNOWN/hold/incident operations | OPEN for workload-auth; D01 principles accepted with conditions | PostgreSQL ambiguity tests; draft first-response posture; bounded Business incident lifecycle, SLA linkage and local inbox | Stable attempt identity, durable workload-auth hold, trusted create boundary, exact system/unresolved scope, independent failure domain, named operational owner/queue, external delivery and process-loss recovery |
 | WA-11 D04 lifecycle/minimization | OPEN | D04 provenance/minimization objectives accepted with conditions across EC-01–EC-12 | Workload-auth sensitivity/ownership, allowed new metadata, retention, legal hold, deletion, historical-read/export and access-history policy |
-| WA-12 Architecture/Security challenge | OPEN | Generic D02 semantics accepted with conditions; cross-class review blockers and EC-02 logical design challenge recorded | Fresh workload-auth-specific threat/failure-domain/transaction/read-back review and explicit closure evidence |
+| WA-12 Architecture/Security challenge | REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE | Fresh internal challenge recorded in §12; exact source, test and failure-boundary evidence reviewed | Resolution of identity, scope, transaction, typed receipt, recovery, D01/D04/D05 and operational blockers; follow-up review after material contract/source changes |
 
 **Evidence classification:** Designed (D01 draft / EC-02 design direction); Implemented (bounded Business incident lifecycle, local notification inbox and SLA-specific linkage); Tested (selected SLA rollback/replay and workload-auth PostgreSQL ambiguity characterization); Not implemented/proven (workload-auth UNKNOWN persistence, quarantine, trusted incident creation, trusted notification creation, independent failure domain, external alert delivery, named Operations ownership, same-identity recovery, process-loss recovery and operational acceptance).
 
@@ -419,3 +419,62 @@ The current-main PostgreSQL test file contains the following relevant cases:
 **WA-13 disposition:** INTERNAL TECHNICAL EVIDENCE PACKAGE PREPARED; TECHNICAL ACCEPTANCE NOT DECLARED; OWNER GATE OPEN. The present evidence is sufficient to support a bounded internal review of what is implemented and tested, and to identify the remaining blockers. It is not sufficient to accept the workload-auth contract, close WA-12, close W1/#521, close DB2-L/#1358, authorize W2, or authorize production.
 
 **Non-authorization:** this section is documentation-only. It does not change source, tests, schema, API, permissions, credentials, providers, replay/session behavior, retention, incident/quarantine/notification behavior, runtime, deployment or production configuration.
+
+## 12. WA-12 — Internal source-specific Architecture/Security adversarial challenge
+
+**Review date:** 2026-12-19  
+**Review baseline:** `main` at `4ff6037e098066cb88e7411752ecf507cbccf4a2`; source-specific D02 draft PR #1750 head `83730ca82b6a7b947ec890cfeb3c1a04f4bebffe`; this matrix's preceding reviewed head `2c7d9e43b94392a328a6cd2a451ae85d942f1394`.  
+**Authority:** Owner-delegated internal review under DEC-AUTH-001/004 and DEC-GROUP-003.  
+**Reviewer limitation:** The same assistant prepared the matrix and performed this adversarial challenge as the delegated internal D02/Architecture-Security decision surrogate. This author/reviewer conflict is disclosed. The review is not an independent human review, external assurance, certification or Owner acceptance.  
+**Disposition:** **REVIEWED-WITH-BLOCKERS — WA-12 OPEN FOR CLOSURE.** No implementation is authorized.
+
+### 12.1 Review scope and evidence
+
+The review covers the Foundation workload-authentication path `FoundationApplication.authenticate_virtual_agent()`, its verifier/replay boundary, PostgreSQL audit/replay adapters, current PostgreSQL tests, the source-specific D02 worksheet in PR #1750, and the current D02 GAP-06/GAP-07 source review (§§24–26). It does not conflate this producer with `CloudRunWorkloadCredentialExchange`, which is a separate credential-issuance source family.
+
+Exact source evidence inspected:
+
+- `src/group_foundation/application.py:208–289` — workload-auth producer, denial branches, success transaction, and legacy append helper.
+- `src/group_foundation/trusted_identity.py:489–570, 648–693` — verified-claim validation, replay consumption and identity-binding resolution.
+- `src/group_foundation/postgres_trusted_identity.py:77–120` — PostgreSQL replay-store adapter-owned transaction.
+- `src/group_foundation/postgres_workforce_repository.py:338–358` — legacy and typed audit append boundaries.
+- `src/group_foundation/postgres_audit_store.py:221 onward` — typed append and exact-event lookup capability.
+- `src/group_foundation/models.py:29–33` — `Scope` is a dataclass with optional Company and Business IDs and no local validation in its declaration.
+- `tests/test_postgres_foundation_workforce_repository.py:713–802, 1057–1197` — denial commit-ack-loss, success commit-ack-loss and success-audit rollback characterization.
+- `docs/implementation/W1_D02_GAP06_GAP07_CROSS_DOMAIN_PROOF_REVIEW_2026-12-19.md:740–825` — current source identity/receipt/recovery analysis and test evidence.
+
+### 12.2 Adversarial findings
+
+| ID | Challenge finding | Evidence and consequence | Required disposition |
+|---|---|---|---|
+| AS-WA-01 | No stable attempt handle exists before replay consumption | The bounded verifier consumes `(issuer, subject, credential_id)` before binding/workforce/assignment resolution. The replay store owns a separate commit. No authentication-attempt record or caller-known recovery ID is bound to that marker. | D02 must select and prove a pre-side-effect attempt identity; D04 must review any stored linkage. No option A/B/C/D in PR #1750 is selected by this review. |
+| AS-WA-02 | Per-action event IDs are generated too late and are not recoverable | Each denial and success event gets a fresh random UUID inside the producer call. A retry cannot name the original event; the caller receives no event ID or typed receipt. | D02 must define distinct stable event identity for each semantic action, available before append and immutable across retry/restart. |
+| AS-WA-03 | Producer bypasses existing typed append/read-back capabilities | The producer calls `_append_audit_in_transaction()` and legacy `repository.append_audit()`. Typed `append_audit_once()` and exact lookup exist in adapters, but no producer wiring or validated receipt is present. | Resolve exact transaction ownership, typed COMMITTED/REJECTED/UNKNOWN/CONFLICT semantics and same-identity exact lookup before source integration. Exact lookup is not GAP-07 complete-history proof. |
+| AS-WA-04 | Replay, denial append and success session/audit are separate transaction boundaries | Replay is committed by its adapter before later identity/assignment resolution. Denial append has its own repository transaction. Success session plus success audit share a later repository transaction. No global atomicity across these boundaries is proven. | D02 must state each transaction owner and recovery boundary. Do not claim cross-store atomicity or treat the replay marker as a session/audit outcome. |
+| AS-WA-05 | Denial append failure obscures the primary denial and leaves persistence ambiguous | Existing tests show pre-commit append rejection and commit-then-lost-ack can both surface as raw persistence exceptions. The caller cannot infer whether the denial event exists from the exception. No durable UNKNOWN/quarantine record is created. | D01/D02 must define a safe caller-visible denial result plus typed UNKNOWN/REJECTED status and trusted operational handling. No blind retry. |
+| AS-WA-06 | Successful session can commit without the caller receiving its reference | The success session and audit may commit before the caller receives the context. The replay marker then prevents blind replay. `resume_session(session_id)` requires the very session ID the caller may have lost. | Define authorized same-attempt recovery of the minimum session reference, with fresh principal/binding/role/scope/expiry/revocation checks; never recover bearer or CSRF secrets. |
+| AS-WA-07 | Actor/resource/scope mapping needs a source-specific exactness decision | Current source uses SYSTEM for pre-principal and principal denials, employee actor for assignment denial/success, employee scope for principal denial/success, and `business:{scope.business_id}` for assignment denial. The assignment predicate treats null Company/Business values on an assignment as broad matches. The `Scope` dataclass itself does not validate a complete organizational tuple. | D05/D02 must prove the intended assignment inheritance rule, exact Business target and trusted scope authority; test missing/mismatched Group/Company/Business and wildcard/broad assignments. Do not infer ancestry or parse a scope string. |
+| AS-WA-08 | Source-action census has a further context-validation failure path | After assignment passes, a context missing session ID, expiry or CSRF state raises `AccessDeniedError` without an explicit workload-auth denial event. This path is not one of FND-039–FND-042 as currently mapped. | Add it to the source census and obtain a D05 disposition; do not invent a new action or silently treat it as covered by an existing row. |
+| AS-WA-09 | D01 operational resolution is not implemented for this producer | The source/tests do not create a durable workload-auth UNKNOWN/hold/quarantine record, trusted incident, notification or operator status-resolution path. Existing local incident/inbox services are not a proven workload-auth creation boundary or external alert channel. | D01 must accept an exact-scope operational design with real ownership/queue/transport and failure-domain evidence before implementation. No parallel queue or direct low-level writes. |
+| AS-WA-10 | D04 lifecycle and metadata authority are incomplete | No new attempt/correlation field, credential digest, retention, legal hold, deletion, historical-read or export rule is approved. Existing replay columns are observed implementation, not blanket approval for future records. | D04/D05/Legal and Owner where reserved must decide the exact field purpose/access/lifecycle. Preserve source-record separation and exclude bearer/raw claims. |
+| AS-WA-11 | GAP-07 and production composition remain distinct unresolved boundaries | Exact event lookup does not prove full-history completeness. The reviewed PostgreSQL Foundation application path is a bounded service/test composition, not proof of an activated production TIA worker/API factory or live verifier/key custody. | Keep GAP-07 and production/runtime gates open. No production credential/provider activation or deployment inference. |
+
+### 12.3 Positive controls and bounded test evidence
+
+The review recognizes these implemented/tested controls without expanding their meaning:
+
+- The verifier boundary checks verified claims, issuer/audience, time bounds, credential ID and replay uniqueness before resolving the internal identity binding.
+- PostgreSQL replay consumption uses an adapter-owned transaction and rejects use while the connection is already in a transaction.
+- Success session creation and success audit append are in the same repository transaction in the inspected producer.
+- Existing PostgreSQL tests distinguish selected denial append rejection, denial commit-then-lost-ack, success audit rollback, and success commit-then-lost-ack. PR #1754 adds principal/assignment denial commit-ack-loss coverage and its recorded exact-head required checks passed.
+- The typed PostgreSQL audit adapter provides reusable receipt and exact-event lookup capabilities, but they are not wired into this producer.
+
+These are bounded source/test facts. They do not establish same-attempt recovery, process-loss recovery, durable quarantine, full-history proof, live production composition or W1 acceptance. No tests were run for this documentation review.
+
+### 12.4 Review disposition and closure conditions
+
+**Disposition: REVIEWED-WITH-BLOCKERS.** The challenge confirms the source-specific D02 draft is directionally necessary and identifies additional source-boundary questions, especially assignment-scope breadth and the unclassified incomplete-context denial path. It does not approve an identity option, event-ID algorithm, immutable field set, typed producer API, transaction topology, retry/recovery policy, incident workflow, retention value or runtime change.
+
+WA-12 remains OPEN FOR CLOSURE until the applicable blockers are resolved and the consolidated source-specific contract is reviewed against the final proposed design and adversarial tests. WA-01–WA-11 retain their existing OPEN/conditional dispositions. A material change to source, identity, transaction or recovery design requires a follow-up challenge.
+
+**Non-authorization:** documentation-only. No application source, tests, schema, API, permissions, credentials, provider, replay/session behavior, audit behavior, incident/quarantine, notification, retention, deployment or production configuration changed or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

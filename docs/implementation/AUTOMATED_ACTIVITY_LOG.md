@@ -4010,3 +4010,13 @@
 - `2c87cc0d41b2` docs(d01): add workload auth unknown runbook scenario
 
 <!-- activity-event:push:2c87cc0d41b27535b9b7d406d400767cbb9bf45c -->
+
+## 2026-12-19T02:40:24.221Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7859423950
+- First line: PR #1742 merged as `2c87cc0d41b27535b9b7d406d400767cbb9bf45c`, adding a draft D01 workload-auth UNKNOWN scenario to the acknowledgement/quarantine/incident model and current-main closure matrix.
+
+<!-- activity-event:comment:7859423950 -->

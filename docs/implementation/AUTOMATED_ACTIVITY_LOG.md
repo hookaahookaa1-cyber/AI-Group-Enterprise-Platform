@@ -132,3 +132,14 @@
 - First line: Reconciled the PR #1718 review packet against the existing controlling D01/D04/D05 and Architecture/Security records. Important correction: the Foundation-to-witness D04/D05 metadata decision already excludes raw `reason` and its digest by 
 
 <!-- activity-event:comment:7857575913 -->
+
+## 2026-12-19T00:39:22.424Z — PR #1718 edited: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5fef044634a7eb4d040a2fb812f9bf599ec3e6a0
+- Base: main
+- Merged: false
+- Merge commit: 8cb44be1a22e672701b8234956119026d54ef66e
+
+<!-- activity-event:pull_request:edited:5917192650:5fef044634a7eb4d040a2fb812f9bf599ec3e6a0 -->

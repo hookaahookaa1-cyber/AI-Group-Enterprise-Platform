@@ -5144,3 +5144,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5918653161:f0be271f6e54e4e3a14ed09159f2de5aed6532dd -->
+
+## 2026-12-19T02:58:13.279Z — PR #1745 ready_for_review: docs(tia): reconcile WP1 WP2 WP3 current decision status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f0be271f6e54e4e3a14ed09159f2de5aed6532dd
+- Base: main
+- Merged: false
+- Merge commit: d33e6b8934e57190c48c29a3c669046952572a67
+
+<!-- activity-event:pull_request:ready_for_review:5918653161:f0be271f6e54e4e3a14ed09159f2de5aed6532dd -->

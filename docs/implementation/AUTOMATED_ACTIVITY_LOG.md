@@ -26900,3 +26900,14 @@
 - `3354ddd2f7ff` test(w1): prove shared UoW aborts on unknown audit append
 
 <!-- activity-event:push:3354ddd2f7ff5d10be6f4e740de2d3609c4369af -->
+
+## 2026-12-19T00:00:50.706Z — PR #1716 closed: test(w1): prove shared UoW aborts on unknown audit append
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 35ca5940cf1f7d5109bf0986692d7742f68718ce
+- Base: main
+- Merged: true
+- Merge commit: 3354ddd2f7ff5d10be6f4e740de2d3609c4369af
+
+<!-- activity-event:pull_request:closed:5916674253:35ca5940cf1f7d5109bf0986692d7742f68718ce -->

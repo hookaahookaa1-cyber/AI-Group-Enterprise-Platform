@@ -6450,3 +6450,11 @@
 - First line: TIA W1 update — PR #1756 now contains a source-grounded WA-01–WA-05 crosswalk (commit `13b0fd707ce1edb09a1e06d4fc76376f791f9d36`). It distinguishes the replay key from a stable attempt handle, documents current credential/claims minimizatio
 
 <!-- activity-event:comment:7871001213 -->
+
+## 2026-12-19T16:58:17.580Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e11c2eebe185` docs(w1): add WA-06 to WA-09 source evidence crosswalk
+
+<!-- activity-event:push:e11c2eebe185a5687342d3ba9dfd12f3fff50d5e -->

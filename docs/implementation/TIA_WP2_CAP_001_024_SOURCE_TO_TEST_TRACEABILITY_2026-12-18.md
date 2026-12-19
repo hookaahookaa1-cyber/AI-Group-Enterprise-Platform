@@ -160,3 +160,18 @@ These are in-memory reference checks, not repository lookups, service authorizat
 The new integrated scenario verifies the path from an existing scoped CounterpartyProfile and EvidenceItem to a capability assertion and then to a capability-led TIAIntakeSignal. It validates references at both boundaries, advances the signal through the permitted research states, and parks it when buyer/problem evidence is not sufficient for D07 entry. A negative case proves a cross-Business join is rejected.
 
 TIA Operational Acceptance run **50401699352** completed **SUCCESS — 101 passed, 1 warning** at head `bbec8d743bc653ae6b5464bed0ec42a71afe883d`. This is integrated non-persistent domain evidence only. It does not prove repository persistence, trusted authorization, durable audit, D07 integration or CAP-001–CAP-024 acceptance.
+
+
+## 13. PostgreSQL denial commit-ack-loss test evidence — 2026-12-19
+
+PR #1754 merged as `1da242668607f3bb76317f215cbe253302ea9181` from exact test head `6b3e5374181cd9e7c92655557f1d8b804bd85ae2`. This is W1/Foundation evidence, not a WP-2 CAP pass.
+
+The new PostgreSQL test characterizes two existing workload-auth denial actions under commit-then-lost-ack:
+- `identity.workload.authentication.denied` for a non-virtual principal;
+- `identity.workload.assignment.denied` when no exact active role/scope assignment exists.
+
+For each branch it asserts the caller receives `psycopg.OperationalError`, the replay marker is durable exactly once, the expected denial audit tuple is durable, no identity session is created, and the connection returns idle.
+
+Exact-head checks: PostgreSQL Persistence Conformance **50506987806: SUCCESS**; Final Enterprise Batch **50506987875: SUCCESS**; TIA DB2-L AST Census **50506987861: SUCCESS**; Project Activity Ledger **50506987855: SUCCESS**.
+
+**Boundary:** this test does not provide typed UNKNOWN, same-identity read-back/recovery, process-loss recovery, durable quarantine/incident handling or W1/DB2-L acceptance. CAP-001–CAP-024 remain NOT PASSED; the test does not alter capability models, persistence, authorization or runtime behavior.

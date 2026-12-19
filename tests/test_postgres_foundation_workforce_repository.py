@@ -379,6 +379,19 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
 
 
+    def test_identity_binding_read_joins_caller_owned_transaction(self):
+        with self.connection.transaction():
+            self.binding_store.add(ExternalIdentityBinding(
+                "https://workload.example", "joined-subject",
+                "IDENT-JOINED", EMPLOYEE, True,
+            ))
+            binding = self.binding_store.get(
+                "https://workload.example", "joined-subject",
+            )
+            self.assertIsNotNone(binding)
+            self.assertEqual(2, self.connection.info.transaction_status)
+        self.assertEqual(0, self.connection.info.transaction_status)
+
     def test_foundation_application_composes_postgres_identity_and_replay_participants(self):
         app = FoundationApplication(self.repository)
         self.assertIsInstance(app.identity_bindings, PostgreSQLIdentityBindingStore)

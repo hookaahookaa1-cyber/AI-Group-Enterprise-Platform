@@ -9,6 +9,10 @@ from .experimentation import (
     ExperimentDesignStatus, ExperimentEnvironment, ExperimentOutcome,
     ExperimentDesign, ExperimentResult,
 )
+from .innovation_validation import (
+    CriterionDisposition, PrototypeCriterionResult, ProofOfConceptRecord,
+    PrototypeEvaluation,
+)
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
@@ -20,4 +24,6 @@ __all__=[
     "ResearchIntelligenceApplicationService","ResearchServiceError",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",
     "ExperimentDesign","ExperimentResult",
+    "CriterionDisposition","PrototypeCriterionResult","ProofOfConceptRecord",
+    "PrototypeEvaluation",
 ]

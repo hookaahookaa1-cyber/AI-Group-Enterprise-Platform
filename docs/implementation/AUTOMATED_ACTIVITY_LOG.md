@@ -2972,3 +2972,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50431451049:1:skipped -->
+
+## 2026-12-19T02:25:11.202Z — PR #1734 ready_for_review: test(foundation): cover workload credential validation audit failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ef87f2fd70c7abcea7b260938d85cf80e5b99d6
+- Base: main
+- Merged: false
+- Merge commit: adc08d3d57d67af76c949703d0dea78fa6147b48
+
+<!-- activity-event:pull_request:ready_for_review:5918393112:7ef87f2fd70c7abcea7b260938d85cf80e5b99d6 -->

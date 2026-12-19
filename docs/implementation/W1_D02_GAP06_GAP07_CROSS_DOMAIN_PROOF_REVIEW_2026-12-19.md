@@ -463,3 +463,41 @@ These tests demonstrate a useful *desired contract shape* only. The fake issuer,
 The sources must not be collapsed into one workforce event family. Their purpose, data subject, sensitivity, access rules and minimization requirements differ. Human talent records require explicit D04 consultation on personal-data purpose/access/lifecycle; AI capability records require a separate purpose and minimization review. The bounded tests' omission of profile contents from sink metadata is a useful minimization observation, not a complete D04 approval.
 
 **Disposition:** both sources remain UNCLASSIFIED / D05 DECISION REQUIRED. No EC assignment, wildcard, witness mapping or cross-domain bridge is inferred. GAP-06 remains open for production sink composition, stable event identity, typed acknowledgement and UNKNOWN recovery; GAP-07 complete-history enumeration remains unproven. No code, schema, permission, retention or production change is authorized.
+
+
+## 16. ReconciliationAuditSink — EC-09 service-level path versus terminal outbox
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`; source blob `608bded9ccb50b0d9b3ea78f7d2d1f3483431232` (`src/tia/agents/reconciliation.py`), focused test blob `e6e0c09e9ed377e6355e2cd7e60a25867db8425b` (`tests/test_tia_reconciliation.py`). Existing D05 authority: `D05-W1-EC09-001`; this section makes no new policy decision.
+
+### 16.1 Service-level producer and exact call boundaries
+
+- `ReconciliationAuditSink` is an injected Protocol with `record(...)->None`. Its fields are actor role ID, optional reviewer role ID, exact `Scope`, case ID, action, outcome, correlation ID and optional evidence digest. The signature defines no immutable per-call event ID, typed append receipt, target event ID, exact read-back operation or durable stream identity.
+- `inspect` validates exact Group/Company/Business scope, performs fresh inspect authorization, reads open cases, then requests `action="inspect"`, `outcome="completed"`. The case list is returned only after that sink call succeeds.
+- `resolve` validates exact scope, actor and correlation, performs fresh resolve authorization, loads the case, enforces executor/reviewer and evidence-submitter separation, verifies typed provider evidence, and requests `outcome="decision_authorized"` before invoking the transaction port.
+- If the transaction port raises, the service requests `transaction_failed_or_ambiguous` and then raises `ReconciliationPartialFailure`. If the transaction-port exception and this secondary sink append both fail, the current implementation allows the sink exception to escape rather than preserving the intended partial-failure wrapper.
+- If the transaction port returns a partial/mismatched coordinated state, the service requests `partial_or_mismatched_state` before raising `ReconciliationPartialFailure`. If that secondary append fails, the sink exception likewise escapes.
+- After a consistent coordinated result, the service requests the final `RESOLVED_SETTLED` or `RESOLVED_NOT_EXECUTED` outcome. Failure of this final append is wrapped as `ReconciliationPartialFailure` with an explicit inspect-before-retry message; the transaction may already have committed.
+- Existing focused tests characterize these exception paths with in-memory fakes. They do not prove a production sink, append durability, independent failure domain, exact committed read-back or restart recovery.
+
+### 16.2 Composition and actor/scope evidence
+
+- A bounded current-main exact search for `TIAReconciliationService(` found test constructions in `tests/test_tia_reconciliation.py` and `tests/test_tia_sqlite_reconciliation.py`, plus documentation references; no production constructor/factory call was found in that search. The earlier bounded composition census likewise found no concrete production `ReconciliationAuditSink` implementation. This is a bounded evidence gap, not proof that no indirect or unsearched composition exists.
+- The service passes role identifiers to the sink. A role ID is not, by itself, a verified Foundation principal or human employee identity. No production role-to-principal/worker resolver or configured trust binding was established by this inspection.
+- The service supplies an exact typed Group/Company/Business `Scope`; that does not by itself prove that a concrete target adapter preserves the same scope or binds it to the trusted actor.
+- The `None` return type cannot distinguish COMMITTED, REJECTED, CONFLICT or UNKNOWN, and does not let the service reconcile commit-then-lost-ack by immutable identity/content.
+
+### 16.3 Keep the terminal outbox separate
+
+- `SQLiteTIAReconciliationStore` writes the terminal reconciliation outbox row with the coordinated case/invocation/provider-usage transition. `ReconciliationOutboxRelay` maps that source outbox to the exact D05-approved terminal EC-09 action and acknowledges the source only after append or exact identity/content confirmation.
+- That outbox/relay covers the terminal coordinated transition. It does not automatically carry the separate service-level `inspect`, `decision_authorized`, `transaction_failed_or_ambiguous` or `partial_or_mismatched_state` calls.
+- Do not infer that a terminal outbox event makes the earlier service-level decision or failure records durable, nor that a Foundation terminal action allowlist includes those service-level action/outcome strings.
+
+### 16.4 D05, GAP-06 and GAP-07 disposition
+
+- D05-W1-EC09-001 §2 explicitly excludes injected `ReconciliationAuditSink` calls unless a concrete producer/adapter is identified and its exact mapping is verified. The approved EC-09 action list remains limited to the exact terminal provider-reconciliation, provider-usage and model-usage values already enumerated in that decision. No wildcard or service-level action inclusion is inferred.
+- GAP-06 remains OPEN: no production composition, trusted actor resolver, approved service-level event mapping, stable source event identity, typed receipt, exact read-back, append-before-ack contract or same-identity UNKNOWN recovery is proven for this Protocol path.
+- GAP-07 remains OPEN: no complete service-level reconciliation audit history enumeration with pinned snapshot/high-water, deterministic ordering, bound cursor, count/root and terminal completeness proof was found. The terminal outbox relay's point confirmation is not a full-history enumeration contract.
+- D01 failure visibility and quarantine for secondary audit failure remain operationally unproven. The historical F-07 test design's primary-failure-preservation and separate-alert-channel requirements remain proposals pending the required D02 contract decision; this section does not silently turn them into accepted runtime policy.
+- D04 minimization and source provenance requirements remain applicable. Do not add raw provider payloads, credentials or unapproved commercial fields to a future service-level event mapping.
+
+**Disposition:** ReconciliationAuditSink remains an EC-09 service-level evidence gap, not an approved new event family. Keep the terminal outbox/relay and direct service Protocol as distinct paths. No runtime, sink, actor resolver, event schema, API, permission, provider, retention, retry/replay, deployment or production change is authorized. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.

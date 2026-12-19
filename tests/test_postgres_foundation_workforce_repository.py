@@ -647,6 +647,90 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.connection.commit()
 
+    def test_workload_principal_and_assignment_denial_audit_failures_preserve_replay(self):
+        self.seed_workforce()
+        self.repository.add_employee(Employee("EMP-HUMAN", "Human Worker", "human"))
+        self.repository.add_identity(PrincipalIdentity(
+            "IDENT-HUMAN", "EMP-HUMAN", "virtual_agent", IdentityStatus.ACTIVE,
+        ))
+        self.binding_store.add(ExternalIdentityBinding(
+            "https://workload.example", "human-denied-subject", "IDENT-HUMAN",
+            "EMP-HUMAN", True,
+        ))
+        self.binding_store.add(ExternalIdentityBinding(
+            "https://workload.example", "assignment-denied-subject", "IDENT-001",
+            EMPLOYEE, True,
+        ))
+        self.connection.commit()
+
+        self.connection.execute(
+            """CREATE FUNCTION reject_workload_principal_assignment_denial()
+               RETURNS trigger LANGUAGE plpgsql AS $workload_denial_matrix$
+               BEGIN
+                   IF NEW.action IN (
+                       'identity.workload.authentication.denied',
+                       'identity.workload.assignment.denied'
+                   ) THEN
+                       RAISE EXCEPTION 'injected workload principal/assignment denial audit failure';
+                   END IF;
+                   RETURN NEW;
+               END;
+               $workload_denial_matrix$"""
+        )
+        self.connection.execute(
+            """CREATE TRIGGER reject_workload_principal_assignment_denial
+               BEFORE INSERT ON audit_events
+               FOR EACH ROW EXECUTE FUNCTION reject_workload_principal_assignment_denial()"""
+        )
+        self.connection.commit()
+
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        human_app, issuer = self._workload_application_for_subject("human-denied-subject")
+        with self.assertRaises(psycopg.errors.RaiseException):
+            human_app.authenticate_virtual_agent(
+                "principal-denial-audit-failure",
+                role_id="ROLE-001", scope=scope,
+            )
+        self.assertEqual(0, self.connection.info.transaction_status)
+
+        assignment_app, _ = self._workload_application_for_subject("assignment-denied-subject")
+        with self.assertRaises(psycopg.errors.RaiseException):
+            assignment_app.authenticate_virtual_agent(
+                "assignment-denial-audit-failure",
+                role_id="ROLE-NOT-ASSIGNED", scope=scope,
+            )
+        self.assertEqual(0, self.connection.info.transaction_status)
+
+        replay_rows = self.connection.execute(
+            """SELECT subject, credential_id FROM workload_credential_replays
+               WHERE issuer=%s AND subject IN (%s, %s)
+               ORDER BY subject""",
+            (
+                issuer, "human-denied-subject", "assignment-denied-subject",
+            ),
+        ).fetchall()
+        self.assertEqual(
+            [
+                ("assignment-denied-subject", "credential:assignment-denial-audit-failure"),
+                ("human-denied-subject", "credential:principal-denial-audit-failure"),
+            ],
+            replay_rows,
+        )
+        self.assertEqual(
+            0, self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+        )
+        self.assertEqual(
+            0,
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action IN (
+                       'identity.workload.authentication.denied',
+                       'identity.workload.assignment.denied'
+                   ) AND outcome='denied'"""
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
     def test_workload_auth_rejects_role_scope_assignment_mismatch_and_audits_denial(self):
         self.seed_workforce()
         issuer = "https://workload.example"

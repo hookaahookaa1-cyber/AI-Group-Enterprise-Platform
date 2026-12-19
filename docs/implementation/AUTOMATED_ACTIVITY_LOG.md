@@ -4222,3 +4222,14 @@
 - Merge commit: 3703871ba362d86db85bcf6ac5ac5f82fe002636
 
 <!-- activity-event:pull_request:synchronize:5914232247:08ff0e662f422ca6607e5f0bb4e685365d3068c0 -->
+
+## 2026-12-19T02:44:09.842Z — PR #1707 edited: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 08ff0e662f422ca6607e5f0bb4e685365d3068c0
+- Base: main
+- Merged: false
+- Merge commit: c8a8de9f4afcf9a458180b4edd7ae3107312eed9
+
+<!-- activity-event:pull_request:edited:5914232247:08ff0e662f422ca6607e5f0bb4e685365d3068c0 -->

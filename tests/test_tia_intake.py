@@ -61,6 +61,18 @@ class IntakeSignalModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             signal(source_evidence_ids=())
 
+    def test_direct_counterparty_origin_requires_counterparty_identity(self):
+        with self.assertRaises(ValueError):
+            signal(origin_kind=IntakeOriginKind.DIRECT_COUNTERPARTY)
+
+    def test_hypothesis_evidence_must_be_in_signal_source_evidence(self):
+        hypothesis = SignalHypothesis(
+            "HYP-DETACHED", HypothesisKind.DEMAND,
+            "Unverified demand hypothesis.", evidence_ids=("EV-OTHER",),
+        )
+        with self.assertRaises(ValueError):
+            signal(hypotheses=(hypothesis,))
+
     def test_internal_research_may_be_recorded_without_external_source_evidence(self):
         item = signal(
             origin_kind=IntakeOriginKind.INTERNAL_RESEARCH,
@@ -186,6 +198,24 @@ class IntakeLifecycleTests(unittest.TestCase):
                 reason="Reason.",
             )
 
+    def test_transition_intent_cannot_bypass_lifecycle_or_handoff_guards(self):
+        with self.assertRaises(ValueError):
+            IntakeTransitionIntent(
+                signal_id="SIG-001", prior_version=1, next_version=2,
+                from_status=IntakeSignalStatus.REJECTED,
+                to_status=IntakeSignalStatus.TRIAGE,
+                changed_by="operator", occurred_at="2026-12-19T09:00:00Z",
+                reason="Attempt invalid reopen.",
+            )
+        with self.assertRaises(ValueError):
+            IntakeTransitionIntent(
+                signal_id="SIG-001", prior_version=1, next_version=2,
+                from_status=IntakeSignalStatus.EVIDENCE_REVIEW,
+                to_status=IntakeSignalStatus.READY_FOR_D07_REVIEW,
+                changed_by="operator", occurred_at="2026-12-19T09:00:00Z",
+                reason="Attempt handoff without evidence.",
+            )
+
     def test_transition_intent_is_not_a_durable_audit_receipt(self):
         _, intent = transition_signal(
             signal(),
@@ -261,6 +291,15 @@ class IntakeReferenceValidationTests(unittest.TestCase):
                 ),),
                 capability_assertions=(),
                 evidence_items=(linked_evidence(),),
+            )
+
+    def test_direct_counterparty_evidence_must_match_a_signal_counterparty(self):
+        direct = signal(origin_kind=IntakeOriginKind.DIRECT_COUNTERPARTY)
+        mismatched = linked_evidence(subject_id="CP-OTHER")
+        with self.assertRaises(IntakeReferenceError):
+            validate_intake_signal_references(
+                direct, counterparties=(linked_counterparty(),),
+                capability_assertions=(), evidence_items=(mismatched,),
             )
 
     def test_cross_business_source_evidence_is_rejected(self):

@@ -6341,3 +6341,11 @@
 - First line: Update to PR #1756: added a second documentation-only file, reconciling the older W1 closure gate register's G-08 "mandatory AD-040" wording with later Owner-approved DEC-GROUP-003. External independent assurance is deferred and not require
 
 <!-- activity-event:comment:7870966365 -->
+
+## 2026-12-19T16:55:22.047Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1e8b23439c1e` docs(w1): reconcile AD-040 gate with DEC-GROUP-003
+
+<!-- activity-event:push:1e8b23439c1e4eb06791222f004615010730847f -->

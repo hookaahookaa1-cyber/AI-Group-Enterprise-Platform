@@ -5290,3 +5290,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5918669237:c0ae353a5c1293fc8b1c71b2988ac56e909da13d -->
+
+## 2026-12-19T03:00:43.307Z — PR #1746 closed: docs(w1): reconcile EC-05 decision and acceptance packets
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c0ae353a5c1293fc8b1c71b2988ac56e909da13d
+- Base: main
+- Merged: true
+- Merge commit: 246ab8b517cc4abd62eb556e22ef82af83502945
+
+<!-- activity-event:pull_request:closed:5918669237:c0ae353a5c1293fc8b1c71b2988ac56e909da13d -->

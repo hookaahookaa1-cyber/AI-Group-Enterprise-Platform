@@ -416,3 +416,14 @@
 - `89cf3565cfe0` docs(w1): distinguish human and agent profile audit sources
 
 <!-- activity-event:push:89cf3565cfe0f17c1b57b817f872311f6fce96d8 -->
+
+## 2026-12-19T00:59:08.478Z — PR #1718 edited: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 89cf3565cfe0f17c1b57b817f872311f6fce96d8
+- Base: main
+- Merged: false
+- Merge commit: 2ba20694aa146d3eb2c4f56c21aabdb3760d5087
+
+<!-- activity-event:pull_request:edited:5917192650:89cf3565cfe0f17c1b57b817f872311f6fce96d8 -->

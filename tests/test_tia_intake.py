@@ -11,6 +11,7 @@ from tia.intake import (
     IntakeSignalKind,
     IntakeSignalStatus,
     IntakeTransitionError,
+    IntakeTransitionIntent,
     SignalHypothesis,
     TIAIntakeSignal,
     transition_signal,
@@ -63,7 +64,7 @@ class IntakeSignalModelTests(unittest.TestCase):
 
     def test_direct_counterparty_origin_requires_counterparty_identity(self):
         with self.assertRaises(ValueError):
-            signal(origin_kind=IntakeOriginKind.DIRECT_COUNTERPARTY)
+            signal(origin_kind=IntakeOriginKind.DIRECT_COUNTERPARTY, counterparty_ids=())
 
     def test_hypothesis_evidence_must_be_in_signal_source_evidence(self):
         hypothesis = SignalHypothesis(

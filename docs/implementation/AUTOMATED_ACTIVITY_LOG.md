@@ -6509,3 +6509,13 @@
 - First line: Follow-on source reconciliation is now added to PR #1756: WA-06–WA-09 documents the independent replay commit versus session+success-audit UoW, the typed PostgreSQL audit adapter capabilities that the workload producer does not use, denial 
 
 <!-- activity-event:comment:7871014828 -->
+
+## 2026-12-19T16:58:42.808Z — PR #1756 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1756#issuecomment-7871017216
+- First line: Follow-on WA-06–WA-09 source evidence is now in the matrix (head `fb95ceafa9b6b25580a0c00c6bb7070de67ee49e`). It traces: replay consume as an independently committed operation; session+success-audit as one Foundation repository UoW; exact p
+
+<!-- activity-event:comment:7871017216 -->

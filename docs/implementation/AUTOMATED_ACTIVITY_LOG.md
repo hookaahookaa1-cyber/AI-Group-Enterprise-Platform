@@ -2755,3 +2755,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5918369418:a2ab8e96dae0b777d5063e18fe9a890ffcd9236a -->
+
+## 2026-12-19T02:22:07.529Z — PR #1732 ready_for_review: test(foundation): characterize principal and assignment denial audit failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2ab8e96dae0b777d5063e18fe9a890ffcd9236a
+- Base: main
+- Merged: false
+- Merge commit: c27db6c17e83e9b5a07dc409bc5c78759dcb0e5f
+
+<!-- activity-event:pull_request:ready_for_review:5918369418:a2ab8e96dae0b777d5063e18fe9a890ffcd9236a -->

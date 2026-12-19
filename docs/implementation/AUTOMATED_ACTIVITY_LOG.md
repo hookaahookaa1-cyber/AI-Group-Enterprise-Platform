@@ -2297,3 +2297,14 @@
 - `dc712e8ba3ba` fix(tia): preserve request geography boundary in WP-1 requirements
 
 <!-- activity-event:push:dc712e8ba3ba6873688b44df8746c39b83079b92 -->
+
+## 2026-12-19T02:01:50.704Z — PR #1715 closed: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 32c61dbf047ebb3bfe57e4848e53bdbe6778578a
+- Base: main
+- Merged: true
+- Merge commit: dc712e8ba3ba6873688b44df8746c39b83079b92
+
+<!-- activity-event:pull_request:closed:5914770743:32c61dbf047ebb3bfe57e4848e53bdbe6778578a -->

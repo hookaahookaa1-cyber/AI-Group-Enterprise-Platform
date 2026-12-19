@@ -688,3 +688,23 @@ The exact PostgreSQL run includes both new regressions and the broader persisten
 6. This Foundation auth/session path does not supply GAP-07 complete audit history enumeration, independent witness durability, cross-database atomicity, independent Foundation/TIA failure domains, backup/restore proof, or W1/#521 acceptance.
 
 **Corrected disposition:** PostgreSQL Foundation identity binding, session, workload replay and a bounded FoundationApplication authenticate/check/revoke path exist, with disposable PostgreSQL integration tests. PR #1720 resolved replay schema migration ownership through the shared checksummed runner. PR #1723 added a bounded PostgreSQL denial/rollback matrix; PR #1726 characterized the commit-ack-loss UNKNOWN case and confirmed that blind retry is denied. The old statement that the application boundary is wholly absent is stale. Remaining gaps are explicit typed UNKNOWN and same-identity recovery/status lookup (including process loss), TIA authorizer/runtime production composition and all remaining #1358 cross-store/operational acceptance. W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED. No production activation, credential, permission, schema deployment or cutover is authorized.
+
+
+## 21. Workload-auth denial-audit append failure — D01 evidence update (19 December 2026)
+
+PR #1730 merged as `c3f258be1adf196cbd7d599a49f00f155504483b` adds a disposable PostgreSQL test that injects failure into the denial audit for an unmapped workload subject.
+
+Observed exact path:
+1. Synthetic credential verification succeeds and the PostgreSQL replay marker commits in its separate replay-store transaction.
+2. Foundation workforce lookup rejects the unmapped subject.
+3. `authenticate_virtual_agent()` attempts to append `identity.workload.authentication.failure` through `_append_audit_in_transaction`.
+4. A PostgreSQL trigger rejects the audit insert. The database exception escapes instead of the intended `AccessDeniedError`.
+5. The denial-audit transaction rolls back; no denial audit and no session exist. The earlier replay marker remains committed and the connection returns idle.
+
+Exact-head PostgreSQL Persistence Conformance passed **549 tests in 26.88s** (run `50430750776`); TIA DB2-L AST Census (`50430750773`) and Project Activity Ledger (`50430750802`) passed. Final Enterprise Batch (`50430750840`) was skipped.
+
+This is test-only characterization, not a production fix. The test covers only the unmapped-subject authentication-failure branch. Principal-denied and assignment-denied branches also call the same helper but are not separately failure-injected here. The finding does not define a new normative audit policy or authorize changing exception mapping.
+
+**D01 disposition:** denial-audit failure can suppress the intended domain denial and leave the caller with a raw sink error while replay remains consumed. No session is created, so the path remains fail-closed for access; however, denial evidence is absent and caller outcome is not typed/recoverable. Explicit UNKNOWN/status resolution, same-identity recovery, process-loss handling, and operational quarantine/escalation remain open. No blind retry or replacement identity.
+
+No production code/schema/API/permission/credential/provider/runtime/retention/deployment change. D01, GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN/GATED.

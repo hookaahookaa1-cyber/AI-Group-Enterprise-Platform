@@ -427,3 +427,13 @@
 - Merge commit: 2ba20694aa146d3eb2c4f56c21aabdb3760d5087
 
 <!-- activity-event:pull_request:edited:5917192650:89cf3565cfe0f17c1b57b817f872311f6fce96d8 -->
+
+## 2026-12-19T00:59:08.864Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7857916296
+- First line: W1 continuation (2026-12-19): Added §15 to PR #1718 separating the two remaining profile source families. Human Talent Profile has four exact observed actions (created/updated/read/version-read); Agent Capability Profile has three (created/
+
+<!-- activity-event:comment:7857916296 -->

@@ -3253,3 +3253,14 @@
 - Merge commit: aa70d81f780ffbdeade3906e5069288cdc7e68e2
 
 <!-- activity-event:pull_request:edited:5918420795:c203fe2d37dac4efa40f592ca364aea32ad840d5 -->
+
+## 2026-12-19T02:30:05.479Z — PR #1736 closed: docs(d01): record expanded workload credential failure matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c203fe2d37dac4efa40f592ca364aea32ad840d5
+- Base: main
+- Merged: true
+- Merge commit: cdb19c7efe9f99b72eddc188a8ec374d618dc652
+
+<!-- activity-event:pull_request:closed:5918420795:c203fe2d37dac4efa40f592ca364aea32ad840d5 -->

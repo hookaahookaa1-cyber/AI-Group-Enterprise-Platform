@@ -4203,3 +4203,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50433274950:1:cancelled -->
+
+## 2026-12-19T02:44:03.459Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08ff0e662f42` docs(tia): record unregistered report lineage source limitation
+
+<!-- activity-event:push:08ff0e662f422ca6607e5f0bb4e685365d3068c0 -->

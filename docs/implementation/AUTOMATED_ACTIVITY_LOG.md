@@ -6864,3 +6864,11 @@
 - First line: Cross-reference update: the integrated cross-department matrix PR #1756 now contains §13 (commit `0ccb404855548d72eec5f571a644531cd7114242`) with the consolidated Option A/B/C/D comparison and the preferred-for-review candidate: caller-held
 
 <!-- activity-event:comment:7871332621 -->
+
+## 2026-12-19T17:22:00.271Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `221f704fcf5e` docs(w1): map attempt and replay recovery boundaries
+
+<!-- activity-event:push:221f704fcf5e136f7ee98be5c0af15ce686b7963 -->

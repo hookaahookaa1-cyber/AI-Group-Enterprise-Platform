@@ -6013,3 +6013,11 @@
 - `335a148ad566` docs(tia): record W1 denial ack-loss test evidence
 
 <!-- activity-event:push:335a148ad566feaee3c6bba0a85d6361fda77086 -->
+
+## 2026-12-19T15:53:18.152Z — Push to refs/heads/docs/w1-wp2-evidence-refresh-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f42be8a45dfd` docs(tia): clarify W1 evidence does not pass WP2 CAP scenarios
+
+<!-- activity-event:push:f42be8a45dfd9ef53c74f4f57629e3ad842df72f -->

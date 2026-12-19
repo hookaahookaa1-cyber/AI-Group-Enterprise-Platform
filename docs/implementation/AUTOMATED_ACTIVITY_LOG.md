@@ -6904,3 +6904,13 @@
 - First line: ## WA-01 / WA-04 transaction-recovery update — §14 added
 
 <!-- activity-event:comment:7871393726 -->
+
+## 2026-12-19T17:22:18.986Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7871394238
+- First line: Cross-reference: PR #1756 §14 added at commit 221f704fcf5e136f7ee98be5c0af15ce686b7963. It documents the current independently committed replay/denial-audit/success-session boundaries, T1 single-PostgreSQL-UoW feasibility option, T2 recover
+
+<!-- activity-event:comment:7871394238 -->

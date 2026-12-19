@@ -6623,3 +6623,11 @@
 - First line: Corrected the WA-10–WA-12 section labels to match the matrix rows, then added the D04 lifecycle and source-specific Architecture/Security evidence. Current head: `68848778dd86871fa1174523c7654cbdfb4211b2`. WA-10 is the D01 UNKNOWN/hold/inci
 
 <!-- activity-event:comment:7871070688 -->
+
+## 2026-12-19T17:01:44.674Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68848778dd86` docs(w1): align WA-10 to WA-12 with decision matrix
+
+<!-- activity-event:push:68848778dd86871fa1174523c7654cbdfb4211b2 -->

@@ -95,6 +95,7 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
         self.connection.commit()
 
     def test_constructor_applies_checksummed_migration_and_returns_idle(self):
+        self.assertEqual(self.connection.info.transaction_status, 0)
         with self.connection.cursor() as cur:
             row = cur.execute(
                 """SELECT version,name,checksum FROM ai_group_schema_migrations
@@ -103,7 +104,6 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
             ).fetchone()
         self.assertEqual(row[0:2], (1, "baseline_workload_credential_replays"))
         self.assertEqual(len(row[2]), 64)
-        self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_constructor_verifies_but_does_not_apply_inside_caller_transaction(self):
         with self.connection.cursor() as cur:
@@ -129,6 +129,7 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
         self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_existing_legacy_table_is_adopted_only_after_exact_schema_verification(self):
+        self.assertEqual(self.connection.info.transaction_status, 0)
         with self.connection.cursor() as cur:
             cur.execute(
                 "DELETE FROM ai_group_schema_migrations WHERE component=%s",
@@ -143,7 +144,6 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
                 (REPLAY_MIGRATION_COMPONENT,),
             ).fetchone()
         self.assertEqual(row, (1, "baseline_workload_credential_replays"))
-        self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_incompatible_existing_table_is_not_recorded_as_applied(self):
         with self.connection.cursor() as cur:

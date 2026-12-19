@@ -424,3 +424,42 @@ These tests demonstrate a useful *desired contract shape* only. The fake issuer,
 - D04 minimization and D05 source mapping must be reviewed before defining any new claims fingerprint or additional audit metadata. Do not infer that a claims fingerprint or credential bearer belongs in the audit stream.
 
 **Disposition:** candidate EC-01 remains deferred; GAP-06/GAP-07 remain OPEN. No issuer API, idempotency store, status endpoint, sink, event schema, credential/bearer storage, permission, provider, retry, replay, restore or production change is authorized.
+
+## 15. Human Talent Profile vs Agent Capability Profile — separate unclassified sources
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`; source blobs `826d8015e238a22014f975dfd3c834bb3babfc3b` (`hr/service.py`) and `9855622383a8646723cc5b56a3fe67db87760f4c` (`workforce/agent_service.py`), with focused tests `7c972529df1d7bbc6e8214a193c76c4f440ea908` and `48fc25bc60bd526b6a0245dac1103bc8ddb69046`. These are two distinct source families; neither is assigned an event class here.
+
+### 15.1 Human Talent Profile
+
+- Exact actions observed in the inspected service callsites: `profile_created`, `profile_updated`, `profile_read`, `profile_version_read`.
+- The sink metadata includes actor principal/employee, target employee, Group ID, profile version and caller-supplied purpose. The profile contents are not passed to the sink in these callsites; focused read test explicitly asserts competencies are absent from audit metadata.
+- Create/update authorize the trusted actor and verify target employee existence before entering the supplied transaction context. Inside it, repository create/save precedes the sink call. Read/version-read resolve scope and authorize before entering the context; repository retrieval precedes the sink call.
+- The service requires a callable transaction-context factory and permission references, but does not validate that the injected sink shares the repository connection or participates in the transaction.
+- Tests use an in-memory fake sink and SQLite connection. They cover successful create/update/read/version-read action sequence and authorization denial; the inspected focused tests do not prove sink-failure rollback, typed receipt, exact committed read-back, lost-ack recovery or configured durable composition.
+- Profile version is a business revision, not a separately declared immutable audit event ID. Purpose is supplied by the caller and must be governed/validated at the owning policy boundary.
+
+### 15.2 Agent Capability Profile
+
+- Exact actions observed: `agent_capability_profile_created`, `agent_capability_profile_updated`, `agent_capability_profile_read`.
+- The sink metadata includes actor principal/employee, target employee, Group ID, profile version and purpose. This is an AI workforce capability-profile source, not the human HR talent-profile source.
+- Create/update verify the agent employee/principal binding and authorize before entering the supplied transaction context; repository create/save precedes the sink call. Read resolves scope and authorizes before context; repository retrieval precedes the sink call.
+- The service requires a transaction-context factory and read/write permission references, but does not validate sink connection identity or transaction participation.
+- Focused tests use a fake sink and SQLite connection; they cover successful create/update/read and authorization denial, not durable sink behavior, append receipts, exact read-back or ambiguous-outcome recovery.
+- Profile version is not declared as a unique immutable audit-event identity; purpose is caller-supplied.
+
+### 15.3 Cross-source comparison and policy boundary
+
+| Dimension | Human Talent Profile | Agent Capability Profile |
+|---|---|---|
+| Source subject | Human employee talent record | Agent/AI workforce capability record |
+| Exact observed actions | created, updated, read, version-read | created, updated, read |
+| Actor/target metadata | Principal, employee actor, target employee, Group | Principal, employee actor, target employee, Group |
+| Additional metadata | Version, purpose | Version, purpose |
+| Local write/read ordering | Repository operation then sink inside supplied UoW | Repository operation then sink inside supplied UoW |
+| Sink transaction proof | Not established by constructor | Not established by constructor |
+| Stable audit event ID / typed receipt / exact read-back | Not present in inspected sink contract | Not present in inspected sink contract |
+| D05 | UNCLASSIFIED | UNCLASSIFIED |
+
+The sources must not be collapsed into one workforce event family. Their purpose, data subject, sensitivity, access rules and minimization requirements differ. Human talent records require explicit D04 consultation on personal-data purpose/access/lifecycle; AI capability records require a separate purpose and minimization review. The bounded tests' omission of profile contents from sink metadata is a useful minimization observation, not a complete D04 approval.
+
+**Disposition:** both sources remain UNCLASSIFIED / D05 DECISION REQUIRED. No EC assignment, wildcard, witness mapping or cross-domain bridge is inferred. GAP-06 remains open for production sink composition, stable event identity, typed acknowledgement and UNKNOWN recovery; GAP-07 complete-history enumeration remains unproven. No code, schema, permission, retention or production change is authorized.

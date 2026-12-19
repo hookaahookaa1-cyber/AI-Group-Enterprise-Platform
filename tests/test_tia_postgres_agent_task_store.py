@@ -159,6 +159,8 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(len(claimed), 1)
         self.assertEqual(claimed[0][0], row[4])
         self.assertEqual(claimed[0][1], "claimed")
+        # End the read-back transaction before exercising a new store UoW.
+        self.connection.commit()
 
         # Expiry is classified UNKNOWN and moved to review, never reissued.
         leases = self.store.claim(now=self.now + timedelta(seconds=21))

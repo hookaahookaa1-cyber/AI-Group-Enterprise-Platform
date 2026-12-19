@@ -117,10 +117,16 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
             with self.connection.transaction():
                 PostgreSQLWorkloadCredentialReplayStore(self.connection)
         with self.connection.cursor() as cur:
-            cur.execute("SELECT to_regclass('public.workload_credential_replays')")
+            cur.execute("SELECT to_regclass('workload_credential_replays')")
             self.assertIsNone(cur.fetchone()[0])
         self.connection.commit()
         self.store = PostgreSQLWorkloadCredentialReplayStore(self.connection)
+
+    def test_constructor_verifies_applied_migration_inside_caller_transaction(self):
+        with self.connection.transaction():
+            PostgreSQLWorkloadCredentialReplayStore(self.connection)
+            self.assertEqual(self.connection.info.transaction_status, 2)  # INTRANS
+        self.assertEqual(self.connection.info.transaction_status, 0)
 
     def test_existing_legacy_table_is_adopted_only_after_exact_schema_verification(self):
         with self.connection.cursor() as cur:

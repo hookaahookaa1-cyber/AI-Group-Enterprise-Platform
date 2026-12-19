@@ -5747,3 +5747,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50503812258:1:success -->
+
+## 2026-12-19T15:18:23.036Z — PR #1751 closed: TIA WP-2: cover duplicate and cross-Group evidence references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea39c3efce9ac15f199bc88a8ca25428014e922b
+- Base: main
+- Merged: true
+- Merge commit: 71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c
+
+<!-- activity-event:pull_request:closed:5924869791:ea39c3efce9ac15f199bc88a8ca25428014e922b -->

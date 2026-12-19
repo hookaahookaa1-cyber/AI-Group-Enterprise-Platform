@@ -546,6 +546,34 @@ class InMemoryProvenanceReferenceValidationTests(unittest.TestCase):
             )
 
 
+    def test_unregistered_source_kinds_require_a_surfaced_lineage_gap(self):
+        report = TIAReport(
+            report_id="RPT-UNREGISTERED", request_id="REQ-001", scope=SCOPE,
+            generated_by="reporter", generated_at="2026-12-19T12:00:00Z",
+            title="Unregistered source kinds",
+            sections=(ReportSection("Context", "Evidence is attached but source record is not registered.", ("EV-001",)),),
+            counterparty_ids=(), discovery_candidate_ids=(), rfq_ids=(),
+            offer_ids=(), verification_check_ids=(), analysis_ids=(),
+            risk_review_ids=(), evidence_ids=("EV-001",),
+            open_items=(), limitations=(), markdown="# Report",
+        )
+        for kind in (
+            ReportSourceRecordKind.OPERATIONAL_ASSESSMENT,
+            ReportSourceRecordKind.IDENTITY_LINK,
+            ReportSourceRecordKind.OTHER,
+        ):
+            with self.subTest(kind=kind):
+                link = ReportLineageLink(
+                    lineage_id=f"RLL-{kind.value}", scope=SCOPE,
+                    report_id=report.report_id, section_key="Context",
+                    source_record_kind=kind, source_record_id="UNREGISTERED-SOURCE",
+                    generated_at=report.generated_at, evidence_ids=("EV-001",),
+                    source_record_version=1,
+                    source_observed_at="2026-12-19T11:00:00Z",
+                )
+                with self.assertRaises(ProvenanceReferenceError):
+                    validate_report_lineage_link(link, report)
+
     def test_cost_input_requires_explicit_per_tonne_unit(self):
         provenance = AnalysisInputProvenance(
             provenance_id="AIP-COST-UNIT", scope=SCOPE, analysis_id="AN-001",

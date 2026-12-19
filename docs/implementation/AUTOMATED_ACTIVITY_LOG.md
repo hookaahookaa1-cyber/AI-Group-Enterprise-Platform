@@ -3034,3 +3034,14 @@
 - First line: PR #1733 merged as `7c774246ab902c7a5a031518a48afeb89da2f43c`, recording the three observed workload-auth denial-audit failure branches in canonical DB2-L/D01 documents and clarifying underlying cause coverage.
 
 <!-- activity-event:comment:7859230641 -->
+
+## 2026-12-19T02:26:18.670Z — PR #1734 edited: test(foundation): cover workload credential validation audit failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ef87f2fd70c7abcea7b260938d85cf80e5b99d6
+- Base: main
+- Merged: false
+- Merge commit: adc08d3d57d67af76c949703d0dea78fa6147b48
+
+<!-- activity-event:pull_request:edited:5918393112:7ef87f2fd70c7abcea7b260938d85cf80e5b99d6 -->

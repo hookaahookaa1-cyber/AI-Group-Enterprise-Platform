@@ -6,18 +6,11 @@ approve, execute, deploy or commercialize a solution.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from enum import StrEnum
 
 from group_foundation.models import Scope
-from .experimentation import (
-    ExperimentEnvironment,
-    ExperimentOutcome,
-    _identifier,
-    _references,
-    _text,
-    _utc,
-)
+from .experimentation import ExperimentEnvironment, ExperimentOutcome, _identifier, _references, _text, _utc
 
 
 class CriterionDisposition(StrEnum):
@@ -64,6 +57,7 @@ class ProofOfConceptRecord:
     completed_at: datetime
     version: int = 1
     related_research_project_id: str | None = None
+    invalidation_reason: str | None = None
 
     def __post_init__(self) -> None:
         for field_name in ("poc_id", "originating_experiment_id", "originating_result_id", "prepared_by"):
@@ -85,6 +79,14 @@ class ProofOfConceptRecord:
             raise ValueError("PoC version must be a positive integer")
         if self.related_research_project_id is not None:
             _identifier(self.related_research_project_id, "related_research_project_id")
+        if self.outcome == ExperimentOutcome.INVALIDATED:
+            _text(self.invalidation_reason, "invalidation_reason")
+        elif self.invalidation_reason is not None:
+            raise ValueError("invalidation_reason is only valid for an invalidated PoC")
+
+    @property
+    def validated_within_scope(self) -> bool:
+        return self.outcome == ExperimentOutcome.VALIDATED
 
     @property
     def production_readiness_proven(self) -> bool:
@@ -139,6 +141,15 @@ class PrototypeEvaluation:
         criterion_ids = tuple(item.criterion_id for item in self.criteria)
         if len(set(criterion_ids)) != len(criterion_ids):
             raise ValueError("Prototype criterion IDs must be unique")
+        dispositions = {item.disposition for item in self.criteria}
+        if self.outcome == ExperimentOutcome.VALIDATED and dispositions != {CriterionDisposition.MET}:
+            raise ValueError("VALIDATED requires every declared criterion to be MET")
+        if self.outcome == ExperimentOutcome.FAILED and CriterionDisposition.NOT_MET not in dispositions:
+            raise ValueError("FAILED requires at least one criterion to be NOT_MET")
+        if self.outcome == ExperimentOutcome.INCONCLUSIVE and not dispositions.intersection({
+            CriterionDisposition.INCONCLUSIVE, CriterionDisposition.NOT_TESTED,
+        }):
+            raise ValueError("INCONCLUSIVE requires an inconclusive or untested criterion")
         object.__setattr__(self, "evidence_refs", _references(self.evidence_refs, "evidence_refs"))
         object.__setattr__(self, "evaluated_at", _utc(self.evaluated_at, "evaluated_at"))
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:

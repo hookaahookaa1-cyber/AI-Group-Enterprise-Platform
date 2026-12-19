@@ -246,3 +246,37 @@ Before implementation, the reviewed contract must answer these questions without
 The generic append/ack design supplies reusable semantics, and PostgreSQL tests now characterize important producer failure boundaries. The workload-auth producer remains on legacy append calls with random per-call event IDs, and no same-attempt recovery path is established. The next engineering artifact should therefore be a source-specific contract proposal and exact test crosswalk, not a second generic audit API, duplicate event store, schema, runtime factory or immediate producer rewrite.
 
 W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED. D01 operational ownership, D04 minimization/lifecycle, D05 source/action/actor/scope disposition and fresh Architecture/Security review remain separate dependencies. No runtime/API/schema/permission/credential/provider/retention/deployment/production change is authorized by this addendum.
+
+
+## 12. Exact current-main test crosswalk — 2026-12-19
+
+This section names the existing PostgreSQL tests so future D02 implementation cannot accidentally duplicate already-characterized failure cases or overstate their scope. Test names are source references, not a claim that this documentation commit reran them.
+
+| Current test | Established characterization | Remaining D02 gap |
+|---|---|---|
+| `test_workload_credential_validation_denial_audit_failures_preserve_replay_state` | Injected failure of the `identity.workload.authentication.failure` audit append across verifier/claims/issuer/audience/time/lifetime/credential/replay causes; asserts no denial event/session and distinguishes replay-marker state by validation stage. | No stable caller-known attempt handle, typed receipt, same-attempt lookup or quarantine state. |
+| `test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit` | Valid synthetic credential for an unmapped subject consumes replay identity and persists the existing failure action when append succeeds. | Does not resolve append ambiguity or establish a source-owned attempt record. |
+| `test_workload_denial_audit_commit_ack_loss_leaves_durable_denial_but_unknown_caller` | Failure-action denial event and replay marker are durable after injected lost COMMIT acknowledgement; caller receives an OperationalError; no session is created and no event handle is returned. | No caller-visible typed UNKNOWN or exact event read-back handle. |
+| `test_workload_auth_denial_audit_failure_preserves_replay_but_surfaces_sink_error` | A failure-action denial append rejected before commit leaves replay marker state intact, creates no denial event/session and surfaces the sink exception. | No accepted domain-error precedence or stable recovery identity. |
+| `test_workload_principal_and_assignment_denial_audit_failures_preserve_replay` | Principal-denied and assignment-denied audit append failures are distinct from verifier/binding failure; replay remains consumed and no denial event/session is committed. | No typed receipt, exact status lookup or quarantine workflow for either action. |
+| `test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes` | PR #1754 merged test: principal-denied and assignment-denied events can commit while acknowledgement is lost; caller receives OperationalError; replay marker remains; no session is created. | No caller-visible event identity or same-attempt resolution. |
+| `test_workload_auth_commit_ack_loss_leaves_caller_outcome_unknown_without_blind_replay` | Success session+audit transaction can commit while the caller loses the acknowledgement; replay marker prevents blind second authentication/session creation. | No way to recover the original session reference by an attempt identity the caller already knows. |
+| `test_workload_success_audit_failure_rolls_back_session_but_keeps_replay_marker` | Success-audit append failure rolls back session creation while replay consumption remains committed. | No typed outcome/attempt status joining the separate replay and session/audit boundaries. |
+| `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres` | Positive synthetic-verifier composition: exact role/scope assignment, authorization, session revocation and refusal to resume a revoked session. | Not a live issuer/verifier/provider test and not commit-ack-loss recovery. |
+
+### 12.1 Required new tests after contract acceptance
+
+The following are not claimed as existing tests and must be designed only after the relevant D02/D04/D05/D01/Architecture-Security decisions are accepted:
+
+1. Attempt identity is durably available before replay consumption can commit; process loss immediately after replay commit can recover it without a new credential attempt.
+2. Same attempt + same verified issuer/subject/credential identity/role/scope is idempotently resolved; a changed binding is a conflict and cross-scope lookup is denied.
+3. Each semantic action has its own stable event ID before append; same ID/same full immutable content confirms, while same ID/different content conflicts without overwrite.
+4. The workload-auth producer uses the approved typed append contract; inner staged receipt cannot be mistaken for a final commit.
+5. Denial append rejection and commit-ack loss produce the approved safe domain result plus bounded diagnostic/incident reference, without leaking raw sink exceptions.
+6. Success commit-ack loss resolves the original session reference using same-attempt authorization, then revalidates binding, active principal, exact requested role/scope, expiry and revocation; no bearer or CSRF secret is returned.
+7. Restart after each independent transaction boundary preserves attempt/replay/event/session identity and never blindly re-invokes the verifier.
+8. Authoritative exact absence is tested separately from history enumeration; incomplete/stale/replica lookup remains UNKNOWN.
+9. UNKNOWN/CONFLICT creates or updates only the approved D01 operational record through a trusted boundary; operator resolution is read-only unless a separately approved action is invoked.
+10. Safe diagnostics and persisted records exclude raw credential, token, claims payload, exception text and traceback locals.
+
+**Test disposition:** the current-main tests provide meaningful PostgreSQL failure characterization for all three denial actions and success commit-ack loss. They do not yet test a stable workload-auth attempt identity, producer wiring to typed append/read-back, process-loss recovery, durable quarantine, session recovery by attempt ID, or operational incident delivery. No new tests were run for this documentation-only addendum.

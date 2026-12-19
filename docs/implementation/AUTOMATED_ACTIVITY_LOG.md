@@ -7014,3 +7014,11 @@
 - First line: PR #1756 §16 (commit 57f861d869a470d65cbfac8d05393b816603cc19) compares R1 (opaque attempt reference in replay row), R2 (companion binding row in same replay transaction), R3 (later external binding; insufficient absent proven atomic coordi
 
 <!-- activity-event:comment:7871460806 -->
+
+## 2026-12-19T17:42:43.045Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bee5f469b520` docs(w1): define T2 attempt lifecycle and fault matrix
+
+<!-- activity-event:push:bee5f469b5209083521615f06cc232731afb4e04 -->

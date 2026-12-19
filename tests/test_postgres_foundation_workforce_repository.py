@@ -168,6 +168,29 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
 
 
+    def _workload_application_for_subject(self, subject):
+        issuer = "https://workload.example"
+        audience = "tia-workload"
+
+        class VerifiedCredential:
+            def verify(inner_self, credential):
+                now = int(time.time())
+                return VerifiedIdentityClaims(
+                    issuer=issuer,
+                    subject=subject,
+                    audience=audience,
+                    issued_at=now - 1,
+                    expires_at=now + 300,
+                    credential_id=f"credential:{credential}",
+                )
+
+        return FoundationApplication(
+            self.repository,
+            workload_credential_verifier=VerifiedCredential(),
+            workload_expected_issuer=issuer,
+            workload_expected_audience=audience,
+        ), issuer
+
     def test_workforce_repository_returns_exact_staged_append_receipt_inside_uow(self):
         self.seed_workforce()
         event = AuditEvent(
@@ -495,6 +518,202 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         with self.assertRaises(AuthenticationError):
             app.resume_session(context.session_id)
+        self.connection.commit()
+
+    def test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit(self):
+        self.seed_workforce()
+        self.connection.commit()
+        app, issuer = self._workload_application_for_subject("unmapped-subject")
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AccessDeniedError):
+            app.authenticate_virtual_agent(
+                "unmapped-credential", role_id="ROLE-001", scope=scope,
+            )
+
+        events = self.repository.list_audit_events()
+        self.assertTrue(any(
+            event.action == "identity.workload.authentication.failure"
+            and event.outcome == "denied" for event in events
+        ))
+        self.assertFalse(any(
+            event.action == "identity.workload.authentication.success"
+            for event in events
+        ))
+        replay_count = self.connection.execute(
+            """SELECT COUNT(*) FROM workload_credential_replays
+               WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+            (issuer, "unmapped-subject", "credential:unmapped-credential"),
+        ).fetchone()[0]
+        session_count = self.connection.execute(
+            "SELECT COUNT(*) FROM identity_sessions"
+        ).fetchone()[0]
+        self.assertEqual(replay_count, 1)
+        self.assertEqual(session_count, 0)
+        self.connection.commit()
+
+    def test_workload_auth_rejects_inactive_binding_and_persists_failure_audit(self):
+        self.seed_workforce()
+        issuer = "https://workload.example"
+        subject = "inactive-subject"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-INACTIVE", EMPLOYEE, False,
+        ))
+        self.connection.commit()
+        app, _ = self._workload_application_for_subject(subject)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AccessDeniedError):
+            app.authenticate_virtual_agent(
+                "inactive-credential", role_id="ROLE-001", scope=scope,
+            )
+
+        events = self.repository.list_audit_events()
+        self.assertTrue(any(
+            event.action == "identity.workload.authentication.failure"
+            and event.outcome == "denied" for event in events
+        ))
+        self.assertEqual(
+            self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (issuer, subject, "credential:inactive-credential"),
+            ).fetchone()[0],
+            1,
+        )
+        self.connection.commit()
+
+    def test_workload_auth_rejects_role_scope_assignment_mismatch_and_audits_denial(self):
+        self.seed_workforce()
+        issuer = "https://workload.example"
+        subject = "assigned-agent"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+        app, _ = self._workload_application_for_subject(subject)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AccessDeniedError):
+            app.authenticate_virtual_agent(
+                "wrong-role-credential", role_id="ROLE-NOT-ASSIGNED", scope=scope,
+            )
+
+        events = self.repository.list_audit_events()
+        self.assertTrue(any(
+            event.action == "identity.workload.assignment.denied"
+            and event.outcome == "denied" for event in events
+        ))
+        self.assertEqual(
+            self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (issuer, subject, "credential:wrong-role-credential"),
+            ).fetchone()[0],
+            1,
+        )
+        self.connection.commit()
+
+    def test_workload_auth_rejects_human_workforce_binding_and_audits_denial(self):
+        self.seed_workforce()
+        issuer = "https://workload.example"
+        subject = "human-subject"
+        self.repository.add_employee(Employee("EMP-HUMAN", "Human Worker", "human"))
+        self.repository.add_identity(PrincipalIdentity(
+            "IDENT-HUMAN", "EMP-HUMAN", "virtual_agent", IdentityStatus.ACTIVE,
+        ))
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-HUMAN", "EMP-HUMAN", True,
+        ))
+        self.connection.commit()
+        app, _ = self._workload_application_for_subject(subject)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(AccessDeniedError):
+            app.authenticate_virtual_agent(
+                "human-credential", role_id="ROLE-001", scope=scope,
+            )
+
+        events = self.repository.list_audit_events()
+        self.assertTrue(any(
+            event.action == "identity.workload.authentication.denied"
+            and event.outcome == "denied" for event in events
+        ))
+        self.assertEqual(
+            self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (issuer, subject, "credential:human-credential"),
+            ).fetchone()[0],
+            1,
+        )
+        self.connection.commit()
+
+    def test_workload_success_audit_failure_rolls_back_session_but_keeps_replay_marker(self):
+        self.seed_workforce()
+        issuer = "https://workload.example"
+        subject = "audit-failure-subject"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+        self.connection.execute(
+            """CREATE FUNCTION reject_workload_success_audit()
+               RETURNS trigger LANGUAGE plpgsql AS $workload_audit$
+               BEGIN
+                   IF NEW.action='identity.workload.authentication.success' THEN
+                       RAISE EXCEPTION 'injected workload success audit failure';
+                   END IF;
+                   RETURN NEW;
+               END;
+               $workload_audit$"""
+        )
+        self.connection.execute(
+            """CREATE TRIGGER reject_workload_success_audit
+               BEFORE INSERT ON audit_events
+               FOR EACH ROW EXECUTE FUNCTION reject_workload_success_audit()"""
+        )
+        self.connection.commit()
+        app, _ = self._workload_application_for_subject(subject)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+
+        with self.assertRaises(psycopg.errors.RaiseException):
+            app.authenticate_virtual_agent(
+                "audit-failure-credential", role_id="ROLE-001", scope=scope,
+            )
+
+        self.assertEqual(self.connection.info.transaction_status, 0)
+        self.assertEqual(
+            self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.success'"""
+            ).fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (issuer, subject, "credential:audit-failure-credential"),
+            ).fetchone()[0],
+            1,
+        )
         self.connection.commit()
 
     def test_foundation_application_rejects_postgres_composition_inside_caller_transaction(self):

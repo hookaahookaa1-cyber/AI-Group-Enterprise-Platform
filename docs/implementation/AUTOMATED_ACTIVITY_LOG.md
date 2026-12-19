@@ -31,3 +31,14 @@
 - Merge commit: c08965e1760ee1bb222898ba87e62acfbe7a6668
 
 <!-- activity-event:pull_request:synchronize:5917192650:8e45ef5cabd5e46efad4bb6ffa2dcbcac3e711d6 -->
+
+## 2026-12-19T00:19:28.801Z — PR #1718 edited: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8e45ef5cabd5e46efad4bb6ffa2dcbcac3e711d6
+- Base: main
+- Merged: false
+- Merge commit: 177438d782caff1ff5475b0c26f355a972f2a770
+
+<!-- activity-event:pull_request:edited:5917192650:8e45ef5cabd5e46efad4bb6ffa2dcbcac3e711d6 -->

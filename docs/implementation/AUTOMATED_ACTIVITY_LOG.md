@@ -8036,3 +8036,14 @@
 - Merge commit: adf3ded708893ac7331c1c744cddc3fc7877a358
 
 <!-- activity-event:pull_request:synchronize:5926753792:745e4bfc90df9af8386ec7019ff4e74da8bab36d -->
+
+## 2026-12-19T18:20:35.548Z — PR #1758 synchronize: feat(research): add bounded AD-044 experiment domain reference
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 533dce063c460fd742c423d4800a6a572522a7be
+- Base: main
+- Merged: false
+- Merge commit: 7cc3b4aaa92d54bb8c14ed04135a40a370481e6d
+
+<!-- activity-event:pull_request:synchronize:5926753792:533dce063c460fd742c423d4800a6a572522a7be -->

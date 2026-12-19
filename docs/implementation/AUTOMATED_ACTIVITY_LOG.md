@@ -4162,3 +4162,11 @@
 - `3afe2bb88373` fix(tia): require explicit gaps for unregistered report sources
 
 <!-- activity-event:push:3afe2bb8837332768aea13a68cfb8b4dc8386db4 -->
+
+## 2026-12-19T02:43:40.586Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3c1463aa5e47` test(tia): reject unregistered report lineage sources
+
+<!-- activity-event:push:3c1463aa5e47bef92635e6c813dfd6fbcd154252 -->

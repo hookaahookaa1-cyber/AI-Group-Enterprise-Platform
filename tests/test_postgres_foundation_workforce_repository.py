@@ -670,14 +670,14 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.connection.commit()
         self.connection.execute(
             """CREATE FUNCTION reject_workload_success_audit()
-               RETURNS trigger LANGUAGE plpgsql AS $
+               RETURNS trigger LANGUAGE plpgsql AS $workload_audit$
                BEGIN
                    IF NEW.action='identity.workload.authentication.success' THEN
                        RAISE EXCEPTION 'injected workload success audit failure';
                    END IF;
                    RETURN NEW;
                END;
-               $"""
+               $workload_audit$"""
         )
         self.connection.execute(
             """CREATE TRIGGER reject_workload_success_audit

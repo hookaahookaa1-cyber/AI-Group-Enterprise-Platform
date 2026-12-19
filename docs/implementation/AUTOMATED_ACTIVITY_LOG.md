@@ -4855,3 +4855,14 @@
 - Merge commit: 771d5ca5bf776fe1841c6b9201b66610007b1418
 
 <!-- activity-event:pull_request:edited:5914046452:0536b02b2205b80c261a1b625e9336c31e1f49a1 -->
+
+## 2026-12-19T02:54:55.073Z — PR #1703 closed: docs(tia): add Evidence and ClaimAssessment field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0536b02b2205b80c261a1b625e9336c31e1f49a1
+- Base: main
+- Merged: false
+- Merge commit: 771d5ca5bf776fe1841c6b9201b66610007b1418
+
+<!-- activity-event:pull_request:closed:5914046452:0536b02b2205b80c261a1b625e9336c31e1f49a1 -->

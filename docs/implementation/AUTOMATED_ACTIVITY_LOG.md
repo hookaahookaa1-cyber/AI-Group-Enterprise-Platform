@@ -1626,3 +1626,14 @@
 - `4eabdafda26c` docs(foundation): clarify replay migration transaction ownership
 
 <!-- activity-event:push:4eabdafda26ca76e02439f819ab8769896c03b65 -->
+
+## 2026-12-19T01:48:37.210Z — PR #1724 opened: docs(foundation): clarify replay migration transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4eabdafda26ca76e02439f819ab8769896c03b65
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5918085341:4eabdafda26ca76e02439f819ab8769896c03b65 -->

@@ -314,3 +314,14 @@
 - `5280a87258da` docs(w1): trace task creation transition and handoff audit boundaries
 
 <!-- activity-event:push:5280a87258da9c82f4e7d2386378ab3bf6b1f8cb -->
+
+## 2026-12-19T00:56:21.358Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5280a87258da9c82f4e7d2386378ab3bf6b1f8cb
+- Base: main
+- Merged: false
+- Merge commit: d96219f3493f2adf1131d179836819732b3253ac
+
+<!-- activity-event:pull_request:synchronize:5917192650:5280a87258da9c82f4e7d2386378ab3bf6b1f8cb -->

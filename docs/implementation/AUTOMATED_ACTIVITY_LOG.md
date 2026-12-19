@@ -27063,3 +27063,14 @@
 - `c884ef65a4cf` docs(w1): add current-main GAP-06/GAP-07 proof review
 
 <!-- activity-event:push:c884ef65a4cfda64f666cf89022a1bcabb453a2a -->
+
+## 2026-12-19T00:12:31.608Z — PR #1718 opened: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 73f1cc84d3f32cce085a40ed9d6d7e1d3171c20e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5917192650:73f1cc84d3f32cce085a40ed9d6d7e1d3171c20e -->

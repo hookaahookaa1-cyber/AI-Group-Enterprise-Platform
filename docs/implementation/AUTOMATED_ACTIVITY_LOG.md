@@ -2361,3 +2361,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5918322353:765eaf67afc10f7c3f5ab9d04e3aa8abfb5e86db -->
+
+## 2026-12-19T02:16:04.917Z — PR #1729 ready_for_review: docs(tia): consolidate current W1 D02 and DB2-L evidence packets
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 765eaf67afc10f7c3f5ab9d04e3aa8abfb5e86db
+- Base: main
+- Merged: false
+- Merge commit: f6f690c6a0e3d0c38b2bed08423a61743007c0e7
+
+<!-- activity-event:pull_request:ready_for_review:5918322353:765eaf67afc10f7c3f5ab9d04e3aa8abfb5e86db -->

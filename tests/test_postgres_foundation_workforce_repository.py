@@ -522,6 +522,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
     def test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit(self):
         self.seed_workforce()
+        self.connection.commit()
         app, issuer = self._workload_application_for_subject("unmapped-subject")
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
 

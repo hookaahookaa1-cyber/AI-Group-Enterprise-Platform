@@ -4,7 +4,7 @@
 **Version:** 4.12 — current-main TIA domain package / DB2-L checkpoint (2026-12-19)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c` (2026-12-19; after PR #1751 WP-2 capability reference negative tests)
+**Current main HEAD:** `02ae68ef032450fcd2fe484298327d5975b029de` (2026-12-19; after PR #1752 execution-plan evidence refresh; documentation-only)
 **Latest application-code/test baseline:** `71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c` (PR #1751 WP-2 capability reference negative tests; no production source changed in this increment)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

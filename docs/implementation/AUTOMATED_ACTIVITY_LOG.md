@@ -7004,3 +7004,13 @@
 - First line: ## T2 binding alternatives and expiry analysis — §16 added
 
 <!-- activity-event:comment:7871460327 -->
+
+## 2026-12-19T17:26:56.356Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7871460806
+- First line: PR #1756 §16 (commit 57f861d869a470d65cbfac8d05393b816603cc19) compares R1 (opaque attempt reference in replay row), R2 (companion binding row in same replay transaction), R3 (later external binding; insufficient absent proven atomic coordi
+
+<!-- activity-event:comment:7871460806 -->

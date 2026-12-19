@@ -571,7 +571,7 @@ The sources must not be collapsed into one workforce event family. Their purpose
 
 - The three EC-09 terminal source outboxes (provider reconciliation/overrun, provider usage and model usage) are separate from the 11 injected Protocol ports. Their bounded source/relay behaviors and D05 exact action schedule remain governed by D05-W1-EC09-001 and applicable source-specific addenda. Relay point confirmation does not establish full-history enumeration or independent production durability.
 - Direct `ReconciliationAuditSink` and `TIAProviderUsageOverrunService.audit_sink` calls are service-level Protocol paths explicitly excluded by D05-W1-EC09-001 §2 unless a concrete producer/adapter and exact mapping are separately identified and verified. The terminal EC-09 outbox does not cover `inspect`, `decision_authorized`, `approval_verified`, or secondary failure diagnostics.
-- The PostgreSQL model-usage relay's source-row mapping reuses the existing exact EC-09 class/action decision under D05-W1-ROW-002, but source-specific D01/D02/D04/Architecture-Security review for FND-079 remains open. Do not treat the action-class mapping as acceptance of its technical contract.
+- The PostgreSQL model-usage relay's source-row mapping reuses the exact EC-09 class/action decision under D05-W1-ROW-002. FND-079 has bounded source-specific decisions D04-W1-EC09-003, D02-W1-EC09-004 and D01-W1-EC09-003, plus internal Architecture/Security challenges ARCHSEC-W1-EC09-003/004; its bounded runtime implementation is merged via PR #1424 and later exact-head PostgreSQL transport/recovery evidence is recorded in the DB2-L reconciliation. These decisions do not close global D02 R1/R2/R3/R5, do not provide independent failure-domain/backup/restore proof, and do not authorize a quarantine release/reconciliation capability or production activation. See §19.
 
 ### 18.3 Consolidated disposition and dependency order
 
@@ -583,3 +583,57 @@ The sources must not be collapsed into one workforce event family. Their purpose
 - **Owner gate:** material architecture/scope, credentials, providers/spend, permission widening, retention/legal hold/deletion, restore, deployment and production activation remain reserved.
 
 **Overall status:** the 11-port source inventory is now consolidated for review, but GAP-06 and GAP-07 remain OPEN. D02 remains a proposal, W1/#521 remains OPEN/BLOCKING, DB2-L/#1358 remains OPEN, and no runtime, schema, API, permission, provider, credential, retention, deployment or production change is authorized.
+
+
+## 19. FND-079 decision/runtime reconciliation — correct source-specific status
+
+This section supersedes the stale statement in §18.2 that FND-079 source-specific D01/D02/D04/Architecture-Security review remains open. The distinction is between **bounded source-specific decisions and reference/runtime evidence already accepted**, versus **global W1/DB2-L, independent durability and quarantine-resolution gates still open**.
+
+### 19.1 Accepted source-specific decisions and exact boundary
+
+- **D05-W1-ROW-002:** FND-079 is the PostgreSQL model-usage producer row under the existing EC-09 finite action/outcome schedule. The exact mapped pairs are:
+  - `reservation_created` → `tia.model_usage.reservation_created` / `RESERVED`;
+  - `released_before_invocation` → `tia.model_usage.released_before_invocation` / `RELEASED`;
+  - `invocation_counted` → `tia.model_usage.invocation_counted` / `COUNTED`;
+  - `invocation_outcome_uncertain` → `tia.model_usage.invocation_outcome_uncertain` / `OUTCOME_UNCERTAIN`.
+  D05 classifies `invocation_counted` and `invocation_outcome_uncertain` as WITNESS_REQUIRED; `reservation_created` and `released_before_invocation` as FOUNDATION_ONLY; all other values remain UNKNOWN. This is a finite source-row mapping, not a wildcard.
+- **D04-W1-EC09-003 — ACCEPT-WITH-BOUNDS:** canonical compact JSON reason schema `tia.model_usage.audit.v1` and the existing reference-only field allowlist. Prompts, model inputs/outputs, token counts, costs, provider payloads, raw exceptions, secrets, `details_json` and unrestricted free text remain prohibited. No new source fields, hashing policy, retention/export/deletion values or historical rewrite were approved.
+- **D02-W1-EC09-004 — ACCEPT-WITH-BOUNDS:** source-specific PostgreSQL append/read-back/recovery contract: transaction-owner append-once; typed COMMITTED/REJECTED/UNKNOWN/CONFLICT receipt; canonical immutable-event fingerprint; authoritative exact unique-index event-ID lookup; frozen actor and immutable source preimage; source ACK only after COMMITTED; same-ID recovery after destination commit/source ACK loss. Active caller-owned Foundation transaction returns UNKNOWN/NOT_OWNED without mutation. This does not close global D02 R1/R2/R3/R5.
+- **D01-W1-EC09-003 — ACCEPT-WITH-BOUNDS:** exact source-row UNKNOWN/conflict/deterministic-rejection hold/quarantine; preserve original identity/actor/scope/preimage; exclude held rows from ordinary scheduling; no blind retry, replay, overwrite or automatic release; no incident/notification API or operator staffing claim.
+- **ARCHSEC-W1-EC09-003/004 — REVIEWED-WITH-CONDITIONS:** bounded internal source-level/design challenges. These are internal decision-surrogate reviews, not third-party certification or independent assurance.
+
+### 19.2 Runtime implementation already merged
+
+PR #1424 merged as `a9996be7dc1efc215774ee992ee12eb854081961`, with exact tested head `dd864affe2d4d603a9b58baffcf5682d8fd406bf`. Its bounded implementation includes:
+- Foundation `AuditAppendReceipt` / `AuditAppendStatus` and typed exact-event lookup;
+- PostgreSQL append-once ownership of the outer transaction, refusing active caller-owned transaction without mutation;
+- exact immutable event comparison and same-ID conflict detection;
+- FND-079 source migration adding terminal `QUARANTINED`, closed hold codes and `held_at`;
+- immutable source preimage, one-time frozen actor, append-only source outbox and terminal-state guards;
+- source ACK only after exact COMMITTED/FOUND_EXACT confirmation;
+- UNKNOWN, incomplete lookup, conflict and deterministic pre-write rejection durably quarantined;
+- ordinary pending selection excludes held rows; direct relay against a held ID fails closed;
+- read-only quarantine listing/counts; no release/replay/repair/incident/notification path.
+
+The exact tested head's documented checks included Foundation Audit Contract, TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch, D05 AST Census and Project Activity Ledger. This historical exact-head result is not a fresh run on the current PR #1718 head.
+
+### 19.3 Later DB2-L transport/recovery evidence
+
+The current-main DB2-L reconciliation records further bounded evidence:
+- PR #1539: PostgreSQL conformance with the real `PostgreSQLModelUsageAuditOutboxRelay` and `PostgreSQLFoundationAuditStore` on separate psycopg connections and an isolated Foundation schema. Both connections were still in the same disposable PostgreSQL database; no independent failure-domain claim.
+- PR #1544: deterministic post-commit acknowledgement fault followed by exact-primary confirmation.
+- PR #1555: real TCP loss of the Foundation COMMIT acknowledgement; the original client returns UNKNOWN and source becomes quarantined; a fresh primary connection confirms the exact Foundation event. The held row is not silently released by later confirmation.
+- PR #1542 and #1552: source ACK failure/reconstructed relay and hard process exit after Foundation COMMIT but before source ACK, recovering with the same event ID.
+- PR #1557: real TCP loss after source-ACK COMMIT; fresh connections confirm DELIVERED and one exact Foundation event, with no duplicate append.
+- The DB2-L reconciliation records PostgreSQL 17 conformance at 501 passed for PR #1555 and 502 passed for PR #1557, plus successful Final Enterprise Batch on those exact heads. These are historical bounded tests, not current PR #1718 checks or production operation.
+
+### 19.4 Still open — do not overstate the bounded implementation
+
+1. **Quarantine resolution:** held rows have no approved release/reconciliation endpoint. They remain terminal/read-only. A future capability requires a separate reviewed authority, authoritative-primary exact ID/content lookup, exact outcome classification, preserved original hold evidence, exact-scope operator authorization, durable resolution record, idempotent compare-and-set, race/repeat/unavailable tests and no general-purpose bypass. Do not manually update held rows.
+2. **Independent durability:** separate psycopg connections and schemas in one disposable database do not prove independent administration/failure domains, external witness, replication, backup/restore, server crash or power-loss durability.
+3. **Global D02:** R1/R2/R3/R5 remain open for other producer classes/ports. FND-079's source-specific contract does not establish a platform-wide transaction owner, typed append receipt or complete enumeration API for every producer.
+4. **GAP-07:** exact-event lookup is point confirmation, not complete history enumeration. No source-history snapshot/high-water/cursor/count/root/terminal completeness contract follows from this relay.
+5. **DB2-L:** PostgreSQL adapters exist, but #1358 acceptance still requires complete Agent/Runtime direct-consumer and indirect composition inventory, migration disposition for each store, cross-store participant matrix and exact failure/recovery conformance. PR #1539/1542/1552/1555/1557 prove bounded model-usage cases only. Agent/Runtime migration remains excluded from the W1 business migration plan; no runtime production composition/cutover.
+6. **Operations:** no operator staffing, incident/notification integration, SLA/severity, RTO/RPO, restore authority or production activation is inferred.
+
+**Corrected disposition:** FND-079's exact source-specific D01/D02/D04/D05 and internal Architecture/Security bounded decisions are recorded and its PostgreSQL relay/hold implementation is merged and tested. Its quarantine release remains intentionally absent; independent durability and complete history remain unproven; global W1/#521, DB2-L/#1358 and production gates remain OPEN. No new implementation or policy change is authorized by this reconciliation.

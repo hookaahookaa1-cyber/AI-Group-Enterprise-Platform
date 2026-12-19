@@ -971,3 +971,11 @@
 - Merge commit: 71a39e555bb3cc55113163a187eaf6976ca6d067
 
 <!-- activity-event:pull_request:closed:5917947003:f98b0f590b3d0451ef84b26e091371504629e6eb -->
+
+## 2026-12-19T01:39:27.694Z — Push to refs/heads/tia/foundation-workload-replay-checksummed-migration-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a7b4b80c5a8f` fix(foundation): checksum workload replay schema migration
+
+<!-- activity-event:push:a7b4b80c5a8f7ba2aea54e0fb93862dac05d928f -->

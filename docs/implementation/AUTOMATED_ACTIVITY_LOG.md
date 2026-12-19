@@ -6370,3 +6370,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50513887587:1:skipped -->
+
+## 2026-12-19T16:57:18.795Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b881059c577` docs(w1): add WA-01 to WA-05 source evidence crosswalk
+
+<!-- activity-event:push:0b881059c5773a622e3f893a703755936ee55777 -->

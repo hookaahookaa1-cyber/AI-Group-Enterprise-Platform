@@ -6914,3 +6914,11 @@
 - First line: Cross-reference: PR #1756 §14 added at commit 221f704fcf5e136f7ee98be5c0af15ce686b7963. It documents the current independently committed replay/denial-audit/success-session boundaries, T1 single-PostgreSQL-UoW feasibility option, T2 recover
 
 <!-- activity-event:comment:7871394238 -->
+
+## 2026-12-19T17:25:31.271Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01e348ad916c` docs(w1): reconcile replay transaction boundary
+
+<!-- activity-event:push:01e348ad916c0b0bbb3650617ce3009259de6188 -->

@@ -8,6 +8,7 @@ on:
       - "src/group_operating_systems/research/**"
       - "tests/test_research_authorized_reads.py"
       - "tests/test_research_experimentation_domain.py"
+      - "tests/test_research_innovation_validation_domain.py"
       - "tests/test_tia_d03_research_integration_contracts.py"
       - "tests/test_tia_d03_research_adapter.py"
       - "tests/test_tia_research_application_integration.py"
@@ -40,7 +41,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[test]"
-      - name: Run D03 research integration and experiment domain tests
+      - name: Run D03 research integration and innovation domain tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_research_experimentation_domain tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_integration_contracts tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration tests.test_tia_research_coverage_evidence_reader tests.test_tia_layered_research_plan
+        run: python -m unittest -v tests.test_research_experimentation_domain tests.test_research_innovation_validation_domain tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_integration_contracts tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration tests.test_tia_research_coverage_evidence_reader tests.test_tia_layered_research_plan

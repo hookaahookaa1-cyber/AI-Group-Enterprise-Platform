@@ -408,3 +408,11 @@
 - First line: W1 continuation (2026-12-19): Added §14 to PR #1718's internal D02 proof review for the WorkloadExchange / EC-01 candidate. Current-main source confirms pre-issuer failures are audited as denied, while issuer exceptions, malformed results a
 
 <!-- activity-event:comment:7857910062 -->
+
+## 2026-12-19T00:59:00.468Z — Push to refs/heads/tia/w1-d02-d05-gap06-gap07-contract-proof-review-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89cf3565cfe0` docs(w1): distinguish human and agent profile audit sources
+
+<!-- activity-event:push:89cf3565cfe0f17c1b57b817f872311f6fce96d8 -->

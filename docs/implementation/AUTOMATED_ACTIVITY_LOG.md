@@ -365,3 +365,14 @@
 - `99ffa0676ddd` docs(w1): trace workload exchange unknown issuance boundary
 
 <!-- activity-event:push:99ffa0676dddb1c4d96320582f8d4ad9be4f6449 -->
+
+## 2026-12-19T00:58:37.352Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 99ffa0676dddb1c4d96320582f8d4ad9be4f6449
+- Base: main
+- Merged: false
+- Merge commit: 90bd58f417539416177e4675f1c0818ef04f1ecf
+
+<!-- activity-event:pull_request:synchronize:5917192650:99ffa0676dddb1c4d96320582f8d4ad9be4f6449 -->

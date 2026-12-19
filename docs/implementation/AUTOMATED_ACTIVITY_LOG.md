@@ -4759,3 +4759,14 @@
 - Merge commit: 7539fa3ec781729a81c4c6ebf25033a6f62c53c9
 
 <!-- activity-event:pull_request:closed:5918619911:b222a5d9d68ca9e886b9561d0084c5334d39208d -->
+
+## 2026-12-19T02:54:41.848Z — PR #1699 closed: docs(tia): add WP-5 field traceability crosswalk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 21073a4687e438aec8acad638305e80fedde2ce2
+- Base: main
+- Merged: false
+- Merge commit: 5fb3cb0ce082e1e464327dc0e07b2a9503ec4dbf
+
+<!-- activity-event:pull_request:closed:5897355898:21073a4687e438aec8acad638305e80fedde2ce2 -->

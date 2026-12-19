@@ -534,15 +534,22 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 if credential == "malformed-claims":
                     return object()
                 claim_issuer = "https://untrusted.example" if credential == "wrong-issuer" else issuer
+                claim_audience = "wrong-audience" if credential == "wrong-audience" else audience
+                issued_at = now + 1 if credential == "future-issued-at" else now - 10
+                if credential == "excessive-lifetime":
+                    issued_at = now - 901
                 expires_at = now - 1 if credential == "expired-credential" else now + 300
+                not_before = now + 60 if credential == "future-not-before" else None
                 subject = "replay-subject" if credential == "replay-credential" else f"subject:{credential}"
+                credential_id = "" if credential == "missing-credential-id" else f"credential:{credential}"
                 return VerifiedIdentityClaims(
                     issuer=claim_issuer,
                     subject=subject,
-                    audience=audience,
-                    issued_at=now - 10,
+                    audience=claim_audience,
+                    issued_at=issued_at,
                     expires_at=expires_at,
-                    credential_id=f"credential:{credential}",
+                    credential_id=credential_id,
+                    not_before=not_before,
                 )
 
         app = FoundationApplication(
@@ -578,8 +585,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
         for credential in (
-            "verifier-error", "malformed-claims", "wrong-issuer",
-            "expired-credential", "replay-credential", "",
+            "verifier-error", "malformed-claims", "wrong-issuer", "wrong-audience",
+            "expired-credential", "future-issued-at", "future-not-before",
+            "excessive-lifetime", "missing-credential-id", "replay-credential", "",
         ):
             with self.subTest(credential=credential or "missing"):
                 with self.assertRaises(psycopg.errors.RaiseException):

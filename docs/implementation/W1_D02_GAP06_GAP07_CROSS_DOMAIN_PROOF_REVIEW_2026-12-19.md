@@ -342,3 +342,48 @@ These are source-contract findings only. They do not change the controlling D05 
 **Implementation priority:** do not solve these four sources with one generic bridge. First obtain exact D05 disposition for the currently excluded/unclassified sources; then, only for any explicitly included action, define source-local identity, transaction owner, durable append receipt, exact read-back, UNKNOWN/quarantine and restart/compensation behavior. Any human/AI workforce metadata mapping also requires source-specific D04 review.
 
 **Disposition:** these traces strengthen the source-specific matrix but do not close any GAP. OperationsRead/EvaluationRun remain excluded; TalentMatch/AgentCapabilityMatch remain unclassified; all four lack source-level proof of a durable typed sink acknowledgement. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+## 13. Task Creation, Task Transition and Handoff — bounded current-main source trace
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`; source files and focused tests inspected on 19 December 2026. This section records source behavior only and does not change D05 dispositions.
+
+### 13.1 TaskCreationAuditSink
+
+- Exact port: `TaskCreationAuditSink.record_task_created(...)->None` in `src/group_operating_systems/tasks/application.py`.
+- The event carries trusted principal ID, employee ID, task ID, exact `Scope`, envelope correlation ID, task type and task type version. No explicit immutable audit-event ID, typed append receipt, exact read-back, or durable stream identifier is part of the port.
+- The service validates trusted request context, requester/principal and creator/employee binding, task/envelope ID and scope equality, Draft/version-1/unassigned state, approved package binding and Foundation scope authorization before entering the supplied transaction context.
+- Inside that context it creates the task, attaches the execution contract, then calls the sink. Constructor validation proves the task and contract repositories share a connection; it does not inspect or prove that the injected audit sink shares that connection or participates in the same commit.
+- Focused tests use an in-memory fake sink and show sink failure rolls back task/contract writes under the test transaction. This is local fake-sink rollback evidence, not production sink durability, commit-then-lost-ack recovery, restart/read-back or configured composition.
+- Candidate source identity `task_id` is not established as a unique immutable audit-event identity by the sink contract; a future source-local decision must define whether creation is one event per task and how retries/read-back are bound.
+- D05 disposition remains **NOT INCLUDED in EC-07**. No task-creation action or wildcard is inferred.
+
+### 13.2 TaskTransitionAuditSink
+
+- Exact port: `TaskTransitionAuditSink.record_task_transition(...)->None` in `src/group_operating_systems/tasks/lifecycle_application.py`.
+- The event carries principal/employee, task ID, exact scope, correlation ID, from/to status, resulting task version, reason and optional approval request reference. It has no separate event ID, typed receipt, exact read-back or durable stream identifier.
+- The service resolves scope and authorizes before the transaction. Inside the supplied transaction it reloads the task, checks scope and expected version, loads/binds the execution contract, verifies output/approval prerequisites, performs assignee capacity reservation/release as applicable, saves the task, and then invokes the audit sink.
+- Constructor checks task and contract repository connection identity and, when exposed, the assignee verifier connection. It does not check the sink connection. The ordering means the state transition and capacity operations are only atomic with audit if the injected sink actually participates in the same transaction; that is not established by the port or constructor.
+- The focused test demonstrates fake-sink failure rolls back the lifecycle transition. It does not prove durable append, production wiring, transaction participation by a concrete sink, exact committed read-back or lost-ack recovery.
+- `task_id + resulting version` is a plausible transition discriminator from source semantics, but the current sink contract does not declare it as immutable audit identity or define action-specific identity/recovery rules. Correlation remains contextual metadata.
+- D05 disposition remains **NOT INCLUDED in EC-07**. No generic `task.*` action set is inferred.
+
+### 13.3 HandoffAuditSink
+
+- Exact port: `HandoffAuditSink.record_handoff_event(...)->None` in `src/group_operating_systems/tasks/handoffs.py`.
+- The event carries principal/employee, handoff ID, exact scope, correlation ID, prior/target status, resulting version and reason. No explicit per-event ID, typed receipt, exact read-back or durable stream identifier is defined.
+- Source status vocabulary is `proposed`, `accepted`, `rejected`, `cancelled`, and `escalated`. Creation emits proposed with no prior status; respond handles accepted/rejected; cancel and escalate have separate entrypoints. This is an observed finite source vocabulary, not a D05-approved action list.
+- Creation writes the handoff then calls the sink inside the supplied transaction. Transition reloads/checks version and scope, validates relevant recipient/target conditions, saves the updated handoff, then calls the sink in the supplied transaction. The handoff, task and contract repositories are checked for shared connection; the audit sink connection is not checked.
+- The SQLite handoff repository uses handoff ID as its primary key and a unique business idempotency key. Those identify the business record/request, not a separately declared immutable audit event for each lifecycle transition. The correlation ID is stored as record metadata and is not proven unique.
+- Focused tests demonstrate fake-sink rollback for creation and acceptance. The acceptance test retries after a definite local rollback and asserts a single successful transition; it does not cover ambiguous commit-then-lost-ack, process restart, durable sink confirmation or same-identity recovery against a concrete sink.
+- The record retains transition history with actor, time and reason, but that business-record history is not equivalent to a separately acknowledged audit stream or a complete cross-domain enumeration contract.
+- D05 disposition remains **NOT INCLUDED in EC-07**. No blanket handoff/workflow action inclusion is inferred.
+
+### 13.4 Cross-source GAP-06/GAP-07 disposition
+
+| Source | Transaction observation | Identity/acknowledgement gap | Current D05 boundary |
+|---|---|---|---|
+| TaskCreation | Task + contract writes + sink call occur inside supplied UoW; only task/contract connection identity is checked. | No declared immutable audit event ID, typed receipt, exact read-back, concrete sink binding or lost-ack recovery. | NOT INCLUDED |
+| TaskTransition | Task/capacity mutations + sink call occur inside supplied UoW; task/contract and exposed assignee connection checked, sink not checked. | No declared transition event ID, typed receipt, exact read-back, concrete sink binding or ambiguous-outcome recovery. | NOT INCLUDED |
+| Handoff | Handoff state + sink call occur inside supplied UoW; handoff/task/contract connections checked, sink not checked. | Business handoff ID/idempotency key/correlation do not define per-transition audit identity; no typed receipt/read-back or ambiguous-outcome recovery. | NOT INCLUDED |
+
+For all three sources, current code/tests provide bounded local transaction/fake-sink evidence only. They do not establish production composition, durable append, exact committed acknowledgement, source restart recovery, or GAP-07 complete-history enumeration. No source may be bridged into EC-07 without a separate exact D05 disposition. GAP-06 and GAP-07 remain OPEN.

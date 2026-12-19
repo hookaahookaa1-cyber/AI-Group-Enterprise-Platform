@@ -170,3 +170,26 @@ Current gate status remains: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2�
 ## 10. Recommended next step
 
 Use this reconciliation as the basis for a bounded owner decision packet and D02 field inventory. Once field-level classification, retention, D07 linkage, D05/D06 contracts and W1 access/audit/persistence contracts are accepted, implement WP-1 through WP-4 integration as one coherent runtime batch with the consolidated cross-package acceptance suite described above.
+
+
+## 11. WP-4 delegated decision reconciliation — 2026-12-19
+
+WP-4's routine conceptual decisions are recorded in:
+- `DEC-TIA-WP4-SEMANTICS-001` — transaction structure and supply/commitment pattern remain separate; RelationshipType is directional/contextual; TIARole is operational and non-authorizing.
+- `DEC-TIA-WP4-RIGHTS-001` — D05 remains the authoritative legal contract/right SoR; TIA stores references only under future approved integration.
+- `DEC-TIA-WP4-REMUNERATION-001` — remuneration remains a non-binding scenario; no rates, fee entitlement, tax treatment or Finance actual is inferred.
+- `DEC-TIA-WP4-CONFLICT-ALLOCATION-001` — conflict disclosure/review is explicit, dual representation is not assumed, and participant-level allocation is preserved.
+
+These are interim assistant decision-surrogate records under DEC-AUTH-004, not separate D05/D06/D07 human approvals or independent assurance. They do not approve field-level classification/retention, legal basis, Finance posting, runtime permissions or W1 controls. No WP-4 runtime implementation or production acceptance is claimed.
+
+
+## 12. WP-4 pure domain implementation evidence — 2026-12-19
+
+The WP-4 non-persistent implementation is recorded in `DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001` and the commercial-context domain package. It covers independent transaction axes, directional sourced participant relationships, descriptive TIARole, D05 contract references, non-binding remuneration scenarios, factual conflict disclosures and participant-level allocations. It does not create legal/Finance actuals or a second D07 opportunity master.
+
+TIA Operational Acceptance run 50402698274 completed SUCCESS (82 passed, 1 warning) at code head `c05cf14f5830c6a033d7968448ac1cd64020a70d`. The Project Activity Ledger run experienced a transient GitHub HTTP 500 after a branch conflict retry; a failed-job retry was queued. These tests do not accept runtime persistence, field-level policy, legal/tax interpretation, Finance posting, W1 or production.
+
+
+## 13. Activity-ledger result — 2026-12-19
+
+The Project Activity Ledger run `50402698269` completed SUCCESS after a retry of a transient GitHub HTTP 500/branch-conflict failure. No package acceptance status is changed by this repository event-log result.

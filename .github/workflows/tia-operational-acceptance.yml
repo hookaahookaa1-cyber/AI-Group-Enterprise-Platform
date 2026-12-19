@@ -10,6 +10,7 @@ on:
     paths:
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "src/tia/requests/**"
+      - "src/tia/commercial_context/**"
       - "src/tia/capabilities/**"
       - "src/tia/intake/**"
       - "src/tia/provenance/**"
@@ -21,6 +22,7 @@ on:
       - "src/ai_group_api/tia_requests.py"
       - "src/ai_group_api/tia_reporting.py"
       - "tests/test_tia_trade_requests.py"
+      - "tests/test_tia_commercial_context.py"
       - "tests/test_tia_capabilities.py"
       - "tests/test_tia_intake.py"
       - "tests/test_tia_wp2_wp3_domain_integration.py"
@@ -41,6 +43,7 @@ on:
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
       - "src/tia/requests/**"
+      - "src/tia/commercial_context/**"
       - "src/tia/capabilities/**"
       - "src/tia/intake/**"
       - "src/tia/provenance/**"
@@ -52,6 +55,7 @@ on:
       - "src/ai_group_api/tia_requests.py"
       - "src/ai_group_api/tia_reporting.py"
       - "tests/test_tia_trade_requests.py"
+      - "tests/test_tia_commercial_context.py"
       - "tests/test_tia_capabilities.py"
       - "tests/test_tia_intake.py"
       - "tests/test_tia_wp2_wp3_domain_integration.py"
@@ -92,6 +96,7 @@ jobs:
             tests/test_tia_capabilities.py \
             tests/test_tia_intake.py \
             tests/test_tia_wp2_wp3_domain_integration.py \
+            tests/test_tia_commercial_context.py \
             tests/test_tia_trade_requests.py \
             tests/test_tia_progressive_requirements.py \
             tests/test_api_tia_requests.py \

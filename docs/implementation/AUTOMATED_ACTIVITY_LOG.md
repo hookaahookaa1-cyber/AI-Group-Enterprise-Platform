@@ -4447,3 +4447,14 @@
 - `3eb7e4aab7fb` test(tia): cover WP3 intake transition intent invariants
 
 <!-- activity-event:push:3eb7e4aab7fb624a5b26c9e3b3ded1773b58ca85 -->
+
+## 2026-12-19T02:49:43.862Z — PR #1696 edited: feat(tia): add WP-2 capability and WP-3 intake domain slice
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1054f2926a40825e50f4dbe1fbfbd26a093acc8
+- Base: main
+- Merged: false
+- Merge commit: 57e02a32248b742d83d8dcf47a3e614ddbc53443
+
+<!-- activity-event:pull_request:edited:5897257490:b1054f2926a40825e50f4dbe1fbfbd26a093acc8 -->

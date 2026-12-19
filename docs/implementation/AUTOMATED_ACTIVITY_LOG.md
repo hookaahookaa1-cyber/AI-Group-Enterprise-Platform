@@ -2901,3 +2901,14 @@
 - `d67101ae857c` docs(d01): clarify workload credential failure coverage
 
 <!-- activity-event:push:d67101ae857cba4c7acf1f7f287cd110841c661b -->
+
+## 2026-12-19T02:24:30.072Z — PR #1733 synchronize: docs(d01): record complete workload auth denial failure matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d67101ae857cba4c7acf1f7f287cd110841c661b
+- Base: main
+- Merged: false
+- Merge commit: 7fc541c2e7e7eddcbe9e4466439f2467cf00f95a
+
+<!-- activity-event:pull_request:synchronize:5918383278:d67101ae857cba4c7acf1f7f287cd110841c661b -->

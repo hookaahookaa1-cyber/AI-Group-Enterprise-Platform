@@ -27114,3 +27114,14 @@
 - `27728305ce8c` docs(w1): detail exact Task Output audit source rows
 
 <!-- activity-event:push:27728305ce8c18e052189b296c05201fcb567a2e -->
+
+## 2026-12-19T00:19:12.832Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 27728305ce8c18e052189b296c05201fcb567a2e
+- Base: main
+- Merged: false
+- Merge commit: 562b1586cf551f4b4adb1d5e9d4647fbb2f5fabd
+
+<!-- activity-event:pull_request:synchronize:5917192650:27728305ce8c18e052189b296c05201fcb567a2e -->

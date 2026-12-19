@@ -1273,3 +1273,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5918041158:623c976b068eddbc1ee06993d1170717200c7dc2 -->
+
+## 2026-12-19T01:43:37.252Z — PR #1722 ready_for_review: docs(w1): reconcile merged auth and replay migration proof
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 623c976b068eddbc1ee06993d1170717200c7dc2
+- Base: main
+- Merged: false
+- Merge commit: faabbbae4fce3d6905b4f8ffa35474bd95c64211
+
+<!-- activity-event:pull_request:ready_for_review:5918041158:623c976b068eddbc1ee06993d1170717200c7dc2 -->

@@ -296,7 +296,9 @@ def test_service():
         self.assertEqual(report["require_scope_target_class_count"], 38)
         # Includes the PostgreSQL TIA journey composition and the shared FoundationApplication
         # helper used by the PostgreSQL workload-auth denial matrix tests.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 198)
+        # The PostgreSQL Foundation workload-auth test expansion adds one net
+        # reference constructor candidate; source-side require_scope calls/classes are unchanged.
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 199)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

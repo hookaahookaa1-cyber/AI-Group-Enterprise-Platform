@@ -4888,3 +4888,14 @@
 - Merge commit: f7b0667ec3afd5a6e33df89f947342b94f05a775
 
 <!-- activity-event:pull_request:edited:5914163899:d6bb71f60ea0612a8b9722a0202dc299851b4f1e -->
+
+## 2026-12-19T02:55:01.869Z — PR #1706 edited: docs(tia): catalogue RFQ approval and report traceability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f243bdfb5cc3ff2589cba49e0c0c79d7ccbbfdd7
+- Base: main
+- Merged: false
+- Merge commit: 99c0a74db3ceb48a082eee88b4e577582792b56c
+
+<!-- activity-event:pull_request:edited:5914189143:f243bdfb5cc3ff2589cba49e0c0c79d7ccbbfdd7 -->

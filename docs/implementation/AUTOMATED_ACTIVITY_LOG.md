@@ -540,3 +540,13 @@
 - Merge commit: 4ffa82276112e77f4c26966a71ecaee0d0f77a71
 
 <!-- activity-event:pull_request:edited:5917192650:84d10613a4641b6dd245e917c31d0f5b7777f736 -->
+
+## 2026-12-19T01:27:15.344Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7858342187
+- First line: Further W1 D02 source trace added to PR #1718 §17: `TIAProviderUsageOverrunService` has a named SQLite reference factory, but that factory passes caller-supplied `audit_sink` through unchanged; its test uses an in-memory fake. Direct `appro
+
+<!-- activity-event:comment:7858342187 -->

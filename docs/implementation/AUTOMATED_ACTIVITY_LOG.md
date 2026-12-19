@@ -1087,3 +1087,11 @@
 - Merge commit: 4a27baf8a33d2a634630b7f43c954a0c183e98cd
 
 <!-- activity-event:pull_request:edited:5918008541:d54782f49f309b09600e66e2164887c3239a6d2c -->
+
+## 2026-12-19T01:41:08.696Z — Push to refs/heads/tia/foundation-workload-replay-checksummed-migration-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d409a648822f` fix(foundation): reject replay-table trigger drift during migration
+
+<!-- activity-event:push:d409a648822fc657740b7e14c2c784bc02ec5c32 -->

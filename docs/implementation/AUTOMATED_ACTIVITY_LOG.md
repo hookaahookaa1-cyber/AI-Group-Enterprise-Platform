@@ -4488,3 +4488,11 @@
 - Merge commit: 446f3d390eef4723e20dc64254971b6d96ade8c7
 
 <!-- activity-event:pull_request:synchronize:5897257490:b1054f2926a40825e50f4dbe1fbfbd26a093acc8 -->
+
+## 2026-12-19T02:50:05.466Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0059ae26c2db` fix(tia): bind WP3 capability references to exact evidence
+
+<!-- activity-event:push:0059ae26c2dba25b9fb13bdf2b7cd1ea21b08cd2 -->

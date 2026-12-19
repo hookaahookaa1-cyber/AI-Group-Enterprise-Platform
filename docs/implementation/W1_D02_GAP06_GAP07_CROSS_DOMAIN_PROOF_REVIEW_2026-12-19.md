@@ -726,3 +726,26 @@ Exact-head PostgreSQL conformance on PR #1732: **550 passed in 27.14s** (run `50
 
 
 **Cause-coverage precision:** PR #1730 exercises the application-level `AuthenticationError` catch using a valid synthetic credential with an unmapped subject. It does not individually failure-inject verifier exceptions, malformed claims, issuer/audience mismatch, expiry/not-before/lifetime rejection, duplicate replay, or missing credential. The source routes these through the same application catch block, but the distinct validation causes are not individually covered by this failure-injection test.
+
+
+## 23. Expanded workload-credential validation failure injection — D01 update (19 December 2026)
+
+PR #1734 (`6981ddace696db68e3495be43fe65c5a08c99fad`) and PR #1735 (`a11ab03adade0d5a5fea3ba175ca06d133d827f2`) extend the PostgreSQL denial-audit failure test for the application-level `AuthenticationError` path.
+
+The combined test matrix now injects failure of `identity.workload.authentication.failure` for:
+- Verifier exception and malformed claims.
+- Issuer mismatch and audience mismatch.
+- Expired credential, future `issued_at`, future `not_before`, and excessive lifetime.
+- Missing credential ID and missing credential.
+- Duplicate replay.
+- Valid synthetic claims for an unmapped subject (PR #1730).
+
+For each scenario, the audit trigger forces the sink exception to escape. No denial event or session is persisted. Replay-state assertions distinguish the causes: invalid/missing claims do not create a marker; duplicate replay leaves its pre-existing marker exactly once; unmapped-subject resolution happens after marker consumption, so that marker remains.
+
+Exact-head results:
+- PR #1734: PostgreSQL persistence conformance 551 passed in 16.39s; D01-D09/shared-enterprise batch passed 1,055 tests.
+- PR #1735: PostgreSQL persistence conformance 551 passed in 25.75s; DB2-L AST and Activity Ledger succeeded; enterprise batch skipped.
+
+Together with PR #1732, this also covers the separate principal-denied and assignment-denied audit actions. The matrix is bounded to the observed FoundationApplication paths and synthetic verifier; it does not prove a live credential provider or production TIA runtime composition.
+
+**D01 remains open:** no production exception mapping change, typed UNKNOWN, durable quarantine/incident record, same-identity status/read-back recovery, process-loss recovery or approved retry/reconciliation capability was added. No blind replay or replacement credential identity is allowed. No production code/schema/API/permission/credential/provider/runtime/retention/deployment change.

@@ -575,3 +575,31 @@ No production code/schema/API/permission/credential/provider/runtime/retention/d
 
 
 **Cause-coverage precision:** PR #1730 injects the `AuthenticationError` branch using an unmapped subject after valid synthetic claims and replay consumption. It does not independently inject a verifier exception, malformed claims, issuer/audience mismatch, expiry/not-before/lifetime rejection, duplicate replay, or missing credential. Those inputs also map into the same application-level catch block in source, but their distinct validation causes are not individually covered by this failure-injection test.
+
+
+## 18. Workload credential-validation denial-audit failure causes — 19 December 2026
+
+PRs #1734 and #1735 extend the PostgreSQL failure-injection tests for the `identity.workload.authentication.failure` branch. The injected denial-audit append failure now covers these underlying inputs:
+
+| Validation cause | Test coverage |
+|---|---|
+| Verifier raises an exception | PR #1734 |
+| Verifier returns malformed claims | PR #1734 |
+| Issuer mismatch | PR #1734 |
+| Audience mismatch | PR #1735 |
+| Expired credential | PR #1734 |
+| Future `issued_at` | PR #1735 |
+| Future `not_before` | PR #1735 |
+| Lifetime exceeds 900-second bound | PR #1735 |
+| Missing credential ID | PR #1735 |
+| Duplicate replay | PR #1734 |
+| Missing credential | PR #1734 |
+| Valid claims with unmapped subject | PR #1730 |
+
+For each input, the trigger rejects `identity.workload.authentication.failure`; the raw PostgreSQL sink exception escapes rather than the intended domain denial. No denial audit or session is persisted. Replay state is cause-specific: invalid/missing claims do not consume a marker; the duplicate-replay case retains its pre-existing marker exactly once; the unmapped-subject case consumes and retains the marker before binding resolution.
+
+Exact-head evidence:
+- PR #1734: PostgreSQL conformance run `50431451061`: 551 passed in 16.39s; DB2-L AST and Activity Ledger succeeded; D01-D09 batch passed 1,055 tests.
+- PR #1735: PostgreSQL conformance run `50431619786`: 551 passed in 25.75s; DB2-L AST run `50431619817` and Activity Ledger run `50431619861` succeeded; Final Enterprise Batch was skipped.
+
+**Bounded disposition:** the observed credential-validation causes plus principal-denied and assignment-denied branches now have test-only denial-audit failure injection. This is not a production fix. The caller still receives a raw persistence exception, the denial evidence is absent, and no typed UNKNOWN/quarantine/status-read-back/process-loss recovery exists. No blind retry or replacement credential identity. D01 operational closure and DB2-L acceptance remain OPEN/GATED.

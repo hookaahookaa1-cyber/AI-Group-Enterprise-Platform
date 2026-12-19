@@ -78,3 +78,21 @@ The descriptor must not be represented as solving external telemetry, incident d
 W0 remains ACTIVE / NOT CLOSED. W1/#521 remains OPEN / BLOCKING W2. D02 cross-class reconciliation remains DRAFT / NOT ACCEPTED; D01 remains conditionally accepted only within bounded operational remits; D04 remains conditionally accepted only within records/provenance remit; Architecture/Security remains REVIEWED-WITH-BLOCKERS; AD-040 remains NOT ASSIGNED / NOT STARTED. A9 remains OPEN / NOT PROVEN. W2–W7 remain unaccepted. The three mandatory production gates remain unmet.
 
 **Validation:** documentation-only register based on the cited current-main records. No application source/tests changed or executed. No schema/API/provider/permission/credential/key/telemetry/retention/export/deployment/production behavior changed.
+
+
+
+## 7. Governance reconciliation — DEC-GROUP-003 (2026-12-19)
+
+This addendum reconciles the original 8 December working register with the later Owner-approved DEC-GROUP-003 in `docs/governance/DECISION_REGISTER.md`.
+
+DEC-GROUP-003 establishes that this private Owner-operated project's internal development, technical acceptance and operational learning must not depend on an external company, third-party assessor, independent human reviewer or separate assurance agent. The assistant performs documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation; the Owner retains final approval and reserved authority. External independent assessment is deferred until the Owner separately decides to explore commercialization.
+
+**Supersession limited to G-08:** the former statement that independent AD-040 appointment is a separate mandatory gate for internal W1 delivery is superseded. AD-040 reviewer appointment is NOT an internal critical-path prerequisite under DEC-GROUP-003. AD-040 handoff records remain traceability material; no independent assurance or certification claim may be made.
+
+**No other gate is waived or closed:**
+- G-01 through G-06 remain OPEN or PARTIAL / OPEN as already recorded, including source/action census, actor/scope, append acknowledgement, complete history, trusted D01 incident handling and D04 lifecycle.
+- G-07 Architecture/Security technical challenge remains OPEN / REVIEWED-WITH-BLOCKERS as applicable. Owner-led internal adversarial review is required; the review must not be described as independent assurance.
+- Owner final acceptance, W0–W7 sequencing, exact-scope authorization, durable recovery, fault testing, evidence and production gates remain mandatory.
+- This addendum does not authorize runtime/schema/API/provider/permission/credential/retention/deployment/production changes.
+
+**Current disposition:** G-08 external assurance is DEFERRED / NOT REQUIRED FOR PRIVATE INTERNAL DELIVERY by DEC-GROUP-003. W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 remains OPEN; production/#455 remains GATED.

@@ -2350,3 +2350,14 @@
 - `5382e6082759` docs(tia): consolidate W1 D02 and DB2-L evidence packets
 
 <!-- activity-event:push:5382e6082759a355282f20fe58aa127e9691f947 -->
+
+## 2026-12-19T02:16:01.891Z — PR #1729 opened: docs(tia): consolidate current W1 D02 and DB2-L evidence packets
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 765eaf67afc10f7c3f5ab9d04e3aa8abfb5e86db
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5918322353:765eaf67afc10f7c3f5ab9d04e3aa8abfb5e86db -->

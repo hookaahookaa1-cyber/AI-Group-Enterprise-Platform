@@ -263,3 +263,14 @@
 - `dfffcf9eaaf2` docs(w1): trace operations evaluation and matching audit sources
 
 <!-- activity-event:push:dfffcf9eaaf2147d130bc2cd5b92f6497ac074ee -->
+
+## 2026-12-19T00:53:23.833Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e05f03a8ad074ab601b7eab381d62a1a65780fdc
+- Base: main
+- Merged: false
+- Merge commit: 3bbfc88592f93c634bc2023c09cd783d64f59570
+
+<!-- activity-event:pull_request:synchronize:5917192650:e05f03a8ad074ab601b7eab381d62a1a65780fdc -->

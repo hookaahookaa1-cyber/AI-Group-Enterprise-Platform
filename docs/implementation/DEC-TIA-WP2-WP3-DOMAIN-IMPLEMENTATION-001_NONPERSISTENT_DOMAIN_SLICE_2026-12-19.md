@@ -75,3 +75,14 @@ Added `tests/test_tia_wp2_wp3_domain_integration.py` and wired it into TIA Opera
 At head `bbec8d743bc653ae6b5464bed0ec42a71afe883d`, TIA Operational Acceptance run **50401699352** completed **SUCCESS — 101 passed, 1 warning**. The warning is a Starlette/httpx TestClient deprecation notice. TIA DB2-L AST Census **50401699368: SUCCESS**; W1 D05 AST Audit Producer Census **50401699354: SUCCESS**; Project Activity Ledger **50401699378: SUCCESS**; Final Enterprise Batch Acceptance **50401699353: SKIPPED** by workflow conditions.
 
 This is integrated pure-domain test evidence, not persistent/runtime package acceptance or CAP-001–CAP-024 acceptance.
+
+
+## 8. Merged exact-head implementation evidence — 2026-12-19
+
+The WP-2/WP-3 pure-domain package is merged in PR #1696 as `8feccc7d0489df8dac52e3c13485a0c72b828c62`.
+
+The exact merged code head `7ef9337eb4a6d94c11bc99ba2f423135c779677c` passed TIA Operational Acceptance run `50433966570`: **157 passed, 1 warning**. W1 D05 AST `50433966613`, TIA DB2-L AST `50433966730`, Final Enterprise Batch/D01-D09 `50433966610`, and Project Activity Ledger `50433966581` all completed SUCCESS.
+
+Self-review follow-through: direct-counterparty intake requires an explicit counterparty and evidence attached to that party; hypothesis evidence must be in the signal's source-evidence set; referenced capability assertions must bring their exact counterparty/claim evidence into the signal source-evidence set; transition-intent construction cannot bypass the allowed lifecycle graph or evidence/handoff requirements.
+
+No persistence, D07 write, API, permission, provider, external transfer or production behavior is implemented. Package acceptance and all W1/DB2-L/production gates remain open.

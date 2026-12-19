@@ -272,3 +272,15 @@ The pure provenance package now includes exact-reference validators plus coverag
 TIA Operational Acceptance run `50405198870` completed **SUCCESS — 132 passed, 1 warning** at code head `c83f88385df7492408d621814a72023f43e94cb0`. Project Activity Ledger run `50405198854` completed SUCCESS.
 
 INT-05/06/07/08 now have conceptual decisions, pure value objects, in-memory reference validators and coverage gates. Their persisted integration, API/permission enforcement, durable audit, source-content assessment and end-to-end acceptance remain OPEN. This is not integrated WP5 package acceptance; INT-01/02/03/04/09/10/11/12/13 remain gated/open.
+
+
+## 15. Current-main implementation and acceptance disposition — 2026-12-19
+
+The following bounded pure-domain slices are now merged on current main:
+
+- WP-2/WP-3 PR #1696, squash `8feccc7d0489df8dac52e3c13485a0c72b828c62`: counterparty capability assertions, source-precision dimensions/geography, separate TIAIntakeSignal and hypotheses, pure lifecycle transition intents, and exact-scope in-memory reference validation. Exact-head TIA Operational Acceptance: **157 passed, 1 warning**; W1 D05 AST, TIA DB2-L AST and Final Enterprise Batch/D01-D09: SUCCESS.
+- WP-4 PR #1698, squash `fb7e0d6c9b5ed6ca9c2ab2e57b9feae4abc01b5a`: commercial structure/commitment axes, directional relationships, non-authorizing TIARole, opaque D05 references, non-binding remuneration scenarios, conflict disclosures and non-aggregating participant allocations. Exact-head TIA Operational Acceptance: **173 passed, 1 warning**; W1 D05 AST and TIA DB2-L AST: SUCCESS. Final Enterprise Batch was SKIPPED.
+- WP-5 provenance PR #1707, squash `60d0bc4d2a1fa49316e91c18a8b8bda68c876df3`: pure provenance value objects, exact-reference validators and coverage gates. Exact-head TIA Operational Acceptance: **116 passed, 1 warning**; W1 D05 AST, TIA DB2-L AST and Final Enterprise Batch/D01-D09: SUCCESS.
+- WP-5 source packet PR #1743, squash `7539fa3ec781729a81c4c6ebf25033a6f62c53c9`: eight dated source traceability packets consolidated on main, retaining their 18 December baseline and explicit limitations.
+
+**Current disposition:** these merges establish bounded source/domain and pure in-memory validation work only. They do not establish repository persistence, service/API authorization, durable audit append/ack/read-back, transaction ownership, process-loss recovery, external-provider controls, source-content appraisal, D07 association integration, ClaimAssessment workflow, outbound RFQ dispatch, W1 acceptance, WP-5 package acceptance or production readiness. Existing field-family classifications remain UNASSESSED except the bounded new pure-domain/provenance field set covered by DEC-TIA-WP5-CLASSIFICATION-001. Retention, legal hold, deletion, source rights, transfer and runtime access remain open or unauthorized.

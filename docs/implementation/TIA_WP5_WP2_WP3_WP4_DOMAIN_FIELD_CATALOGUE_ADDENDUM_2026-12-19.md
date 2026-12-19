@@ -197,3 +197,14 @@ The current `TIAReport` snapshot exposes typed source-ID registers for request, 
 Accordingly, `validate_report_lineage_link` cannot establish membership of an `OPERATIONAL_ASSESSMENT`, `IDENTITY_LINK` or `OTHER` source ID from evidence-list membership alone. Those source kinds require an explicit lineage-gap note surfaced in the report's limitations or open items. This is deliberately fail-closed: an EvidenceItem reference is not proof that an unregistered source-record ID belongs to the report snapshot.
 
 This is an in-memory validation constraint only. It does not add report fields, persistence, repository lookup or API behavior.
+
+
+## 18. Current-main merge status — 2026-12-19
+
+The WP-2/WP-3, WP-4 and WP-5 pure-domain packages are now merged on main:
+- PR #1696 / `8feccc7d0489df8dac52e3c13485a0c72b828c62`: WP-2 capability and WP-3 intake models/validators; 157 passed, 1 warning; D05 AST, DB2-L AST and Final Enterprise Batch/D01-D09 succeeded.
+- PR #1698 / `fb7e0d6c9b5ed6ca9c2ab2e57b9feae4abc01b5a`: WP-4 commercial-context models; 173 passed, 1 warning; D05 AST and DB2-L AST succeeded; Final Enterprise Batch skipped.
+- PR #1707 / `60d0bc4d2a1fa49316e91c18a8b8bda68c876df3`: WP-5 pure provenance models, reference validators and coverage gates; 116 passed, 1 warning; D05 AST, DB2-L AST and Final Enterprise Batch/D01-D09 succeeded.
+- PR #1743 / `7539fa3ec781729a81c4c6ebf25033a6f62c53c9`: eight dated WP-5 source packets consolidated.
+
+These are non-persistent implementation and documentation results. They do not close W1/#521, DB2-L/#1358, WP-5 integrated acceptance, CAP-001–CAP-024, D07 integration, D05/D06 service controls, or production/#455. Existing field-family classifications remain UNASSESSED; the separate bounded BUSINESS_CONFIDENTIAL decision applies only to the newly introduced WP-2/WP-3/WP-4/provenance aggregates. No retention, deletion, legal-hold, transfer or runtime-access decision is implied.

@@ -572,3 +572,6 @@ PR #1732 exact-head validation on `a2ab8e96dae0b777d5063e18fe9a890ffcd9236a`:
 **D01 interpretation:** the failure matrix is now covered for all three source branches, but only as test characterization. It proves fail-closed session behavior and an audit-evidence gap: replay is consumed, the denial event is absent, and the caller receives a raw persistence exception. It does not implement typed UNKNOWN, durable quarantine/incident state, same-identity status/read-back, process-loss recovery, or an approved retry/reconciliation protocol. No blind retry or replacement credential identity.
 
 No production code/schema/API/permission/credential/provider/runtime/retention/deployment change. D01 operations closure, GAP-06/GAP-07, W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.
+
+
+**Cause-coverage precision:** PR #1730 injects the `AuthenticationError` branch using an unmapped subject after valid synthetic claims and replay consumption. It does not independently inject a verifier exception, malformed claims, issuer/audience mismatch, expiry/not-before/lifetime rejection, duplicate replay, or missing credential. Those inputs also map into the same application-level catch block in source, but their distinct validation causes are not individually covered by this failure-injection test.

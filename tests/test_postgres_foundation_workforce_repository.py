@@ -520,6 +520,100 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             app.resume_session(context.session_id)
         self.connection.commit()
 
+    def test_workload_credential_validation_denial_audit_failures_preserve_replay_state(self):
+        self.seed_workforce()
+        self.connection.commit()
+        issuer = "https://workload.example"
+        audience = "tia-workload"
+
+        class ScenarioVerifier:
+            def verify(inner_self, credential):
+                now = int(time.time())
+                if credential == "verifier-error":
+                    raise RuntimeError("synthetic verifier outage")
+                if credential == "malformed-claims":
+                    return object()
+                claim_issuer = "https://untrusted.example" if credential == "wrong-issuer" else issuer
+                expires_at = now - 1 if credential == "expired-credential" else now + 300
+                subject = "replay-subject" if credential == "replay-credential" else f"subject:{credential}"
+                return VerifiedIdentityClaims(
+                    issuer=claim_issuer,
+                    subject=subject,
+                    audience=audience,
+                    issued_at=now - 10,
+                    expires_at=expires_at,
+                    credential_id=f"credential:{credential}",
+                )
+
+        app = FoundationApplication(
+            self.repository,
+            workload_credential_verifier=ScenarioVerifier(),
+            workload_expected_issuer=issuer,
+            workload_expected_audience=audience,
+        )
+        now = int(time.time())
+        # Pre-consume the replay identity. The later duplicate attempt must
+        # fail validation without deleting or replacing this marker.
+        self.assertTrue(app.workload_replays.consume(
+            issuer, "replay-subject", "credential:replay-credential", now + 300,
+        ))
+
+        self.connection.execute(
+            """CREATE FUNCTION reject_workload_validation_denial_audit()
+               RETURNS trigger LANGUAGE plpgsql AS $workload_validation_denial$
+               BEGIN
+                   IF NEW.action = 'identity.workload.authentication.failure' THEN
+                       RAISE EXCEPTION 'injected workload validation denial audit failure';
+                   END IF;
+                   RETURN NEW;
+               END;
+               $workload_validation_denial$"""
+        )
+        self.connection.execute(
+            """CREATE TRIGGER reject_workload_validation_denial_audit
+               BEFORE INSERT ON audit_events
+               FOR EACH ROW EXECUTE FUNCTION reject_workload_validation_denial_audit()"""
+        )
+        self.connection.commit()
+
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        for credential in (
+            "verifier-error", "malformed-claims", "wrong-issuer",
+            "expired-credential", "replay-credential", "",
+        ):
+            with self.subTest(credential=credential or "missing"):
+                with self.assertRaises(psycopg.errors.RaiseException):
+                    app.authenticate_virtual_agent(
+                        credential, role_id="ROLE-001", scope=scope,
+                    )
+                self.assertEqual(0, self.connection.info.transaction_status)
+
+        self.assertEqual(
+            1,
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject='replay-subject'
+                     AND credential_id='credential:replay-credential'""",
+                (issuer,),
+            ).fetchone()[0],
+        )
+        self.assertEqual(
+            1,
+            self.connection.execute("SELECT COUNT(*) FROM workload_credential_replays").fetchone()[0],
+        )
+        self.assertEqual(
+            0, self.connection.execute("SELECT COUNT(*) FROM identity_sessions").fetchone()[0],
+        )
+        self.assertEqual(
+            0,
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.failure'
+                     AND outcome='denied'"""
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
     def test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit(self):
         self.seed_workforce()
         self.connection.commit()

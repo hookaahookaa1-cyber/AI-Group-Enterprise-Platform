@@ -2817,3 +2817,14 @@
 - First line: PR #1732 merged as `39d3913303385656d257305cb3203491ce725318`.
 
 <!-- activity-event:comment:7859198623 -->
+
+## 2026-12-19T02:23:40.287Z — PR #1732 closed: test(foundation): characterize principal and assignment denial audit failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2ab8e96dae0b777d5063e18fe9a890ffcd9236a
+- Base: main
+- Merged: true
+- Merge commit: 39d3913303385656d257305cb3203491ce725318
+
+<!-- activity-event:pull_request:closed:5918369418:a2ab8e96dae0b777d5063e18fe9a890ffcd9236a -->

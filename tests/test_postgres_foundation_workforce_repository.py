@@ -425,9 +425,23 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(EMPLOYEE, context.principal.employee_id)
         self.assertEqual("IDENT-001", context.principal.principal_id)
         self.assertIsNotNone(context.session_id)
-        # Close the authentication transaction before testing standalone
-        # trusted-context validation and its independent authorization audit.
-        self.connection.commit()
+        # Authentication owns the binding read and the session+audit commit.
+        # It must return idle; callers must not need an undocumented commit.
+        self.assertEqual(0, self.connection.info.transaction_status)
+        with psycopg.connect(DSN) as observer:
+            observer.execute(f'SET search_path TO "{self.schema}"')
+            persisted_session = observer.execute(
+                "SELECT session_id FROM identity_sessions WHERE session_id=%s",
+                (context.session_id,),
+            ).fetchone()
+            persisted_auth_audit = observer.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.success'
+                     AND resource_id=%s""",
+                (context.principal.principal_id,),
+            ).fetchone()[0]
+            self.assertIsNotNone(persisted_session)
+            self.assertEqual(1, persisted_auth_audit)
 
         # Trusted-context validation must own/close its read transaction when
         # called standalone, otherwise the following committed audit append

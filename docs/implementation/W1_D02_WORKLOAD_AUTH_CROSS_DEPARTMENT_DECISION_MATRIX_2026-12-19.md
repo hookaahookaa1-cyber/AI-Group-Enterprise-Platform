@@ -184,3 +184,61 @@ These characterize selected failure, rollback, replay-preservation and commit-ac
 Proceed with contract selection, not source modification. Keep attempt identity separate from credential replay identity, invocation identity, event identity and session identity. Require the chosen attempt handle to exist before replay side effects, be bound to immutable intended operation context, and support exact same-identity recovery without persisting credential secrets. Define each action's event ID and immutable content only after the identity and transaction ownership decisions are accepted. Preserve FND-039/FND-040/FND-041 distinctions and FND-042 success atomicity; map actor/resource/scope against exact D05 rows and D04 minimization. Then obtain source-specific Architecture/Security review, D01 operational disposition and Owner gate acceptance before implementation.
 
 **Non-authorization:** this section is documentation-only source reconciliation. No code, test, schema, API, permission, credential, provider, replay/session, retention, witness, incident, runtime, deployment or production change is made or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+
+## 9. WA-06–WA-09 current-main source evidence crosswalk (19 December 2026)
+
+**Evidence baseline:** current `main` at `4ff6037e098066cb88e7411752ecf507cbccf4a2`. This addendum describes existing adapter and producer boundaries; it does not approve a new transaction protocol or recovery API.
+
+### 9.1 WA-06 — Replay, session and audit transaction ownership
+
+**Observed source**
+- The workload verifier calls `replay_store.consume()` before `AuthenticationBoundary` resolves the external identity binding (`src/group_foundation/trusted_identity.py:663-693, 696-715`). The PostgreSQL replay adapter requires an idle connection and owns its cleanup + unique-insert transaction (`src/group_foundation/postgres_trusted_identity.py:77-119`).
+- `PostgreSQLIdentityBindingStore.get()` uses an adapter-owned read transaction when the connection is idle, but joins an existing caller UoW without taking ownership (`src/group_foundation/postgres_identity_stores.py:209-229`). This avoids conflating the binding lookup with the later session write transaction.
+- For successful workload authentication, `FoundationApplication.authenticate_virtual_agent()` creates the session and appends the success audit event inside one `repository.transaction()` (`src/group_foundation/application.py:274-289`). Replay consumption is already a separate earlier commit; there is no atomic transaction spanning replay consumption and session+audit.
+- For denial/failure, `_append_audit_in_transaction()` wraps legacy `repository.append_audit()` in a repository transaction (`application.py:289-294`). It does not produce a caller-visible typed final receipt.
+
+**Disposition**
+- Current source supports a bounded statement: replay consumption and session+success-audit are distinct persistence boundaries; session and success audit are grouped in the repository UoW. Do not describe the entire authentication path as cross-store atomic.
+- For caller-owned outer transactions, adapter-level STAGED is not final COMMITTED. The exact outer owner must resolve commit/rollback/UNKNOWN. The workload producer currently does not use that typed receipt contract.
+- Required before implementation: explicit UoW ownership diagram for replay, binding read, workforce/assignment reads, session write and audit append; prove connection idle/active behavior and final outer-transaction outcome under rollback, commit-then-lost-ack and process loss.
+
+### 9.2 WA-07 — Typed append receipt and exact read-back
+
+**Observed source**
+- PostgreSQL audit storage exposes exact event lookup against the primary and distinguishes `FOUND_EXACT`, `FOUND_CONFLICT`, `NOT_FOUND_COMPLETE` and `UNKNOWN_INCOMPLETE`; it returns UNKNOWN for active caller transactions or unavailable/non-authoritative lookup (`src/group_foundation/postgres_audit_store.py:150-219`).
+- `append_audit_once()` supports adapter-owned COMMITTED and explicit caller-UoW STAGED semantics, verifies immutable content and exact read-back, and preserves UNKNOWN when final outcome cannot be established (`postgres_audit_store.py:221-310`).
+- The workload-auth producer at `application.py:208-289` still calls `repository.append_audit()`, not `append_audit_once()` or `lookup_audit_event()`.
+
+**Disposition**
+- The adapter capability is real but not wired to this producer. Its exact event-ID lookup is not GAP-07 complete-history enumeration and does not by itself prove a source's complete history.
+- A producer integration contract must specify who owns the outer transaction, when STAGED becomes final, how a commit acknowledgement loss is recovered, and how immutable event content is compared under the same stable event ID.
+- No negative absence conclusion may be based on filtered `list_audit_events()`, stale replicas, incomplete history or an unavailable lookup.
+
+### 9.3 WA-08 — Denial/error precedence when evidence append fails
+
+**Observed source**
+- In each denial branch, the application calls `_append_audit_in_transaction()` before raising the intended `AccessDeniedError` (`application.py:214-272`). If the audit sink raises, control never reaches the intended domain denial; the sink exception is the caller-visible exception.
+- The current PostgreSQL test suite explicitly characterizes append rejection and commit-then-ack-loss. The D01 current-main reconciliation records that rejection can leave no denial event/session while replay remains consumed, and commit-then-ack-loss can leave a durable denial event but an UNKNOWN caller outcome and no session.
+- The exact denial tests include `test_workload_credential_validation_denial_audit_failures_preserve_replay_state`, `test_workload_auth_denial_audit_failure_preserves_replay_but_surfaces_sink_error`, `test_workload_principal_and_assignment_denial_audit_failures_preserve_replay`, `test_workload_denial_audit_commit_ack_loss_leaves_durable_denial_but_unknown_caller`, and `test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes`.
+
+**Disposition**
+- This is observed behavior, not an approved error-precedence contract. Do not mask the sink error, silently convert UNKNOWN to a clean denial, retry with a new event ID, or create a session.
+- The future contract must preserve the known denial classification while separately reporting evidence-persistence state (REJECTED vs UNKNOWN) through a bounded, approved diagnostic/incident reference. D01 must approve the operational handling before implementation.
+- Tests must assert no session on all denial append failure paths, durable exact denial on commit-then-ack-loss, no blind replay, and safe caller-visible result precedence without raw exception leakage.
+
+### 9.4 WA-09 — Successful session recovery after commit acknowledgement loss
+
+**Observed source**
+- The successful path creates a random session ID during credential authentication and persists that session with the success audit record. If the transaction commits but its acknowledgement is lost, the application raises before returning the `TrustedRequestContext`; the caller therefore does not receive the generated session ID.
+- `resume_session(session_id)` requires the caller already to possess a syntactically valid session ID. It checks session activity/expiry/CSRF digest, rechecks the external identity binding and confirms the employee and principal identity remain Active (`application.py:301-336`). It does not recover by authentication-attempt identity and does not re-evaluate the original role/Group/Company/Business assignment.
+- D01's 19 December current-main addendum records the exact test outcome: session + success audit committed, caller receives an exception before context/session ID, replay marker remains, and blind retry is rejected. It explicitly says no same-identity exact read-back, process-loss recovery or caller-facing session recovery handle exists.
+
+**Disposition**
+- `resume_session(session_id)` is a known-session resume operation, not a lost-ack recovery protocol. The fact that a session row exists is not sufficient evidence that the original caller is entitled to receive it.
+- Any future recovery must be keyed by the approved stable attempt identity, verify the same immutable principal/role/scope intent, recheck current authorization and revocation/expiry, and return only the minimum safe session reference. It must never recover or expose the original bearer credential or CSRF secret.
+- Required tests: commit-then-lost-ack followed by same-attempt lookup; wrong-attempt and wrong-principal denial; changed/inactive binding; assignment revocation/scope change; expired/revoked session; concurrent recovery; process restart; and no secret disclosure.
+
+### 9.5 WA-06–WA-09 disposition
+
+The current code and tests provide useful failure characterization, but do not implement a typed caller outcome, stable attempt handle, workload producer typed append, denial incident/quarantine integration, authoritative same-identity recovery, session recovery after process loss or a complete history proof. Keep WA-06–WA-09 OPEN pending source-specific D02 contract, D01/D04/D05 dispositions and Architecture/Security challenge. This addendum is documentation-only; no code, test, schema, API, permission, credential, provider, replay/session, retention, witness, incident, runtime, deployment or production behavior is changed or authorized.

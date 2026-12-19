@@ -147,6 +147,19 @@ class CapabilityReferenceValidationTests(unittest.TestCase):
                 (capability_evidence(),),
             )
 
+    def test_cross_group_evidence_is_rejected(self):
+        with self.assertRaises(CapabilityReferenceError):
+            validate_capability_assertion_references(
+                assertion(),
+                counterparty(),
+                (capability_evidence(scope=Scope("GRP-OTHER", business_id="BUS-TIA")),),
+            )
+
+    def test_duplicate_supplied_evidence_ids_are_rejected(self):
+        item = capability_evidence()
+        with self.assertRaises(CapabilityReferenceError):
+            validate_capability_assertion_references(assertion(), counterparty(), (item, item))
+
     def test_cross_business_evidence_is_rejected(self):
         with self.assertRaises(CapabilityReferenceError):
             validate_capability_assertion_references(

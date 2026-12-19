@@ -819,3 +819,14 @@
 - `af2c82a7511d` docs(db2l): correct postgres foundation workload auth status
 
 <!-- activity-event:push:af2c82a7511d1e1d2d244f839086e1fdfe7a4505 -->
+
+## 2026-12-19T01:34:25.175Z — PR #1718 edited: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ec8c526ca4f018fae6a813f55f3551f277a8dea
+- Base: main
+- Merged: false
+- Merge commit: bfcc37016686c1c19be87148542f3a7b941ac8ff
+
+<!-- activity-event:pull_request:edited:5917192650:7ec8c526ca4f018fae6a813f55f3551f277a8dea -->

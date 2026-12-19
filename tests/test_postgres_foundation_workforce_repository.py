@@ -661,6 +661,92 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.connection.commit()
 
+    def test_workload_auth_commit_ack_loss_leaves_caller_outcome_unknown_without_blind_replay(self):
+        self.seed_workforce()
+        issuer = "https://workload.example"
+        subject = "commit-ack-loss-subject"
+        self.binding_store.add(ExternalIdentityBinding(
+            issuer, subject, "IDENT-001", EMPLOYEE, True,
+        ))
+        self.connection.commit()
+        app, _ = self._workload_application_for_subject(subject)
+        scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        original_transaction = self.repository.transaction
+
+        @contextmanager
+        def commit_then_lose_acknowledgement():
+            with self.connection.transaction():
+                yield
+            raise psycopg.OperationalError("injected lost commit acknowledgement")
+
+        # Characterize the current boundary: the database commits session+audit,
+        # but the application call receives an exception before returning context.
+        self.repository.transaction = commit_then_lose_acknowledgement
+        try:
+            with self.assertRaises(psycopg.OperationalError):
+                app.authenticate_virtual_agent(
+                    "commit-ack-loss-credential", role_id="ROLE-001", scope=scope,
+                )
+        finally:
+            self.repository.transaction = original_transaction
+
+        self.assertEqual(self.connection.info.transaction_status, 0)
+        committed_session = self.connection.execute(
+            """SELECT session_id FROM identity_sessions
+               WHERE issuer=%s AND subject=%s AND employee_id=%s""",
+            (issuer, subject, EMPLOYEE),
+        ).fetchone()
+        self.assertIsNotNone(committed_session)
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.success'
+                     AND resource_id='IDENT-001'"""
+            ).fetchone()[0],
+            1,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM workload_credential_replays
+                   WHERE issuer=%s AND subject=%s AND credential_id=%s""",
+                (issuer, subject, "credential:commit-ack-loss-credential"),
+            ).fetchone()[0],
+            1,
+        )
+        self.connection.commit()
+
+        # A blind retry is rejected by the already-committed replay marker; it
+        # does not create a replacement session or repeat the success audit.
+        with self.assertRaises(AccessDeniedError):
+            app.authenticate_virtual_agent(
+                "commit-ack-loss-credential", role_id="ROLE-001", scope=scope,
+            )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM identity_sessions
+                   WHERE issuer=%s AND subject=%s AND employee_id=%s""",
+                (issuer, subject, EMPLOYEE),
+            ).fetchone()[0],
+            1,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.success'
+                     AND resource_id='IDENT-001'"""
+            ).fetchone()[0],
+            1,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                """SELECT COUNT(*) FROM audit_events
+                   WHERE action='identity.workload.authentication.failure'
+                     AND outcome='denied'"""
+            ).fetchone()[0],
+            1,
+        )
+        self.connection.commit()
+
     def test_workload_success_audit_failure_rolls_back_session_but_keeps_replay_marker(self):
         self.seed_workforce()
         issuer = "https://workload.example"

@@ -603,3 +603,38 @@ Exact-head evidence:
 - PR #1735: PostgreSQL conformance run `50431619786`: 551 passed in 25.75s; DB2-L AST run `50431619817` and Activity Ledger run `50431619861` succeeded; Final Enterprise Batch was skipped.
 
 **Bounded disposition:** the observed credential-validation causes plus principal-denied and assignment-denied branches now have test-only denial-audit failure injection. This is not a production fix. The caller still receives a raw persistence exception, the denial evidence is absent, and no typed UNKNOWN/quarantine/status-read-back/process-loss recovery exists. No blind retry or replacement credential identity. D01 operational closure and DB2-L acceptance remain OPEN/GATED.
+
+
+## 19. Foundation workload-auth denial source identity and recovery boundary — 19 December 2026
+
+Current `FoundationApplication.authenticate_virtual_agent()` has three distinct denial audit producers:
+
+| Branch | Action | Event identity / target metadata | Scope metadata |
+|---|---|---|---|
+| Credential verification, replay rejection, unmapped/inactive external binding | `identity.workload.authentication.failure` | `event_id` is generated as a fresh random UUID per call; `resource_type=workload_credential`; `resource_id=credential_attempt`; actor SYSTEM. | `identity:workload` |
+| Principal is not an active registered virtual agent | `identity.workload.authentication.denied` | Fresh random UUID per call; `resource_type=workload_identity`; `resource_id=principal_id`; actor SYSTEM. | `employee:{employee_id}` |
+| No active assignment for requested role/scope | `identity.workload.assignment.denied` | Fresh random UUID per call; `resource_type=workload_identity`; `resource_id=principal_id`; actor employee ID. | `business:{business_id}` |
+
+The success path similarly generates a fresh random event ID inside the session+audit transaction. The current audit producer interface is `append_audit(...)` through `_append_audit_in_transaction`; this path does not expose a source-stable attempt/event ID to the caller, a typed append receipt, an exact event read-back handle, or a durable recovery status.
+
+### Transaction and failure topology
+
+- `WorkloadIdentityBoundary` validates claims and consumes the replay identifier in a separate adapter-owned committed transaction before external identity binding and Foundation workforce/assignment resolution.
+- A successful authentication writes the identity session and success audit together in a later Foundation repository transaction.
+- PRs #1730/#1732/#1734/#1735 characterize denial-audit append failures: the raw persistence exception escapes instead of the intended `AccessDeniedError`; the denial audit transaction rolls back; no session is created; and any replay marker committed earlier remains.
+- PR #1726 separately characterizes success-session+audit commit acknowledgement loss: the session and success audit can exist although the caller receives an exception before the trusted context/session ID is returned. The replay marker remains consumed and blind retry is denied.
+
+### GAP-06 / GAP-07 consequence
+
+The observed workload-auth denial producer currently lacks the stable source-to-target identity and typed append/read-back contract needed to resolve a lost acknowledgement safely. A newly generated random event ID is not durably bound to the replay credential identity or to a recoverable authentication attempt before the append. The fixed `credential_attempt` target is not a unique source identity. The existing exact-event lookup primitive cannot help unless the original immutable event identity/content can be reconstructed and authorized.
+
+The Foundation audit history API also does not yet provide GAP-07 pinned snapshot/high-water, deterministic page order, bound cursor, count/root and terminal completeness proof. Exact-event lookup is not complete enumeration.
+
+### Governance boundary / next dependency order
+
+- D01-W1-GAP06-GAP07-001 already requires PENDING/COMMITTED/REJECTED/UNKNOWN distinction, quarantine on ambiguity, same stable identity, incident handling, no blind retry and fresh authorization. Operational ownership, alerting/escalation and runbook acceptance remain open.
+- D02 must first prepare a source-specific identity/actor/scope/UoW/receipt/acknowledgement/recovery proposal. This analysis does not approve a new event ID derivation, claims fingerprint, credential metadata, audit schema, API, replay-store association or recovery endpoint.
+- D04 must review any proposed credential/identity linkage and metadata minimization. Do not place bearer credentials or raw token material in audit.
+- D05 must confirm the exact policy/action boundary before any new cross-domain witness mapping; do not infer a wildcard or include these actions in EC-07.
+- Architecture/Security review the concrete proposal and failure-domain/read-back model; D01 then converts only an accepted contract into an operational procedure.
+- No runtime/API/schema/migration/permission/credential/provider/retention/deployment or production change is made or authorized. W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.

@@ -1,0 +1,102 @@
+# W1 D02 — Workload Authentication Cross-Department Decision Matrix
+
+**Date:** 2026-12-19  
+**Status:** WORKING DECISION MATRIX — SOURCE-GROUNDED; NOT A CONTRACT OR ACCEPTANCE  
+**Baseline:** `main` at `4ff6037e098066cb88e7411752ecf507cbccf4a2`  
+**Related:** W1/#521; DB2-L/#1358; production/#455; PR #1750; D01 acknowledgement/quarantine model; D04 cross-class records lifecycle reconciliation; D05 EC-01 decision; Architecture/Security D02 append/ack review; DEC-GROUP-003.
+
+> This matrix organizes the exact decisions and evidence needed to progress the workload-authentication producer. It does not create policy, select an identity algorithm, approve data fields, alter departmental decisions, authorize source/schema/API changes or close W1.
+
+## 1. Decision authority and precedence
+
+1. **DEC-GROUP-003 is controlling for the private project's assurance model.** The Owner decided that internal development, technical acceptance and operational learning must not depend on an external company, third-party assessor, independent human reviewer or separate assurance agent. The assistant performs documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation; the Owner retains final approval and reserved authority. External independent assessment is deferred until the Owner separately explores commercialization.
+2. This supersedes any earlier statement that AD-040 appointment is an internal delivery prerequisite. AD-040 remains traceability material and may be pursued if the Owner later chooses; it is **not a blocker** to internal W1 progress. No independent assurance or certification claim may be made.
+3. DEC-GROUP-003 does **not** waive D01/D02/D04/D05 responsibilities, Architecture/Security technical challenge, exact-scope authorization, failure-domain separation, fault testing, evidence, W0–W7 sequencing, Owner-reserved approvals or production gates.
+4. DEC-W1-001 assigns D05 policy stewardship, D02 technical custody, D01 operational workflow ownership and D04 records-lifecycle consultation. DEC-AUTH-001 delegates routine internal departmental decision-surrogate authority to the assistant within the project mandate; it does not transfer Owner/CEO reserved authority or silently accept another department's open conditions.
+5. The 9 December owner-led Architecture/Security review accepted five **generic D02 semantics with conditions**. It did not accept this workload-auth producer's attempt identity, event mapping, immutable field set, transaction composition, implementation or runtime use. A fresh source-specific Architecture/Security challenge remains necessary before implementation of those elements.
+
+## 2. Workload-auth decision matrix
+
+| ID | Decision required | Responsible function(s) | Current grounded disposition | Evidence required to close | Gate |
+|---|---|---|---|---|---|
+| WA-01 | Stable authentication-attempt identity available before replay side effects | D02; Architecture/Security challenge | OPEN. PR #1750 records four options (caller-held opaque ID, deterministic opaque credential identity, replay-store-persisted ID, existing worker attempt ID); none selected. | Threat/privacy analysis; uniqueness and retry/restart semantics; prove identity exists before replay commit and is caller/source recoverable; negative tests for cross-identity and cross-scope access. | D02 contract + Arch/Sec |
+| WA-02 | Bind attempt to verified issuer/subject/credential identity without retaining bearer material | D02; D04; D05; Architecture/Security | OPEN. No digest, fingerprint, claims field or correlation handle is approved for persistence. | Field-by-field purpose/source/access/minimization rationale; secret-leak tests across DB, logs, traces, exceptions and metrics; prove binding cannot become a replay bypass. | D04/D05 + D02 |
+| WA-03 | Distinct stable event identity for each semantic outcome | D02; D05 | OPEN. Existing producer still uses legacy append with fresh random per-call event IDs. | Exact mapping for credential/binding failure, principal denial, assignment denial and success; stable IDs before append; same-ID/same-content and same-ID/conflicting-content tests. | D02 contract |
+| WA-04 | Exact actor, resource and scope provenance | D05; D02; Architecture/Security | EC-01 policy objective approved with conditions; source-specific mapping remains open. Source observations are not a final envelope contract. | Reconcile source call sites to D05 rows; preserve SYSTEM vs validated employee/principal; exact trusted scope resolution; stale assignment, wrong actor, wrong role and cross-scope negative tests. Never parse scope strings or infer employee-to-Business ancestry. | D05 conditions + D02 + Arch/Sec |
+| WA-05 | Immutable event content and minimum witness metadata | D05; D04; D02 | OPEN for this producer. D05 WITNESS_REQUIRED eligibility does not approve every field or prove live witness coverage. Actor/resource IDs are not automatically witness metadata. | Exact per-action allowlist, source-native full event preservation, canonicalization/versioning, reason representation and minimization rationale; prove no raw credentials, claims, tokens or exception payloads. | D04/D05 + D02 |
+| WA-06 | Replay consumption, session creation and audit append transaction ownership | D02; source owners; Architecture/Security | OPEN. Existing PostgreSQL tests establish separate failure boundaries, not a cross-store atomic protocol. | Transaction diagram and owner for every boundary; staged vs final receipt; COMMITTED/REJECTED/UNKNOWN semantics; outer rollback, commit-then-lost-ack and process-loss tests. Do not infer atomicity across stores. | D02 + Arch/Sec |
+| WA-07 | Typed append receipt and exact same-identity read-back | D02; Architecture/Security | Generic semantics accepted with conditions; workload producer is not wired to typed append/read-back. | Exact event-ID lookup with authoritative consistency boundary; FOUND_MATCH/FOUND_CONFLICT/NOT_FOUND_COMPLETE/UNKNOWN; prove NOT_FOUND_COMPLETE separately from filtered history and GAP-07. | D02 + Arch/Sec |
+| WA-08 | Caller-visible denial/error precedence when denial evidence append fails | D02; D01; Architecture/Security | OPEN. Current tests show persistence exceptions can surface; no approved safe domain-result contract. | Specify preserved denial classification and bounded diagnostic/incident reference for REJECTED/UNKNOWN; test that evidence failure never creates a session or converts denial into allow. | D01/D02 + Arch/Sec |
+| WA-09 | Recover successful session after commit acknowledgement loss | D02; D01; Architecture/Security | OPEN. Current caller may not receive session_id; `resume_session(session_id)` is not attempt-based recovery. | Same-attempt authorized lookup of minimum committed session reference; recheck principal, external binding, current role/scope authorization, expiry and revocation; never return bearer/CSRF secrets; restart tests. | D02 + Arch/Sec |
+| WA-10 | UNKNOWN hold, quarantine and operational resolution | D01; D02; Architecture/Security | D01 accepts operational principles with conditions; workload-auth handling remains a draft extension. Trusted incident creation/delivery and ownership are unproven. | Source-specific state transitions, exact affected boundary, trusted existing incident/outbox application boundary, deduplication and separate delivery receipt; no direct low-level writes or parallel queue. No invented owner, queue, severity, SLA, retry budget or escalation target. | D01 + D02 + Arch/Sec |
+| WA-11 | Sensitivity, ownership, retention, legal hold, deletion, archival and historical-read/export | D04; D05/Legal; Owner where reserved | OPEN. D04 accepts provenance/minimization objectives with conditions but explicitly does not assign sensitivity taxonomy or named owners, set lifecycle values or grant historical-read/export. | Explicit records classification vs sensitivity distinction; named accountable data owner/steward/custodian where required; approved retention/legal-hold/deletion/access/export rules; access-history evidence. | D04/D05; Owner reserved matters |
+| WA-12 | Source-specific Architecture/Security challenge | Architecture/Security | Generic D02 semantics accepted with conditions; cross-class review remains REVIEWED-WITH-BLOCKERS. | Review this exact matrix, current source/call-site mapping, trust boundary, failure-domain assumptions, actor/scope, exact lookup, session recovery and fault-test results. | Arch/Sec |
+| WA-13 | Internal technical acceptance and Owner gate | Assistant under delegated mandate; Owner for reserved authority | Routine source analysis and bounded tests may proceed within delegation. Formal W1/phase acceptance and reserved decisions remain with Owner/governed gate. | Exact-head source/test evidence, limitations, unresolved risk register and explicit Owner acceptance where required. | Owner / W1 gate |
+| WA-14 | External independent assurance | Owner only if commercialization path later requires it | NOT A CURRENT INTERNAL BLOCKER under DEC-GROUP-003. AD-040 reviewer appointment is deferred; do not claim independent assurance. | Only if Owner later elects commercialization or otherwise reactivates an external assurance requirement. | Deferred; not on internal critical path |
+
+## 3. D05 EC-01 interpretation for this producer
+
+D05-W1-EC01-001 and its supplement approve the EC-01 identity/authentication/session policy class with conditions. They require distinct treatment of authentication failure, known identity/policy denial, successful authentication, workload credential/replay failure, inactive/non-virtual principal denial, missing role/scope assignment, session lifecycle and external identity binding.
+
+For the current workload producer:
+
+- FND-039 `identity.workload.authentication.failure` remains distinct from principal denial, assignment denial and success.
+- FND-040 `identity.workload.authentication.denied`, FND-041 `identity.workload.assignment.denied` and FND-042 `identity.workload.authentication.success` are recorded as WITNESS_REQUIRED policy rows for future implementation.
+- WITNESS_REQUIRED is policy eligibility, not evidence that a witness is currently emitted, received, durable or complete.
+- Preserve SYSTEM when identity is not established; do not invent a human actor. Preserve validated employee/principal attribution where the source establishes it.
+- Keep employee identity scope separate from organizational Group/Company/Business scope. The Business scope row requires authoritative exact-match resolution; a textual prefix is not proof.
+- Preserve authentication, session, external identity and workforce identity events as distinct source records. Correlate only with trusted causation/correlation references; do not merge or double-count.
+
+## 4. D01/D04/Architecture/Security constraints
+
+### D01 — operational
+
+- Known authentication denial remains denial even if audit append fails.
+- Ambiguous append, replay or session outcome remains UNKNOWN; no blind retry or replacement identity/session.
+- Quarantine only the exact affected operation/resource/stream boundary supported by evidence.
+- Reuse existing incident/outbox/notification systems only through trusted exact-scope application boundaries; no parallel exception queue or direct low-level persistence writes.
+- Named owner, queue, transport, severity, numeric SLA, retry count and escalation target are not established by the current workload-auth draft.
+
+### D04 — records and minimization
+
+- Keep Foundation AuditEvent, replay marker, authentication attempt, session, witness receipt and incident/notification as distinct records.
+- Preserve source-native identity and original source record; correlation does not transfer source authority.
+- Do not persist credentials, bearer tokens, signatures, raw claims, raw provider payloads or unbounded exception text.
+- Do not assume that a digest, fingerprint, principal reference, employee reference, role, scope or correlation handle is approved for storage.
+- Sensitivity labels, named data ownership, retention, legal hold, deletion, archival, historical-read and export remain open.
+
+### Architecture/Security — technical challenge
+
+- Generic D02 invariants (stable event identity, full immutable equality, staged/final acknowledgement, exact-event lookup outcomes and explicit transaction ownership) are accepted as design semantics with conditions.
+- Source-specific identity, immutable fields, event mapping, exact scope binding, transaction composition, typed producer wiring, same-attempt session recovery and full-history proof are not thereby accepted.
+- Cross-class findings on trusted actor/scope, source coverage, complete enumeration and trusted incident creation remain relevant blockers.
+
+## 5. Execution order
+
+1. **Complete source evidence package:** reconcile current producer call sites and exact test names against FND-039–FND-042; label each fact as source-observed, policy-approved, designed, implemented or tested.
+2. **Resolve WA-01/02/04/05:** prepare a minimized identity and actor/scope proposal without selecting unapproved fields. Record alternatives and threat/privacy consequences.
+3. **Resolve WA-03/06/07:** prepare per-action event identity, immutable content, transaction owner and exact read-back proposal; do not create a second generic audit store/API.
+4. **Resolve WA-08/09:** define denial-preserving caller outcomes and success-session same-attempt recovery; design failure matrix before code.
+5. **Resolve WA-10/11:** reconcile D01 trusted operational boundary and D04 lifecycle requirements; escalate only reserved Owner matters.
+6. **Architecture/Security challenge:** review the exact source-specific contract and adversarial tests.
+7. **Bounded implementation:** only after the relevant source-specific contract is accepted; implement in an integrated package, then run exact-head PostgreSQL persistence and enterprise checks.
+8. **W1 gate:** present implementation, test, operational and residual-risk evidence for Owner/governed acceptance. No phase or production status is inferred from narrow tests.
+
+## 6. Current status and non-authorization
+
+- PR #1750 remains a Draft design worksheet; its workload-auth identity/recovery choices remain unselected.
+- This matrix is a new working artifact, not departmental acceptance or Owner gate approval.
+- No source, test, schema, API, permission, credential, provider, replay/session, runtime, retention, incident workflow, deployment or production behavior is changed or authorized here.
+- W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED; GAP-06/GAP-07 remain OPEN.
+- DEC-GROUP-003 removes external AD-040 appointment as an internal delivery prerequisite, but does not remove technical review, test, evidence, Owner acceptance or production gates.
+
+## 7. Source records
+
+- `docs/governance/DECISION_REGISTER.md` — DEC-GROUP-003, DEC-W1-001 and DEC-AUTH-001.
+- `docs/architecture/W1_D02_FOUNDATION_APPEND_ACK_OWNER_LED_ARCHSEC_REVIEW_2026-12-09.md` — generic D02 semantics accepted with conditions; workload-specific implementation remains open.
+- `docs/architecture/ARCHSEC_W1_CROSS_CLASS_ENVELOPE_AND_OPERATIONS_RECONCILIATION.md` — cross-class blockers.
+- `docs/implementation/W1_D05_EC01_IDENTITY_AUDIT_DECISION.md` — EC-01 policy disposition and conditions.
+- `docs/implementation/D04_W1_CROSS_CLASS_RECORDS_LIFECYCLE_RECONCILIATION.md` — D04 provenance/minimization acceptance with lifecycle open.
+- `docs/implementation/D01_W1_EC01_EC04_OPERATIONAL_REVIEW.md` and `docs/implementation/D01_W1_AUDIT_ACKNOWLEDGEMENT_QUARANTINE_INCIDENT_STATE_MODEL_DRAFT.md` — D01 operational principles and open dependencies.
+- `docs/implementation/W1_D02_WORKLOAD_AUTH_DENIAL_IDENTITY_RECEIPT_RECOVERY_DESIGN_DRAFT_2026-12-19.md` — source-specific D02 draft and test crosswalk.
+- `docs/implementation/W1_CROSS_DEPARTMENT_CLOSURE_GATE_REGISTER_2026-12-08.md` — W1 closure gates (reconcile its AD-040 line with later DEC-GROUP-003 before use).

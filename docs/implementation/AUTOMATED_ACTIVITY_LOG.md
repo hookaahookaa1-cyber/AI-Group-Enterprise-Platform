@@ -4877,3 +4877,14 @@
 - Merge commit: 167795c21dafcf147499f2e272feb4c6b8897e18
 
 <!-- activity-event:pull_request:closed:5914037853:ffc863b5c27065de4737f1372415ed008a22283e -->
+
+## 2026-12-19T02:54:59.125Z — PR #1705 edited: docs(tia): catalogue offer analysis and risk traceability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d6bb71f60ea0612a8b9722a0202dc299851b4f1e
+- Base: main
+- Merged: false
+- Merge commit: f7b0667ec3afd5a6e33df89f947342b94f05a775
+
+<!-- activity-event:pull_request:edited:5914163899:d6bb71f60ea0612a8b9722a0202dc299851b4f1e -->

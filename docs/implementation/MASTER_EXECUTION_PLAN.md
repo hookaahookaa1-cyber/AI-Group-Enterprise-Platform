@@ -4153,3 +4153,11 @@ PR #1665 merged to main as `907f633d06437f75275c2aa344a00355a99391e1`, after rec
 - Key proof gaps remain: 38 injected `require_scope` bindings unproven; no production composition proven for the 11 injected audit ports; no accepted fingerprint preimage/`reason` treatment; no authoritative opaque Foundation `scope_key` resolver; no Foundation snapshot/high-water/cursor/completeness contract; D01 durable denial visibility/quarantine/recovery and D04 source-specific lifecycle review remain open.
 - This is documentation-only and explicitly DRAFT / NOT ACCEPTED. No runtime, API, schema, migration, permission, identity, credential, provider, retention, deployment, production activation or phase-gate change.
 - Next: obtain/record bounded source-specific review dispositions for the exact open D05/D04/Architecture-Security questions; only then prepare any implementation proposal. GAP-06, GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+### TaskOutputAuditSink five-action source-row appendix — 19 December 2026
+
+- Extended `W1_D02_GAP06_GAP07_CROSS_DOMAIN_PROOF_REVIEW_2026-12-19.md` with an exact five-row source appendix for `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted` and `output.review.rejected`, grounded in current-main `tasks/outputs.py` and its focused tests.
+- The appendix records per-action trigger, actor, target, exact scope, correlation, payload-free metadata, UoW position and known test evidence. It distinguishes the queue-read sentinel/aggregate event from per-output transitions, and distinguishes the business idempotency key from a not-yet-defined audit event identity.
+- Source inspection confirms `TaskOutputAuditSink.record_task_output_event(**event) -> None`; it has no typed receipt, exact read-back or durable identity. Service connection checks cover task/contract/output repositories, not the injected sink. Tests use a fake sink and do not prove production composition or durability.
+- D05's exact five-action policy inclusion is unchanged. Technical production conformance remains NOT_PROVABLE; no new action, event identity, sink, schema, API or runtime behavior is authorized.

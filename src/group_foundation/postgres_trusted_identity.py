@@ -51,6 +51,11 @@ def _workload_credential_replay_migrations():
                        OR credential_id IS NULL OR btrim(credential_id)=''
                        OR expires_at<=0
                 )""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid=to_regclass('workload_credential_replays')
+                      AND NOT tgisinternal
+                )""",
             ),
         ),
     )

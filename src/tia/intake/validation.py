@@ -66,6 +66,25 @@ def validate_intake_signal_references(
             raise IntakeReferenceError(
                 f"capability assertion {assertion_id} must reference a counterparty on the signal"
             )
+        if not set(assertion.evidence_ids).issubset(set(signal.source_evidence_ids)):
+            raise IntakeReferenceError(
+                f"capability assertion {assertion_id} evidence must be included in the signal source evidence"
+            )
+        for evidence_id in assertion.evidence_ids:
+            item = evidence.get(evidence_id)
+            if item is None:
+                raise IntakeReferenceError(
+                    f"capability assertion evidence {evidence_id} was not supplied"
+                )
+            if (
+                item.scope != signal.scope
+                or item.subject_type != "counterparty"
+                or item.subject_id != assertion.counterparty_id
+                or item.claim_key != assertion.claim_key
+            ):
+                raise IntakeReferenceError(
+                    f"capability assertion evidence {evidence_id} does not match its exact counterparty claim"
+                )
 
     for evidence_id in signal.source_evidence_ids:
         item = evidence.get(evidence_id)

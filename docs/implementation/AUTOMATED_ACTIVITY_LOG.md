@@ -8110,3 +8110,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50523479864:1:skipped -->
+
+## 2026-12-19T18:26:43.435Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1897158c2c10` docs(research): define AD-044 handoff and value realization contract
+
+<!-- activity-event:push:1897158c2c10bd3a9f18a8acf5c89dfeeb11bff3 -->

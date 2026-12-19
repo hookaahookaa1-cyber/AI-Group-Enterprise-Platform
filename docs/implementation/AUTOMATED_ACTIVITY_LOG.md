@@ -5133,3 +5133,14 @@
 - `f0be271f6e54` docs(tia): reconcile WP3 intake decision options
 
 <!-- activity-event:push:f0be271f6e54e4e3a14ed09159f2de5aed6532dd -->
+
+## 2026-12-19T02:58:10.355Z — PR #1745 opened: docs(tia): reconcile WP1 WP2 WP3 current decision status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f0be271f6e54e4e3a14ed09159f2de5aed6532dd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5918653161:f0be271f6e54e4e3a14ed09159f2de5aed6532dd -->

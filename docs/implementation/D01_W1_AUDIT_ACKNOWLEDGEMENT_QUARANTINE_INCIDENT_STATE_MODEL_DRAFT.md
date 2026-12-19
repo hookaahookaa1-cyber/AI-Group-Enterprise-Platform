@@ -231,3 +231,49 @@ This crosswalk connects the operational principles to the existing D05 class dec
 - D01-W1-EC12-001: ACCEPT-WITH-CONDITIONS for F-01/F-02 only.
 - This document consolidates operational interpretation for GAP-06/GAP-07. It does not upgrade any of those dispositions to full operational acceptance or satisfy the outstanding D02, D04, Architecture/Security or AD-040 conditions.
 
+
+
+## 14. Foundation workload-auth UNKNOWN scenario — draft operational handling (19 December 2026)
+
+**Status:** D01 runbook draft extension only. It is not a new decision, an accepted source contract, or operational acceptance.
+
+### 14.1 Source-specific evidence states
+
+The current Foundation workload-auth path has three caller-visible ambiguous cases:
+
+| Scenario | Durable facts established by tests | Caller-visible result | D01 posture |
+|---|---|---|---|
+| Denial audit append rejected before commit | No denial event; no session; replay marker may already be committed depending on validation stage | Raw persistence exception instead of AccessDeniedError | UNKNOWN OUTCOME; hold exact auth attempt; do not retry |
+| Denial audit committed, COMMIT acknowledgement lost | Denial event exists; replay marker committed; no session | Raw OperationalError instead of AccessDeniedError; no receipt/event ID returned | UNKNOWN OUTCOME until exact same-identity evidence is available |
+| Session + success audit committed, COMMIT acknowledgement lost | Session and success audit exist; replay marker committed | Exception before trusted context/session ID is returned | UNKNOWN OUTCOME; do not infer caller authentication or recover by blind retry |
+
+The tests cover synthetic PostgreSQL cases only. They do not establish a live credential provider, production TIA runtime composition, incident/alert delivery, or process-loss recovery.
+
+### 14.2 Validation-stage distinctions
+
+- Malformed/missing claims, verifier exception, issuer/audience mismatch, expiry, future timestamps, excessive lifetime and missing credential ID fail before replay consumption in the tested path.
+- Duplicate replay retains its existing replay marker.
+- Valid claims for an unmapped subject consume the replay marker before identity-binding resolution.
+- Principal denial and assignment denial occur after replay consumption.
+- Do not infer replay-marker state from the caller's exception alone; it depends on the validation stage.
+
+### 14.3 First response
+
+1. **Preserve** the original credential attempt and exact requested scope without recording bearer credentials or raw token material. Any credential-ID/claims linkage in an incident or audit record remains subject to D04/D05 review; no field is approved here.
+2. **Classify UNKNOWN** at the authentication attempt boundary when the caller cannot distinguish append rejection from commit-then-lost-ack, or when session+success-audit may have committed without returning the context.
+3. **Hold the affected attempt**. Do not retry the same operation blindly, mint a replacement credential identity, create a replacement session, or infer success from a session row found by broad subject search.
+4. **Resolve only by exact same-identity evidence** under a source-specific D02 contract and fresh authorization. Current workload-auth does not expose a caller-known stable event/attempt ID, typed receipt or exact status/read-back handle, so this resolution step is not currently executable by the caller.
+5. **Incident coordination** must use an approved trusted, exact-scope application boundary. The current source review does not establish a trusted incident-creation path for this workload-auth failure; do not write directly to low-level incident/inbox persistence or create a parallel queue.
+6. **Escalate** through the approved service owner/on-call route. Named owner, queue, transport, severity, numeric SLA and escalation target remain NOT ESTABLISHED; do not invent them.
+7. **Close** only after the same identity is resolved, any required denial/session state is confirmed, evidence is preserved, and an authorized reviewer accepts the residual risk. If no exact read-back exists, keep UNKNOWN/quarantined.
+
+### 14.4 Open operational dependencies
+
+- D02: stable attempt identity, source-to-target mapping, transaction owner, typed receipt and same-identity status/read-back contract.
+- D04: metadata minimization and any credential/identity linkage; no bearer or raw claims payload in audit.
+- D05: exact policy/action/actor/scope schedule for the three workload-auth denial actions; no wildcard or EC-07 inclusion inferred.
+- Architecture/Security: trust boundary, transaction/failure-domain topology, exact read-back and threat/failure analysis.
+- D01: named operational ownership, trusted incident/notification path, alert delivery, escalation, numeric service levels/retry limits and exercised restart/process-loss recovery.
+- Owner: any reserved schema/API/permission/provider/retention/deployment/production decision.
+
+**Non-authorization:** this draft does not implement or approve an UNKNOWN status API, durable quarantine/incident record, replay-store association, retry/recovery worker, schema, event-ID derivation, claims fingerprint, permission, provider, alert service, deployment or production activation. D01 and W1 remain OPEN.

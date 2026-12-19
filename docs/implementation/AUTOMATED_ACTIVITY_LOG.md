@@ -6331,3 +6331,13 @@
 - Merge commit: 26d07bf2785766254bb12b23f4d4a315aabd2dc4
 
 <!-- activity-event:pull_request:synchronize:5925897513:1e8b23439c1e4eb06791222f004615010730847f -->
+
+## 2026-12-19T16:55:19.111Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7870966365
+- First line: Update to PR #1756: added a second documentation-only file, reconciling the older W1 closure gate register's G-08 "mandatory AD-040" wording with later Owner-approved DEC-GROUP-003. External independent assurance is deferred and not require
+
+<!-- activity-event:comment:7870966365 -->

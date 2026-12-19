@@ -938,3 +938,54 @@ If the existing task-attempt stream is reused, D02 must define the exact binding
 **B0 candidate found, contract incomplete.** Reuse of the existing TIA worker attempt ID is preferred for further review over a second task-attempt registry, but it is not selected or authorized. It solves the pre-auth identity gap only after successful lease delivery; it does not solve lost claim acknowledgement or any later D02/D01 recovery gap. No source, tests, schema, migration, API, credential, replay, retention, runtime, permission, incident/hold, deployment or production change is made or authorized by this analysis. No tests were run for this documentation-only reconciliation.
 
 Companion: `W1_D02_WORKLOAD_AUTH_B0_EXISTING_TIA_ATTEMPT_ID_RECONCILIATION_2026-12-19.md`.
+
+
+## 22. B0 claim acknowledgement recovery — option comparison
+
+### 22.1 Existing task idempotency is not claim idempotency
+
+The repository concurrency contract explicitly defines idempotency per operation and says a stable domain record ID or duplicate-create key is not automatically a replayable command receipt. The TIA Agent Task create identity is `(business_id, idempotency_key)` plus canonical task digest; it makes enqueue of the same task a no-op and changed content a conflict. It does not identify one later `claim()` invocation.
+
+Current claim behavior is materially different:
+
+- SQLite `claim()` owns `BEGIN IMMEDIATE`, chooses eligible PENDING tasks, generates a fresh `claim_token` and `attempt_id` inside the transaction, increments fencing generation, writes `last_attempt_id`, appends `claimed`, commits, then returns the lease.
+- PostgreSQL claim similarly generates the token/attempt inside its transaction, writes the current attempt and event, then returns the lease.
+- The active task row stores only the latest attempt ID and the current claim token. Append-only attempt events record the attempt ID, worker and fencing generation, but no caller claim-request identity.
+- The worker calls `claim(limit, worker_id)`; there is no caller-supplied claim request ID or attempt handle. The worker receives the claim token only in the returned lease.
+
+Thus a successful COMMIT with a lost response leaves the caller without the random attempt ID and claim token. Task enqueue idempotency cannot recover either value.
+
+### 22.2 Candidate recovery options
+
+| Option | Mechanism | Assessment |
+|---|---|---|
+| A. Caller-correlated claim intent | A durable caller creates a stable claim-request identity before calling claim; task store binds that identity to the exact task/attempt/worker/fence and returns the same lease on exact replay. | Semantically strongest. No current worker-side durable claim-intent source or claim API parameter exists. Must define batch semantics and secret claim-token recovery without exposing another worker's lease. |
+| B. Recover all active leases by worker ID | After restart, query IN_PROGRESS rows assigned to the worker and reconstruct leases. | Not safe as a general exact replay: worker ID is an identity, not a unique claim invocation/process; concurrent polls or multiple processes with the same worker ID can make ownership ambiguous. It also risks returning claims not belonging to the recovering invocation. |
+| C. Reuse task idempotency key / task ID | Treat task creation identity as claim identity. | Rejected. It identifies the task request, not a particular lease generation; one task can have multiple claims/retries. It would collapse distinct attempts and violate operation-specific idempotency scope. |
+| D. Derive attempt/token deterministically | Derive attempt ID and possibly claim token from task, worker and generation or a stable request key. | Not currently supported. Requires a stable pre-claim generation/request input and, for a capability token, an approved secret/key custody and rotation contract. A derivation from public task/worker values is not a safe lease capability. |
+| E. Add a separate claim-receipt registry | Persist claim-request to lease mapping independently. | Not preferred. It duplicates task/attempt state and adds a second lifecycle/retention/reconciliation surface when the task row and attempt history already own the claim state. No authorization to add it. |
+
+### 22.3 Current preferred review direction — not selected
+
+Carry Option A forward only if an existing, governed worker-supervisor boundary can durably create and retain a stable claim intent before the task-store call. The intent must be unique per claim operation, scoped to the worker principal and claim batch semantics, and survive process restart. The task store must atomically bind it to each resulting task/attempt/fencing tuple and expose an exact same-intent read-back that is complete, non-leaking and transactionally consistent.
+
+If no such durable caller exists, do not pretend an in-memory UUID solves process-loss recovery. The honest outcome for a lost claim response remains UNKNOWN, with the affected task/claim held for authoritative reconciliation; the existing `NEEDS_REVIEW` / `LEASE_EXPIRED_OUTCOME_UNKNOWN` behavior is a safety precedent, not proof of a complete D01 owner/queue/alert/release operation.
+
+Any Option A design must decide whether claim-token recovery is achieved by (i) caller-provided high-entropy token retained durably by the supervisor, (ii) an approved keyed derivation, or (iii) a narrowly authorized lease-reissue operation. These alternatives have different secret-custody, compromise, rotation and disclosure risks; no choice is made here. Never return the current plaintext claim token merely because a caller knows task ID or worker ID.
+
+### 22.4 Required conformance before implementation
+
+1. COMMIT succeeds but response is lost; same claim intent reconciles to exactly the same task set, attempt IDs, generation and lease capability.
+2. COMMIT is rejected/rolled back; exact same intent can be safely resolved as not committed only with authoritative completeness proof.
+3. Two concurrent calls with the same intent produce one logical claim result; changed worker, batch parameters or request digest conflicts.
+4. Two concurrent calls from the same worker with different intents never receive each other's lease.
+5. Process restart preserves the durable caller intent and its authority without logging/exposing the lease capability.
+6. Lease expiry/reclaim while the original intent is unresolved does not rebind the old intent to a newer attempt or generation.
+7. SQLite and PostgreSQL parity; caller-owned connection/transaction behavior; no implicit commit; exact read-back on authoritative primary; idle-connection and rollback assertions.
+8. Retention/deletion/restore and cross-scope enumeration controls; bounded attempt history is never interpreted as authoritative absence.
+
+### 22.5 Disposition
+
+**No existing caller-correlated claim receipt was found. Option A is the only candidate carried forward, conditional on identifying an already-governed durable caller; no such source is established by this review.** B is unsafe under concurrent worker processes; C is semantically wrong; D needs key/generation decisions; E duplicates state. No implementation option is selected or authorized. This remains documentation-only; no source, tests, schema, migration, API, worker, credential, runtime, retention, incident/hold or production behavior changed. No tests were run for this analysis.
+
+Companion: `W1_D02_WORKLOAD_AUTH_B0_CLAIM_ACK_RECOVERY_OPTIONS_2026-12-19.md`.

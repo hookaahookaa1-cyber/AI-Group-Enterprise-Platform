@@ -13,6 +13,60 @@ from typing import Any
 from .trusted_identity import WorkloadCredentialReplayStore
 
 
+def _workload_credential_replay_migrations():
+    from ai_group_platform.schema_migrations import SchemaMigration
+
+    return (
+        SchemaMigration(
+            version=1,
+            name="baseline_workload_credential_replays",
+            statements=(
+                """CREATE TABLE IF NOT EXISTS workload_credential_replays (
+                    issuer TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    credential_id TEXT NOT NULL,
+                    expires_at BIGINT NOT NULL,
+                    PRIMARY KEY (issuer,subject,credential_id)
+                )""",
+            ),
+            verification_queries=(
+                """SELECT COUNT(*)=4
+                    AND SUM(CASE WHEN column_name='issuer' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='subject' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='credential_id' AND data_type='text' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                    AND SUM(CASE WHEN column_name='expires_at' AND data_type='bigint' AND is_nullable='NO' THEN 1 ELSE 0 END)=1
+                   FROM information_schema.columns
+                   WHERE table_schema=current_schema() AND table_name='workload_credential_replays'""",
+                """SELECT COUNT(*)=1
+                    AND COUNT(*) FILTER (
+                        WHERE contype='p'
+                          AND pg_get_constraintdef(oid)='PRIMARY KEY (issuer, subject, credential_id)'
+                    )=1
+                   FROM pg_constraint
+                   WHERE conrelid=to_regclass('workload_credential_replays')""",
+                """SELECT NOT EXISTS (
+                    SELECT 1 FROM workload_credential_replays
+                    WHERE issuer IS NULL OR btrim(issuer)=''
+                       OR subject IS NULL OR btrim(subject)=''
+                       OR credential_id IS NULL OR btrim(credential_id)=''
+                       OR expires_at<=0
+                )""",
+            ),
+        ),
+    )
+
+
+def _apply_or_verify_replay_migration(connection: Any) -> None:
+    from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+
+    runner = PostgresSchemaMigrationRunner(connection)
+    migrations = _workload_credential_replay_migrations()
+    if connection.info.transaction_status == 0:
+        runner.apply("group_foundation.workload_credential_replays", migrations)
+    else:
+        runner.verify("group_foundation.workload_credential_replays", migrations)
+
+
 class PostgreSQLWorkloadCredentialReplayStore(WorkloadCredentialReplayStore):
     """PostgreSQL adapter for one-time (issuer, subject, credential_id) use."""
 
@@ -24,20 +78,7 @@ class PostgreSQLWorkloadCredentialReplayStore(WorkloadCredentialReplayStore):
         ):
             raise TypeError("a psycopg connection is required")
         self.connection = connection
-        # psycopg autocommit connections need an explicit caller-owned BEGIN so
-        # DDL remains uncommitted until the caller commits/rolls back.
-        if getattr(connection, "autocommit", False) and connection.info.transaction_status == 0:
-            connection.execute("BEGIN")
-        with connection.cursor() as cur:
-            cur.execute(
-                """CREATE TABLE IF NOT EXISTS workload_credential_replays (
-                    issuer TEXT NOT NULL,
-                    subject TEXT NOT NULL,
-                    credential_id TEXT NOT NULL,
-                    expires_at BIGINT NOT NULL,
-                    PRIMARY KEY (issuer,subject,credential_id)
-                )"""
-            )
+        _apply_or_verify_replay_migration(connection)
 
     def consume(self, issuer: str, subject: str, credential_id: str, expires_at: int) -> bool:
         if self.connection.info.transaction_status != 0:

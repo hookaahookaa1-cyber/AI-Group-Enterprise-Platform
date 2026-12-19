@@ -6692,3 +6692,11 @@
 - First line: WA-13 internal technical evidence package has been added to PR #1756, commit `33c142bb0a1f1d4d099dcd44666fbb2119b89b64`, matrix §11. It inventories the current-main workload-auth producer and PostgreSQL append boundaries, names the exact ex
 
 <!-- activity-event:comment:7871238327 -->
+
+## 2026-12-19T17:12:10.857Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c7d9e43b943` docs(w1): clarify WA-13 exact-head workflow evidence
+
+<!-- activity-event:push:2c7d9e43b94392a328a6cd2a451ae85d942f1394 -->

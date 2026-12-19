@@ -5725,3 +5725,14 @@
 - First line: WP-2 bounded test increment opened: PR #1751 — https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1751
 
 <!-- activity-event:comment:7869501816 -->
+
+## 2026-12-19T15:17:12.927Z — PR #1751 opened: TIA WP-2: cover duplicate and cross-Group evidence references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea39c3efce9ac15f199bc88a8ca25428014e922b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5924869791:ea39c3efce9ac15f199bc88a8ca25428014e922b -->

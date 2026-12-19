@@ -4792,3 +4792,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50434352865:1:success -->
+
+## 2026-12-19T02:54:47.509Z — PR #1701 closed: docs(tia): add Trade Request field traceability catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 683c60c1277688648276663f62ddd7f1a908f265
+- Base: main
+- Merged: false
+- Merge commit: ef88cc1564c5ce5b25be974bdbad8288916e21eb
+
+<!-- activity-event:pull_request:closed:5897458130:683c60c1277688648276663f62ddd7f1a908f265 -->

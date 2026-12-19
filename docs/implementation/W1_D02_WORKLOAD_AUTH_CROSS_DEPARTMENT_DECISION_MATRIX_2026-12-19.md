@@ -242,3 +242,67 @@ Proceed with contract selection, not source modification. Keep attempt identity 
 ### 9.5 WA-06–WA-09 disposition
 
 The current code and tests provide useful failure characterization, but do not implement a typed caller outcome, stable attempt handle, workload producer typed append, denial incident/quarantine integration, authoritative same-identity recovery, session recovery after process loss or a complete history proof. Keep WA-06–WA-09 OPEN pending source-specific D02 contract, D01/D04/D05 dispositions and Architecture/Security challenge. This addendum is documentation-only; no code, test, schema, API, permission, credential, provider, replay/session, retention, witness, incident, runtime, deployment or production behavior is changed or authorized.
+
+
+## 10. WA-10–WA-12 D01 UNKNOWN / quarantine / incident source crosswalk (19 December 2026)
+
+**Evidence baseline:** current `main` at `4ff6037e098066cb88e7411752ecf507cbccf4a2`. This is a source and decision reconciliation, not D01 operational acceptance or permission to create incidents, notifications, queues or runtime states.
+
+### 10.1 WA-10 — UNKNOWN classification and hold/quarantine boundary
+
+**Draft D01 posture**
+- The workload-auth scenario extension in `D01_W1_AUDIT_ACKNOWLEDGEMENT_QUARANTINE_INCIDENT_STATE_MODEL_DRAFT.md:240-280` identifies three ambiguous outcomes: denial append rejected before commit; denial append committed but COMMIT acknowledgement lost; and session+success-audit committed but acknowledgement lost before the session/context is returned.
+- The same draft distinguishes validation stages: some malformed/invalid claims fail before replay consumption; a valid credential for an unmapped subject and later principal/assignment denials consume replay first. Therefore the exception alone does not prove whether the replay marker exists.
+- Its first-response proposal is to preserve the exact attempt and requested scope without bearer/raw-token material; classify UNKNOWN at the attempt boundary; hold the attempt; prohibit blind retry, replacement credential identity, replacement session and broad subject-based session inference; resolve only through exact same-identity evidence under a source-specific D02 contract and fresh authorization.
+- The draft explicitly states the caller currently lacks a stable attempt/event ID, typed receipt and exact status/read-back handle. It also states the resolution step is not executable by the caller today.
+
+**Current source disposition**
+- The PostgreSQL tests characterize the three ambiguity shapes but do not create a durable UNKNOWN state, quarantine record, trusted incident API, alert, same-identity recovery or process-loss recovery. This agrees with the current-main D01 closure matrix and its 19 December workload-auth addendum.
+- FND-079's D01 hold decision is a separate, bounded model-usage relay disposition. It preserves the exact source outbox row, excludes it from ordinary relay scheduling and prohibits automatic release; it does not establish a workload-auth quarantine implementation or incident channel.
+
+**Disposition**
+- Treat caller outcome as UNKNOWN and hold the exact logical attempt; do not convert persistence failure into authentication success or a clean denial with confirmed evidence.
+- No replay, retry, replacement identity/session, automated release, or broad session lookup. The future recovery handle and hold state must be selected by D02 and operationally accepted by D01, with D04/D05 and Architecture/Security conditions closed.
+- Do not infer that the FND-079 source-row hold can be copied to workload authentication; the source identity, durable owner and recovery contract differ.
+
+### 10.2 WA-11 — Existing incident and notification boundaries are not a workload-auth exception channel
+
+**Observed source**
+- `SQLiteIncidentRegistry.open_or_get()` requires a Business ID, service ID and fingerprint, deduplicates only active incidents by Business/service/fingerprint, and is a low-level persistence operation (`src/ai_group_platform/incidents.py:73-190`). It has no exact Group/Company/SYSTEM_UNRESOLVED_TARGET source-event contract for workload-auth.
+- `IncidentApplicationService` exposes trusted exact-Business `get`, `list_active` and `transition` operations (`src/ai_group_platform/incident_workflow.py:15-64`); it has no trusted open/create operation. Its scope guard requires a `TrustedRequestContext` and a Business-scoped `Scope`.
+- `FoundationApplication.transition_incident_as()` also supports only a trusted actor, exact Business permission and transition of an existing incident (`src/group_foundation/application.py:1410-1430`). It does not create a system-origin incident or represent an unresolved/missing Business.
+- `SQLiteInternalNotificationInbox.create_incident_notification()` is a low-level write with fixed `SLA_INCIDENT_OPENED` type and a Business-bound deterministic notification ID (`src/ai_group_platform/internal_notifications.py:102-127`). `InternalNotificationService` exposes trusted exact-Business inbox read and acknowledge/resolve operations, not notification creation (`internal_notifications.py:169-240`).
+- The integrated `SLABreachIncidentEventHandler` is source-contract-specific. Its atomic incident/inbox/optional-notification behavior and failure rollback/replay test do not prove a generic workload-auth incident channel (`src/group_operating_systems/tasks/sla_incident_linkage.py`; `tests/test_internal_notification_inbox_and_incident_workflow.py:267+`).
+- `HealthIncidentBridge.record_snapshot()` creates incidents only from non-healthy health checks and caller-supplied Business scope (`src/ai_group_platform/incidents.py:281-315`). `PlatformRuntime.record_health_incidents(business_id)` is caller-invoked and records aggregate health probes (`src/ai_group_platform/runtime.py:220-223`); it is not a per-auth-attempt UNKNOWN event bridge.
+
+**Related decision boundary**
+- D01-W1-EC02-004 selects extension of existing trusted incident/application boundaries as a logical direction for its EC-02 denial-gap family, not a runtime/API/schema approval and not a blanket workload-auth decision. Its exact-scope/system-unresolved-target, same-source identity and separately verified failure-domain conditions remain prerequisites.
+- The internal Architecture/Security challenge is REVIEWED-WITH-CONDITIONS for that design direction. It requires authenticated system/source identity, exact scope, same-source idempotency/read-back and independent failure-domain proof. It does not approve implementation.
+
+**Disposition**
+- Do not write directly to `SQLiteIncidentRegistry` or `SQLiteInternalNotificationInbox`; do not repurpose the SLA breach handler; do not fabricate a Business ID, SLA event, actor, permission or role queue; do not create a parallel exception queue.
+- Existing trusted incident and notification services are lifecycle/read boundaries, not trusted creation boundaries for this source. Their local SQLite storage is not proven independent from Foundation audit failure.
+- A future implementation must reuse the existing Operations incident/inbox system only after a source-neutral trusted creation contract, exact scope including unresolved/system scope, stable identity/deduplication, D04/D05 metadata rules, transaction/failure-domain design and D01 acceptance are in place.
+
+### 10.3 WA-12 — Ownership, escalation, notification delivery and closure
+
+**Observed governance / operational evidence**
+- The D01 draft names D01 Operations & Organizational Management as operational owner and D02 as technical custodian at the document level. It does not appoint a named human owner/on-call route, queue recipient, escalation target, alert transport, severity, numeric SLA, retry limit or restore authority.
+- The workload-auth §14.4 dependencies explicitly leave named operational ownership, trusted incident/notification path, alert delivery, escalation, numeric service levels/retry limits and restart/process-loss drills open.
+- The current internal notification service is a local Business-scoped inbox. Its role queue is checked against an explicit Foundation role mapping and active assignment, but no mail/SMS/pager/webhook/chat delivery provider or external delivery receipt is present in this service.
+- A local notification row, acknowledgement or resolution is not proof of external delivery, on-call response, human acceptance or independent failure-domain durability.
+- The EC-02 design direction and Architecture/Security challenge prohibit treating the current same-connection incident/outbox/inbox as an independent failure domain from Foundation audit append.
+
+**Disposition**
+- No queue, staffing assignment, named owner, severity/SLA, paging/email/SMS, external provider, escalation schedule, retry limit, RTO/RPO, retention value or restore authority is inferred or approved here.
+- Record four separate facts in any future accepted operational model: source operation/effect; source audit append/read-back; incident record creation/state; notification local creation/delivery/human acknowledgement. One must not stand in for another.
+- Incident closure requires exact original source identity and scope, authoritative same-identity evidence for every relevant outcome, preserved immutable evidence and authorized reviewer disposition. If evidence remains incomplete or unavailable, retain UNKNOWN/quarantined.
+- Operator inspection must remain read-only and exact-scope unless a separately approved transition permission applies. Opening an incident or local notification cannot authorize replay, session issuance, settlement, permission change or quarantine release.
+
+### 10.4 WA-10–WA-12 recommendation and gate
+
+Keep WA-10–WA-12 OPEN. The next valid work is to consolidate the source-specific D01/D02/D04/D05 and Architecture/Security contract questions, then obtain the accountable internal reviews and Owner gate where reserved decisions are implicated. Do not implement a workload-auth incident/quarantine bridge or operational notification path on the strength of the existing SLA/health/incident components.
+
+**Evidence classification:** Designed (D01 draft / EC-02 design direction); Implemented (bounded Business incident lifecycle, local notification inbox and SLA-specific linkage); Tested (selected SLA rollback/replay and workload-auth PostgreSQL ambiguity characterization); Not implemented/proven (workload-auth UNKNOWN persistence, quarantine, trusted incident creation, trusted notification creation, independent failure domain, external alert delivery, named operations ownership, same-identity recovery, process-loss recovery and operational acceptance).
+
+**Non-authorization:** documentation-only. No source, test, schema, API, permission, role, queue, credential, provider, retry, replay, incident, notification, retention, deployment or production behavior changed or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

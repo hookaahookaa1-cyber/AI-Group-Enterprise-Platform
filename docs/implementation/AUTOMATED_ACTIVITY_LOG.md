@@ -7785,3 +7785,11 @@
 - `671e6e082d16` feat(research): export PoC and prototype evaluation records
 
 <!-- activity-event:push:671e6e082d164253fff79424e4b4e18d00bdd301 -->
+
+## 2026-12-19T18:17:46.159Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d5545cd4058` ci(research): include PoC and prototype evaluation tests
+
+<!-- activity-event:push:7d5545cd40583c244655aa6759d2f1e8f48b64a1 -->

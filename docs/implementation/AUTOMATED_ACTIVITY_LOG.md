@@ -4398,3 +4398,11 @@
 - Merge commit: 446f3d390eef4723e20dc64254971b6d96ade8c7
 
 <!-- activity-event:pull_request:edited:5897257490:e059c691070281c869545057151c01b9e03c3356 -->
+
+## 2026-12-19T02:49:05.351Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e059c6910702` refactor(tia): use typed intake origin in evidence validation
+
+<!-- activity-event:push:e059c691070281c869545057151c01b9e03c3356 -->

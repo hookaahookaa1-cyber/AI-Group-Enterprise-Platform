@@ -1648,3 +1648,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50427604996:1:skipped -->
+
+## 2026-12-19T01:48:48.296Z — PR #1724 ready_for_review: docs(foundation): clarify replay migration transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4eabdafda26ca76e02439f819ab8769896c03b65
+- Base: main
+- Merged: false
+- Merge commit: 8e18af53aab348e39964f23dfe5e519615a86b09
+
+<!-- activity-event:pull_request:ready_for_review:5918085341:4eabdafda26ca76e02439f819ab8769896c03b65 -->

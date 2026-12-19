@@ -118,8 +118,6 @@ class FoundationApplication:
                     raise ValueError("PostgreSQL Foundation application composition requires an idle connection")
                 from .postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
                 self.workload_replays = PostgreSQLWorkloadCredentialReplayStore(repository_connection)
-                # The application owns this one-time schema initialization boundary.
-                repository_connection.commit()
             elif repository_connection is not None:
                 raise ValueError("A non-SQLite Foundation repository must provide a workload replay store")
             else:

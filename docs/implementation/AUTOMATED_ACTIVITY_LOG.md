@@ -4866,3 +4866,14 @@
 - Merge commit: 771d5ca5bf776fe1841c6b9201b66610007b1418
 
 <!-- activity-event:pull_request:closed:5914046452:0536b02b2205b80c261a1b625e9336c31e1f49a1 -->
+
+## 2026-12-19T02:54:50.736Z — PR #1702 closed: docs(tia): add Counterparty field traceability catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ffc863b5c27065de4737f1372415ed008a22283e
+- Base: main
+- Merged: false
+- Merge commit: 167795c21dafcf147499f2e272feb4c6b8897e18
+
+<!-- activity-event:pull_request:closed:5914037853:ffc863b5c27065de4737f1372415ed008a22283e -->

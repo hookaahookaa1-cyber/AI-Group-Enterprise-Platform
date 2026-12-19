@@ -1711,3 +1711,14 @@
 - Merge commit: 30844b40f16f43af78ca055cd22aa6c198e8a9ee
 
 <!-- activity-event:pull_request:ready_for_review:5918085341:42681fc1f73be44456e563a471e3adb661bd2364 -->
+
+## 2026-12-19T01:50:06.268Z — PR #1724 synchronize: docs(foundation): clarify replay migration transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 42681fc1f73be44456e563a471e3adb661bd2364
+- Base: main
+- Merged: false
+- Merge commit: 8e18af53aab348e39964f23dfe5e519615a86b09
+
+<!-- activity-event:pull_request:synchronize:5918085341:42681fc1f73be44456e563a471e3adb661bd2364 -->

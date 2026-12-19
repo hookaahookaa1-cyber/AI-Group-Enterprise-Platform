@@ -7443,3 +7443,13 @@
 - Merge commit: 31a9f512dd576292941297e279949accf18b585a
 
 <!-- activity-event:pull_request:edited:5925897513:677102b9b78dd14e14ade6edccb83a9160e9c98e -->
+
+## 2026-12-19T17:57:18.076Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7871911723
+- First line: Final B0 source boundary check added to PR #1756 §22/companion (commits `12167755acf3cc52898808a1bfec6287af852da2`, `677102b9b78dd14e14ade6edccb83a9160e9c98e`). `src/tia/agents/worker_runner.py` is a lifecycle shell only: loads `AI_GROUP_TI
+
+<!-- activity-event:comment:7871911723 -->

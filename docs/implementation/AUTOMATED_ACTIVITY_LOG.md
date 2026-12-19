@@ -1395,3 +1395,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50427154883:1:skipped -->
+
+## 2026-12-19T01:44:44.552Z — PR #1722 closed: docs(w1): reconcile merged auth and replay migration proof
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 623c976b068eddbc1ee06993d1170717200c7dc2
+- Base: main
+- Merged: true
+- Merge commit: 2ef2e7c831e7db54a250ea57ed1b8f1b79bc9211
+
+<!-- activity-event:pull_request:closed:5918041158:623c976b068eddbc1ee06993d1170717200c7dc2 -->

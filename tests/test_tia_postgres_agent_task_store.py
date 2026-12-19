@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import unittest
+from contextlib import contextmanager
 
 try:
     import psycopg
@@ -109,6 +110,68 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         with self.assertRaises(AgentTaskLeaseError):
             self.store.renew(self.task.task_id, second.claim_token,
                              now=self.now + timedelta(seconds=3), fencing_generation=1)
+
+    def test_claim_commit_ack_loss_preserves_unknown_lease_without_replay(self):
+        self.store.enqueue(self.task, now=self.now)
+
+        class LostAckConnection:
+            def __init__(self, connection):
+                self._connection = connection
+                self.info = connection.info
+
+            def cursor(self, *args, **kwargs):
+                return self._connection.cursor(*args, **kwargs)
+
+            @contextmanager
+            def transaction(self):
+                with self._connection.transaction():
+                    yield
+                raise psycopg.OperationalError(
+                    "simulated lost task-claim COMMIT acknowledgement"
+                )
+
+        proxy = LostAckConnection(self.connection)
+        uncertain_store = PostgreSQLAgentTaskStore(
+            proxy, lease_seconds=20, max_attempts=2,
+        )
+        with self.assertRaisesRegex(
+            psycopg.OperationalError, "lost task-claim COMMIT acknowledgement",
+        ):
+            uncertain_store.claim(now=self.now)
+
+        # The lease and claimed event committed, but the caller received no lease.
+        self.assertEqual(0, self.connection.info.transaction_status)
+        row = self.connection.execute(
+            """SELECT state,attempts,claim_token,lease_expires_at,last_attempt_id
+               FROM tia_agent_tasks WHERE task_id=%s""",
+            (self.task.task_id,),
+        ).fetchone()
+        self.assertEqual(row[0], StoredTaskState.IN_PROGRESS.value)
+        self.assertEqual(row[1], 1)
+        self.assertTrue(row[2])
+        self.assertEqual(row[3], self.now + timedelta(seconds=20))
+        self.assertTrue(row[4])
+        claimed = self.connection.execute(
+            """SELECT attempt_id,event_type FROM tia_agent_task_attempt_events
+               WHERE task_id=%s""",
+            (self.task.task_id,),
+        ).fetchall()
+        self.assertEqual(len(claimed), 1)
+        self.assertEqual(claimed[0][0], row[4])
+        self.assertEqual(claimed[0][1], "claimed")
+
+        # Expiry is classified UNKNOWN and moved to review, never reissued.
+        leases = self.store.claim(now=self.now + timedelta(seconds=21))
+        self.assertEqual(leases, ())
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
+        self.assertEqual(stored.last_error, "LEASE_EXPIRED_OUTCOME_UNKNOWN")
+        events = self.store.list_attempt_events(self.task.task_id)
+        self.assertEqual(
+            [event.event_type for event in events],
+            ["claimed", "lease_expired_outcome_unknown"],
+        )
+        self.assertEqual(0, self.connection.info.transaction_status)
 
     def test_expired_lease_moves_to_review_not_pending(self):
         self.store.enqueue(self.task, now=self.now)

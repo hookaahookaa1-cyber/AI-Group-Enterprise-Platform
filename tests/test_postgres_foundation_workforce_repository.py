@@ -751,6 +751,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         original_transaction = self.repository.transaction
         for case in cases:
+            # End any read transaction left by the preceding case before composing
+            # a new PostgreSQL-backed application (composition requires idle state).
+            self.connection.rollback()
             app, _ = self._workload_application_for_subject(case["subject"])
 
             @contextmanager

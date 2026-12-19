@@ -404,7 +404,7 @@ This section translates the current DB2-L participant and failure evidence into 
 | TIA Agent task, invocation, model-usage, reconciliation and Discovery participants | PostgreSQL adapters and bounded transaction tests exist; the full PostgreSQL TIA runtime composition remains absent and adapter constructor call sites remain test-only in the bounded census. | If a future governed recovery set includes these stores, verify stable task/attempt/invocation identities, lease fencing, idempotency digests, usage reservations/settlements, reconciliation state and outbox linkage together. Preserve `UNKNOWN` where the authoritative commit/effect cannot be resolved. | Do not assume production Agent/Runtime rows or a complete application composition exists. Keep `src/tia/agents/runtime.py` SQLite reference-only and Agent/Runtime migration blocked by #521/W1 and #455. |
 | Foundation audit destination | Foundation append and TIA source acknowledgement are separate durable transaction boundaries. Exact immutable event identity/read-back and both real TCP COMMIT-ack-loss cases are covered in bounded PostgreSQL tests. | For each source outbox reference, independently verify the exact Foundation event ID and immutable content. Distinguish destination append outcome from source ACK outcome; do not infer one store's commit from the other's state. | A Foundation append outcome that remains `UNKNOWN` on the original connection leaves the source quarantined. Later read-back does not itself authorize release. |
 | TIA audit source outbox / relay state | Source ACK follows Foundation append-or-confirm. A lost source-ACK COMMIT response was resolved by a fresh source read showing durable `DELIVERED`; a lost Foundation COMMIT response produced `QUARANTINED / FOUNDATION_OUTCOME_UNKNOWN`. | Compare source state, `foundation_event_id`, delivery timestamp and exact destination event. For a pending source with an existing exact destination event, use only the accepted idempotent append/confirm path. | By D01-W1-EC09-003 and D02-W1-EC09-004, quarantined rows remain terminal/read-only until a separately approved same-identity reconciliation/release capability exists. No automatic release/replay or manual row update is authorized. |
-| Foundation identity bindings, sessions, workload authorization and replay state | PostgreSQL identity/session/workforce/authorization storage components exist, but the complete PostgreSQL workload-authentication/session/authorization application boundary required by TIA remains absent; the bounded workforce repository has no workload replay store. | A future restore acceptance must verify principal/scope bindings, session validity/revocation, credential/token replay state and corresponding audit outcomes before any workload is allowed to resume. | Do not treat restored session rows or storage adapters as proof of an accepted authentication service. No live credential restoration or workload activation is authorized. |
+| Foundation identity bindings, sessions, workload authorization and replay state | Current main contains PostgreSQL identity/session stores, `PostgreSQLWorkloadCredentialReplayStore`, and a bounded `FoundationApplication` authenticate/check/revoke path with disposable PostgreSQL integration coverage. The replay adapter is auto-composed by `FoundationApplication` when the repository has a psycopg connection; `PostgreSQLFoundationWorkforceRepository.workload_replay_store` itself remains `None`. | A future restore acceptance must verify principal/scope bindings, session validity/revocation, credential/token replay state and corresponding audit outcomes before any workload is allowed to resume. Preserve the separate replay-consume transaction and session+audit transaction. | This is not production TIA Agent/Runtime composition. Replay-table migration ownership, complete auth denial/UNKNOWN failure coverage, live verifier/credential custody and deployment reachability remain unaccepted. No live credential restoration or workload activation is authorized. |
 | Evidence metadata and external content objects | The backup review requires application-level verification of evidence metadata/content references; no current TIA cross-store backup/restore proof establishes that metadata and object bytes share one recovery point. | Verify every restored content reference against the exact object bytes and expected digest; reject missing, substituted or scope-mismatched objects before exposing evidence. | Object-store provider, independent backup custody and coordinated metadata/content restore remain unestablished. |
 | Recovery records, manifests, checkpoints and independent witness | Provider-neutral reference contracts and local conformance evidence exist, but no independent durable production recovery-source/witness adapter, separate administration or trusted checkpoint custody is established. | Verify signed manifests, completeness, ordered record roots, checkpoint lineage and anti-rollback state against a separately trusted recovery source before treating the restored history as complete. | A signed receipt or same-database copy is not proof of independent durability. Provider, trust-root, key-custody and independent-custody decisions remain governed. |
 | Model/provider external effects and usage settlement | TIA invocation and usage ledgers explicitly preserve uncertain outcomes; external provider effects are not rolled back by restoring a local database. | Reconcile stable invocation/request identity and authoritative provider outcome before any retry or settlement. A restored local record alone must not turn an unknown external effect into success or failure. | Preserve no-blind-replay and approval gates. Financial/provider settlement remains Owner-gated. |
@@ -417,7 +417,7 @@ A future controlled restore drill must prove all of the following for its explic
 2. **Cross-store identity:** source outbox, Foundation audit event, invocation and reconciliation records retain exact stable identities and immutable-content bindings.
 3. **No blind replay:** `UNKNOWN`, provider-effect uncertainty and terminal quarantine remain fail-closed; restore does not silently release, retry or settle them.
 4. **Monotonic evidence:** audit sequence/high-water, witness/checkpoint lineage and manifest completeness do not move backward or conceal gaps.
-5. **Identity safety:** restored sessions, revocations, credentials and replay state are revalidated before workload access; the currently missing PostgreSQL workload-authentication application boundary remains a blocker.
+5. **Identity safety:** restored sessions, revocations, credentials and replay state are revalidated before workload access; the bounded PostgreSQL Foundation authentication path must be reconciled with replay migration ownership, denial/UNKNOWN failure coverage and production TIA composition before workload access is accepted.
 6. **Content integrity and scope:** evidence metadata resolves to the exact verified object bytes within the same authorized Group/Company/Business scope.
 7. **Measured recovery:** record the actual recovery point, data-loss window, elapsed restore time, duplicate/missing effects and independent reviewer disposition. Numeric RPO/RTO and retention targets remain TBD until approved; do not invent defaults.
 
@@ -465,3 +465,228 @@ This does not change the separate Agent/Runtime findings:
 The new factory and request vertical-slice tests do not prove the complete request-to-report journey on PostgreSQL, persisted HTTP correlation, every read-after-access audit acknowledgement path, independent failure domains, backup/restore acceptance, W1/#521, DB2-L/#1358 or TIA Production/#455 closure. Those remain separate dependency gates.
 
 No Supabase database was inspected, migrated or written during these code merges. Supabase verification remains deferred until the database integration step in the execution sequence.
+
+
+## 14. PostgreSQL Foundation workload-authentication status correction — 19 December 2026
+
+This section supersedes the stale negative finding in §7.8 and the original Foundation row in §12. Current main already contains a bounded PostgreSQL-backed Foundation application path; the remaining DB2-L gap is not total absence of authentication/session application code.
+
+### 14.1 Verified current-main path
+
+- `PostgreSQLFoundationWorkforceRepository` composes `PostgreSQLIdentityBindingStore` and `PostgreSQLIdentitySessionStore` over the caller-managed psycopg connection. Its `workload_replay_store` property remains `None`.
+- `FoundationApplication` detects the psycopg repository connection and constructs `PostgreSQLWorkloadCredentialReplayStore` when no replay store is injected or exposed. It requires an idle connection for this composition and commits the replay table initialization.
+- Configured workload verifier/issuer/audience produce the existing `WorkloadIdentityBoundary`; `FoundationApplication` exposes authenticate, exact-scope permission check and temporary-session revocation methods.
+- `test_foundation_application_composes_postgres_identity_and_replay_participants` verifies the selected adapter types and shared identity/session objects.
+- `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres` uses a synthetic verifier and seeded identity, binding, active assignment and permission. It authenticates the virtual agent for exact role/scope, checks standalone scoped permission, revokes the session, verifies the session is inactive and the authentication/permission/revocation events exist, and confirms the revoked session cannot be resumed.
+- Separate replay tests cover exact one-time identity, expiry cleanup, refusal inside an active caller transaction, schema initialization transaction ownership, cleanup rollback and concurrent same-credential consumption exactly once.
+
+### 14.2 Transaction ownership correction under review
+
+The successful authentication integration test previously called `self.connection.commit()` immediately after `authenticate_virtual_agent()`. Source inspection traced this to a plain SELECT in `PostgreSQLIdentityBindingStore.get()`: the external binding lookup opened an implicit psycopg transaction before the Foundation session+audit transaction began. The latter nested under that transaction and depended on caller-side commit.
+
+PR #1719 was merged as `71a39e555bb3cc55113163a187eaf6976ca6d067`. It changes standalone binding reads to own/close a read transaction when idle and to participate without closing a caller-owned transaction when one is active. Its tests require idle return, fresh-connection visibility of the session and success audit without a caller commit, and preservation of caller-owned UoW state.
+
+Exact-head results on `f98b0f590b3d0451ef84b26e091371504629e6eb`:
+- TIA PostgreSQL Persistence Conformance run `50425915429`: SUCCESS — **538 passed in 16.27s**.
+- TIA DB2-L AST Census run `50425915458`: SUCCESS.
+- W1 D05 AST Audit Producer Census run `50425915452`: SUCCESS.
+- Push Activity Ledger `50425910062` and pull-request Activity Ledger `50425915413` / `50425926056`: SUCCESS.
+- Final Enterprise Batch Acceptance Tests run `50425915387`: SKIPPED; no enterprise batch pass is claimed.
+PR #1719 is merged. These exact-head tests are bounded CI evidence, not DB2-L/W1 or production acceptance. PR #1720 merged as `3f8267bf30dc92b7c2a57e4949468cd6d22b6060`, implementing checksummed replay-table migration ownership in code and tests. No production schema migration or cutover was run.
+
+### 14.3 Remaining acceptance limits
+
+1. Current main now routes `workload_credential_replays` through the shared checksummed PostgreSQL migration runner under component `group_foundation.workload_credential_replays`, version 1. Exact verification covers the four columns, composite primary key, row invariants and absence of non-internal triggers; legacy tables are adopted only after verification. PR #1720 exact-head PostgreSQL conformance passed 542 tests. No production database migration/cutover was run.
+2. Replay consumption is a separate adapter-owned committed transaction before identity binding/assignment validation and before session+audit creation. Do not flatten this into a single transaction or claim cross-store atomicity.
+3. The integrated test uses a synthetic verifier. No production credential issuer/provider, key custody/rotation, attestation or live credential integration is established.
+4. PR #1723 merged as `aa641fc7fed446a3f6c39ca001d9af4f2994a4f5` and adds disposable PostgreSQL integration tests for unmapped subjects, inactive bindings, role/assignment mismatch, human-workforce bindings presented as virtual agents, and success-audit append failure. Exact-head PostgreSQL conformance passed 547 tests in 16.49s. These tests prove the listed denial audits/no-session outcomes and session+audit rollback when success-audit append fails, while the earlier replay marker remains consumed. They do not prove every invalid issuer/audience/identity/assignment case, denial-audit append-failure handling, commit-ack-loss/UNKNOWN recovery, or process-loss recovery.
+5. PR #1726 merged as `c0aef8a1e1fa64aa0d31c11c5a47e554573e05cb` adds a test-only commit-ack-loss characterization: the session+success-audit transaction commits, but the application raises before returning the context/session ID; the replay marker remains consumed and blind retry is denied. Exact-head PostgreSQL conformance passed 548 tests in 17.68s and the Final Enterprise Batch/D01-D09 suite passed. This demonstrates an unresolved UNKNOWN outcome, not recovery: no typed UNKNOWN, same-identity status/read-back resolution or process-loss recovery is implemented. The test still does not prove production wiring of `FoundationAgentCapabilityAuthorizer`, model-usage actor resolver, provider-usage-overrun authorizer, all injected authorizer ports, TIA worker/API factories or a PostgreSQL Agent/Runtime root.
+6. No independent witness, complete GAP-07 history enumeration, independent Foundation/TIA failure domains, backup/restore or production runtime activation follows from this application test.
+
+**Disposition:** bounded PostgreSQL Foundation authentication/session application code and tests exist; the earlier claim of total absence is superseded. Replay migration ownership is now implemented, and the denied-path plus commit-ack-loss characterization tests are in current main. DB2-L/#1358 remains OPEN pending explicit UNKNOWN recovery/status lookup, process-loss recovery, full Agent/Runtime consumer/participant inventory, production TIA composition, cross-store recovery and backup/restore evidence. W1/#521 and production/#455 remain separately OPEN/GATED.
+
+
+## 15. Fresh bounded Agent/Runtime consumer census
+
+The TIA DB2-L dependency census artifact from workflow run `50428274345` (head `03a4ec8ef93bc54cd7c5bcfd50d8160479a6832e`) was downloaded and inspected after PR #1727. It reports:
+
+- 355 source Python files and 356 test/reference Python files.
+- 410 files with bounded connection/transaction/target-symbol indicators: 167 source files and 243 test files.
+- 14 target-symbol families in the report. For the inspected PostgreSQL Agent/Runtime adapter symbols, observed constructor call sites are test-only; no source call-site construction was found.
+- `build_tia_agent_runtime` has 11 call sites, all in `tests/test_tia_runtime_composition.py`; its source definition remains `src/tia/agents/runtime.py`.
+- The source runtime builder remains SQLite-bound: it accepts `SQLiteAgentTaskStore` and directly constructs `SQLiteModelUsageAuditOutboxRelay` and `SQLiteTIAReconciliationStore`.
+- The census finds test-only constructor call sites for `PostgreSQLAgentTaskStore`, `PostgreSQLTIAToolInvocationLedger`, `PostgreSQLModelInvocationLedger`, `PostgreSQLModelUsageAuditOutboxRelay`, `PostgreSQLModelUsageGuard`, `PostgreSQLTIAReconciliationStore` and `PostgreSQLDiscoveryCandidateToolAdapter`.
+- Existing PostgreSQL source adapters are present separately, including task store, tool invocation ledger, model invocation ledger, model usage audit/governance, reconciliation and Foundation workforce port. Their presence does not establish a PostgreSQL Agent/Runtime composition.
+
+**Bounded interpretation:** this census strengthens the distinction between implemented PostgreSQL adapters and an activated/composed PostgreSQL TIA runtime. It does not prove global absence: reflection, dynamic imports, runtime-generated factories and external repositories are not resolved. Connection-like parameters and transaction calls are indicators, not proof of shared identity/transaction ownership; call-site matches do not establish production reachability.
+
+**Disposition:** no production TIA runtime composition or cutover is evidenced. Continue the complete participant/transaction-owner and cross-store recovery inventory. Runtime builder/provider-neutral composition remains sequenced after W1 Foundation conformance under Option A; W1/#521 and DB2-L/#1358 remain OPEN. No runtime/schema/API/permission/credential/provider/deployment change is authorized by this census.
+
+
+## 16. PostgreSQL workload-auth denial-audit failure characterization — 19 December 2026
+
+PR #1730 merged as `c3f258be1adf196cbd7d599a49f00f155504483b`. It adds a test-only PostgreSQL characterization in `tests/test_postgres_foundation_workforce_repository.py`:
+
+- A synthetic credential verifies for an unmapped subject. The replay marker is consumed by the separate replay-store transaction before Foundation workforce resolution.
+- A disposable PostgreSQL trigger rejects the subsequent `identity.workload.authentication.failure` audit insert.
+- `FoundationApplication.authenticate_virtual_agent()` propagates the database sink exception instead of returning its intended `AccessDeniedError`.
+- The denial-audit transaction rolls back; no denial event and no identity session are persisted.
+- The earlier replay marker remains committed, and the PostgreSQL connection returns idle after the failed append.
+
+Exact-head validation on `fc35604e5e150baf52b349f217d8591ed09a4f35`:
+- TIA PostgreSQL Persistence Conformance run `50430750776`: SUCCESS — 549 passed in 26.88s.
+- TIA DB2-L AST Census run `50430750773`: SUCCESS.
+- Project Activity Ledger run `50430750802`: SUCCESS.
+- Final Enterprise Batch run `50430750840`: SKIPPED.
+
+**Bounded interpretation:** the test covers the unmapped-subject / credential-verification-failure audit branch only. Source inspection also shows separate principal-denied and assignment-denied branches using the same `_append_audit_in_transaction` helper, but their audit-failure cases are not independently tested here. Do not claim the full denial matrix is closed.
+
+**D01 consequence:** the replay marker is durable while the intended denial record is absent and the caller sees a database exception rather than a typed domain denial. This is fail-closed with respect to session creation, but it leaves an audit-evidence gap and an ambiguous caller-visible result. No typed UNKNOWN, durable recovery/quarantine record, same-identity status/read-back operation, process-loss recovery or retry protocol is implemented. Do not blindly retry or create a replacement credential identity.
+
+No production code, schema, API, permission, identity, credential, provider, runtime, retention, deployment or external effect changed. DB2-L/#1358, W1/#521 and production/#455 remain OPEN/GATED.
+
+
+## 17. Full observed workload-auth denial-audit failure matrix — 19 December 2026
+
+PR #1732 merged as `39d3913303385656d257305cb3203491ce725318`, extending PR #1730's unmapped-subject test. The disposable PostgreSQL suite now injects audit append failure into all three observed `FoundationApplication.authenticate_virtual_agent()` denial branches:
+
+| Denial branch | Audit action | Test evidence |
+|---|---|---|
+| Credential verification / replay rejection or unmapped subject | `identity.workload.authentication.failure` | PR #1730 injects a trigger failure for an unmapped subject after replay consumption. |
+| Principal is not an active registered virtual agent (including human workforce binding) | `identity.workload.authentication.denied` | PR #1732 injects a trigger failure for a virtual-agent identity bound to a human workforce employee. |
+| No active assignment matches requested role and exact scope | `identity.workload.assignment.denied` | PR #1732 injects a trigger failure for a valid virtual agent with a non-assigned role. |
+
+For each branch, the tests establish:
+- The PostgreSQL sink exception escapes rather than the intended `AccessDeniedError`.
+- The replay marker was committed earlier and remains present.
+- The denial-audit transaction rolls back; no corresponding denial event is present.
+- No identity session is created.
+- The connection returns idle after the failed append.
+
+PR #1732 exact-head validation on `a2ab8e96dae0b777d5063e18fe9a890ffcd9236a`:
+- TIA PostgreSQL Persistence Conformance run `50431139805`: SUCCESS — 550 passed in 27.14s.
+- TIA DB2-L AST Census run `50431139796`: SUCCESS.
+- Project Activity Ledger run `50431139777`: SUCCESS.
+- Final Enterprise Batch run `50431139791`: SKIPPED.
+
+**D01 interpretation:** the failure matrix is now covered for all three source branches, but only as test characterization. It proves fail-closed session behavior and an audit-evidence gap: replay is consumed, the denial event is absent, and the caller receives a raw persistence exception. It does not implement typed UNKNOWN, durable quarantine/incident state, same-identity status/read-back, process-loss recovery, or an approved retry/reconciliation protocol. No blind retry or replacement credential identity.
+
+No production code/schema/API/permission/credential/provider/runtime/retention/deployment change. D01 operations closure, GAP-06/GAP-07, W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.
+
+
+**Cause-coverage precision:** PR #1730 injects the `AuthenticationError` branch using an unmapped subject after valid synthetic claims and replay consumption. It does not independently inject a verifier exception, malformed claims, issuer/audience mismatch, expiry/not-before/lifetime rejection, duplicate replay, or missing credential. Those inputs also map into the same application-level catch block in source, but their distinct validation causes are not individually covered by this failure-injection test.
+
+
+## 18. Workload credential-validation denial-audit failure causes — 19 December 2026
+
+PRs #1734 and #1735 extend the PostgreSQL failure-injection tests for the `identity.workload.authentication.failure` branch. The injected denial-audit append failure now covers these underlying inputs:
+
+| Validation cause | Test coverage |
+|---|---|
+| Verifier raises an exception | PR #1734 |
+| Verifier returns malformed claims | PR #1734 |
+| Issuer mismatch | PR #1734 |
+| Audience mismatch | PR #1735 |
+| Expired credential | PR #1734 |
+| Future `issued_at` | PR #1735 |
+| Future `not_before` | PR #1735 |
+| Lifetime exceeds 900-second bound | PR #1735 |
+| Missing credential ID | PR #1735 |
+| Duplicate replay | PR #1734 |
+| Missing credential | PR #1734 |
+| Valid claims with unmapped subject | PR #1730 |
+
+For each input, the trigger rejects `identity.workload.authentication.failure`; the raw PostgreSQL sink exception escapes rather than the intended domain denial. No denial audit or session is persisted. Replay state is cause-specific: invalid/missing claims do not consume a marker; the duplicate-replay case retains its pre-existing marker exactly once; the unmapped-subject case consumes and retains the marker before binding resolution.
+
+Exact-head evidence:
+- PR #1734: PostgreSQL conformance run `50431451061`: 551 passed in 16.39s; DB2-L AST and Activity Ledger succeeded; D01-D09 batch passed 1,055 tests.
+- PR #1735: PostgreSQL conformance run `50431619786`: 551 passed in 25.75s; DB2-L AST run `50431619817` and Activity Ledger run `50431619861` succeeded; Final Enterprise Batch was skipped.
+
+**Bounded disposition:** the observed credential-validation causes plus principal-denied and assignment-denied branches now have test-only denial-audit failure injection. This is not a production fix. The caller still receives a raw persistence exception, the denial evidence is absent, and no typed UNKNOWN/quarantine/status-read-back/process-loss recovery exists. No blind retry or replacement credential identity. D01 operational closure and DB2-L acceptance remain OPEN/GATED.
+
+
+## 19. Foundation workload-auth denial source identity and recovery boundary — 19 December 2026
+
+Current `FoundationApplication.authenticate_virtual_agent()` has three distinct denial audit producers:
+
+| Branch | Action | Event identity / target metadata | Scope metadata |
+|---|---|---|---|
+| Credential verification, replay rejection, unmapped/inactive external binding | `identity.workload.authentication.failure` | `event_id` is generated as a fresh random UUID per call; `resource_type=workload_credential`; `resource_id=credential_attempt`; actor SYSTEM. | `identity:workload` |
+| Principal is not an active registered virtual agent | `identity.workload.authentication.denied` | Fresh random UUID per call; `resource_type=workload_identity`; `resource_id=principal_id`; actor SYSTEM. | `employee:{employee_id}` |
+| No active assignment for requested role/scope | `identity.workload.assignment.denied` | Fresh random UUID per call; `resource_type=workload_identity`; `resource_id=principal_id`; actor employee ID. | `business:{business_id}` |
+
+The success path similarly generates a fresh random event ID inside the session+audit transaction. The current audit producer interface is `append_audit(...)` through `_append_audit_in_transaction`; this path does not expose a source-stable attempt/event ID to the caller, a typed append receipt, an exact event read-back handle, or a durable recovery status.
+
+### Transaction and failure topology
+
+- `WorkloadIdentityBoundary` validates claims and consumes the replay identifier in a separate adapter-owned committed transaction before external identity binding and Foundation workforce/assignment resolution.
+- A successful authentication writes the identity session and success audit together in a later Foundation repository transaction.
+- PRs #1730/#1732/#1734/#1735 characterize denial-audit append failures: the raw persistence exception escapes instead of the intended `AccessDeniedError`; the denial audit transaction rolls back; no session is created; and any replay marker committed earlier remains.
+- PR #1726 separately characterizes success-session+audit commit acknowledgement loss: the session and success audit can exist although the caller receives an exception before the trusted context/session ID is returned. The replay marker remains consumed and blind retry is denied.
+
+### GAP-06 / GAP-07 consequence
+
+The observed workload-auth denial producer currently lacks the stable source-to-target identity and typed append/read-back contract needed to resolve a lost acknowledgement safely. A newly generated random event ID is not durably bound to the replay credential identity or to a recoverable authentication attempt before the append. The fixed `credential_attempt` target is not a unique source identity. The existing exact-event lookup primitive cannot help unless the original immutable event identity/content can be reconstructed and authorized.
+
+The Foundation audit history API also does not yet provide GAP-07 pinned snapshot/high-water, deterministic page order, bound cursor, count/root and terminal completeness proof. Exact-event lookup is not complete enumeration.
+
+### Governance boundary / next dependency order
+
+- D01-W1-GAP06-GAP07-001 already requires PENDING/COMMITTED/REJECTED/UNKNOWN distinction, quarantine on ambiguity, same stable identity, incident handling, no blind retry and fresh authorization. Operational ownership, alerting/escalation and runbook acceptance remain open.
+- D02 must first prepare a source-specific identity/actor/scope/UoW/receipt/acknowledgement/recovery proposal. This analysis does not approve a new event ID derivation, claims fingerprint, credential metadata, audit schema, API, replay-store association or recovery endpoint.
+- D04 must review any proposed credential/identity linkage and metadata minimization. Do not place bearer credentials or raw token material in audit.
+- D05 must confirm the exact policy/action boundary before any new cross-domain witness mapping; do not infer a wildcard or include these actions in EC-07.
+- Architecture/Security review the concrete proposal and failure-domain/read-back model; D01 then converts only an accepted contract into an operational procedure.
+- No runtime/API/schema/migration/permission/credential/provider/retention/deployment or production change is made or authorized. W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.
+
+
+## 20. Workload-auth denial-audit COMMIT acknowledgement loss — 19 December 2026
+
+PR #1738 merged as `1f013d6f33889f9653dcc65243a1a2404f1e6e11`. It adds a PostgreSQL test-only characterization where the denial audit transaction commits successfully, but the application loses the COMMIT acknowledgement:
+
+- A valid synthetic credential for an unmapped subject consumes the replay marker in the separate replay-store transaction.
+- `authenticate_virtual_agent()` attempts the `identity.workload.authentication.failure` audit append.
+- The real Foundation repository transaction commits the denial event; an injected exception is raised immediately after commit.
+- The caller receives `psycopg.OperationalError` rather than the intended `AccessDeniedError`.
+- Exact database inspection confirms the denial event exists, the replay marker remains, no session exists, and the connection is idle.
+- The committed event uses a random per-call event ID and generic `workload_credential / credential_attempt` target. The caller receives neither that ID nor a typed receipt/read-back handle.
+
+Exact-head validation on `9943f298755902e5c7436b2371dba1f3aeb0b8e2`:
+- TIA PostgreSQL Persistence Conformance run `50432240063`: SUCCESS — 552 passed in 21.13s.
+- TIA DB2-L AST Census run `50432239916`: SUCCESS.
+- Project Activity Ledger run `50432240132`: SUCCESS.
+- Final Enterprise Batch run `50432239914`: SKIPPED.
+
+### Distinguish the two denial-audit failure outcomes
+
+- PRs #1730/#1732/#1734/#1735 inject append rejection before commit: no denial event is persisted; replay state is retained according to the validation stage; no session is created; raw sink exception escapes.
+- PR #1738 injects acknowledgement loss after commit: the denial event is persisted, replay remains, no session is created, but caller still receives a raw persistence exception and cannot identify the event through a returned receipt.
+
+**D01/GAP-06 consequence:** both outcomes fail closed for session creation, but they are different durable states. Without a caller-known stable event/attempt identity and typed receipt/status lookup, the caller cannot distinguish them safely. Do not retry, mint a replacement identity, or infer event absence from the exception. Typed UNKNOWN, same-identity read-back/reconciliation, durable quarantine/incident handling and process-loss recovery remain unimplemented. No production code/schema/API/permission/credential/provider/runtime/deployment change.
+
+
+## 21. Existing Foundation typed-denial receipt pattern versus workload-auth path — design reference only
+
+Current `ScopedAccessMixin` provides an existing internal reference pattern:
+
+- `_append_authorization_audit(event)` calls `repository.append_audit_once(event)` and validates an `AuditAppendReceipt` with schema `tia.foundation.audit-append.v1`, exact event ID, exact content SHA-256, typed status/result code and transaction-reference constraints.
+- COMMITTED is accepted only for an approved committed result code and no transaction reference. STAGED is accepted only when explicitly allowed and the repository declares atomic staged append in the caller-owned UoW with a non-empty transaction reference.
+- `_append_denial_audit(event)` preserves the original `AccessDeniedError` / `RecordNotFoundError`; an unconfirmed receipt produces only a fixed payload-free diagnostic, and logging-handler failures are suppressed.
+
+The workload-auth path in `FoundationApplication` does **not** currently use this helper. It calls `_append_audit_in_transaction(event)`, which wraps `repository.append_audit(event)` in a repository transaction and returns no typed receipt. The PR #1730/#1732/#1734/#1735/#1738 tests show the consequences: append rejection or lost commit acknowledgement can replace the intended AccessDeniedError with a raw persistence exception.
+
+**Important limitation of the reference pattern:** the existing typed denial helper is best-effort diagnostic behavior. It does not create a durable denial-gap record, quarantine the affected identity/scope, create an Operations incident, provide alert delivery, or support restart/process-loss recovery. Its in-memory receipt tests are not proof of PostgreSQL workload-auth conformance.
+
+### D02 proposal questions — no choice made
+
+Before any implementation, D02 should evaluate a source-specific Foundation workload-auth receipt path against these questions:
+
+1. **Identity:** What immutable attempt/event ID is known before append and durably bound to the replay marker without storing bearer credentials or raw token material? No derivation is selected.
+2. **Content:** What exact minimal immutable metadata is fingerprinted, and what canonicalization version applies? Claims fingerprint and credential-linkage fields require D04 review.
+3. **Transaction owner:** Does the denial audit append join the Foundation transaction or own a separate commit? How is this reconciled with the already separate replay-marker commit?
+4. **Receipt:** Which typed statuses/result codes and transaction references are valid? How does a caller distinguish REJECTED from UNKNOWN and COMMITTED-with-lost-response?
+5. **Read-back:** What exact same-identity status/read-back operation is available, and how does it avoid relying on incomplete history enumeration?
+6. **Operations:** What durable quarantine/incident record, alert ownership, escalation, retry limit and restart procedure implement D01's approved UNKNOWN rule?
+7. **Policy:** Which exact D05 action schedule and actor/scope mapping covers each of the three workload-auth denial actions? No wildcard or EC-07 inclusion is inferred.
+
+Dependency order remains D02 source proposal → D04 metadata/minimization review and D05 exact policy mapping → Architecture/Security review → D01 operational procedure/acceptance → Owner gates where applicable. No production code, schema, API, permission, credential, provider, retention, deployment or runtime behavior is changed or approved by this reference analysis.

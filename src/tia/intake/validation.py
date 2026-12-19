@@ -6,7 +6,7 @@ from tia.companies.models import CounterpartyProfile
 from tia.evidence.models import EvidenceItem
 from tia.capabilities.models import CounterpartyCapabilityAssertion
 
-from .models import TIAIntakeSignal
+from .models import IntakeOriginKind, TIAIntakeSignal
 
 
 class IntakeReferenceError(ValueError):
@@ -73,7 +73,7 @@ def validate_intake_signal_references(
             raise IntakeReferenceError(f"source evidence {evidence_id} was not supplied")
         if item.scope != signal.scope:
             raise IntakeReferenceError(f"source evidence {evidence_id} is outside the signal scope")
-        if signal.origin_kind.value == "direct_counterparty":
+        if signal.origin_kind == IntakeOriginKind.DIRECT_COUNTERPARTY:
             if item.subject_type != "counterparty" or item.subject_id not in signal.counterparty_ids:
                 raise IntakeReferenceError(
                     f"direct-counterparty evidence {evidence_id} must be attached to a counterparty on the signal"

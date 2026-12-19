@@ -1,9 +1,11 @@
 """PostgreSQL workload-credential replay guard.
 
-Schema initialization intentionally joins the caller's current transaction and
-never commits or rolls it back. Each consume call requires an idle connection
-and owns its independent cleanup + unique insert commit boundary, matching the
-Foundation SQLite reference contract.
+Schema initialization uses the shared checksummed migration runner. When the
+connection is idle, the runner owns the apply transaction and commit; inside a
+caller-owned transaction, the adapter performs verification only and never
+applies DDL or commits the caller's transaction. Each consume call separately
+requires an idle connection and owns its cleanup + unique-insert commit
+boundary, matching the Foundation SQLite reference contract.
 """
 from __future__ import annotations
 

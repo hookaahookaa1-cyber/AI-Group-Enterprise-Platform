@@ -7706,3 +7706,14 @@
 - `7ff3f1890b5b` ci(research): run AD-044 experiment domain tests
 
 <!-- activity-event:push:7ff3f1890b5b824c41bae2da43a79e64eb917946 -->
+
+## 2026-12-19T18:16:28.015Z — PR #1758 edited: feat(research): add bounded AD-044 experiment domain reference
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ff3f1890b5b824c41bae2da43a79e64eb917946
+- Base: main
+- Merged: false
+- Merge commit: 6671a6746189ea707b5a2b87f8a2950303cc9a97
+
+<!-- activity-event:pull_request:edited:5926753792:7ff3f1890b5b824c41bae2da43a79e64eb917946 -->

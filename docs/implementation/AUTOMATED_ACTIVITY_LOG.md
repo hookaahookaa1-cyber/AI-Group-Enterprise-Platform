@@ -6021,3 +6021,14 @@
 - `f42be8a45dfd` docs(tia): clarify W1 evidence does not pass WP2 CAP scenarios
 
 <!-- activity-event:push:f42be8a45dfd9ef53c74f4f57629e3ad842df72f -->
+
+## 2026-12-19T15:53:18.835Z — PR #1755 opened: docs: record W1 denial ack-loss evidence and preserve WP2 CAP status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f42be8a45dfd9ef53c74f4f57629e3ad842df72f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5925269637:f42be8a45dfd9ef53c74f4f57629e3ad842df72f -->

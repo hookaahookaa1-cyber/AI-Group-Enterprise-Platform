@@ -1755,3 +1755,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50427745353:1:success -->
+
+## 2026-12-19T01:51:10.165Z — PR #1724 closed: test(w1): refresh D05 census baseline and clarify replay migration ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 42681fc1f73be44456e563a471e3adb661bd2364
+- Base: main
+- Merged: true
+- Merge commit: 783fe9f43061493a56f209ce369e0e347682ac52
+
+<!-- activity-event:pull_request:closed:5918085341:42681fc1f73be44456e563a471e3adb661bd2364 -->

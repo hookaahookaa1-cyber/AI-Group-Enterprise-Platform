@@ -3607,3 +3607,13 @@
 - First line: PR #1739 merged as `b39ebe7f9ac24d11b3dbdce5389e0c8a7fb7867f`, documenting the denial-audit append-failure vs commit-then-lost-ack distinction.
 
 <!-- activity-event:comment:7859369254 -->
+
+## 2026-12-19T02:36:16.759Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7859369727
+- First line: PR #1739 merged as `b39ebe7f9ac24d11b3dbdce5389e0c8a7fb7867f`, documenting the distinction between denial-audit append rejection and commit-then-lost-ack. Exact-head DB2-L AST/Activity Ledger succeeded and D01-D09/shared-enterprise batch pa
+
+<!-- activity-event:comment:7859369727 -->

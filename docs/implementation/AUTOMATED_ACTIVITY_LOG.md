@@ -4726,3 +4726,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5918619911:b222a5d9d68ca9e886b9561d0084c5334d39208d -->
+
+## 2026-12-19T02:54:20.067Z — PR #1743 ready_for_review: docs(tia): consolidate WP5 source traceability packets
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b222a5d9d68ca9e886b9561d0084c5334d39208d
+- Base: main
+- Merged: false
+- Merge commit: 43f6dd8cd091e4aa57619386c8a739f866f52d75
+
+<!-- activity-event:pull_request:ready_for_review:5918619911:b222a5d9d68ca9e886b9561d0084c5334d39208d -->

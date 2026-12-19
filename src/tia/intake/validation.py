@@ -73,3 +73,8 @@ def validate_intake_signal_references(
             raise IntakeReferenceError(f"source evidence {evidence_id} was not supplied")
         if item.scope != signal.scope:
             raise IntakeReferenceError(f"source evidence {evidence_id} is outside the signal scope")
+        if signal.origin_kind.value == "direct_counterparty":
+            if item.subject_type != "counterparty" or item.subject_id not in signal.counterparty_ids:
+                raise IntakeReferenceError(
+                    f"direct-counterparty evidence {evidence_id} must be attached to a counterparty on the signal"
+                )

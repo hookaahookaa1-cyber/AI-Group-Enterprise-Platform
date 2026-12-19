@@ -6833,3 +6833,14 @@
 - First line: Added matrix §13 in commit `0ccb404855548d72eec5f571a644531cd7114242`: comparative Option A/B/C/D evaluation; preferred-for-review candidate is caller-held opaque attempt handle (A), with TIA's already durable worker attempt ID (D) supplied
 
 <!-- activity-event:comment:7871329108 -->
+
+## 2026-12-19T17:17:58.597Z — PR #1756 edited: docs(w1): map workload auth cross-department decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0ccb404855548d72eec5f571a644531cd7114242
+- Base: main
+- Merged: false
+- Merge commit: 4018c5d9fc314a10f40da8052d7db531194044c0
+
+<!-- activity-event:pull_request:edited:5925897513:0ccb404855548d72eec5f571a644531cd7114242 -->

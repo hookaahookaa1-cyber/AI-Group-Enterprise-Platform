@@ -7717,3 +7717,11 @@
 - Merge commit: 6671a6746189ea707b5a2b87f8a2950303cc9a97
 
 <!-- activity-event:pull_request:edited:5926753792:7ff3f1890b5b824c41bae2da43a79e64eb917946 -->
+
+## 2026-12-19T18:17:21.418Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dbe421f49eb4` feat(research): add bounded PoC and prototype evaluation records
+
+<!-- activity-event:push:dbe421f49eb400598ec2619dc9bc0415f127a85d -->

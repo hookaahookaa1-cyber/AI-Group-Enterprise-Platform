@@ -6549,3 +6549,13 @@
 - Merge commit: d20cc5fc2a659db1186eb8531a35548847697347
 
 <!-- activity-event:pull_request:edited:5925897513:a16c6f35fe8b51497ebf4d0cec7e5b8f32cbacd9 -->
+
+## 2026-12-19T17:00:20.563Z — PR #1756 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1756#issuecomment-7871044836
+- First line: WA-10–WA-12 D01 source crosswalk added in commit `a16c6f35fe8b51497ebf4d0cec7e5b8f32cbacd9`. It reconciles the workload-auth UNKNOWN cases against D01 §14; distinguishes the bounded FND-079 model-usage hold from a nonexistent workload-auth 
+
+<!-- activity-event:comment:7871044836 -->

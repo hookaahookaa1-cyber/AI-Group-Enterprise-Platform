@@ -4154,3 +4154,11 @@
 - Merge commit: 9156e7ec1b4e1d65fb02c120a1fcddf4f7c14d1d
 
 <!-- activity-event:pull_request:edited:5914232247:31b282d9a1bf2638ddfb3988058e5beedeca9f49 -->
+
+## 2026-12-19T02:43:39.362Z — Push to refs/heads/docs/tia-wp5-integrated-reconciliation-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3afe2bb88373` fix(tia): require explicit gaps for unregistered report sources
+
+<!-- activity-event:push:3afe2bb8837332768aea13a68cfb8b4dc8386db4 -->

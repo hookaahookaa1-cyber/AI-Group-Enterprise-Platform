@@ -26892,3 +26892,11 @@
 - First line: Follow-on source review after PR #1716: avoid duplicating existing PostgreSQL UoW/audit coverage. Current `main` already has PostgreSQL Foundation tests for exact staged receipts, shared-connection transaction participation, authorization/a
 
 <!-- activity-event:comment:7856714433 -->
+
+## 2026-12-19T00:00:49.474Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3354ddd2f7ff` test(w1): prove shared UoW aborts on unknown audit append
+
+<!-- activity-event:push:3354ddd2f7ff5d10be6f4e740de2d3609c4369af -->

@@ -637,3 +637,47 @@ The current-main DB2-L reconciliation records further bounded evidence:
 6. **Operations:** no operator staffing, incident/notification integration, SLA/severity, RTO/RPO, restore authority or production activation is inferred.
 
 **Corrected disposition:** FND-079's exact source-specific D01/D02/D04/D05 and internal Architecture/Security bounded decisions are recorded and its PostgreSQL relay/hold implementation is merged and tested. Its quarantine release remains intentionally absent; independent durability and complete history remain unproven; global W1/#521, DB2-L/#1358 and production gates remain OPEN. No new implementation or policy change is authorized by this reconciliation.
+
+
+## 20. PostgreSQL Foundation workload-authentication boundary — corrected DB2-L source status
+
+This section supersedes the narrower statements in §7.8 of `TIA_DB2L_CURRENT_MAIN_RECONCILIATION_2026-12-15.md` that the PostgreSQL Foundation workload-authentication/session application boundary was wholly unimplemented. Current `main` contains a bounded FoundationApplication path and PostgreSQL integration coverage for this lifecycle. This correction does **not** establish production TIA Agent/Runtime composition or close #1358.
+
+### 20.1 Current source composition
+
+- `PostgreSQLFoundationWorkforceRepository` constructs `PostgreSQLIdentityBindingStore` and `PostgreSQLIdentitySessionStore` over its caller-managed psycopg connection. It deliberately leaves `workload_replay_store = None`.
+- `FoundationApplication` recognizes a non-SQLite psycopg repository connection. If no replay store was injected or exposed by the repository, it constructs `PostgreSQLWorkloadCredentialReplayStore` over that same connection. It requires the connection to be idle before this composition and commits the replay table's one-time initialization boundary.
+- With workload verifier, issuer and audience configured, `FoundationApplication` builds the existing `WorkloadIdentityBoundary` over those PostgreSQL identity-binding and replay participants. Its public operations include `authenticate_virtual_agent`, `check_scope_access_as` and `revoke_current_session_as`, satisfying the structural methods expected by `FoundationWorkloadAuthorizationPort`.
+- This is a bounded Foundation application/service path, not a production TIA runtime composition root. The tested path does not construct `FoundationAgentCapabilityAuthorizer`, bind a live credential provider, or demonstrate an activated worker/API host.
+
+### 20.2 Existing PostgreSQL test evidence
+
+The current-main `tests/test_postgres_foundation_workforce_repository.py` contains:
+- `test_foundation_application_composes_postgres_identity_and_replay_participants`: checks PostgreSQL binding/session/replay adapter selection and identity/session store reuse from the repository.
+- `test_foundation_application_authenticates_authorizes_and_revokes_on_postgres`: uses a synthetic verifier and seeded identity/binding/assignment/permission. It authenticates the exact virtual agent and scope, checks standalone scoped authorization, revokes the temporary session, verifies the session is inactive and the expected authentication/permission/revocation actions exist, then verifies the revoked session cannot be resumed.
+- `test_foundation_application_rejects_postgres_composition_inside_caller_transaction`: rejects composition while the psycopg connection is already in a caller-owned transaction.
+
+The separate `tests/test_foundation_postgres_workload_replay.py` covers six replay-store cases: exact identity consumed once; expiry cleanup; refusal inside caller-owned transaction; schema initialization joining caller transaction; cleanup failure rollback; and concurrent same-credential consumption exactly once. These are disposable PostgreSQL tests, not live identity-provider or production credential evidence.
+
+### 20.3 Newly identified transaction-ownership defect and bounded correction
+
+The original integration test explicitly called `self.connection.commit()` after `authenticate_virtual_agent()` to close the authentication transaction. Source tracing identifies why: `AuthenticationBoundary.authenticate()` resolves the external binding through `PostgreSQLIdentityBindingStore.get()`; its plain psycopg SELECT opened an implicit transaction before `FoundationApplication` entered the session+audit transaction. The latter therefore nested under the already-active transaction, leaving the final commit to the caller.
+
+PR #1719 addresses this narrow defect:
+- standalone `PostgreSQLIdentityBindingStore.get()` now opens/closes its own read transaction when the connection is idle;
+- when a caller transaction is already active, the read participates without committing or rolling it back;
+- the PostgreSQL auth integration test now requires the connection to be idle on return and uses a fresh connection to verify the session and success audit are already visible without caller-side commit;
+- a second regression verifies that the binding read preserves a caller-owned transaction.
+
+PR #1719 is Draft at the time of this review. Its latest head is `f98b0f590b3d0451ef84b26e091371504629e6eb`; exact-head PostgreSQL conformance, DB2-L AST, W1 D05 AST and Activity Ledger checks were queued at the last check, and Final Enterprise Batch was skipped. No test pass is claimed for that head until the exact workflow results complete. Do not treat the correction as merged or accepted yet.
+
+### 20.4 Remaining DB2-L and W1 limits
+
+1. The replay table is initialized by `CREATE TABLE IF NOT EXISTS` in `PostgreSQLWorkloadCredentialReplayStore`, not through the shared checksummed PostgreSQL migration runner used by the identity/session adapters. `FoundationApplication` performs an explicit connection commit after replay-store initialization. Migration ownership/disposition must be reconciled before any governed migration/cutover claim.
+2. Replay consumption is a deliberately separate adapter-owned committed transaction before binding/assignment validation and before session+audit creation. Preserve this ordering; do not imply one atomic transaction spans credential replay, identity resolution, session/audit, permission checks and revocation.
+3. The integrated authentication test uses a synthetic verifier. It does not establish a production issuer, credential provider/custody, key rotation, attestation, live credential issuance or external secret integration.
+4. The integrated test covers the successful authentication/authorization/revocation path. The replay adapter has its own concurrency/rollback tests, but the source trace does not yet establish the full PostgreSQL application denial matrix, failure-audit durability under every denied identity/assignment case, session-write/audit rollback injection, or commit-ack-loss/UNKNOWN recovery for the session+audit transaction.
+5. The test manually invokes FoundationApplication methods. It does not instantiate or prove production wiring of `FoundationAgentCapabilityAuthorizer`, the TIA model-usage actor resolver, provider-usage-overrun authorizer, all 38 injected authorizer ports, TIA worker/API factories, or a PostgreSQL Agent/Runtime root.
+6. This Foundation auth/session path does not supply GAP-07 complete audit history enumeration, independent witness durability, cross-database atomicity, independent Foundation/TIA failure domains, backup/restore proof, or W1/#521 acceptance.
+
+**Corrected disposition:** PostgreSQL Foundation identity binding, session, workload replay and a bounded FoundationApplication authenticate/check/revoke path exist, with disposable PostgreSQL integration tests. The old statement that the application boundary is wholly absent is stale. The narrower remaining gaps are replay schema migration ownership, complete auth failure/UNKNOWN conformance, TIA authorizer/runtime production composition and all remaining #1358 cross-store/operational acceptance. W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED. No production activation, credential, permission, schema deployment or cutover is authorized.

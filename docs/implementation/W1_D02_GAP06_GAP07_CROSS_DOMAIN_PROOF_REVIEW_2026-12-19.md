@@ -669,18 +669,18 @@ PR #1719 addresses this narrow defect:
 - the PostgreSQL auth integration test now requires the connection to be idle on return and uses a fresh connection to verify the session and success audit are already visible without caller-side commit;
 - a second regression verifies that the binding read preserves a caller-owned transaction.
 
-PR #1719 remains Draft/open at the time of this review. Exact-head validation on `f98b0f590b3d0451ef84b26e091371504629e6eb` completed:
+PR #1719 was merged as `71a39e555bb3cc55113163a187eaf6976ca6d067`. Exact-head validation on `f98b0f590b3d0451ef84b26e091371504629e6eb` completed:
 - TIA PostgreSQL Persistence Conformance run `50425915429`: SUCCESS — **538 passed in 16.27s**.
 - TIA DB2-L AST Census run `50425915458`: SUCCESS.
 - W1 D05 AST Audit Producer Census run `50425915452`: SUCCESS.
 - Push Activity Ledger `50425910062` and pull-request Activity Ledger `50425915413` / `50425926056`: SUCCESS.
 - Final Enterprise Batch Acceptance Tests run `50425915387`: SKIPPED; no enterprise batch pass is claimed.
 
-The exact PostgreSQL run includes both new regressions and the broader persistence suite. These results are bounded exact-head CI evidence; PR #1719 is not merged and this does not establish W1/DB2-L acceptance or production composition.
+The exact PostgreSQL run includes both new regressions and the broader persistence suite. These results are bounded exact-head CI evidence; PR #1719 is merged; this does not establish W1/DB2-L acceptance or production composition.
 
 ### 20.4 Remaining DB2-L and W1 limits
 
-1. The replay table is initialized by `CREATE TABLE IF NOT EXISTS` in `PostgreSQLWorkloadCredentialReplayStore`, not through the shared checksummed PostgreSQL migration runner used by the identity/session adapters. `FoundationApplication` performs an explicit connection commit after replay-store initialization. Migration ownership/disposition must be reconciled before any governed migration/cutover claim.
+1. The replay table is initialized by `CREATE TABLE IF NOT EXISTS` in `PostgreSQLWorkloadCredentialReplayStore`, not through the shared checksummed PostgreSQL migration runner used by the identity/session adapters. PR #1720 proposes migrating this component to that runner with exact schema verification; its exact-head CI remains pending. `FoundationApplication` performs an explicit connection commit after replay-store initialization. Migration ownership/disposition must be reconciled before any governed migration/cutover claim.
 2. Replay consumption is a deliberately separate adapter-owned committed transaction before binding/assignment validation and before session+audit creation. Preserve this ordering; do not imply one atomic transaction spans credential replay, identity resolution, session/audit, permission checks and revocation.
 3. The integrated authentication test uses a synthetic verifier. It does not establish a production issuer, credential provider/custody, key rotation, attestation, live credential issuance or external secret integration.
 4. The integrated test covers the successful authentication/authorization/revocation path. The replay adapter has its own concurrency/rollback tests, but the source trace does not yet establish the full PostgreSQL application denial matrix, failure-audit durability under every denied identity/assignment case, session-write/audit rollback injection, or commit-ack-loss/UNKNOWN recovery for the session+audit transaction.

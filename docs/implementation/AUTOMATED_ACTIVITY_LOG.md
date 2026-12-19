@@ -3617,3 +3617,14 @@
 - First line: PR #1739 merged as `b39ebe7f9ac24d11b3dbdce5389e0c8a7fb7867f`, documenting the distinction between denial-audit append rejection and commit-then-lost-ack. Exact-head DB2-L AST/Activity Ledger succeeded and D01-D09/shared-enterprise batch pa
 
 <!-- activity-event:comment:7859369727 -->
+
+## 2026-12-19T02:36:17.098Z — PR #1739 closed: docs(d01): distinguish workload denial audit commit ack loss
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 44c8234234675853d139f65a5ee5ab8ce4f33b4e
+- Base: main
+- Merged: true
+- Merge commit: b39ebe7f9ac24d11b3dbdce5389e0c8a7fb7867f
+
+<!-- activity-event:pull_request:closed:5918467552:44c8234234675853d139f65a5ee5ab8ce4f33b4e -->

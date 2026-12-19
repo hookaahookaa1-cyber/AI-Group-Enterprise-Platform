@@ -669,7 +669,14 @@ PR #1719 addresses this narrow defect:
 - the PostgreSQL auth integration test now requires the connection to be idle on return and uses a fresh connection to verify the session and success audit are already visible without caller-side commit;
 - a second regression verifies that the binding read preserves a caller-owned transaction.
 
-PR #1719 is Draft at the time of this review. Its latest head is `f98b0f590b3d0451ef84b26e091371504629e6eb`; exact-head PostgreSQL conformance, DB2-L AST, W1 D05 AST and Activity Ledger checks were queued at the last check, and Final Enterprise Batch was skipped. No test pass is claimed for that head until the exact workflow results complete. Do not treat the correction as merged or accepted yet.
+PR #1719 remains Draft/open at the time of this review. Exact-head validation on `f98b0f590b3d0451ef84b26e091371504629e6eb` completed:
+- TIA PostgreSQL Persistence Conformance run `50425915429`: SUCCESS — **538 passed in 16.27s**.
+- TIA DB2-L AST Census run `50425915458`: SUCCESS.
+- W1 D05 AST Audit Producer Census run `50425915452`: SUCCESS.
+- Push Activity Ledger `50425910062` and pull-request Activity Ledger `50425915413` / `50425926056`: SUCCESS.
+- Final Enterprise Batch Acceptance Tests run `50425915387`: SKIPPED; no enterprise batch pass is claimed.
+
+The exact PostgreSQL run includes both new regressions and the broader persistence suite. These results are bounded exact-head CI evidence; PR #1719 is not merged and this does not establish W1/DB2-L acceptance or production composition.
 
 ### 20.4 Remaining DB2-L and W1 limits
 

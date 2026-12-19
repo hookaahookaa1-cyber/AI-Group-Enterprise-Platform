@@ -207,11 +207,23 @@ class PostgreSQLIdentityBindingStore(IdentityBindingStore):
             raise KeyError("External identity binding not found")
 
     def get(self, issuer: str, subject: str) -> ExternalIdentityBinding | None:
-        row = self.connection.execute(
-            """SELECT issuer,subject,principal_id,employee_id,active
-            FROM external_identity_bindings WHERE issuer=%s AND subject=%s""",
-            (issuer, subject),
-        ).fetchone()
+        # psycopg starts an implicit transaction for SELECT. AuthenticationBoundary
+        # calls this lookup before FoundationApplication opens the session+audit
+        # transaction; close an adapter-owned read transaction when standalone,
+        # but participate without taking ownership inside an existing caller UoW.
+        if self.connection.info.transaction_status == 0:
+            with self.connection.transaction():
+                row = self.connection.execute(
+                    """SELECT issuer,subject,principal_id,employee_id,active
+                    FROM external_identity_bindings WHERE issuer=%s AND subject=%s""",
+                    (issuer, subject),
+                ).fetchone()
+        else:
+            row = self.connection.execute(
+                """SELECT issuer,subject,principal_id,employee_id,active
+                FROM external_identity_bindings WHERE issuer=%s AND subject=%s""",
+                (issuer, subject),
+            ).fetchone()
         if row is None:
             return None
         return ExternalIdentityBinding(row[0], row[1], row[2], row[3], bool(row[4]))

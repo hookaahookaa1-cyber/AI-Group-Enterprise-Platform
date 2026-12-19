@@ -11,6 +11,12 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.postgres_trusted_identity import PostgreSQLWorkloadCredentialReplayStore
+from ai_group_platform.schema_migrations import (
+    SchemaMigrationNotApplied,
+    SchemaMigrationVerificationError,
+)
+
+REPLAY_MIGRATION_COMPONENT = "group_foundation.workload_credential_replays"
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
@@ -23,14 +29,25 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
         cls.connection = psycopg.connect(DSN)
         with cls.connection.cursor() as cur:
             cur.execute("DROP TABLE IF EXISTS workload_credential_replays CASCADE")
+            if cur.execute("SELECT to_regclass('ai_group_schema_migrations')").fetchone()[0]:
+                cur.execute(
+                    "DELETE FROM ai_group_schema_migrations WHERE component=%s",
+                    (REPLAY_MIGRATION_COMPONENT,),
+                )
         cls.connection.commit()
         cls.store = PostgreSQLWorkloadCredentialReplayStore(cls.connection)
-        cls.connection.commit()
+        if cls.connection.info.transaction_status != 0:
+            raise AssertionError("migration runner must return the connection idle")
 
     @classmethod
     def tearDownClass(cls):
         with cls.connection.cursor() as cur:
             cur.execute("DROP TABLE IF EXISTS workload_credential_replays CASCADE")
+            if cur.execute("SELECT to_regclass('ai_group_schema_migrations')").fetchone()[0]:
+                cur.execute(
+                    "DELETE FROM ai_group_schema_migrations WHERE component=%s",
+                    (REPLAY_MIGRATION_COMPONENT,),
+                )
             cur.execute("DROP FUNCTION IF EXISTS reject_workload_replay_cleanup()")
         cls.connection.commit()
         cls.connection.close()
@@ -77,23 +94,79 @@ class PostgreSQLWorkloadCredentialReplayStoreTests(unittest.TestCase):
             self.assertEqual(cur.fetchone()[0], 0)
         self.connection.commit()
 
-    def test_constructor_schema_initialization_joins_and_does_not_commit_caller_transaction(self):
+    def test_constructor_applies_checksummed_migration_and_returns_idle(self):
+        self.assertEqual(self.connection.info.transaction_status, 0)
+        with self.connection.cursor() as cur:
+            row = cur.execute(
+                """SELECT version,name,checksum FROM ai_group_schema_migrations
+                   WHERE component=%s""",
+                (REPLAY_MIGRATION_COMPONENT,),
+            ).fetchone()
+        self.assertEqual(row[0:2], (1, "baseline_workload_credential_replays"))
+        self.assertEqual(len(row[2]), 64)
+
+    def test_constructor_verifies_but_does_not_apply_inside_caller_transaction(self):
         with self.connection.cursor() as cur:
             cur.execute("DROP TABLE workload_credential_replays")
+            cur.execute(
+                "DELETE FROM ai_group_schema_migrations WHERE component=%s",
+                (REPLAY_MIGRATION_COMPONENT,),
+            )
         self.connection.commit()
-        class RollbackSchemaInitialization(Exception):
-            pass
-        with self.assertRaises(RollbackSchemaInitialization):
+        with self.assertRaises(SchemaMigrationNotApplied):
             with self.connection.transaction():
                 PostgreSQLWorkloadCredentialReplayStore(self.connection)
-                self.assertEqual(self.connection.info.transaction_status, 2)  # INTRANS
-                raise RollbackSchemaInitialization()
         with self.connection.cursor() as cur:
-            cur.execute("SELECT to_regclass('public.workload_credential_replays')")
+            cur.execute("SELECT to_regclass('workload_credential_replays')")
             self.assertIsNone(cur.fetchone()[0])
         self.connection.commit()
         self.store = PostgreSQLWorkloadCredentialReplayStore(self.connection)
+
+    def test_constructor_verifies_applied_migration_inside_caller_transaction(self):
+        with self.connection.transaction():
+            PostgreSQLWorkloadCredentialReplayStore(self.connection)
+            self.assertEqual(self.connection.info.transaction_status, 2)  # INTRANS
+        self.assertEqual(self.connection.info.transaction_status, 0)
+
+    def test_existing_legacy_table_is_adopted_only_after_exact_schema_verification(self):
+        self.assertEqual(self.connection.info.transaction_status, 0)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "DELETE FROM ai_group_schema_migrations WHERE component=%s",
+                (REPLAY_MIGRATION_COMPONENT,),
+            )
         self.connection.commit()
+        self.store = PostgreSQLWorkloadCredentialReplayStore(self.connection)
+        with self.connection.cursor() as cur:
+            row = cur.execute(
+                """SELECT version,name FROM ai_group_schema_migrations
+                   WHERE component=%s""",
+                (REPLAY_MIGRATION_COMPONENT,),
+            ).fetchone()
+        self.assertEqual(row, (1, "baseline_workload_credential_replays"))
+
+    def test_incompatible_existing_table_is_not_recorded_as_applied(self):
+        with self.connection.cursor() as cur:
+            cur.execute("DROP TABLE workload_credential_replays")
+            cur.execute(
+                "DELETE FROM ai_group_schema_migrations WHERE component=%s",
+                (REPLAY_MIGRATION_COMPONENT,),
+            )
+            cur.execute(
+                "CREATE TABLE workload_credential_replays (issuer TEXT, subject TEXT)"
+            )
+        self.connection.commit()
+        with self.assertRaises(SchemaMigrationVerificationError):
+            PostgreSQLWorkloadCredentialReplayStore(self.connection)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM ai_group_schema_migrations WHERE component=%s",
+                (REPLAY_MIGRATION_COMPONENT,),
+            )
+            self.assertEqual(cur.fetchone()[0], 0)
+            cur.execute("DROP TABLE workload_credential_replays")
+        self.connection.commit()
+        self.store = PostgreSQLWorkloadCredentialReplayStore(self.connection)
 
     def test_failed_expiry_cleanup_rolls_back_delete_and_insert(self):
         expired_at = int(time.time()) - 10

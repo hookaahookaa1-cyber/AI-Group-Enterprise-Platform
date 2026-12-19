@@ -550,3 +550,14 @@
 - First line: Further W1 D02 source trace added to PR #1718 §17: `TIAProviderUsageOverrunService` has a named SQLite reference factory, but that factory passes caller-supplied `audit_sink` through unchanged; its test uses an in-memory fake. Direct `appro
 
 <!-- activity-event:comment:7858342187 -->
+
+## 2026-12-19T01:27:21.309Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 84d10613a4641b6dd245e917c31d0f5b7777f736
+- Base: main
+- Merged: false
+- Merge commit: 980eea91f5937adbfc41957d9bdc40bd7dd0cfe8
+
+<!-- activity-event:pull_request:synchronize:5917192650:84d10613a4641b6dd245e917c31d0f5b7777f736 -->

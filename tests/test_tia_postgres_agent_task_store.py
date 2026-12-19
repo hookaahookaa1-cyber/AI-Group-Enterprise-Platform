@@ -163,6 +163,8 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         # Expiry is classified UNKNOWN and moved to review, never reissued.
         leases = self.store.claim(now=self.now + timedelta(seconds=21))
         self.assertEqual(leases, ())
+        # The claim transaction itself must leave the shared connection idle.
+        self.assertEqual(0, self.connection.info.transaction_status)
         stored = self.store.get(self.task.task_id)
         self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
         self.assertEqual(stored.last_error, "LEASE_EXPIRED_OUTCOME_UNKNOWN")
@@ -171,7 +173,6 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             [event.event_type for event in events],
             ["claimed", "lease_expired_outcome_unknown"],
         )
-        self.assertEqual(0, self.connection.info.transaction_status)
 
     def test_expired_lease_moves_to_review_not_pending(self):
         self.store.enqueue(self.task, now=self.now)

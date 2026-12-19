@@ -4243,3 +4243,12 @@ The Owner has directed that work should not stop solely because an independent r
 - Exact-head TIA DB2-L AST Census run **50503812331: SUCCESS**; Project Activity Ledger run **50503812299: SUCCESS**.
 - This increment strengthens only two branches of the existing in-memory WP-2 validator. It does not pass CAP-001–CAP-024, prove persistent referential integrity, authorization, audit, idempotency, recovery, D07 integration or operational pilot acceptance.
 - PR #1750 remains an open Draft D02 design worksheet. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains gated.
+
+
+## 23.7 W1 PostgreSQL denial commit-ack-loss characterization — 2026-12-19
+
+- PR #1754 merged as `1da242668607f3bb76317f215cbe253302ea9181`; exact test head: `6b3e5374181cd9e7c92655557f1d8b804bd85ae2`.
+- Adds `test_workload_principal_and_assignment_denial_commit_ack_loss_preserve_unknown_outcomes` in `tests/test_postgres_foundation_workforce_repository.py`. It characterizes commit-then-lost-ack for `identity.workload.authentication.denied` (non-virtual principal) and `identity.workload.assignment.denied` (no exact active role/scope assignment).
+- For both denial paths, the test verifies the caller receives `psycopg.OperationalError`, the replay marker is durable exactly once, the expected denial event tuple is durable, no identity session is created, and the connection returns idle.
+- Exact-head PostgreSQL Persistence Conformance run **50506987806: SUCCESS**; Final Enterprise Batch run **50506987875: SUCCESS**; TIA DB2-L AST Census run **50506987861: SUCCESS**; Project Activity Ledger run **50506987855: SUCCESS**.
+- Test-only increment. It does not implement typed UNKNOWN, same-identity read-back/recovery, process-loss recovery, quarantine/incident workflow, retry changes, or D01 acceptance. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains gated.

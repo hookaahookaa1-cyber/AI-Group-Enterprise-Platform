@@ -6613,3 +6613,13 @@
 - First line: PR #1756 now has the corrected WA-10–WA-12 crosswalk at head `68848778dd86871fa1174523c7654cbdfb4211b2`: WA-10 D01 UNKNOWN/hold/incident operations (including why current trusted incident/inbox creation is insufficient); WA-11 D04 lifecycle
 
 <!-- activity-event:comment:7871071153 -->
+
+## 2026-12-19T17:01:41.612Z — PR #1756 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1756#issuecomment-7871070688
+- First line: Corrected the WA-10–WA-12 section labels to match the matrix rows, then added the D04 lifecycle and source-specific Architecture/Security evidence. Current head: `68848778dd86871fa1174523c7654cbdfb4211b2`. WA-10 is the D01 UNKNOWN/hold/inci
+
+<!-- activity-event:comment:7871070688 -->

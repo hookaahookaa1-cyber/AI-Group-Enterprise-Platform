@@ -11,7 +11,9 @@ on:
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "src/tia/requests/**"
       - "src/tia/commercial_context/**"
-      - "tests/test_tia_commercial_context.py"
+      - "src/tia/capabilities/**"
+      - "src/tia/intake/**"
+      - "src/tia/provenance/**"
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"
       - "src/tia/application.py"
@@ -20,6 +22,12 @@ on:
       - "src/ai_group_api/tia_requests.py"
       - "src/ai_group_api/tia_reporting.py"
       - "tests/test_tia_trade_requests.py"
+      - "tests/test_tia_commercial_context.py"
+      - "tests/test_tia_capabilities.py"
+      - "tests/test_tia_intake.py"
+      - "tests/test_tia_wp2_wp3_domain_integration.py"
+      - "tests/test_tia_provenance.py"
+      - "tests/test_tia_progressive_requirements.py"
       - "tests/test_api_tia_requests.py"
       - "tests/test_tia_operational_analysis_engine.py"
       - "tests/test_tia_operational_assessment_orchestration.py"
@@ -32,12 +40,13 @@ on:
       - feat/tia-operational-orchestration-reporting
       - feat/tia-end-to-end-operational-acceptance
       - ci/tia-operational-acceptance-tests
-      - docs/tia-wp4-commercial-structure-decision-options-2026-12-18
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
       - "src/tia/requests/**"
       - "src/tia/commercial_context/**"
-      - "tests/test_tia_commercial_context.py"
+      - "src/tia/capabilities/**"
+      - "src/tia/intake/**"
+      - "src/tia/provenance/**"
       - "src/tia/analysis/**"
       - "src/tia/reporting/**"
       - "src/tia/application.py"
@@ -46,6 +55,11 @@ on:
       - "src/ai_group_api/tia_requests.py"
       - "src/ai_group_api/tia_reporting.py"
       - "tests/test_tia_trade_requests.py"
+      - "tests/test_tia_commercial_context.py"
+      - "tests/test_tia_capabilities.py"
+      - "tests/test_tia_intake.py"
+      - "tests/test_tia_wp2_wp3_domain_integration.py"
+      - "tests/test_tia_provenance.py"
       - "tests/test_api_tia_requests.py"
       - "tests/test_tia_operational_analysis_engine.py"
       - "tests/test_tia_operational_assessment_orchestration.py"
@@ -78,8 +92,13 @@ jobs:
         run: |
           python -m pytest -v \
             tests/test_tia_application.py \
+            tests/test_tia_provenance.py \
+            tests/test_tia_capabilities.py \
+            tests/test_tia_intake.py \
+            tests/test_tia_wp2_wp3_domain_integration.py \
             tests/test_tia_commercial_context.py \
             tests/test_tia_trade_requests.py \
+            tests/test_tia_progressive_requirements.py \
             tests/test_api_tia_requests.py \
             tests/test_tia_operational_analysis_engine.py \
             tests/test_tia_operational_assessment_orchestration.py \

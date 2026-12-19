@@ -1,6 +1,7 @@
 """Focused tests for the non-persistent WP-3 intake domain slice."""
 
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.capabilities import GeographyPrecision
@@ -296,7 +297,7 @@ class IntakeReferenceValidationTests(unittest.TestCase):
 
     def test_direct_counterparty_evidence_must_match_a_signal_counterparty(self):
         direct = signal(origin_kind=IntakeOriginKind.DIRECT_COUNTERPARTY)
-        mismatched = linked_evidence(subject_id="CP-OTHER")
+        mismatched = replace(linked_evidence(), subject_id="CP-OTHER")
         with self.assertRaises(IntakeReferenceError):
             validate_intake_signal_references(
                 direct, counterparties=(linked_counterparty(),),

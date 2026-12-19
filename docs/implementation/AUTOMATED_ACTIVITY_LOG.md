@@ -2256,3 +2256,14 @@
 - Merge commit: 4e6b0d7de2b4dcf72f0d14f65a158029147ab88b
 
 <!-- activity-event:pull_request:edited:5914770743:32c61dbf047ebb3bfe57e4848e53bdbe6778578a -->
+
+## 2026-12-19T02:00:43.275Z — PR #1715 ready_for_review: fix(tia): preserve request geography boundary in WP-1 requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 32c61dbf047ebb3bfe57e4848e53bdbe6778578a
+- Base: main
+- Merged: false
+- Merge commit: 4e6b0d7de2b4dcf72f0d14f65a158029147ab88b
+
+<!-- activity-event:pull_request:ready_for_review:5914770743:32c61dbf047ebb3bfe57e4848e53bdbe6778578a -->

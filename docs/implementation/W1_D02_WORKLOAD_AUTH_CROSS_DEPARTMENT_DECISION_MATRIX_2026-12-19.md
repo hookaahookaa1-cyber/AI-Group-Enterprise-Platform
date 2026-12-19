@@ -100,3 +100,87 @@ For the current workload producer:
 - `docs/implementation/D01_W1_EC01_EC04_OPERATIONAL_REVIEW.md` and `docs/implementation/D01_W1_AUDIT_ACKNOWLEDGEMENT_QUARANTINE_INCIDENT_STATE_MODEL_DRAFT.md` — D01 operational principles and open dependencies.
 - `docs/implementation/W1_D02_WORKLOAD_AUTH_DENIAL_IDENTITY_RECEIPT_RECOVERY_DESIGN_DRAFT_2026-12-19.md` — source-specific D02 draft and test crosswalk.
 - `docs/implementation/W1_CROSS_DEPARTMENT_CLOSURE_GATE_REGISTER_2026-12-08.md` — W1 closure gates (reconcile its AD-040 line with later DEC-GROUP-003 before use).
+
+
+## 8. WA-01–WA-05 current-main source evidence crosswalk (19 December 2026)
+
+**Evidence baseline:** current `main` at `4ff6037e098066cb88e7411752ecf507cbccf4a2`. Source inspection only. This section records observable implementation and the exact remaining contract decisions; it does not select an identity option or authorize code changes.
+
+### 8.1 WA-01 — Attempt identity before replay side effect
+
+**Observed source**
+- `WorkloadIdentityBoundary.authenticate()` delegates to `AuthenticationBoundary`; the bounded verifier first validates claims and calls `replay_store.consume(issuer, subject, credential_id, expires_at)` before the internal identity binding is resolved. See `src/group_foundation/trusted_identity.py:663-693, 696-715`.
+- PostgreSQL replay storage has a unique key on `(issuer, subject, credential_id)`; `consume()` owns an independent transaction and returns a Boolean. See `src/group_foundation/postgres_trusted_identity.py:77-119`.
+- A random session ID is created only after successful claim verification and identity resolution. There is no observed caller-visible attempt handle persisted before replay consumption, nor a durable mapping from the consumed replay tuple to a later authentication attempt, audit event or session.
+
+**Disposition**
+- The replay tuple is a credential-replay key, not automatically an authentication-attempt identity. It is not evidence of an attempt handle that survives a lost acknowledgement and can safely recover the original result.
+- Options A–D remain unselected. Do not promote the credential replay tuple, a credential digest, or the later session ID into the D02 attempt identity without D04 minimization, D05 provenance and Architecture/Security review.
+- Required proof before implementation: pre-side-effect stable handle; binding to the intended principal/role/scope without storing raw credential material; same-identity lookup after lost acknowledgement and process restart; conflict and incomplete-lookup outcomes.
+
+### 8.2 WA-02 — Credential binding and minimization
+
+**Observed source**
+- `VerifiedIdentityClaims` contains issuer, subject, audience, issued/expiry times, optional not-before/nonce and credential ID (`src/group_foundation/trusted_identity.py:22-31`).
+- The bounded workload verifier requires non-empty issuer, subject, audience and credential ID; checks issuer/audience, time bounds and maximum lifetime; then passes issuer, subject, credential ID and expiry to replay storage (`trusted_identity.py:663-693`).
+- The PostgreSQL replay table stores issuer, subject, credential ID and expiry only; this is not raw credential persistence (`postgres_trusted_identity.py:24-34, 90-119`). The inspected path does not persist the raw credential, nonce, complete claims payload or a credential digest in that replay table.
+
+**Disposition**
+- The source shows a minimal replay key relative to the verified claims object, but it does not itself establish D04 sensitivity labels, named data ownership, retention, legal hold, deletion, archival, residency or history/export permission.
+- Do not add raw credential/token/signature/provider payload, credential digest, extra claims, or a new correlation field by default. Any additional metadata needs a documented purpose, minimization rationale and explicit D04/D05/Architecture-Security disposition.
+- Issuer/subject/credential ID remain identity-bearing values; their use in a durable attempt/event key requires privacy and retention review, not just technical availability.
+
+### 8.3 WA-03 — Per-action stable event identity and append path
+
+**Observed source**
+- `FoundationApplication.authenticate_virtual_agent()` creates four separate random event IDs at the point each event is constructed: FND-039 failure (line 220), FND-040 principal denial (239), FND-041 assignment denial (263), and FND-042 success (282), all using `uuid4().hex` (`src/group_foundation/application.py:208-289`).
+- The three denial/failure branches call `_append_audit_in_transaction()`, which calls legacy `repository.append_audit()`; the success branch writes session plus audit through `repository.append_audit()` inside a repository transaction.
+- The PostgreSQL audit adapter separately exposes typed `append_audit_once()` and exact event lookup (`src/group_foundation/postgres_audit_store.py:150-249`), but this producer does not call those APIs.
+
+**Disposition**
+- A new random event ID on each invocation is not stable same-event identity across retry/restart. A typed adapter capability elsewhere in the repository is not proof of producer wiring.
+- Do not implement event-ID derivation or producer migration until D02 chooses the attempt identity and immutable per-action event mapping, and defines caller-owned versus adapter-owned transaction semantics.
+- FND-042 success remains distinct from denial recovery: session creation and success audit share one repository transaction, while replay consumption was already committed separately. The existing commit-then-lost-ack test proves an UNKNOWN caller outcome, not same-attempt recovery.
+
+### 8.4 WA-04 — Actor, resource and scope provenance
+
+| D05 row | Current source values | Boundary that remains open |
+|---|---|---|
+| FND-039 | Actor `SYSTEM`; resource `workload_credential / credential_attempt`; scope `identity:workload`; outcome `denied`. | Credential/replay/binding failure remains distinct from principal and assignment denial. No raw credential metadata is justified by this row. |
+| FND-040 | Actor `SYSTEM`; resource `workload_identity / principal_id`; scope `employee:employee_id`; outcome `denied`. | Employee scope is an identity reference, not Group/Company/Business organizational scope. |
+| FND-041 | Actor `employee_id`; resource `workload_identity / principal_id`; scope `business:scope.business_id`; outcome `denied`. | Exact Business-scope resolution and actor metadata minimization remain subject to D05/D04; no inferred parent/child scope is permitted. |
+| FND-042 | Actor `employee_id`; resource `workload_identity / principal_id`; scope `employee:employee_id`; outcome `authenticated`. | Success provenance is not interchangeable with assignment/business authorization evidence. |
+
+D05 EC-01 row-level disposition records FND-039–FND-042 as `WITNESS_REQUIRED`. That is policy eligibility/requirement, not live witness coverage, exact technical mapping approval or permission to add metadata. Source actor/resource/scope expressions are observations only; actor inclusion in witness metadata requires D05 justification and D04 minimization. See `W1_D05_FOUNDATION_PRODUCER_ACTION_ROW_LEVEL_DISPOSITION_2026-12-08.md` and `W1_D05_EC01_IDENTITY_AUDIT_DECISION.md`.
+
+### 8.5 WA-05 — Immutable content and minimum witness metadata
+
+**Observed source**
+- The producer supplies event ID, actor, action, resource type/ID, scope key, outcome and bounded reason text for the denial/failure branches; success omits a reason.
+- The audit adapter's typed append computes a content fingerprint and performs exact event lookup/content comparison before returning a typed status. This capability is adapter-level and not used by this workload-auth producer.
+- D04 accepts records/provenance and minimization objectives with conditions, while lifecycle decisions remain open. D04 requires minimal accountability/provenance metadata and prohibits duplicating full evidence, commercial, provider, tool or secret payloads into audit metadata.
+
+**Disposition**
+- No new universal envelope, witness bridge, payload capture, actor field expansion, digest, retention period, deletion rule, legal hold, archival or history/export permission is approved by this crosswalk.
+- The exact immutable field set and canonical equality contract for each of FND-039–FND-042 must be selected in the source-specific D02 contract and reviewed by D04/D05/Architecture-Security before implementation.
+- A filtered history query or missing row is not proof of authoritative absence; GAP-06 source identity and GAP-07 complete-history enumeration remain separate proof obligations.
+
+### 8.6 Test evidence crosswalk and limits
+
+Current-main PostgreSQL tests include:
+- `test_workload_credential_validation_denial_audit_failures_preserve_replay_state`
+- `test_workload_auth_rejects_unmapped_subject_and_persists_failure_audit`
+- `test_workload_denial_audit_commit_ack_loss_leaves_durable_denial_but_unknown_caller`
+- `test_workload_principal_and_assignment_commit_ack_loss_preserve_unknown_outcomes` (merged PR #1754)
+- `test_workload_auth_denial_audit_failure_preserves_replay_but_surfaces_sink_error`
+- `test_workload_principal_and_assignment_audit_failures_preserve_replay`
+- `test_workload_auth_commit_ack_loss_leaves_caller_outcome_unknown_without_blind_replay`
+- `test_workload_success_audit_failure_rolls_back_session_but_keeps_replay_marker`
+
+These characterize selected failure, rollback, replay-preservation and commit-ack-loss behaviors. They do **not** prove a stable pre-replay attempt identity, typed producer append wiring, stable per-action event IDs, authoritative same-attempt absence, same-attempt session recovery, restart recovery, live witness coverage, complete history, or W1/DB2-L acceptance.
+
+### 8.7 WA-01–WA-05 recommendation (not an approval)
+
+Proceed with contract selection, not source modification. Keep attempt identity separate from credential replay identity, invocation identity, event identity and session identity. Require the chosen attempt handle to exist before replay side effects, be bound to immutable intended operation context, and support exact same-identity recovery without persisting credential secrets. Define each action's event ID and immutable content only after the identity and transaction ownership decisions are accepted. Preserve FND-039/FND-040/FND-041 distinctions and FND-042 success atomicity; map actor/resource/scope against exact D05 rows and D04 minimization. Then obtain source-specific Architecture/Security review, D01 operational disposition and Owner gate acceptance before implementation.
+
+**Non-authorization:** this section is documentation-only source reconciliation. No code, test, schema, API, permission, credential, provider, replay/session, retention, witness, incident, runtime, deployment or production change is made or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

@@ -387,3 +387,40 @@ These are source-contract findings only. They do not change the controlling D05 
 | Handoff | Handoff state + sink call occur inside supplied UoW; handoff/task/contract connections checked, sink not checked. | Business handoff ID/idempotency key/correlation do not define per-transition audit identity; no typed receipt/read-back or ambiguous-outcome recovery. | NOT INCLUDED |
 
 For all three sources, current code/tests provide bounded local transaction/fake-sink evidence only. They do not establish production composition, durable append, exact committed acknowledgement, source restart recovery, or GAP-07 complete-history enumeration. No source may be bridged into EC-07 without a separate exact D05 disposition. GAP-06 and GAP-07 remain OPEN.
+
+## 14. WorkloadExchange / EC-01 candidate — issuer uncertainty and audit boundary
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`; source blob `92ed9de35325c77d465102eb2a10577815f050ec`, focused test blob `416b6878577e18ea3fe50755d38eb03b5e9782e2`. This is a bounded source/test trace, not a new D05 decision.
+
+### 14.1 Production reference exchange boundary
+
+- `CloudRunWorkloadCredentialExchange.exchange()` verifies bootstrap claims, requires a credential replay identifier, consumes the replay marker, resolves an Owner-provisioned registration, and validates active state plus exact external/internal issuer and subject binding before calling the internal issuer.
+- Pre-issuer failures attempt a `denied` audit record. If that append fails, the primary exchange error is preserved with a bounded diagnostic note.
+- Issuer invocation is deliberately outside the denial-catching block. An issuer exception, malformed/empty result, or post-issue `issued` audit failure is not relabeled `denied`; issuance may already have committed and the outcome must remain uncertain.
+- The production `InternalWorkloadCredentialIssuer.issue(...)` contract accepts issuer, subject, audience and lifetime only. The production `WorkloadExchangeAuditSink.record(...)` accepts outcome, internal subject and reason code only. Neither contract carries a stable issuance request ID, immutable claims fingerprint, issuer receipt, typed audit acknowledgement or status/read-back handle.
+- The SQLite registration store is an identity-binding/status store, not an issuance ledger. The replay marker is consumed before issuer invocation and is not atomically linked to an issuance intent or issuer side effect. It therefore cannot prove whether an issuer committed when the response was lost.
+- The exchange constructor checks that required collaborators are non-null, but does not prove a concrete durable audit sink, transaction participation, independent failure domain or production composition.
+
+### 14.2 Focused tests and test-only choreography
+
+The production-reference focused tests cover normal issuance, bootstrap replay rejection, inactive/unknown registration, issuer exception, malformed issuer result, post-issue audit failure and denial-audit failure preserving the primary error. They use fake collaborators and do not prove production durability.
+
+The same test module defines an explicitly test-only idempotent issuer/coordinator with:
+- stable request ID + immutable claims fingerprint;
+- same-ID/different-fingerprint conflict;
+- concurrent same-ID single creation;
+- status values NOT_FOUND_AUTHORITATIVE, PENDING, ISSUED, OUTCOME_UNKNOWN and terminal states;
+- commit-then-lost-response reconciliation using the same request;
+- no create/retry while status is PENDING or OUTCOME_UNKNOWN, and no re-delivery for terminal states.
+
+These tests demonstrate a useful *desired contract shape* only. The fake issuer, status operation, coordinator and request model are not imported by `src/`, are not wired to `CloudRunWorkloadCredentialExchange`, and do not establish production idempotency, issuer status authority, safe bearer recovery, audit acknowledgement or restart recovery at a real composition boundary.
+
+### 14.3 GAP-06 / GAP-07 and D05 disposition
+
+- GAP-06 remains unproven for this source: no production issuance-intent identity, immutable claim binding, issuer receipt/status lookup, durable audit sink, typed append acknowledgement, exact committed read-back or real lost-ack recovery.
+- D01 UNKNOWN handling remains applicable: issuer timeout, malformed response after possible side effect, unavailable status and post-issue audit failure are not authoritative non-issuance. No blind fresh issuance or replacement identity is permitted; retain UNKNOWN/quarantine pending approved same-identity evidence and authorization.
+- GAP-07: no complete-history enumeration contract for this source's exchange/audit outcomes was found in the inspected production boundary. The fake issuer's point status lookup is not a complete-history snapshot/cursor/high-water/count/root/terminal proof.
+- D05 remains controlling: **WorkloadExchangeAuditSink is DEFERRED — candidate EC-01 only**. EC-01 class approval does not include this exact source/action automatically. Exact producer/action/actor/principal/scope/outcome/acknowledgement mapping and concrete sink evidence remain prerequisites. No inclusion or exclusion decision is made here.
+- D04 minimization and D05 source mapping must be reviewed before defining any new claims fingerprint or additional audit metadata. Do not infer that a claims fingerprint or credential bearer belongs in the audit stream.
+
+**Disposition:** candidate EC-01 remains deferred; GAP-06/GAP-07 remain OPEN. No issuer API, idempotency store, status endpoint, sink, event schema, credential/bearer storage, permission, provider, retry, replay, restore or production change is authorized.

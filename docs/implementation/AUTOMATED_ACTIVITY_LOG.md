@@ -4170,3 +4170,14 @@
 - `3c1463aa5e47` test(tia): reject unregistered report lineage sources
 
 <!-- activity-event:push:3c1463aa5e47bef92635e6c813dfd6fbcd154252 -->
+
+## 2026-12-19T02:43:42.407Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3c1463aa5e47bef92635e6c813dfd6fbcd154252
+- Base: main
+- Merged: false
+- Merge commit: 9156e7ec1b4e1d65fb02c120a1fcddf4f7c14d1d
+
+<!-- activity-event:pull_request:synchronize:5914232247:3c1463aa5e47bef92635e6c813dfd6fbcd154252 -->

@@ -987,3 +987,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/foundation-workload-replay-checksummed-migration-2026-12-19:71a39e555bb3cc55113163a187eaf6976ca6d067 -->
+
+## 2026-12-19T01:39:30.437Z — Push to refs/heads/tia/foundation-workload-replay-checksummed-migration-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1fd83c11ab8` fix(foundation): delegate replay schema ownership to migration runner
+
+<!-- activity-event:push:a1fd83c11ab85750f288b65a874fce76a2e4f599 -->

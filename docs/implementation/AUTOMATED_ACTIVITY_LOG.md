@@ -897,3 +897,14 @@
 - `eabab4c206fe` docs(db2l): record exact postgres auth test result
 
 <!-- activity-event:push:eabab4c206febc786b5fb19630aac00ed7823365 -->
+
+## 2026-12-19T01:35:02.527Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eabab4c206febc786b5fb19630aac00ed7823365
+- Base: main
+- Merged: false
+- Merge commit: e1c6efb55a4ee7c00a8a2384f42f1d302f011d71
+
+<!-- activity-event:pull_request:synchronize:5917192650:eabab4c206febc786b5fb19630aac00ed7823365 -->

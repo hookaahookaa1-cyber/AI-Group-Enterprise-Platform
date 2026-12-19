@@ -91,16 +91,21 @@ class IntakeTransitionIntent:
             self.to_status, IntakeSignalStatus
         ):
             raise ValueError("transition statuses must be IntakeSignalStatus values")
+        if self.to_status not in _ALLOWED_TRANSITIONS[self.from_status]:
+            raise ValueError("transition intent must describe an allowed lifecycle transition")
         if not isinstance(self.evidence_ids, tuple):
             raise ValueError("evidence_ids must be a tuple")
         if any(not isinstance(item, str) or not item.strip() for item in self.evidence_ids):
             raise ValueError("evidence_ids must contain non-empty references")
         if len(set(self.evidence_ids)) != len(self.evidence_ids):
             raise ValueError("evidence_ids must be unique")
-        if self.handoff_reference is not None and (
-            not isinstance(self.handoff_reference, str) or not self.handoff_reference.strip()
-        ):
-            raise ValueError("handoff_reference must be non-empty text when provided")
+        if self.to_status in {IntakeSignalStatus.EVIDENCE_REVIEW, IntakeSignalStatus.READY_FOR_D07_REVIEW} and not self.evidence_ids:
+            raise ValueError("evidence review and D07 hand-off intents require evidence references")
+        if self.to_status == IntakeSignalStatus.READY_FOR_D07_REVIEW:
+            if not isinstance(self.handoff_reference, str) or not self.handoff_reference.strip():
+                raise ValueError("D07 hand-off intent requires a prepared hand-off reference")
+        elif self.handoff_reference is not None:
+            raise ValueError("handoff_reference is valid only for READY_FOR_D07_REVIEW")
 
 
 def transition_signal(

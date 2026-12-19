@@ -888,3 +888,53 @@ This is not a proposal to expose issuer/subject/credential identifiers to caller
 R1/R2 remain unselected. R3 does not close the replay-to-binding crash window. R4 does not satisfy pre-side-effect caller identity and raises unapproved correlation concerns. Expired replay absence is not authoritative attempt absence. The T2 design remains incomplete until D02 selects a same-transaction binding shape, D04 approves its lifecycle, and tests prove commit-ack loss, process restart, expiry, concurrency, cross-attempt conflict and authoritative lookup completeness for both SQLite reference and PostgreSQL adapters.
 
 No schema, migration, API, credential linkage, retention, replay behavior, tests or runtime change is authorized. WA-01/WA-04 and W1 remain OPEN.
+
+
+## 21. B0 source reconciliation — existing TIA worker attempt identity
+
+**Question:** Can the existing TIA worker task-attempt identity serve as the B0 workload-auth attempt handle without adding a second attempt registry?
+
+### 21.1 Source facts on current `main`
+
+The current TIA task subsystem already creates a durable attempt identity for policy-bound worker claims:
+
+1. `AgentTaskStore.claim()` creates a fresh `attempt_id` while holding the task-store claim transaction, writes it to `tia_agent_tasks.last_attempt_id`, appends the `claimed` attempt event, commits, and returns it in `AgentTaskLease` (SQLite `src/tia/agents/task_store.py:537-701`). The PostgreSQL implementation follows the same shape: it creates the token/attempt pair, updates `last_attempt_id`, appends the event and returns the lease from its transaction (`src/tia/agents/postgres_task_store.py:191-343`).
+2. The task store exposes `get(task_id)`, `is_attempt_current(task_id, worker_id, attempt_id, fencing_generation)` and bounded `list_attempt_events(task_id, attempt_id, limit)`. The attempt-event stream includes claim and lifecycle events; the SQLite reference schema prevents event UPDATE/DELETE. The task row retains only the latest `last_attempt_id`; history is separate.
+3. `TIAAgentWorker` passes `lease.worker_id`, `lease.attempt_id` and the fencing generation into `AgentExecutionService.execute()` (`src/tia/agents/worker.py:187-190`). The execution service performs worker-specific authorization before constructing `AgentExecutionContext` (`src/tia/agents/execution.py:86-160`).
+4. The current worker authorizer receives only `task`, `role` and `worker_id`; it obtains the worker credential and calls `FoundationApplication.authenticate_virtual_agent(credential, role_id, scope)`. Neither the worker `attempt_id` nor the fencing generation is passed through this call today (`src/tia/agents/foundation_authorizer.py:78-134`; Foundation API in `src/group_foundation/application.py`).
+5. PostgreSQL's task claim transaction and the task attempt-history stream are durable database records, but the current public task-store API does not define a typed, caller-correlated claim receipt or exact reconciliation operation for a claim whose COMMIT acknowledgement was lost.
+
+### 21.2 B0 conclusion
+
+The existing worker `attempt_id` is a **credible source for a B0 candidate handle after a lease has been successfully returned to the worker**. It is generated and committed before worker-specific Foundation authentication starts, and it already flows through the TIA execution path. This is stronger than inventing an unrelated per-authentication UUID and avoids proposing a parallel task-attempt registry for the normal worker path.
+
+It is **not yet a complete B0 recovery contract**:
+
+- The ID is generated inside `claim()`, not supplied by a caller before the claim transaction. If claim COMMIT succeeds but its acknowledgement/response is lost, the caller may know the task ID but not which newly generated attempt ID or claim token belongs to its invocation.
+- `last_attempt_id` is mutable on a later claim. Attempt history preserves prior IDs, but `list_attempt_events` is a bounded history reader, not a typed exact-claim reconciliation contract; a task ID alone does not safely identify one concurrent claimant's lost response.
+- A later lease expiry/reclaim creates a new attempt and increments the fencing generation. The earlier attempt becomes stale; its ID must not be silently rebound to the new lease or used to authorize a delayed Foundation outcome.
+- Existing `authenticate_virtual_agent()` has no attempt parameter, no attempt-aware session/audit association and no same-attempt session recovery. Merely threading `attempt_id` into the authorizer would not solve stable semantic event identity, replay binding, transaction ownership or success-session commit-ack recovery.
+- The task attempt history is an execution lifecycle stream, not a substitute for D02 exact-event lookup, GAP-07 complete-history/witness proof, or D01 UNKNOWN hold/release operations.
+
+### 21.3 Candidate boundary for review — not selected
+
+Carry the existing `AgentTaskLease.attempt_id` as the **candidate** workload-auth attempt handle only for policy-bound worker execution where the lease has been durably returned. Keep task ID, attempt ID, worker ID, fencing generation, credential replay identity, semantic audit event ID, Foundation session ID and transaction receipt distinct.
+
+For the lost-claim-ack window, D02 must decide whether the task store can expose a caller-correlated claim intent/receipt using an already-governed task identity, or whether the caller must treat an unacknowledged claim as UNKNOWN until an authoritative task-store reconciliation resolves it. Do not infer the correct attempt from “latest attempt” under concurrency, do not reuse the task idempotency key as an auth attempt ID without D02/D04 approval, and do not mint a replacement auth attempt after an ambiguous claim.
+
+If the existing task-attempt stream is reused, D02 must define the exact binding from task + attempt + worker + fencing generation to the auth envelope and its terminal status; D04 must approve the minimum retained linkage and lifecycle; D05 must approve actor/resource/scope semantics; D01 must define operational UNKNOWN handling; Architecture/Security must review concurrency, cross-namespace disclosure, lease expiry, restore and authoritative read semantics.
+
+### 21.4 Required proof before implementation
+
+- Claim COMMIT acknowledgement loss, response loss and process restart, including two concurrent workers claiming the same task.
+- Exact reconciliation of the same claim without returning a claim token or disclosing another worker's attempt.
+- Lease expiry/reclaim while Foundation authentication or its audit transaction is unresolved; stale attempt must not complete or create a session.
+- End-to-end propagation of the exact attempt handle into Foundation authentication, stable semantic event IDs, replay binding, session recovery and typed final receipt.
+- SQLite reference and PostgreSQL parity, transaction ownership and connection-idle assertions.
+- Retention/cleanup/restore behavior for task attempt history and workload-auth recovery evidence; bounded listing must never be treated as authoritative absence.
+
+### 21.5 Disposition
+
+**B0 candidate found, contract incomplete.** Reuse of the existing TIA worker attempt ID is preferred for further review over a second task-attempt registry, but it is not selected or authorized. It solves the pre-auth identity gap only after successful lease delivery; it does not solve lost claim acknowledgement or any later D02/D01 recovery gap. No source, tests, schema, migration, API, credential, replay, retention, runtime, permission, incident/hold, deployment or production change is made or authorized by this analysis. No tests were run for this documentation-only reconciliation.
+
+Companion: `W1_D02_WORKLOAD_AUTH_B0_EXISTING_TIA_ATTEMPT_ID_RECONCILIATION_2026-12-19.md`.

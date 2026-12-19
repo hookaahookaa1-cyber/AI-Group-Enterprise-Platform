@@ -486,13 +486,13 @@ The successful authentication integration test previously called `self.connectio
 
 Draft PR #1719 (`f98b0f590b3d0451ef84b26e091371504629e6eb`) changes standalone binding reads to own/close a read transaction when idle and to participate without closing a caller-owned transaction when one is active. Its tests require idle return, fresh-connection visibility of the session and success audit without a caller commit, and preservation of caller-owned UoW state.
 
-Exact-head results at last check:
-- Push and pull-request Project Activity Ledger: SUCCESS.
-- W1 D05 AST Census: SUCCESS.
-- TIA DB2-L AST Census: SUCCESS.
-- TIA PostgreSQL Persistence Conformance: IN_PROGRESS during the adapter test step.
-- Final Enterprise Batch Acceptance Tests: SKIPPED.
-No PostgreSQL conformance pass is claimed yet. PR #1719 remains Draft/open and the correction is not merged.
+Exact-head results on `f98b0f590b3d0451ef84b26e091371504629e6eb`:
+- TIA PostgreSQL Persistence Conformance run `50425915429`: SUCCESS — **538 passed in 16.27s**.
+- TIA DB2-L AST Census run `50425915458`: SUCCESS.
+- W1 D05 AST Audit Producer Census run `50425915452`: SUCCESS.
+- Push Activity Ledger `50425910062` and pull-request Activity Ledger `50425915413` / `50425926056`: SUCCESS.
+- Final Enterprise Batch Acceptance Tests run `50425915387`: SKIPPED; no enterprise batch pass is claimed.
+PR #1719 remains Draft/open and is not merged. These exact-head tests are bounded CI evidence, not DB2-L/W1 or production acceptance.
 
 ### 14.3 Remaining acceptance limits
 

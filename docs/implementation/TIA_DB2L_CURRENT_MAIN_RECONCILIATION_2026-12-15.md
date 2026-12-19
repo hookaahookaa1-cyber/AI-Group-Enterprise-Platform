@@ -663,3 +663,30 @@ Exact-head validation on `9943f298755902e5c7436b2371dba1f3aeb0b8e2`:
 - PR #1738 injects acknowledgement loss after commit: the denial event is persisted, replay remains, no session is created, but caller still receives a raw persistence exception and cannot identify the event through a returned receipt.
 
 **D01/GAP-06 consequence:** both outcomes fail closed for session creation, but they are different durable states. Without a caller-known stable event/attempt identity and typed receipt/status lookup, the caller cannot distinguish them safely. Do not retry, mint a replacement identity, or infer event absence from the exception. Typed UNKNOWN, same-identity read-back/reconciliation, durable quarantine/incident handling and process-loss recovery remain unimplemented. No production code/schema/API/permission/credential/provider/runtime/deployment change.
+
+
+## 21. Existing Foundation typed-denial receipt pattern versus workload-auth path — design reference only
+
+Current `ScopedAccessMixin` provides an existing internal reference pattern:
+
+- `_append_authorization_audit(event)` calls `repository.append_audit_once(event)` and validates an `AuditAppendReceipt` with schema `tia.foundation.audit-append.v1`, exact event ID, exact content SHA-256, typed status/result code and transaction-reference constraints.
+- COMMITTED is accepted only for an approved committed result code and no transaction reference. STAGED is accepted only when explicitly allowed and the repository declares atomic staged append in the caller-owned UoW with a non-empty transaction reference.
+- `_append_denial_audit(event)` preserves the original `AccessDeniedError` / `RecordNotFoundError`; an unconfirmed receipt produces only a fixed payload-free diagnostic, and logging-handler failures are suppressed.
+
+The workload-auth path in `FoundationApplication` does **not** currently use this helper. It calls `_append_audit_in_transaction(event)`, which wraps `repository.append_audit(event)` in a repository transaction and returns no typed receipt. The PR #1730/#1732/#1734/#1735/#1738 tests show the consequences: append rejection or lost commit acknowledgement can replace the intended AccessDeniedError with a raw persistence exception.
+
+**Important limitation of the reference pattern:** the existing typed denial helper is best-effort diagnostic behavior. It does not create a durable denial-gap record, quarantine the affected identity/scope, create an Operations incident, provide alert delivery, or support restart/process-loss recovery. Its in-memory receipt tests are not proof of PostgreSQL workload-auth conformance.
+
+### D02 proposal questions — no choice made
+
+Before any implementation, D02 should evaluate a source-specific Foundation workload-auth receipt path against these questions:
+
+1. **Identity:** What immutable attempt/event ID is known before append and durably bound to the replay marker without storing bearer credentials or raw token material? No derivation is selected.
+2. **Content:** What exact minimal immutable metadata is fingerprinted, and what canonicalization version applies? Claims fingerprint and credential-linkage fields require D04 review.
+3. **Transaction owner:** Does the denial audit append join the Foundation transaction or own a separate commit? How is this reconciled with the already separate replay-marker commit?
+4. **Receipt:** Which typed statuses/result codes and transaction references are valid? How does a caller distinguish REJECTED from UNKNOWN and COMMITTED-with-lost-response?
+5. **Read-back:** What exact same-identity status/read-back operation is available, and how does it avoid relying on incomplete history enumeration?
+6. **Operations:** What durable quarantine/incident record, alert ownership, escalation, retry limit and restart procedure implement D01's approved UNKNOWN rule?
+7. **Policy:** Which exact D05 action schedule and actor/scope mapping covers each of the three workload-auth denial actions? No wildcard or EC-07 inclusion is inferred.
+
+Dependency order remains D02 source proposal → D04 metadata/minimization review and D05 exact policy mapping → Architecture/Security review → D01 operational procedure/acceptance → Owner gates where applicable. No production code, schema, API, permission, credential, provider, retention, deployment or runtime behavior is changed or approved by this reference analysis.

@@ -501,3 +501,40 @@ The sources must not be collapsed into one workforce event family. Their purpose
 - D04 minimization and source provenance requirements remain applicable. Do not add raw provider payloads, credentials or unapproved commercial fields to a future service-level event mapping.
 
 **Disposition:** ReconciliationAuditSink remains an EC-09 service-level evidence gap, not an approved new event family. Keep the terminal outbox/relay and direct service Protocol as distinct paths. No runtime, sink, actor resolver, event schema, API, permission, provider, retention, retry/replay, deployment or production change is authorized. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+## 17. TIAProviderUsageOverrunService — EC-09 approval-verification audit path
+
+**Inspection baseline:** `main` at `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`; source blobs `ffbb23402ceeb6262575c8f842db86f955b1e46a` (`usage_overrun.py`), `38b875e4d14a734725ca5a4d079140af7bec61ab` (`runtime.py`), and `sqlite_usage_overrun.py`; focused tests `tests/test_tia_usage_overrun.py`. This is the separate Owner-approved usage-overrun workflow, not `TIAReconciliationService`.
+
+### 17.1 Service calls and runtime factory boundary
+
+- `TIAProviderUsageOverrunService.resolve` performs exact Group/Company/Business scope validation, capability authorization, case lookup, original-executor separation, live Owner approval verification and exact-case/amount/expiry binding checks before requesting the service-level audit call.
+- Before settlement it calls the injected `audit_sink.record(...)` with `action="OWNER_APPROVED_USAGE_OVERRUN"`, `outcome="approval_verified"`, actor role, exact scope, case ID, correlation and approval evidence digest.
+- If the transaction port raises, it attempts a second service-level call with `outcome="transaction_failed_or_ambiguous"`, then raises `UsageOverrunConflict`. If that secondary audit call fails, its exception can escape instead of the intended conflict wrapper. The source contains no typed append receipt or per-call immutable audit event ID.
+- Unlike `TIAReconciliationService`, there is a named factory: `build_sqlite_tia_usage_overrun_service` constructs `TIAProviderUsageOverrunService`. It creates the Foundation Owner approval verifier/adapter, Foundation-backed overrun authorizer and `SQLiteTIAReconciliationStore`, then passes the caller-supplied `audit_sink` through unchanged. The factory does not create or validate a concrete service-level Foundation audit sink.
+- Bounded exact search found the factory definition and its test callsites in `tests/test_tia_usage_overrun.py`; no separate production callsite was found by that search. The factory test passes an in-memory `Audit()` fake. A callable reference factory is not proof of an activated or deployed production composition.
+
+### 17.2 Terminal settlement event is a separate durable source-outbox path
+
+- `SQLiteTIAUsageOverrunStore.settle_overrun` revalidates the exact live Foundation Owner approval inside the settlement transaction, validates the original invocation and usage reservation, applies compare-and-set updates to usage, invocation and overrun case, and inserts a terminal reconciliation outbox row before commit.
+- The terminal outbox row uses a deterministic event ID derived from case ID, terminal action and approval evidence digest; it is committed in the same SQLite transaction as the coordinated state changes.
+- The existing reconciliation relay maps the terminal `OWNER_APPROVED_USAGE_OVERRUN / RESOLVED_SETTLED` source row to the exact Foundation action `tia.provider_reconciliation.owner_approved_usage_overrun` and acknowledges the source row only after append or exact event confirmation.
+- This terminal outbox does not contain the preceding service-level `approval_verified` call or a possible `transaction_failed_or_ambiguous` diagnostic. Do not infer that the terminal record covers those calls.
+- The reference factory requires the Foundation repository, TIA invocation ledger, usage guard and reconciliation store to use the same SQLite connection for the tested path. That proves a bounded local transaction relationship in the reference composition, not independent durability or separate administrative/failure domains.
+
+### 17.3 Test evidence and limits
+
+- Focused tests cover successful Owner-approved settlement, exact approval/expiry and executor-denial cases, same-approval settlement idempotency, Foundation verifier/adapter binding, same-connection runtime factory composition, rejection of a separate Foundation database, approval revocation before settlement and rollback on a simulated BaseException.
+- The success test observes one `approval_verified` call on an in-memory fake and two pending terminal outbox records; it does not exercise a concrete service-level audit adapter.
+- The bounded focused test search did not identify a dedicated service-level audit-sink failure matrix for `approval_verified` failure or the combined transaction-failure + secondary-audit-failure case. This absence is limited to the inspected test file/search, not a claim about every test in the repository.
+- No test evidence here proves production sink wiring, trusted actor resolution for the service-level audit call, durable append receipt, exact read-back, commit-then-lost-ack recovery or complete audit history.
+
+### 17.4 D05 and GAP-06/GAP-07 disposition
+
+- D05-W1-EC09-001 §2 explicitly excludes the injected `TIAProviderUsageOverrunService.audit_sink` calls unless a concrete producer/adapter and exact mapping are identified and verified. The Owner approval artifact and its approval/revocation lifecycle remain EC-03; the terminal settlement outcome remains the exact EC-09 action. Do not classify `approval_verified` or `transaction_failed_or_ambiguous` as additional Foundation actions.
+- GAP-06 remains OPEN for the direct service path: caller-supplied sink only, no proven production adapter, no immutable per-call identity, typed acknowledgement, exact read-back or same-identity UNKNOWN recovery.
+- GAP-07 remains OPEN: terminal outbox point delivery/confirmation is not a complete enumeration contract for the service-level approval/failure audit calls.
+- D01 handling of audit-sink failure after possible settlement remains UNKNOWN/NOT_PROVABLE without an accepted service-level append contract and operational recovery path. D04 minimization and exact Owner approval provenance remain separate constraints.
+
+**Disposition:** the usage-overrun runtime factory is a bounded reference composition for the Owner approval verifier and SQLite settlement store, but its service-level audit sink remains caller-injected and unproven. Keep EC-03 approval artifacts, direct service-level audit calls and terminal EC-09 settlement outbox events distinct. No audit adapter, policy extension, runtime behavior, schema, API, permission, credential, provider, spending, retention, deployment or production activation is authorized. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.

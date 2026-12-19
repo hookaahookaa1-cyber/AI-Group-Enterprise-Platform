@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.11 — W0 post-1640 exact-main checkpoint (2026-12-16)
+**Version:** 4.12 — current-main TIA domain package / DB2-L checkpoint (2026-12-19)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `276e1954825ce88e833a9257157b9e76d36b58df` (2026-12-16; after PR #1640 governance decision cross-check)
-**Latest application-code baseline:** `ee0cdf2aeaa9faae451f1ba3916e80b4bec58f1a` (PR #1629 W1 D02 standalone COMMITTED-audit correction; PR #1634 is documentation-only)
+**Current main HEAD:** `a9614ec0dc146f207ccec0c0f4c1c66467f392f3` (2026-12-19; after PR #1747 DB2-L participant/transaction-owner matrix)
+**Latest application-code/test baseline:** `c0aef8a1e1fa64aa0d31c11c5a47e554573e05cb` (PR #1726 Foundation workload-auth commit-ack-loss characterization; later PRs #1743–#1747 are documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -4183,3 +4183,52 @@ PR #1665 merged to main as `907f633d06437f75275c2aa344a00355a99391e1`, after rec
 - Human and AI matching payloads remain distinct. Human matching includes competency gaps and capacity/effort metadata; AI matching includes missing capability/tool-version and concurrency metadata. Both require source-specific D04 purpose/minimization review; both remain UNCLASSIFIED under D05.
 - This is source documentation only. No source implementation, policy disposition, schema/API, runtime, permissions, identity, credentials, providers, retention, deployment or production behavior changed.
 - Latest documentation branch commit: dfffcf9eaaf2147d130bc2cd5b92f6497ac074ee; The earlier PR #1718 branch is superseded by a refreshed documentation branch based on current main. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.
+
+
+## 23. Current-main execution checkpoint — 2026-12-19
+
+This section supersedes older status snapshots above where they conflict with the current main HEAD. It does not alter W0–W7 sequencing, Owner-reserved authority, or any acceptance gate.
+
+### 23.1 Merged TIA bounded product-development increments
+
+| Work package | Merged evidence | Exact-head checks | Current disposition |
+|---|---|---|---|
+| WP-1 Request & Configuration field authority | PR #1715, `dc712e8ba3ba6873688b44df8746c39b83079b92` | TIA Operational Acceptance: 83 passed, 1 warning; PostgreSQL Persistence Conformance: 548 passed | Bounded progressive update correction only. Canonical geography remains on TradeRequest; typed product fields update canonically. Product/Service taxonomy, EMP-001 stewardship and broader WP-1 acceptance remain open. |
+| WP-2 Capability domain | PR #1696, `8feccc7d0489df8dac52e3c13485a0c72b828c62` | TIA Operational Acceptance: 157 passed, 1 warning; D05 AST, DB2-L AST and Final Enterprise Batch/D01-D09: SUCCESS | Six bounded capability families and in-memory exact-scope evidence/profile checks. CAP-001–CAP-024 are not accepted. |
+| WP-3 Intake lifecycle | PR #1696, same squash commit | Same 157-test run; D05 AST, DB2-L AST and Final Enterprise Batch/D01-D09: SUCCESS | Separate TIAIntakeSignal, explicit hypotheses, source evidence and pure lifecycle transition intent. D07 association/cardinality/promotion remains open; no D07 write or auto-promotion. |
+| WP-4 Commercial context | PR #1698, `fb7e0d6c9b5ed6ca9c2ab2e57b9feae4abc01b5a` | TIA Operational Acceptance: 173 passed, 1 warning; D05 AST and DB2-L AST: SUCCESS; Final Enterprise Batch SKIPPED | Pure descriptive/non-authorizing roles, relationships, opaque D05 references, non-binding remuneration scenarios, conflict disclosures and non-aggregating allocations. No legal/Finance rights or D05/D06/D07 write. |
+| WP-5 Provenance | PR #1707, `60d0bc4d2a1fa49316e91c18a8b8bda68c876df3` | TIA Operational Acceptance: 116 passed, 1 warning; D05 AST, DB2-L AST and Final Enterprise Batch/D01-D09: SUCCESS | Pure provenance objects and in-memory validators/coverage gates. No persistence, API, durable audit, source-content appraisal or external verification. |
+| WP-5 source packets | PR #1743, `7539fa3ec781729a81c4c6ebf25033a6f62c53c9` | Project Activity Ledger: SUCCESS; Final Enterprise Batch SKIPPED | Eight dated 18 December source packets consolidated with their explicit baseline and limitations. |
+| Canonical current decision status | PR #1744, `7ddfd51802c3a7316632a85291f1e64ddf154a6a`; PR #1745, `b8bea5a6c10981ee3b19e2bf7484b35efa5b6e84` | Project Activity Ledger: SUCCESS; Final Enterprise Batch SKIPPED | Updates WP-1/WP-2/WP-3/WP-4/WP-5 decision packets and distinguishes merged implementation from open acceptance. |
+
+These increments are non-production bounded development. Passing focused tests does not equal package acceptance, W1 exit, DB2-L acceptance, W7 acceptance or production readiness.
+
+### 23.2 W1 / EC-05 current disposition
+
+- Issue #521 remains OPEN / BLOCKING W2.
+- EC-05 source and decision packets are consolidated in PR #1746 (`246ab8b517cc4abd62eb556e22ef82af83502945`). The current `FoundationApplication.register_evidence_as` path still does not call `require_scope` or enforce task/capability/resource-purpose context.
+- D02 EC05-001–009 and Architecture/Security EC05-001/002 remain OPEN/HIGH. The recommendations are not an accepted D02 contract.
+- D05 EC-05 event-class approval remains distinct from individual access permissions. No new permission IDs, catalogue activation, role mappings, grants, Owner bypass, Group Intelligence runtime identity or evidence download/export permission are approved.
+- PR #904 remains intentionally Draft/red; it is not to be merged as a conformance pass.
+- D04 retention/legal hold/deletion/history/export lifecycle remains separate and open.
+- No W1 exit or W2 start is claimed.
+
+### 23.3 DB2-L current disposition
+
+- Issue #1358 remains OPEN. PostgreSQL Foundation identity/session/workload-replay code and bounded tests exist; this supersedes any older total-absence wording.
+- PR #1719 corrected PostgreSQL identity-binding read transaction ownership (538 PostgreSQL conformance tests passed). PR #1720 moved workload replay schema ownership to the shared checksummed migration runner (542 passed). PR #1723 added a bounded denial/rollback matrix (547 passed). PR #1726 characterized commit-ack loss (548 passed; Final Enterprise Batch/D01-D09 SUCCESS). The latter proves an unresolved UNKNOWN outcome after session+success-audit commit; it does not implement typed UNKNOWN or same-identity/process-loss recovery.
+- PR #1728's bounded AST census found the inspected PostgreSQL Agent/Runtime adapter constructor call sites in tests, not source; all eleven `build_tia_agent_runtime` call sites were in tests, while the source builder remains SQLite-bound.
+- PR #1747 (`a9614ec0dc146f207ccec0c0f4c1c66467f392f3`) adds the PostgreSQL participant/transaction-owner matrix. It distinguishes the existing caller-managed PostgreSQL TIA business HTTP composition (eleven TIA repositories over the exact Foundation connection) from the SQLite-bound Agent Runtime builder. No source-wired PostgreSQL Agent Runtime root or production activation is evidenced.
+- Remaining DB2-L closure: full runtime participant/transaction-owner inventory, cross-store failure matrix, typed UNKNOWN and same-identity recovery including process restart, independent failure-domain evidence, GAP-07 complete-history enumeration, backup/restore and Owner-approved deployment/credential/provider/permission gates.
+
+### 23.4 Next dependency-safe execution sequence
+
+1. Continue source-level and test-only characterization of W1/DB2-L gaps. Do not bypass D02 or Architecture/Security acceptance, and do not turn recommendations into accepted policy.
+2. Keep W1/#521 ahead of W2 and DB2-L/#1358 ahead of PostgreSQL Agent Runtime composition under Option A. Do not activate a worker/runtime or production API.
+3. Complete D01 same-identity UNKNOWN recovery design and GAP-07 per-source enumeration contract before implementation; preserve UNKNOWN/quarantine and prohibit blind retry or replacement identity.
+4. Continue WP-1 Product/Service taxonomy/EMP-001 decision support, WP-2 CAP-001–CAP-024 acceptance design, WP-3 D07 association/promotion decision support, WP-4 D05/D06/D07 integration contract design, and WP-5 persisted lineage/authorization/retention contracts only within existing authority.
+5. Keep production/#455 gated. No spending, paid services, live credentials, provider activation, permission widening, external data transfer, schema migration/cutover, deployment or external commercial commitment without separate applicable Owner approval.
+
+### 23.5 Review and execution posture
+
+The Owner has directed that work should not stop solely because an independent reviewer is unavailable. Routine self-review, source tracing, bounded implementation, tests, documentation and PR preparation may proceed within delegated authority. This does not create an independent review, Architecture/Security approval, D02 acceptance, Owner approval for reserved actions, or permission to bypass repository-enforced branch protection and required checks. Any such acceptance remains explicitly unclaimed until actually recorded.

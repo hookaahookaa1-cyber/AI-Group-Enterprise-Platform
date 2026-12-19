@@ -995,3 +995,11 @@
 - `a1fd83c11ab8` fix(foundation): delegate replay schema ownership to migration runner
 
 <!-- activity-event:push:a1fd83c11ab85750f288b65a874fce76a2e4f599 -->
+
+## 2026-12-19T01:39:33.718Z — Push to refs/heads/tia/foundation-workload-replay-checksummed-migration-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `139ce9150608` test(foundation): verify workload replay migration lifecycle
+
+<!-- activity-event:push:139ce9150608cab0cdb871fea0175c36fee8e049 -->

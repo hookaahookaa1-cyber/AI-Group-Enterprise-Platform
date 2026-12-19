@@ -5166,3 +5166,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50434732567:1:skipped -->
+
+## 2026-12-19T02:58:36.017Z — PR #1745 edited: docs(tia): reconcile WP1 WP2 WP3 current decision status
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f0be271f6e54e4e3a14ed09159f2de5aed6532dd
+- Base: main
+- Merged: false
+- Merge commit: d33e6b8934e57190c48c29a3c669046952572a67
+
+<!-- activity-event:pull_request:edited:5918653161:f0be271f6e54e4e3a14ed09159f2de5aed6532dd -->

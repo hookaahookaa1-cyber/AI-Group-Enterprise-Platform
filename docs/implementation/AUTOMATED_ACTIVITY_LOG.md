@@ -1033,3 +1033,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50426663244:1:skipped -->
+
+## 2026-12-19T01:39:56.357Z — PR #1720 ready_for_review: fix(foundation): manage workload replay schema through checksummed migrations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d54782f49f309b09600e66e2164887c3239a6d2c
+- Base: main
+- Merged: false
+- Merge commit: 4a27baf8a33d2a634630b7f43c954a0c183e98cd
+
+<!-- activity-event:pull_request:ready_for_review:5918008541:d54782f49f309b09600e66e2164887c3239a6d2c -->

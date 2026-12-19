@@ -7777,3 +7777,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50522531115:1:skipped -->
+
+## 2026-12-19T18:17:43.387Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `671e6e082d16` feat(research): export PoC and prototype evaluation records
+
+<!-- activity-event:push:671e6e082d164253fff79424e4b4e18d00bdd301 -->

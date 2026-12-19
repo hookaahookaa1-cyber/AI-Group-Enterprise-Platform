@@ -2,15 +2,9 @@ import unittest
 from datetime import datetime, timezone
 
 from group_foundation.models import Scope
-from group_operating_systems.research.experimentation import (
-    ExperimentEnvironment,
-    ExperimentOutcome,
-)
+from group_operating_systems.research.experimentation import ExperimentEnvironment, ExperimentOutcome
 from group_operating_systems.research.innovation_validation import (
-    CriterionDisposition,
-    ProofOfConceptRecord,
-    PrototypeCriterionResult,
-    PrototypeEvaluation,
+    CriterionDisposition, ProofOfConceptRecord, PrototypeCriterionResult, PrototypeEvaluation,
 )
 
 
@@ -21,18 +15,14 @@ class InnovationValidationDomainTests(unittest.TestCase):
 
     def poc(self, **changes):
         values = dict(
-            poc_id="POC-001",
-            scope=self.scope,
-            originating_experiment_id="EXP-001",
+            poc_id="POC-001", scope=self.scope, originating_experiment_id="EXP-001",
             originating_result_id="RES-001",
             feasibility_question="Can the bounded workflow be executed deterministically?",
             tested_scope="Synthetic workflow fixture only",
-            environment=ExperimentEnvironment.SYNTHETIC,
-            outcome=ExperimentOutcome.VALIDATED,
+            environment=ExperimentEnvironment.SYNTHETIC, outcome=ExperimentOutcome.VALIDATED,
             feasibility_conclusion="The workflow completed in the synthetic fixture",
             limitations="No live data, external service or production environment",
-            evidence_refs=("EVD-POC-001",),
-            prepared_by="EMP-RESEARCHER",
+            evidence_refs=("EVD-POC-001",), prepared_by="EMP-RESEARCHER",
             completed_at=self.completed,
         )
         values.update(changes)
@@ -40,10 +30,8 @@ class InnovationValidationDomainTests(unittest.TestCase):
 
     def criterion(self, **changes):
         values = dict(
-            criterion_id="CRIT-001",
-            expected="All required steps complete",
-            observed="All steps completed in the fixture",
-            disposition=CriterionDisposition.MET,
+            criterion_id="CRIT-001", expected="All required steps complete",
+            observed="All steps completed in the fixture", disposition=CriterionDisposition.MET,
             evidence_refs=("EVD-CRIT-001",),
         )
         values.update(changes)
@@ -51,36 +39,29 @@ class InnovationValidationDomainTests(unittest.TestCase):
 
     def evaluation(self, **changes):
         values = dict(
-            evaluation_id="PEV-001",
-            prototype_id="PROTO-001",
-            prototype_version="0.3.0-test",
-            scope=self.scope,
-            intended_user_or_need="Internal reviewer workflow",
+            evaluation_id="PEV-001", prototype_id="PROTO-001", prototype_version="0.3.0-test",
+            scope=self.scope, intended_user_or_need="Internal reviewer workflow",
             tested_scope="Synthetic fixture with two test personas",
             environment=ExperimentEnvironment.ISOLATED_NON_PRODUCTION,
-            outcome=ExperimentOutcome.VALIDATED,
-            criteria=(self.criterion(),),
+            outcome=ExperimentOutcome.VALIDATED, criteria=(self.criterion(),),
             limitations="No production users or live customer data",
-            evidence_refs=("EVD-EVAL-001",),
-            prepared_by="EMP-RESEARCHER",
+            evidence_refs=("EVD-EVAL-001",), prepared_by="EMP-RESEARCHER",
             evaluated_at=self.completed,
         )
         values.update(changes)
         return PrototypeEvaluation(**values)
 
     def test_poc_requires_exact_scope_lineage_and_evidence(self):
-        with self.assertRaises(ValueError):
-            self.poc(scope="BUS-001")
-        with self.assertRaises(ValueError):
-            self.poc(originating_result_id="")
-        with self.assertRaises(ValueError):
-            self.poc(evidence_refs=())
-        with self.assertRaises(ValueError):
-            self.poc(completed_at=datetime(2026, 12, 22, 17))
+        for field, value in (
+            ("scope", "BUS-001"), ("originating_result_id", ""), ("evidence_refs", ()),
+            ("completed_at", datetime(2026, 12, 22, 17)),
+        ):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.poc(**{field: value})
 
     def test_poc_is_non_production_and_non_commercial_proof(self):
         record = self.poc()
-        self.assertTrue(record.validated_within_scope if hasattr(record, "validated_within_scope") else record.outcome == ExperimentOutcome.VALIDATED)
+        self.assertTrue(record.validated_within_scope)
         self.assertFalse(record.production_readiness_proven)
         self.assertFalse(record.commercial_viability_proven)
 
@@ -90,7 +71,16 @@ class InnovationValidationDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.poc(evidence_refs=["EVD-1"])
 
-    def test_criterion_requires_bounded_evidence_and_unique_identifier(self):
+    def test_poc_invalidation_requires_reason(self):
+        with self.assertRaises(ValueError):
+            self.poc(outcome=ExperimentOutcome.INVALIDATED)
+        self.assertEqual(
+            self.poc(outcome=ExperimentOutcome.INVALIDATED,
+                     invalidation_reason="The test fixture was invalid").outcome,
+            ExperimentOutcome.INVALIDATED,
+        )
+
+    def test_criterion_requires_bounded_evidence_and_identifier(self):
         with self.assertRaises(ValueError):
             self.criterion(evidence_refs=())
         with self.assertRaises(ValueError):
@@ -112,7 +102,10 @@ class InnovationValidationDomainTests(unittest.TestCase):
             self.evaluation(environment="production")
 
     def test_prototype_outcome_preserves_inconclusive_and_invalidated(self):
-        inconclusive = self.evaluation(outcome=ExperimentOutcome.INCONCLUSIVE)
+        inconclusive = self.evaluation(
+            outcome=ExperimentOutcome.INCONCLUSIVE,
+            criteria=(self.criterion(disposition=CriterionDisposition.INCONCLUSIVE),),
+        )
         self.assertFalse(inconclusive.validated_within_scope)
         with self.assertRaises(ValueError):
             self.evaluation(outcome=ExperimentOutcome.INVALIDATED)
@@ -121,6 +114,20 @@ class InnovationValidationDomainTests(unittest.TestCase):
             invalidation_reason="Evaluation fixture was corrupted",
         )
         self.assertEqual(invalidated.outcome, ExperimentOutcome.INVALIDATED)
+
+    def test_outcome_must_agree_with_criterion_observations(self):
+        with self.assertRaises(ValueError):
+            self.evaluation(criteria=(self.criterion(disposition=CriterionDisposition.NOT_MET),))
+        failed = self.evaluation(
+            outcome=ExperimentOutcome.FAILED,
+            criteria=(self.criterion(disposition=CriterionDisposition.NOT_MET),),
+        )
+        self.assertEqual(failed.outcome, ExperimentOutcome.FAILED)
+        with self.assertRaises(ValueError):
+            self.evaluation(
+                outcome=ExperimentOutcome.INCONCLUSIVE,
+                criteria=(self.criterion(disposition=CriterionDisposition.MET),),
+            )
 
     def test_prototype_evaluation_does_not_approve_product_or_prove_production_readiness(self):
         evaluation = self.evaluation()
@@ -136,8 +143,7 @@ class InnovationValidationDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.evaluation(reviewed_by="EMP-REVIEWER")
         reviewed = self.evaluation(
-            independent_review_required=True,
-            reviewed_by="EMP-REVIEWER",
+            independent_review_required=True, reviewed_by="EMP-REVIEWER",
             reviewed_at=self.completed,
         )
         self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")

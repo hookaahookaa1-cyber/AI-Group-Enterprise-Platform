@@ -604,3 +604,123 @@ Before any source integration, tests must cover at least:
 **Disposition:** Option A with a TIA-specific Option D adapter is the preferred design candidate for review, not an accepted decision. No Option A/B/C/D has been selected. WA-01/02/04/07 remain OPEN pending the listed decisions and proof. WA-12 remains REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE. WA-13 remains prepared for internal technical review, not accepted.
 
 **Non-authorization:** documentation-only. No source, test, schema, API, permissions, credential, provider, replay/session, audit, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or authorized. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+
+## 14. Attempt/replay/outcome transaction state machine
+
+**Status:** SOURCE-RECONCILED TRANSACTION DESIGN OPTIONS FOR D02 / D04 / D05 / D01 REVIEW — NOT SELECTED; NO IMPLEMENTATION AUTHORIZED.  
+**Evidence baseline:** current main source fetched during this review; PR #1756 documentation branch at 0ccb404855548d72eec5f571a644531cd7114242.
+
+### 14.1 Current transaction topology (observed)
+
+The inspected PostgreSQL path has three distinct write boundaries:
+
+1. **Replay consumption:** PostgreSQLWorkloadCredentialReplayStore.consume() rejects a non-idle connection, deletes expired replay rows and inserts the issuer/subject/credential-ID tuple inside its own connection.transaction(). It commits before returning true; a duplicate key returns false. The current table has no attempt handle, outcome state or receipt mapping.
+2. **Denial audit:** after WorkloadIdentityBoundary.authenticate() returns or raises, FoundationApplication.authenticate_virtual_agent() emits the relevant denial through _append_audit_in_transaction(), which opens a separate repository transaction and calls legacy append_audit(). The intended AccessDeniedError is raised only after that helper returns. An audit failure or lost commit acknowledgement can replace the intended denial at the call boundary.
+3. **Success session + audit:** the producer creates the session and appends the success audit event inside one repository.transaction(). The transaction can commit while its acknowledgement is lost; the caller then receives an exception and never receives the in-memory context/session handle. A blind retry is rejected by the already-committed replay marker.
+
+The workforce repository, audit store, identity session/binding stores and replay adapter are composed over a PostgreSQL connection in the inspected test setup. However, the replay adapter explicitly owns its own commit boundary and requires the connection to be idle. Sharing a connection object is therefore not evidence of one shared unit of work. The current producer also calls legacy append_audit(), not the typed receipt/read-back API.
+
+### 14.2 Boundary-by-boundary failure map
+
+| Boundary | Current durable effect | Lost-ack / crash ambiguity | Safe current interpretation |
+|---|---|---|---|
+| Caller creates logical attempt | No Foundation attempt record or required caller handle in the current method signature | Caller may not possess a stable key recognized by Foundation | No same-attempt recovery contract exists |
+| Credential verification / binding | Verification and binding resolution occur before replay consume; verifier claims are not an attempt record | Process loss leaves no Foundation attempt status | No persistent attempt evidence |
+| Replay consume | Unique replay row commits independently | Commit may succeed while acknowledgement is lost; no attempt-to-replay mapping or exact attempt lookup | Do not retry the credential; outcome unresolved |
+| Principal / assignment decision | Reads occur after replay commit | Process loss can leave consumed replay with no denial event or session | Consumed replay proves neither denial classification nor session outcome |
+| Denial audit | Audit append commits in its own repository transaction | Commit-then-lost-ack can leave durable denial while caller sees an exception; append rejection leaves replay consumed without denial event | Preserve UNKNOWN |
+| Success session + event | Session and success event commit together in repository transaction | Commit-then-lost-ack leaves durable session/event but caller receives no context | UNKNOWN to caller; resume_session(session_id) cannot help when caller never received session ID |
+| Retry after replay commit | Replay guard rejects credential | Does not reveal whether original attempt ended in denial, success, or incomplete processing | Replay rejection is not recovery |
+
+### 14.3 Candidate durable attempt state machine
+
+This is a contract candidate, not existing schema or code:
+
+| State | Meaning | Permitted next action |
+|---|---|---|
+| REGISTERED | Caller-known attempt ID is bound to immutable request envelope; no credential side effect confirmed | Start or resume same attempt only |
+| VERIFYING | One invocation owns/leases processing; no replay outcome claimed | Continue under bounded lease/fencing; expired lease requires exact inspection |
+| VERIFICATION_REJECTED | Verification failed and source action is durably recorded | Return mapped denial; no replay consume implied |
+| REPLAY_CONSUMED | Replay uniqueness decision is durably bound to this attempt | Never submit same credential as a new attempt; continue same attempt or hold |
+| PRINCIPAL_REJECTED | Verified principal failed accepted workforce/virtual-agent rule and semantic event is durable | Return mapped denial |
+| ASSIGNMENT_REJECTED | Principal passed but exact D05 role/scope authorization failed and semantic event is durable | Return mapped denial |
+| SUCCEEDED | Session reference and success event are durably committed and bound to attempt | Return/reconstruct only a fresh context after current authorization checks |
+| REJECTED | Terminal non-success result is durable with accepted source-action classification | Return stable denial result |
+| UNKNOWN | A write or acknowledgement boundary cannot be authoritatively resolved | Hold same attempt; no blind replay, replacement attempt or automatic release |
+| CONFLICT | Same attempt ID was presented with different immutable request content or identity binding | Reject and preserve evidence; no overwrite |
+
+D02 must define concurrency ownership, lease expiry, fencing, terminality and whether intermediate states are externally observable. UNKNOWN is not a terminal business denial; it is a persistence-certainty status. An authoritative exact read may later resolve it.
+
+### 14.4 Transaction topology options
+
+**Option T1 — one authoritative PostgreSQL unit of work (preferred for feasibility review, not selected).**
+
+Subject to Architecture/Security and adapter-owner confirmation, adapt replay consumption to join an explicitly caller-owned transaction rather than requiring an idle connection and committing independently. On one authoritative connection, the outer owner could atomically coordinate attempt record, replay uniqueness row, semantic audit event and (on success) session row. The outer owner alone commits and resolves the final result. The audit adapter's existing rule remains: caller-owned writes can report only STAGED; only the outer owner may report final COMMITTED, REJECTED or UNKNOWN.
+
+This can eliminate the current replay-to-attempt binding gap only if all required records participate in the same database transaction and no adapter silently commits. It still needs a caller-known attempt ID, unique immutable request binding, replay uniqueness, durable attempt-to-replay relationship, authoritative exact lookup after commit-ack loss, same-transaction denial event and success session/event writes, concurrency serialization, and a defined recovery-read outage result.
+
+The existing replay adapter does not meet T1 today. This changes its transaction contract and requires adapter-specific design, tests and review. No claim is made that all production deployments use one database, connection or transaction manager.
+
+**Option T2 — multiple durable transactions with explicit recoverable hand-offs (not preferred unless T1 is unavailable).**
+
+If replay and attempt/outcome records cannot share one unit of work, every boundary needs a durable, queryable hand-off with a stable identity known before the boundary. A commit-then-lost-ack at any step must be resolved by exact lookup against the authoritative source before proceeding. The design must cover attempt registration ack loss, replay commit ack loss, crash after replay commit but before attempt-to-replay binding, denial-event ack loss, success session/event ack loss, and disagreement or unavailability between stores.
+
+A separately committed replay marker followed by later attempt binding has an unavoidable crash window unless the replay source itself stores a stable attempt reference or a proven atomic coordinator exists. Adding such a reference is a D04 data-minimization/retention decision and a schema change requiring approval. If no exact recovery witness exists, state remains UNKNOWN; do not infer NOT_FOUND_COMPLETE from a filtered event list or stale replica.
+
+### 14.5 Exact lookup and result semantics
+
+The attempt-status port should be keyed by caller-known attempt handle and authorized namespace/scope, not broad subject search:
+
+- FOUND_EXACT: authoritative attempt record and immutable request envelope match; return typed state and minimum permitted result.
+- FOUND_CONFLICT: handle exists but immutable request, role, scope, namespace or approved credential binding differs; do not mutate original attempt.
+- NOT_FOUND_COMPLETE: only when authoritative attempt store proves a complete primary lookup for this handle and contract establishes no prior committed attempt. This is attempt-store completeness, not GAP-07 complete audit-history enumeration.
+- UNKNOWN_INCOMPLETE: timeout, connection failure, stale/replica-only read, partial index, unavailable source, uncertain transaction outcome or insufficient proof. Preserve UNKNOWN and hold.
+
+A replay-row lookup by issuer/subject/credential ID is not attempt-status lookup. Nor is list_audit_events() with resource filters proof of absence. Existing audit exact-event lookup concerns one known event ID; it does not establish complete-history enumeration or an attempt-to-event relationship.
+
+### 14.6 Required recovery behavior by failure point
+
+1. **Attempt registration acknowledgement lost:** query by the already caller-known handle. Exact record resumes; conflict rejects; authoritative complete absence may permit registration with the same handle; incomplete lookup remains UNKNOWN.
+2. **Replay commit acknowledgement lost:** query same attempt state and authoritative replay/attempt binding. Never resubmit credential until source proves prior transaction did not consume it. Without proof, hold UNKNOWN.
+3. **Crash between replay and binding:** T1 makes the writes atomic. Under T2, replay source must carry an approved stable attempt reference or a recovery coordinator must prove binding; otherwise UNKNOWN is mandatory.
+4. **Denial audit rejected before commit:** do not claim a fully recorded terminal denial. Preserve primary authentication/authorization reason separately from audit sink failure, but only after D01/D02 define durable hold/incident channel and error precedence. Do not invent a queue or write to unrelated Business incident tables.
+5. **Denial event commit acknowledgement lost:** exact lookup using preallocated stable event ID and same immutable content can resolve only if producer uses typed append/read-back. Until then, caller outcome remains UNKNOWN.
+6. **Success session + event commit acknowledgement lost:** resolve by attempt handle and stable event/session mapping. Never require caller to guess session ID; never return old CSRF secret. A fresh context requires current binding, virtual-agent status, role, exact scope, session state/expiry/revocation and current authorization checks.
+7. **Recovery source unavailable or evidence conflicts:** retain UNKNOWN/CONFLICT and use only the D01-approved operational path. No blind retry, automatic quarantine release or replacement attempt.
+
+### 14.7 Cross-department decisions still required
+
+| Owner | Required decision before implementation |
+|---|---|
+| D02 | Select T1 or fully specified T2; define attempt states, transaction owner, idempotency/concurrency, event IDs, receipts, exact lookup completeness and commit-ack-loss semantics |
+| D04 | Approve minimum persisted attempt/replay linkage fields, purpose, sensitivity, authorized readers, retention, legal hold, deletion, recovery-source retention and export rules |
+| D05 | Classify every source action (including incomplete-context path in §12); approve actor/resource/scope fields and exact Group/Company/Business grant semantics |
+| D01 | Name real UNKNOWN hold/incident owner, queue, resolution authority, alert transport, failure handling and release evidence; define behavior when channel unavailable |
+| Architecture/Security | Review caller-supplied attempt-handle trust boundary, entropy/reuse/collision controls, transaction topology, failure domains, replay, recovery authorization and operational threat model |
+| Owner | Accept reserved policy choices and W1 gate after evidence and reviews complete |
+
+### 14.8 Minimum additional conformance tests
+
+1. Caller-known handle survives process restart and is scoped so one tenant/caller cannot read another attempt.
+2. Concurrent calls with same handle serialize to one logical outcome; changed immutable request returns CONFLICT.
+3. Attempt registration commit-ack loss resolves by exact primary lookup.
+4. Under T1, replay consume, attempt binding and outcome/event/session writes commit or roll back as one unit; injected failure at every write boundary proves no partial state.
+5. Under T2, every independently committed boundary has exact stable lookup and crash test, including replay-to-binding gap.
+6. Replay commit-ack loss never results in credential resubmission or a second logical attempt.
+7. Denial-audit failure preserves primary decision classification while reporting persistence/hold state under accepted D01 contract.
+8. Denial and success receipts are obtained through actual workload-auth producer; STAGED is not surfaced as final COMMITTED.
+9. Success session/event commit-ack loss recovers same logical outcome without exposing prior CSRF material.
+10. Unavailable, stale, filtered, conflicting or incomplete lookup remains UNKNOWN/CONFLICT; only proven authoritative complete lookup produces NOT_FOUND_COMPLETE.
+11. Process termination is injected after each durable boundary, not only simulated by raising after a Python context manager exits.
+12. Tests verify no unapproved credential identifier, raw claim, digest, correlation key or linkage field is persisted or emitted.
+
+### 14.9 Disposition
+
+**Finding:** current implementation has independently committed replay and audit/session boundaries, no required caller-known attempt handle, no durable attempt state machine, and no attempt-to-replay/session recovery mapping. Existing tests characterize selected denial and success commit-ack-loss outcomes but do not implement recovery.
+
+**Candidate direction:** evaluate T1 first because inspected adapters share a connection in PostgreSQL test composition, but do not treat that as proof of current atomicity or production topology. If T1 is rejected, T2 must close every independent-commit crash window with an approved durable hand-off. No design may leave the replay-to-binding gap and still claim recoverability.
+
+**Disposition:** WA-01 and WA-04 remain OPEN. WA-02/WA-07 remain OPEN as in §13. WA-12 remains REVIEWED-WITH-BLOCKERS / OPEN FOR CLOSURE. WA-13 remains PREPARED FOR INTERNAL TECHNICAL REVIEW — NOT ACCEPTED. D02/D04/D05/D01 and Architecture/Security decisions remain outstanding.
+
+**Non-authorization:** documentation-only. No source, tests, schema, API, permissions, credentials, provider, replay/session/audit behavior, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or authorized. No tests run for this documentation update. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.

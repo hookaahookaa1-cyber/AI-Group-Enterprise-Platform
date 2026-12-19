@@ -7542,3 +7542,14 @@
 - First line: CI review on initial head `bb586308a161ab44f0f98c8e48ae26f8d5235713`: PostgreSQL Persistence Conformance reported 553 passed, 1 failed. The failure was in the test's final transaction-status assertion: it ran after `get()` / `list_attempt_e
 
 <!-- activity-event:comment:7872130318 -->
+
+## 2026-12-19T18:10:16.926Z — PR #1757 synchronize: test(tia): characterize PostgreSQL task claim commit-ack loss
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c0db641c3b42ea44f75fb398899fa7c6a78ca60e
+- Base: main
+- Merged: false
+- Merge commit: 01f36dc0d8a10d34ea69c6022edf5e8b33db786e
+
+<!-- activity-event:pull_request:synchronize:5926660222:c0db641c3b42ea44f75fb398899fa7c6a78ca60e -->

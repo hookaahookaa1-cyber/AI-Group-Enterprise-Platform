@@ -1689,3 +1689,14 @@
 - Merge commit: 30844b40f16f43af78ca055cd22aa6c198e8a9ee
 
 <!-- activity-event:pull_request:edited:5918085341:42681fc1f73be44456e563a471e3adb661bd2364 -->
+
+## 2026-12-19T01:49:57.139Z — PR #1724 converted_to_draft: test(w1): refresh D05 census baseline and clarify replay migration ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 42681fc1f73be44456e563a471e3adb661bd2364
+- Base: main
+- Merged: false
+- Merge commit: 30844b40f16f43af78ca055cd22aa6c198e8a9ee
+
+<!-- activity-event:pull_request:converted_to_draft:5918085341:42681fc1f73be44456e563a471e3adb661bd2364 -->

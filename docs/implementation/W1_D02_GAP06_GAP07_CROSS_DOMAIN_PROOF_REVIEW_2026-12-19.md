@@ -766,3 +766,21 @@ The replay marker is committed in a separate adapter-owned transaction before bi
 **D01/D02/D04/D05 dependency:** D01 requires UNKNOWN/quarantine/same identity/no blind retry/fresh authorization; D02 must propose a source-specific identity/receipt/recovery contract; D04 must review any credential linkage/minimization; D05 must confirm the exact policy/action boundary before witness mapping. Architecture/Security review follows the concrete proposal. This is a source analysis and dependency ordering only, not a decision or authorization.
 
 No bearer credential or raw token material should enter audit. No new event ID derivation, claims fingerprint, schema, API, replay association, recovery endpoint, permission, provider, retention, deployment or production behavior is approved. D01, GAP-06/GAP-07, W1/#521, DB2-L/#1358 and production/#455 remain OPEN/GATED.
+
+
+## 25. Workload-auth denial audit — commit-then-lost-acknowledgement characterization
+
+PR #1738 merged as `1f013d6f33889f9653dcc65243a1a2404f1e6e11` adds a PostgreSQL test that commits `identity.workload.authentication.failure` and then injects a lost COMMIT acknowledgement.
+
+Observed result:
+- The replay marker was already committed in its separate transaction.
+- The denial audit event commits durably.
+- The application caller receives `psycopg.OperationalError` before the intended `AccessDeniedError`.
+- No session is created and the connection returns idle.
+- The event has a random internal event ID and generic `workload_credential / credential_attempt` target; the caller receives no typed receipt, event ID or read-back handle.
+
+Exact-head PostgreSQL conformance passed **552 tests in 21.13s** (run `50432240063`); DB2-L AST (`50432239916`) and Activity Ledger (`50432240132`) succeeded; Final Enterprise Batch (`50432239914`) was skipped.
+
+This is distinct from PRs #1730/#1732/#1734/#1735, which inject audit append failure before commit and confirm that no denial event persists. Both classes leave no session and preserve the replay marker, but one has a durable denial event and the other does not. The thrown exception alone cannot distinguish them.
+
+**D01 disposition:** caller-visible outcome remains ambiguous; no typed UNKNOWN, stable caller-known event identity, exact read-back/status endpoint, durable quarantine/incident state, same-identity reconciliation or process-loss recovery exists. No blind retry or replacement identity. No production change or new D01/D02/D04/D05 decision is implied.

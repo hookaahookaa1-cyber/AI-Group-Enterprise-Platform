@@ -8047,3 +8047,11 @@
 - Merge commit: 7cc3b4aaa92d54bb8c14ed04135a40a370481e6d
 
 <!-- activity-event:pull_request:synchronize:5926753792:533dce063c460fd742c423d4800a6a572522a7be -->
+
+## 2026-12-19T18:20:34.771Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `533dce063c46` feat(research): export solution validation evidence records
+
+<!-- activity-event:push:533dce063c460fd742c423d4800a6a572522a7be -->

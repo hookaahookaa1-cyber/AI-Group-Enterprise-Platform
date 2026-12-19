@@ -5379,3 +5379,14 @@
 - Merge commit: 7ceafc1e12dc09259dead9e8315dbba1cd72a198
 
 <!-- activity-event:pull_request:ready_for_review:5918695088:b716ceb74711a6f612366db53d68b6997435c194 -->
+
+## 2026-12-19T03:03:41.936Z — PR #1747 opened: docs(db2l): add postgres participant transaction owner matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b716ceb74711a6f612366db53d68b6997435c194
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5918695088:b716ceb74711a6f612366db53d68b6997435c194 -->

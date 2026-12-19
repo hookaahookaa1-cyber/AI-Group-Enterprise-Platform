@@ -4211,3 +4211,14 @@
 - `08ff0e662f42` docs(tia): record unregistered report lineage source limitation
 
 <!-- activity-event:push:08ff0e662f422ca6607e5f0bb4e685365d3068c0 -->
+
+## 2026-12-19T02:44:06.273Z — PR #1707 synchronize: feat(tia): add WP5 provenance models, validators and field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 08ff0e662f422ca6607e5f0bb4e685365d3068c0
+- Base: main
+- Merged: false
+- Merge commit: 3703871ba362d86db85bcf6ac5ac5f82fe002636
+
+<!-- activity-event:pull_request:synchronize:5914232247:08ff0e662f422ca6607e5f0bb4e685365d3068c0 -->

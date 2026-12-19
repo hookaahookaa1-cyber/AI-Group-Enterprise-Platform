@@ -1618,3 +1618,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/foundation-replay-store-migration-ownership-docstring-2026-12-19:aa641fc7fed446a3f6c39ca001d9af4f2994a4f5 -->
+
+## 2026-12-19T01:48:31.232Z — Push to refs/heads/tia/foundation-replay-store-migration-ownership-docstring-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4eabdafda26c` docs(foundation): clarify replay migration transaction ownership
+
+<!-- activity-event:push:4eabdafda26ca76e02439f819ab8769896c03b65 -->

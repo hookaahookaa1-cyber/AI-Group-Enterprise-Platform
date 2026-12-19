@@ -280,3 +280,82 @@ The following are not claimed as existing tests and must be designed only after 
 10. Safe diagnostics and persisted records exclude raw credential, token, claims payload, exception text and traceback locals.
 
 **Test disposition:** the current-main tests provide meaningful PostgreSQL failure characterization for all three denial actions and success commit-ack loss. They do not yet test a stable workload-auth attempt identity, producer wiring to typed append/read-back, process-loss recovery, durable quarantine, session recovery by attempt ID, or operational incident delivery. No new tests were run for this documentation-only addendum.
+
+
+
+## 13. D01/D04/D05 source-specific crosswalk — 2026-12-19
+
+This section reconciles the workload-auth proposal with the current D01 operational draft, the D04 cross-class records/lifecycle disposition, the D05 bounded 77-row schedule and the 19 December D02 GAP-06/GAP-07 proof review. It records source-backed constraints and unresolved mappings; it is not a new departmental decision or acceptance.
+
+### 13.1 Exact D05 action rows and source-observed actor/scope
+
+The D05 row-level schedule records these exact EC-01 rows as WITNESS_REQUIRED:
+
+| Row | Exact action | D05 resource type | D05 scope expression | Policy disposition |
+|---|---|---|---|---|
+| FND-040 | `identity.workload.authentication.denied` | `workload_identity` | `employee:{principal.employee_id}` | WITNESS_REQUIRED |
+| FND-041 | `identity.workload.assignment.denied` | `workload_identity` | `business:{scope.business_id}` | WITNESS_REQUIRED |
+| FND-042 | `identity.workload.authentication.success` | `workload_identity` | `employee:{principal.employee_id}` | WITNESS_REQUIRED |
+
+The current-main call-site schedule additionally records the producer's actor and resource-ID expressions:
+
+| Action | Source-observed actor | Source-observed resource ID | Source-observed scope |
+|---|---|---|---|
+| `identity.workload.authentication.denied` | `SYSTEM` | `principal.principal_id` | `employee:{principal.employee_id}` |
+| `identity.workload.assignment.denied` | `principal.employee_id` | `principal.principal_id` | `business:{scope.business_id}` |
+| `identity.workload.authentication.success` | `principal.employee_id` | `principal.principal_id` | `employee:{principal.employee_id}` |
+
+These are distinct source observations, not a final D02 actor/scope contract. In particular:
+
+- D05 WITNESS_REQUIRED is policy eligibility, not live witness coverage or approval of every field in a witness envelope.
+- The call-site schedule labels its actor/resource/scope rows as candidates pending exact D02 actor/scope/identity/transaction/outcome/ack proof.
+- D05/D04 guardrails say `actor_id` is not automatically included in witness metadata; actor inclusion requires exact action-level D05 justification and D04 minimization review. The actor field must not be copied into a proposed witness preimage merely because it exists on the source AuditEvent.
+- The employee scope on FND-040/FND-042 is an identity reference, not an organizational Group/Company/Business scope. No employee-to-Business or employee-to-Group ancestry may be inferred.
+- The Business scope on FND-041 must still be resolved through the authoritative, versioned, exact-match scope mapping and compared with the caller's independently authorized scope. The string prefix is not proof.
+- Resource ID inclusion is also conditional on the exact metadata allowlist; principal IDs must not be added to witness metadata by default.
+
+The separate `identity.workload.authentication.failure` action (credential verification/replay/binding failure) is FND-039 in the row-level schedule and remains a distinct action from the three rows above. It must not be collapsed into principal denial or assignment denial.
+
+### 13.2 D04 minimization and lifecycle constraints
+
+D04 accepts bounded records/provenance and minimization objectives with conditions, but does not decide the remaining lifecycle policy. For this workload-auth proposal:
+
+- Do not persist raw credentials, bearer tokens, signatures, full claims, raw provider payloads or unbounded exception text in audit, attempt, recovery or incident metadata.
+- Do not assume that a credential/JTI digest, claims fingerprint, principal reference, employee reference, role, requested scope or correlation handle is approved for storage. Each proposed field needs a purpose, source, access boundary and minimization rationale.
+- D04's general principles require source-native identity and source separation; correlation does not merge the replay marker, authentication attempt, Foundation AuditEvent, session, witness receipt or incident record.
+- Sensitivity labels, named data ownership, retention duration, legal hold, deletion, archival, historical-read and export policy remain OPEN. This draft selects none of them.
+- The metadata-linkage fingerprint guardrail is not a full-event digest and cannot prove fields excluded from its allowlist unchanged. The Foundation source remains authoritative for its complete original event.
+
+### 13.3 D01 operational handling for this producer
+
+The 19 December D01 draft extension gives a source-specific UNKNOWN posture for workload authentication:
+
+| Scenario | D01 draft classification | Required handling |
+|---|---|---|
+| Denial append rejected before commit | UNKNOWN at the authentication-attempt boundary; no denial event and no session in the tested case | Hold the exact attempt; do not retry. Preserve the validation-stage distinction for replay state. |
+| Denial event committed, COMMIT acknowledgement lost | UNKNOWN until exact same-identity evidence exists | Hold the attempt; no blind retry or replacement identity. |
+| Session + success audit committed, acknowledgement lost | UNKNOWN; caller did not receive the trusted context/session ID | Do not infer authentication success or recover by broad subject search; no blind retry or replacement session. |
+
+Operational constraints:
+
+1. Preserve original attempt/event/session identities, exact requested scope and source outcomes; do not record bearer credentials or raw claims.
+2. Resolve only by exact same-identity evidence under a future source-specific D02 contract and fresh authorization. Current workload-auth does not expose a caller-known stable attempt/event handle, so this resolution is not presently executable by the caller.
+3. Do not call low-level incident/inbox persistence directly, create a parallel queue, or fabricate an incident/notification event. The trusted incident-creation and notification boundaries remain identified gaps.
+4. No named owner, queue, transport, severity, numeric SLA, retry budget or escalation target is established. Do not invent one.
+5. Quarantine is preservation/containment, not repair or deletion. No automatic release, replay, restore, append-block release or status mutation is authorized by this draft.
+6. A local incident or inbox row would not prove external notification, paging, human acknowledgement or independent durability.
+
+### 13.4 GAP-06/GAP-07 and acceptance implications
+
+The 19 December D02 cross-domain proof review confirms that GAP-06 requires a source-specific row mapping covering stable source identity, exact D05 eligibility, typed actor/target, exact scope, transaction owner, immutable content/minimization, append receipt, acknowledgement order, ambiguity and restart recovery. GAP-07 separately requires source-pinned snapshot/high-water, deterministic pagination, continuity/count/integrity and terminal proof. Current filtered Foundation history lacks the snapshot/cursor/high-water/completeness contract; a missing event in that listing cannot be treated as CONFIRMED_GAP or NOT_FOUND_COMPLETE.
+
+Accordingly, the following remain separate and open:
+
+- D05 policy eligibility for FND-040–FND-042 is recorded, but actor-field inclusion, exact source-to-witness mapping and live witness coverage are not established.
+- D04 has not approved a credential-linkage field, fingerprint, retention duration, access policy or deletion rule for this source.
+- D01's workload-auth UNKNOWN handling is a draft extension, not an accepted runbook, trusted incident workflow or operational exercise result.
+- D02 has not selected the attempt-identity option, event-ID mapping, typed producer receipt, authoritative exact-identity lookup or same-attempt session recovery contract.
+- Architecture/Security review and AD-040 independent assurance remain required.
+- The Foundation workload-auth producer remains on legacy append calls with fresh per-call event IDs; this documentation does not wire it to the typed append adapter.
+
+**Disposition:** source-specific crosswalk only. No source, test, schema, API, permission, credential, provider, replay/session, retention, incident workflow, deployment or production behavior changed. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED; GAP-06/GAP-07 remain OPEN.

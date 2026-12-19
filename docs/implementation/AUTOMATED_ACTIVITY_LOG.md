@@ -60,3 +60,14 @@
 - `c3876b59d56f` docs(w1): append Task Output composition and identity trace
 
 <!-- activity-event:push:c3876b59d56f92976b0632d432cfd0d50e17b74b -->
+
+## 2026-12-19T00:33:45.331Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c3876b59d56f92976b0632d432cfd0d50e17b74b
+- Base: main
+- Merged: false
+- Merge commit: 177438d782caff1ff5475b0c26f355a972f2a770
+
+<!-- activity-event:pull_request:synchronize:5917192650:c3876b59d56f92976b0632d432cfd0d50e17b74b -->

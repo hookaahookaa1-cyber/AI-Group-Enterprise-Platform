@@ -601,3 +601,14 @@
 - First line: PR #1718 now includes §18, a consolidated matrix for all 11 injected audit ports. It aligns each exact D05 disposition with GAP-06 source-to-target proof status, GAP-07 history-completeness status and next review gate. It preserves the exis
 
 <!-- activity-event:comment:7858370649 -->
+
+## 2026-12-19T01:29:28.162Z — PR #1718 synchronize: docs(w1): consolidate GAP-06/GAP-07 cross-domain proof requirements
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 167c724a9dfdd6c516338c160055027261646ca5
+- Base: main
+- Merged: false
+- Merge commit: 4ffa82276112e77f4c26966a71ecaee0d0f77a71
+
+<!-- activity-event:pull_request:synchronize:5917192650:167c724a9dfdd6c516338c160055027261646ca5 -->

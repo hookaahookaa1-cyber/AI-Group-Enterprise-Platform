@@ -37,3 +37,14 @@ Unknown, conflicting, stale, unsupported, or unquantified information remains **
 - WP-2 / WP-3 acceptance evidence: not passed.
 - PR #1696: Draft, open, unmerged.
 - This artifact is historical decision context; the operative conceptual decision is DEC-TIA-WP3-INTAKE-001.
+
+
+## 11. Current implementation disposition — 2026-12-19
+
+The WP-2/WP-3 pure-domain slice is now merged in PR #1696 as `8feccc7d0489df8dac52e3c13485a0c72b828c62`.
+
+The merged package contains six bounded counterparty capability families, source-preserving dimensions/geography, exact-scope in-memory capability/evidence checks, separate TIAIntakeSignal and hypothesis records, a pure intake lifecycle transition function, and in-memory reference validation. Self-review also added fail-closed invariants for direct-counterparty origin identity/evidence, hypothesis evidence membership, capability-assertion evidence membership, and direct construction of lifecycle transition intents.
+
+Exact-head TIA Operational Acceptance run `50433966570`: **157 passed, 1 warning**. W1 D05 AST run `50433966613`, TIA DB2-L AST run `50433966730`, Final Enterprise Batch/D01-D09 run `50433966610`, and Project Activity Ledger run `50433966581`: SUCCESS.
+
+This is a pure, non-persistent domain slice. WP-2/WP-3 package acceptance, CAP-001–CAP-024 acceptance, D07 association integration, service authorization, persistence, durable audit, W1/#521, DB2-L/#1358 and production/#455 remain open/gated.

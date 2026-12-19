@@ -4341,3 +4341,11 @@
 - `e273aede3e3e` fix(tia): tighten WP3 intake evidence and lifecycle invariants
 
 <!-- activity-event:push:e273aede3e3e8dd1b275f629fd151a1f98fcd8d2 -->
+
+## 2026-12-19T02:48:43.071Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c972be83830d` fix(tia): tighten WP3 intake evidence and lifecycle invariants
+
+<!-- activity-event:push:c972be83830d38ba333c4f20500865a1ef37b0e3 -->

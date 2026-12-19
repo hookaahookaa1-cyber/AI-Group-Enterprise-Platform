@@ -4496,3 +4496,11 @@
 - `0059ae26c2db` fix(tia): bind WP3 capability references to exact evidence
 
 <!-- activity-event:push:0059ae26c2dba25b9fb13bdf2b7cd1ea21b08cd2 -->
+
+## 2026-12-19T02:50:05.887Z — Push to refs/heads/docs/tia-wp2-capability-decision-options-2026-12-18: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7ef9337eb4a6` test(tia): require capability evidence in intake signal
+
+<!-- activity-event:push:7ef9337eb4a6d94c11bc99ba2f423135c779677c -->

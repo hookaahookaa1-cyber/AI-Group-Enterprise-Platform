@@ -4844,3 +4844,14 @@
 - `7539fa3ec781` docs(tia): consolidate WP5 source traceability packets
 
 <!-- activity-event:push:7539fa3ec781729a81c4c6ebf25033a6f62c53c9 -->
+
+## 2026-12-19T02:54:54.869Z — PR #1703 edited: docs(tia): add Evidence and ClaimAssessment field catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0536b02b2205b80c261a1b625e9336c31e1f49a1
+- Base: main
+- Merged: false
+- Merge commit: 771d5ca5bf776fe1841c6b9201b66610007b1418
+
+<!-- activity-event:pull_request:edited:5914046452:0536b02b2205b80c261a1b625e9336c31e1f49a1 -->

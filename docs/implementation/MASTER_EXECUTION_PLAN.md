@@ -4,8 +4,8 @@
 **Version:** 4.12 — current-main TIA domain package / DB2-L checkpoint (2026-12-19)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `7e32f7aee4a2e29e3e8388c3654e2d1ce6bb5660` (2026-12-19; after PR #1748 Master Execution Plan refresh)
-**Latest application-code/test baseline:** `c0aef8a1e1fa64aa0d31c11c5a47e554573e05cb` (PR #1726 Foundation workload-auth commit-ack-loss characterization; later PRs #1743–#1747 are documentation-only)
+**Current main HEAD:** `71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c` (2026-12-19; after PR #1751 WP-2 capability reference negative tests)
+**Latest application-code/test baseline:** `71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c` (PR #1751 WP-2 capability reference negative tests; no production source changed in this increment)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -4232,3 +4232,14 @@ These increments are non-production bounded development. Passing focused tests d
 ### 23.5 Review and execution posture
 
 The Owner has directed that work should not stop solely because an independent reviewer is unavailable. Routine self-review, source tracing, bounded implementation, tests, documentation and PR preparation may proceed within delegated authority. This does not create an independent review, Architecture/Security approval, D02 acceptance, Owner approval for reserved actions, or permission to bypass repository-enforced branch protection and required checks. Any such acceptance remains explicitly unclaimed until actually recorded.
+
+
+## 23.6 Post-checkpoint WP-2 reference-validation regression increment — 2026-12-19
+
+- PR #1751 merged as `71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c`.
+- The change adds two negative tests to `tests/test_tia_capabilities.py`: cross-Group evidence rejection and duplicate supplied EvidenceItem ID rejection. It changes no production source, model, persistence, authorization, audit, schema, API, permission, D07 linkage, provider or runtime behavior.
+- Exact-head TIA Operational Acceptance run **50503812257**: **175 passed, 1 warning**. The warning is the existing Starlette/httpx TestClient deprecation.
+- Exact-head Final Enterprise Batch run **50503812258**: **1,055 passed, 0 failures, 0 errors, 0 skipped** (TIA tests are excluded from this Group/Foundation batch).
+- Exact-head TIA DB2-L AST Census run **50503812331: SUCCESS**; Project Activity Ledger run **50503812299: SUCCESS**.
+- This increment strengthens only two branches of the existing in-memory WP-2 validator. It does not pass CAP-001–CAP-024, prove persistent referential integrity, authorization, audit, idempotency, recovery, D07 integration or operational pilot acceptance.
+- PR #1750 remains an open Draft D02 design worksheet. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains gated.

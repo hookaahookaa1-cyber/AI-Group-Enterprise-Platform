@@ -107,3 +107,18 @@ The test plan's presence is not proof the tests ran. SQLite reference tests are 
 - No tests were executed for this documentation-only matrix.
 
 **Disposition: CURRENT-MAIN SOURCE RECONCILIATION ONLY — BOUNDED D01 SEQUENCING IMPLEMENTED; OPERATIONAL OWNERSHIP/RECOVERY AND CROSS-DOMAIN DURABILITY REMAIN OPEN.**
+
+
+## Current-main addendum — 19 December 2026
+
+PR #1726 added a PostgreSQL test-only characterization for workload-authentication commit acknowledgement loss (exact-head PostgreSQL conformance: 548 passed in 17.68s; Final Enterprise Batch/D01-D09 passed):
+
+- The session+success-audit transaction commits successfully.
+- An injected lost acknowledgement causes `authenticate_virtual_agent()` to raise before the trusted context/session ID is returned.
+- The earlier workload replay marker remains committed; a blind retry is rejected and does not create a second session or duplicate the success audit.
+
+This confirms a concrete UNKNOWN outcome for the Foundation workload-auth path. It does **not** implement a typed UNKNOWN result, durable quarantine/status record, same-identity exact read-back recovery, process-loss recovery, or a caller-facing way to recover the committed session ID. Do not infer successful authentication from the presence of a session row alone; do not issue a replacement credential identity or blindly retry.
+
+PR #1723's bounded denial matrix covers unmapped subject, inactive binding, role/assignment mismatch, human workforce binding presented as virtual agent, and success-audit append failure rollback. It does not establish the complete invalid issuer/audience/expiry/identity/assignment matrix or denial-audit append-failure recovery.
+
+**Disposition:** D01 operational closure remains OPEN. Existing ToolBroker A9 sequencing evidence remains bounded to its exact action path; the new Foundation workload-auth test is characterization only and does not close the operational ownership, alerting, escalation, same-identity recovery, process-loss or restore requirements.

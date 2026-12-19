@@ -5,6 +5,14 @@ from .models import (
     ResearchReadOutcome,ResearchReadPage,
     ResearchFinding,ResearchReport,
 )
+from .experimentation import (
+    ExperimentDesignStatus, ExperimentEnvironment, ExperimentOutcome,
+    ExperimentDesign, ExperimentResult,
+)
+from .innovation_validation import (
+    CriterionDisposition, PrototypeCriterionResult, ProofOfConceptRecord,
+    PrototypeEvaluation, SolutionValidationCriterionResult, SolutionValidationRecord,
+)
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
@@ -14,4 +22,8 @@ __all__=[
     "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
+    "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",
+    "ExperimentDesign","ExperimentResult",
+    "CriterionDisposition","PrototypeCriterionResult","ProofOfConceptRecord",
+    "PrototypeEvaluation", "SolutionValidationCriterionResult", "SolutionValidationRecord",
 ]

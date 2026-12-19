@@ -186,3 +186,63 @@ This draft does not:
 - establish independent durability, complete GAP-07 history, backup/restore, operational ownership or production readiness.
 
 **Disposition:** design input only. W1/#521 and DB2-L/#1358 remain OPEN; TIA production/#455 remains GATED. The Owner-approved Option A permits provider-neutral non-production implementation within approved contracts, but does not waive source-specific D01/D02/D04/D05 and Architecture/Security acceptance dependencies.
+
+
+## 11. Current-main reconciliation against the existing D02 append contract — 2026-12-19
+
+This addendum incorporates the already-recorded Foundation append/acknowledgement design direction and the latest current-main source/test evidence. It does not convert the cross-domain D02 decision into an accepted workload-auth contract.
+
+### 11.1 Controlling generic D02 constraints
+
+`W1_D02_FOUNDATION_APPEND_ACK_INTERNAL_DECISION_2026-12-09.md` records the provider-neutral design position as **accepted for fresh Architecture/Security review only**; implementation and generic cross-domain acceptance remain conditional. For this workload-auth proposal, the following are constraints, not fresh choices:
+
+- A semantic event identity must exist before its first append attempt and remain stable across retry, restart and lost acknowledgement. One logical invocation/attempt may emit multiple semantic events, so attempt ID, invocation ID and event ID are not interchangeable.
+- A source may derive a versioned event identity from a stable producer transition key or allocate it once and persist it in a source-owned intent/transition record before append. The producer-specific preimage and mechanism remain to be reviewed.
+- Immutable equality is full canonical-content equality under an approved version; a fingerprint is an accelerator, not sole proof.
+- A shared caller-owned unit of work may return only STAGED. Only its outer transaction owner resolves COMMITTED/REJECTED/UNKNOWN. A standalone repository-owned append may resolve its own transaction.
+- Exact event lookup is separate from complete history enumeration, independent witness/anchor proof and independent durability. Incomplete or stale lookup is UNKNOWN, never absence.
+
+Accordingly, the four attempt-identity options in §4 must not be treated as permission to mint a Foundation event ID directly from an attempt ID. The eventual mapping must preserve distinct event identities for each semantic action (three denial branches and success) and bind each event to its own immutable content.
+
+### 11.2 Current Foundation workload-auth producer is not wired to that contract
+
+Current `FoundationApplication.authenticate_virtual_agent()` still:
+
+1. calls the configured workload identity boundary, which consumes replay state;
+2. resolves the principal, active virtual-agent workforce identity and requested role/scope assignment;
+3. creates a fresh random UUID event ID inside each denial branch and calls `_append_audit_in_transaction()`, which uses legacy `repository.append_audit()`;
+4. creates the session and a separately fresh random success-audit event ID inside a repository transaction, again using legacy `append_audit()`;
+5. returns the trusted context only after the success transaction exits.
+
+The existing `AuditAppendReceipt` / exact-event lookup adapter capability is therefore not evidence that this producer receives or validates a typed receipt. The present producer does not expose a stable attempt/event handle to its caller and does not resolve a typed final transaction outcome.
+
+### 11.3 Current evidence crosswalk and residuals
+
+| Evidence / source | What it establishes | What it does not establish |
+|---|---|---|
+| Foundation append/ack internal D02 decision (2026-12-09) | Generic stable event identity, immutable equality, staged-vs-final receipt, explicit transaction owner and exact lookup semantics as a design position for fresh review. | Workload-auth identity preimage, event mapping, D04/D05/D01 synchronization, fresh Architecture/Security acceptance or implementation authorization. |
+| `PostgreSQLFoundationAuditStore` | PostgreSQL exact event-ID lookup, immutable field comparison, primary check and typed append outcomes for the adapter boundary. | That `authenticate_virtual_agent()` uses `append_audit_once()`, that the adapter resolves the producer's session/replay outcome, or that it supplies a stable attempt identity. |
+| `PostgreSQLWorkloadCredentialReplayStore` and replay tests | Replay identity is consumed once; bounded PostgreSQL tests cover duplicate/concurrent consumption and transaction behavior. | A caller-visible recovery handle returned before/with replay consumption, or a status resolver that maps the consumed replay identity to the exact auth attempt, denial event or session. |
+| PRs #1726/#1730/#1732/#1734/#1735/#1738 and D01 current-main addendum | PostgreSQL test characterization of success commit-ack loss and denial append rejection/commit-ack loss across the existing three denial action classes and validation causes. | Typed UNKNOWN, durable attempt/quarantine record, exact same-attempt lookup, process-loss recovery, or recovery of a session ID not returned to the caller. |
+| PR #1754 (merged) | Adds explicit PostgreSQL denial commit-ack-loss coverage for non-virtual-principal and missing exact role/scope assignment branches; exact-head required checks passed. | Any change to producer semantics, event identity, typed receipt or operational recovery. |
+| `resume_session(session_id)` | Existing session-cookie resume path checks session state/expiry, external identity binding and active workforce identity. | Recovery by attempt identity when the caller never received `session_id`; it does not prove the original authentication transaction outcome or revalidate the original requested role/scope assignment as an auth-attempt recovery contract. |
+| DB2-L Agent Runtime composition matrix | Existing PostgreSQL storage/application test seams and explicit SQLite-bound Agent Runtime composition limitations. | A trusted production Agent Runtime composition root, non-test issuer/verifier/credential-provider configuration or accepted cross-store recovery protocol. |
+
+### 11.4 Workload-auth contract questions that remain source-specific
+
+Before implementation, the reviewed contract must answer these questions without conflating separate identities:
+
+1. **Pre-side-effect recovery handle:** what trusted caller-held or source-owned identifier exists before replay consumption can commit, so process loss cannot strand an attempt whose newly generated identifier is unknown to the caller?
+2. **Replay binding:** how is that handle immutably bound to the verifier's authenticated issuer/subject/credential identity without persisting bearer material or making the attempt ID a replay bypass?
+3. **Per-action event mapping:** how are the three existing denial actions and the success action assigned stable, distinct event IDs before append, with exact actor/resource/scope provenance?
+4. **Success atomicity:** what is the exact transaction owner for replay consumption versus session+success-audit commit? If they are separate transactions, what durable source intent/status links them without claiming cross-store atomicity?
+5. **Session recovery:** how can a caller authorized for the exact attempt learn only the minimum committed session reference after lost acknowledgement, while rechecking active binding, principal, current role/scope authorization, session expiry/revocation and current authorization? No CSRF secret or bearer token may be recovered.
+6. **Typed caller outcome:** what safe domain result is returned for denial when audit append is REJECTED, CONFLICT or UNKNOWN, and what bounded diagnostic/incident reference is exposed? The existing denial tests demonstrate raw persistence exceptions on append rejection and commit-ack loss; the desired domain-error precedence is not yet the current behavior.
+7. **Authoritative absence:** which exact primary/transaction/retention boundary permits NOT_FOUND_COMPLETE for an attempt or event, and how is that proof distinct from GAP-07 complete-history enumeration?
+8. **Operational resolution:** who owns UNKNOWN/CONFLICT cases, what read-only inspection and independent approval are required, and what terminal actions are allowed? No owner, queue, SLA, alert route or automatic release is inferred here.
+
+### 11.5 Updated bounded disposition
+
+The generic append/ack design supplies reusable semantics, and PostgreSQL tests now characterize important producer failure boundaries. The workload-auth producer remains on legacy append calls with random per-call event IDs, and no same-attempt recovery path is established. The next engineering artifact should therefore be a source-specific contract proposal and exact test crosswalk, not a second generic audit API, duplicate event store, schema, runtime factory or immediate producer rewrite.
+
+W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED. D01 operational ownership, D04 minimization/lifecycle, D05 source/action/actor/scope disposition and fresh Architecture/Security review remain separate dependencies. No runtime/API/schema/permission/credential/provider/retention/deployment/production change is authorized by this addendum.

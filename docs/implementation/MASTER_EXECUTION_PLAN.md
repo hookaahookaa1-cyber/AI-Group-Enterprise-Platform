@@ -4161,3 +4161,14 @@ PR #1665 merged to main as `907f633d06437f75275c2aa344a00355a99391e1`, after rec
 - The appendix records per-action trigger, actor, target, exact scope, correlation, payload-free metadata, UoW position and known test evidence. It distinguishes the queue-read sentinel/aggregate event from per-output transitions, and distinguishes the business idempotency key from a not-yet-defined audit event identity.
 - Source inspection confirms `TaskOutputAuditSink.record_task_output_event(**event) -> None`; it has no typed receipt, exact read-back or durable identity. Service connection checks cover task/contract/output repositories, not the injected sink. Tests use a fake sink and do not prove production composition or durability.
 - D05's exact five-action policy inclusion is unchanged. Technical production conformance remains NOT_PROVABLE; no new action, event identity, sink, schema, API or runtime behavior is authorized.
+
+
+## W1 continuation — Foundation exact-event lookup vs GAP-07 history enumeration (19 December 2026)
+
+- Rechecked PR #1718 exact head `5fef044634a7eb4d040a2fb812f9bf599ec3e6a0`, main `2b32c719f2967dbb8f1e43b1a8dbb3a1e518e74e`, and open issues #521 / #1358. PR remains Draft/open; latest-head Project Activity Ledger succeeds, while Final Enterprise Batch is SKIPPED. No application-test pass or merge is claimed.
+- Extended `W1_D02_GAP06_GAP07_CROSS_DOMAIN_PROOF_REVIEW_2026-12-19.md` §11 with bounded source findings from Foundation SQLite/PostgreSQL repositories and TIA reconciliation/model-usage relays.
+- Foundation adapters expose typed exact-event lookup (FOUND_EXACT / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN_INCOMPLETE), with PostgreSQL lookup restricted to the authoritative primary. This is an exact-record recovery contract, not a full-history enumeration contract.
+- Both Foundation `list_audit_events` implementations remain unbounded filtered reads without pinned snapshot, cursor, high-water, count/root or terminal completeness proof. GAP-07 history coverage remains OPEN.
+- TIA `ReconciliationOutboxRelay` and `SQLiteModelUsageAuditOutboxRelay` use list-and-filter confirmation after append errors rather than the exact-event lookup method. Their current failure path leaves the source pending; no unsafe acknowledgement is inferred. Any alignment is a separate reviewed code slice.
+- The inspected TIA relays derive `business:<business_id>` from typed source Business fields. This does not provide a general authoritative resolver for arbitrary opaque Foundation scope keys; unknown scope remains NOT_PROVABLE.
+- Documentation-only. No runtime code, schema, API, policy class, permission, provider, credential, retention, deployment or production behavior changed. GAP-06/GAP-07, W1/#521 and DB2-L/#1358 remain OPEN.

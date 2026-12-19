@@ -951,7 +951,7 @@ Current claim behavior is materially different:
 - SQLite `claim()` owns `BEGIN IMMEDIATE`, chooses eligible PENDING tasks, generates a fresh `claim_token` and `attempt_id` inside the transaction, increments fencing generation, writes `last_attempt_id`, appends `claimed`, commits, then returns the lease.
 - PostgreSQL claim similarly generates the token/attempt inside its transaction, writes the current attempt and event, then returns the lease.
 - The active task row stores only the latest attempt ID and the current claim token. Append-only attempt events record the attempt ID, worker and fencing generation, but no caller claim-request identity.
-- The worker calls `claim(limit, worker_id)`; there is no caller-supplied claim request ID or attempt handle. The worker receives the claim token only in the returned lease.
+- The worker calls `claim(limit, worker_id)`; there is no caller-supplied claim request ID or attempt handle. `TIAAgentWorker.run_once()` directly calls `store.claim(..., worker_id=worker_id)`; its class contract says the caller owns scheduling and process lifecycle. The worker receives the claim token only in the returned lease. This confirms the in-repository worker does not itself persist a pre-claim intent; any external supervisor intent remains UNKNOWN and must be evidenced, not assumed.
 
 Thus a successful COMMIT with a lost response leaves the caller without the random attempt ID and claim token. Task enqueue idempotency cannot recover either value.
 

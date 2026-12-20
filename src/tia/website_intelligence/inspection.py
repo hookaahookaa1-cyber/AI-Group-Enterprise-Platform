@@ -73,6 +73,7 @@ class WebsiteInspectionService:
         broker: ToolBroker, context: AgentExecutionContext,
         required_capabilities: frozenset[str] = frozenset({"public_website_inspection"}),
         data_classification: str = "public",
+        retrieval_authorizer=None,
     ) -> tuple[EvidenceItem, ...]:
         """Resolve and invoke a registered website provider exclusively through ToolBroker."""
         if not isinstance(counterparty, CounterpartyProfile):
@@ -103,6 +104,7 @@ class WebsiteInspectionService:
         declared_counterparty = context.task.input_payload.get("counterparty_id")
         if declared_counterparty is not None and declared_counterparty != counterparty.counterparty_id:
             raise WebsiteInspectionError("Task counterparty identity does not match the inspection target")
+        self._require_retrieval_authorization(counterparty, context, retrieval_authorizer)
         registration = registry.resolve(
             kind=ProviderKind.WEBSITE_INSPECTION, provider_id=provider_id,
             contract_version=contract_version, required_capabilities=required_capabilities,

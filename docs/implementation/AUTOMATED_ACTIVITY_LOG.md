@@ -13349,3 +13349,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50658832042:1:cancelled -->
+
+## 2026-12-20T17:48:08.447Z — Push to refs/heads/feat/tia-capability-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a72b1ba5120c` fix(tia): avoid circular product intake imports
+
+<!-- activity-event:push:a72b1ba5120ca59667ee1fc026f8d4b7c2c4aea9 -->

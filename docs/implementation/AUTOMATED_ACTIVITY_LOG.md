@@ -16870,3 +16870,11 @@
 - `362a619e5157` Register scoped analysis read action disposition
 
 <!-- activity-event:push:362a619e51575b80e5648430b999966525749374 -->
+
+## 2026-12-20T23:48:59.801Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `35bf81f09b31` Add Business-scoped analysis read client
+
+<!-- activity-event:push:35bf81f09b315c6aaf8090f0ac5e84bc0b0076a2 -->

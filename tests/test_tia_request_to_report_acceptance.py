@@ -27,8 +27,8 @@ from tia.offers import Offer, OfferIntakeService, OfferQualitySpec, SQLiteOfferR
 from tia.outreach import RFQDraft, RFQStatus, SQLiteRFQRepository
 from tia.reporting import SQLiteTIAReportRepository, TIAReportService
 from tia.requests import (
-    BuyerMode, ProductRequirements, SQLiteTradeRequestRepository,
-    TradeRequest, TradeRequestLifecycle, TradeRequestStatus,
+    BuyerMode, ProductRequirements, RequestStage, SQLiteTradeRequestRepository,
+    TradeRequest, TradeRequestLifecycle, TradeRequestStatus, TradeType,
 )
 from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
@@ -209,6 +209,11 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
                 ffa_max_pct=Decimal("10"),
             ),
             target_countries=("Peru", "Morocco", "Mauritania"),
+            trade_type=TradeType.CROSS_TRADE,
+            supplier_countries=("Peru", "Morocco", "Mauritania"),
+            origin_countries=("Peru", "Morocco", "Mauritania"),
+            buyer_country="China",
+            destination_country="China",
             annual_quantity_tonnes=Decimal("30000"),
             trial_lot_min_tonnes=Decimal("500"),
             trial_lot_max_tonnes=Decimal("1000"),
@@ -382,6 +387,127 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             "tia.rfq.submit_for_approval", "tia.offer.receive", "tia.analysis.run",
             "tia.risk.review", "tia.report.generate",
         }.issubset(actions))
+
+
+class TIAPilotProgressiveRequestProfileTests(unittest.TestCase):
+    """Protect the three approved pilot journeys' progressive discovery behavior."""
+
+    @staticmethod
+    def _request(
+        *,
+        request_id,
+        title,
+        product_name,
+        buyer_mode,
+        trade_type,
+        target_countries=(),
+        supplier_countries=(),
+        origin_countries=(),
+        buyer_country=None,
+        destination_country=None,
+        annual_quantity_tonnes=None,
+        grade_or_intended_use=None,
+        open_questions=(),
+    ):
+        return TradeRequest(
+            request_id=request_id,
+            scope=Scope("GRP-001", "CO-001", "BUS-TIA"),
+            title=title,
+            buyer_mode=buyer_mode,
+            product=ProductRequirements(
+                product_name=product_name,
+                grade_or_intended_use=grade_or_intended_use,
+            ),
+            target_countries=target_countries,
+            supplier_countries=supplier_countries,
+            origin_countries=origin_countries,
+            buyer_country=buyer_country,
+            destination_country=destination_country,
+            annual_quantity_tonnes=annual_quantity_tonnes,
+            open_questions=open_questions,
+            trade_type=trade_type,
+            created_by="EMP-001",
+            created_at="2026-12-20T09:00:00Z",
+        )
+
+    def _assert_initial_discovery_is_not_blocked(self, request):
+        assessed = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.INITIAL_DISCOVERY,
+        )
+        self.assertEqual(assessed.missing_fields, ())
+        self.assertEqual(assessed.open_questions, request.open_questions)
+        ready = TradeRequestLifecycle.transition(
+            request,
+            target=TradeRequestStatus.READY_FOR_DISCOVERY,
+            actor_id="EMP-001",
+            occurred_at="2026-12-20T09:01:00Z",
+        )
+        discovering = TradeRequestLifecycle.transition(
+            ready,
+            target=TradeRequestStatus.IN_DISCOVERY,
+            actor_id="EMP-001",
+            occurred_at="2026-12-20T09:02:00Z",
+        )
+        self.assertEqual(discovering.status, TradeRequestStatus.IN_DISCOVERY)
+        return assessed
+
+    def test_egyptian_coal_export_discovers_markets_before_destination_specs_or_quantity(self):
+        request = self._request(
+            request_id="REQ-PILOT-COAL-001",
+            title="Egyptian Thermal Coal — Export Market Discovery",
+            product_name="Thermal Coal",
+            buyer_mode=BuyerMode.SELLER_FIRST,
+            trade_type=TradeType.EXPORT,
+            supplier_countries=("Egypt",),
+            origin_countries=("Egypt",),
+            open_questions=(
+                "Discover suitable destination markets and buyers.",
+                "Confirm coal grade and technical specifications.",
+                "Confirm available and trial quantities.",
+            ),
+        )
+        self._assert_initial_discovery_is_not_blocked(request)
+        product_match = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.PRODUCT_MATCHING,
+        )
+        commercial = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.COMMERCIAL_QUALIFICATION,
+        )
+        self.assertEqual(product_match.missing_fields, ("product.grade_or_intended_use",))
+        self.assertEqual(commercial.missing_fields, ("annual_quantity_tonnes",))
+        self.assertIsNone(request.destination_country)
+        self.assertEqual(request.target_countries, ())
+
+    def test_polish_apples_import_discovers_suppliers_before_variety_packaging_season_or_quantity(self):
+        request = self._request(
+            request_id="REQ-PILOT-APPLES-001",
+            title="Polish Apples — Egypt Import Supplier Discovery",
+            product_name="Apples",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            trade_type=TradeType.IMPORT,
+            target_countries=("Poland",),
+            supplier_countries=("Poland",),
+            origin_countries=("Poland",),
+            buyer_country="Egypt",
+            destination_country="Egypt",
+            open_questions=(
+                "Confirm apple variety and grade.",
+                "Confirm packaging and seasonal shipment window.",
+                "Confirm annual and trial quantities.",
+            ),
+        )
+        self._assert_initial_discovery_is_not_blocked(request)
+        product_match = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.PRODUCT_MATCHING,
+        )
+        commercial = TradeRequestLifecycle.assess(
+            request, stage=RequestStage.COMMERCIAL_QUALIFICATION,
+        )
+        self.assertEqual(product_match.missing_fields, ("product.grade_or_intended_use",))
+        self.assertEqual(commercial.missing_fields, ("annual_quantity_tonnes",))
+        self.assertEqual(request.supplier_countries, ("Poland",))
+        self.assertEqual(request.origin_countries, ("Poland",))
+        self.assertEqual(request.destination_country, "Egypt")
 
 
 if __name__ == "__main__":

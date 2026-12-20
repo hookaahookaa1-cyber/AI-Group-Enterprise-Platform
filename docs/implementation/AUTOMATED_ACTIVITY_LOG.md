@@ -13768,3 +13768,14 @@
 - `0e09995d3ea3` test(tia): include buyer research planning in operational acceptance
 
 <!-- activity-event:push:0e09995d3ea3cd8fd7648a26941efae1dbff6158 -->
+
+## 2026-12-20T18:01:16.510Z — PR #1788 opened: feat(tia): add planning-only buyer research for intake signals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e09995d3ea3cd8fd7648a26941efae1dbff6158
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5938963083:0e09995d3ea3cd8fd7648a26941efae1dbff6158 -->

@@ -15432,3 +15432,14 @@
 - `9bc0509dbbd9` test(tia): exercise persisted D03 grant authorization on website route
 
 <!-- activity-event:push:9bc0509dbbd9e3f0792b9a0c3c3d9f775dc8f4cd -->
+
+## 2026-12-20T19:46:56.362Z — PR #1798 opened: TIA: authorize website inspection through persisted D03 grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9bc0509dbbd9e3f0792b9a0c3c3d9f775dc8f4cd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5939993453:9bc0509dbbd9e3f0792b9a0c3c3d9f775dc8f4cd -->

@@ -72,3 +72,16 @@ __all__ += [
     "DiscoveryEvidenceLinkError",
     "link_discovery_candidates_to_d03_evidence",
 ]
+
+from .capability_evidence import (
+    CapabilityEvidenceLinkError,
+    CapabilityEvidenceProvenanceLink,
+    CapabilityEvidenceSourceLink,
+    link_capability_assertion_to_d03_evidence,
+)
+__all__ += [
+    "CapabilityEvidenceLinkError",
+    "CapabilityEvidenceProvenanceLink",
+    "CapabilityEvidenceSourceLink",
+    "link_capability_assertion_to_d03_evidence",
+]

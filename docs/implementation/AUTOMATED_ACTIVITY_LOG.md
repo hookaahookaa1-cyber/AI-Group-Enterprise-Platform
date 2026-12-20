@@ -16854,3 +16854,11 @@
 - `2a2bea684b9a` Cover authenticated analysis reads and cross-business denial
 
 <!-- activity-event:push:2a2bea684b9a3b777c1bffe384ee93bc57c2b1a5 -->
+
+## 2026-12-20T23:48:42.028Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d2c1a815ad8` Record exact D05 disposition for scoped analysis read
+
+<!-- activity-event:push:8d2c1a815ad8163fb431794403a8e0b65a499bbc -->

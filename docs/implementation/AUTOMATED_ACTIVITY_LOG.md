@@ -16902,3 +16902,14 @@
 - `18d8f53f3660` Assert scoped analysis read audit in API journey
 
 <!-- activity-event:push:18d8f53f36608074a6f91277d2d853967551405f -->
+
+## 2026-12-20T23:49:27.114Z — PR #1809 opened: TIA: add Business-scoped commercial analysis reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5be723b1aa84cbdca4374ced0f7c52e90ba7e91a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5942289073:5be723b1aa84cbdca4374ced0f7c52e90ba7e91a -->

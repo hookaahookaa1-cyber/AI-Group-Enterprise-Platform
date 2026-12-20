@@ -9477,3 +9477,14 @@
 - `45203ae85d5d` fix(tia): verify exact lease expiry against claim receipt
 
 <!-- activity-event:push:45203ae85d5debdc73b330e9c5559575dc8a133b -->
+
+## 2026-12-20T12:54:32.386Z — PR #1770 synchronize: [Draft] feat(tia): add durable caller-correlated claim intent recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 45203ae85d5debdc73b330e9c5559575dc8a133b
+- Base: main
+- Merged: false
+- Merge commit: a8a49b5dca77e4e01b2cc97b243ea101e2b29ece
+
+<!-- activity-event:pull_request:synchronize:5935944979:45203ae85d5debdc73b330e9c5559575dc8a133b -->

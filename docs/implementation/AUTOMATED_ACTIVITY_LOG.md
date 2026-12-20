@@ -15305,3 +15305,11 @@
 - `118ddd8e9447` fix(tia): allow explicit per-request D03 retrieval authorizer
 
 <!-- activity-event:push:118ddd8e94473f4687a1b323125ee17a503d3af4 -->
+
+## 2026-12-20T19:34:32.007Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed29145f098d` fix(tia): require per-request retrieval authorization for website inspection
+
+<!-- activity-event:push:ed29145f098dda671afe2a6d8d23eba462f36bfd -->

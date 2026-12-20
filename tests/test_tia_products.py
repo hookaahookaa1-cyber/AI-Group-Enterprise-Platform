@@ -1,0 +1,276 @@
+"""Focused tests for the non-persistent WP-1 Product/Service domain slice."""
+
+import unittest
+
+from group_foundation.models import Scope
+from tia.products import (
+    ProductServiceAlias,
+    ProductServiceAliasMatchState,
+    ProductServiceClassification,
+    ProductServiceClassificationState,
+    ProductServiceIdentity,
+    ProductServiceKind,
+    ProductServiceLifecycleState,
+    ProductServiceReferenceError,
+    SpecificationAttribute,
+    SpecificationRevision,
+    SpecificationValueState,
+    validate_product_service_references,
+)
+
+
+SCOPE = Scope("GRP-001", business_id="BUS-TIA")
+
+
+def identity(**overrides):
+    values = dict(
+        product_service_id="PS-001",
+        scope=SCOPE,
+        kind=ProductServiceKind.COMMODITY,
+        canonical_name="Thermal Coal",
+        source_refs=("owner-supplied:pilot-brief",),
+        created_by="EMP-001",
+        created_at="2026-12-20T10:00:00Z",
+    )
+    values.update(overrides)
+    return ProductServiceIdentity(**values)
+
+
+def alias(**overrides):
+    values = dict(
+        alias_id="PSA-001",
+        product_service_id="PS-001",
+        scope=SCOPE,
+        observed_text="steam coal",
+        source_ref="research-note:RN-001",
+        evidence_refs=("EV-001",),
+        observed_at="2026-12-20T10:05:00Z",
+    )
+    values.update(overrides)
+    return ProductServiceAlias(**values)
+
+
+def classification(**overrides):
+    values = dict(
+        assertion_id="PSC-001",
+        product_service_id="PS-001",
+        scope=SCOPE,
+        state=ProductServiceClassificationState.ACCEPTED,
+        taxonomy_id="taxonomy:example",
+        taxonomy_version="v1",
+        code="TC-001",
+        label="Thermal coal",
+        source_ref="source:classification-record",
+        evidence_refs=("EV-002",),
+        assessed_by="EMP-001",
+        assessed_at="2026-12-20T10:10:00Z",
+    )
+    values.update(overrides)
+    return ProductServiceClassification(**values)
+
+
+def specification(**overrides):
+    values = dict(
+        specification_id="SPEC-001",
+        revision=1,
+        product_service_id="PS-001",
+        scope=SCOPE,
+        grade="UNKNOWN",
+        form=None,
+        intended_use=None,
+        attributes=(
+            SpecificationAttribute(
+                key="total_moisture",
+                value_state=SpecificationValueState.UNKNOWN,
+            ),
+        ),
+        source_refs=("owner-supplied:pilot-brief",),
+        recorded_at="2026-12-20T10:15:00Z",
+    )
+    values.update(overrides)
+    return SpecificationRevision(**values)
+
+
+class ProductServiceIdentityTests(unittest.TestCase):
+    def test_identity_has_exact_scope_and_internal_kind(self):
+        item = identity()
+        self.assertEqual(item.scope, SCOPE)
+        self.assertEqual(item.kind, ProductServiceKind.COMMODITY)
+        self.assertEqual(item.canonical_name, "Thermal Coal")
+
+    def test_identity_rejects_missing_business_scope(self):
+        with self.assertRaises(ValueError):
+            identity(scope=Scope("GRP-001"))
+
+    def test_identity_requires_source_and_offset_timestamp(self):
+        with self.assertRaises(ValueError):
+            identity(source_refs=())
+        with self.assertRaises(ValueError):
+            identity(created_at="2026-12-20T10:00:00")
+
+    def test_replaced_identity_requires_explicit_different_replacement(self):
+        with self.assertRaises(ValueError):
+            identity(lifecycle_state=ProductServiceLifecycleState.REPLACED)
+        with self.assertRaises(ValueError):
+            identity(
+                lifecycle_state=ProductServiceLifecycleState.REPLACED,
+                replacement_product_service_id="PS-001",
+            )
+        self.assertEqual(
+            identity(
+                lifecycle_state=ProductServiceLifecycleState.REPLACED,
+                replacement_product_service_id="PS-002",
+            ).replacement_product_service_id,
+            "PS-002",
+        )
+
+    def test_same_name_in_different_businesses_remains_separate_by_scope(self):
+        left = identity()
+        right = identity(
+            product_service_id="PS-OTHER",
+            scope=Scope("GRP-001", business_id="BUS-OTHER"),
+        )
+        self.assertNotEqual(left.scope, right.scope)
+        self.assertNotEqual(left.product_service_id, right.product_service_id)
+
+
+class ProductServiceAliasTests(unittest.TestCase):
+    def test_alias_preserves_exact_observed_text_and_defaults_unreviewed(self):
+        item = alias(observed_text=" Steam-Coal ")
+        self.assertEqual(item.observed_text, " Steam-Coal ")
+        self.assertEqual(item.match_state, ProductServiceAliasMatchState.UNREVIEWED)
+
+    def test_confirmed_alias_requires_reviewer_and_time(self):
+        with self.assertRaises(ValueError):
+            alias(match_state=ProductServiceAliasMatchState.CONFIRMED)
+        item = alias(
+            match_state=ProductServiceAliasMatchState.CONFIRMED,
+            reviewed_by="EMP-001",
+            reviewed_at="2026-12-20T10:20:00Z",
+        )
+        self.assertEqual(item.match_state, ProductServiceAliasMatchState.CONFIRMED)
+
+    def test_ambiguous_alias_is_not_auto_confirmed(self):
+        item = alias(match_state=ProductServiceAliasMatchState.AMBIGUOUS)
+        self.assertEqual(item.match_state, ProductServiceAliasMatchState.AMBIGUOUS)
+
+    def test_alias_requires_source_evidence(self):
+        with self.assertRaises(ValueError):
+            alias(evidence_refs=())
+
+
+class ProductServiceClassificationTests(unittest.TestCase):
+    def test_unknown_classification_carries_no_guessed_code(self):
+        item = classification(
+            state=ProductServiceClassificationState.UNKNOWN,
+            taxonomy_id=None,
+            taxonomy_version=None,
+            code=None,
+            label=None,
+            source_ref=None,
+            evidence_refs=(),
+            assessed_by=None,
+            assessed_at=None,
+        )
+        self.assertIsNone(item.code)
+        with self.assertRaises(ValueError):
+            classification(
+                state=ProductServiceClassificationState.UNKNOWN,
+                code="guessed-code",
+            )
+
+    def test_accepted_classification_requires_source_evidence_and_assessor(self):
+        with self.assertRaises(ValueError):
+            classification(evidence_refs=())
+        with self.assertRaises(ValueError):
+            classification(assessed_by=None)
+        item = classification()
+        self.assertEqual(item.state, ProductServiceClassificationState.ACCEPTED)
+
+    def test_unassessed_classification_does_not_assert_code(self):
+        with self.assertRaises(ValueError):
+            classification(
+                state=ProductServiceClassificationState.UNASSESSED,
+                code="unreviewed-code",
+            )
+
+
+class SpecificationRevisionTests(unittest.TestCase):
+    def test_unknown_attribute_is_not_filled_with_zero_or_inferred_unit(self):
+        item = specification()
+        attribute = item.attributes[0]
+        self.assertEqual(attribute.value_state, SpecificationValueState.UNKNOWN)
+        self.assertIsNone(attribute.source_value)
+        self.assertIsNone(attribute.unit)
+
+    def test_source_stated_attribute_requires_evidence(self):
+        with self.assertRaises(ValueError):
+            SpecificationAttribute(
+                key="ffa",
+                value_state=SpecificationValueState.SOURCE_STATED,
+                source_value="5",
+                unit="percent",
+            )
+        item = SpecificationAttribute(
+            key="ffa",
+            value_state=SpecificationValueState.SOURCE_STATED,
+            source_value="5",
+            unit="percent",
+            method="supplier specification",
+            evidence_refs=("EV-003",),
+        )
+        self.assertEqual(item.source_value, "5")
+
+    def test_non_source_stated_attribute_cannot_carry_inferred_values(self):
+        with self.assertRaises(ValueError):
+            SpecificationAttribute(
+                key="ffa",
+                value_state=SpecificationValueState.NOT_PROVIDED,
+                source_value="5",
+            )
+
+    def test_attribute_keys_are_unique_and_revision_is_versioned(self):
+        attribute = SpecificationAttribute(
+            key="ffa",
+            value_state=SpecificationValueState.UNKNOWN,
+        )
+        with self.assertRaises(ValueError):
+            specification(attributes=(attribute, attribute))
+        with self.assertRaises(ValueError):
+            specification(revision=2, supersedes_revision=2)
+        self.assertEqual(specification(revision=2, supersedes_revision=1).revision, 2)
+
+
+class ProductServiceReferenceValidationTests(unittest.TestCase):
+    def test_matching_alias_classification_and_specification_are_accepted(self):
+        validate_product_service_references(
+            identity(),
+            aliases=(alias(),),
+            classifications=(classification(),),
+            specifications=(specification(),),
+        )
+
+    def test_cross_business_reference_is_rejected(self):
+        with self.assertRaises(ProductServiceReferenceError):
+            validate_product_service_references(
+                identity(),
+                aliases=(alias(scope=Scope("GRP-001", business_id="BUS-OTHER")),),
+            )
+
+    def test_wrong_identity_reference_is_rejected(self):
+        with self.assertRaises(ProductServiceReferenceError):
+            validate_product_service_references(
+                identity(),
+                specifications=(specification(product_service_id="PS-OTHER"),),
+            )
+
+    def test_duplicate_alias_identifiers_are_rejected(self):
+        with self.assertRaises(ProductServiceReferenceError):
+            validate_product_service_references(
+                identity(),
+                aliases=(alias(), alias()),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

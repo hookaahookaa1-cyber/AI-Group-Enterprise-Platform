@@ -4,6 +4,9 @@ import unittest
 
 from group_foundation.models import Scope
 from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
+from tia.companies import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
+from tia.evidence.models import ClaimAssessment, EvidenceClassification, EvidenceItem, EvidencePolarity
+from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.capabilities import (
     CapabilityAssessmentState,
     CapabilityFamily,
@@ -27,6 +30,7 @@ from tia.products import (
     find_capabilities_for_product_service,
     discover_product_capability_candidates,
     discover_trade_request_capabilities,
+    build_counterparty_review_packets,
 )
 
 
@@ -560,6 +564,92 @@ class ProgressiveTradeRequestDiscoveryTests(unittest.TestCase):
                 identities=(wrong_scope_identity,),
                 capabilities=(),
             )
+
+def review_profile(**overrides):
+    values = dict(counterparty_id="CP-001", scope=SCOPE, legal_name="Example Coal Trading Ltd",
+        country="Egypt", roles=(CounterpartyRole.SUPPLIER, CounterpartyRole.EXPORTER),
+        source_refs=("EVD-CP-001",), website_url="https://example.test", status=CounterpartyStatus.DISCOVERED)
+    values.update(overrides)
+    return CounterpartyProfile(**values)
+
+def review_evidence(**overrides):
+    values = dict(evidence_id="EV-001", scope=SCOPE, subject_type="counterparty", subject_id="CP-001",
+        claim_key="goods_supply.thermal_coal", source_url="https://example.test/products/coal",
+        source_name="Example product page", collected_at="2026-12-20T10:00:00Z",
+        observation="The company website states that it supplies thermal coal.", polarity=EvidencePolarity.SUPPORTS)
+    values.update(overrides)
+    return EvidenceItem(**values)
+
+def review_assessment(**overrides):
+    values = dict(assessment_id="ASSESS-001", scope=SCOPE, subject_type="counterparty", subject_id="CP-001",
+        claim_key="goods_supply.thermal_coal", classification=EvidenceClassification.UNVERIFIED,
+        evidence_ids=("EV-001",), rationale="Source statement recorded; not independently corroborated.",
+        assessed_by="EMP-001", assessed_at="2026-12-20T11:00:00Z")
+    values.update(overrides)
+    return ClaimAssessment(**values)
+
+def review_check(**overrides):
+    values = dict(check_id="CHECK-001", scope=SCOPE, counterparty_id="CP-001",
+        criterion_key="goods_supply.thermal_coal", outcome=VerificationOutcome.INCONCLUSIVE,
+        evidence_ids=("EV-001",), rationale="Requires independent confirmation.",
+        reviewed_by="EMP-001", reviewed_at="2026-12-20T11:30:00Z")
+    values.update(overrides)
+    return VerificationCheck(**values)
+
+class CounterpartyReviewPacketTests(unittest.TestCase):
+    def _candidate(self):
+        return discover_product_capability_candidates("Thermal Coal", scope=SCOPE, identities=(identity(),),
+            capabilities=(capability_assertion(),))
+
+    def test_assembles_existing_profile_evidence_assessment_and_verification(self):
+        packet, = build_counterparty_review_packets(self._candidate(), counterparties=(review_profile(),),
+            evidence_items=(review_evidence(),), claim_assessments=(review_assessment(),),
+            verification_checks=(review_check(),))
+        self.assertTrue(packet.assembled)
+        self.assertEqual(packet.counterparty.counterparty_id, "CP-001")
+        self.assertEqual(tuple(item.evidence_id for item in packet.evidence), ("EV-001",))
+        self.assertEqual(packet.claim_assessments[0].classification, EvidenceClassification.UNVERIFIED)
+        self.assertEqual(packet.verification_checks[0].outcome, VerificationOutcome.INCONCLUSIVE)
+        self.assertIn("capability_claim_unassessed", packet.warnings)
+        self.assertIn("verification:CHECK-001:inconclusive", packet.warnings)
+
+    def test_missing_profile_evidence_assessment_and_check_are_explicit_gaps(self):
+        packet, = build_counterparty_review_packets(self._candidate(), counterparties=(), evidence_items=())
+        self.assertFalse(packet.assembled)
+        self.assertIsNone(packet.counterparty)
+        self.assertEqual(packet.evidence, ())
+        self.assertIn("counterparty_profile_missing", packet.gaps)
+        self.assertIn("evidence_missing:EV-001", packet.gaps)
+        self.assertIn("claim_assessment_missing", packet.gaps)
+        self.assertIn("criterion_level_verification_missing", packet.gaps)
+
+    def test_contradictory_source_and_rejected_company_remain_visible(self):
+        packet, = build_counterparty_review_packets(self._candidate(),
+            counterparties=(review_profile(status=CounterpartyStatus.REJECTED),),
+            evidence_items=(review_evidence(polarity=EvidencePolarity.CONTRADICTS),),
+            claim_assessments=(review_assessment(classification=EvidenceClassification.CONFLICTING),),
+            verification_checks=(review_check(outcome=VerificationOutcome.REJECTED),))
+        self.assertIn("counterparty_status:rejected", packet.warnings)
+        self.assertIn("evidence_contradicts_claim:EV-001", packet.warnings)
+        self.assertIn("claim_assessment:ASSESS-001:conflicting", packet.warnings)
+        self.assertIn("verification:CHECK-001:rejected", packet.warnings)
+
+    def test_profile_without_supplier_or_producer_role_is_not_silently_accepted(self):
+        packet, = build_counterparty_review_packets(self._candidate(),
+            counterparties=(review_profile(roles=(CounterpartyRole.BUYER,)),),
+            evidence_items=(review_evidence(),), claim_assessments=(review_assessment(),),
+            verification_checks=(review_check(),))
+        self.assertIn("supplier_or_producer_role_not_recorded", packet.gaps)
+
+    def test_mismatched_evidence_subject_or_claim_is_rejected(self):
+        with self.assertRaises(ProductServiceReferenceError):
+            build_counterparty_review_packets(self._candidate(), counterparties=(review_profile(),),
+                evidence_items=(review_evidence(claim_key="legal_identity"),))
+
+    def test_duplicate_reference_ids_are_rejected(self):
+        with self.assertRaises(ProductServiceReferenceError):
+            build_counterparty_review_packets(self._candidate(),
+                counterparties=(review_profile(), review_profile()), evidence_items=())
 
 
 if __name__ == "__main__":

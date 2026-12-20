@@ -37,6 +37,7 @@ from tia.products import (
     build_counterparty_review_packets,
     build_trade_request_review_packets,
     build_product_discovery_lead_packets,
+    build_product_discovery_counterparty_review_packets,
 )
 
 
@@ -865,3 +866,73 @@ class IntakeProductCapabilityBridgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProductDiscoveryCounterpartyReviewCompositionTests(unittest.TestCase):
+    def _accepted_lead(self):
+        request = TradeRequest(request_id="REQ-COAL-COMPOSE", scope=SCOPE,
+            title="Thermal coal export", buyer_mode=BuyerMode.BALANCED,
+            product=ProductRequirements(product_name="Thermal Coal"), target_countries=(),
+            created_by="EMP-001", created_at="2026-12-20T12:00:00Z")
+        seed = CandidateSeed(legal_name="Delta Coal Exporters Ltd", country="Egypt",
+            roles=(CounterpartyRole.EXPORTER,), source_url="https://directory.example/delta",
+            source_name="Public trade directory", discovered_at="2026-12-20T12:30:00Z",
+            website_url="https://delta.example")
+        candidate = DiscoveryCandidate.from_seed(candidate_id="DCR-DELTA", request=request, seed=seed)
+        from dataclasses import replace
+        return request, replace(candidate, status=DiscoveryCandidateStatus.ACCEPTED)
+
+    def test_composes_exact_promoted_profile_and_explicit_capability_claim(self):
+        request, lead = self._accepted_lead()
+        profile = review_profile(counterparty_id="CP-DELTA",
+            legal_name=lead.legal_name, source_refs=(lead.source_url,),
+            roles=(CounterpartyRole.EXPORTER,))
+        assertion = capability_assertion(counterparty_id="CP-DELTA")
+        packets = build_product_discovery_counterparty_review_packets(
+            request, identities=(identity(),), discovery_candidates=(lead,),
+            capabilities=(assertion,), counterparties=(profile,), evidence_items=(),
+        )
+        packet, = packets
+        self.assertEqual(packet.lead.discovery_candidate.candidate_id, "DCR-DELTA")
+        self.assertEqual(len(packet.counterparty_reviews), 1)
+        self.assertEqual(packet.counterparty_reviews[0].candidate.capability.assertion_id, assertion.assertion_id)
+        self.assertIn("evidence_missing:EV-001", packet.gaps)
+        self.assertIn("capability_claim_unassessed", packet.warnings)
+        self.assertFalse(packet.assembled)
+
+    def test_does_not_join_by_company_name_or_unaccepted_candidate(self):
+        request, lead = self._accepted_lead()
+        from dataclasses import replace
+        discovered = replace(lead, status=DiscoveryCandidateStatus.DISCOVERED)
+        profile = review_profile(counterparty_id="CP-DELTA",
+            legal_name=discovered.legal_name, source_refs=(discovered.source_url,))
+        packets = build_product_discovery_counterparty_review_packets(
+            request, identities=(identity(),), discovery_candidates=(discovered,),
+            capabilities=(capability_assertion(counterparty_id="CP-DELTA"),),
+            counterparties=(profile,), evidence_items=(),
+        )
+        packet, = packets
+        self.assertEqual(packet.counterparty_reviews, ())
+        self.assertIn("discovery_candidate_not_accepted_for_counterparty_review", packet.gaps)
+
+    def test_rejects_promoted_profile_with_wrong_exact_source_or_name(self):
+        request, lead = self._accepted_lead()
+        wrong_profile = review_profile(counterparty_id="CP-DELTA",
+            legal_name="Different Company", source_refs=(lead.source_url,))
+        with self.assertRaisesRegex(ProductServiceReferenceError, "legal name"):
+            build_product_discovery_counterparty_review_packets(
+                request, identities=(identity(),), discovery_candidates=(lead,),
+                capabilities=(capability_assertion(counterparty_id="CP-DELTA"),),
+                counterparties=(wrong_profile,), evidence_items=(),
+            )
+
+    def test_missing_capability_is_explicit_and_not_inferred_from_lead(self):
+        request, lead = self._accepted_lead()
+        profile = review_profile(counterparty_id="CP-DELTA",
+            legal_name=lead.legal_name, source_refs=(lead.source_url,))
+        packet, = build_product_discovery_counterparty_review_packets(
+            request, identities=(identity(),), discovery_candidates=(lead,),
+            capabilities=(), counterparties=(profile,), evidence_items=(),
+        )
+        self.assertIn("product_specific_capability_assertion_missing", packet.gaps)
+        self.assertEqual(packet.counterparty_reviews, ())

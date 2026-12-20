@@ -12736,3 +12736,14 @@
 - `e468a5f437e6` ci(tia): run product discovery provenance tests
 
 <!-- activity-event:push:e468a5f437e6fae826217cc6f934f57c9326ae3c -->
+
+## 2026-12-20T16:27:02.458Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e468a5f437e6fae826217cc6f934f57c9326ae3c
+- Base: main
+- Merged: false
+- Merge commit: 174c7f1e5e952cf3a5ac8ba5c7e751c82a51a8a7
+
+<!-- activity-event:pull_request:synchronize:5936992276:e468a5f437e6fae826217cc6f934f57c9326ae3c -->

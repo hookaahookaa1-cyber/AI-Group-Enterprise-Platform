@@ -452,7 +452,7 @@ class TIAApplication:
 
     def evaluate_d03_source_retrieval_authorization_as(
         self, context, *, request_id, business_id, grant_id, source_id,
-        source_version, purpose, request_url, now,
+        source_version, purpose, correlation_id, request_url, now,
     ) -> RetrievalAuthorizationDisposition:
         """Evaluate one D03-persisted grant at point of use; this method performs no fetch."""
         if self.research_read_port is None:
@@ -473,7 +473,7 @@ class TIAApplication:
         grant = reader(
             context, grant_id=grant_id, source_id=source_id,
             source_version=source_version, scope=request.scope,
-            purpose=purpose, correlation_id=f"tia-retrieval-grant:{request_id}:{grant_id}",
+            purpose=purpose, correlation_id=correlation_id,
         )
         if grant is None:
             return RetrievalAuthorizationDisposition.DENIED

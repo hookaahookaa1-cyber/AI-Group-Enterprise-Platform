@@ -14771,3 +14771,11 @@
 - `9742c2cfcc0e` feat(d03): persist scoped source retrieval grants
 
 <!-- activity-event:push:9742c2cfcc0e907af3eef587c2252e3292bd55a9 -->
+
+## 2026-12-20T19:19:25.945Z — Push to refs/heads/tia/d03-persist-source-retrieval-grants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6bfd9cd93876` feat(d03): export retrieval grant lifecycle contract
+
+<!-- activity-event:push:6bfd9cd9387652347ab5a8ba26ceb29c5fc50de2 -->

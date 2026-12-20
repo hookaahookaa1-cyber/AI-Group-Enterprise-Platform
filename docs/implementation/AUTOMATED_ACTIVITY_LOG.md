@@ -14613,3 +14613,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50667206767:1:cancelled -->
+
+## 2026-12-20T19:05:59.274Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d461e801a47` ci(d03): run source retrieval grant conformance tests
+
+<!-- activity-event:push:1d461e801a4718f8eaf6f227678b5fda186d63e4 -->

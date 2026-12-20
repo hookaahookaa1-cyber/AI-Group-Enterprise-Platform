@@ -7,6 +7,7 @@ on:
       - feat/tia-progressive-request-configuration
       - feat/tia-operational-analysis-engine
       - feat/tia-operational-orchestration-reporting
+      - feat/tia-wp1-commercial-lead-review-composition
     paths:
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "docs/implementation/DEC-TIA-WP1-PRODUCT-REFERENCE-001_PURE_DOMAIN_2026-12-20.md"
@@ -43,6 +44,7 @@ on:
       - feat/tia-operational-orchestration-reporting
       - feat/tia-end-to-end-operational-acceptance
       - feat/tia-wp1-product-service-pure-domain
+      - feat/tia-wp1-commercial-lead-review-composition
       - ci/tia-operational-acceptance-tests
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"

@@ -33,7 +33,6 @@ class CommercialAnalysisService:
         *,
         analyst_id: str,
         analyzed_at: str,
-        analysis_id: str | None = None,
         input_provenance: tuple[AnalysisInputProvenance, ...] = (),
     ) -> CommercialAnalysisRecord:
         if not scenarios:
@@ -46,8 +45,6 @@ class CommercialAnalysisService:
             not isinstance(item, AnalysisInputProvenance) for item in input_provenance
         ):
             raise CommercialAnalysisError("input_provenance must be a tuple of AnalysisInputProvenance values")
-        if input_provenance and (not isinstance(analysis_id, str) or not analysis_id.strip()):
-            raise CommercialAnalysisError("A caller-supplied analysis_id is required when provenance is supplied")
         first = scenarios[0]
         if any(
             item.offer.scope != first.offer.scope
@@ -90,14 +87,20 @@ class CommercialAnalysisService:
             )
             for item in trusted_scenarios
         )
-        resolved_analysis_id = analysis_id or f"ANL-{uuid4().hex}"
-        if input_provenance:
-            scenario_offer_ids = {item.offer.offer_id for item in trusted_scenarios}
-            for entry in input_provenance:
-                if entry.analysis_id != resolved_analysis_id or entry.scope != first.offer.scope:
-                    raise CommercialAnalysisError("Input provenance must match the exact analysis ID and Business scope")
-                if entry.offer_id not in scenario_offer_ids:
-                    raise CommercialAnalysisError("Input provenance must reference an offer in this analysis")
+        resolved_analysis_id = f"ANL-{uuid4().hex}"
+        scenario_offer_ids = {item.offer.offer_id for item in trusted_scenarios}
+        for entry in input_provenance:
+            if entry.scope != first.offer.scope:
+                raise CommercialAnalysisError("Input provenance must match the exact Business scope")
+            if entry.offer_id not in scenario_offer_ids:
+                raise CommercialAnalysisError("Input provenance must reference an offer in this analysis")
+        bound_input_provenance = tuple(
+            replace(
+                entry, analysis_id=resolved_analysis_id,
+                recorded_by=analyst_id, recorded_at=analyzed_at,
+            )
+            for entry in input_provenance
+        )
         record = CommercialAnalysisRecord(
             analysis_id=resolved_analysis_id,
             request_id=first.offer.request_id,
@@ -109,6 +112,6 @@ class CommercialAnalysisService:
             results=comparison.results,
             ranked_offer_ids=comparison.ranked_offer_ids,
             ranking_complete=comparison.ranking_complete,
-            input_provenance=input_provenance,
+            input_provenance=bound_input_provenance,
         )
         return self.analyses.add(record)

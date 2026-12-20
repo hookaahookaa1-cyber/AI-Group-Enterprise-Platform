@@ -161,6 +161,45 @@ class IntakeBuyerResearchPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot enable execution"):
             replace(task, execution_enabled=True)
 
+    def test_egyptian_grp_manufacturer_is_a_bounded_supplier_led_pilot(self):
+        grp_signal = signal(
+            signal_id="SIG-EG-GRP-001",
+            origin_reference="synthetic-pilot:egyptian-grp-manufacturer",
+            title="Egyptian manufacturer — GRP pipes",
+            statement="Synthetic supplier capability lead for one GRP pipe product family.",
+            product_service_refs=("PS-EG-GRP-PIPE-001",),
+            hypotheses=(
+                SignalHypothesis("H-GRP-SEG-1", HypothesisKind.BUYER_SEGMENT, "Potential water and wastewater infrastructure buyers"),
+                SignalHypothesis("H-GRP-NEED-1", HypothesisKind.CUSTOMER_PROBLEM, "Potential need for GRP pipe systems"),
+                SignalHypothesis("H-GRP-DEMAND-1", HypothesisKind.DEMAND, "Egyptian market demand is a hypothesis, not an evidenced fact"),
+                SignalHypothesis("H-GRP-CAP-1", HypothesisKind.OTHER, "Production capacity is not supplied in this fixture"),
+            ),
+        )
+        grp_identity = ProductServiceIdentity(
+            product_service_id="PS-EG-GRP-PIPE-001",
+            scope=SCOPE,
+            kind=ProductServiceKind.PRODUCT,
+            canonical_name="GRP pipes",
+            source_refs=("synthetic-pilot:product-identity",),
+            created_by="EMP-001",
+            created_at="2026-12-20T10:00:00Z",
+        )
+        plan = self.builder.build(
+            grp_signal,
+            product_identity=grp_identity,
+            buyer_market_countries=("Egypt",),
+        )
+        self.assertEqual(plan.product_name, "GRP pipes")
+        self.assertEqual(plan.product_service_id, "PS-EG-GRP-PIPE-001")
+        self.assertEqual(tuple(task.layer for task in plan.tasks), tuple(BuyerResearchLayer))
+        self.assertTrue(plan.is_blocked)
+        self.assertFalse(plan.execution_enabled)
+        self.assertTrue(all(task.source_ids == () for task in plan.tasks))
+        self.assertIn("D03_SOURCE_COVERAGE_NOT_RESOLVED_SOURCE_SELECTION_DISABLED", plan.blocking_gaps)
+        self.assertIn("PLANNING_ONLY_NO_EXTERNAL_RESEARCH_OR_OUTREACH_AUTHORIZED", plan.blocking_gaps)
+        self.assertEqual(grp_signal.hypotheses[-1].hypothesis_id, "H-GRP-CAP-1")
+        self.assertNotIn("H-GRP-CAP-1", plan.tasks[0].hypothesis_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

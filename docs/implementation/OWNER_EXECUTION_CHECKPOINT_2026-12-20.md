@@ -119,3 +119,22 @@ Distinguish designed, implemented, tested, merged, operationally accepted and pr
 
 - Final source-review refinement: the claim-intent receipt requires exact lease-expiry equality before recovery/acknowledgement. On ACKNOWLEDGED transition, the duplicate claim-token copy is cleared from the intent row. The task store's active lease remains the lease authority.
 - Exact-head workflow query for PR #1770 returned no pull_request runs and no combined status entries at checkpoint time. No CI/test pass is claimed; merge is withheld pending actual checks.
+
+
+## 9. Claim Intent PR #1770 merged — 20 December 2026
+
+- Owner approved option A (durable caller-correlated Claim Intent) in this conversation.
+- PR #1770 merged by squash: `9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5` → merge commit / current main `0ffa0f44160e366f00aff3bad9dd395f91356dcf`.
+- Added PostgreSQL migration `0017_create_tia_agent_claim_intents.sql` with PENDING / CLAIMED / ACKNOWLEDGED states.
+- PostgreSQLAgentTaskStore supports durable intent registration, one-lease claim binding, exact active-lease recovery and one-time acknowledgement. The receipt token copy is cleared after acknowledgement. A repeated ACKNOWLEDGED intent cannot be delivered again.
+- TIAAgentTaskWorker supports opt-in `claim_intent_id`; caller/supervisor must supply and durably retain the high-entropy stable ID. The portable runner does not create the ID, and no concrete production worker factory is established.
+- Exact PR head `9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5`:
+  - PostgreSQL Persistence Conformance `50627995944`: SUCCESS; **556 passed**.
+  - TIA Agent Runtime Tests `50627995929`: SUCCESS.
+  - Final Enterprise Batch `50627996111`: SUCCESS.
+  - TIA DB2-L AST Census `50627995908`: SUCCESS.
+  - W1 D05 AST Audit Producer Census `50627995930`: SUCCESS.
+  - Project Activity Ledger `50627995925`: SUCCESS.
+- Post-merge Project Activity Ledger on main commit `0ffa0f44160e366f00aff3bad9dd395f91356dcf`, run `50628139390`: SUCCESS.
+- Post-merge W1 D05 AST Census run `50628139393` was still in progress at this checkpoint edit; record its final status only after retrieval.
+- PR #1770 is merged. This bounded implementation does not deploy migration 0017, wire a production supervisor, implement SQLite intent support, solve D02 workload-auth replay/session recovery, or close W1 #521 / DB2-L #1358 / production #455.

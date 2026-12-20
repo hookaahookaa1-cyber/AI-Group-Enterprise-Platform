@@ -13952,3 +13952,14 @@
 - `20dd3481cded` test(tia): add Egyptian GRP manufacturer pilot fixture
 
 <!-- activity-event:push:20dd3481cdedea42a2f8216873ecdb401050b841 -->
+
+## 2026-12-20T18:34:06.392Z — PR #1790 closed: docs(tia): reconcile semi-production MVP operating readiness
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5c457b60ec2f3ca1ff853e655a8af21a035c91dd
+- Base: main
+- Merged: true
+- Merge commit: be5f08fd24d6d5be6c6377ec7a91bd36981411b8
+
+<!-- activity-event:pull_request:closed:5939167424:5c457b60ec2f3ca1ff853e655a8af21a035c91dd -->

@@ -10710,3 +10710,14 @@
 - Merge commit: 1e37b25659da2804488d6ef81756c947a18f2ba0
 
 <!-- activity-event:pull_request:ready_for_review:5936937287:281449c3fc8fae0bb339a7a855d7af353523a0d9 -->
+
+## 2026-12-20T14:39:13.112Z — PR #1780 closed: test(tia): cover progressive coal and apples pilot intake
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 281449c3fc8fae0bb339a7a855d7af353523a0d9
+- Base: main
+- Merged: true
+- Merge commit: b7db2bf043cbbf896d3cf60463c70bb603e3dc6f
+
+<!-- activity-event:pull_request:closed:5936937287:281449c3fc8fae0bb339a7a855d7af353523a0d9 -->

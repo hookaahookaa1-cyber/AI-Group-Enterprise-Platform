@@ -13820,3 +13820,13 @@
 - `228c7a58de5d` feat(tia): add planning-only buyer research for intake signals (#1788)
 
 <!-- activity-event:push:228c7a58de5d6b9ec51a654a013e0bb0c20e0369 -->
+
+## 2026-12-20T18:02:43.318Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7891745497
+- First line: Progress update (2026-12-20): PR #1788 merged as `228c7a58de5d6b9ec51a654a013e0bb0c20e0369`. Adds public exports and TIA Operational Acceptance coverage for a planning-only capability-led buyer research DAG. It creates four draft layers per
+
+<!-- activity-event:comment:7891745497 -->

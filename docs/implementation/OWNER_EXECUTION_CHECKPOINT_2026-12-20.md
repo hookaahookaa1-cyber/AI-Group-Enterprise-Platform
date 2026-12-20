@@ -180,3 +180,17 @@ Distinguish designed, implemented, tested, merged, operationally accepted and pr
   - W1 D05 AST Audit Producer Census `50629576373`: SUCCESS.
 - Limits remain: PostgreSQL-only; SQLite reference adapter does not implement durable supervisor cursors. No production factory, database deployment, Foundation identity configuration or worker launch was created. Deployment must supply a stable unique supervisor ID and a trusted factory.
 - W1 #521, DB2-L #1358 and production #455 remain OPEN/GATED. This implementation does not close D02 workload-auth replay/session recovery or any production acceptance gate.
+
+
+
+## 12. D03 RDI-IMP-009 AD-041 metric crosswalk merged — 20 December 2026
+
+- PR #1776 merged by squash: exact documentation commit `42e2d6b48756a8f76a4f6c36967811bb1ead26f7` → merge commit/current main `704ebcc311beef29ebd173ab2efcbd26c1d8c981`.
+- Added `docs/implementation/D03_RDI_IMP_009_AD041_RESEARCH_QUALITY_METRIC_CROSSWALK_2026-12-20.md`.
+- The crosswalk maps D03 source-backed quality measures and the six Draft evaluation suites to canonical AD-041 metric ownership. It preserves AD-041 ownership of metric definitions, observations, aggregation and reporting; D03 supplies domain evidence and interpretation.
+- It explicitly avoids inventing metric IDs, observation schemas, calibration formulas, sample minima, targets, thresholds, review cadence or a second analytics ledger.
+- Source review found AD-041 ownership references and a documented implementation gap, but did not locate a canonical standalone AD-041 metric-registry/semantic-BI/reporting-read authorization contract.
+- PR #1776 was documentation-only (one file, 107 additions). No code tests apply; the PR-head workflow query returned no runs and no combined status entries. No CI pass is claimed.
+- RDI-IMP-009 remains INCOMPLETE: no dashboard, AD-041 integration, calibration calculation or operational acceptance was implemented.
+- Next dependency: locate/establish the canonical AD-041 metric definition, observation, semantic aggregation, reporting and authorization contracts; only then design a read-only D03 dashboard projection.
+- No new permission, data access, cross-company aggregation, provider, spend, production deployment or publication was authorized. W0 #510, W1 #521, DB2-L #1358, production #455 and model routing #417 remain separate open gates.

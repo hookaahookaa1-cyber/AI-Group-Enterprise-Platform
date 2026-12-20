@@ -16104,3 +16104,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50677378710:1:success -->
+
+## 2026-12-20T23:12:00.740Z — PR #1803 closed: TIA: preserve offer evidence references in commercial analysis
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7fb260b01fddee5052d7976ae98a3c78860861de
+- Base: main
+- Merged: true
+- Merge commit: 71dc7dd221a24e75fca3a2843be4bff3d6865884
+
+<!-- activity-event:pull_request:closed:5940462556:7fb260b01fddee5052d7976ae98a3c78860861de -->

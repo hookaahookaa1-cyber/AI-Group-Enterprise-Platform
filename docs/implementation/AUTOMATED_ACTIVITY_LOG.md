@@ -12048,3 +12048,11 @@
 - Merge commit: 50b6cc44ef35ed50c989b591425aa7ae9f22c36a
 
 <!-- activity-event:pull_request:edited:5937363357:af56408365744db14954ffbd7df9dcd87aa248f4 -->
+
+## 2026-12-20T15:47:36.428Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4fb46a99219f` feat(tia): compose intake signals with product capabilities
+
+<!-- activity-event:push:4fb46a99219f2508dfe8e38a54d92a8014080bdf -->

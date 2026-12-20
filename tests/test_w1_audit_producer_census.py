@@ -48,7 +48,7 @@ def second():
                 encoding="utf-8",
             )
             report = build_census(root)
-            self.assertEqual(report["schema_version"], 5)
+            self.assertEqual(report["schema_version"], 6)
             self.assertEqual(report["files_scanned"], 1)
             self.assertEqual(report["foundation_constructor_count"], 2)
             self.assertEqual(report["non_foundation_audit_event_constructor_count"], 2)

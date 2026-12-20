@@ -11939,3 +11939,11 @@
 - `28a247e4a16d` feat(tia): export D03 discovery evidence linkage
 
 <!-- activity-event:push:28a247e4a16d4daceb582158c5315f37f85d51d7 -->
+
+## 2026-12-20T15:20:44.222Z — Push to refs/heads/feat/tia-d03-discovery-evidence-linkage-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d4ac180f1aed` feat(tia): add exact-source D03 discovery evidence linkage
+
+<!-- activity-event:push:d4ac180f1aed7fa6585861dfc7d56ae515701091 -->

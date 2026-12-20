@@ -16490,3 +16490,11 @@
 - `ed36ce3ac40b` TIA: accept scoped analysis provenance through authenticated API
 
 <!-- activity-event:push:ed36ce3ac40b93a3d1d85cd1bddaab18a1e38429 -->
+
+## 2026-12-20T23:27:26.828Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e08e9085e60` TIA: bind provenance values to exact persisted analysis inputs
+
+<!-- activity-event:push:9e08e9085e6078b51389e4d137ef5e6cc7ee4cc6 -->

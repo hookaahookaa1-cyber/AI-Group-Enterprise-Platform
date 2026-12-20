@@ -14985,3 +14985,14 @@
 - `4234c3d04ab8` test(tia): verify D03 retrieval grant adapter binding
 
 <!-- activity-event:push:4234c3d04ab8207a33e2210fb0de253ed3e3ef23 -->
+
+## 2026-12-20T19:23:35.400Z — PR #1796 opened: TIA: consume persisted D03 retrieval grants at point of use
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 639e0f2df4d9ba4e36deccd82f14edb9c79850b3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5939768604:639e0f2df4d9ba4e36deccd82f14edb9c79850b3 -->

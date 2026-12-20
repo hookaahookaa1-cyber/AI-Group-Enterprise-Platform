@@ -10061,3 +10061,11 @@
 - `3347d4b3c86f` fix(tia): reject multi-lease batches in supervisor intent mode
 
 <!-- activity-event:push:3347d4b3c86f0b1ccae8d59d55f333e13f084ff1 -->
+
+## 2026-12-20T13:08:31.947Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a64f6fa0fc9` test(tia): reject multi-lease supervisor batches
+
+<!-- activity-event:push:7a64f6fa0fc947fa27e125f59c2060b59c8ce58a -->

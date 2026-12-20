@@ -9597,3 +9597,14 @@
 - `2252a778e84a` fix(tia): preserve attempt identity in intent-backed lease receipt
 
 <!-- activity-event:push:2252a778e84a558448dddf0561f30475a97ebf5f -->
+
+## 2026-12-20T12:56:36.509Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50627984408
+- Head SHA: 2252a778e84a558448dddf0561f30475a97ebf5f
+- Branch: feat/tia-durable-claim-intent-recovery
+- Event: pull_request
+
+<!-- activity-event:workflow_run:50627984408:1:cancelled -->

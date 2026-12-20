@@ -11026,3 +11026,11 @@
 - First line: WP-1 increment continued in PR #1781: added exact scoped candidate discovery from canonical product names or explicitly CONFIRMED aliases. Matching only normalizes case and whitespace; punctuation/fuzzy matching is intentionally absent. Unr
 
 <!-- activity-event:comment:7888732629 -->
+
+## 2026-12-20T14:48:42.226Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1e80f80b48d4` feat(tia): link product identities to sourced capabilities
+
+<!-- activity-event:push:1e80f80b48d46daa9868d8a6a6b609f168685bd9 -->

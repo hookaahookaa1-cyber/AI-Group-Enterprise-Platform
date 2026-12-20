@@ -12015,3 +12015,14 @@
 - `af5640836574` test(tia): include discovery evidence linkage in D03 CI
 
 <!-- activity-event:push:af56408365744db14954ffbd7df9dcd87aa248f4 -->
+
+## 2026-12-20T15:25:39.675Z — PR #1783 synchronize: feat(tia): link discovery leads to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af56408365744db14954ffbd7df9dcd87aa248f4
+- Base: main
+- Merged: false
+- Merge commit: 62da46e954bce565191add2d6671e708d1f358c8
+
+<!-- activity-event:pull_request:synchronize:5937363357:af56408365744db14954ffbd7df9dcd87aa248f4 -->

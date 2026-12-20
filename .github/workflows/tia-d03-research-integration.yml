@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/tia/research_integration/**"
+      - "src/tia/intake/commercial_review.py"
       - "src/group_operating_systems/research/**"
       - "tests/test_research_authorized_reads.py"
       - "tests/test_research_experimentation_domain.py"

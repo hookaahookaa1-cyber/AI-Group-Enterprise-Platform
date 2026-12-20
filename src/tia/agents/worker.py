@@ -69,10 +69,13 @@ class TIAAgentTaskWorker:
             if not callable(prepare):
                 raise RuntimeError("task store does not support durable caller-correlated claim intents")
             prepare(claim_intent_id, worker_id=worker_id, now=claim_time)
-        leases = self.store.claim(
-            limit=limit, now=claim_time, worker_id=worker_id,
-            claim_intent_id=claim_intent_id,
-        )
+        if claim_intent_id is None:
+            leases = self.store.claim(limit=limit, now=claim_time, worker_id=worker_id)
+        else:
+            leases = self.store.claim(
+                limit=limit, now=claim_time, worker_id=worker_id,
+                claim_intent_id=claim_intent_id,
+            )
         failed_over = sum(
             1 for lease in leases
             if lease.task.execution_policy is not None

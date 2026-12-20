@@ -5,7 +5,7 @@
 ## 1. Mandatory startup — fast path
 
 1. Read this file.
-2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
+2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-20.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
 3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md`, TIA-DEC-2026-12-20-02 (Owner-only authority and cross-functional execution), TIA-DEC-2026-12-10-01, and DEC-AUTH-001..004.
 4. Read `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
 5. Refresh live GitHub state: `main` HEAD; open PRs and their exact heads/base/mergeability/reviews/checks; active blockers #510, #521, #455, #417 and task-specific issues. Read only the latest relevant Activity Ledger entries from `project-activity-ledger`.
@@ -51,27 +51,23 @@ Use source and relationship context; do not classify all TIA data as confidentia
 
 Gemini Free remains bounded by DEC-TIA-WPA-002: PUBLIC-only, minimized, terms-permitted content and its explicit readiness prerequisites. This new MVP operating policy does not widen Gemini's classification allowance, authorize other providers, or remove W0/W1/Foundation controls.
 
-## 6. Last-known project checkpoint — revalidate before action
+## 6. Current project checkpoint — 20 December 2026
 
-Snapshot date: **17 December 2026**. The linked Owner checkpoint contains the detailed technical evidence and sequencing.
+Snapshot: **20 December 2026**. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-20.md` for exact PRs, commit SHAs, workflow IDs and limitations. Revalidate live GitHub state before action.
 
-- W0 / Issue #510: OPEN.
-- W1 / Issue #521: OPEN; dependent Foundation integration and protected operations remain gated. W1 is not a blanket stop on independent W2–W5 development.
-- W2–W7: do not claim accepted without fresh evidence.
+- Current main: `228394cd651fb2bda57705026d117f0666082c71`.
+- W0 / Issue #510: OPEN; not accepted/closed.
+- W1 / Issue #521: OPEN; dependent Foundation integration and protected operations remain gated. Continue independent work.
 - DB2-L / Issue #1358: OPEN.
 - TIA Production / Issue #455: OPEN / GATED.
 - Model routing / Issue #417: OPEN.
-- PR #1644: merged.
-- PR #1647: merged as `01d68f78bc402928b6b2f2efa7e0cf9d11fd978a`; six exact-head workflows passed (runs `49916319001`, `49916319388`, `49916318915`, `49916319318`, `49916319191`, `49916318905`); post-merge Activity Ledger `49968116223` and W1 D05 AST Census `49968116314` passed.
-- PR #1633: open, not merged; known divergent/stale branch. Do not use it as a base or merge wholesale.
-- PR #1648: merged as `4aa7b90332c4069a55aecf5dd7176ebbf07bfd08`; exact-head Project Activity Ledger `49966594444`, Final Enterprise Batch `49966576734` and Activity Ledger `49966576771` passed; post-merge Activity Ledger `49968026360` passed. No post-merge Final Enterprise run was returned.
-- PR #1649: merged as `7b52ebbffd0030b1170075f48d6a1289d96654e5`; post-merge Project Activity Ledger `49968386336` passed.
-- PR #1650: merged as `8bfe49a007d08681a5ad275cc4d1571291579359`; all eight exact-head workflows passed, including PostgreSQL Persistence Conformance (536 tests), D05 AST census, TIA Operational Acceptance, DB2-L AST census, EC-06, workload-auth tests, Final Enterprise Batch and Activity Ledger. Post-merge Project Activity Ledger runs `49969269914` and `49969297250` and W1 D05 AST Census `49969269951` all passed.
-- PR #1651 and #1652: merged; #1652 corrected the runtime-entrypoint revalidation and checkpoint/quick-start/handover. PR #1653: merged as `b99fddda42b23747867c392859f29032ca542d2f` (README-only runtime-entrypoint correction); post-merge Project Activity Ledger run `49969845243` passed. Current main at this refresh is `b99fddda42b23747867c392859f29032ca542d2f`.
-- PR #1654: merged as `7c8960e827f8f5e386573fbc8937fa31336c7b3b`; exact-head Project Activity Ledger `49970693191` passed.
-- PR #1656: merged as `3677158e5ac00ad98806d0a080755b31d8cf1d19`; all five exact-head workflows passed (Workload Identity Contract, W1 D05 AST, TIA DB2-L AST, Project Activity Ledger, Final Enterprise Batch). Post-merge Activity Ledger `49971779842` and W1 D05 AST `49971779788` were still running at refresh.
+- PR #1764: merged as `4c37d2e3c31847f067cf5b273b111e820e312b28`; establishes the Owner-only human authority and assistant cross-functional execution model. Decision `TIA-DEC-2026-12-20-02` is in the decision register and mandatory startup guidance.
+- PR #1765: merged as `228394cd651fb2bda57705026d117f0666082c71`; adds documentary stage-gate evidence readiness without implying gate approval. All five exact-head workflows passed: D03 Contract Tests `50566136648`, DB2-L AST Census `50566136646`, W1 D05 AST Census `50566136629`, Project Activity Ledger `50566136657`, Final Enterprise Batch `50566136719`. Post-merge Project Activity Ledger `50566217142` passed; post-merge W1 D05 AST Census `50566217178` was still in progress at checkpoint creation.
+- PR #1763: closed unmerged as stale/diverged; its intended stage-gate readiness change was rebuilt cleanly and merged via #1765. Do not reopen or merge the stale branch.
+- Innovation governance decision `TIA-DEC-2026-12-20-01` remains final: Model A weights, inclusive ≥75 priority threshold, unresolved-critical-risk veto, and separate prior approval for every experiment. Operational scoring-scale/aggregation and critical-risk taxonomy details remain unspecified; do not invent them.
+- The Owner-only execution decision `TIA-DEC-2026-12-20-02` applies immediately. The Owner is the only human decision-maker; the assistant performs cross-functional work within delegation and escalates reserved decisions directly to the Owner with options and a recommendation.
 
-Do not treat these snapshot states or prior run results as current until refreshed.
+Do not infer operational acceptance, W0/W1/DB2-L closure, provider activation, production readiness or launch from these documentation/domain PRs.
 
 ## 7. Immediate execution sequence
 

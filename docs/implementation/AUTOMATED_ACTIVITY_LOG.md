@@ -9638,3 +9638,14 @@
 - Merge commit: 0ffa0f44160e366f00aff3bad9dd395f91356dcf
 
 <!-- activity-event:pull_request:closed:5935944979:9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5 -->
+
+## 2026-12-20T12:58:42.456Z — PR #1771 opened: docs(tia): record durable claim intent merge evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea5d3b4903084ae9eb0e222c1309541fe04530cb
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5935991914:ea5d3b4903084ae9eb0e222c1309541fe04530cb -->

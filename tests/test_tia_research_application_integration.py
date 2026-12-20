@@ -225,7 +225,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
             self.context, request_id="REQ-1", business_id="BUS-1",
             grant_id="GRANT-1", source_id="SRC-1", source_version=3,
-            purpose="TIA supplier verification",
+            purpose="TIA supplier verification", correlation_id="grant-eval-1",
             request_url="https://registry.example/entity/123",
             now="2026-12-20T10:00:00Z",
         )
@@ -237,7 +237,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
             self.context, request_id="REQ-1", business_id="BUS-1",
             grant_id="GRANT-1", source_id="SRC-1", source_version=3,
-            purpose="TIA supplier verification",
+            purpose="TIA supplier verification", correlation_id="grant-eval-2",
             request_url="https://registry.example/private/admin",
             now="2026-12-20T10:00:00Z",
         )
@@ -248,7 +248,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
             self.context, request_id="REQ-1", business_id="BUS-1",
             grant_id="GRANT-MISSING", source_id="SRC-1", source_version=3,
-            purpose="TIA supplier verification",
+            purpose="TIA supplier verification", correlation_id="grant-eval-3",
             request_url="https://registry.example/entity/123",
             now="2026-12-20T10:00:00Z",
         )

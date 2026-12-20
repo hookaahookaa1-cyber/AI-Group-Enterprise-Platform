@@ -95,6 +95,7 @@ jobs:
           python -m pytest -v \
             tests/test_tia_application.py \
             tests/test_tia_provenance.py \
+            tests/test_tia_products.py \
             tests/test_tia_capabilities.py \
             tests/test_tia_intake.py \
             tests/test_tia_wp2_wp3_domain_integration.py \

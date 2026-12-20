@@ -57,6 +57,7 @@ def build_postgres_tia_composition(
     health_registry=None,
     research_read_port=None,
     research_project_links=None,
+    website_retrieval_authorizer=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
@@ -111,7 +112,9 @@ def build_postgres_tia_composition(
 
     discovery_service = DiscoveryIngestionService(discovery)
     verification_service = CounterpartyVerificationService(evidence, verifications)
-    website_inspection_service = WebsiteInspectionService(evidence)
+    website_inspection_service = WebsiteInspectionService(
+        evidence, retrieval_authorizer=website_retrieval_authorizer,
+    )
     offer_intake = OfferIntakeService(
         requests=requests,
         counterparties=counterparties,

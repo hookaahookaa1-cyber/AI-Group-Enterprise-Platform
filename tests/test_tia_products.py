@@ -813,6 +813,49 @@ class IntakeProductCapabilityBridgeTests(unittest.TestCase):
             CapabilityAssessmentState.REJECTED,
         )
 
+    def test_three_existing_commercial_pilots_resolve_only_explicit_links(self):
+        pilots = (
+            ("SIG-COAL", "PS-COAL", "Egyptian Thermal Coal", "CP-COAL"),
+            ("SIG-APPLES", "PS-APPLES", "Polish Apples", "CP-APPLES"),
+            ("SIG-FISH-OIL", "PS-FISH-OIL", "Crude Fish Oil", "CP-FISH-OIL"),
+        )
+        for signal_id, product_id, product_name, counterparty_id in pilots:
+            with self.subTest(product=product_name):
+                product = identity(
+                    product_service_id=product_id,
+                    canonical_name=product_name,
+                    kind=(
+                        ProductServiceKind.PRODUCT
+                        if product_id == "PS-APPLES"
+                        else ProductServiceKind.COMMODITY
+                    ),
+                )
+                signal = intake_signal(
+                    signal_id=signal_id,
+                    title=f"{product_name} capability signal",
+                    statement=f"Research identified a potential {product_name} capability.",
+                    product_service_refs=(product_id,),
+                )
+                capability = capability_assertion(
+                    assertion_id=f"CAP-{product_id}",
+                    counterparty_id=counterparty_id,
+                    product_service_ref=product_id,
+                )
+                packet, = build_intake_product_capability_packets(
+                    signal,
+                    identities=(product,),
+                    capabilities=(capability,),
+                )
+                self.assertEqual(packet.identity.canonical_name, product_name)
+                self.assertEqual(
+                    packet.capability_assertions[0].counterparty_id,
+                    counterparty_id,
+                )
+                self.assertEqual(
+                    packet.capability_assertions[0].assessment_state,
+                    CapabilityAssessmentState.UNASSESSED,
+                )
+
     def test_duplicate_product_identity_ids_are_rejected(self):
         with self.assertRaisesRegex(ProductServiceReferenceError, "unique"):
             build_intake_product_capability_packets(

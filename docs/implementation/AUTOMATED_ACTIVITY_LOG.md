@@ -13190,3 +13190,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50658426615:1:cancelled -->
+
+## 2026-12-20T17:44:21.202Z — Push to refs/heads/feat/tia-intake-commercial-review-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94fa749924d2` fix(tia): fail closed on empty intake review scope
+
+<!-- activity-event:push:94fa749924d22ae098030f60c1b0757959b1a21e -->

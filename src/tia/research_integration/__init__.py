@@ -98,3 +98,6 @@ __all__ += [
     "IntakeSourceEvidenceLink",
     "link_intake_signal_to_d03_evidence",
 ]
+
+from .source_retrieval_contracts import ApprovedSourceRetrievalMetadata
+__all__ += ["ApprovedSourceRetrievalMetadata"]

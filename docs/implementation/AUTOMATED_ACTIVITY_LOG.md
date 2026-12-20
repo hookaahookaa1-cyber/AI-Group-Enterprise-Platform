@@ -9256,3 +9256,11 @@
 - `bfd012949b43` feat(tia): support durable caller-correlated claim recovery
 
 <!-- activity-event:push:bfd012949b437e95ecff449f4463e96c84ab34b6 -->
+
+## 2026-12-20T12:51:28.846Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `abe3a00228f1` feat(tia): declare durable claim intent store contract
+
+<!-- activity-event:push:abe3a00228f1c7ed22bf012e2017e7fc8d200968 -->

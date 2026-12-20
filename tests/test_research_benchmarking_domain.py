@@ -61,6 +61,7 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
             scope=self.scope, subject_type=BenchmarkSubjectType.WORKFLOW,
             subject_ref="WORKFLOW-001", subject_version="1.4.0",
             dataset_snapshot_refs=("DATASET-001@v3#sha256:" + "a" * 64,),
+            metric_ids=("evidence_discipline",),
             method_snapshot_ref="METHOD-SNAPSHOT-001",
             environment_fingerprint="PY312-LINUX-X86_64-LOCK-001",
             execution_authorization_ref="AD016-APPROVAL-001",
@@ -102,7 +103,6 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
             definition.title = "changed"
 
     def test_metric_observation_requires_finite_value_sample_and_evidence(self):
-        self.assertEqual(self.observation(value="NaN").value.is_finite(), False) if False else None
         with self.assertRaises(ValueError):
             self.observation(value="NaN")
         with self.assertRaises(ValueError):
@@ -113,6 +113,7 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
     def test_run_requires_authorization_reference_and_reproducibility_metadata(self):
         record = self.run()
         self.assertEqual(record.subject_type, BenchmarkSubjectType.WORKFLOW)
+        self.assertFalse(record.authorization_verified)
         with self.assertRaises(ValueError):
             self.run(execution_authorization_ref="")
         with self.assertRaises(ValueError):
@@ -129,6 +130,8 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
             self.run(completed_at=self.started.replace(hour=8))
         with self.assertRaises(ValueError):
             self.run(metric_observations=(self.observation(), self.observation()))
+        with self.assertRaises(ValueError):
+            self.run(metric_ids=("evidence_discipline", "structured_validity"))
         with self.assertRaises(ValueError):
             self.run(evidence_refs=["EVD-1"])
 

@@ -44,6 +44,7 @@ from tia.offers.intake import OfferIntakeService
 from tia.offers.repository import OfferRepository
 from tia.analysis.landed_cost import LandedCostScenario
 from tia.analysis.records import CommercialAnalysisRecord
+from tia.analysis.repository_port import CommercialAnalysisNotFound
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.operational import OperationalInput
 from tia.analysis.operational_service import OperationalAssessmentRun, OperationalAssessmentService
@@ -900,6 +901,28 @@ class TIAApplication:
                 input_provenance=input_provenance,
             )
             self._audit(actor, "tia.analysis.run", "commercial_analysis", record.analysis_id, scope.business_id)
+        return record
+
+    def read_analysis_as(
+        self, context: TrustedRequestContext, *,
+        analysis_id: str, business_id: str,
+    ) -> CommercialAnalysisRecord:
+        """Read one immutable analysis under a distinct Business-scoped permission."""
+        if self.commercial_analysis is None:
+            raise RuntimeError("Commercial analysis service is not configured")
+        if not isinstance(analysis_id, str) or not analysis_id.strip():
+            raise ValueError("analysis_id is required")
+        actor = self._authorize_business(context, "tia.analysis.read", business_id)
+        repository = self.commercial_analysis.analyses
+        self._require_shared_uow(repository)
+        with self.foundation.repository.transaction():
+            record = repository.get_for_business(
+                analysis_id, business_id=business_id,
+            )
+            self._audit(
+                actor, "tia.analysis.read", "commercial_analysis",
+                record.analysis_id, business_id,
+            )
         return record
 
     def record_offer_risk_review_as(

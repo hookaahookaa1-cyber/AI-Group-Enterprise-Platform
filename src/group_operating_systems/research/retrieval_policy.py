@@ -78,7 +78,7 @@ class SourceRetrievalAuthorizationGrant:
         if (
             not isinstance(self.path_prefix, str) or not self.path_prefix.startswith("/")
             or self.path_prefix.startswith("//") or "?" in self.path_prefix
-            or "#" in self.path_prefix or "\\\\" in self.path_prefix
+            or "#" in self.path_prefix or "\\" in self.path_prefix
             or any(ord(char) < 32 or ord(char) == 127 for char in self.path_prefix)
             or any(token in self.path_prefix.lower() for token in ("%2f", "%5c", "%2e"))
         ):
@@ -148,7 +148,7 @@ def evaluate_source_retrieval_authorization(
         return RetrievalAuthorizationDisposition.REVOKED
     try:
         current = _parse_utc(now, "now")
-    except ValueError:
+    except (ValueError, TypeError, AttributeError):
         return RetrievalAuthorizationDisposition.UNKNOWN
     effective = _parse_utc(grant.effective_at, "effective_at")
     expires = _parse_utc(grant.expires_at, "expires_at")

@@ -174,9 +174,16 @@ class D03ResearchApplicationServiceAdapter:
         return self._map_page(page, scope=scope, mapper=self._source)
 
     def read_approved_source(
-        self, trusted_context, *, scope, source_id, purpose, correlation_id,
+        self, trusted_context, *, scope, source_id, expected_source_version,
+        purpose, correlation_id,
     ) -> ResearchReadPage:
         """Read exact approved D03 source policy metadata; does not authorize retrieval."""
+        if (
+            isinstance(expected_source_version, bool)
+            or not isinstance(expected_source_version, int)
+            or expected_source_version < 1
+        ):
+            raise ValueError("expected_source_version must be a positive integer")
         reader = getattr(self._service, "read_approved_source", None)
         if not callable(reader):
             raise D03ResearchAdapterError("D03 exact approved-source read is not configured")
@@ -191,8 +198,8 @@ class D03ResearchApplicationServiceAdapter:
             raise D03ResearchAdapterError(
                 "D03 source record does not belong to the requested source"
             )
-        if any(item.source_version < 1 for item in mapped.items):
-            raise D03ResearchAdapterError("D03 source version is invalid")
+        if any(item.source_version != expected_source_version for item in mapped.items):
+            raise D03ResearchAdapterError("D03 approved source version does not match the expected version")
         return mapped
 
     def list_approved_source_coverage(

@@ -90,7 +90,7 @@ class WebsiteInspectionTests(unittest.TestCase):
         )
         self.service = WebsiteInspectionService(
             self.repository, fetcher=self.fetcher,
-            retrieval_authorizer=lambda _counterparty: RetrievalAuthorizationDisposition.AUTHORIZED,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
 
     def tearDown(self):
@@ -104,20 +104,20 @@ class WebsiteInspectionTests(unittest.TestCase):
         )
         unbound = WebsiteInspectionService(self.repository, fetcher=self.fetcher)
         with self.assertRaisesRegex(WebsiteInspectionError, "D03 source-specific retrieval authorization"):
-            unbound.inspect(counterparty())
+            unbound.inspect(counterparty(), authorization_context=object())
         self.assertEqual(calls, [])
 
     def test_http_inspection_rejects_non_authorized_d03_dispositions(self):
         denied = WebsiteInspectionService(
             self.repository, fetcher=self.fetcher,
-            retrieval_authorizer=lambda _counterparty: RetrievalAuthorizationDisposition.UNKNOWN,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.UNKNOWN,
         )
         with self.assertRaisesRegex(WebsiteInspectionError, "unknown"):
-            denied.inspect(counterparty())
+            denied.inspect(counterparty(), authorization_context=object())
 
     def test_inspection_results_are_persisted_as_source_evidence(self):
         adapter = FakeWebsiteAdapter(inspection_result())
-        records = self.service.inspect(counterparty(), adapter)
+        records = self.service.inspect(counterparty(), adapter, authorization_context=object())
         self.assertEqual(adapter.document.body, b"<html>safe</html>")
         self.assertFalse(hasattr(adapter.document, "requested_url"))
         self.assertEqual(len(records), 2)
@@ -136,7 +136,7 @@ class WebsiteInspectionTests(unittest.TestCase):
             b"<body><h1>Crude Fish Oil</h1>"
             b'<a href="mailto:sales@example.org">Contact</a></body></html>',
         )
-        records = self.service.inspect(counterparty())
+        records = self.service.inspect(counterparty(), authorization_context=object())
         self.assertGreaterEqual(len(records), 3)
         self.assertTrue(all(item.subject_id == "CP-001" for item in records))
         self.assertTrue(all(item.source_url == "https://example.org/" for item in records))

@@ -310,3 +310,122 @@ def build_product_discovery_lead_packets(
             item.discovery_candidate.candidate_id,
         ),
     ))
+
+
+@dataclass(frozen=True, slots=True)
+class ProductDiscoveryCounterpartyReviewPacket:
+    """One request lead composed with its explicitly linked capability/evidence review."""
+
+    lead: ProductDiscoveryLeadPacket
+    counterparty_reviews: tuple[CounterpartyReviewPacket, ...]
+    gaps: tuple[str, ...]
+    warnings: tuple[str, ...]
+
+    @property
+    def assembled(self) -> bool:
+        """Reference completeness only; never supplier qualification."""
+        return not self.gaps
+
+
+def build_product_discovery_counterparty_review_packets(
+    request: TradeRequest,
+    *,
+    identities: tuple[ProductServiceIdentity, ...],
+    discovery_candidates: tuple[DiscoveryCandidate, ...],
+    capabilities: tuple[CounterpartyCapabilityAssertion, ...],
+    counterparties: tuple[CounterpartyProfile, ...],
+    evidence_items: tuple[EvidenceItem, ...],
+    aliases: tuple[ProductServiceAlias, ...] = (),
+    claim_assessments: tuple[ClaimAssessment, ...] = (),
+    verification_checks: tuple[VerificationCheck, ...] = (),
+) -> tuple[ProductDiscoveryCounterpartyReviewPacket, ...]:
+    """Compose request leads with existing capability and claim-review records.
+
+    The only lead-to-profile bridge is the same deterministic candidate promotion
+    identifier used by TIAApplication.decide_discovery_candidate_as
+    (CP- + candidate ID with a leading DCR- removed). This is not name matching.
+    A promoted profile must also preserve the candidate's exact legal name, scope,
+    and source URL provenance. Only explicitly product-linked capability
+    assertions are included. All source, assessment and verification states are
+    retained; assembled packets are not supplier qualification.
+    """
+    leads = build_product_discovery_lead_packets(
+        request,
+        identities=identities,
+        discovery_candidates=discovery_candidates,
+        aliases=aliases,
+    )
+    capability_candidates = discover_trade_request_capabilities(
+        request, identities=identities, aliases=aliases, capabilities=capabilities
+    )
+    profiles_by_id: dict[str, CounterpartyProfile] = {}
+    for profile in counterparties:
+        if not isinstance(profile, CounterpartyProfile):
+            raise ProductServiceReferenceError("counterparties must contain CounterpartyProfile values")
+        if profile.counterparty_id in profiles_by_id:
+            raise ProductServiceReferenceError("counterparty IDs must be unique")
+        profiles_by_id[profile.counterparty_id] = profile
+
+    packets: list[ProductDiscoveryCounterpartyReviewPacket] = []
+    for lead in leads:
+        candidate = lead.discovery_candidate
+        gaps = list(lead.gaps)
+        warnings = list(lead.warnings)
+        if candidate.status != DiscoveryCandidateStatus.ACCEPTED:
+            gaps.append("discovery_candidate_not_accepted_for_counterparty_review")
+            packets.append(ProductDiscoveryCounterpartyReviewPacket(
+                lead=lead,
+                counterparty_reviews=(),
+                gaps=tuple(sorted(set(gaps))),
+                warnings=tuple(sorted(set(warnings))),
+            ))
+            continue
+
+        expected_counterparty_id = "CP-" + candidate.candidate_id.removeprefix("DCR-")
+        profile = profiles_by_id.get(expected_counterparty_id)
+        if profile is not None:
+            if profile.scope != candidate.scope:
+                raise ProductServiceReferenceError(
+                    "promoted counterparty profile does not match discovery candidate scope"
+                )
+            if profile.legal_name != candidate.legal_name:
+                raise ProductServiceReferenceError(
+                    "promoted counterparty profile legal name does not match its discovery candidate"
+                )
+            if candidate.source_url not in profile.source_refs:
+                gaps.append("promoted_counterparty_missing_exact_discovery_source_reference")
+
+        linked_candidates = tuple(
+            item for item in capability_candidates
+            if item.identity.product_service_id == lead.identity.product_service_id
+            and item.capability.counterparty_id == expected_counterparty_id
+        )
+        if not linked_candidates:
+            gaps.append("product_specific_capability_assertion_missing")
+            reviews: tuple[CounterpartyReviewPacket, ...] = ()
+        else:
+            reviews = build_counterparty_review_packets(
+                linked_candidates,
+                counterparties=counterparties,
+                evidence_items=evidence_items,
+                claim_assessments=claim_assessments,
+                verification_checks=verification_checks,
+            )
+            for review_packet in reviews:
+                gaps.extend(review_packet.gaps)
+                warnings.extend(review_packet.warnings)
+
+        packets.append(ProductDiscoveryCounterpartyReviewPacket(
+            lead=lead,
+            counterparty_reviews=reviews,
+            gaps=tuple(sorted(set(gaps))),
+            warnings=tuple(sorted(set(warnings))),
+        ))
+
+    return tuple(sorted(
+        packets,
+        key=lambda item: (
+            item.lead.identity.product_service_id,
+            item.lead.discovery_candidate.candidate_id,
+        ),
+    ))

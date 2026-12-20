@@ -11269,3 +11269,11 @@
 - `0cb89e4cb2b6` feat(tia): export request-to-capability discovery
 
 <!-- activity-event:push:0cb89e4cb2b60bb463a78890311387090ba1de19 -->
+
+## 2026-12-20T14:51:35.131Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f16085afb087` test(tia): cover discovery from incomplete trade requests
+
+<!-- activity-event:push:f16085afb087cc00da640e6e7ca9545d8840f33b -->

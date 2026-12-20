@@ -10792,3 +10792,11 @@
 - `fc1e54f6c359` test(tia): cover WP1 product service domain invariants
 
 <!-- activity-event:push:fc1e54f6c359af4bf54a5699920349a239f36bc2 -->
+
+## 2026-12-20T14:43:27.358Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10947fb177b6` fix(tia): require review metadata for resolved aliases
+
+<!-- activity-event:push:10947fb177b68c9fcb5b1b8a4d927d91f355c792 -->

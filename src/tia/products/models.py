@@ -11,6 +11,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from group_foundation.models import Scope
+from tia.capabilities.models import CounterpartyCapabilityAssertion
 
 
 class ProductServiceKind(StrEnum):
@@ -408,3 +409,40 @@ def find_exact_product_service_candidates(
         candidates[key]
         for key in sorted(candidates, key=lambda value: (value[0], value[1].value))
     )
+
+
+
+def find_capabilities_for_product_service(
+    identity: ProductServiceIdentity,
+    *,
+    capabilities: tuple[CounterpartyCapabilityAssertion, ...],
+) -> tuple[CounterpartyCapabilityAssertion, ...]:
+    """Return capability assertions explicitly linked to one exact product identity.
+
+    This is a scoped reference lookup, not supplier qualification. Assessment
+    states and source evidence remain unchanged; no capability is promoted to
+    verified, current, available, or commercially committed by this function.
+    """
+    if not isinstance(identity, ProductServiceIdentity):
+        raise ProductServiceReferenceError("identity must be a ProductServiceIdentity")
+    if not isinstance(capabilities, tuple) or any(
+        not isinstance(item, CounterpartyCapabilityAssertion) for item in capabilities
+    ):
+        raise ProductServiceReferenceError(
+            "capabilities must be a tuple of CounterpartyCapabilityAssertion values"
+        )
+
+    assertion_ids: set[str] = set()
+    matched: list[CounterpartyCapabilityAssertion] = []
+    for assertion in capabilities:
+        if assertion.scope != identity.scope:
+            raise ProductServiceReferenceError(
+                "capability assertion is outside the product identity's exact scope"
+            )
+        if assertion.assertion_id in assertion_ids:
+            raise ProductServiceReferenceError("capability assertion IDs must be unique")
+        assertion_ids.add(assertion.assertion_id)
+        if assertion.product_service_ref == identity.product_service_id:
+            matched.append(assertion)
+
+    return tuple(sorted(matched, key=lambda item: item.assertion_id))

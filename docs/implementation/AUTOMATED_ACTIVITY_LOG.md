@@ -10053,3 +10053,11 @@
 - `cdc59a2934cd` fix(tia): enforce one lease per supervisor claim intent
 
 <!-- activity-event:push:cdc59a2934cde30c25407783734cf57bb1687a62 -->
+
+## 2026-12-20T13:08:27.244Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3347d4b3c86f` fix(tia): reject multi-lease batches in supervisor intent mode
+
+<!-- activity-event:push:3347d4b3c86f0b1ccae8d59d55f333e13f084ff1 -->

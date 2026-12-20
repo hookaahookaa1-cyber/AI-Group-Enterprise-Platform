@@ -11169,3 +11169,14 @@
 - `03f8b7ec56c9` feat(tia): export integrated product capability discovery
 
 <!-- activity-event:push:03f8b7ec56c921ee6839a23201823ce9f9e94dc4 -->
+
+## 2026-12-20T14:50:14.932Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 03f8b7ec56c921ee6839a23201823ce9f9e94dc4
+- Base: main
+- Merged: false
+- Merge commit: 67e4a52850b5beccb26ae6ccd9d03a2004e8fbdf
+
+<!-- activity-event:pull_request:synchronize:5936992276:03f8b7ec56c921ee6839a23201823ce9f9e94dc4 -->

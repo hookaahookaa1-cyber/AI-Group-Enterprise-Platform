@@ -8815,3 +8815,14 @@
 - `d1a9b011cf8a` docs(d03): document evidence readiness versus gate approval
 
 <!-- activity-event:push:d1a9b011cf8a33a8d4418ec4983e815aef3f72a0 -->
+
+## 2026-12-20T01:32:31.339Z — PR #1763 opened: feat(d03): distinguish stage-gate evidence readiness from approval
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d1a9b011cf8a33a8d4418ec4983e815aef3f72a0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5930657687:d1a9b011cf8a33a8d4418ec4983e815aef3f72a0 -->

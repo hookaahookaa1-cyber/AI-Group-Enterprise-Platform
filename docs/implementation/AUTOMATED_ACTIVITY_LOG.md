@@ -11034,3 +11034,11 @@
 - `1e80f80b48d4` feat(tia): link product identities to sourced capabilities
 
 <!-- activity-event:push:1e80f80b48d46daa9868d8a6a6b609f168685bd9 -->
+
+## 2026-12-20T14:48:42.751Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7cec33d1430c` feat(tia): export product capability linkage lookup
+
+<!-- activity-event:push:7cec33d1430c83fd303b70c680ffa69d03197bf9 -->

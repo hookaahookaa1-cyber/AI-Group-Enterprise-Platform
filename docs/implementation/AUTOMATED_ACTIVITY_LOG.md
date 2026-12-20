@@ -10080,3 +10080,11 @@
 - Merge commit: b8717dc626faf6cb9f4e412fb9d84aae28da1894
 
 <!-- activity-event:pull_request:synchronize:5936064692:7a64f6fa0fc947fa27e125f59c2060b59c8ce58a -->
+
+## 2026-12-20T13:08:37.469Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10bdf93ed667` fix(tia): close managed runtime when supervisor batch config is invalid
+
+<!-- activity-event:push:10bdf93ed6673e8aa244f21382e9e27ef83b589e -->

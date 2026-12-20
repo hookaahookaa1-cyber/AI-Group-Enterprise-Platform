@@ -16442,3 +16442,11 @@
 - `2a57982eb8b0` TIA: persist analysis input provenance in commercial codec
 
 <!-- activity-event:push:2a57982eb8b02436c574bf552bfb4f863edc4aa6 -->
+
+## 2026-12-20T23:26:29.310Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7fa80588a406` TIA: expose persisted analysis input provenance in API response
+
+<!-- activity-event:push:7fa80588a40634d95e5ea70667e58e55564cbee3 -->

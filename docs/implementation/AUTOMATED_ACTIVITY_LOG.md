@@ -14958,3 +14958,11 @@
 - `317fd41cf9ef` feat(tia): evaluate D03 retrieval grants at point of use
 
 <!-- activity-event:push:317fd41cf9efc4197edaafed97931d009e90a78f -->
+
+## 2026-12-20T19:23:36.802Z — Push to refs/heads/tia/d03-retrieval-grant-tia-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `639e0f2df4d9` test(tia): cover scoped D03 retrieval authorization
+
+<!-- activity-event:push:639e0f2df4d9ba4e36deccd82f14edb9c79850b3 -->

@@ -15099,3 +15099,11 @@
 - `6a27ba611923` test(tia): inject synthetic D03 authorization in acceptance flow
 
 <!-- activity-event:push:6a27ba61192377a95b407bcaa7267f44ac06f7c6 -->
+
+## 2026-12-20T19:27:43.424Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3bf25c98afc` test(tia): verify website fetch fails closed without D03 grant
+
+<!-- activity-event:push:d3bf25c98afc2b4e652ee6dc2243805a0ce31197 -->

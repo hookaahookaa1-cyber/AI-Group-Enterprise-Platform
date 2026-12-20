@@ -13914,3 +13914,11 @@
 - Merge commit: 66e98c308b4209d35c8a3b1870cc36cc2d02a4cf
 
 <!-- activity-event:pull_request:synchronize:5939155909:3e1fae906a5412fefc9118522f38a42874ef66aa -->
+
+## 2026-12-20T18:22:01.353Z — Push to refs/heads/tia/wp3-grp-manufacturer-pilot-20261220: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3e1fae906a54` test(tia): use supported hypothesis kind for capacity gap
+
+<!-- activity-event:push:3e1fae906a5412fefc9118522f38a42874ef66aa -->

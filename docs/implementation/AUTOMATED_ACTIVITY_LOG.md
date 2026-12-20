@@ -13292,3 +13292,11 @@
 - `495fd483f3d4` test(tia): cover capability D03 evidence provenance
 
 <!-- activity-event:push:495fd483f3d4b8105d20cbb76639a3325c5fff81 -->
+
+## 2026-12-20T17:47:10.844Z — Push to refs/heads/feat/tia-capability-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4dea576dea1e` feat(tia): export capability D03 provenance linkage
+
+<!-- activity-event:push:4dea576dea1e8e988d393b73cc01c8540d6b5fe4 -->

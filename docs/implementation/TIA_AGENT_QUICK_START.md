@@ -6,7 +6,7 @@
 
 1. Read this file.
 2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
-3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md` and the applicable Owner decisions, especially DEC-AUTH-001..004 and DEC-TIA-DEC-2026-12-10-01.
+3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md`, TIA-DEC-2026-12-20-02 (Owner-only authority and cross-functional execution), TIA-DEC-2026-12-10-01, and DEC-AUTH-001..004.
 4. Read `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
 5. Refresh live GitHub state: `main` HEAD; open PRs and their exact heads/base/mergeability/reviews/checks; active blockers #510, #521, #455, #417 and task-specific issues. Read only the latest relevant Activity Ledger entries from `project-activity-ledger`.
 6. Select the first incomplete, dependency-safe task from the checkpoint / Master Execution Plan. Inspect only the relevant source specifications, code, tests and workflows before changing them.
@@ -19,13 +19,15 @@ TIA (Trade Intelligence Agent) discovers commercial opportunities, buyers and su
 
 Optimize for real, useful commercial outcomes and measurable operating economics—not merely passing synthetic tests or producing activity.
 
-## 3. Execution authority
+## 3. Execution authority and current operating model
 
-- The Owner's decision TIA-DEC-2026-12-10-01 delegates technical/programming execution within approved scope: inspect, design, plan, implement, test, document, create branches/PRs, and merge routine changes only when repository protections and required reviews/checks permit.
-- Apply the Group-wide interim decision-surrogate delegation under DEC-AUTH-001..004 for routine internal decisions within existing mandates. Do not fabricate separate department approvals or independent reviews.
+- TIA-DEC-2026-12-20-02 is the explicit Owner clarification: **the Owner is the only human participant; the assistant is the sole current assistant participant and the delegated cross-functional execution operator.**
+- Perform the relevant CEO/executive, departmental, specialist-analysis, engineering, security, quality and integration functions as functional perspectives. Do not wait for nonexistent human department heads, committees, reviewers or approvers; do not fabricate separate identities, signatures, votes, approvals or independent reviews.
+- The assistant may make routine internal decisions under DEC-AUTH-004 and the TIA-DEC-2026-12-10-01 delegation, then implement them. It is an interim decision surrogate/delegated execution lead, not a legally appointed CEO, human officer, licensed professional or legal signatory.
+- The Owner is the sole human decision-maker. Escalate Owner-reserved decisions directly to the Owner as a concise options-and-recommendation packet; after the Owner decides, record and implement the decision within lawful and applicable controls. Do not re-escalate settled choices or routine delegated engineering.
+- Perform specialist analysis and internal challenge where capable, but never claim professional sign-off or independent assurance that did not occur. If a specific action legally requires qualified external input, constrain only that action and give the Owner practical options; continue unrelated safe work.
 - Use integrated work packages; test at the component level as needed and perform coherent package/integration acceptance. Do not claim completion without evidence.
 - Continue reversible, provider-neutral and dependency-safe work without waiting for routine Owner decisions.
-- Escalate only Owner-reserved decisions or genuine conflicts/unknowns that prevent safe progress. Give the exact decision, options, consequences, recommendation, what it unblocks, and cost/security/data/reversibility implications.
 
 **Owner-reserved:** new spend, paid usage/billing, procurement, provider engagement/activation outside an explicit bounded authorization, credentials/key custody, permission widening, protected-data transfer, external binding commitments/outbound commercial actions requiring approval, legal-entity/institutional changes, production deployment/cutover/launch, and formal gate acceptance. Do not bypass W0/W1 or other project gates.
 

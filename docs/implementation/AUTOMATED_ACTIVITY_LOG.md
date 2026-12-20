@@ -15147,3 +15147,11 @@
 - `3a0aa6c49442` test(tia): bind synthetic website authorizer to request context
 
 <!-- activity-event:push:3a0aa6c4944244350475debbbbe265b634277cc7 -->
+
+## 2026-12-20T19:28:34.076Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `293d9f34ae92` test(tia): inject explicit test authorizer into PostgreSQL journey
+
+<!-- activity-event:push:293d9f34ae92203299badd26d1daa65baa173736 -->

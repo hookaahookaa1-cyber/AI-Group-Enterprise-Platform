@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from group_foundation.models import Scope
 
 from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
-from tia.provenance.models import AnalysisInputProvenance
+if TYPE_CHECKING:
+    from tia.provenance.models import AnalysisInputProvenance
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +63,7 @@ class CommercialAnalysisRecord:
             for evidence_id in snapshot.offer_source_evidence_ids
         ):
             raise ValueError("Offer source evidence references must be non-empty strings")
+        from tia.provenance.models import AnalysisInputProvenance
         if not isinstance(self.input_provenance, tuple) or any(
             not isinstance(item, AnalysisInputProvenance) for item in self.input_provenance
         ):

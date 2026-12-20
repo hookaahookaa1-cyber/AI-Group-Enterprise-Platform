@@ -16361,3 +16361,11 @@
 - `c11639049382` TIA: validate semantic kind for named landed-cost inputs
 
 <!-- activity-event:push:c1163904938202671b3757a955e8bc6e3ce71668 -->
+
+## 2026-12-20T23:23:19.342Z — Push to refs/heads/tia/validate-analysis-input-kind-key: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47dea8adeb1f` TIA: cover mismatched cost input kind rejection
+
+<!-- activity-event:push:47dea8adeb1fa64dae55815ced7a6aeeeadc8df9 -->

@@ -16458,3 +16458,11 @@
 - `ec33da9cd4dd` TIA: avoid provenance package import cycle in analysis records
 
 <!-- activity-event:push:ec33da9cd4dd973af537192381e02f54dce21b8c -->
+
+## 2026-12-20T23:26:46.979Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fa47975ed3d` TIA: test persisted analysis provenance and legacy compatibility
+
+<!-- activity-event:push:1fa47975ed3d97227ce105d9cc361277164ed922 -->

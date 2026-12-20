@@ -9589,3 +9589,11 @@
 - Merge commit: be7a4448ff598c955cdea5dd4bd13966d5c670ec
 
 <!-- activity-event:pull_request:synchronize:5935944979:9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5 -->
+
+## 2026-12-20T12:56:35.393Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2252a778e84a` fix(tia): preserve attempt identity in intent-backed lease receipt
+
+<!-- activity-event:push:2252a778e84a558448dddf0561f30475a97ebf5f -->

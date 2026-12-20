@@ -13651,3 +13651,11 @@
 - First line: Progress update (2026-12-20): PR #1787 adds a read-only D03 provenance adapter for capability-led TIAIntakeSignal source evidence. It follows only explicit signal.source_evidence_ids and exact byte-for-byte source_url equality against a COM
 
 <!-- activity-event:comment:7891640452 -->
+
+## 2026-12-20T17:56:54.198Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ef5a661a1e55` feat(tia): link capability-led intake sources to D03 evidence (#1787)
+
+<!-- activity-event:push:ef5a661a1e554d23c3ba74acd87d0d41d83932b3 -->

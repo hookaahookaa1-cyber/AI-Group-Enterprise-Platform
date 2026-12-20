@@ -11042,3 +11042,14 @@
 - `7cec33d1430c` feat(tia): export product capability linkage lookup
 
 <!-- activity-event:push:7cec33d1430c83fd303b70c680ffa69d03197bf9 -->
+
+## 2026-12-20T14:48:46.580Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7cec33d1430c83fd303b70c680ffa69d03197bf9
+- Base: main
+- Merged: false
+- Merge commit: b6f7924bbbf8a2c60773b8abc64f697b1c646432
+
+<!-- activity-event:pull_request:synchronize:5936992276:7cec33d1430c83fd303b70c680ffa69d03197bf9 -->

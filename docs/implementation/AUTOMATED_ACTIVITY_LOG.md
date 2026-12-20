@@ -16434,3 +16434,11 @@
 - `d7369993945e` TIA: embed input provenance in immutable analysis records
 
 <!-- activity-event:push:d7369993945e0b1cc8b975f5b02b9d41a2740d19 -->
+
+## 2026-12-20T23:26:22.746Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a57982eb8b0` TIA: persist analysis input provenance in commercial codec
+
+<!-- activity-event:push:2a57982eb8b02436c574bf552bfb4f863edc4aa6 -->

@@ -10531,3 +10531,11 @@
 - `94ad455664d8` docs(w1): reconcile B0 attempt recovery with merged supervisor intent
 
 <!-- activity-event:push:94ad455664d8e76962c88815bd64221104e0f1b4 -->
+
+## 2026-12-20T14:31:48.803Z — Push to refs/heads/docs/w1-workload-auth-cross-department-decision-matrix-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2cff6a9ee078` docs(w1): update D02 matrix for durable supervisor claim intent
+
+<!-- activity-event:push:2cff6a9ee078f937656d980922d0c6cd1a8b0ea2 -->

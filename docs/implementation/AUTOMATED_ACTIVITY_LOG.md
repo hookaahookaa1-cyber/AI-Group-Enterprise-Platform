@@ -11958,3 +11958,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5937363357:28a247e4a16d4daceb582158c5315f37f85d51d7 -->
+
+## 2026-12-20T15:20:50.024Z — Push to refs/heads/feat/tia-d03-discovery-evidence-linkage-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e78f99db18d8` test(tia): cover exact-source D03 discovery evidence linkage
+
+<!-- activity-event:push:e78f99db18d897b94f86c0418abf747bd04baa03 -->

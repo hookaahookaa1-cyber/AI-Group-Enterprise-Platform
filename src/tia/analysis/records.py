@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from group_foundation.models import Scope
 
 from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
+from tia.provenance.models import AnalysisInputProvenance
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,7 @@ class CommercialAnalysisRecord:
     results: tuple[LandedCostResult, ...]
     ranked_offer_ids: tuple[str, ...]
     ranking_complete: bool
+    input_provenance: tuple[AnalysisInputProvenance, ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("analysis_id", "request_id", "base_currency", "analyst_id", "analyzed_at"):
@@ -59,6 +61,22 @@ class CommercialAnalysisRecord:
             for evidence_id in snapshot.offer_source_evidence_ids
         ):
             raise ValueError("Offer source evidence references must be non-empty strings")
+        if not isinstance(self.input_provenance, tuple) or any(
+            not isinstance(item, AnalysisInputProvenance) for item in self.input_provenance
+        ):
+            raise ValueError("input_provenance must be a tuple of AnalysisInputProvenance values")
+        provenance_ids = tuple(item.provenance_id for item in self.input_provenance)
+        provenance_keys = tuple((item.offer_id, item.input_key) for item in self.input_provenance)
+        if len(set(provenance_ids)) != len(provenance_ids):
+            raise ValueError("Analysis input provenance IDs must be unique")
+        if len(set(provenance_keys)) != len(provenance_keys):
+            raise ValueError("Analysis input provenance offer/input keys must be unique")
+        snapshot_ids_set = set(snapshot_ids)
+        for item in self.input_provenance:
+            if item.analysis_id != self.analysis_id or item.scope != self.scope:
+                raise ValueError("Analysis input provenance must match the exact analysis ID and scope")
+            if item.offer_id not in snapshot_ids_set:
+                raise ValueError("Analysis input provenance must reference an offer in this analysis")
         expected_complete = all(item.status == LandedCostStatus.COMPLETE for item in self.results)
         if self.ranking_complete != expected_complete:
             raise ValueError("ranking_complete must reflect completeness of all offer results")

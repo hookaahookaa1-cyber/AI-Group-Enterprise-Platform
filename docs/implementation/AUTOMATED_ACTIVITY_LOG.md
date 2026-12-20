@@ -8888,3 +8888,14 @@
 - `4c37d2e3c318` docs(governance): establish TIA owner-only execution model
 
 <!-- activity-event:push:4c37d2e3c31847f067cf5b273b111e820e312b28 -->
+
+## 2026-12-20T01:38:46.537Z — PR #1764 closed: docs(governance): establish TIA owner-only cross-functional execution model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ac4f83b6b16fef2ea0cd3e384dec48f7c94f1654
+- Base: main
+- Merged: true
+- Merge commit: 4c37d2e3c31847f067cf5b273b111e820e312b28
+
+<!-- activity-event:pull_request:closed:5930701083:ac4f83b6b16fef2ea0cd3e384dec48f7c94f1654 -->

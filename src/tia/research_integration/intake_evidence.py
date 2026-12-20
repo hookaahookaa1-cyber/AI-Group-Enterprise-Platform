@@ -121,6 +121,8 @@ def link_intake_signal_to_d03_evidence(
 
     links: list[IntakeSourceEvidenceLink] = []
     gaps: list[str] = []
+    if not signal.source_evidence_ids:
+        gaps.append("intake_signal_has_no_source_evidence_references")
     for evidence_id in signal.source_evidence_ids:
         tia_item = evidence_by_id.get(evidence_id)
         if tia_item is None:

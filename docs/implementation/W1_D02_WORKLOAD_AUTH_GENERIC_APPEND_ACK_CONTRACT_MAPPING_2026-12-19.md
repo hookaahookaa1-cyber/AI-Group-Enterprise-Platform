@@ -149,3 +149,18 @@ No tests are claimed as executed by this worksheet. The 24 T2 cases in the compa
 **Current status:** this worksheet is documentation-only. It selects no event-ID derivation, R1/R2 binding, schema, API, field, retention, permission, incident process or retry behavior. No source, tests, migrations or runtime behavior changed. No tests were run.
 
 WA-01/WA-02/WA-04/WA-07 remain OPEN; WA-12 remains REVIEWED-WITH-BLOCKERS; WA-13 remains PREPARED, NOT ACCEPTED. PR #1750 and #1756 remain Draft/unmerged. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+
+**Owner decision:** R2 is selected as the workload-auth replay binding shape. Generic append/acknowledgement remains a separate later boundary; R2 does not combine replay consumption with session/audit Unit-of-Work and does not claim a global transaction across stores. Typed exact read-back and attempt-to-event binding remain separate requirements.
+
+
+
+## Owner decision — R2 selected (20 December 2026)
+
+**Owner decision: APPROVED.** Select R2, a separate companion replay-to-attempt binding relation, rather than adding an attempt reference to the existing replay row (R1). The companion relation and replay-consumption marker must be committed atomically in the same replay-consumption transaction. This preserves the existing replay-table contract and avoids expanding its immutable v1 column shape.
+
+This selection closes the R1-versus-R2 design choice only. It does not approve concrete column names/types, indexes, retention periods, deletion/legal-hold rules, backup/restore policy, reader permissions, export, production migration or deployment. D04 must approve minimum fields, classification and lifecycle; D02 must complete typed consume/read-back/completeness semantics; D05 must finalize actor/resource/scope mapping; D01 must define UNKNOWN hold and release operations; Architecture/Security must review isolation, enumeration, transaction ownership and recovery threats.
+
+Replay anti-reuse expiry and attempt/recovery evidence retention remain separate clocks. Expiry or cleanup of the replay marker must not erase the only evidence needed to reconcile an unresolved attempt. Missing or incomplete evidence is UNKNOWN, never proof of non-consumption. No blind credential replay is allowed after UNKNOWN.
+
+Implementation is not authorized by this decision record alone. Prepare the bounded schema/adapter/test proposal only after the named dependencies are resolved and reviewed. No production activation is implied.

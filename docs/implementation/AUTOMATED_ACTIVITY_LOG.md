@@ -9328,3 +9328,11 @@
 - `f19a5d7efd71` test(tia): verify acknowledged claims cannot be replayed
 
 <!-- activity-event:push:f19a5d7efd716e7635406206e4ea4ae742cef1fd -->
+
+## 2026-12-20T12:53:08.549Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47e07ea72f1a` docs(tia): document durable claim intent implementation
+
+<!-- activity-event:push:47e07ea72f1aa2ecd55c67fa00351dc8672757f6 -->

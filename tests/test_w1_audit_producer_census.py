@@ -298,7 +298,10 @@ def test_service():
         # helper used by the PostgreSQL workload-auth denial matrix tests.
         # The PostgreSQL Foundation workload-auth test expansion adds one net
         # reference constructor candidate; source-side require_scope calls/classes are unchanged.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 199)
+        self.assertEqual(
+            report["require_scope_constructor_call_candidate_count"], 199,
+            report["require_scope_constructor_call_candidates"],
+        )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

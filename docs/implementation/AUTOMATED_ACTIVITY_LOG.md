@@ -16474,3 +16474,11 @@
 - `eead63fa762d` TIA: accept scoped provenance records in commercial analysis service
 
 <!-- activity-event:push:eead63fa762dc22ef5f7901352c1b379ca207ecb -->
+
+## 2026-12-20T23:27:13.247Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c4edddaf6aa` TIA: pass provenance through authorized analysis facade
+
+<!-- activity-event:push:5c4edddaf6aacd57d583730b141f0f1e091e0e7f -->

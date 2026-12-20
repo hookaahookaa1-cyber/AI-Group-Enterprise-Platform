@@ -14632,3 +14632,14 @@
 - Merge commit: 51796962ac18637e5954a2764cc441d89a3d466b
 
 <!-- activity-event:pull_request:synchronize:5939564830:1d461e801a4718f8eaf6f227678b5fda186d63e4 -->
+
+## 2026-12-20T19:06:08.363Z — PR #1794 edited: TIA: record delegated D03 retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1d461e801a4718f8eaf6f227678b5fda186d63e4
+- Base: main
+- Merged: false
+- Merge commit: f9583226757f13b14252febf224ebe4b076821cb
+
+<!-- activity-event:pull_request:edited:5939564830:1d461e801a4718f8eaf6f227678b5fda186d63e4 -->

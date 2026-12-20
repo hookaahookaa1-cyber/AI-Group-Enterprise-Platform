@@ -13801,3 +13801,14 @@
 - Merge commit: 3e5bc13063387af8b01dd014c936a696bb8d673d
 
 <!-- activity-event:pull_request:edited:5938963083:0e09995d3ea3cd8fd7648a26941efae1dbff6158 -->
+
+## 2026-12-20T18:02:36.270Z — PR #1788 closed: feat(tia): add planning-only buyer research for intake signals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e09995d3ea3cd8fd7648a26941efae1dbff6158
+- Base: main
+- Merged: true
+- Merge commit: 228c7a58de5d6b9ec51a654a013e0bb0c20e0369
+
+<!-- activity-event:pull_request:closed:5938963083:0e09995d3ea3cd8fd7648a26941efae1dbff6158 -->

@@ -8,16 +8,15 @@ This module creates no durable association or qualification decision.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from tia.capabilities.models import CounterpartyCapabilityAssertion
 from tia.companies.models import CounterpartyProfile
 from tia.evidence.models import ClaimAssessment, EvidenceItem
 from tia.intake.models import TIAIntakeSignal
-from tia.products.intake import (
-    IntakeProductCapabilityPacket,
-    build_intake_product_capability_packets,
-)
-from tia.products.models import ProductServiceIdentity
+if TYPE_CHECKING:
+    from tia.products.intake import IntakeProductCapabilityPacket
+    from tia.products.models import ProductServiceIdentity
 from tia.verification.models import VerificationCheck
 
 from .review import (
@@ -75,6 +74,8 @@ def build_intake_commercial_review_packet(
     """
     if not isinstance(signal, TIAIntakeSignal):
         raise IntakeCommercialReviewError("signal must be a TIAIntakeSignal")
+
+    from tia.products.intake import build_intake_product_capability_packets
 
     try:
         product_packets = build_intake_product_capability_packets(

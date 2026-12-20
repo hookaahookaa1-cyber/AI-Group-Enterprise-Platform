@@ -204,12 +204,10 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         first = asyncio.run(service.run_with_provider(
             request, registry, provider_id="fake-search", contract_version="1.0",
             broker=broker, context=ctx,
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         ))
         second = asyncio.run(service.run_with_provider(
             request, registry, provider_id="fake-search", contract_version="1.0",
             broker=broker, context=ctx,
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         ))
         self.assertEqual((first.accepted_count, second.duplicate_count), (1, 1))
         self.assertEqual(len(provider.calls), 1)
@@ -240,7 +238,6 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             asyncio.run(service.run_with_provider(
                 request, registry, provider_id="fake-search", contract_version="1.0",
                 broker=broker, context=ctx,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ))
         self.assertEqual(provider.calls, [])
 

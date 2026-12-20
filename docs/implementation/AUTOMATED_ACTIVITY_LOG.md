@@ -15522,3 +15522,14 @@
 - `e7c578282004` test(tia): use D03 grants in end-to-end website inspection
 
 <!-- activity-event:push:e7c578282004936ead5ba1ae4627b2a46a52aba9 -->
+
+## 2026-12-20T19:48:40.681Z — PR #1798 synchronize: TIA: authorize website inspection through persisted D03 grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e7c578282004936ead5ba1ae4627b2a46a52aba9
+- Base: main
+- Merged: false
+- Merge commit: c2625e09923cb895dd29a7e555c029984d58c65d
+
+<!-- activity-event:pull_request:synchronize:5939993453:e7c578282004936ead5ba1ae4627b2a46a52aba9 -->

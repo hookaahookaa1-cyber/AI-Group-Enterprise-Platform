@@ -7,6 +7,7 @@ into TIA reference DTOs without copying source/evidence masters.
 from __future__ import annotations
 
 from group_foundation.models import Scope
+from group_operating_systems.research.retrieval_policy import SourceRetrievalAuthorizationGrant
 
 from .contracts import (
     D03EvidenceStatus,
@@ -231,6 +232,31 @@ class D03ResearchApplicationServiceAdapter:
                 "D03 coverage assertion does not match a requested source version"
             )
         return mapped
+
+
+    def read_source_retrieval_grant(
+        self, trusted_context, *, grant_id, source_id, source_version,
+        scope, purpose, correlation_id,
+    ) -> SourceRetrievalAuthorizationGrant | None:
+        """Read one persisted grant through D03; never infer it from source approval."""
+        reader = getattr(self._service, "read_source_retrieval_grant", None)
+        if not callable(reader):
+            raise D03ResearchAdapterError("D03 retrieval-grant read operation is not configured")
+        grant = reader(
+            trusted_context, grant_id, source_id=source_id,
+            source_version=source_version, scope=scope, purpose=purpose,
+            correlation_id=correlation_id,
+        )
+        if grant is None:
+            return None
+        if not isinstance(grant, SourceRetrievalAuthorizationGrant):
+            raise D03ResearchAdapterError("D03 retrieval-grant response has an unsupported contract type")
+        if (
+            grant.grant_id != grant_id or grant.source_id != source_id
+            or grant.source_version != source_version or grant.scope != scope
+        ):
+            raise D03ResearchAdapterError("D03 retrieval grant does not match the exact requested identity and scope")
+        return grant
 
     def read_active_project(
         self, trusted_context, *, scope, purpose, correlation_id, project_id,

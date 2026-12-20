@@ -201,6 +201,9 @@ class PostgreSQLAgentTaskStore:
         instant = self._instant(now)
         with self._connection.transaction():
             with self._connection.cursor() as cur:
+                # Serialize first-time creation as well as cursor rotation for this
+                # logical supervisor. Hash collisions only cause harmless extra serialization.
+                cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (supervisor_id,))
                 cur.execute(
                     """SELECT s.worker_id,s.current_claim_intent_id,i.state,
                               i.lease_expires_at,i.task_id,t.state,t.lease_expires_at

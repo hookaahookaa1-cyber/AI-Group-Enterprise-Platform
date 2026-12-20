@@ -9695,3 +9695,14 @@
 - `14a7c56f7856` docs(tia): record merged durable claim intent evidence (#1771)
 
 <!-- activity-event:push:14a7c56f7856c6c8eed298ad4ad65e8494974480 -->
+
+## 2026-12-20T12:59:03.079Z — PR #1771 closed: docs(tia): record durable claim intent merge evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea5d3b4903084ae9eb0e222c1309541fe04530cb
+- Base: main
+- Merged: true
+- Merge commit: 14a7c56f7856c6c8eed298ad4ad65e8494974480
+
+<!-- activity-event:pull_request:closed:5935991914:ea5d3b4903084ae9eb0e222c1309541fe04530cb -->

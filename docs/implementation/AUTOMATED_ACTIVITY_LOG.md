@@ -16014,3 +16014,11 @@
 - `074c2138c599` Preserve offer evidence references in commercial analysis snapshots
 
 <!-- activity-event:push:074c2138c599bc6be5c8f99fdece0629d6fbd4d6 -->
+
+## 2026-12-20T20:34:49.016Z — Push to refs/heads/tia/preserve-offer-evidence-in-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e1c54c35c59` Keep analysis snapshot field backwards compatible
+
+<!-- activity-event:push:5e1c54c35c59c26fcab2081aa5b90b2e36033c02 -->

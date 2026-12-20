@@ -15139,3 +15139,11 @@
 - `6727174cda85` test(tia): inject synthetic website grant evaluator in E2E
 
 <!-- activity-event:push:6727174cda85b9eb51a76b14b65c9456889940b5 -->
+
+## 2026-12-20T19:28:31.717Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3a0aa6c49442` test(tia): bind synthetic website authorizer to request context
+
+<!-- activity-event:push:3a0aa6c4944244350475debbbbe265b634277cc7 -->

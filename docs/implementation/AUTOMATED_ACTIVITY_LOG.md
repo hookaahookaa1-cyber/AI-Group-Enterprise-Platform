@@ -16155,3 +16155,11 @@
 - `27f74ab1cb66` W1: report PR-base constructor candidate deltas
 
 <!-- activity-event:push:27f74ab1cb66c5233a01d6cf388c9e0f4f833364 -->
+
+## 2026-12-20T23:12:54.289Z — Push to refs/heads/tia/w1-census-candidate-delta: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f9ed880f3b9` W1: attach baseline-relative delta to census report
+
+<!-- activity-event:push:4f9ed880f3b9e618fdb0471ef9b9294574d05a4c -->

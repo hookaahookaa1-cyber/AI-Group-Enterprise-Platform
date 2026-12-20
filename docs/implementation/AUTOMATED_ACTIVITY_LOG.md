@@ -14654,3 +14654,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50667233653:1:cancelled -->
+
+## 2026-12-20T19:06:41.519Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dba07aa33608` fix(d03): reject wildcard hosts in retrieval authorization grants
+
+<!-- activity-event:push:dba07aa336081e82220d6f30dee4068533aecafd -->

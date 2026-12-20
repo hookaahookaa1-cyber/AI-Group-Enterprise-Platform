@@ -16450,3 +16450,11 @@
 - `7fa80588a406` TIA: expose persisted analysis input provenance in API response
 
 <!-- activity-event:push:7fa80588a40634d95e5ea70667e58e55564cbee3 -->
+
+## 2026-12-20T23:26:45.442Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec33da9cd4dd` TIA: avoid provenance package import cycle in analysis records
+
+<!-- activity-event:push:ec33da9cd4dd973af537192381e02f54dce21b8c -->

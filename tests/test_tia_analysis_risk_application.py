@@ -232,6 +232,32 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         self.assertTrue(all(event.scope_key == "business:BUS-TIA" for event in events))
         self.assertTrue(all(event.actor_id == "EMP-001" for event in events))
 
+    def test_analysis_read_does_not_return_record_when_audit_append_fails(self):
+        _, _, _, offer = self.create_offer()
+        scenario = LandedCostScenario(
+            offer=offer, base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=(),
+            cost_components=(),
+            analyst_id="CALLER", analyzed_at="CALLER",
+        )
+        created = self.app.analyze_offers_as(
+            self.context, scenarios=(scenario,),
+            analyzed_at="2026-11-27T12:30:00Z",
+        )
+        repository = self.app.foundation.repository
+        original_append = repository.append_audit
+        def reject_append(event):
+            raise RuntimeError("synthetic audit append rejection")
+        repository.append_audit = reject_append
+        try:
+            with self.assertRaisesRegex(RuntimeError, "synthetic audit append rejection"):
+                self.app.read_analysis_as(
+                    self.context, analysis_id=created.analysis_id, business_id="BUS-TIA",
+                )
+        finally:
+            repository.append_audit = original_append
+
     def test_analysis_read_denies_when_read_permission_is_absent(self):
         _, _, _, offer = self.create_offer()
         scenario = LandedCostScenario(

@@ -15707,3 +15707,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50672047641:1:success -->
+
+## 2026-12-20T19:52:33.719Z — Push to refs/heads/tia/require-d03-grant-for-governed-website-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d5710e55bd9b` test(tia): remove retrieval gate args from discovery provider tests
+
+<!-- activity-event:push:d5710e55bd9b9413e6cd97b8edfd20828a5e9751 -->

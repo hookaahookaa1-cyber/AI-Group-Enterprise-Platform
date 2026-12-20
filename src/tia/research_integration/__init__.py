@@ -85,3 +85,16 @@ __all__ += [
     "CapabilityEvidenceSourceLink",
     "link_capability_assertion_to_d03_evidence",
 ]
+
+from .intake_evidence import (
+    IntakeEvidenceLinkError,
+    IntakeSignalProvenancePacket,
+    IntakeSourceEvidenceLink,
+    link_intake_signal_to_d03_evidence,
+)
+__all__ += [
+    "IntakeEvidenceLinkError",
+    "IntakeSignalProvenancePacket",
+    "IntakeSourceEvidenceLink",
+    "link_intake_signal_to_d03_evidence",
+]

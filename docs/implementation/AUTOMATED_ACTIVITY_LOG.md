@@ -10012,3 +10012,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5936064692:be87b179d513b3a1d358a0087868e948e9e20332 -->
+
+## 2026-12-20T13:06:45.716Z — PR #1774 ready_for_review: [Draft] feat(tia): persist restart-stable supervisor claim intent source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: be87b179d513b3a1d358a0087868e948e9e20332
+- Base: main
+- Merged: false
+- Merge commit: bceeb90bb3bb93f007bb7629303c7ccec1280866
+
+<!-- activity-event:pull_request:ready_for_review:5936064692:be87b179d513b3a1d358a0087868e948e9e20332 -->

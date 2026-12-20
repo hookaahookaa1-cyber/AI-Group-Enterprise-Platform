@@ -16886,3 +16886,11 @@
 - `9217f00755b9` Test scoped analysis read API client
 
 <!-- activity-event:push:9217f00755b96f995114a5d03850b34b733459f3 -->
+
+## 2026-12-20T23:49:18.668Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5be723b1aa84` Verify analysis reads fail closed on audit append failure
+
+<!-- activity-event:push:5be723b1aa84cbdca4374ced0f7c52e90ba7e91a -->

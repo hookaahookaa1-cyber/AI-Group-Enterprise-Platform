@@ -99,19 +99,9 @@ class AgentTaskStore(Protocol):
         allow_initial_alternate_claims: bool = False,
     ) -> None: ...
 
-    def prepare_claim_intent(
-        self, claim_intent_id: str, *, worker_id: str | None = None,
-        now: datetime | None = None,
-    ) -> str: ...
-
-    def acknowledge_claim_intent(
-        self, claim_intent_id: str, *, worker_id: str | None = None,
-        now: datetime | None = None,
-    ) -> bool: ...
-
     def claim(
         self, *, limit: int = 1, now: datetime | None = None,
-        worker_id: str | None = None, claim_intent_id: str | None = None,
+        worker_id: str | None = None,
     ) -> tuple[AgentTaskLease, ...]: ...
 
     def renew(

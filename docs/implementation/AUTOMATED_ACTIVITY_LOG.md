@@ -9945,3 +9945,11 @@
 - `21eaf5c07d6a` feat(tia): persist worker supervisor claim intent cursor
 
 <!-- activity-event:push:21eaf5c07d6a2173445a5486cb6678175207a650 -->
+
+## 2026-12-20T13:05:16.257Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `00a92c811fce` feat(tia): recover stable supervisor claim intent across restarts
+
+<!-- activity-event:push:00a92c811fce2d3eb630aa7ee1fcc741c8fd249b -->

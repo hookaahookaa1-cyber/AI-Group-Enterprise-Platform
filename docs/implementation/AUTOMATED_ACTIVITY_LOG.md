@@ -13157,3 +13157,14 @@
 - `50dee63ef58d` test(tia): isolate missing intake review references
 
 <!-- activity-event:push:50dee63ef58ded3ee70443a4e7054460a84ff3e3 -->
+
+## 2026-12-20T17:43:59.111Z — PR #1785 synchronize: feat(tia): compose capability-led intake commercial review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 50dee63ef58ded3ee70443a4e7054460a84ff3e3
+- Base: main
+- Merged: false
+- Merge commit: 9a483dcbd8b5b5fb26326f11aee08f3563852839
+
+<!-- activity-event:pull_request:synchronize:5938784828:50dee63ef58ded3ee70443a4e7054460a84ff3e3 -->

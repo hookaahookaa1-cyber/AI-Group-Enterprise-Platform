@@ -185,6 +185,16 @@ class IntakeCommercialReviewCompositionTests(unittest.TestCase):
         self.assertIn("claim_assessment_missing", packet.gaps)
         self.assertIn("criterion_level_verification_missing", packet.gaps)
 
+    def test_signal_without_product_or_capability_review_references_is_not_assembled(self):
+        packet = self.build_packet(
+            intake_signal=signal(product_service_refs=(), capability_assertion_ids=()),
+        )
+        self.assertIn(
+            "intake_signal_has_no_explicit_product_or_capability_review_references",
+            packet.gaps,
+        )
+        self.assertFalse(packet.assembled)
+
     def test_cross_scope_identity_is_rejected(self):
         with self.assertRaises(IntakeCommercialReviewError):
             self.build_packet(

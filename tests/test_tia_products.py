@@ -3,6 +3,11 @@
 import unittest
 
 from group_foundation.models import Scope
+from tia.capabilities import (
+    CapabilityAssessmentState,
+    CapabilityFamily,
+    CounterpartyCapabilityAssertion,
+)
 from tia.products import (
     ProductServiceAlias,
     ProductServiceAliasMatchState,
@@ -18,6 +23,7 @@ from tia.products import (
     SpecificationValueState,
     validate_product_service_references,
     find_exact_product_service_candidates,
+    find_capabilities_for_product_service,
 )
 
 
@@ -355,6 +361,68 @@ class ProductServiceCandidateMatchingTests(unittest.TestCase):
             find_exact_product_service_candidates(
                 "Thermal Coal", scope=SCOPE, identities=(identity(), identity())
             )
+
+
+def capability_assertion(**overrides):
+    values = dict(
+        assertion_id="CAPA-001",
+        scope=SCOPE,
+        counterparty_id="CP-001",
+        family=CapabilityFamily.GOODS_SUPPLY_MANUFACTURE,
+        activity="supplies thermal coal",
+        claim_key="goods_supply.thermal_coal",
+        source_wording="The company states it supplies thermal coal.",
+        evidence_ids=("EV-001",),
+        product_service_ref="PS-001",
+        assessment_state=CapabilityAssessmentState.UNASSESSED,
+    )
+    values.update(overrides)
+    return CounterpartyCapabilityAssertion(**values)
+
+
+class ProductCapabilityLinkageTests(unittest.TestCase):
+    def test_returns_only_explicitly_linked_capability_assertions(self):
+        linked = capability_assertion()
+        unrelated = capability_assertion(
+            assertion_id="CAPA-002",
+            product_service_ref="PS-OTHER",
+        )
+        result = find_capabilities_for_product_service(
+            identity(), capabilities=(unrelated, linked)
+        )
+        self.assertEqual(result, (linked,))
+
+    def test_linkage_preserves_unassessed_state_and_evidence(self):
+        item = capability_assertion()
+        result = find_capabilities_for_product_service(identity(), capabilities=(item,))
+        self.assertEqual(result[0].assessment_state, CapabilityAssessmentState.UNASSESSED)
+        self.assertEqual(result[0].evidence_ids, ("EV-001",))
+        self.assertEqual(result[0].counterparty_id, "CP-001")
+
+    def test_no_product_reference_is_not_an_implicit_match(self):
+        item = capability_assertion(product_service_ref=None)
+        self.assertEqual(
+            find_capabilities_for_product_service(identity(), capabilities=(item,)),
+            (),
+        )
+
+    def test_cross_business_capability_input_is_rejected(self):
+        item = capability_assertion(scope=Scope("GRP-001", business_id="BUS-OTHER"))
+        with self.assertRaises(ProductServiceReferenceError):
+            find_capabilities_for_product_service(identity(), capabilities=(item,))
+
+    def test_duplicate_capability_assertion_ids_are_rejected(self):
+        item = capability_assertion()
+        with self.assertRaises(ProductServiceReferenceError):
+            find_capabilities_for_product_service(identity(), capabilities=(item, item))
+
+    def test_linkage_does_not_filter_or_promote_assessment_state(self):
+        rejected = capability_assertion(
+            assessment_state=CapabilityAssessmentState.REJECTED,
+        )
+        result = find_capabilities_for_product_service(identity(), capabilities=(rejected,))
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].assessment_state, CapabilityAssessmentState.REJECTED)
 
 
 if __name__ == "__main__":

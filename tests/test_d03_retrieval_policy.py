@@ -1,5 +1,6 @@
 """Conformance tests for D03 source-specific retrieval authorization."""
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_operating_systems.research.retrieval_policy import (
@@ -63,9 +64,7 @@ class D03RetrievalPolicyTests(unittest.TestCase):
                 self.assertEqual(self.evaluate(**changes), RetrievalAuthorizationDisposition.DENIED)
 
     def test_policy_unknown_and_rejected_never_authorize(self):
-        unknown = SourceRetrievalAuthorizationGrant(
-            **{**self.grant.__dict__, "robots_verification": PolicyVerification.UNKNOWN}
-        )
+        unknown = replace(self.grant, robots_verification=PolicyVerification.UNKNOWN)
         self.assertEqual(
             evaluate_source_retrieval_authorization(
                 unknown, source_id="SRC-1", source_version=3, scope=self.scope,
@@ -77,9 +76,7 @@ class D03RetrievalPolicyTests(unittest.TestCase):
         )
 
     def test_revocation_and_expiry_are_distinct_denials(self):
-        revoked = SourceRetrievalAuthorizationGrant(
-            **{**self.grant.__dict__, "revoked": True}
-        )
+        revoked = replace(self.grant, revoked=True)
         self.assertEqual(
             evaluate_source_retrieval_authorization(
                 revoked, source_id="SRC-1", source_version=3, scope=self.scope,
@@ -97,13 +94,9 @@ class D03RetrievalPolicyTests(unittest.TestCase):
     def test_contract_rejects_wildcard_non_https_and_invalid_lifecycle(self):
         for origin in ("http://registry.example", "https://*.example", "https://registry.example/private"):
             with self.subTest(origin=origin), self.assertRaises(ValueError):
-                SourceRetrievalAuthorizationGrant(
-                    **{**self.grant.__dict__, "origin": origin}
-                )
+                replace(self.grant, origin=origin)
         with self.assertRaises(ValueError):
-            SourceRetrievalAuthorizationGrant(
-                **{**self.grant.__dict__, "expires_at": "2026-12-20T09:00:00Z"}
-            )
+            replace(self.grant, expires_at="2026-12-20T09:00:00Z")
 
 
 if __name__ == "__main__":

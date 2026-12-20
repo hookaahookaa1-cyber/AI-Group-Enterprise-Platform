@@ -13790,3 +13790,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50660281163:1:success -->
+
+## 2026-12-20T18:02:31.957Z — PR #1788 edited: feat(tia): add planning-only buyer research for intake signals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e09995d3ea3cd8fd7648a26941efae1dbff6158
+- Base: main
+- Merged: false
+- Merge commit: 3e5bc13063387af8b01dd014c936a696bb8d673d
+
+<!-- activity-event:pull_request:edited:5938963083:0e09995d3ea3cd8fd7648a26941efae1dbff6158 -->

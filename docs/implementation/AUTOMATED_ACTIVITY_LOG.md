@@ -11132,3 +11132,14 @@
 - `c9177d5ddea1` ci(tia): trigger product capability linkage tests
 
 <!-- activity-event:push:c9177d5ddea181e00a334be4a169556218315610 -->
+
+## 2026-12-20T14:49:40.114Z — PR #1781 edited: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c9177d5ddea181e00a334be4a169556218315610
+- Base: main
+- Merged: false
+- Merge commit: 67e4a52850b5beccb26ae6ccd9d03a2004e8fbdf
+
+<!-- activity-event:pull_request:edited:5936992276:c9177d5ddea181e00a334be4a169556218315610 -->

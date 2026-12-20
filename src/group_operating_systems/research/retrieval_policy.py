@@ -75,8 +75,14 @@ class SourceRetrievalAuthorizationGrant:
         parsed_origin = _parse_origin(self.origin)
         if parsed_origin is None:
             raise ValueError("origin must be an exact HTTPS origin without credentials, path, query or fragment")
-        if not isinstance(self.path_prefix, str) or not self.path_prefix.startswith("/") or self.path_prefix.startswith("//"):
-            raise ValueError("path_prefix must be an absolute origin-relative path")
+        if (
+            not isinstance(self.path_prefix, str) or not self.path_prefix.startswith("/")
+            or self.path_prefix.startswith("//") or "?" in self.path_prefix
+            or "#" in self.path_prefix or "\\\\" in self.path_prefix
+            or any(ord(char) < 32 or ord(char) == 127 for char in self.path_prefix)
+            or any(token in self.path_prefix.lower() for token in ("%2f", "%5c", "%2e"))
+        ):
+            raise ValueError("path_prefix must be a normalized absolute origin-relative path")
         if any(part in {".", ".."} for part in self.path_prefix.split("/")):
             raise ValueError("path_prefix cannot contain dot segments")
         for field_name in ("approved_at", "effective_at", "expires_at"):
@@ -107,8 +113,10 @@ def _parse_origin(value: str):
         ):
             return None
         port = parsed.port
+        if port not in (None, 443):
+            return None
         host = parsed.hostname.encode("idna").decode("ascii").lower()
-        return ("https", host, port or 443)
+        return ("https", host, 443)
     except (UnicodeError, ValueError):
         return None
 
@@ -129,7 +137,10 @@ def evaluate_source_retrieval_authorization(
     if not isinstance(scope, Scope):
         return RetrievalAuthorizationDisposition.DENIED
     if (
-        source_id != grant.source_id or source_version != grant.source_version
+        not isinstance(source_id, str) or not source_id
+        or isinstance(source_version, bool) or not isinstance(source_version, int)
+        or source_version < 1 or not isinstance(purpose, str) or not purpose.strip()
+        or source_id != grant.source_id or source_version != grant.source_version
         or scope != grant.scope or purpose != grant.purpose
     ):
         return RetrievalAuthorizationDisposition.DENIED
@@ -155,6 +166,8 @@ def evaluate_source_retrieval_authorization(
         return RetrievalAuthorizationDisposition.UNKNOWN
     allowed_origin = _parse_origin(grant.origin)
     try:
+        if not isinstance(request_url, str) or any(ord(char) < 32 or ord(char) == 127 for char in request_url):
+            return RetrievalAuthorizationDisposition.DENIED
         parsed_url = urlsplit(request_url)
         if (
             parsed_url.scheme != "https" or not parsed_url.hostname

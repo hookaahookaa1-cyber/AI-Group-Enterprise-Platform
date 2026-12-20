@@ -145,14 +145,34 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
                 CostComponent("freight", Decimal("90"), "USD", Decimal("1")),
             )),
         )
+        unknown_insurance = AnalysisInputProvenance(
+            provenance_id="AIP-INSURANCE-UNKNOWN-001",
+            scope=self.second.scope,
+            analysis_id="PENDING_SERVER_ASSIGNMENT",
+            offer_id=self.second.offer_id,
+            input_key="insurance",
+            input_kind=AnalysisInputKind.INSURANCE,
+            value_state=AnalysisInputValueState.UNKNOWN,
+            value_text=None,
+            recorded_by="UNTRUSTED-CALLER",
+            recorded_at="2026-11-27T12:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+        )
         record = self.service.analyze(
             scenarios, analyst_id="EMP-001",
             analyzed_at="2026-11-27T12:30:00Z",
+            input_provenance=(unknown_insurance,),
         )
         self.assertFalse(record.ranking_complete)
         self.assertEqual(record.ranked_offer_ids, ())
         self.assertEqual(record.results[1].status, LandedCostStatus.INCOMPLETE)
         self.assertEqual(record.results[1].missing_components, ("insurance",))
+        self.assertEqual(record.input_provenance[0].value_state, AnalysisInputValueState.UNKNOWN)
+        self.assertIsNone(record.input_provenance[0].value_text)
+        restored = self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA")
+        self.assertEqual(restored.input_provenance, record.input_provenance)
 
     def test_scenarios_must_reference_persisted_offer_snapshots(self):
         modified = offer("OFF-ANL-001", "1300")

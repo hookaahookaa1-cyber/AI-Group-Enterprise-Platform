@@ -14942,3 +14942,11 @@
 - `b5db83a58dcc` feat(tia): extend D03 read port for retrieval grants
 
 <!-- activity-event:push:b5db83a58dccb0aeb2e2374998ede73d5c950823 -->
+
+## 2026-12-20T19:23:31.610Z — Push to refs/heads/tia/d03-retrieval-grant-tia-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `523e1aca8e6c` feat(tia): adapt persisted D03 retrieval grants
+
+<!-- activity-event:push:523e1aca8e6c32c36e181096008bb703fe42c00a -->

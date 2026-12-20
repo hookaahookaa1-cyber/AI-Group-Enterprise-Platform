@@ -15115,3 +15115,11 @@
 - `9e1f8735ce4a` fix(tia): bind website authorization to trusted request context
 
 <!-- activity-event:push:9e1f8735ce4a3916d70a14adaf518d2fa963ddf7 -->
+
+## 2026-12-20T19:28:26.276Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5182c76b7890` fix(tia): pass trusted context into website retrieval gate
+
+<!-- activity-event:push:5182c76b78906021d410bb15417e82965e6888bd -->

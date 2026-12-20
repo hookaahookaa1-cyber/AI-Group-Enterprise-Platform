@@ -104,6 +104,7 @@ jobs:
             tests/test_tia_products.py \
             tests/test_tia_capabilities.py \
             tests/test_tia_intake.py \
+            tests/test_tia_intake_review.py \
             tests/test_tia_wp2_wp3_domain_integration.py \
             tests/test_tia_commercial_context.py \
             tests/test_tia_trade_requests.py \

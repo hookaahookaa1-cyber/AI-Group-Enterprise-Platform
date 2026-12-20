@@ -14344,3 +14344,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/dec-2026-12-20-04-d03-delegated-retrieval-policy:6b9a8950e1335f47a6d215641043368fe926de78 -->
+
+## 2026-12-20T19:02:41.503Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dfdc1c3da9d7` docs(governance): record delegated D03 retrieval policy decision
+
+<!-- activity-event:push:dfdc1c3da9d70e0d6bb90cd692fa0345339951e2 -->

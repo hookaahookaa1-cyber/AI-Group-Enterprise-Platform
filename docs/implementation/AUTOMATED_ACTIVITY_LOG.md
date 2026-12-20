@@ -9969,3 +9969,11 @@
 - `f980c7dacc3c` feat(tia): pass restart-stable supervisor identity from worker launcher
 
 <!-- activity-event:push:f980c7dacc3c73f9d8a78298b666662769329550 -->
+
+## 2026-12-20T13:05:54.115Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3532f5bb7d10` feat(tia): resolve stable claim intents from supervisor identity
+
+<!-- activity-event:push:3532f5bb7d10920577203dcf21c22c98c42d996a -->

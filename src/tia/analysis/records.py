@@ -22,6 +22,7 @@ class AnalysisScenarioSnapshot:
     selling_price_fx_rate_to_base: str | None
     assumptions: tuple[str, ...]
     excluded_costs: tuple[str, ...]
+    offer_source_evidence_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +53,12 @@ class CommercialAnalysisRecord:
         result_ids = tuple(item.offer_id for item in self.results)
         if snapshot_ids != result_ids or len(set(snapshot_ids)) != len(snapshot_ids):
             raise ValueError("Scenario and result offer IDs must align uniquely")
+        if any(
+            not isinstance(evidence_id, str) or not evidence_id.strip()
+            for snapshot in self.scenario_snapshots
+            for evidence_id in snapshot.offer_source_evidence_ids
+        ):
+            raise ValueError("Offer source evidence references must be non-empty strings")
         expected_complete = all(item.status == LandedCostStatus.COMPLETE for item in self.results)
         if self.ranking_complete != expected_complete:
             raise ValueError("ranking_complete must reflect completeness of all offer results")

@@ -27,7 +27,7 @@ def offer(offer_id, price):
         incoterm_code="CIF",
         delivery_port="Shanghai",
         quality_specs=(),
-        source_evidence_ids=(),
+        source_evidence_ids=(f"EVD-{offer_id}",),
         created_by="EMP-001",
         created_at="2026-11-27T12:01:00Z",
     )
@@ -84,6 +84,10 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         self.assertEqual(record.analyst_id, "EMP-001")
         self.assertEqual(record.ranked_offer_ids, ("OFF-ANL-001", "OFF-ANL-002"))
         self.assertTrue(record.ranking_complete)
+        self.assertEqual(
+            record.scenario_snapshots[0].offer_source_evidence_ids,
+            ("EVD-OFF-ANL-001",),
+        )
         loaded = self.analyses.get_for_business(
             record.analysis_id, business_id="BUS-TIA",
         )
@@ -91,6 +95,10 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         self.assertEqual(
             loaded.scenario_snapshots[0].cost_components[0].amount_per_tonne,
             Decimal("100"),
+        )
+        self.assertEqual(
+            loaded.scenario_snapshots[0].offer_source_evidence_ids,
+            ("EVD-OFF-ANL-001",),
         )
 
     def test_missing_required_cost_keeps_analysis_incomplete_and_unranked(self):

@@ -145,6 +145,7 @@ class BenchmarkRunRecord:
     subject_ref: str
     subject_version: str
     dataset_snapshot_refs: tuple[str, ...]
+    metric_ids: tuple[str, ...]
     method_snapshot_ref: str
     environment_fingerprint: str
     execution_authorization_ref: str
@@ -175,9 +176,13 @@ class BenchmarkRunRecord:
             raise ValueError("benchmark run requires 1–50 immutable metric observations")
         if any(not isinstance(item, BenchmarkMetricObservation) for item in self.metric_observations):
             raise ValueError("metric_observations must contain BenchmarkMetricObservation records")
-        metric_ids = tuple(item.metric_id for item in self.metric_observations)
-        if len(set(metric_ids)) != len(metric_ids):
+        declared_metric_ids = _references(self.metric_ids, "metric_ids", maximum=50)
+        observed_metric_ids = tuple(item.metric_id for item in self.metric_observations)
+        if len(set(observed_metric_ids)) != len(observed_metric_ids):
             raise ValueError("a benchmark run cannot contain duplicate metric observations")
+        if set(observed_metric_ids) != set(declared_metric_ids):
+            raise ValueError("benchmark run observations must cover the exact declared metric set")
+        object.__setattr__(self, "metric_ids", declared_metric_ids)
         object.__setattr__(self, "started_at", _utc(self.started_at, "started_at"))
         object.__setattr__(self, "completed_at", _utc(self.completed_at, "completed_at"))
         if self.completed_at < self.started_at:
@@ -197,3 +202,8 @@ class BenchmarkRunRecord:
                 raise ValueError("benchmark run review must be independent")
         if self.independent_review_required and self.reviewed_by is None:
             raise ValueError("this benchmark run requires independent review")
+
+    @property
+    def authorization_verified(self) -> bool:
+        """A reference is recorded, but authority is resolved by AD-016/017, not here."""
+        return False

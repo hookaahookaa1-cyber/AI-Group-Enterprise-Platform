@@ -151,7 +151,7 @@ class WebsiteInspectionTests(unittest.TestCase):
         adapter = FakeWebsiteAdapter(
             inspection_result(requested_url="https://different.example.org")
         )
-        records = self.service.inspect(counterparty(), adapter)
+        records = self.service.inspect(counterparty(), adapter, authorization_context=object())
         self.assertEqual(records[0].source_url, "https://example.org/")
 
     def test_counterparty_without_website_is_not_inspected(self):

@@ -87,6 +87,15 @@ class InnovationIntakeDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.intake(source_ref="")
 
+    def test_external_contributor_requires_authorization_reference(self):
+        with self.assertRaises(ValueError):
+            self.intake(source_type=InnovationIntakeSource.AUTHORIZED_EXTERNAL_CONTRIBUTOR)
+        record = self.intake(
+            source_type=InnovationIntakeSource.AUTHORIZED_EXTERNAL_CONTRIBUTOR,
+            source_authorization_ref="AD016-EXTERNAL-CONTRIBUTOR-AUTH-001",
+        )
+        self.assertFalse(record.source_authorization_verified)
+
     def test_intake_supports_empty_evidence_without_fabrication(self):
         record = self.intake(evidence_refs=())
         self.assertEqual(record.evidence_refs, ())

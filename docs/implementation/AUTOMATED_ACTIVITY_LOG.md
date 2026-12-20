@@ -9993,3 +9993,11 @@
 - `fe66e1a19990` test(tia): verify portable runner forwards supervisor identity
 
 <!-- activity-event:push:fe66e1a199907ec0a715d9fd027e16f00fdb18d7 -->
+
+## 2026-12-20T13:06:37.638Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be87b179d513` docs(tia): define restart-stable supervisor claim intent source
+
+<!-- activity-event:push:be87b179d513b3a1d358a0087868e948e9e20332 -->

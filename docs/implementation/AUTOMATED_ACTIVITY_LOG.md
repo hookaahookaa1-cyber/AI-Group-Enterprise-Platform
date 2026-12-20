@@ -15359,3 +15359,14 @@
 - `233c7de51c0a` test(tia): pass synthetic D03 authorizer to end-to-end inspection
 
 <!-- activity-event:push:233c7de51c0afe355fb6e127ca9feb643ccbeee9 -->
+
+## 2026-12-20T19:35:55.315Z — PR #1797 synchronize: TIA: block website HTTP inspection without D03 authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 02fc52121ea8d331f0c12fd44777ba39cf080f66
+- Base: main
+- Merged: false
+- Merge commit: fe3a9a1e39a7fa64d00313ca897ef916a1b6c2d1
+
+<!-- activity-event:pull_request:synchronize:5939817904:02fc52121ea8d331f0c12fd44777ba39cf080f66 -->

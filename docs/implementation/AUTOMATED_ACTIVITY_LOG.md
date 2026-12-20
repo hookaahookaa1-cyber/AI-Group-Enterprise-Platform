@@ -11143,3 +11143,13 @@
 - Merge commit: 67e4a52850b5beccb26ae6ccd9d03a2004e8fbdf
 
 <!-- activity-event:pull_request:edited:5936992276:c9177d5ddea181e00a334be4a169556218315610 -->
+
+## 2026-12-20T14:49:42.257Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7888766315
+- First line: PR #1781 now includes the next practical bridge: exact same-scope lookup from a Product/Service identity to existing WP-2 CounterpartyCapabilityAssertion records using their already-present optional product_service_ref. It returns only expl
+
+<!-- activity-event:comment:7888766315 -->

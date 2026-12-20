@@ -93,6 +93,39 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_worker_uses_restart_stable_supervisor_intent_source(self):
+        class IntentStore:
+            lease_seconds = 30
+
+            def __init__(self):
+                self.calls = []
+
+            def get_or_create_supervisor_claim_intent(self, supervisor_id, *, worker_id, now):
+                self.calls.append(("resolve", supervisor_id, worker_id))
+                return "stable-intent-id"
+
+            def prepare_claim_intent(self, claim_intent_id, *, worker_id, now):
+                self.calls.append(("prepare", claim_intent_id, worker_id))
+                return "PENDING"
+
+            def claim(self, *, limit, now, worker_id, claim_intent_id):
+                self.calls.append(("claim", limit, worker_id, claim_intent_id))
+                return ()
+
+        store = IntentStore()
+        worker = TIAAgentTaskWorker(store, authorizer=Authorizer(), executor=Executor())
+        result = asyncio.run(worker.run_once(
+            worker_id="EMP-SUPERVISOR",
+            supervisor_id="supervisor-stable",
+            now=self.now,
+        ))
+        self.assertEqual(result.claimed, 0)
+        self.assertEqual(store.calls, [
+            ("resolve", "supervisor-stable", "EMP-SUPERVISOR"),
+            ("prepare", "stable-intent-id", "EMP-SUPERVISOR"),
+            ("claim", 1, "EMP-SUPERVISOR", "stable-intent-id"),
+        ])
+
     def test_worker_executes_and_persists_successful_result(self):
         authorizer, executor = Authorizer(), Executor()
         worker = TIAAgentTaskWorker(self.store, authorizer=authorizer, executor=executor)

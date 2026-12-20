@@ -12676,3 +12676,14 @@
 - `3310fc551093` test(tia): cover product discovery D03 provenance bridge
 
 <!-- activity-event:push:3310fc5510938413982344e699568a457e231828 -->
+
+## 2026-12-20T16:26:50.959Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3310fc5510938413982344e699568a457e231828
+- Base: main
+- Merged: false
+- Merge commit: c6c5b7cd3c61d5c22622dca17a61b2560bf33d46
+
+<!-- activity-event:pull_request:synchronize:5936992276:3310fc5510938413982344e699568a457e231828 -->

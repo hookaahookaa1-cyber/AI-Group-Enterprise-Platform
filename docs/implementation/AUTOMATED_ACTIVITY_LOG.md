@@ -14763,3 +14763,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/d03-persist-source-retrieval-grants:45891ffb3ad8411b05838818ac6d0f7603412a6b -->
+
+## 2026-12-20T19:19:24.650Z — Push to refs/heads/tia/d03-persist-source-retrieval-grants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9742c2cfcc0e` feat(d03): persist scoped source retrieval grants
+
+<!-- activity-event:push:9742c2cfcc0e907af3eef587c2252e3292bd55a9 -->

@@ -3,7 +3,7 @@
 **Snapshot time:** 20 December 2026  
 **Purpose:** Current execution handoff for the next TIA session.  
 **Authority:** TIA-DEC-2026-12-20-02, TIA-DEC-2026-12-10-01, DEC-AUTH-004 and applicable higher-priority decisions.  
-**Current main:** `9fd54bc89a9c3e4420bc56302b60f7b37092ff4d`.
+**Current main at checkpoint creation:** `9fd54bc89a9c3e4420bc56302b60f7b37092ff4d` (superseded by the 20-Dec execution refresh below).
 
 ## 1. Current execution model
 
@@ -101,3 +101,16 @@ Post-merge:
 Distinguish designed, implemented, tested, merged, operationally accepted and production-ready. Exact-head test success does not close a project phase or prove runtime operation. Record branch, SHA, changed paths, PR, exact workflow IDs/results and remaining limitations in the next checkpoint.
 
 **End of checkpoint.**
+
+
+## 7. Execution refresh — 20 December 2026 (after PR #1768)
+
+- Live Git ref verification confirms current `main` at `425431e45188973dd6ff0a4e7538a79c54566798`. The earlier checkpoint header's `9fd54bc...` was stale; the original historical snapshot is retained above and superseded by this live-ref verification.
+- Open PR refresh: #1756 and #1750 remain Draft/open; #904 remains an intentionally red Draft probe and must not be merged; unrelated proposal drafts #169, #1068 remain open and are not TIA delivery evidence.
+- The previously recorded execution sequence directs RDI-IMP-007 inspection before any integration. The current D03 and D04 service contracts have now been inspected at source level.
+- D03 `ResearchIntelligenceApplicationService.read_report` is the governed report-read boundary and exposes only APPROVED reports with exact-scope authorization, a required purpose and read audit. D03 `ResearchReport` preserves report/project IDs, scope, summary, finding refs, methodology, assumptions, limitations, recommendation, reviewer, Owner approval and version.
+- D04 `KnowledgeApplicationService` requires category-owner verification, D03/source-evidence verification, scanned-document verification, independent qualified review, Owner approval, classification/audience verification and audited published-only reads. Knowledge repository stores metadata/references, not document bytes.
+- The D03/D04 source review found unresolved integration gaps: no governed per-Finding D03 read in the inspected service; no established D03-specific D04 source/evidence verifier; no proven D03-to-D04 document reference equivalence; and no established production composition for the injected D04 verifiers.
+- D04 explicitly rejects owner-self-review. As the project currently has one human Owner and no other human reviewers, no independent human reviewer is established. Do not fabricate a reviewer or bypass D04's lifecycle.
+- A design-only, metadata-reference contract was prepared on branch `docs/rdi-imp-007-d03-d04-knowledge-contract` in `docs/implementation/RDI_IMP_007_D03_D04_KNOWLEDGE_INTEGRATION_CONTRACT_2026-12-20.md`. It does not create records, copy source payloads, publish Knowledge, add permissions, change schema/API/runtime or claim operational acceptance.
+- This refresh does not change W0/W1/DB2-L/production gates, and does not select the pending W1 claim-recovery option A.

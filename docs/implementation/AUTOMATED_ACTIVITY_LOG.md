@@ -12804,3 +12804,14 @@
 - `20b23c8de60c` ci(tia): explicitly track D03 provenance adapter
 
 <!-- activity-event:push:20b23c8de60cb5b35fd096f2daa51cfe9b99c2f7 -->
+
+## 2026-12-20T16:28:03.148Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 20b23c8de60cb5b35fd096f2daa51cfe9b99c2f7
+- Base: main
+- Merged: false
+- Merge commit: 03e686358735cc5d26fa10ea18d51d59a97fb269
+
+<!-- activity-event:pull_request:synchronize:5936992276:20b23c8de60cb5b35fd096f2daa51cfe9b99c2f7 -->

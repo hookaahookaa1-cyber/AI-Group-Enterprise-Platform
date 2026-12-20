@@ -13268,3 +13268,11 @@
 - First line: Progress update (2026-12-20): PR #1785 merged as `730eb223150957342e9e6f50ab8e29bf5955d1e0`. It adds a read-only WP-1/WP-2/WP-3 intake commercial review composition that keeps product-linked capability candidates separate from claims explic
 
 <!-- activity-event:comment:7891487977 -->
+
+## 2026-12-20T17:46:36.822Z — Git ref create: branch feat/tia-capability-d03-evidence-provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/tia-capability-d03-evidence-provenance:730eb223150957342e9e6f50ab8e29bf5955d1e0 -->

@@ -12242,3 +12242,14 @@
 - `b014198f4291` feat(tia): export commercial lead review composer
 
 <!-- activity-event:push:b014198f4291cc6218f1ced799b504742ffc0d07 -->
+
+## 2026-12-20T16:05:14.154Z — PR #1784 opened: feat(tia): compose product discovery and counterparty review packets
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a32c8b55cb27179954264934e56e0443d14cb2f3
+- Base: feat/tia-wp1-product-service-pure-domain
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5937806165:a32c8b55cb27179954264934e56e0443d14cb2f3 -->

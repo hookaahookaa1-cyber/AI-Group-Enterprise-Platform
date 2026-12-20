@@ -233,7 +233,20 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             1,
         )
 
-        with self.assertRaisesRegex(AgentTaskLeaseError, "UNKNOWN"):
+        self.assertTrue(self.store.acknowledge_claim_intent(
+            "claim-intent-001", now=self.now + timedelta(seconds=1),
+        ))
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.acknowledge_claim_intent(
+                "claim-intent-001", now=self.now + timedelta(seconds=2),
+            )
+
+        # The normal expiry sweep quarantines the task; it never makes it claimable again.
+        self.assertEqual(
+            self.store.claim(now=self.now + timedelta(seconds=22)),
+            (),
+        )
+        with self.assertRaisesRegex(AgentTaskLeaseError, "already acknowledged"):
             self.store.claim(now=self.now + timedelta(seconds=22),
                              claim_intent_id="claim-intent-001")
         self.assertEqual(

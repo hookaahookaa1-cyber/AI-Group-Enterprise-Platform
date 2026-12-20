@@ -1602,12 +1602,71 @@ class TIARequestApiTests(unittest.TestCase):
                     "assumptions": ["Freight quote is valid for the trial lot."],
                     "excluded_costs": ["Import duties not yet confirmed."],
                 }],
+                "input_provenance": [
+                    {
+                        "provenance_id": "API-PROV-FREIGHT-001",
+                        "offer_id": offer["offer_id"],
+                        "input_key": "freight",
+                        "input_kind": "freight",
+                        "value_state": "source_stated",
+                        "value_text": "100",
+                        "unit": "per_tonne",
+                        "currency": "USD",
+                        "base_currency": "USD",
+                        "source_reference": "supplier-email:message-001",
+                        "source_evidence_ids": [evidence_id],
+                        "source_observed_at": "2026-12-09T10:30:00Z",
+                        "collected_at": "2026-12-09T10:31:00Z",
+                    },
+                    {
+                        "provenance_id": "API-PROV-INSURANCE-001",
+                        "offer_id": offer["offer_id"],
+                        "input_key": "insurance",
+                        "input_kind": "insurance",
+                        "value_state": "assumption",
+                        "value_text": "20",
+                        "unit": "per_tonne",
+                        "currency": "USD",
+                        "base_currency": "USD",
+                        "assumption_rationale": "Synthetic analyst estimate pending insurer quote.",
+                    },
+                    {
+                        "provenance_id": "API-PROV-FX-001",
+                        "offer_id": offer["offer_id"],
+                        "input_key": "offer_fx_rate_to_base",
+                        "input_kind": "fx_rate",
+                        "value_state": "assumption",
+                        "value_text": "1",
+                        "currency": "USD",
+                        "base_currency": "USD",
+                        "assumption_rationale": "Synthetic USD-to-USD identity conversion.",
+                    },
+                ],
             },
         )
         self.assertEqual(analysis_response.status_code, 201, analysis_response.text)
         analysis = analysis_response.json()
         self.assertEqual(analysis["request_id"], request_id)
         self.assertTrue(analysis["ranking_complete"])
+        self.assertEqual(len(analysis["input_provenance"]), 3)
+        self.assertEqual(
+            {entry["value_state"] for entry in analysis["input_provenance"]},
+            {"source_stated", "assumption"},
+        )
+        self.assertTrue(all(entry["analysis_id"] == analysis["analysis_id"] for entry in analysis["input_provenance"]))
+        self.assertTrue(all(entry["recorded_by"] == "EMP-TIA-OWNER" for entry in analysis["input_provenance"]))
+        self.assertTrue(all(entry["recorded_at"] == analysis["analyzed_at"] for entry in analysis["input_provenance"]))
+        self.assertEqual(
+            next(entry for entry in analysis["input_provenance"] if entry["input_key"] == "freight")["source_evidence_ids"],
+            [evidence_id],
+        )
+        restored_analysis = self.analyses.get_for_business(
+            analysis["analysis_id"], business_id="BUS-TIA",
+        )
+        self.assertEqual(
+            tuple(restored_analysis.input_provenance),
+            tuple(self.analyses.get_for_business(analysis["analysis_id"], business_id="BUS-TIA").input_provenance),
+        )
         self.assertEqual(analysis["ranked_offer_ids"], [offer["offer_id"]])
         result = analysis["results"][0]
         self.assertEqual(result["status"], "complete")

@@ -10159,3 +10159,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50629264506:1:success -->
+
+## 2026-12-20T13:10:19.560Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `411cb1b52eff` docs(tia): document supervisor identity in portable worker
+
+<!-- activity-event:push:411cb1b52eff3388bc67bc00066125660b738c37 -->

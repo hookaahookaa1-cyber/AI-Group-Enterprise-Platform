@@ -120,7 +120,7 @@ class D03ResearchAdapterTests(unittest.TestCase):
 
     def test_exact_approved_source_read_preserves_retrieval_policy_without_authorizing_fetch(self):
         page = self.adapter.read_approved_source(
-            self.context, scope=self.scope, source_id="SRC-1",
+            self.context, scope=self.scope, source_id="SRC-1", expected_source_version=3,
             purpose="TIA exact source policy evaluation", correlation_id="corr-source-1",
         )
         self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
@@ -148,6 +148,21 @@ class D03ResearchAdapterTests(unittest.TestCase):
             adapter.read_approved_source(
                 self.context, scope=self.scope, source_id="SRC-1",
                 purpose="source identity binding test", correlation_id="corr-source-binding",
+            )
+
+    def test_exact_source_read_rejects_a_changed_source_version(self):
+        class ChangedVersionService(FakeD03ApplicationService):
+            def read_approved_source(inner, context, source_id, **kwargs):
+                page = super(ChangedVersionService, inner).read_approved_source(context, source_id, **kwargs)
+                source = SimpleNamespace(**vars(page.items[0]))
+                source.version = 4
+                return inner._page((source,))
+        adapter = D03ResearchApplicationServiceAdapter(ChangedVersionService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "version does not match"):
+            adapter.read_approved_source(
+                self.context, scope=self.scope, source_id="SRC-1",
+                expected_source_version=3, purpose="source version pin test",
+                correlation_id="corr-source-version",
             )
 
     def test_exact_source_read_rejects_missing_policy_metadata(self):

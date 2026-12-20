@@ -10167,3 +10167,14 @@
 - `411cb1b52eff` docs(tia): document supervisor identity in portable worker
 
 <!-- activity-event:push:411cb1b52eff3388bc67bc00066125660b738c37 -->
+
+## 2026-12-20T13:10:21.580Z — PR #1774 synchronize: [Draft] feat(tia): persist restart-stable supervisor claim intent source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b88ed017ee178b55f1d1dd6f917e5f72b2752d97
+- Base: main
+- Merged: false
+- Merge commit: 24e4d10cfc37600add8b033a3ad57b2e5e89cfb7
+
+<!-- activity-event:pull_request:synchronize:5936064692:b88ed017ee178b55f1d1dd6f917e5f72b2752d97 -->

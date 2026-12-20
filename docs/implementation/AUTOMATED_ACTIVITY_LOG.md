@@ -11380,3 +11380,11 @@
 - First line: The request-to-capability bridge is now implemented and tested in PR #1781. It reads the existing TradeRequest.product.product_name and performs exact product identity/confirmed-alias matching, then follows only an explicit same-scope WP-2 
 
 <!-- activity-event:comment:7888817354 -->
+
+## 2026-12-20T15:09:33.543Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af30f48200c6` feat(tia): assemble evidence-led counterparty review packets
+
+<!-- activity-event:push:af30f48200c6fa9ecad473cfe3421d98a28b5cf3 -->

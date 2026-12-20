@@ -18,7 +18,7 @@ from .benchmarking import (
     BenchmarkMetricObservation, BenchmarkDefinition, BenchmarkRunRecord,
 )
 from .innovation_intake import (
-    InnovationIntakeSource, InnovationIntakeStatus, InnovationStage, BaselineAvailability,
+    InnovationIntakeSource, InnovationIntakeStatus, InnovationStage, StageGateEvidenceReadiness, BaselineAvailability,
     InnovationIntakeRecord, InnovationCriterionAssessment, InnovationAssessmentRecord,
     InnovationStageGateEvidence, InnovationBenefitMeasurementPlan,
     InnovationScoringCriterion, MODEL_A_WEIGHTS, MODEL_A_PRIORITY_THRESHOLD,
@@ -40,7 +40,7 @@ __all__=[
     "PrototypeRecord", "PrototypeStatus",
     "BenchmarkSubjectType", "BenchmarkDataClassification", "BenchmarkDatasetSnapshot",
     "BenchmarkMetricObservation", "BenchmarkDefinition", "BenchmarkRunRecord",
-    "InnovationIntakeSource", "InnovationIntakeStatus", "InnovationStage", "BaselineAvailability",
+    "InnovationIntakeSource", "InnovationIntakeStatus", "InnovationStage", "StageGateEvidenceReadiness", "BaselineAvailability",
     "InnovationIntakeRecord", "InnovationCriterionAssessment", "InnovationAssessmentRecord",
     "InnovationStageGateEvidence", "InnovationBenefitMeasurementPlan",
     "InnovationScoringCriterion", "MODEL_A_WEIGHTS", "MODEL_A_PRIORITY_THRESHOLD",

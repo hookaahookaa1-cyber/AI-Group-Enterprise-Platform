@@ -13589,3 +13589,11 @@
 - Merge commit: 14e42c7e17fe853755980bd32cf7185e2560b72e
 
 <!-- activity-event:pull_request:synchronize:5938887682:27c8555cd208ec4cc3bf2050f828e9250967f161 -->
+
+## 2026-12-20T17:54:43.999Z — Push to refs/heads/feat/tia-intake-d03-source-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5df87c7ab2c8` test(tia): require source references for intake provenance completeness
+
+<!-- activity-event:push:5df87c7ab2c85dcc5f94b85b425e34880064955d -->

@@ -9469,3 +9469,11 @@
 - `f677584d23d1` test(tia): assert claim secret is cleared after acknowledgement
 
 <!-- activity-event:push:f677584d23d139faf1645492df76564251502ae0 -->
+
+## 2026-12-20T12:54:28.937Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45203ae85d5d` fix(tia): verify exact lease expiry against claim receipt
+
+<!-- activity-event:push:45203ae85d5debdc73b330e9c5559575dc8a133b -->

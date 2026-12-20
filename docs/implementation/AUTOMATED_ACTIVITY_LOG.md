@@ -14304,3 +14304,14 @@
 - `bc2952ef9bed` docs(tia): propose D03 automated retrieval policy decision
 
 <!-- activity-event:push:bc2952ef9bed6f62a75adfba551b3620b90dcac3 -->
+
+## 2026-12-20T18:59:20.848Z — PR #1793 opened: TIA: propose D03 automated retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bc2952ef9bed6f62a75adfba551b3620b90dcac3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5939531750:bc2952ef9bed6f62a75adfba551b3620b90dcac3 -->

@@ -14684,3 +14684,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50667266165:1:cancelled -->
+
+## 2026-12-20T19:07:00.292Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `246e75b2f949` ci(d03): enable research contract tests on TIA policy branches
+
+<!-- activity-event:push:246e75b2f9499e6ccf19ba60478ed54d8f6486c8 -->

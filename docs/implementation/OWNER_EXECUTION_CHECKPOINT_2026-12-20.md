@@ -158,3 +158,25 @@ Distinguish designed, implemented, tested, merged, operationally accepted and pr
 - RDI-IMP-008 remains **Draft catalog + synthetic fixture coverage**, not runtime-enabled or operationally complete. No D03 owner/reviewer identity is assigned; no real datasets, live sources, providers, spend, tools, permissions, Knowledge publication or production activation.
 - Claim Intent PR #1770 remains merged at `0ffa0f44160e366f00aff3bad9dd395f91356dcf`; PR #1771 checkpoint refresh merged at `14a7c56f7856c6c8eed298ad4ad65e8494974480`.
 - W0 #510, W1 #521, DB2-L #1358 and production #455 remain open/gated. No phase or production acceptance is inferred from these bounded PRs.
+
+
+## 11. Restart-stable Claim Intent supervisor integration merged — 20 December 2026
+
+- PR #1774 merged by squash: exact tested head `b88ed017ee178b55f1d1dd6f917e5f72b2752d97` → merge commit/current main `4015c5cd2912154e52ddcb3160e27a4aab6866f1`.
+- Added migration `0018_create_tia_agent_claim_supervisors.sql` and `PostgreSQLAgentTaskStore.get_or_create_supervisor_claim_intent`.
+- Stable supervisor ID is distinct from worker ID and bound to it; transaction-scoped advisory lock plus row lock serializes first-time creation and rotation. PENDING and active CLAIMED intents survive restart; ACKNOWLEDGED, expired and stale intents rotate without replay.
+- `TIAAgentTaskWorker.run_once(supervisor_id=...)` resolves the stable ID; portable launcher forwards optional `AI_GROUP_TIA_WORKER_SUPERVISOR_ID`. Supervisor mode enforces one lease per run and requires batch size 1.
+- Exact PR head checks:
+  - PostgreSQL Persistence Conformance `50629412177`: SUCCESS; **558 passed**.
+  - TIA Agent Runtime Tests `50629412173`: SUCCESS.
+  - TIA Portable Runtime `50629412101`: SUCCESS.
+  - Final Enterprise Batch `50629412113`: SUCCESS.
+  - TIA DB2-L AST Census `50629412210`: SUCCESS.
+  - W1 D05 AST Audit Producer Census `50629412112`: SUCCESS.
+  - Project Activity Ledger `50629412258`: SUCCESS.
+- Post-merge main checks on `4015c5cd2912154e52ddcb3160e27a4aab6866f1`:
+  - Project Activity Ledger `50629576318`: SUCCESS.
+  - TIA Portable Runtime `50629576345`: SUCCESS.
+  - W1 D05 AST Audit Producer Census `50629576373`: SUCCESS.
+- Limits remain: PostgreSQL-only; SQLite reference adapter does not implement durable supervisor cursors. No production factory, database deployment, Foundation identity configuration or worker launch was created. Deployment must supply a stable unique supervisor ID and a trusted factory.
+- W1 #521, DB2-L #1358 and production #455 remain OPEN/GATED. This implementation does not close D02 workload-auth replay/session recovery or any production acceptance gate.

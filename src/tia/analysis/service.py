@@ -61,6 +61,7 @@ class CommercialAnalysisService:
         snapshots = tuple(
             AnalysisScenarioSnapshot(
                 offer_id=item.offer.offer_id,
+                offer_source_evidence_ids=item.offer.source_evidence_ids,
                 offer_price_per_tonne=str(item.offer.price_per_tonne),
                 offer_currency=item.offer.currency,
                 offer_fx_rate_to_base=str(item.offer_fx_rate_to_base),

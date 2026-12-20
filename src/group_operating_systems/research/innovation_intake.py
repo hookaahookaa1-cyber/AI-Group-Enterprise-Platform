@@ -1,8 +1,8 @@
 """Non-persistent AD-044 intake, assessment and benefits reference records.
 
-The module records evidence and references to canonical owners. It does not create
-an innovation portfolio, choose scoring weights, approve stage gates, authorize
-spend/development/adoption, or store metric observations.
+The module records evidence and the final Owner-approved Model A weights/priority
+rule. It does not calculate a weighted score, classify risks, create an innovation
+portfolio, approve stage gates, authorize spend/development/adoption, or store metrics.
 """
 from __future__ import annotations
 
@@ -42,6 +42,70 @@ class BaselineAvailability(StrEnum):
     AVAILABLE = "available"
     NOT_AVAILABLE = "not_available"
     NOT_APPLICABLE = "not_applicable"
+
+class InnovationScoringCriterion(StrEnum):
+    COMMERCIAL_VALUE_EXPECTED_RETURN = "commercial_value_expected_return"
+    STRATEGIC_FIT = "strategic_fit"
+    PROBLEM_SIZE_DEMAND = "problem_size_demand"
+    TECHNICAL_FEASIBILITY = "technical_feasibility"
+    OPERATIONAL_FEASIBILITY = "operational_feasibility"
+    RISK_COMPLIANCE = "risk_compliance"
+    EVIDENCE_QUALITY = "evidence_quality"
+
+
+# Final Owner-approved Model A weights. Values are proportions, not criterion scores.
+MODEL_A_WEIGHTS: tuple[tuple[InnovationScoringCriterion, Decimal], ...] = (
+    (InnovationScoringCriterion.COMMERCIAL_VALUE_EXPECTED_RETURN, Decimal("0.25")),
+    (InnovationScoringCriterion.STRATEGIC_FIT, Decimal("0.15")),
+    (InnovationScoringCriterion.PROBLEM_SIZE_DEMAND, Decimal("0.15")),
+    (InnovationScoringCriterion.TECHNICAL_FEASIBILITY, Decimal("0.15")),
+    (InnovationScoringCriterion.OPERATIONAL_FEASIBILITY, Decimal("0.10")),
+    (InnovationScoringCriterion.RISK_COMPLIANCE, Decimal("0.10")),
+    (InnovationScoringCriterion.EVIDENCE_QUALITY, Decimal("0.10")),
+)
+MODEL_A_PRIORITY_THRESHOLD = Decimal("75")
+
+
+class CriticalRiskStatus(StrEnum):
+    UNASSESSED = "unassessed"
+    CLEAR = "clear"
+    UNRESOLVED = "unresolved"
+
+
+class InnovationPriorityDisposition(StrEnum):
+    AWAITING_RISK_ASSESSMENT = "awaiting_risk_assessment"
+    BLOCKED_CRITICAL_RISK = "blocked_critical_risk"
+    AWAITING_SCORE = "awaiting_score"
+    BELOW_PRIORITY_THRESHOLD = "below_priority_threshold"
+    PRIORITY_ELIGIBLE = "priority_eligible"
+
+
+def determine_innovation_priority(
+    overall_score: Decimal | int | str | None,
+    critical_risk_status: CriticalRiskStatus,
+) -> InnovationPriorityDisposition:
+    """Apply the approved >=75 threshold and critical-risk veto to a supplied /100 score.
+
+    This function does not calculate the score or classify risks. Those remain governed
+    by the approved rubric implementation and canonical risk owner, respectively.
+    """
+    risk_status = CriticalRiskStatus(critical_risk_status)
+    if risk_status is CriticalRiskStatus.UNRESOLVED:
+        return InnovationPriorityDisposition.BLOCKED_CRITICAL_RISK
+    if risk_status is CriticalRiskStatus.UNASSESSED:
+        return InnovationPriorityDisposition.AWAITING_RISK_ASSESSMENT
+    if overall_score is None:
+        return InnovationPriorityDisposition.AWAITING_SCORE
+    try:
+        score = Decimal(str(overall_score))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError("overall_score must be a finite decimal from 0 to 100") from exc
+    if not score.is_finite() or score < 0 or score > 100:
+        raise ValueError("overall_score must be a finite decimal from 0 to 100")
+    if score >= MODEL_A_PRIORITY_THRESHOLD:
+        return InnovationPriorityDisposition.PRIORITY_ELIGIBLE
+    return InnovationPriorityDisposition.BELOW_PRIORITY_THRESHOLD
+
 
 
 @dataclass(frozen=True, slots=True)

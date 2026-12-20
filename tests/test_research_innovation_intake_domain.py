@@ -8,6 +8,8 @@ from group_operating_systems.research.innovation_intake import (
     BaselineAvailability, InnovationAssessmentRecord, InnovationBenefitMeasurementPlan,
     InnovationCriterionAssessment, InnovationIntakeRecord, InnovationIntakeSource,
     InnovationIntakeStatus, InnovationStage, InnovationStageGateEvidence,
+    InnovationScoringCriterion, MODEL_A_WEIGHTS, MODEL_A_PRIORITY_THRESHOLD,
+    CriticalRiskStatus, InnovationPriorityDisposition, determine_innovation_priority,
 )
 
 
@@ -162,6 +164,59 @@ class InnovationIntakeDomainTests(unittest.TestCase):
             self.benefit_plan(metric_ref="")
         with self.assertRaises(ValueError):
             self.benefit_plan(measurement_ends_at=self.now)
+
+
+    def test_model_a_weights_and_inclusive_priority_threshold_are_exact(self):
+        self.assertEqual(
+            dict(MODEL_A_WEIGHTS),
+            {
+                InnovationScoringCriterion.COMMERCIAL_VALUE_EXPECTED_RETURN: Decimal("0.25"),
+                InnovationScoringCriterion.STRATEGIC_FIT: Decimal("0.15"),
+                InnovationScoringCriterion.PROBLEM_SIZE_DEMAND: Decimal("0.15"),
+                InnovationScoringCriterion.TECHNICAL_FEASIBILITY: Decimal("0.15"),
+                InnovationScoringCriterion.OPERATIONAL_FEASIBILITY: Decimal("0.10"),
+                InnovationScoringCriterion.RISK_COMPLIANCE: Decimal("0.10"),
+                InnovationScoringCriterion.EVIDENCE_QUALITY: Decimal("0.10"),
+            },
+        )
+        self.assertEqual(sum(weight for _, weight in MODEL_A_WEIGHTS), Decimal("1.00"))
+        self.assertEqual(MODEL_A_PRIORITY_THRESHOLD, Decimal("75"))
+
+    def test_priority_vetoes_unresolved_critical_risk_regardless_of_score(self):
+        self.assertEqual(
+            determine_innovation_priority(99, CriticalRiskStatus.UNRESOLVED),
+            InnovationPriorityDisposition.BLOCKED_CRITICAL_RISK,
+        )
+        self.assertEqual(
+            determine_innovation_priority(None, CriticalRiskStatus.UNRESOLVED),
+            InnovationPriorityDisposition.BLOCKED_CRITICAL_RISK,
+        )
+
+    def test_priority_requires_risk_assessment_and_score(self):
+        self.assertEqual(
+            determine_innovation_priority(90, CriticalRiskStatus.UNASSESSED),
+            InnovationPriorityDisposition.AWAITING_RISK_ASSESSMENT,
+        )
+        self.assertEqual(
+            determine_innovation_priority(None, CriticalRiskStatus.CLEAR),
+            InnovationPriorityDisposition.AWAITING_SCORE,
+        )
+
+    def test_priority_threshold_is_inclusive_and_below_threshold_is_not_priority(self):
+        self.assertEqual(
+            determine_innovation_priority("75", CriticalRiskStatus.CLEAR),
+            InnovationPriorityDisposition.PRIORITY_ELIGIBLE,
+        )
+        self.assertEqual(
+            determine_innovation_priority("74.99", CriticalRiskStatus.CLEAR),
+            InnovationPriorityDisposition.BELOW_PRIORITY_THRESHOLD,
+        )
+
+    def test_priority_rejects_nonfinite_or_out_of_range_scores(self):
+        for score in ("NaN", "Infinity", "-0.01", "100.01"):
+            with self.subTest(score=score):
+                with self.assertRaises(ValueError):
+                    determine_innovation_priority(score, CriticalRiskStatus.CLEAR)
 
 
 if __name__ == "__main__":

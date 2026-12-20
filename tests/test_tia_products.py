@@ -646,6 +646,15 @@ class CounterpartyReviewPacketTests(unittest.TestCase):
             build_counterparty_review_packets(self._candidate(), counterparties=(review_profile(),),
                 evidence_items=(review_evidence(claim_key="legal_identity"),))
 
+
+    def test_company_verified_status_does_not_replace_claim_specific_check(self):
+        packet, = build_counterparty_review_packets(self._candidate(),
+            counterparties=(review_profile(status=CounterpartyStatus.VERIFIED),),
+            evidence_items=(review_evidence(),), claim_assessments=(review_assessment(),),
+            verification_checks=())
+        self.assertIn("counterparty_profile_verified_status_is_not_claim_specific_verification", packet.warnings)
+        self.assertIn("criterion_level_verification_missing", packet.gaps)
+
     def test_duplicate_reference_ids_are_rejected(self):
         with self.assertRaises(ProductServiceReferenceError):
             build_counterparty_review_packets(self._candidate(),

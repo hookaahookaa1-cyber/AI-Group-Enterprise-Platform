@@ -148,6 +148,27 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(runtime.worker.supervisor_id, "supervisor-stable-across-restarts")
         self.assertTrue(runtime.closed)
 
+    async def test_supervisor_intent_mode_rejects_multi_lease_batch(self):
+        class FakeWorker:
+            async def run_once(self, **_):
+                raise AssertionError("worker must not be called")
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+
+        runtime = Managed()
+        with self.assertRaisesRegex(RuntimeConfigurationError, "BATCH_SIZE=1"):
+            await run_worker_loop(
+                runtime, asyncio.Event(), worker_id="worker-test",
+                batch_size=2, poll_seconds=0.1, supervisor_id="stable-supervisor",
+            )
+        self.assertFalse(runtime.closed)
+
     async def test_worker_runtime_must_have_explicit_close(self):
         with self.assertRaises(RuntimeConfigurationError):
             validate_managed_runtime(SimpleNamespace(worker=SimpleNamespace(run_once=lambda **_: None)))

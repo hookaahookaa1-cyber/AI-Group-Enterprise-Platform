@@ -294,12 +294,14 @@ def test_service():
         self.assertEqual(report["require_scope_call_count"], 44)
         self.assertEqual(report["require_scope_caller_file_count"], 37)
         self.assertEqual(report["require_scope_target_class_count"], 38)
-        # Includes the PostgreSQL TIA journey composition and the shared FoundationApplication
-        # helper used by the PostgreSQL workload-auth denial matrix tests.
-        # PR #1801 replaced an object.__new__ D03 fixture with a normally
-        # constructed ResearchIntelligenceApplicationService, adding one
-        # legitimate test-side constructor candidate. Source-side calls/classes
-        # and the classified authorization boundaries remain unchanged.
+        # Reviewed baseline history (reference-side candidates only):
+        # 198 -> 199: the PostgreSQL Foundation workload-auth test expansion
+        # introduced one additional constructor candidate; source-side calls/classes
+        # and authorization boundaries remained unchanged.
+        # 199 -> 200: PR #1801 replaced an object.__new__ D03 fixture with a
+        # normally constructed ResearchIntelligenceApplicationService, adding
+        # one legitimate test-side constructor candidate. No automatic baseline
+        # increments are permitted; each future delta must be inspected and explained.
         self.assertEqual(report["require_scope_constructor_call_candidate_count"], 200)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",

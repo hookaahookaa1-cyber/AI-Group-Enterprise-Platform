@@ -1,5 +1,7 @@
 """Public pure WP-1 Product/Service reference domain types."""
 
+from .discovery import discover_trade_request_capabilities
+
 from .models import (
     ProductServiceAlias,
     ProductServiceAliasMatchState,
@@ -40,4 +42,5 @@ __all__ = [
     "find_exact_product_service_candidates",
     "find_capabilities_for_product_service",
     "discover_product_capability_candidates",
+    "discover_trade_request_capabilities",
 ]

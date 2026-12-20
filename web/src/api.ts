@@ -340,6 +340,10 @@ export const tiaOfferAnalysisApi = {
       `/api/v1/tia/analyses?request_id=${encodeURIComponent(requestId)}&business_id=${encodeURIComponent(businessId)}`,
       { scenarios: [scenario] },
     ),
+  readAnalysis: (analysisId: string, businessId: string) =>
+    get<TIAAnalysisRecord>(
+      `/api/v1/tia/analyses/${encodeURIComponent(analysisId)}?business_id=${encodeURIComponent(businessId)}`,
+    ),
   recordRiskReview: (offerId: string, businessId: string, payload: TIARiskReviewInput) =>
     post<TIARiskReviewRecord>(
       `/api/v1/tia/offers/${encodeURIComponent(offerId)}/risk-reviews?business_id=${encodeURIComponent(businessId)}`,

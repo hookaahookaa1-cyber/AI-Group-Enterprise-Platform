@@ -11016,3 +11016,13 @@
 - Merge commit: b6f7924bbbf8a2c60773b8abc64f697b1c646432
 
 <!-- activity-event:pull_request:edited:5936992276:b6715d16c7fc7f3df4b064c8f219f9efff4fcc04 -->
+
+## 2026-12-20T14:47:38.727Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7888732629
+- First line: WP-1 increment continued in PR #1781: added exact scoped candidate discovery from canonical product names or explicitly CONFIRMED aliases. Matching only normalizes case and whitespace; punctuation/fuzzy matching is intentionally absent. Unr
+
+<!-- activity-event:comment:7888732629 -->

@@ -8405,3 +8405,14 @@
 - `a1575beca168` fix(research): require external contributor authorization reference
 
 <!-- activity-event:push:a1575beca1681b1def51e1deefe61fdf85a48c0e -->
+
+## 2026-12-20T01:21:04.357Z — PR #1759 synchronize: feat(research): add benchmark and innovation intake domain references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a1575beca1681b1def51e1deefe61fdf85a48c0e
+- Base: main
+- Merged: false
+- Merge commit: d67fcab392d9c8dc29f0bc830db9e97fa6538f77
+
+<!-- activity-event:pull_request:synchronize:5930572136:a1575beca1681b1def51e1deefe61fdf85a48c0e -->

@@ -15123,3 +15123,11 @@
 - `5182c76b7890` fix(tia): pass trusted context into website retrieval gate
 
 <!-- activity-event:push:5182c76b78906021d410bb15417e82965e6888bd -->
+
+## 2026-12-20T19:28:27.477Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c135377610b9` fix(tia): leave website HTTP retrieval disabled without D03 authorizer
+
+<!-- activity-event:push:c135377610b9bcf98e150fe9ca08144df34330b1 -->

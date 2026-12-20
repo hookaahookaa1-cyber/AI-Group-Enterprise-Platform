@@ -151,7 +151,11 @@ class ProductServiceAliasTests(unittest.TestCase):
         self.assertEqual(item.match_state, ProductServiceAliasMatchState.CONFIRMED)
 
     def test_ambiguous_alias_is_not_auto_confirmed(self):
-        item = alias(match_state=ProductServiceAliasMatchState.AMBIGUOUS)
+        item = alias(
+            match_state=ProductServiceAliasMatchState.AMBIGUOUS,
+            reviewed_by="EMP-001",
+            reviewed_at="2026-12-20T10:20:00Z",
+        )
         self.assertEqual(item.match_state, ProductServiceAliasMatchState.AMBIGUOUS)
 
     def test_alias_requires_source_evidence(self):

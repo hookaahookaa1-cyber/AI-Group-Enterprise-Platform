@@ -14896,3 +14896,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50668860679:1:cancelled -->
+
+## 2026-12-20T19:22:28.798Z — PR #1795 closed: D03: persist and govern source retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 664920354b41b9b957392c905dc64e8b6af115de
+- Base: main
+- Merged: true
+- Merge commit: 8fe89b46676ac739bb0e9cb874d01a18895eed0a
+
+<!-- activity-event:pull_request:closed:5939733819:664920354b41b9b957392c905dc64e8b6af115de -->

@@ -11890,3 +11890,14 @@
 - `752cb65e27d9` feat(tia): export D03 discovery evidence linkage
 
 <!-- activity-event:push:752cb65e27d9b8d5f2dd9d54dc406c5a735ae096 -->
+
+## 2026-12-20T15:20:18.185Z — PR #1782 opened: feat(tia): link discovery leads to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 752cb65e27d9b8d5f2dd9d54dc406c5a735ae096
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5937359004:752cb65e27d9b8d5f2dd9d54dc406c5a735ae096 -->

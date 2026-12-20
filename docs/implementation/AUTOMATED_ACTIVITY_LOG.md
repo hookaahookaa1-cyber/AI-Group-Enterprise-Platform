@@ -13471,3 +13471,13 @@
 - Merge commit: 1ea65257d1d93ad6d514a60304a7e61036f0e9d8
 
 <!-- activity-event:pull_request:closed:5938828789:a97d356d7c3227265f51b2802095d7587cc14280 -->
+
+## 2026-12-20T17:50:10.754Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7891553579
+- First line: Progress update (2026-12-20): PR #1786 merged as `1ea65257d1d93ad6d514a60304a7e61036f0e9d8`. WP-2 capability assertions can now be linked to exact D03 source evidence through a pure read-only adapter. It requires exact scope/project, comple
+
+<!-- activity-event:comment:7891553579 -->

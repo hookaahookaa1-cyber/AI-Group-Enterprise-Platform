@@ -32,6 +32,7 @@ on:
       - "tests/test_tia_intake_review.py"
       - "tests/test_tia_intake_commercial_review.py"
       - "tests/test_tia_product_discovery_provenance.py"
+      - "tests/test_tia_intake_d03_evidence_linkage.py"
       - "tests/test_tia_wp2_wp3_domain_integration.py"
       - "tests/test_tia_provenance.py"
       - "tests/test_tia_progressive_requirements.py"

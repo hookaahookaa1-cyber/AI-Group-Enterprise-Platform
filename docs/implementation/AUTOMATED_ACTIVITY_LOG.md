@@ -9320,3 +9320,11 @@
 - `f105f6d23b6a` fix(tia): model acknowledged claim receipt state
 
 <!-- activity-event:push:f105f6d23b6afff4f74c41097677229bb6c534cd -->
+
+## 2026-12-20T12:52:30.568Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f19a5d7efd71` test(tia): verify acknowledged claims cannot be replayed
+
+<!-- activity-event:push:f19a5d7efd716e7635406206e4ea4ae742cef1fd -->

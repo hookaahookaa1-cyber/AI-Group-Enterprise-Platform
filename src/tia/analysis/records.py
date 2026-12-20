@@ -12,7 +12,6 @@ from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
 @dataclass(frozen=True, slots=True)
 class AnalysisScenarioSnapshot:
     offer_id: str
-    offer_source_evidence_ids: tuple[str, ...]
     offer_price_per_tonne: str
     offer_currency: str
     offer_fx_rate_to_base: str
@@ -23,6 +22,7 @@ class AnalysisScenarioSnapshot:
     selling_price_fx_rate_to_base: str | None
     assumptions: tuple[str, ...]
     excluded_costs: tuple[str, ...]
+    offer_source_evidence_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

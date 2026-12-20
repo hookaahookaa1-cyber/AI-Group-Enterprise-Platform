@@ -11083,3 +11083,11 @@
 - `241c093e0f0b` docs(tia): clarify non-persistent WP2 capability lookup
 
 <!-- activity-event:push:241c093e0f0bb928c8d179e24ef51cce6a2ceed7 -->
+
+## 2026-12-20T14:49:04.165Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f4e366791cce` test(tia): cover product capability reference linkage
+
+<!-- activity-event:push:f4e366791cce3ab935f487175c8ff5a5222aa612 -->

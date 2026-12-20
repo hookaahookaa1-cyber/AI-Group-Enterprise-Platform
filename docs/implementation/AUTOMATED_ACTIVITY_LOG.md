@@ -12847,3 +12847,11 @@
 - First line: WP-1 ↔ D03 provenance adapter added to PR #1781 at head `20b23c8de60cb5b35fd096f2daa51cfe9b99c2f7`. It joins only exact request/candidate IDs, preserves D03 gaps/warnings, and explicitly prevents interpreting D03 provenance as supplier or c
 
 <!-- activity-event:comment:7890299360 -->
+
+## 2026-12-20T17:36:23.900Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29b9cb46c0a3` ci(tia): include D03 provenance tests in acceptance suite
+
+<!-- activity-event:push:29b9cb46c0a3018722d121d29f51b1196a3386bf -->

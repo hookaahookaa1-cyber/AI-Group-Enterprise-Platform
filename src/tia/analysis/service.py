@@ -10,6 +10,7 @@ from tia.offers.repository import OfferNotFound, OfferRepository
 from .landed_cost import LandedCostCalculator, LandedCostScenario
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
 from .repository_port import CommercialAnalysisRepository
+from tia.provenance.models import AnalysisInputProvenance
 
 
 class CommercialAnalysisError(ValueError):
@@ -32,6 +33,7 @@ class CommercialAnalysisService:
         *,
         analyst_id: str,
         analyzed_at: str,
+        input_provenance: tuple[AnalysisInputProvenance, ...] = (),
     ) -> CommercialAnalysisRecord:
         if not scenarios:
             raise CommercialAnalysisError("At least one offer scenario is required")
@@ -39,6 +41,10 @@ class CommercialAnalysisService:
             raise CommercialAnalysisError("A trusted analyst identity is required")
         if not isinstance(analyzed_at, str) or not analyzed_at.strip():
             raise CommercialAnalysisError("An analysis timestamp is required")
+        if not isinstance(input_provenance, tuple) or any(
+            not isinstance(item, AnalysisInputProvenance) for item in input_provenance
+        ):
+            raise CommercialAnalysisError("input_provenance must be a tuple of AnalysisInputProvenance values")
         first = scenarios[0]
         if any(
             item.offer.scope != first.offer.scope
@@ -81,8 +87,22 @@ class CommercialAnalysisService:
             )
             for item in trusted_scenarios
         )
+        resolved_analysis_id = f"ANL-{uuid4().hex}"
+        scenario_offer_ids = {item.offer.offer_id for item in trusted_scenarios}
+        for entry in input_provenance:
+            if entry.scope != first.offer.scope:
+                raise CommercialAnalysisError("Input provenance must match the exact Business scope")
+            if entry.offer_id not in scenario_offer_ids:
+                raise CommercialAnalysisError("Input provenance must reference an offer in this analysis")
+        bound_input_provenance = tuple(
+            replace(
+                entry, analysis_id=resolved_analysis_id,
+                recorded_by=analyst_id, recorded_at=analyzed_at,
+            )
+            for entry in input_provenance
+        )
         record = CommercialAnalysisRecord(
-            analysis_id=f"ANL-{uuid4().hex}",
+            analysis_id=resolved_analysis_id,
             request_id=first.offer.request_id,
             scope=first.offer.scope,
             base_currency=comparison.base_currency,
@@ -92,5 +112,6 @@ class CommercialAnalysisService:
             results=comparison.results,
             ranked_offer_ids=comparison.ranked_offer_ids,
             ranking_complete=comparison.ranking_complete,
+            input_provenance=bound_input_provenance,
         )
         return self.analyses.add(record)

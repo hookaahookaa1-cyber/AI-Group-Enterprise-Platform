@@ -10,6 +10,7 @@ from tia.analysis import (
     CommercialAnalysisError, CommercialAnalysisService, CostComponent,
     LandedCostScenario, LandedCostStatus, SQLiteCommercialAnalysisRepository,
 )
+from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
 
 
 def offer(offer_id, price):
@@ -100,6 +101,39 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
             loaded.scenario_snapshots[0].offer_source_evidence_ids,
             ("EVD-OFF-ANL-001",),
         )
+
+    def test_input_provenance_is_bound_to_server_analysis_identity_and_actor(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-FREIGHT-001",
+            scope=self.first.scope,
+            analysis_id="PENDING_SERVER_ASSIGNMENT",
+            offer_id=self.first.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.ASSUMPTION,
+            value_text="100",
+            recorded_by="UNTRUSTED_HTTP_CALLER",
+            recorded_at="2026-11-27T12:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            assumption_rationale="Synthetic analyst assumption.",
+        )
+        record = self.service.analyze(
+            (scenario(self.first, (
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            )),),
+            analyst_id="EMP-001",
+            analyzed_at="2026-11-27T12:30:00Z",
+            input_provenance=(provenance,),
+        )
+        self.assertNotEqual(record.analysis_id, "PENDING_SERVER_ASSIGNMENT")
+        self.assertEqual(record.input_provenance[0].analysis_id, record.analysis_id)
+        self.assertEqual(record.input_provenance[0].recorded_by, "EMP-001")
+        self.assertEqual(record.input_provenance[0].recorded_at, record.analyzed_at)
+        loaded = self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA")
+        self.assertEqual(loaded.input_provenance, record.input_provenance)
 
     def test_missing_required_cost_keeps_analysis_incomplete_and_unranked(self):
         scenarios = (

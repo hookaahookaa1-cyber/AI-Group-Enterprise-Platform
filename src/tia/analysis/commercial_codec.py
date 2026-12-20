@@ -5,6 +5,7 @@ from decimal import Decimal
 from group_foundation.models import Scope
 from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
+from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
 
 
 def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
@@ -19,6 +20,33 @@ def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
         "base_currency": item.base_currency,
         "analyst_id": item.analyst_id,
         "analyzed_at": item.analyzed_at,
+        "input_provenance": [
+            {
+                "provenance_id": x.provenance_id,
+                "group_id": x.scope.group_id,
+                "company_id": x.scope.company_id,
+                "business_id": x.scope.business_id,
+                "analysis_id": x.analysis_id,
+                "offer_id": x.offer_id,
+                "input_key": x.input_key,
+                "input_kind": x.input_kind.value,
+                "value_state": x.value_state.value,
+                "value_text": x.value_text,
+                "recorded_by": x.recorded_by,
+                "recorded_at": x.recorded_at,
+                "unit": x.unit,
+                "currency": x.currency,
+                "base_currency": x.base_currency,
+                "source_reference": x.source_reference,
+                "source_evidence_ids": list(x.source_evidence_ids),
+                "source_observed_at": x.source_observed_at,
+                "collected_at": x.collected_at,
+                "valid_until": x.valid_until,
+                "provider": x.provider,
+                "assumption_rationale": x.assumption_rationale,
+            }
+            for x in item.input_provenance
+        ],
         "scenario_snapshots": [
             {
                 "offer_id": x.offer_id,
@@ -141,4 +169,29 @@ def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
         results=results,
         ranked_offer_ids=tuple(data["ranked_offer_ids"]),
         ranking_complete=data["ranking_complete"],
+        input_provenance=tuple(
+            AnalysisInputProvenance(
+                provenance_id=x["provenance_id"],
+                scope=Scope(x["group_id"], company_id=x.get("company_id"), business_id=x.get("business_id")),
+                analysis_id=x["analysis_id"],
+                offer_id=x["offer_id"],
+                input_key=x["input_key"],
+                input_kind=AnalysisInputKind(x["input_kind"]),
+                value_state=AnalysisInputValueState(x["value_state"]),
+                value_text=x.get("value_text"),
+                recorded_by=x["recorded_by"],
+                recorded_at=x["recorded_at"],
+                unit=x.get("unit"),
+                currency=x.get("currency"),
+                base_currency=x.get("base_currency"),
+                source_reference=x.get("source_reference"),
+                source_evidence_ids=tuple(x.get("source_evidence_ids", ())),
+                source_observed_at=x.get("source_observed_at"),
+                collected_at=x.get("collected_at"),
+                valid_until=x.get("valid_until"),
+                provider=x.get("provider"),
+                assumption_rationale=x.get("assumption_rationale"),
+            )
+            for x in data.get("input_provenance", ())
+        ),
     )

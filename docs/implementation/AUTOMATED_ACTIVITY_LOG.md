@@ -13357,3 +13357,14 @@
 - `a72b1ba5120c` fix(tia): avoid circular product intake imports
 
 <!-- activity-event:push:a72b1ba5120ca59667ee1fc026f8d4b7c2c4aea9 -->
+
+## 2026-12-20T17:48:11.791Z — PR #1786 synchronize: feat(tia): link capability claims to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a72b1ba5120ca59667ee1fc026f8d4b7c2c4aea9
+- Base: main
+- Merged: false
+- Merge commit: 4adb7fc4397c33d23969c412987c9ce59040e070
+
+<!-- activity-event:pull_request:synchronize:5938828789:a72b1ba5120ca59667ee1fc026f8d4b7c2c4aea9 -->

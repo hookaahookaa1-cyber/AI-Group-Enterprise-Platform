@@ -7,6 +7,9 @@ on:
     paths:
       - "src/ai_group_platform/schema_migrations.py"
       - "src/group_operating_systems/tasks/**"
+      - "src/group_operating_systems/catalog/**"
+      - "src/group_operating_systems/evaluation/**"
+      - "tests/test_d03_research_prompt_catalog.py"
       - "tests/test_platform_schema_migrations.py"
       - "tests/test_group_task_execution_contract*.py"
       - "tests/test_group_task_output_repository_migrations.py"
@@ -126,4 +129,5 @@ jobs:
             tests.test_venture_approved_draft_task_creation \
             tests.test_human_talent_registry \
             tests.test_agent_capability_registry \
-            tests.test_d01_integrated_task_cycle
+            tests.test_d01_integrated_task_cycle \
+            tests.test_d03_research_prompt_catalog

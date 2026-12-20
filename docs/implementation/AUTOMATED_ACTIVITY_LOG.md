@@ -8869,3 +8869,14 @@
 - `ac4f83b6b16f` docs(governance): align TIA delegation with owner-only model
 
 <!-- activity-event:push:ac4f83b6b16fef2ea0cd3e384dec48f7c94f1654 -->
+
+## 2026-12-20T01:38:35.426Z — PR #1764 opened: docs(governance): establish TIA owner-only cross-functional execution model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ac4f83b6b16fef2ea0cd3e384dec48f7c94f1654
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5930701083:ac4f83b6b16fef2ea0cd3e384dec48f7c94f1654 -->

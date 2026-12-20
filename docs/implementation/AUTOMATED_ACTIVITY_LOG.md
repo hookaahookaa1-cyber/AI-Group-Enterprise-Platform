@@ -14441,3 +14441,11 @@
 - `6f44bb678c6f` test(d03): cover exact retrieval grant authorization and denials
 
 <!-- activity-event:push:6f44bb678c6f7d2e49f49f8743849ca3d0bfa10c -->
+
+## 2026-12-20T19:04:21.961Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d42e55761cff` fix(d03): use immutable dataclass replacement in policy tests
+
+<!-- activity-event:push:d42e55761cff6bda413afa46877a826c0fda9641 -->

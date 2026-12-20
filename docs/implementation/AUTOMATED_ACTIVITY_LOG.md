@@ -15685,3 +15685,14 @@
 - `b8db12f617a9` test(tia): supply synthetic D03 grants to provider fixtures
 
 <!-- activity-event:push:b8db12f617a9a0cdf32dc67f5b5ddeefffc18f46 -->
+
+## 2026-12-20T19:52:12.886Z — PR #1799 synchronize: TIA: require D03 grant for governed website provider inspection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b8db12f617a9a0cdf32dc67f5b5ddeefffc18f46
+- Base: main
+- Merged: false
+- Merge commit: c49274a48b597c545d5cc3f73e455a30774d1010
+
+<!-- activity-event:pull_request:synchronize:5940038883:b8db12f617a9a0cdf32dc67f5b5ddeefffc18f46 -->

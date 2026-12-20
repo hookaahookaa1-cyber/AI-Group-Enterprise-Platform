@@ -53,6 +53,7 @@ def _analysis_payload(item) -> dict[str, object]:
         "scenario_snapshots": [
             {
                 "offer_id": snapshot.offer_id,
+                "offer_source_evidence_ids": list(snapshot.offer_source_evidence_ids),
                 "offer_price_per_tonne": snapshot.offer_price_per_tonne,
                 "offer_currency": snapshot.offer_currency,
                 "offer_fx_rate_to_base": snapshot.offer_fx_rate_to_base,

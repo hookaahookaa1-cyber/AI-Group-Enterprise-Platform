@@ -14564,3 +14564,11 @@
 - Merge commit: 2fa5439a1f36f9e373bd072e5fdbf6f7a4ff2461
 
 <!-- activity-event:pull_request:synchronize:5939564830:1f19f230f715c7903a53e467017cbb658846f256 -->
+
+## 2026-12-20T19:05:37.023Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f19f230f715` feat(d03): bind retrieval grants to explicit policy and approval references
+
+<!-- activity-event:push:1f19f230f715c7903a53e467017cbb658846f256 -->

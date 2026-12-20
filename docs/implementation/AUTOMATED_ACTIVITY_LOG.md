@@ -14278,3 +14278,13 @@
 - `6b9a8950e133` TIA: fail closed on undefined D03 retrieval modes (#1792)
 
 <!-- activity-event:push:6b9a8950e1335f47a6d215641043368fe926de78 -->
+
+## 2026-12-20T18:56:44.994Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7892576359
+- First line: Update after PR #1792 merge (squash commit `6b9a8950e1335f47a6d215641043368fe926de78`): added a consumer-side fail-closed retrieval-mode guard. The currently evidenced D03 `manual` mode is classified MANUAL_ONLY; all other values are UNSUPP
+
+<!-- activity-event:comment:7892576359 -->

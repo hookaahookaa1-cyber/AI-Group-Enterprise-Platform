@@ -16830,3 +16830,11 @@
 - `68cc14742837` Add Business-scoped analysis read facade
 
 <!-- activity-event:push:68cc147428374e98b7f730d5ba6957a76865bafe -->
+
+## 2026-12-20T23:48:14.014Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27a9a4ab4495` Test scoped analysis read permission and audit
+
+<!-- activity-event:push:27a9a4ab44952fa305f2ccec77b084bc56f3c59c -->

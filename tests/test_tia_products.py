@@ -31,6 +31,7 @@ from tia.products import (
     discover_product_capability_candidates,
     discover_trade_request_capabilities,
     build_counterparty_review_packets,
+    build_trade_request_review_packets,
 )
 
 
@@ -654,6 +655,22 @@ class CounterpartyReviewPacketTests(unittest.TestCase):
             verification_checks=())
         self.assertIn("counterparty_profile_verified_status_is_not_claim_specific_verification", packet.warnings)
         self.assertIn("criterion_level_verification_missing", packet.gaps)
+
+
+    def test_incomplete_trade_request_produces_evidence_review_packet(self):
+        request = TradeRequest(request_id="REQ-COAL-REVIEW", scope=SCOPE,
+            title="Thermal coal export", buyer_mode=BuyerMode.BALANCED,
+            product=ProductRequirements(product_name="Thermal Coal"), target_countries=(),
+            created_by="EMP-001", created_at="2026-12-20T12:00:00Z")
+        packets = build_trade_request_review_packets(request, identities=(identity(),),
+            capabilities=(capability_assertion(),), counterparties=(review_profile(),),
+            evidence_items=(review_evidence(),), claim_assessments=(review_assessment(),),
+            verification_checks=(review_check(),))
+        self.assertEqual(len(packets), 1)
+        self.assertTrue(packets[0].assembled)
+        self.assertEqual(packets[0].candidate.capability.counterparty_id, "CP-001")
+        self.assertIsNone(request.annual_quantity_tonnes)
+        self.assertEqual(request.target_countries, ())
 
     def test_duplicate_reference_ids_are_rejected(self):
         with self.assertRaises(ProductServiceReferenceError):

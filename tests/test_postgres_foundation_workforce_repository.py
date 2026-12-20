@@ -1945,6 +1945,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         self.assertTrue(evidence)
         assert_connection_idle("after website evidence capture")

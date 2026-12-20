@@ -1,4 +1,5 @@
 name: TIA Operational Acceptance
+# Keep stacked WP-1 commercial review changes on the exact-head acceptance path.
 
 on:
   pull_request:

@@ -10118,3 +10118,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50629226591:1:cancelled -->
+
+## 2026-12-20T13:08:53.127Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d184668213f` test(tia): verify worker uses supervisor claim intent source
+
+<!-- activity-event:push:2d184668213f731909a194f5d65c259f38cfe692 -->

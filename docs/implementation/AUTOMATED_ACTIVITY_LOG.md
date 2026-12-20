@@ -16022,3 +16022,14 @@
 - `5e1c54c35c59` Keep analysis snapshot field backwards compatible
 
 <!-- activity-event:push:5e1c54c35c59c26fcab2081aa5b90b2e36033c02 -->
+
+## 2026-12-20T20:34:58.234Z — PR #1803 opened: TIA: preserve offer evidence references in commercial analysis
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5e1c54c35c59c26fcab2081aa5b90b2e36033c02
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5940462556:5e1c54c35c59c26fcab2081aa5b90b2e36033c02 -->

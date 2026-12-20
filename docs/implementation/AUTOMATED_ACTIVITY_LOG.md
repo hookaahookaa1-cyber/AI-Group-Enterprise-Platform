@@ -16544,3 +16544,14 @@
 - Merge commit: 851843480d86473bbb3c5c35fbb3b3aaebc95b38
 
 <!-- activity-event:pull_request:synchronize:5942098556:c605b6f7f99334fdafb0d5e2cdeea86b24ca00f7 -->
+
+## 2026-12-20T23:27:59.669Z — PR #1807 synchronize: TIA: persist analysis input provenance in commercial snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67ac6f7db818ebc0611f18c25bd9fd66a15b3d03
+- Base: main
+- Merged: false
+- Merge commit: eb2099a29d742367501d154185748ed7324d711d
+
+<!-- activity-event:pull_request:synchronize:5942098556:67ac6f7db818ebc0611f18c25bd9fd66a15b3d03 -->

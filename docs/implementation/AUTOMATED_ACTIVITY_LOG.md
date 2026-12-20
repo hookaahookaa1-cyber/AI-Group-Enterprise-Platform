@@ -10216,3 +10216,11 @@
 - `4015c5cd2912` [Draft] feat(tia): persist restart-stable supervisor claim intent source (#1774)
 
 <!-- activity-event:push:4015c5cd2912154e52ddcb3160e27a4aab6866f1 -->
+
+## 2026-12-20T13:12:51.657Z — Push to refs/heads/docs/tia-supervisor-intent-merge-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e0f64aa6fffc` docs(tia): checkpoint supervisor intent integration merge
+
+<!-- activity-event:push:e0f64aa6fffc5f97f72ece8bf8b6a7217b12193d -->

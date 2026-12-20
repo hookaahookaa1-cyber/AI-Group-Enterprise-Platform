@@ -15215,3 +15215,14 @@
 - `9cb894b5b094` test(api): inject synthetic D03 authorizer for website route
 
 <!-- activity-event:push:9cb894b5b094f78ff3e30926250c60e930a2bbde -->
+
+## 2026-12-20T19:29:29.946Z — PR #1797 synchronize: TIA: block website HTTP inspection without D03 authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9cb894b5b094f78ff3e30926250c60e930a2bbde
+- Base: main
+- Merged: false
+- Merge commit: 1384798c2bb550ff4e7367bb6c4ec2a29cf451c6
+
+<!-- activity-event:pull_request:synchronize:5939817904:9cb894b5b094f78ff3e30926250c60e930a2bbde -->

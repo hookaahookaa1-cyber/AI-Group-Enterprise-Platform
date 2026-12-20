@@ -40,6 +40,12 @@ class TIACounterpartyCreateInput(BaseModel):
     website_url: str | None = Field(default=None, max_length=2048)
 
 
+class TIAWebsiteInspectionInput(BaseModel):
+    grant_id: str = Field(min_length=1, max_length=128)
+    source_id: str = Field(min_length=1, max_length=128)
+    source_version: int = Field(gt=0, strict=True)
+
+
 class TIAVerificationCreateInput(BaseModel):
     criterion_key: str = Field(min_length=1, max_length=200)
     outcome: VerificationOutcome
@@ -166,6 +172,7 @@ def register_tia_commercial_routes(app, tia_application) -> None:
 
     async def inspect_counterparty_website(
         counterparty_id: str,
+        payload: TIAWebsiteInspectionInput,
         request: Request,
         business_id: str = Query(min_length=1, max_length=128),
         context=Depends(require_csrf),
@@ -175,6 +182,9 @@ def register_tia_commercial_routes(app, tia_application) -> None:
                 context,
                 counterparty_id=counterparty_id,
                 business_id=business_id,
+                grant_id=payload.grant_id,
+                source_id=payload.source_id,
+                source_version=payload.source_version,
                 adapter=None,
             )
             return {

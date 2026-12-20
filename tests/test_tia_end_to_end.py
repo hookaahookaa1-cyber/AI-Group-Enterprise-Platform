@@ -3,6 +3,7 @@
 import sqlite3
 import time
 import unittest
+from types import SimpleNamespace
 from dataclasses import replace
 from decimal import Decimal
 
@@ -25,7 +26,9 @@ from tia.requests import (
 from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
-from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, RetrievalAuthorizationDisposition, SourceRetrievalAuthorizationGrant,
+)
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     UnsafeWebsiteURLError, WebsiteInspectionError, WebsiteInspectionService,
@@ -134,6 +137,24 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         website_fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>supplier</html>",
         )
+        scope = Scope("GRP-001", "CO-001", "BUS-TIA")
+        grant = SourceRetrievalAuthorizationGrant(
+            grant_id="GRANT-E2E-001", source_id="SRC-E2E-001", source_version=1,
+            scope=scope, origin="https://supplier.example", path_prefix="/",
+            purpose="tia.website.inspect", permitted_use="public research",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms-v1", license_ref="license-v1",
+            access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+            approval_ref="approval-grant-e2e", approved_by="EMP-001",
+            approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
+            expires_at="2027-01-01T00:00:00Z",
+        )
+        self.d03_read_port = SimpleNamespace(
+            read_source_retrieval_grant=lambda _context, **_kwargs: grant,
+        )
         self.app = TIAApplication(
             foundation,
             trade_requests=self.request_repo,
@@ -145,8 +166,8 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             ),
             website_inspection=WebsiteInspectionService(
                 self.evidence_repo, fetcher=website_fetcher,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
+            research_read_port=self.d03_read_port,
         )
 
     def tearDown(self):
@@ -210,9 +231,9 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         self.app.create_counterparty_as(self.context, unsafe_counterparty)
         unsafe_parser = FakeWebsiteAdapter()
         with self.assertRaises(UnsafeWebsiteURLError):
-            self.app.inspect_counterparty_website_as(
-                self.context, counterparty_id=unsafe_counterparty.counterparty_id,
-                business_id="BUS-TIA", adapter=unsafe_parser,
+            self.app.website_inspection.inspect(
+                unsafe_counterparty, unsafe_parser, authorization_context=self.context,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             )
         self.assertFalse(hasattr(unsafe_parser, "document"))
 
@@ -226,9 +247,9 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
 
         browser = URLBrowser()
         with self.assertRaisesRegex(WebsiteInspectionError, "URL-fetching adapters are unsupported"):
-            self.app.inspect_counterparty_website_as(
-                self.context, counterparty_id=counterparty.counterparty_id,
-                business_id="BUS-TIA", adapter=browser,
+            self.app.website_inspection.inspect(
+                counterparty, browser, authorization_context=self.context,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             )
         self.assertEqual(browser.calls, [])
 
@@ -237,7 +258,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             counterparty_id=counterparty.counterparty_id,
             business_id="BUS-TIA",
             adapter=FakeWebsiteAdapter(),
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            grant_id="GRANT-E2E-001", source_id="SRC-E2E-001", source_version=1,
         )
         self.assertEqual(len(evidence), 1)
         self.assertEqual(evidence[0].polarity, EvidencePolarity.SUPPORTS)

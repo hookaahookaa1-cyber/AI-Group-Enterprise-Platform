@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime, timezone
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from uuid import uuid4
@@ -53,6 +54,8 @@ from group_foundation.models import ApprovalRequestStatus
 from group_operating_systems.research.retrieval_policy import (
     RetrievalAuthorizationDisposition, evaluate_source_retrieval_authorization,
 )
+
+TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"
 from tia.research_integration.contracts import ResearchReadOutcome
 from tia.research_integration.coverage_assessment import (
     TIAResearchCoverageEvidenceReader,
@@ -682,14 +685,50 @@ class TIAApplication:
     def inspect_counterparty_website_as(
         self, context: TrustedRequestContext, *,
         counterparty_id: str, business_id: str,
+        grant_id: str, source_id: str, source_version: int,
         adapter: WebsiteInspectionAdapter | None = None,
-        retrieval_authorizer=None,
     ) -> tuple[EvidenceItem, ...]:
         actor = self._authorize_business(context, "tia.website.inspect", business_id)
+        if (
+            not isinstance(grant_id, str) or not grant_id.strip()
+            or not isinstance(source_id, str) or not source_id.strip()
+            or isinstance(source_version, bool) or not isinstance(source_version, int)
+            or source_version < 1
+        ):
+            raise ValueError("Exact D03 retrieval grant and source identity are required")
         with self.foundation.repository.transaction():
             item = self.counterparties.get(counterparty_id, business_id=business_id)
+
+            def authorize_exact_d03_grant(counterparty, trusted_context):
+                if self.research_read_port is None:
+                    return RetrievalAuthorizationDisposition.UNKNOWN
+                reader = getattr(self.research_read_port, "read_source_retrieval_grant", None)
+                if not callable(reader):
+                    return RetrievalAuthorizationDisposition.UNKNOWN
+                grant = reader(
+                    trusted_context,
+                    grant_id=grant_id,
+                    source_id=source_id,
+                    source_version=source_version,
+                    scope=counterparty.scope,
+                    purpose=TIA_WEBSITE_INSPECTION_PURPOSE,
+                    correlation_id=f"tia-website-grant:{uuid4().hex}",
+                )
+                if grant is None:
+                    return RetrievalAuthorizationDisposition.DENIED
+                return evaluate_source_retrieval_authorization(
+                    grant,
+                    source_id=source_id,
+                    source_version=source_version,
+                    scope=counterparty.scope,
+                    purpose=TIA_WEBSITE_INSPECTION_PURPOSE,
+                    request_url=counterparty.website_url,
+                    now=datetime.now(timezone.utc).isoformat(),
+                )
+
             records = self.website_inspection.inspect(
-                item, adapter, authorization_context=context, retrieval_authorizer=retrieval_authorizer,
+                item, adapter, authorization_context=context,
+                retrieval_authorizer=authorize_exact_d03_grant,
             )
             for record in records:
                 self._audit(actor, "tia.evidence.add.website_inspection", "evidence", record.evidence_id, business_id)

@@ -10,7 +10,9 @@ from fastapi.testclient import TestClient
 from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import ApprovalRequestStatus, Scope
-from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from tia.application import (
     TIAApplication, _tia_idempotent_request_id,
     _validate_tia_request_idempotency_key,
@@ -155,6 +157,27 @@ class _D03ResearchReadPort:
             "public research", {}, "source-v4",
         ),))
 
+    def read_source_retrieval_grant(
+        self, context, *, grant_id, source_id, source_version, scope, purpose, correlation_id,
+    ):
+        self.calls.append(("retrieval_grant", grant_id, source_id, source_version, scope, purpose))
+        if (grant_id, source_id, source_version) != ("GRANT-WEB-1", "SRC-API-1", 4):
+            return None
+        return SourceRetrievalAuthorizationGrant(
+            grant_id="GRANT-WEB-1", source_id="SRC-API-1", source_version=4,
+            scope=scope, origin="https://supplier.example", path_prefix="/",
+            purpose="tia.website.inspect", permitted_use="public research",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms-v1", license_ref="license-v1",
+            access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+            approval_ref="approval-grant-1", approved_by="EMP-TIA-OWNER",
+            approved_at="2026-12-01T00:00:00Z", effective_at="2026-12-01T00:00:00Z",
+            expires_at="2027-01-01T00:00:00Z",
+        )
+
     def list_approved_source_coverage(
         self, context, *, scope, source_refs, purpose, correlation_id,
         cursor=None, page_size=100,
@@ -238,7 +261,6 @@ class TIARequestApiTests(unittest.TestCase):
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             website_inspection=WebsiteInspectionService(
                 self.evidence, fetcher=self.website_fetcher,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
             research_read_port=self.d03_read_port,
         )
@@ -1144,6 +1166,7 @@ class TIARequestApiTests(unittest.TestCase):
             f"/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
             params={"business_id": "BUS-TIA"},
             headers=self.headers,
+            json={"grant_id": "GRANT-WEB-1", "source_id": "SRC-API-1", "source_version": 4},
         )
         self.assertEqual(inspected.status_code, 201, inspected.text)
         self.assertGreaterEqual(inspected.json()["count"], 2)

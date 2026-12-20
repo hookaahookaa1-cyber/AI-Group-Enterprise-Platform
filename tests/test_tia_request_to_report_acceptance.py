@@ -3,6 +3,7 @@
 import sqlite3
 import time
 import unittest
+from types import SimpleNamespace
 from decimal import Decimal
 
 from group_foundation.application import FoundationApplication
@@ -33,7 +34,9 @@ from tia.requests import (
 from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
-from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     WebsiteInspectionService,
@@ -168,6 +171,23 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
         website_fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>supplier</html>",
         )
+        grant = SourceRetrievalAuthorizationGrant(
+            grant_id="GRANT-OP-ACCEPT-001", source_id="SRC-OP-ACCEPT-001",
+            source_version=1, scope=self.scope, origin="https://supplier.example",
+            path_prefix="/", purpose="tia.website.inspect", permitted_use="public research",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms-v1", license_ref="license-v1",
+            access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+            approval_ref="approval-grant-1", approved_by="EMP-001",
+            approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
+            expires_at="2027-01-01T00:00:00Z",
+        )
+        self.d03_read_port = SimpleNamespace(
+            read_source_retrieval_grant=lambda _context, **_kwargs: grant,
+        )
         self.app = TIAApplication(
             foundation,
             trade_requests=self.requests,
@@ -176,7 +196,6 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             evidence=self.evidence,
             website_inspection=WebsiteInspectionService(
                 self.evidence, fetcher=website_fetcher,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             rfqs=self.rfqs,
@@ -194,6 +213,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
                 offers=self.offers, evidence=self.evidence, reviews=self.risks,
             ),
             reporting=reporting,
+            research_read_port=self.d03_read_port,
         )
 
     def tearDown(self):
@@ -262,7 +282,8 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
         evidence_items = self.app.inspect_counterparty_website_as(
             self.context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-TIA", adapter=FakeWebsiteAdapter(),
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            grant_id="GRANT-OP-ACCEPT-001", source_id="SRC-OP-ACCEPT-001",
+            source_version=1,
         )
         self.assertEqual(len(evidence_items), 1)
         evidence = evidence_items[0]

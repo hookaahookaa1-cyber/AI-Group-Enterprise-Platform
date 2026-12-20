@@ -10045,3 +10045,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50629040332:1:success -->
+
+## 2026-12-20T13:08:24.419Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cdc59a2934cd` fix(tia): enforce one lease per supervisor claim intent
+
+<!-- activity-event:push:cdc59a2934cde30c25407783734cf57bb1687a62 -->

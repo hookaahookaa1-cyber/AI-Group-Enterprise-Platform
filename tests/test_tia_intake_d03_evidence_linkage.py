@@ -140,6 +140,22 @@ class IntakeD03EvidenceLinkTests(unittest.TestCase):
         self.assertEqual(packet.gaps, ("tia_intake_source_evidence_missing:TIA-SIG-EV-001",))
         self.assertFalse(packet.assembled)
 
+    def test_signal_without_source_references_is_not_assembled(self):
+        internal_signal = signal(
+            origin_kind=IntakeOriginKind.INTERNAL_RESEARCH,
+            source_evidence_ids=(),
+        )
+        packet = self.link(
+            intake_signal=internal_signal,
+            evidence_items=(),
+            evidence_page=page(()),
+        )
+        self.assertFalse(packet.assembled)
+        self.assertEqual(
+            packet.gaps,
+            ("intake_signal_has_no_source_evidence_references",),
+        )
+
     def test_captured_and_rejected_statuses_remain_warnings(self):
         packet = self.link(evidence_page=page((
             d03_evidence(status=D03EvidenceStatus.CAPTURED),

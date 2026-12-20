@@ -11680,3 +11680,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50642055725:1:skipped -->
+
+## 2026-12-20T15:11:30.276Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17ac8c5caa50` docs(tia): describe request-level evidence packet composition
+
+<!-- activity-event:push:17ac8c5caa50078bfdd87309eeb79dc322fbce79 -->

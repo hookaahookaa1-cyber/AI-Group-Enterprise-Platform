@@ -449,7 +449,7 @@ class PostgreSQLAgentTaskStore:
                                 lease_expires_at=expiry, attempt_id=attempt_id)
                     leases.append(AgentTaskLease(
                         task, token, attempts + 1, expiry, new_generation,
-                        selected_worker_id, attempt_id if selected_worker_id is not None else None,
+                        selected_worker_id, attempt_id if selected_worker_id is not None or claim_intent_id is not None else None,
                     ))
                     if claim_intent_id is not None:
                         cur.execute(

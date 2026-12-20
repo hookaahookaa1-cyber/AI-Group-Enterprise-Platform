@@ -16932,3 +16932,14 @@
 - `fd34b7d000a0` TIA: add Business-scoped commercial analysis reads (#1809)
 
 <!-- activity-event:push:fd34b7d000a093acc1788d81078ca3591a1dfb20 -->
+
+## 2026-12-20T23:50:46.635Z — PR #1809 closed: TIA: add Business-scoped commercial analysis reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5be723b1aa84cbdca4374ced0f7c52e90ba7e91a
+- Base: main
+- Merged: true
+- Merge commit: fd34b7d000a093acc1788d81078ca3591a1dfb20
+
+<!-- activity-event:pull_request:closed:5942289073:5be723b1aa84cbdca4374ced0f7c52e90ba7e91a -->

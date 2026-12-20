@@ -16525,3 +16525,11 @@
 - `c40c157c6130` TIA: remove caller-controlled analysis ID from provenance facade
 
 <!-- activity-event:push:c40c157c61305079369531aad9bb4c102152adde -->
+
+## 2026-12-20T23:27:50.974Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c605b6f7f993` TIA: keep analysis identity and provenance attribution server-controlled
+
+<!-- activity-event:push:c605b6f7f99334fdafb0d5e2cdeea86b24ca00f7 -->

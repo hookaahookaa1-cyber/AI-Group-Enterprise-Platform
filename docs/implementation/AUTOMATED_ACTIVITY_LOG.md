@@ -9676,3 +9676,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-claim-intent-merge-checkpoint:0ffa0f44160e366f00aff3bad9dd395f91356dcf -->
+
+## 2026-12-20T12:58:47.820Z — PR #1771 ready_for_review: docs(tia): record durable claim intent merge evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea5d3b4903084ae9eb0e222c1309541fe04530cb
+- Base: main
+- Merged: false
+- Merge commit: 139f20e224d4df9d84b12f1a3c61c6fb9f95f1a2
+
+<!-- activity-event:pull_request:ready_for_review:5935991914:ea5d3b4903084ae9eb0e222c1309541fe04530cb -->

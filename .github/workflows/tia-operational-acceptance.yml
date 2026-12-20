@@ -46,6 +46,7 @@ on:
       - feat/tia-operational-orchestration-reporting
       - feat/tia-end-to-end-operational-acceptance
       - feat/tia-wp1-product-service-pure-domain
+      - feat/tia-intake-commercial-review-composition
       - ci/tia-operational-acceptance-tests
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
@@ -107,6 +108,7 @@ jobs:
             tests/test_tia_capabilities.py \
             tests/test_tia_intake.py \
             tests/test_tia_intake_review.py \
+            tests/test_tia_intake_commercial_review.py \
             tests/test_tia_product_discovery_provenance.py \
             tests/test_tia_wp2_wp3_domain_integration.py \
             tests/test_tia_commercial_context.py \

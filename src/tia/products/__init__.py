@@ -1,6 +1,7 @@
 """Public pure WP-1 Product/Service reference domain types."""
 
 from .discovery import discover_trade_request_capabilities
+from .intake import IntakeProductCapabilityPacket, build_intake_product_capability_packets
 from .review import CounterpartyReviewPacket, ProductDiscoveryLeadPacket, build_counterparty_review_packets, build_trade_request_review_packets, build_product_discovery_lead_packets
 
 from .models import (
@@ -25,6 +26,8 @@ from .models import (
 )
 
 __all__ = [
+    "IntakeProductCapabilityPacket",
+    "build_intake_product_capability_packets",
     "ProductServiceAlias",
     "ProductServiceAliasMatchState",
     "ProductServiceClassification",

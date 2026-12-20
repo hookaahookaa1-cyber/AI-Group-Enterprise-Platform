@@ -15628,3 +15628,11 @@
 - `c47679be2ac8` test(tia): guard provider inspection with D03 retrieval grant
 
 <!-- activity-event:push:c47679be2ac84f5ae1c2e566a38879bd951abf34 -->
+
+## 2026-12-20T19:51:17.939Z — Push to refs/heads/tia/require-d03-grant-for-governed-website-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4720bcb59713` test(tia): import website authorization error for provider gate
+
+<!-- activity-event:push:4720bcb597133aef5ba87e8845785889f61dd7f5 -->

@@ -12253,3 +12253,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5937806165:a32c8b55cb27179954264934e56e0443d14cb2f3 -->
+
+## 2026-12-20T16:05:16.375Z — Push to refs/heads/feat/tia-wp1-commercial-lead-review-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7da0118efbc` ci(tia): run operational acceptance on commercial review branch
+
+<!-- activity-event:push:d7da0118efbcb11dc24bf5b5bc6f06fe089fb2ed -->

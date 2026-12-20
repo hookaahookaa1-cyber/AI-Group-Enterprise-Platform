@@ -9280,3 +9280,11 @@
 - `de90cf0b804b` test(tia): cover claim intent recovery after lost commit acknowledgement
 
 <!-- activity-event:push:de90cf0b804bd33c8dfb3c60eddc4ebceea19911 -->
+
+## 2026-12-20T12:51:54.223Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f51866a2bede` fix(tia): preserve legacy worker claim call
+
+<!-- activity-event:push:f51866a2beded2873a2bdb957a4125f13615c0ec -->

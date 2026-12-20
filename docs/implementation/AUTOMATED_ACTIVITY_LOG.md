@@ -15226,3 +15226,11 @@
 - Merge commit: 1384798c2bb550ff4e7367bb6c4ec2a29cf451c6
 
 <!-- activity-event:pull_request:synchronize:5939817904:9cb894b5b094f78ff3e30926250c60e930a2bbde -->
+
+## 2026-12-20T19:29:53.244Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14bb3232246e` test(tia): pass authorization context to parser-only inspections
+
+<!-- activity-event:push:14bb3232246e7c78a9e2f489fbb9cd029505b17b -->

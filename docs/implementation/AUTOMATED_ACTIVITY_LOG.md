@@ -14392,3 +14392,14 @@
 - `8ea65c9be6fb` feat(d03): define exact source retrieval authorization contract
 
 <!-- activity-event:push:8ea65c9be6fb86f8a0b61b19c695b2a59c1d7002 -->
+
+## 2026-12-20T19:04:02.068Z — PR #1794 synchronize: TIA: record delegated D03 retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8ea65c9be6fb86f8a0b61b19c695b2a59c1d7002
+- Base: main
+- Merged: false
+- Merge commit: f33b6d70e04c3ed1bd9ca15e9cfb9bcdcff89e26
+
+<!-- activity-event:pull_request:synchronize:5939564830:8ea65c9be6fb86f8a0b61b19c695b2a59c1d7002 -->

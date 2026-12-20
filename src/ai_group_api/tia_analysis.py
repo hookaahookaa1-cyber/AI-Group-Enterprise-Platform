@@ -37,7 +37,6 @@ class TIAAnalysisScenarioInput(BaseModel):
 
 class TIAAnalysisInputProvenanceInput(BaseModel):
     provenance_id: str = Field(min_length=1, max_length=128)
-    analysis_id: str = Field(min_length=1, max_length=128)
     offer_id: str = Field(min_length=1, max_length=128)
     input_key: str = Field(min_length=1, max_length=128)
     input_kind: AnalysisInputKind
@@ -57,7 +56,6 @@ class TIAAnalysisInputProvenanceInput(BaseModel):
 
 class TIAAnalysisCreateInput(BaseModel):
     scenarios: list[TIAAnalysisScenarioInput] = Field(min_length=1, max_length=100)
-    analysis_id: str | None = Field(default=None, min_length=1, max_length=128)
     input_provenance: list[TIAAnalysisInputProvenanceInput] = Field(default_factory=list, max_length=1000)
 
 
@@ -207,8 +205,6 @@ def register_tia_analysis_routes(app, tia_application) -> None:
                 ))
             analyzed_at = datetime.now(timezone.utc).isoformat()
             provenance_records = []
-            if payload.input_provenance and payload.analysis_id is None:
-                raise ValueError("analysis_id is required when input_provenance is supplied")
             for entry in payload.input_provenance:
                 offer = offers_by_id.get(entry.offer_id)
                 if offer is None:
@@ -216,7 +212,7 @@ def register_tia_analysis_routes(app, tia_application) -> None:
                 provenance_records.append(AnalysisInputProvenance(
                     provenance_id=entry.provenance_id,
                     scope=offer.scope,
-                    analysis_id=entry.analysis_id,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
                     offer_id=entry.offer_id,
                     input_key=entry.input_key,
                     input_kind=entry.input_kind,
@@ -238,7 +234,6 @@ def register_tia_analysis_routes(app, tia_application) -> None:
             record = tia_application.analyze_offers_as(
                 context, scenarios=tuple(scenarios),
                 analyzed_at=analyzed_at,
-                analysis_id=payload.analysis_id,
                 input_provenance=tuple(provenance_records),
             )
             return _analysis_payload(record)

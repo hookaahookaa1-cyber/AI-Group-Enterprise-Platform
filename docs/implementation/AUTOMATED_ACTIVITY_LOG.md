@@ -8861,3 +8861,11 @@
 - `a6ed32403102` docs(tia): clarify owner-only cross-functional execution
 
 <!-- activity-event:push:a6ed32403102bb9423ca8e4d214cb62d0e60eefb -->
+
+## 2026-12-20T01:38:25.943Z — Push to refs/heads/docs/tia-owner-only-cross-functional-execution-2026-12-20: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac4f83b6b16f` docs(governance): align TIA delegation with owner-only model
+
+<!-- activity-event:push:ac4f83b6b16fef2ea0cd3e384dec48f7c94f1654 -->

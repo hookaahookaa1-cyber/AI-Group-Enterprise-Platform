@@ -7,8 +7,33 @@ retrieval permission, interpret retrieval_mode, or authorize HTTP/provider use.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from group_foundation.models import Scope
+
+
+class RetrievalModeDisposition(StrEnum):
+    """Only retrieval semantics established by the current D03 contract."""
+
+    MANUAL_ONLY = "manual_only"
+    UNSUPPORTED = "unsupported"
+
+
+def classify_retrieval_mode(retrieval_mode: str) -> RetrievalModeDisposition:
+    """Recognize the sole currently evidenced mode; never infer automated permission."""
+    if retrieval_mode == "manual":
+        return RetrievalModeDisposition.MANUAL_ONLY
+    return RetrievalModeDisposition.UNSUPPORTED
+
+
+def require_automated_fetch_authorization(metadata: "ApprovedSourceRetrievalMetadata") -> None:
+    """Fail closed until D03 defines and approves an explicit automated-fetch mode."""
+    if not isinstance(metadata, ApprovedSourceRetrievalMetadata):
+        raise TypeError("approved D03 source retrieval metadata is required")
+    disposition = classify_retrieval_mode(metadata.retrieval_mode)
+    if disposition is RetrievalModeDisposition.MANUAL_ONLY:
+        raise PermissionError("D03 source retrieval mode is manual; automated HTTP fetch is not authorized")
+    raise PermissionError("D03 retrieval mode has no recognized automated-fetch authorization contract")
 
 
 @dataclass(frozen=True, slots=True)

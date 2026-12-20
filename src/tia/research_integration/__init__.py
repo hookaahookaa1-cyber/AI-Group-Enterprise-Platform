@@ -99,5 +99,15 @@ __all__ += [
     "link_intake_signal_to_d03_evidence",
 ]
 
-from .source_retrieval_contracts import ApprovedSourceRetrievalMetadata
-__all__ += ["ApprovedSourceRetrievalMetadata"]
+from .source_retrieval_contracts import (
+    ApprovedSourceRetrievalMetadata,
+    RetrievalModeDisposition,
+    classify_retrieval_mode,
+    require_automated_fetch_authorization,
+)
+__all__ += [
+    "ApprovedSourceRetrievalMetadata",
+    "RetrievalModeDisposition",
+    "classify_retrieval_mode",
+    "require_automated_fetch_authorization",
+]

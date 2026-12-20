@@ -172,7 +172,7 @@ class IntakeBuyerResearchPlanTests(unittest.TestCase):
                 SignalHypothesis("H-GRP-SEG-1", HypothesisKind.BUYER_SEGMENT, "Potential water and wastewater infrastructure buyers"),
                 SignalHypothesis("H-GRP-NEED-1", HypothesisKind.CUSTOMER_PROBLEM, "Potential need for GRP pipe systems"),
                 SignalHypothesis("H-GRP-DEMAND-1", HypothesisKind.DEMAND, "Egyptian market demand is a hypothesis, not an evidenced fact"),
-                SignalHypothesis("H-GRP-CAP-1", HypothesisKind.CAPACITY, "Production capacity is not supplied in this fixture"),
+                SignalHypothesis("H-GRP-CAP-1", HypothesisKind.OTHER, "Production capacity is not supplied in this fixture"),
             ),
         )
         grp_identity = ProductServiceIdentity(

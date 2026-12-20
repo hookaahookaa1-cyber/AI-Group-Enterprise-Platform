@@ -1,4 +1,5 @@
 """Shared SQLite/PostgreSQL conformance for immutable analysis and manual risk records."""
+import json
 import os
 import sqlite3
 import unittest
@@ -20,13 +21,15 @@ from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.risk_repository import SQLiteRiskReviewRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository, CommercialAnalysisAlreadyExists, CommercialAnalysisNotFound
 from tia.analysis.risk_repository_port import RiskReviewRepository, RiskReviewAlreadyExists
+from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
+from tia.analysis.commercial_codec import dump_commercial_analysis, load_commercial_analysis
 from tia.analysis.postgres_repository import (
     ANALYSIS_POSTGRES_MIGRATIONS, RISK_REVIEW_POSTGRES_MIGRATIONS,
     PostgreSQLCommercialAnalysisRepository, PostgreSQLRiskReviewRepository,
 )
 
 
-def analysis(analysis_id="ANL-001", *, business_id="BUS-A", analyzed_at="2026-12-01T10:00:00Z"):
+def analysis(analysis_id="ANL-001", *, business_id="BUS-A", analyzed_at="2026-12-01T10:00:00Z", with_provenance=True):
     scope = Scope("GRP-001", "CO-001", business_id)
     snapshot = AnalysisScenarioSnapshot(
         offer_id="OFF-001",
@@ -54,11 +57,23 @@ def analysis(analysis_id="ANL-001", *, business_id="BUS-A", analyzed_at="2026-12
         gross_margin_percent=Decimal("9.166666666666666666666666667"),
         assumptions=snapshot.assumptions, excluded_costs=snapshot.excluded_costs,
     )
+    provenance = ()
+    if with_provenance:
+        provenance = (AnalysisInputProvenance(
+            provenance_id=f"AIP-{analysis_id}-FREIGHT",
+            scope=scope, analysis_id=analysis_id, offer_id="OFF-001",
+            input_key="freight", input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.ASSUMPTION, value_text="100.00",
+            recorded_by="EMP-001", recorded_at=analyzed_at,
+            unit="per_tonne", currency="USD", base_currency="USD",
+            assumption_rationale="Synthetic conformance fixture only.",
+        ),)
     return CommercialAnalysisRecord(
         analysis_id=analysis_id, request_id="REQ-001", scope=scope,
         base_currency="USD", analyst_id="EMP-001", analyzed_at=analyzed_at,
         scenario_snapshots=(snapshot,), results=(result,),
         ranked_offer_ids=("OFF-001",), ranking_complete=True,
+        input_provenance=provenance,
     )
 
 
@@ -88,6 +103,23 @@ class AnalysisRiskConformanceMixin:
         self.assertEqual(loaded.scenario_snapshots[0].cost_components[0].amount_per_tonne, Decimal("100.00"))
         self.assertEqual(loaded.scenario_snapshots[0].offer_fx_rate_to_base, "1.0000")
         self.assertEqual(loaded.scenario_snapshots[0].assumptions, ("Analyst-supplied FX rate.",))
+        self.assertEqual(loaded.input_provenance, item.input_provenance)
+
+    def test_legacy_analysis_json_without_provenance_loads_empty(self):
+        legacy = analysis(with_provenance=False)
+        raw = json.loads(dump_commercial_analysis(legacy))
+        raw.pop("input_provenance", None)
+        loaded = load_commercial_analysis(json.dumps(raw))
+        self.assertEqual(loaded.input_provenance, ())
+
+    def test_analysis_record_rejects_provenance_for_another_scope_or_analysis(self):
+        item = analysis()
+        provenance = item.input_provenance[0]
+        from dataclasses import replace
+        with self.assertRaises(ValueError):
+            replace(item, input_provenance=(replace(provenance, analysis_id="ANL-OTHER"),))
+        with self.assertRaises(ValueError):
+            replace(item, input_provenance=(replace(provenance, offer_id="OFF-OTHER"),))
 
     def test_analysis_duplicate_maps_to_domain_error_and_business_isolation(self):
         item = analysis()

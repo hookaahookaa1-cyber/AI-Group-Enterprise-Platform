@@ -39,6 +39,8 @@ async def run_worker_loop(
     supervisor_id: str | None = None,
 ) -> None:
     worker, close = validate_managed_runtime(runtime)
+    if supervisor_id is not None and batch_size != 1:
+        raise RuntimeConfigurationError("durable supervisor claim intents require AI_GROUP_WORKER_BATCH_SIZE=1")
     try:
         while not stop_event.is_set():
             if supervisor_id is None:

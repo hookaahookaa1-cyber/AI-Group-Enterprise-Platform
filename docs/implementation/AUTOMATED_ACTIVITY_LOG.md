@@ -12007,3 +12007,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50643127074:1:skipped -->
+
+## 2026-12-20T15:25:37.026Z — Push to refs/heads/feat/tia-d03-discovery-evidence-linkage-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af5640836574` test(tia): include discovery evidence linkage in D03 CI
+
+<!-- activity-event:push:af56408365744db14954ffbd7df9dcd87aa248f4 -->

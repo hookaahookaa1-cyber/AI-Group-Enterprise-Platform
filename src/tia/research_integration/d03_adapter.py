@@ -198,6 +198,10 @@ class D03ResearchApplicationServiceAdapter:
             raise D03ResearchAdapterError(
                 "D03 source record does not belong to the requested source"
             )
+        if mapped.outcome is ResearchReadOutcome.COMPLETE and len(mapped.items) != 1:
+            raise D03ResearchAdapterError("D03 exact source read must return exactly one source record")
+        if mapped.outcome is not ResearchReadOutcome.COMPLETE and mapped.items:
+            raise D03ResearchAdapterError("Non-complete D03 exact source read cannot expose source records")
         if any(item.source_version != expected_source_version for item in mapped.items):
             raise D03ResearchAdapterError("D03 approved source version does not match the expected version")
         return mapped

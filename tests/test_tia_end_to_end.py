@@ -237,6 +237,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             counterparty_id=counterparty.counterparty_id,
             business_id="BUS-TIA",
             adapter=FakeWebsiteAdapter(),
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         self.assertEqual(len(evidence), 1)
         self.assertEqual(evidence[0].polarity, EvidencePolarity.SUPPORTS)

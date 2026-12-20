@@ -16822,3 +16822,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/scoped-analysis-read:4b0fb99369dda2e69ffe0cd9891d5c3d1e66c4aa -->
+
+## 2026-12-20T23:48:04.856Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68cc14742837` Add Business-scoped analysis read facade
+
+<!-- activity-event:push:68cc147428374e98b7f730d5ba6957a76865bafe -->

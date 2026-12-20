@@ -11777,3 +11777,14 @@
 - `a00f3c2a7592` test(tia): cover request-scoped product discovery leads
 
 <!-- activity-event:push:a00f3c2a7592864f310860821a57e00044b2f8ce -->
+
+## 2026-12-20T15:13:34.886Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a00f3c2a7592864f310860821a57e00044b2f8ce
+- Base: main
+- Merged: false
+- Merge commit: 47022e46bc8cdf6b6c912be26836a36d902c528a
+
+<!-- activity-event:pull_request:synchronize:5936992276:a00f3c2a7592864f310860821a57e00044b2f8ce -->

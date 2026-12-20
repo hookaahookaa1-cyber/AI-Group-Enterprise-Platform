@@ -52,7 +52,7 @@ One intent supports exactly one lease. Batch claims require one stable intent pe
 - Exact worker binding is immutable.
 - Claim receipt and task lease are committed atomically.
 - Recovery is exact-identity only; worker-ID-only search is not used.
-- ACKNOWLEDGED means delivery was durably accepted by the worker; a second delivery is prohibited.
+- ACKNOWLEDGED means delivery was durably accepted by the worker; a second delivery is prohibited, and the stored claim token is cleared from the intent receipt.
 - If claim or acknowledgement outcome cannot be established, caller does not execute and task is left for conservative expiry/review.
 - No automatic task replay, lease reissue, credential/provider call or external side effect is introduced.
 

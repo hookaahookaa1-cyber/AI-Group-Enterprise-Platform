@@ -13659,3 +13659,14 @@
 - `ef5a661a1e55` feat(tia): link capability-led intake sources to D03 evidence (#1787)
 
 <!-- activity-event:push:ef5a661a1e554d23c3ba74acd87d0d41d83932b3 -->
+
+## 2026-12-20T17:56:54.139Z — PR #1787 closed: feat(tia): link capability-led intake sources to D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5df87c7ab2c85dcc5f94b85b425e34880064955d
+- Base: main
+- Merged: true
+- Merge commit: ef5a661a1e554d23c3ba74acd87d0d41d83932b3
+
+<!-- activity-event:pull_request:closed:5938887682:5df87c7ab2c85dcc5f94b85b425e34880064955d -->

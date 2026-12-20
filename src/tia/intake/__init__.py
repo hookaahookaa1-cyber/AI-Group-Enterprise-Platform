@@ -1,5 +1,11 @@
 """Public WP-3 capability-led intake domain types and pure reference validation."""
 
+from .buyer_research import (
+    BuyerResearchLayer,
+    BuyerResearchTaskDraft,
+    IntakeBuyerResearchPlanBuilder,
+    IntakeBuyerResearchPlanDraft,
+)
 from .lifecycle import IntakeTransitionError, IntakeTransitionIntent, transition_signal
 from .review import IntakeCapabilityReviewPacket, IntakeReviewError, build_intake_capability_review_packets
 from .commercial_review import (
@@ -19,7 +25,11 @@ from .models import (
 from .validation import IntakeReferenceError, validate_intake_signal_references
 
 __all__ = [
+    "BuyerResearchLayer",
+    "BuyerResearchTaskDraft",
     "HypothesisKind",
+    "IntakeBuyerResearchPlanBuilder",
+    "IntakeBuyerResearchPlanDraft",
     "IntakeCapabilityReviewPacket",
     "IntakeCommercialReviewError",
     "IntakeCommercialReviewPacket",

@@ -9578,3 +9578,14 @@
 - `9e0b47c4bafb` fix(tia): return exact attempt id on recovered intent lease
 
 <!-- activity-event:push:9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5 -->
+
+## 2026-12-20T12:56:32.520Z — PR #1770 synchronize: [Draft] feat(tia): add durable caller-correlated claim intent recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5
+- Base: main
+- Merged: false
+- Merge commit: be7a4448ff598c955cdea5dd4bd13966d5c670ec
+
+<!-- activity-event:pull_request:synchronize:5935944979:9e0b47c4bafb1b149e96fcdcbe4a6446bdcaeae5 -->

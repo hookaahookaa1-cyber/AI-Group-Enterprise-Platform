@@ -27,7 +27,10 @@ class D03ResearchAdapterError(RuntimeError):
 
 class D03ResearchApplicationServiceAdapter:
     def __init__(self, application_service) -> None:
-        required = ("list_approved_sources", "read_active_project", "list_project_evidence")
+        required = (
+            "list_approved_sources", "read_active_project", "list_project_evidence",
+            "read_source_retrieval_grant",
+        )
         if any(not callable(getattr(application_service, name, None)) for name in required):
             raise TypeError("D03 ResearchIntelligenceApplicationService read surface is required")
         self._service = application_service

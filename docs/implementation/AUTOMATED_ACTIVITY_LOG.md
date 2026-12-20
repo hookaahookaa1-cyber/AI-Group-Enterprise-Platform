@@ -9985,3 +9985,11 @@
 - `5555e3eb80b2` test(tia): cover restart-stable supervisor intent recovery
 
 <!-- activity-event:push:5555e3eb80b20f92d1c4face994a1d47cfe72d5b -->
+
+## 2026-12-20T13:06:18.875Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe66e1a19990` test(tia): verify portable runner forwards supervisor identity
+
+<!-- activity-event:push:fe66e1a199907ec0a715d9fd027e16f00fdb18d7 -->

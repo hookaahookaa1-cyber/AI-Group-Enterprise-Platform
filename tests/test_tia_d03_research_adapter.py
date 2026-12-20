@@ -146,7 +146,7 @@ class D03ResearchAdapterTests(unittest.TestCase):
         adapter = D03ResearchApplicationServiceAdapter(WrongSourceService(self.scope))
         with self.assertRaisesRegex(D03ResearchAdapterError, "requested source"):
             adapter.read_approved_source(
-                self.context, scope=self.scope, source_id="SRC-1",
+                self.context, scope=self.scope, source_id="SRC-1", expected_source_version=3,
                 purpose="source identity binding test", correlation_id="corr-source-binding",
             )
 
@@ -175,7 +175,7 @@ class D03ResearchAdapterTests(unittest.TestCase):
         adapter = D03ResearchApplicationServiceAdapter(MissingPolicyService(self.scope))
         with self.assertRaisesRegex(D03ResearchAdapterError, "missing required retrieval-policy"):
             adapter.read_approved_source(
-                self.context, scope=self.scope, source_id="SRC-1",
+                self.context, scope=self.scope, source_id="SRC-1", expected_source_version=3,
                 purpose="source policy completeness test", correlation_id="corr-source-policy",
             )
 

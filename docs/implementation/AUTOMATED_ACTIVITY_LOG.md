@@ -16683,3 +16683,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50695460028:1:cancelled -->
+
+## 2026-12-20T23:35:22.609Z — PR #1808 edited: TIA: verify provenance through commercial request-to-report journey
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 761d443b88389b67be094184790c9ee085566331
+- Base: main
+- Merged: false
+- Merge commit: ecb2ec21a2acf3adca0f9b58389b361795ebba4c
+
+<!-- activity-event:pull_request:edited:5942162582:761d443b88389b67be094184790c9ee085566331 -->

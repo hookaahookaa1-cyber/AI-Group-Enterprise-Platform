@@ -1003,3 +1003,18 @@ The Option A condition in §22.3 and the “no existing caller” conclusion in 
 **Remaining D02 boundary:** `FoundationAgentCapabilityAuthorizer` still calls `authenticate_virtual_agent(credential, role_id, scope)` without the worker attempt ID/supervisor correlation. `FoundationApplication.authenticate_virtual_agent()` still generates random per-call event IDs for workload-auth failure, principal denial, assignment denial and success. Claim recovery therefore does not solve same-attempt Foundation authentication recovery, stable semantic event identity, typed UNKNOWN/read-back, session recovery, D01 quarantine/incident operations, D04 linkage/retention, D05 actor/scope mapping or GAP-07 complete-history/witness proof.
 
 **Disposition:** B0 claim acknowledgement recovery is implemented for the PostgreSQL supervisor path; Foundation authentication attempt/event correlation remains OPEN. No new attempt registry is warranted by the evidence. The next technical increment must follow accepted D02/D04/D05 and Architecture/Security contracts; this reconciliation alone does not authorize a linkage field, schema, API, retention rule or event-ID derivation.
+
+
+**Owner decision:** R2 selected 20 December 2026. The PostgreSQL supervisor/claim-intent recovery already delivered by #1770/#1774 supplies the upstream worker attempt context; the companion R2 relation is for the distinct workload-auth replay-consumption binding. Do not create another claim-intent or task-attempt registry. R2 does not by itself close Foundation auth attempt/event correlation.
+
+
+
+## Owner decision — R2 selected (20 December 2026)
+
+**Owner decision: APPROVED.** Select R2, a separate companion replay-to-attempt binding relation, rather than adding an attempt reference to the existing replay row (R1). The companion relation and replay-consumption marker must be committed atomically in the same replay-consumption transaction. This preserves the existing replay-table contract and avoids expanding its immutable v1 column shape.
+
+This selection closes the R1-versus-R2 design choice only. It does not approve concrete column names/types, indexes, retention periods, deletion/legal-hold rules, backup/restore policy, reader permissions, export, production migration or deployment. D04 must approve minimum fields, classification and lifecycle; D02 must complete typed consume/read-back/completeness semantics; D05 must finalize actor/resource/scope mapping; D01 must define UNKNOWN hold and release operations; Architecture/Security must review isolation, enumeration, transaction ownership and recovery threats.
+
+Replay anti-reuse expiry and attempt/recovery evidence retention remain separate clocks. Expiry or cleanup of the replay marker must not erase the only evidence needed to reconcile an unresolved attempt. Missing or incomplete evidence is UNKNOWN, never proof of non-consumption. No blind credential replay is allowed after UNKNOWN.
+
+Implementation is not authorized by this decision record alone. Prepare the bounded schema/adapter/test proposal only after the named dependencies are resolved and reviewed. No production activation is implied.

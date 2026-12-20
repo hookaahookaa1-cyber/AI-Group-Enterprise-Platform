@@ -62,3 +62,13 @@ All research tasks must record scope, question, sources, publisher, source date,
 - [ ] Cost/quota limits and sandbox defined.
 - [ ] Prompt regression cases passed.
 - [ ] Recommendation is separated from adoption approval.
+
+
+## Machine-readable Draft package linkage — 20 December 2026
+
+The six task prompts above now have a provider-neutral Draft catalog representation in
+`src/group_operating_systems/catalog/seeds/research.py`, with one versioned PromptPackageDefinition
+and EvaluationSuiteDefinition per task. Each suite references six synthetic fixtures covering
+normal, incomplete, conflicting evidence, adversarial, permission-denied and cross-scope behavior.
+The catalog is still Draft, has no tool manifests or permission grants, and is not runtime-enabled.
+See `docs/implementation/D03_RDI_IMP_008_TASK_PROMPTS_AND_SYNTHETIC_EVALUATIONS_2026-12-20.md`.

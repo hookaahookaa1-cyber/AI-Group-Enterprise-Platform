@@ -3,6 +3,7 @@
 import unittest
 
 from group_foundation.models import Scope
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
 from tia.capabilities import (
     CapabilityAssessmentState,
     CapabilityFamily,
@@ -25,6 +26,7 @@ from tia.products import (
     find_exact_product_service_candidates,
     find_capabilities_for_product_service,
     discover_product_capability_candidates,
+    discover_trade_request_capabilities,
 )
 
 
@@ -503,6 +505,61 @@ class ProductCapabilityDiscoveryAcceptanceTests(unittest.TestCase):
             capabilities=(capability_assertion(product_service_ref=None),),
         )
         self.assertEqual(result, ())
+
+
+class ProgressiveTradeRequestDiscoveryTests(unittest.TestCase):
+    def test_discovery_runs_from_incomplete_request_without_quantity_or_destination(self):
+        request = TradeRequest(
+            request_id="REQ-COAL-001",
+            scope=SCOPE,
+            title="Egyptian coal export discovery",
+            buyer_mode=BuyerMode.BALANCED,
+            product=ProductRequirements(product_name="Egyptian Thermal Coal"),
+            target_countries=(),
+            created_by="EMP-001",
+            created_at="2026-12-20T12:00:00Z",
+        )
+        product = identity(
+            product_service_id="PS-COAL",
+            canonical_name="Egyptian Thermal Coal",
+        )
+        capability = capability_assertion(
+            assertion_id="CAPA-COAL",
+            counterparty_id="CP-COAL",
+            product_service_ref="PS-COAL",
+        )
+        result = discover_trade_request_capabilities(
+            request,
+            identities=(product,),
+            capabilities=(capability,),
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].capability.counterparty_id, "CP-COAL")
+        self.assertIsNone(request.annual_quantity_tonnes)
+        self.assertEqual(request.target_countries, ())
+
+    def test_trade_request_scope_is_used_for_candidate_discovery(self):
+        request = TradeRequest(
+            request_id="REQ-APPLES-001",
+            scope=SCOPE,
+            title="Polish apples import discovery",
+            buyer_mode=BuyerMode.BALANCED,
+            product=ProductRequirements(product_name="Polish Apples"),
+            target_countries=(),
+            created_by="EMP-001",
+            created_at="2026-12-20T12:00:00Z",
+        )
+        wrong_scope_identity = identity(
+            product_service_id="PS-APPLES",
+            canonical_name="Polish Apples",
+            scope=Scope("GRP-001", business_id="BUS-OTHER"),
+        )
+        with self.assertRaises(ProductServiceReferenceError):
+            discover_trade_request_capabilities(
+                request,
+                identities=(wrong_scope_identity,),
+                capabilities=(),
+            )
 
 
 if __name__ == "__main__":

@@ -11617,3 +11617,14 @@
 - `2746377ff89a` refactor(tia): type request review capability inputs
 
 <!-- activity-event:push:2746377ff89a3b803b9a24cb883666b046d20cd7 -->
+
+## 2026-12-20T15:11:14.716Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2746377ff89a3b803b9a24cb883666b046d20cd7
+- Base: main
+- Merged: false
+- Merge commit: feb0f07335c56270d0aa239e27790fe8600ed51e
+
+<!-- activity-event:pull_request:synchronize:5936992276:2746377ff89a3b803b9a24cb883666b046d20cd7 -->

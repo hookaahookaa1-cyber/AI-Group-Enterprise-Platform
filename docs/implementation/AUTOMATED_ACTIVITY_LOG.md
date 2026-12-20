@@ -8476,3 +8476,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5930619262:1f08571390468a17eb17d748ca5ad93a1f1cdc4a -->
+
+## 2026-12-20T01:27:06.882Z — Push to refs/heads/docs/tia-innovation-governance-decision-2026-12-20: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f0857139046` docs(governance): propose TIA innovation scoring policy
+
+<!-- activity-event:push:1f08571390468a17eb17d748ca5ad93a1f1cdc4a -->

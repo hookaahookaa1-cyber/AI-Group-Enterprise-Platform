@@ -10001,3 +10001,14 @@
 - `be87b179d513` docs(tia): define restart-stable supervisor claim intent source
 
 <!-- activity-event:push:be87b179d513b3a1d358a0087868e948e9e20332 -->
+
+## 2026-12-20T13:06:39.989Z — PR #1774 opened: [Draft] feat(tia): persist restart-stable supervisor claim intent source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: be87b179d513b3a1d358a0087868e948e9e20332
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5936064692:be87b179d513b3a1d358a0087868e948e9e20332 -->

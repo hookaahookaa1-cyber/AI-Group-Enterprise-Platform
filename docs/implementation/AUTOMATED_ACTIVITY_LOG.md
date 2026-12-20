@@ -15974,3 +15974,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/preserve-offer-evidence-in-analysis:798909f1edd14b17bed1070931b7cac1724ca3d8 -->
+
+## 2026-12-20T20:34:31.509Z — Push to refs/heads/tia/preserve-offer-evidence-in-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2eaf5c81a6e` Preserve offer evidence references in commercial analysis snapshots
+
+<!-- activity-event:push:a2eaf5c81a6ebbd47f4982c2c4b1baacd6df8eb2 -->

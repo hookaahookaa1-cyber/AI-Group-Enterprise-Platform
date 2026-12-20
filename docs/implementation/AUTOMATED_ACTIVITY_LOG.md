@@ -11153,3 +11153,11 @@
 - First line: PR #1781 now includes the next practical bridge: exact same-scope lookup from a Product/Service identity to existing WP-2 CounterpartyCapabilityAssertion records using their already-present optional product_service_ref. It returns only expl
 
 <!-- activity-event:comment:7888766315 -->
+
+## 2026-12-20T14:50:11.725Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b82b5114c5a6` feat(tia): compose product and supplier capability discovery
+
+<!-- activity-event:push:b82b5114c5a630537228c9c7bb8ecd8fa7d82413 -->

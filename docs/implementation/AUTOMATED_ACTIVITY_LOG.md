@@ -9877,3 +9877,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5936038990:c63ab4ef38b126d865896a28112ff33f6760028c -->
+
+## 2026-12-20T13:03:52.477Z — PR #1773 ready_for_review: docs(tia): checkpoint claim intent and D03 prompt delivery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c63ab4ef38b126d865896a28112ff33f6760028c
+- Base: main
+- Merged: false
+- Merge commit: 93229661827d56795613dcbb225337eb2b40077c
+
+<!-- activity-event:pull_request:ready_for_review:5936038990:c63ab4ef38b126d865896a28112ff33f6760028c -->

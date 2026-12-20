@@ -13597,3 +13597,14 @@
 - `5df87c7ab2c8` test(tia): require source references for intake provenance completeness
 
 <!-- activity-event:push:5df87c7ab2c85dcc5f94b85b425e34880064955d -->
+
+## 2026-12-20T17:54:45.529Z — PR #1787 synchronize: feat(tia): link capability-led intake sources to D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5df87c7ab2c85dcc5f94b85b425e34880064955d
+- Base: main
+- Merged: false
+- Merge commit: 616f5db8a73f83a1b8ab6e54f982c9628f1579c1
+
+<!-- activity-event:pull_request:synchronize:5938887682:5df87c7ab2c85dcc5f94b85b425e34880064955d -->

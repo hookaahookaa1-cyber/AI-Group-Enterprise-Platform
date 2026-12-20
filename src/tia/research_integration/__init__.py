@@ -61,3 +61,14 @@ __all__ = [
 
 from .d03_adapter import D03ResearchAdapterError, D03ResearchApplicationServiceAdapter
 __all__ += ["D03ResearchAdapterError", "D03ResearchApplicationServiceAdapter"]
+
+from .discovery_evidence import (
+    DiscoveryEvidenceLink,
+    DiscoveryEvidenceLinkError,
+    link_discovery_candidates_to_d03_evidence,
+)
+__all__ += [
+    "DiscoveryEvidenceLink",
+    "DiscoveryEvidenceLinkError",
+    "link_discovery_candidates_to_d03_evidence",
+]

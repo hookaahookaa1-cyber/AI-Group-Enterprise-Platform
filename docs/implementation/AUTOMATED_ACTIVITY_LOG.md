@@ -8465,3 +8465,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-innovation-governance-decision-2026-12-20:f3cbafe8c172b5d55ff3d20c646d5a87f8a9848a -->
+
+## 2026-12-20T01:27:04.899Z — PR #1760 opened: docs(governance): propose TIA innovation scoring and experiment policy
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f08571390468a17eb17d748ca5ad93a1f1cdc4a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5930619262:1f08571390468a17eb17d748ca5ad93a1f1cdc4a -->

@@ -1745,7 +1745,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertTrue({
             "tia.rfq.create", "tia.rfq.submit_for_approval",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
-            "tia.risk.review", "tia.report.generate",
+            "tia.analysis.read", "tia.risk.review", "tia.report.generate",
         }.issubset(actions))
 
     def test_initial_discovery_allows_progressive_request_without_commercial_qualification(self):

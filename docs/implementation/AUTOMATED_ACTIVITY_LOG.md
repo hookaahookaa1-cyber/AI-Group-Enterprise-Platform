@@ -12587,3 +12587,14 @@
 - `fc233f2fe4d2` ci(tia): execute intake capability review tests
 
 <!-- activity-event:push:fc233f2fe4d274815ea6621d8b6df51e10a2ff8d -->
+
+## 2026-12-20T16:24:10.378Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc233f2fe4d274815ea6621d8b6df51e10a2ff8d
+- Base: main
+- Merged: false
+- Merge commit: 9ee530bb9c5932ba846f595bbd62d329e5cc2db2
+
+<!-- activity-event:pull_request:synchronize:5936992276:fc233f2fe4d274815ea6621d8b6df51e10a2ff8d -->

@@ -13720,3 +13720,11 @@
 - `cee6754d00de` test(tia): include buyer research planning in operational acceptance
 
 <!-- activity-event:push:cee6754d00de83bdab00346731a2b0a57ece5345 -->
+
+## 2026-12-20T18:00:06.506Z — Push to refs/heads/feat/tia-intake-buyer-research-plan: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e05e1259735` fix(tia): enforce fixed buyer research dependency contract
+
+<!-- activity-event:push:4e05e12597356e7ed74892385785ca8d95250e93 -->

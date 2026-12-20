@@ -446,3 +446,69 @@ def find_capabilities_for_product_service(
             matched.append(assertion)
 
     return tuple(sorted(matched, key=lambda item: item.assertion_id))
+
+
+
+@dataclass(frozen=True, slots=True)
+class ProductServiceCapabilityCandidate:
+    """One exact product-name match joined to an explicitly linked capability claim."""
+
+    identity: ProductServiceIdentity
+    product_match: ProductServiceMatchCandidate
+    capability: CounterpartyCapabilityAssertion
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.identity, ProductServiceIdentity):
+            raise ProductServiceReferenceError("identity must be a ProductServiceIdentity")
+        if not isinstance(self.product_match, ProductServiceMatchCandidate):
+            raise ProductServiceReferenceError("product_match must be a ProductServiceMatchCandidate")
+        if not isinstance(self.capability, CounterpartyCapabilityAssertion):
+            raise ProductServiceReferenceError("capability must be a CounterpartyCapabilityAssertion")
+        if self.product_match.product_service_id != self.identity.product_service_id:
+            raise ProductServiceReferenceError("product match does not reference the supplied identity")
+        if self.capability.product_service_ref != self.identity.product_service_id:
+            raise ProductServiceReferenceError("capability is not explicitly linked to the supplied identity")
+        if self.capability.scope != self.identity.scope:
+            raise ProductServiceReferenceError("capability and product identity exact scopes do not match")
+
+
+def discover_product_capability_candidates(
+    query: str,
+    *,
+    scope: Scope,
+    identities: tuple[ProductServiceIdentity, ...],
+    aliases: tuple[ProductServiceAlias, ...] = (),
+    capabilities: tuple[CounterpartyCapabilityAssertion, ...],
+) -> tuple[ProductServiceCapabilityCandidate, ...]:
+    """Join exact product-name discovery to explicit same-scope capability links.
+
+    Results are discovery candidates only. The capability's original assessment
+    state, evidence references, geography and wording remain intact. No fuzzy
+    matching, supplier qualification, verification, availability or commitment
+    is inferred.
+    """
+    matches = find_exact_product_service_candidates(
+        query, scope=scope, identities=identities, aliases=aliases
+    )
+    identity_by_id = {item.product_service_id: item for item in identities}
+    results: list[ProductServiceCapabilityCandidate] = []
+    for match in matches:
+        identity = identity_by_id[match.product_service_id]
+        linked = find_capabilities_for_product_service(identity, capabilities=capabilities)
+        results.extend(
+            ProductServiceCapabilityCandidate(
+                identity=identity,
+                product_match=match,
+                capability=capability,
+            )
+            for capability in linked
+        )
+    return tuple(
+        sorted(
+            results,
+            key=lambda item: (
+                item.identity.product_service_id,
+                item.capability.assertion_id,
+            ),
+        )
+    )

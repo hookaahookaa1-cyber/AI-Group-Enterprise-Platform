@@ -1,8 +1,8 @@
 """Non-persistent AD-044 intake, assessment and benefits reference records.
 
-The module records evidence and references to canonical owners. It does not create
-an innovation portfolio, choose scoring weights, approve stage gates, authorize
-spend/development/adoption, or store metric observations.
+The module records evidence and the final Owner-approved Model A weights/priority
+rule. It does not calculate a weighted score, classify risks, create an innovation
+portfolio, approve stage gates, authorize spend/development/adoption, or store metrics.
 """
 from __future__ import annotations
 

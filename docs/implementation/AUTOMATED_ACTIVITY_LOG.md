@@ -16615,3 +16615,14 @@
 - `f41998a2b1e8` TIA: persist analysis input provenance in commercial snapshots (#1807)
 
 <!-- activity-event:push:f41998a2b1e8ac5526d36b6728222497acfdf111 -->
+
+## 2026-12-20T23:34:00.399Z — PR #1807 closed: TIA: persist analysis input provenance in commercial snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67ac6f7db818ebc0611f18c25bd9fd66a15b3d03
+- Base: main
+- Merged: true
+- Merge commit: f41998a2b1e8ac5526d36b6728222497acfdf111
+
+<!-- activity-event:pull_request:closed:5942098556:67ac6f7db818ebc0611f18c25bd9fd66a15b3d03 -->

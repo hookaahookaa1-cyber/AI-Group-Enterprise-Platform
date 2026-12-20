@@ -16426,3 +16426,11 @@
 - `944cca3536b2` TIA: record owner approval for persisted analysis provenance
 
 <!-- activity-event:push:944cca3536b233292b309e451dcbba3db1de78a9 -->
+
+## 2026-12-20T23:26:16.266Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7369993945e` TIA: embed input provenance in immutable analysis records
+
+<!-- activity-event:push:d7369993945e0b1cc8b975f5b02b9d41a2740d19 -->

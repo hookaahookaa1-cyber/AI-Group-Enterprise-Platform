@@ -9757,3 +9757,14 @@
 - `89b3c8c65772` docs(d03): define task prompts and synthetic evaluation boundaries
 
 <!-- activity-event:push:89b3c8c65772c4b8af86159ee3a8cb2b4f70ce19 -->
+
+## 2026-12-20T13:00:36.134Z — PR #1772 opened: [Draft] feat(d03): add task-specific prompts and synthetic evaluations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 173867b8904f439a225df8391d6c9a362e09d169
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5936009783:173867b8904f439a225df8391d6c9a362e09d169 -->

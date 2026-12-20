@@ -16838,3 +16838,11 @@
 - `27a9a4ab4495` Test scoped analysis read permission and audit
 
 <!-- activity-event:push:27a9a4ab44952fa305f2ccec77b084bc56f3c59c -->
+
+## 2026-12-20T23:48:23.496Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `facffe8fb0e5` Expose authenticated scoped analysis read route
+
+<!-- activity-event:push:facffe8fb0e5d067cef80e9c40341a74b8e96569 -->

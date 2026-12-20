@@ -11508,3 +11508,11 @@
 - `e1f7e883476e` docs(tia): define read-only evidence review packet boundary
 
 <!-- activity-event:push:e1f7e883476e63281f72bd1649a82eca39fcb808 -->
+
+## 2026-12-20T15:10:30.466Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4bda9301de7a` test(tia): prevent company status from implying claim verification
+
+<!-- activity-event:push:4bda9301de7a32040fe4da8ef75e2b5ad23f2bfb -->

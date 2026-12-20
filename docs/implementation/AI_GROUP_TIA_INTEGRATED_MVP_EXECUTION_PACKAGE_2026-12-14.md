@@ -447,3 +447,73 @@ Merged implementation:
 **Critical routing constraint:** the shipped `DEFAULT_PROMPTS` use `business_confidential` by default. Existing ModelTarget policy forbids FREE-tier targets from `business_confidential` and `restricted` data. The routed registration test confirms the default discovery prompt is rejected; only a separate synthetic `internal` prompt is used for the fake invocation. No shipped prompt classification was changed, and no default TIA role is eligible for Gemini Free today.
 
 Still not configured or authorized: real provider account/project/quota values, active Business-scoped secret grant, verified project/model Free-tier eligibility and production readiness callback. No live key, live provider call, real data transfer, paid fallback or production composition has occurred. The next work is to define the exact target/readiness configuration only after those prerequisites are evidenced. W0/W1/#521, TIA #455 and the wider DB2-L/#1358 remain open; no launch acceptance is implied.
+
+
+---
+
+## Operational MVP reality check and execution reorientation — 20 December 2026
+
+**Purpose:** distinguish the approved semi-production MVP target from what is actually operational today, and prevent further progress reporting from treating domain models, fake-provider tests or planning-only workflows as live commercial capability.
+
+### 1. Target remains unchanged
+
+The intended MVP is a **controlled, semi-production operating slice** that uses eligible external free-tier integrations first, preserves a path to later trial/paid tiers only through separate approval, and demonstrates a real TIA commercial workflow. It is not satisfied by provider-neutral interfaces, synthetic tests or a repository that merely contains adapters.
+
+This note does not authorize any specific provider account, credential, secret grant, external data transfer, paid usage, production deployment or release. Existing Owner-reserved decisions and W0–W7 gates remain in force.
+
+### 2. Evidence-based status at main `228c7a58de5d6b9ec51a654a013e0bb0c20e0369`
+
+| Capability | Implemented evidence | What is still not demonstrated |
+|---|---|---|
+| Gemini Free model adapter | Concrete Gemini Interactions adapter, provider-neutral registration and JIT secret decorator are in the repository with deterministic fake-transport tests | No authorized live provider account/project/quota binding, active secret grant, live provider invocation or production composition |
+| Free-tier data eligibility | Model policy rejects FREE targets for BUSINESS_CONFIDENTIAL and RESTRICTED data; tests preserve that restriction | Default TIA prompts are BUSINESS_CONFIDENTIAL and therefore are not eligible for Gemini Free. Only a separately classified PUBLIC/INTERNAL synthetic prompt has been exercised |
+| TIA commercial intake | WP-1 product identity, WP-2 capability assertions and WP-3 capability-led intake/review domain models exist | Several of these compositions are pure in-memory domain paths; no complete persistent manufacturer registration/update journey is proven |
+| Buyer research | Four-layer planning-only buyer research plan exists for explicit supplier-led signals | Plans remain blocked; tasks are DRAFT/non-executable; no D03 source IDs are selected and no external buyer research is performed |
+| Research evidence | Exact-source D03 provenance adapters exist for discovery candidates, capability evidence and intake source evidence | They consume an authorized D03 page; they do not themselves select sources, retrieve websites, crawl, search or verify a supplier |
+| Persistence and runtime | PostgreSQL repositories/migrations and durable task/claim/supervisor components exist in bounded areas | No complete accepted TIA runtime composition/cutover or production recovery proof; W1 #521 and DB2-L #1358 remain open |
+| Production control | Reference identity, authorization, audit, approval and recovery contracts/tests exist | TIA production issue #455 remains open; production database, workload credential lifecycle, durable audit anchoring, provider receipt trust and recovery operations are not accepted |
+
+**Interpretation:** the current repository is a substantial reference implementation and domain/test foundation. It is not yet the agreed semi-production MVP. “Adapter implemented”, “planning completed”, “test passed” and “production integration operational” must be reported as different states.
+
+### 3. Mandatory free-tier constraint
+
+Free-tier use is a cost strategy, not an exemption from data classification, authorization, reliability or provider terms.
+
+- Gemini Free is currently eligible only for explicitly permitted PUBLIC/INTERNAL tasks under the existing model policy; BUSINESS_CONFIDENTIAL and RESTRICTED remain prohibited.
+- Do not downgrade or relabel real commercial records to make them eligible for a free model.
+- No paid fallback or automatic billing.
+- Use public or synthetic data for any initial external-provider proof until the applicable data-transfer and secret grants are explicitly authorized.
+- A successful fake-transport test is not a live integration test.
+
+### 4. Execution reorientation: prioritize one real vertical slice
+
+The next engineering priority is to compose existing components into one bounded, observable commercial journey, not to add more isolated domain models.
+
+**Proposed vertical-slice sequence (within existing approved workstreams):**
+
+1. **Intake:** accept one explicit TradeRequest or supplier-led TIAIntakeSignal and exact WP-1 product identity; preserve unknown fields and hypotheses.
+2. **Research execution:** use the accepted D03 source-selection/retrieval contract and an authorized free-tier/public source integration; capture exact source URLs, timestamps, page completeness and source status.
+3. **Evidence review:** connect source evidence to the exact candidate, product/capability claim and scope; preserve contradictions, missing evidence and stale claims.
+4. **Commercial output:** produce a reviewable buyer/supplier shortlist and a structured report that distinguishes lead, potential interest, documented demand, verified request and actual order.
+5. **Continuity:** persist the case and its task/evidence states through the accepted TIA/Foundation stores, support restart/resume and preserve audit/idempotency/unknown-outcome semantics.
+6. **Human decision:** present qualification gaps, technical-fit limitations and risks for human disposition. No automatic outreach, quote, bid or commitment.
+
+The fourth GRP manufacturer fixture is a parallel synthetic test of supplier-led intake and buyer-plan composition only; it does not claim this vertical slice is operational.
+
+### 5. Stop/go criteria for calling the MVP semi-production
+
+Do not use the label “semi-production MVP” until there is exact-head evidence of all applicable items below:
+
+- At least one authorized external free-tier integration has completed a real, non-billable or explicitly free-tier invocation through the actual TIA runtime—not only a fake transport.
+- The integration is bound to the correct requester Business, provider project/quota scope and logical secret reference, with least-privilege JIT secret access and redaction.
+- At least one complete public/synthetic commercial research case has run through intake, source retrieval, evidence capture/review and a human-reviewable output.
+- The case is durably persisted, restartable and resumable without duplicate or blind replay.
+- Provider quota/rate-limit, timeout/unknown outcome, source failure, missing evidence and partial-result behavior are observable and tested.
+- The data classification and purpose of every external transfer are explicit; no BUSINESS_CONFIDENTIAL or RESTRICTED data is sent to a Free target.
+- The applicable W1, D03, D05, DB2-L and TIA production controls are accepted for the specific environment and activity.
+
+Until these conditions are met, report the state as **reference implementation / non-production integration testing / planning-only**, as applicable.
+
+### 6. Management rule
+
+Pause new domain-only increments unless they close a demonstrated vertical-slice gap or a material correctness/security issue. Keep the original three trade scenarios on their current acceptance path and use the GRP manufacturer scenario as a parallel fourth fixture. Report progress by demonstrated operating capability and exact evidence, not PR count, document count or unit-test volume.

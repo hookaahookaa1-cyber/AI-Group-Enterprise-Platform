@@ -55,7 +55,7 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
         values.update(changes)
         return BenchmarkMetricObservation(**values)
 
-    def run(self, **changes):
+    def make_run(self, **changes):
         values = dict(
             run_id="BRUN-001", benchmark_id="BENCH-001", benchmark_version=2,
             scope=self.scope, subject_type=BenchmarkSubjectType.WORKFLOW,
@@ -111,36 +111,36 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
             self.observation(evidence_refs=())
 
     def test_run_requires_authorization_reference_and_reproducibility_metadata(self):
-        record = self.run()
+        record = self.make_run()
         self.assertEqual(record.subject_type, BenchmarkSubjectType.WORKFLOW)
         self.assertFalse(record.authorization_verified)
         with self.assertRaises(ValueError):
-            self.run(execution_authorization_ref="")
+            self.make_run(execution_authorization_ref="")
         with self.assertRaises(ValueError):
-            self.run(dataset_snapshot_refs=())
+            self.make_run(dataset_snapshot_refs=())
         with self.assertRaises(ValueError):
-            self.run(method_snapshot_ref="")
+            self.make_run(method_snapshot_ref="")
         with self.assertRaises(ValueError):
-            self.run(environment_fingerprint="")
+            self.make_run(environment_fingerprint="")
 
     def test_run_rejects_scope_time_duplicate_metric_and_mutable_evidence(self):
         with self.assertRaises(ValueError):
-            self.run(scope="BUS-001")
+            self.make_run(scope="BUS-001")
         with self.assertRaises(ValueError):
-            self.run(completed_at=self.started.replace(hour=8))
+            self.make_run(completed_at=self.started.replace(hour=8))
         with self.assertRaises(ValueError):
-            self.run(metric_observations=(self.observation(), self.observation()))
+            self.make_run(metric_observations=(self.observation(), self.observation()))
         with self.assertRaises(ValueError):
-            self.run(metric_ids=("evidence_discipline", "structured_validity"))
+            self.make_run(metric_ids=("evidence_discipline", "structured_validity"))
         with self.assertRaises(ValueError):
-            self.run(evidence_refs=["EVD-1"])
+            self.make_run(evidence_refs=["EVD-1"])
 
     def test_required_independent_review_is_enforced(self):
         with self.assertRaises(ValueError):
-            self.run(independent_review_required=True)
+            self.make_run(independent_review_required=True)
         with self.assertRaises(ValueError):
-            self.run(reviewed_by="EMP-EXECUTOR", reviewed_at=self.completed)
-        reviewed = self.run(
+            self.make_run(reviewed_by="EMP-EXECUTOR", reviewed_at=self.completed)
+        reviewed = self.make_run(
             independent_review_required=True, reviewed_by="EMP-REVIEWER",
             reviewed_at=self.completed,
         )

@@ -10,6 +10,7 @@ from .models import (
     ProductServiceLifecycleState,
     ProductServiceMatchBasis,
     ProductServiceMatchCandidate,
+    ProductServiceCapabilityCandidate,
     ProductServiceReferenceError,
     SpecificationAttribute,
     SpecificationRevision,
@@ -17,6 +18,7 @@ from .models import (
     validate_product_service_references,
     find_exact_product_service_candidates,
     find_capabilities_for_product_service,
+    discover_product_capability_candidates,
 )
 
 __all__ = [
@@ -29,6 +31,7 @@ __all__ = [
     "ProductServiceLifecycleState",
     "ProductServiceMatchBasis",
     "ProductServiceMatchCandidate",
+    "ProductServiceCapabilityCandidate",
     "ProductServiceReferenceError",
     "SpecificationAttribute",
     "SpecificationRevision",
@@ -36,4 +39,5 @@ __all__ = [
     "validate_product_service_references",
     "find_exact_product_service_candidates",
     "find_capabilities_for_product_service",
+    "discover_product_capability_candidates",
 ]

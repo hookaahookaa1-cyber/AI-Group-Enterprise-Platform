@@ -13138,3 +13138,14 @@
 - `dc1646e8a104` ci(tia): explicitly watch intake commercial review tests
 
 <!-- activity-event:push:dc1646e8a1041eced0428aca6ec85178cc8d80fe -->
+
+## 2026-12-20T17:43:42.123Z — PR #1785 synchronize: feat(tia): compose capability-led intake commercial review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc1646e8a1041eced0428aca6ec85178cc8d80fe
+- Base: main
+- Merged: false
+- Merge commit: d221d2f32d0afb5da481a9c90d22b906f9e7ae03
+
+<!-- activity-event:pull_request:synchronize:5938784828:dc1646e8a1041eced0428aca6ec85178cc8d80fe -->

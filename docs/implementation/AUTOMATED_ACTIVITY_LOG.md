@@ -14240,3 +14240,11 @@
 - Merge commit: 7bc8dcf42cfb201212bc32f588b1a37a0014ea6c
 
 <!-- activity-event:pull_request:opened:5939490159:d8a32d20d319dd856a3c5a660ed01550d90f0e7f -->
+
+## 2026-12-20T18:55:02.645Z — Push to refs/heads/tia/d03-retrieval-mode-fail-closed-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b96f6f2e2f05` TIA: export fail-closed D03 retrieval policy guard
+
+<!-- activity-event:push:b96f6f2e2f054259b755f767f52fb1e8af37f7a3 -->

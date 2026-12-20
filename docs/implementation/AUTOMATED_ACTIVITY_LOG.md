@@ -12855,3 +12855,14 @@
 - `29b9cb46c0a3` ci(tia): include D03 provenance tests in acceptance suite
 
 <!-- activity-event:push:29b9cb46c0a3018722d121d29f51b1196a3386bf -->
+
+## 2026-12-20T17:36:27.164Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 29b9cb46c0a3018722d121d29f51b1196a3386bf
+- Base: main
+- Merged: false
+- Merge commit: 76d6805c4ef2c13ea722ae8c6b94ea491a28f3d7
+
+<!-- activity-event:pull_request:synchronize:5936992276:29b9cb46c0a3018722d121d29f51b1196a3386bf -->

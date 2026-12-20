@@ -8305,3 +8305,11 @@
 - `92d903e2650d` test(research): cover innovation intake and benefits records
 
 <!-- activity-event:push:92d903e2650da68bf6052b9b7374aab8c564fdbe -->
+
+## 2026-12-20T01:20:09.547Z — Push to refs/heads/feat/d03-benchmark-innovation-intake-domain-2026-12-20: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e98a20ad562` feat(research): export benchmark and innovation intake references
+
+<!-- activity-event:push:0e98a20ad562ccba62e70447e5ca01af37ad8cf9 -->

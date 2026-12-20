@@ -14844,3 +14844,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50668834834:1:skipped -->
+
+## 2026-12-20T19:20:49.796Z — PR #1795 ready_for_review: D03: persist and govern source retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 999ceee5fddff5aeab6b248be0b30c12696a2fa6
+- Base: main
+- Merged: false
+- Merge commit: 35d77e21903a3c3fb839ef51e8c0cd6e3377900a
+
+<!-- activity-event:pull_request:ready_for_review:5939733819:999ceee5fddff5aeab6b248be0b30c12696a2fa6 -->

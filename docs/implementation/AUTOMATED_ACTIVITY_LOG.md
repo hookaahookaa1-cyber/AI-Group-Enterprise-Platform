@@ -16482,3 +16482,11 @@
 - `5c4edddaf6aa` TIA: pass provenance through authorized analysis facade
 
 <!-- activity-event:push:5c4edddaf6aacd57d583730b141f0f1e091e0e7f -->
+
+## 2026-12-20T23:27:19.361Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed36ce3ac40b` TIA: accept scoped analysis provenance through authenticated API
+
+<!-- activity-event:push:ed36ce3ac40b93a3d1d85cd1bddaab18a1e38429 -->

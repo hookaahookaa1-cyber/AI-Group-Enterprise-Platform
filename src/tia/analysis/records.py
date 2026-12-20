@@ -63,7 +63,9 @@ class CommercialAnalysisRecord:
             for evidence_id in snapshot.offer_source_evidence_ids
         ):
             raise ValueError("Offer source evidence references must be non-empty strings")
-        from tia.provenance.models import AnalysisInputProvenance
+        from tia.provenance.models import (
+            AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
+        )
         if not isinstance(self.input_provenance, tuple) or any(
             not isinstance(item, AnalysisInputProvenance) for item in self.input_provenance
         ):
@@ -80,6 +82,42 @@ class CommercialAnalysisRecord:
                 raise ValueError("Analysis input provenance must match the exact analysis ID and scope")
             if item.offer_id not in snapshot_ids_set:
                 raise ValueError("Analysis input provenance must reference an offer in this analysis")
+            snapshot = next(value for value in self.scenario_snapshots if value.offer_id == item.offer_id)
+            is_value = item.value_state in {
+                AnalysisInputValueState.SOURCE_STATED, AnalysisInputValueState.ASSUMPTION,
+            }
+            if item.input_kind == AnalysisInputKind.FX_RATE:
+                if item.input_key == "offer_fx_rate_to_base":
+                    expected_value, expected_currency = snapshot.offer_fx_rate_to_base, snapshot.offer_currency
+                elif item.input_key == "selling_price_fx_rate_to_base":
+                    expected_value, expected_currency = snapshot.selling_price_fx_rate_to_base, snapshot.selling_price_currency
+                elif item.input_key.startswith("component_fx_rate_to_base:"):
+                    component_key = item.input_key.split(":", 1)[1]
+                    component = next((value for value in snapshot.cost_components if value.key == component_key), None)
+                    expected_value = None if component is None else str(component.fx_rate_to_base)
+                    expected_currency = None if component is None else component.currency
+                else:
+                    raise ValueError("Unknown FX provenance input_key")
+                if is_value:
+                    if expected_value is None or item.value_text != str(expected_value):
+                        raise ValueError("FX provenance value must match the exact analysis snapshot")
+                    if item.currency != expected_currency or item.base_currency != self.base_currency:
+                        raise ValueError("FX provenance currency pair must match the exact analysis snapshot")
+                elif expected_value is not None:
+                    raise ValueError("FX provenance cannot be UNKNOWN/NOT_APPLICABLE when snapshot has a value")
+            else:
+                component = next((value for value in snapshot.cost_components if value.key == item.input_key), None)
+                if is_value:
+                    if component is None or item.value_text != str(component.amount_per_tonne):
+                        raise ValueError("Cost provenance value must match the exact analysis snapshot")
+                    if item.currency != component.currency or item.base_currency != self.base_currency or item.unit != "per_tonne":
+                        raise ValueError("Cost provenance units/currency must match the exact analysis snapshot")
+                elif component is not None:
+                    raise ValueError("Cost provenance cannot be UNKNOWN/NOT_APPLICABLE when snapshot has a value")
+                elif item.value_state == AnalysisInputValueState.UNKNOWN and item.input_key not in snapshot.required_component_keys:
+                    raise ValueError("UNKNOWN provenance must reference a required missing cost component")
+                elif item.value_state == AnalysisInputValueState.NOT_APPLICABLE and item.input_key in snapshot.required_component_keys:
+                    raise ValueError("A required cost component cannot be marked NOT_APPLICABLE")
         expected_complete = all(item.status == LandedCostStatus.COMPLETE for item in self.results)
         if self.ranking_complete != expected_complete:
             raise ValueError("ranking_complete must reflect completeness of all offer results")

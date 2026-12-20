@@ -10937,3 +10937,11 @@
 - Merge commit: 66c54fccf517c1d96c7e0e2ba6a736711ae6ea6c
 
 <!-- activity-event:pull_request:synchronize:5936992276:18cedf02873d0c70eef62a2c57d2d9a3ddfae2eb -->
+
+## 2026-12-20T14:46:26.745Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bb492a557f15` feat(tia): export exact product candidate matching
+
+<!-- activity-event:push:bb492a557f157d89386c414feabb41c34172760a -->

@@ -9961,3 +9961,11 @@
 - `ce14fb47b0dc` fix(tia): serialize concurrent supervisor cursor creation
 
 <!-- activity-event:push:ce14fb47b0dc2a8ec8f46841d42f813ed28f0ab7 -->
+
+## 2026-12-20T13:05:45.481Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f980c7dacc3c` feat(tia): pass restart-stable supervisor identity from worker launcher
+
+<!-- activity-event:push:f980c7dacc3c73f9d8a78298b666662769329550 -->

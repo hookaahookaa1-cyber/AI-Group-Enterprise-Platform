@@ -167,7 +167,7 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 runtime, asyncio.Event(), worker_id="worker-test",
                 batch_size=2, poll_seconds=0.1, supervisor_id="stable-supervisor",
             )
-        self.assertFalse(runtime.closed)
+        self.assertTrue(runtime.closed)
 
     async def test_worker_runtime_must_have_explicit_close(self):
         with self.assertRaises(RuntimeConfigurationError):

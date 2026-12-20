@@ -11832,3 +11832,13 @@
 - Merge commit: f43c3860ea16b8955ab38ea5c2c74fe5b4228a66
 
 <!-- activity-event:pull_request:edited:5936992276:d5842b280517d498c2d4ebe36a2182d570de787b -->
+
+## 2026-12-20T15:14:30.557Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7889149337
+- First line: Added a request-scoped lead bridge to PR #1781: existing TIA DiscoveryCandidate records can now be attached to an exact ProductServiceIdentity match from the same TradeRequest and exact Group/Business scope. The packet preserves the origina
+
+<!-- activity-event:comment:7889149337 -->

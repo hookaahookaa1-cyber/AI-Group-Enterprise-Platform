@@ -11688,3 +11688,14 @@
 - `17ac8c5caa50` docs(tia): describe request-level evidence packet composition
 
 <!-- activity-event:push:17ac8c5caa50078bfdd87309eeb79dc322fbce79 -->
+
+## 2026-12-20T15:11:32.508Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 17ac8c5caa50078bfdd87309eeb79dc322fbce79
+- Base: main
+- Merged: false
+- Merge commit: 1711f0295857cc6540b266ababd58f7382924477
+
+<!-- activity-event:pull_request:synchronize:5936992276:17ac8c5caa50078bfdd87309eeb79dc322fbce79 -->

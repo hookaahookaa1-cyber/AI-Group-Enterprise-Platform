@@ -10,8 +10,6 @@ on:
     paths:
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
       - "src/tia/products/**"
-      - "src/tia/products/**"
-      - "src/tia/products/**"
       - "src/tia/requests/**"
       - "src/tia/commercial_context/**"
       - "src/tia/capabilities/**"
@@ -25,7 +23,6 @@ on:
       - "tests/test_tia_products.py"
       - "src/ai_group_api/tia_requests.py"
       - "src/ai_group_api/tia_reporting.py"
-      - "tests/test_tia_products.py"
       - "tests/test_tia_trade_requests.py"
       - "tests/test_tia_commercial_context.py"
       - "tests/test_tia_capabilities.py"
@@ -48,6 +45,7 @@ on:
       - ci/tia-operational-acceptance-tests
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
+      - "src/tia/products/**"
       - "src/tia/requests/**"
       - "src/tia/commercial_context/**"
       - "src/tia/capabilities/**"

@@ -13308,3 +13308,14 @@
 - `de49e9b14094` test(tia): run capability D03 provenance contract tests
 
 <!-- activity-event:push:de49e9b14094c8cc59d02742d4e9e1147ba24260 -->
+
+## 2026-12-20T17:47:27.754Z — PR #1786 opened: feat(tia): link capability claims to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: de49e9b14094c8cc59d02742d4e9e1147ba24260
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5938828789:de49e9b14094c8cc59d02742d4e9e1147ba24260 -->

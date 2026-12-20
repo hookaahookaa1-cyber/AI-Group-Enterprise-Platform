@@ -194,3 +194,19 @@ Distinguish designed, implemented, tested, merged, operationally accepted and pr
 - RDI-IMP-009 remains INCOMPLETE: no dashboard, AD-041 integration, calibration calculation or operational acceptance was implemented.
 - Next dependency: locate/establish the canonical AD-041 metric definition, observation, semantic aggregation, reporting and authorization contracts; only then design a read-only D03 dashboard projection.
 - No new permission, data access, cross-company aggregation, provider, spend, production deployment or publication was authorized. W0 #510, W1 #521, DB2-L #1358, production #455 and model routing #417 remain separate open gates.
+
+
+## 13. AD-041 / D03 source component readiness inventory merged — 20 December 2026
+
+- PR #1778 merged: documentation commit `e02636cf25bc378a377fb4f3889f4f0af4fba7dc`; merge commit/current main `c2df51f4c541c5883a0ed86af8358b2b252aaf36`.
+- Added `docs/implementation/AD041_D03_SOURCE_COMPONENT_READINESS_AND_INTEGRATION_BOUNDARY_2026-12-20.md`.
+- Inventory confirms existing source-domain assets: D03 Research Intelligence scoped records/repository/service; synthetic-only TIA model evaluation harness and append-only SQLite report store; D01 exact-scope task-performance snapshots and operational reports; AD-044 non-persistent benchmark run/observation references.
+- Critical security finding: `SQLiteModelEvaluationReportStore` itself has no trusted request context, Foundation Scope or scope-aware list authorization. It must not be exposed directly to a dashboard or cross-company read. Any future integration must use an authorized source-domain read boundary and canonical exact-scope controls.
+- Model-evaluation harness enforces synthetic benchmark cases. Its default thresholds are harness-specific and are not Owner-approved enterprise targets or production release criteria.
+- The D03 research service already has trusted-context, exact-scope permission, lifecycle and audit checks; research reports/findings/evidence remain D03-owned source artifacts.
+- AD-041 remains the missing canonical metric-definition/observation/aggregation/semantic BI/report authorization contract. No duplicate KPI store or D03 analytics service was created.
+- PR #1778 was documentation-only (one file, 85 additions). No code tests apply; PR-head workflow query returned no runs and no combined status entries. No CI pass is claimed.
+- RDI-IMP-009 remains INCOMPLETE: no AD-041 registry integration, dashboard, cross-company aggregation, calibration calculation or operational acceptance.
+- Next dependency: locate/establish canonical AD-041 definitions, observation schema, semantic aggregation, correction/versioning and permission-aware read/report contract; then map authorized source adapters and conformance tests.
+- Main branch protection was reported disabled by GitHub at this checkpoint; merge was performed only after the PR was mergeable. This is not evidence of CI or independent review.
+- No production data access, new permission, provider, spend, deployment or publication was authorized. W0 #510, W1 #521, DB2-L #1358, production #455 and model routing #417 remain open.

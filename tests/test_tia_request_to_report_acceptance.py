@@ -25,6 +25,7 @@ from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpa
 from tia.discovery import CandidateSeed, DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
 from tia.offers import Offer, OfferIntakeService, OfferQualitySpec, SQLiteOfferRepository
+from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
 from tia.outreach import RFQDraft, RFQStatus, SQLiteRFQRepository
 from tia.reporting import SQLiteTIAReportRepository, TIAReportService
 from tia.requests import (

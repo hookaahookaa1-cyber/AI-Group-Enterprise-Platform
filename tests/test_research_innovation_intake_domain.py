@@ -7,7 +7,7 @@ from group_foundation.models import Scope
 from group_operating_systems.research.innovation_intake import (
     BaselineAvailability, InnovationAssessmentRecord, InnovationBenefitMeasurementPlan,
     InnovationCriterionAssessment, InnovationIntakeRecord, InnovationIntakeSource,
-    InnovationIntakeStatus, InnovationStage, InnovationStageGateEvidence,
+    InnovationIntakeStatus, InnovationStage, InnovationStageGateEvidence, StageGateEvidenceReadiness,
     InnovationScoringCriterion, MODEL_A_WEIGHTS, MODEL_A_PRIORITY_THRESHOLD,
     CriticalRiskStatus, InnovationPriorityDisposition, determine_innovation_priority,
 )
@@ -135,6 +135,39 @@ class InnovationIntakeDomainTests(unittest.TestCase):
         )
         self.assertTrue(complete.evidence_complete)
         self.assertFalse(complete.gate_approved)
+
+    def test_stage_gate_readiness_distinguishes_evidence_gaps_from_authority_review(self):
+        incomplete = self.gate()
+        self.assertEqual(incomplete.missing_evidence_refs, ("EVD-MARKET-001",))
+        self.assertEqual(
+            incomplete.evidence_readiness,
+            StageGateEvidenceReadiness.MISSING_EVIDENCE_AND_QUESTIONS,
+        )
+        no_questions = self.gate(unresolved_questions=())
+        self.assertEqual(
+            no_questions.evidence_readiness,
+            StageGateEvidenceReadiness.MISSING_EVIDENCE,
+        )
+        questions_only = self.gate(
+            supplied_evidence_refs=("EVD-NEED-001", "EVD-MARKET-001"),
+        )
+        self.assertEqual(
+            questions_only.evidence_readiness,
+            StageGateEvidenceReadiness.UNRESOLVED_QUESTIONS,
+        )
+        ready = self.gate(
+            supplied_evidence_refs=("EVD-NEED-001", "EVD-MARKET-001"),
+            unresolved_questions=(),
+        )
+        self.assertEqual(
+            ready.evidence_readiness,
+            StageGateEvidenceReadiness.READY_FOR_AUTHORITY_REVIEW,
+        )
+        self.assertTrue(ready.evidence_complete)
+        self.assertFalse(ready.gate_approved)
+        # Risk, finance and legal/IP references are evidence pointers, not clearance.
+        self.assertEqual(ready.risk_refs, ("AD016-RISK-001",))
+        self.assertFalse(ready.gate_approved)
 
     def test_stage_gate_decision_reference_requires_owner_reference(self):
         with self.assertRaises(ValueError):

@@ -26,11 +26,12 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.connection = psycopg.connect(DSN)
-        for name in ("tia_agent_task_attempt_events", "tia_agent_tasks"):
+        for name in ("tia_agent_claim_intents", "tia_agent_task_attempt_events", "tia_agent_tasks"):
             with cls.connection.cursor() as cur:
                 cur.execute(f"DROP TABLE IF EXISTS {name} CASCADE")
         with cls.connection.cursor() as cur:
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
+            cur.execute(Path("db/migrations/tia/0017_create_tia_agent_claim_intents.sql").read_text())
         cls.connection.commit()
         cls.store = PostgreSQLAgentTaskStore(cls.connection, lease_seconds=20, max_attempts=2)
         cls.now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
@@ -47,6 +48,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS tia_agent_claim_intents CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation()")
@@ -55,7 +57,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
 
     def setUp(self):
         with self.connection.cursor() as cur:
-            cur.execute("TRUNCATE tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
+            cur.execute("TRUNCATE tia_agent_claim_intents,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
         self.connection.commit()
 
     def _result(self, task=None):
@@ -175,6 +177,74 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             [event.event_type for event in events],
             ["claimed", "lease_expired_outcome_unknown"],
         )
+
+    def test_claim_intent_recovers_exact_lease_after_commit_ack_loss(self):
+        self.store.enqueue(self.task, now=self.now)
+        self.assertEqual(
+            self.store.prepare_claim_intent("claim-intent-001", now=self.now),
+            "PENDING",
+        )
+
+        class LostAckConnection:
+            def __init__(self, connection):
+                self._connection = connection
+                self.info = connection.info
+
+            def cursor(self, *args, **kwargs):
+                return self._connection.cursor(*args, **kwargs)
+
+            @contextmanager
+            def transaction(self):
+                with self._connection.transaction():
+                    yield
+                raise psycopg.OperationalError("simulated claim-intent COMMIT acknowledgement loss")
+
+        uncertain = PostgreSQLAgentTaskStore(
+            LostAckConnection(self.connection), lease_seconds=20, max_attempts=2,
+        )
+        with self.assertRaisesRegex(psycopg.OperationalError, "claim-intent COMMIT acknowledgement"):
+            uncertain.claim(now=self.now, claim_intent_id="claim-intent-001")
+
+        self.assertEqual(0, self.connection.info.transaction_status)
+        receipt = self.connection.execute(
+            """SELECT state,task_id,attempt_id,fencing_generation
+               FROM tia_agent_claim_intents WHERE claim_intent_id=%s""",
+            ("claim-intent-001",),
+        ).fetchone()
+        self.assertEqual(receipt[0], "CLAIMED")
+        self.assertEqual(receipt[1], self.task.task_id)
+        self.assertTrue(receipt[2])
+        self.assertEqual(receipt[3], 1)
+        self.connection.commit()
+
+        recovered = self.store.claim(now=self.now + timedelta(seconds=1),
+                                     claim_intent_id="claim-intent-001")
+        self.assertEqual(len(recovered), 1)
+        self.assertEqual(recovered[0].task.task_id, self.task.task_id)
+        self.assertEqual(recovered[0].attempt_id, receipt[2])
+        self.assertEqual(recovered[0].fencing_generation, receipt[3])
+        self.assertTrue(recovered[0].claim_token)
+        self.assertEqual(
+            self.store.list_attempt_events(self.task.task_id),
+            self.store.list_attempt_events(self.task.task_id),
+        )
+        self.assertEqual(
+            len([e for e in self.store.list_attempt_events(self.task.task_id) if e.event_type == "claimed"]),
+            1,
+        )
+
+        with self.assertRaisesRegex(AgentTaskLeaseError, "UNKNOWN"):
+            self.store.claim(now=self.now + timedelta(seconds=22),
+                             claim_intent_id="claim-intent-001")
+        self.assertEqual(
+            self.store.get(self.task.task_id).state,
+            StoredTaskState.NEEDS_REVIEW,
+        )
+
+    def test_claim_intent_id_cannot_be_rebound_to_another_worker(self):
+        self.store.prepare_claim_intent("claim-intent-worker", worker_id="EMP-1", now=self.now)
+        with self.assertRaises(AgentTaskConflict):
+            self.store.prepare_claim_intent("claim-intent-worker", worker_id="EMP-2", now=self.now)
 
     def test_expired_lease_moves_to_review_not_pending(self):
         self.store.enqueue(self.task, now=self.now)

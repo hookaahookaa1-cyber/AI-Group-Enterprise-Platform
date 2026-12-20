@@ -13319,3 +13319,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5938828789:de49e9b14094c8cc59d02742d4e9e1147ba24260 -->
+
+## 2026-12-20T17:47:44.229Z — Push to refs/heads/feat/tia-capability-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a2e0a09f00e` ci(tia): run capability D03 provenance tests on branch
+
+<!-- activity-event:push:0a2e0a09f00e51022833fdc39de7c4da39514ee4 -->

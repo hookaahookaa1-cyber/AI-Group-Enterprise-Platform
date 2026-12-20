@@ -246,7 +246,7 @@ class PostgreSQLAgentTaskStore:
                 if (
                     task is None or task[0] != StoredTaskState.IN_PROGRESS.value
                     or task[1] != intent[3] or task[2] is None or task[2] <= instant
-                    or task[3] != intent[4] or task[4] != intent[5]
+                    or task[3] != intent[4] or task[4] != intent[5] or task[2] != intent[6]
                 ):
                     raise AgentTaskLeaseError("claim intent lease is no longer current; outcome is UNKNOWN")
                 cur.execute(
@@ -298,7 +298,7 @@ class PostgreSQLAgentTaskStore:
                             claimed is None or claimed[1] != StoredTaskState.IN_PROGRESS.value
                             or claimed[3] is None or claimed[3] <= instant
                             or claimed[4] != intent[5] or claimed[6] != intent[4]
-                            or claimed[7] != intent[3]
+                            or claimed[7] != intent[3] or claimed[3] != intent[6]
                         ):
                             raise AgentTaskLeaseError("claim intent outcome is UNKNOWN; lease is no longer recoverable")
                         task_raw = claimed[0] if isinstance(claimed[0], dict) else json.loads(claimed[0])

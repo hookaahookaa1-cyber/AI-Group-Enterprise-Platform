@@ -15666,3 +15666,14 @@
 - Merge commit: c49274a48b597c545d5cc3f73e455a30774d1010
 
 <!-- activity-event:pull_request:ready_for_review:5940038883:53fbbf654c0c5dde736198a44ce80b63ac2d91ec -->
+
+## 2026-12-20T19:51:40.287Z — PR #1799 opened: TIA: require D03 grant for governed website provider inspection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 53fbbf654c0c5dde736198a44ce80b63ac2d91ec
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5940038883:53fbbf654c0c5dde736198a44ce80b63ac2d91ec -->

@@ -4,7 +4,7 @@
 CREATE TABLE tia_agent_claim_intents (
     claim_intent_id TEXT PRIMARY KEY,
     worker_id TEXT NULL,
-    state TEXT NOT NULL CHECK (state IN ('PENDING','CLAIMED')),
+    state TEXT NOT NULL CHECK (state IN ('PENDING','CLAIMED','ACKNOWLEDGED')),
     task_id TEXT NULL REFERENCES tia_agent_tasks(task_id),
     claim_token TEXT NULL,
     attempt_id TEXT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE tia_agent_claim_intents (
         (state = 'PENDING' AND task_id IS NULL AND claim_token IS NULL
          AND attempt_id IS NULL AND fencing_generation IS NULL AND lease_expires_at IS NULL)
         OR
-        (state = 'CLAIMED' AND task_id IS NOT NULL AND claim_token IS NOT NULL
+        (state IN ('CLAIMED','ACKNOWLEDGED') AND task_id IS NOT NULL AND claim_token IS NOT NULL
          AND attempt_id IS NOT NULL AND fencing_generation IS NOT NULL AND lease_expires_at IS NOT NULL)
     )
 );

@@ -16653,3 +16653,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5942162582:a4b97435b228de489b97601cf17148c8be3dfb25 -->
+
+## 2026-12-20T23:35:05.227Z — Push to refs/heads/tia/e2e-analysis-provenance-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `761d443b8838` TIA: verify unknown required cost remains explicit in provenance
+
+<!-- activity-event:push:761d443b88389b67be094184790c9ee085566331 -->

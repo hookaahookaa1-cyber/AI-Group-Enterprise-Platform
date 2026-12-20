@@ -785,6 +785,22 @@ class ProvenanceCoverageTests(unittest.TestCase):
                 evidence,
             )
 
+    def test_analysis_provenance_rejects_mismatched_named_component_kind(self):
+        evidence = (
+            sample_evidence("EV-COST"),
+            sample_evidence("EV-FX"),
+            sample_evidence("EV-COMP-FX"),
+        )
+        records = self._analysis_provenance_records()
+        mismatched = (
+            replace(records[0], input_kind=AnalysisInputKind.INSURANCE),
+            *records[1:],
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_provenance_coverage(
+                sample_analysis_record(), mismatched, evidence
+            )
+
     def test_analysis_provenance_coverage_rejects_reused_record_id(self):
         evidence = (
             sample_evidence("EV-COST"),

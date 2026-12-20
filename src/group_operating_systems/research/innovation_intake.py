@@ -37,6 +37,13 @@ class InnovationStage(StrEnum):
     DEVELOPMENT = "development"
     ADOPTION = "adoption"
 
+class StageGateEvidenceReadiness(StrEnum):
+    MISSING_EVIDENCE_AND_QUESTIONS = "missing_evidence_and_questions"
+    MISSING_EVIDENCE = "missing_evidence"
+    UNRESOLVED_QUESTIONS = "unresolved_questions"
+    READY_FOR_AUTHORITY_REVIEW = "ready_for_authority_review"
+
+
 
 class BaselineAvailability(StrEnum):
     AVAILABLE = "available"
@@ -256,8 +263,27 @@ class InnovationStageGateEvidence:
             raise ValueError("decision_owner_ref requires a canonical decision reference")
 
     @property
+    def missing_evidence_refs(self) -> tuple[str, ...]:
+        """Required references not yet supplied; preserves the declared requirement order."""
+        supplied = set(self.supplied_evidence_refs)
+        return tuple(ref for ref in self.required_evidence_refs if ref not in supplied)
+
+    @property
     def evidence_complete(self) -> bool:
-        return set(self.required_evidence_refs).issubset(self.supplied_evidence_refs) and not self.unresolved_questions
+        return not self.missing_evidence_refs and not self.unresolved_questions
+
+    @property
+    def evidence_readiness(self) -> StageGateEvidenceReadiness:
+        """Report documentary readiness only; never infer risk clearance or gate approval."""
+        has_missing_evidence = bool(self.missing_evidence_refs)
+        has_unresolved_questions = bool(self.unresolved_questions)
+        if has_missing_evidence and has_unresolved_questions:
+            return StageGateEvidenceReadiness.MISSING_EVIDENCE_AND_QUESTIONS
+        if has_missing_evidence:
+            return StageGateEvidenceReadiness.MISSING_EVIDENCE
+        if has_unresolved_questions:
+            return StageGateEvidenceReadiness.UNRESOLVED_QUESTIONS
+        return StageGateEvidenceReadiness.READY_FOR_AUTHORITY_REVIEW
 
     @property
     def gate_approved(self) -> bool:

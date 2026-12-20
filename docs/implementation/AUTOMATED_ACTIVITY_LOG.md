@@ -12105,3 +12105,14 @@
 - `4e72b181e2b7` test(tia): cover intake to product capability references
 
 <!-- activity-event:push:4e72b181e2b7e55e1ffd95d424b9561da38098b9 -->
+
+## 2026-12-20T15:47:57.118Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4e72b181e2b7e55e1ffd95d424b9561da38098b9
+- Base: main
+- Merged: false
+- Merge commit: 3c216a6bfdb556a96652c34e47a43bcdc1364c6d
+
+<!-- activity-event:pull_request:synchronize:5936992276:4e72b181e2b7e55e1ffd95d424b9561da38098b9 -->

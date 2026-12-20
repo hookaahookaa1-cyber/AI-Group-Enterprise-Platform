@@ -61,6 +61,7 @@ class InnovationIntakeRecord:
     submitted_at: datetime
     evidence_refs: tuple[str, ...]
     status: InnovationIntakeStatus = InnovationIntakeStatus.SUBMITTED
+    source_authorization_ref: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("intake_id", "source_ref", "submitted_by"):
@@ -73,6 +74,15 @@ class InnovationIntakeRecord:
         object.__setattr__(self, "status", InnovationIntakeStatus(self.status))
         object.__setattr__(self, "submitted_at", _utc(self.submitted_at, "submitted_at"))
         object.__setattr__(self, "evidence_refs", _references(self.evidence_refs, "evidence_refs", minimum=0))
+        if self.source_type == InnovationIntakeSource.AUTHORIZED_EXTERNAL_CONTRIBUTOR:
+            _identifier(self.source_authorization_ref, "source_authorization_ref")
+        elif self.source_authorization_ref is not None:
+            _identifier(self.source_authorization_ref, "source_authorization_ref")
+
+    @property
+    def source_authorization_verified(self) -> bool:
+        """The external authority reference is recorded, not verified by this model."""
+        return False
 
 
 @dataclass(frozen=True, slots=True)

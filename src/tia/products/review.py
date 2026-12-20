@@ -105,6 +105,8 @@ def build_counterparty_review_packets(
             CounterpartyStatus.REJECTED, CounterpartyStatus.ARCHIVED,
         }:
             warnings.append(f"counterparty_status:{profile.status.value}")
+        if profile is not None and profile.status == CounterpartyStatus.VERIFIED:
+            warnings.append("counterparty_profile_verified_status_is_not_claim_specific_verification")
 
         linked_evidence: list[EvidenceItem] = []
         for evidence_id in assertion.evidence_ids:

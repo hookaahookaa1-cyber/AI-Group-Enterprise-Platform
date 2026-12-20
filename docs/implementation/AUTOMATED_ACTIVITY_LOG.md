@@ -15636,3 +15636,11 @@
 - `4720bcb59713` test(tia): import website authorization error for provider gate
 
 <!-- activity-event:push:4720bcb597133aef5ba87e8845785889f61dd7f5 -->
+
+## 2026-12-20T19:51:25.130Z — Push to refs/heads/tia/require-d03-grant-for-governed-website-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53fbbf654c0c` fix(tia): authorize provider retrieval after task URL binding
+
+<!-- activity-event:push:53fbbf654c0c5dde736198a44ce80b63ac2d91ec -->

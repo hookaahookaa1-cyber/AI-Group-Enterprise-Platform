@@ -138,3 +138,23 @@ Distinguish designed, implemented, tested, merged, operationally accepted and pr
 - Post-merge Project Activity Ledger on main commit `0ffa0f44160e366f00aff3bad9dd395f91356dcf`, run `50628139390`: SUCCESS.
 - Post-merge W1 D05 AST Census run `50628139393` was still in progress at this checkpoint edit; record its final status only after retrieval.
 - PR #1770 is merged. This bounded implementation does not deploy migration 0017, wire a production supervisor, implement SQLite intent support, solve D02 workload-auth replay/session recovery, or close W1 #521 / DB2-L #1358 / production #455.
+
+
+## 10. D03 RDI-IMP-008 Draft catalog merged — 20 December 2026
+
+- PR #1772 merged by squash: exact tested head `4edceaabe72c27a5f3427e97258f3928a5dbe8e4` → merge commit/current main `5c7968a669ef275dc46f686f3b07b3e28e480bdd`.
+- Added `src/group_operating_systems/catalog/seeds/research.py`: one D03 service, six task definitions, six task-specific PromptPackageDefinition records and six EvaluationSuiteDefinition records, all version 1.0.0 and Draft.
+- Six synthetic cases per suite (36 total): normal, incomplete, conflicting evidence, adversarial, permission-denied and cross-scope. No tool manifests or permission refs are added. `owner:unassigned` is an explicit placeholder, not an assigned human.
+- Added `tests/test_d03_research_prompt_catalog.py`; Group Reference Persistence workflow now includes this test and catalog/evaluation paths.
+- Exact PR head checks:
+  - Group Operating Systems Reference Persistence Tests `50628555181`: SUCCESS; **402 tests**, including all 3 D03 prompt/evaluation tests.
+  - Final Enterprise Batch `50628555141`: SUCCESS; **1,055 passed, 0 failures, 0 errors, 0 skipped**.
+  - TIA DB2-L AST Census `50628555161`: SUCCESS.
+  - W1 D05 AST Audit Producer Census `50628555189`: SUCCESS.
+  - Project Activity Ledger `50628555180`: SUCCESS.
+- Post-merge main checks on `5c7968a669ef275dc46f686f3b07b3e28e480bdd`:
+  - Project Activity Ledger `50628673233`: SUCCESS.
+  - W1 D05 AST Audit Producer Census `50628673243`: SUCCESS.
+- RDI-IMP-008 remains **Draft catalog + synthetic fixture coverage**, not runtime-enabled or operationally complete. No D03 owner/reviewer identity is assigned; no real datasets, live sources, providers, spend, tools, permissions, Knowledge publication or production activation.
+- Claim Intent PR #1770 remains merged at `0ffa0f44160e366f00aff3bad9dd395f91356dcf`; PR #1771 checkpoint refresh merged at `14a7c56f7856c6c8eed298ad4ad65e8494974480`.
+- W0 #510, W1 #521, DB2-L #1358 and production #455 remain open/gated. No phase or production acceptance is inferred from these bounded PRs.

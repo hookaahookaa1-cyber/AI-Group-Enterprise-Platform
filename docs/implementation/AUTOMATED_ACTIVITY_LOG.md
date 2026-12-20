@@ -16585,3 +16585,14 @@
 - `67ac6f7db818` TIA: test trusted provenance binding in commercial analysis flow
 
 <!-- activity-event:push:67ac6f7db818ebc0611f18c25bd9fd66a15b3d03 -->
+
+## 2026-12-20T23:28:21.135Z — PR #1807 edited: TIA: persist analysis input provenance in commercial snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67ac6f7db818ebc0611f18c25bd9fd66a15b3d03
+- Base: main
+- Merged: false
+- Merge commit: 7e8a37329af7eb46ac249e00371951a34875e60e
+
+<!-- activity-event:pull_request:edited:5942098556:67ac6f7db818ebc0611f18c25bd9fd66a15b3d03 -->

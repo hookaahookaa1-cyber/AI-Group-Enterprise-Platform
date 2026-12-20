@@ -9366,3 +9366,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50627674780:1:skipped -->
+
+## 2026-12-20T12:53:38.403Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8da394e99a11` refactor(tia): keep legacy task store protocol provider-neutral
+
+<!-- activity-event:push:8da394e99a11a0d8d6474a2b40e9447439806e3a -->

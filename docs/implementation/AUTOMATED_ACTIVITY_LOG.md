@@ -15091,3 +15091,11 @@
 - `08a4e7c2d200` fix(tia): require D03 grant authorization before HTTP inspection
 
 <!-- activity-event:push:08a4e7c2d20027cc9e10e882f1c35741b184d816 -->
+
+## 2026-12-20T19:27:31.234Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a27ba611923` test(tia): inject synthetic D03 authorization in acceptance flow
+
+<!-- activity-event:push:6a27ba61192377a95b407bcaa7267f44ac06f7c6 -->

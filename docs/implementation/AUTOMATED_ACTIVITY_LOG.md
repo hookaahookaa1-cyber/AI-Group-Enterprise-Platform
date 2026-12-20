@@ -12774,3 +12774,14 @@
 - `201bd7e14fc6` feat(tia): compose product review with D03 provenance
 
 <!-- activity-event:push:201bd7e14fc68705e33467a6e09477894ff20fa7 -->
+
+## 2026-12-20T16:27:46.575Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 201bd7e14fc68705e33467a6e09477894ff20fa7
+- Base: main
+- Merged: false
+- Merge commit: fe89090bd68c783154dec95c5fe761c56dd3d229
+
+<!-- activity-event:pull_request:synchronize:5936992276:201bd7e14fc68705e33467a6e09477894ff20fa7 -->

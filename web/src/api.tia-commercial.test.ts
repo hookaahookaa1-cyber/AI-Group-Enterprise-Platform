@@ -103,6 +103,14 @@ describe("TIA offer, analysis and report API", () => {
     });
   });
 
+  it("reads one analysis through the Business-scoped read endpoint", async () => {
+    const fetchMock = stubFoundationSession();
+    const { tiaOfferAnalysisApi } = await import("./api");
+    await tiaOfferAnalysisApi.readAnalysis("ANL-1", "BUS-1");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/tia/analyses/ANL-1?business_id=BUS-1");
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe("GET");
+  });
+
   it("records manual risk review and generates a persisted report", async () => {
     const fetchMock = stubFoundationSession();
     const { tiaOfferAnalysisApi } = await import("./api");

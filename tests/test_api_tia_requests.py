@@ -134,7 +134,7 @@ class _Foundation:
             "tia.website.inspect", "tia.verification.record",
             "tia.rfq.create", "tia.rfq.read", "tia.rfq.submit",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
-            "tia.risk.review", "tia.report.generate",
+            "tia.analysis.read", "tia.risk.review", "tia.report.generate",
         }:
             raise PermissionError("denied")
 
@@ -1646,6 +1646,18 @@ class TIARequestApiTests(unittest.TestCase):
         )
         self.assertEqual(analysis_response.status_code, 201, analysis_response.text)
         analysis = analysis_response.json()
+        analysis_read = self.client.get(
+            f"/api/v1/tia/analyses/{analysis['analysis_id']}",
+            params={"business_id": "BUS-TIA"},
+        )
+        self.assertEqual(analysis_read.status_code, 200, analysis_read.text)
+        self.assertEqual(analysis_read.json(), analysis)
+        cross_business_read = self.client.get(
+            f"/api/v1/tia/analyses/{analysis['analysis_id']}",
+            params={"business_id": "BUS-OTHER"},
+        )
+        self.assertIn(cross_business_read.status_code, (403, 404))
+        self.assertNotIn(analysis["analysis_id"], cross_business_read.text)
         self.assertEqual(analysis["request_id"], request_id)
         self.assertTrue(analysis["ranking_complete"])
         self.assertEqual(len(analysis["input_provenance"]), 3)
@@ -1733,7 +1745,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertTrue({
             "tia.rfq.create", "tia.rfq.submit_for_approval",
             "tia.offer.receive", "tia.offer.read", "tia.analysis.run",
-            "tia.risk.review", "tia.report.generate",
+            "tia.analysis.read", "tia.risk.review", "tia.report.generate",
         }.issubset(actions))
 
     def test_initial_discovery_allows_progressive_request_without_commercial_qualification(self):

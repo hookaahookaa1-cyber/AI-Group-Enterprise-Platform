@@ -111,6 +111,8 @@ def build_intake_commercial_review_packet(
         for packet in review_packets
         for gap in packet.gaps
     )
+    if not signal.product_service_refs and not signal.capability_assertion_ids:
+        gaps.add("intake_signal_has_no_explicit_product_or_capability_review_references")
     for assertion_id in sorted(product_candidate_ids - explicit_review_ids):
         gaps.add(f"product_linked_capability_not_explicitly_attached_for_claim_review:{assertion_id}")
     for assertion_id in sorted(explicit_review_ids - reviewed_ids):

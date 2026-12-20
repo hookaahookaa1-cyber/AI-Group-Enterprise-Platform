@@ -16533,3 +16533,14 @@
 - `c605b6f7f993` TIA: keep analysis identity and provenance attribution server-controlled
 
 <!-- activity-event:push:c605b6f7f99334fdafb0d5e2cdeea86b24ca00f7 -->
+
+## 2026-12-20T23:27:55.109Z — PR #1807 synchronize: TIA: persist analysis input provenance in commercial snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c605b6f7f99334fdafb0d5e2cdeea86b24ca00f7
+- Base: main
+- Merged: false
+- Merge commit: 851843480d86473bbb3c5c35fbb3b3aaebc95b38
+
+<!-- activity-event:pull_request:synchronize:5942098556:c605b6f7f99334fdafb0d5e2cdeea86b24ca00f7 -->

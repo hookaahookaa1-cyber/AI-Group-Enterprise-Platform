@@ -22,7 +22,7 @@ from tia.provider_registry import (
 )
 from tia.provider_tool_adapters import build_provider_tool_bindings
 from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
-from tia.website_intelligence.inspection import WebsiteInspectionService
+from tia.website_intelligence.inspection import WebsiteInspectionError, WebsiteInspectionService
 from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
 from tia.website_intelligence.models import WebsiteInspectionContent
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository

@@ -10096,3 +10096,14 @@
 - `d8a6d3b7a7b8` test(tia): verify invalid supervisor batch closes runtime
 
 <!-- activity-event:push:d8a6d3b7a7b822b4140bfd0ac3e5268fccd4dccf -->
+
+## 2026-12-20T13:08:43.316Z — PR #1774 synchronize: [Draft] feat(tia): persist restart-stable supervisor claim intent source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d8a6d3b7a7b822b4140bfd0ac3e5268fccd4dccf
+- Base: main
+- Merged: false
+- Merge commit: 9ef210f5ef84a16eeb78b77b9cd752b777e6d119
+
+<!-- activity-event:pull_request:synchronize:5936064692:d8a6d3b7a7b822b4140bfd0ac3e5268fccd4dccf -->

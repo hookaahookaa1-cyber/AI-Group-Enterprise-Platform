@@ -11516,3 +11516,14 @@
 - `4bda9301de7a` test(tia): prevent company status from implying claim verification
 
 <!-- activity-event:push:4bda9301de7a32040fe4da8ef75e2b5ad23f2bfb -->
+
+## 2026-12-20T15:10:32.269Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4bda9301de7a32040fe4da8ef75e2b5ad23f2bfb
+- Base: main
+- Merged: false
+- Merge commit: 4768c8685dacd10ee44406f1ef686e0d7475c52e
+
+<!-- activity-event:pull_request:synchronize:5936992276:4bda9301de7a32040fe4da8ef75e2b5ad23f2bfb -->

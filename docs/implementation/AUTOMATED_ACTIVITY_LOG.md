@@ -9156,3 +9156,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5930753694:7e426208b2c3479530214c9485082e6f56316e73 -->
+
+## 2026-12-20T01:45:33.933Z — PR #1768 closed: docs(tia): update checkpoint after task-claim recovery characterization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e426208b2c3479530214c9485082e6f56316e73
+- Base: main
+- Merged: true
+- Merge commit: 425431e45188973dd6ff0a4e7538a79c54566798
+
+<!-- activity-event:pull_request:closed:5930753694:7e426208b2c3479530214c9485082e6f56316e73 -->

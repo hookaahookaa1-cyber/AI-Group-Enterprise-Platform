@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from tia.capabilities.models import CapabilityAssessmentState
+from tia.capabilities.models import CapabilityAssessmentState, CounterpartyCapabilityAssertion
 from tia.companies.models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
 from tia.evidence.models import (
     ClaimAssessment,
@@ -196,7 +196,7 @@ def build_trade_request_review_packets(
     request: TradeRequest,
     *,
     identities: tuple[ProductServiceIdentity, ...],
-    capabilities,
+    capabilities: tuple[CounterpartyCapabilityAssertion, ...],
     counterparties: tuple[CounterpartyProfile, ...],
     evidence_items: tuple[EvidenceItem, ...],
     aliases: tuple[ProductServiceAlias, ...] = (),

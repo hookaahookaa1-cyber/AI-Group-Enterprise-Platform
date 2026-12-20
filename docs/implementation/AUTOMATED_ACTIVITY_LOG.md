@@ -15018,3 +15018,11 @@
 - Merge commit: deae51923497ab33f2e9321b1b6bc3ebd315d04a
 
 <!-- activity-event:pull_request:synchronize:5939768604:1a34d08d522cecce913f3fbd7cef298ff7bb49f5 -->
+
+## 2026-12-20T19:24:32.613Z — Push to refs/heads/tia/d03-retrieval-grant-tia-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a34d08d522c` fix(tia): preserve caller correlation for grant evaluation
+
+<!-- activity-event:push:1a34d08d522cecce913f3fbd7cef298ff7bb49f5 -->

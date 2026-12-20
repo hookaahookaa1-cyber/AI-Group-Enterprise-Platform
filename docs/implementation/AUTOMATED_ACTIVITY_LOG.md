@@ -15131,3 +15131,11 @@
 - `c135377610b9` fix(tia): leave website HTTP retrieval disabled without D03 authorizer
 
 <!-- activity-event:push:c135377610b9bcf98e150fe9ca08144df34330b1 -->
+
+## 2026-12-20T19:28:30.300Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6727174cda85` test(tia): inject synthetic website grant evaluator in E2E
+
+<!-- activity-event:push:6727174cda85b9eb51a76b14b65c9456889940b5 -->

@@ -14384,3 +14384,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50666905735:1:success -->
+
+## 2026-12-20T19:03:58.947Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8ea65c9be6fb` feat(d03): define exact source retrieval authorization contract
+
+<!-- activity-event:push:8ea65c9be6fb86f8a0b61b19c695b2a59c1d7002 -->

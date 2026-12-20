@@ -15715,3 +15715,14 @@
 - `d5710e55bd9b` test(tia): remove retrieval gate args from discovery provider tests
 
 <!-- activity-event:push:d5710e55bd9b9413e6cd97b8edfd20828a5e9751 -->
+
+## 2026-12-20T19:52:33.602Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50672113400
+- Head SHA: b8db12f617a9a0cdf32dc67f5b5ddeefffc18f46
+- Branch: tia/require-d03-grant-for-governed-website-provider
+- Event: pull_request
+
+<!-- activity-event:workflow_run:50672113400:1:cancelled -->

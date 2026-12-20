@@ -12097,3 +12097,11 @@
 - Merge commit: 4705a8d836b00f84d8533ba3f59f2e0ebac0a73b
 
 <!-- activity-event:pull_request:synchronize:5936992276:2da78217b491c6ccdf12920a3c55fdfd0b39bf28 -->
+
+## 2026-12-20T15:47:54.718Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e72b181e2b7` test(tia): cover intake to product capability references
+
+<!-- activity-event:push:4e72b181e2b7e55e1ffd95d424b9561da38098b9 -->

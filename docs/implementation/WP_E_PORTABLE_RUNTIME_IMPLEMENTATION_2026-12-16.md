@@ -76,3 +76,14 @@ After this slice passes, the next safe WP-E work is to add a local synthetic API
 PR #1587 merged as `cdea11025d35bb75efb107d4356cb0900e1c3e30`. Follow-up PR #1588 merged as `51faca97709d394cda36cce463eda429c546dc7d`; Uvicorn graceful shutdown defaults to 8 seconds and is bounded to 1–9 seconds, leaving margin inside Cloud Run's documented 10-second SIGTERM grace period before SIGKILL. This does not change the scope or acceptance of the merged WP-E package.
 
 This remains local/CI packaging only. No production factory, Cloud Run resource, IAM/secret binding, credential, billing, provider activation or deployment is included.
+
+
+## Restart-stable TIA claim supervisor identity — 20 December 2026
+
+The portable worker launcher now accepts optional `AI_GROUP_TIA_WORKER_SUPERVISOR_ID`. When supplied, it forwards this value to `TIAAgentTaskWorker.run_once(supervisor_id=...)`, which resolves a durable PostgreSQL claim-intent cursor before each one-task claim.
+
+- The supervisor ID must be stable across process restarts and unique per logical worker supervisor.
+- The worker identity remains separately supplied by `AI_GROUP_WORKER_ID`; a supervisor ID cannot be rebound to another worker.
+- Durable supervisor-intent mode requires `AI_GROUP_WORKER_BATCH_SIZE=1`; larger batches fail closed and the managed runtime is closed.
+- If the supervisor ID is absent, the portable runner retains legacy claim behavior. A PostgreSQL deployment using durable claim recovery must explicitly configure it.
+- The launcher remains a lifecycle shell. It does not construct the PostgreSQL task store, apply migrations, configure Foundation identity or create a production runtime factory.

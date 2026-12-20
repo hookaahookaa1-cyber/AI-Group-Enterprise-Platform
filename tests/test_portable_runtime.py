@@ -121,6 +121,54 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(runtime.worker.limit, 2)
         self.assertEqual(runtime.worker.worker_id, "worker-test")
 
+    async def test_worker_loop_forwards_restart_stable_supervisor_identity(self):
+        stop = asyncio.Event()
+
+        class FakeWorker:
+            async def run_once(self, *, limit, worker_id, supervisor_id):
+                self.limit = limit
+                self.worker_id = worker_id
+                self.supervisor_id = supervisor_id
+                stop.set()
+                return SimpleNamespace(claimed=0, succeeded=0, retried=0, dead_lettered=0)
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+
+        runtime = Managed()
+        await run_worker_loop(
+            runtime, stop, worker_id="worker-test", batch_size=1,
+            poll_seconds=0.1, supervisor_id="supervisor-stable-across-restarts",
+        )
+        self.assertEqual(runtime.worker.supervisor_id, "supervisor-stable-across-restarts")
+        self.assertTrue(runtime.closed)
+
+    async def test_supervisor_intent_mode_rejects_multi_lease_batch(self):
+        class FakeWorker:
+            async def run_once(self, **_):
+                raise AssertionError("worker must not be called")
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+
+        runtime = Managed()
+        with self.assertRaisesRegex(RuntimeConfigurationError, "BATCH_SIZE=1"):
+            await run_worker_loop(
+                runtime, asyncio.Event(), worker_id="worker-test",
+                batch_size=2, poll_seconds=0.1, supervisor_id="stable-supervisor",
+            )
+        self.assertTrue(runtime.closed)
+
     async def test_worker_runtime_must_have_explicit_close(self):
         with self.assertRaises(RuntimeConfigurationError):
             validate_managed_runtime(SimpleNamespace(worker=SimpleNamespace(run_once=lambda **_: None)))

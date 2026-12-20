@@ -57,13 +57,24 @@ class TIAAgentTaskWorker:
     async def run_once(
         self, *, limit: int = 1, now: datetime | None = None,
         retry_delay_seconds: int = 5, worker_id: str | None = None,
-        claim_intent_id: str | None = None,
+        claim_intent_id: str | None = None, supervisor_id: str | None = None,
     ) -> AgentTaskWorkerRun:
         if isinstance(retry_delay_seconds, bool) or not isinstance(retry_delay_seconds, int) or retry_delay_seconds < 0:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
         claim_time = now or self.clock()
+        if supervisor_id is not None and limit != 1:
+            raise ValueError("durable supervisor claim intents currently support exactly one lease per run")
+        if supervisor_id is not None:
+            if claim_intent_id is not None:
+                raise ValueError("supply either claim_intent_id or supervisor_id, not both")
+            if not isinstance(supervisor_id, str) or not supervisor_id.strip() or len(supervisor_id) > 128:
+                raise ValueError("supervisor_id must be non-empty text <=128 characters")
+            resolve_intent = getattr(self.store, "get_or_create_supervisor_claim_intent", None)
+            if not callable(resolve_intent):
+                raise RuntimeError("task store does not support durable supervisor claim intents")
+            claim_intent_id = resolve_intent(supervisor_id, worker_id=worker_id, now=claim_time)
         if claim_intent_id is not None:
             prepare = getattr(self.store, "prepare_claim_intent", None)
             if not callable(prepare):

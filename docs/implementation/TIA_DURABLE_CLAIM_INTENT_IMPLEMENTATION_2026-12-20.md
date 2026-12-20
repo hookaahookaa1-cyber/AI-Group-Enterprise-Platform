@@ -65,3 +65,13 @@ One intent supports exactly one lease. Batch claims require one stable intent pe
 5. Keep W1 #521, DB2-L #1358 and production #455 open until their independent acceptance criteria are met.
 
 **Disposition:** Owner-selected option A is implemented as a bounded PostgreSQL store capability candidate with fault-injection coverage. It is not yet operationally integrated or production-ready.
+
+
+## Addendum — restart-stable supervisor cursor
+
+PR #1774 extends the original caller-supplied intent API with a durable per-supervisor cursor:
+- Migration `0018_create_tia_agent_claim_supervisors.sql` binds a restart-stable supervisor ID and exact worker ID to one active claim intent.
+- `get_or_create_supervisor_claim_intent` serializes cursor creation/rotation. PENDING and active CLAIMED IDs are reused after restart; ACKNOWLEDGED, expired and stale intents rotate without replay.
+- `TIAAgentTaskWorker.run_once(supervisor_id=...)` and `AI_GROUP_TIA_WORKER_SUPERVISOR_ID` in the portable runner supply the stable caller identity across polls/restarts.
+- One lease per supervisor run is enforced; durable supervisor mode requires batch size 1.
+- This still does not create a production worker factory, apply migrations to a deployed database, or implement SQLite support.

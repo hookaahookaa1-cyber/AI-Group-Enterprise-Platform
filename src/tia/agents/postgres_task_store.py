@@ -188,6 +188,77 @@ class PostgreSQLAgentTaskStore:
                     "active governed task is missing its exact worker capacity reservation; claims are paused"
                 )
 
+    def get_or_create_supervisor_claim_intent(self, supervisor_id, *, worker_id=None, now=None):
+        """Return the stable active claim-intent ID for a restart-stable supervisor.
+
+        The supervisor ID is a caller identity, distinct from worker_id and task_id.
+        It must be stable across restarts and unique per logical worker supervisor.
+        """
+        if not isinstance(supervisor_id, str) or not supervisor_id.strip() or len(supervisor_id) > 128:
+            raise ValueError("supervisor_id must be non-empty text <=128 characters")
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise ValueError("worker_id must be non-empty text when supplied")
+        instant = self._instant(now)
+        with self._connection.transaction():
+            with self._connection.cursor() as cur:
+                # Serialize first-time creation as well as cursor rotation for this
+                # logical supervisor. Hash collisions only cause harmless extra serialization.
+                cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (supervisor_id,))
+                cur.execute(
+                    """SELECT s.worker_id,s.current_claim_intent_id,i.state,
+                              i.lease_expires_at,i.task_id,t.state,t.lease_expires_at
+                       FROM tia_agent_claim_supervisors s
+                       JOIN tia_agent_claim_intents i
+                         ON i.claim_intent_id=s.current_claim_intent_id
+                       LEFT JOIN tia_agent_tasks t ON t.task_id=i.task_id
+                       WHERE s.supervisor_id=%s
+                       FOR UPDATE OF s,i""",
+                    (supervisor_id,),
+                )
+                row = cur.fetchone()
+                if row is not None and row[0] != worker_id:
+                    raise AgentTaskConflict("supervisor ID is already bound to a different worker")
+                if row is not None:
+                    intent_id = row[1]
+                    state = row[2]
+                    if state == "PENDING":
+                        return intent_id
+                    if (
+                        state == "CLAIMED"
+                        and row[5] == StoredTaskState.IN_PROGRESS.value
+                        and row[3] is not None and row[3] > instant
+                        and row[6] is not None and row[6] > instant
+                        and row[3] == row[6]
+                    ):
+                        return intent_id
+                    # ACKNOWLEDGED, expired, completed or otherwise stale intents
+                    # are never replayed. The next claim will run the normal expiry
+                    # sweep and may claim a different pending task.
+                intent_id = uuid4().hex
+                cur.execute(
+                    """INSERT INTO tia_agent_claim_intents
+                       (claim_intent_id,worker_id,state,created_at,updated_at)
+                       VALUES (%s,%s,'PENDING',%s,%s)""",
+                    (intent_id, worker_id, instant, instant),
+                )
+                if row is None:
+                    cur.execute(
+                        """INSERT INTO tia_agent_claim_supervisors
+                           (supervisor_id,worker_id,current_claim_intent_id,created_at,updated_at)
+                           VALUES (%s,%s,%s,%s,%s)""",
+                        (supervisor_id, worker_id, intent_id, instant, instant),
+                    )
+                else:
+                    cur.execute(
+                        """UPDATE tia_agent_claim_supervisors
+                           SET current_claim_intent_id=%s,updated_at=%s
+                           WHERE supervisor_id=%s AND current_claim_intent_id=%s""",
+                        (intent_id, instant, supervisor_id, row[1]),
+                    )
+                    if cur.rowcount != 1:
+                        raise AgentTaskConflict("supervisor claim-intent cursor changed concurrently")
+                return intent_id
+
     def prepare_claim_intent(self, claim_intent_id, *, worker_id=None, now=None):
         """Durably register a caller-held claim ID before attempting a lease claim.
 

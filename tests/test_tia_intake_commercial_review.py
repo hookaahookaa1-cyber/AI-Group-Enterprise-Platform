@@ -120,14 +120,14 @@ class IntakeCommercialReviewCompositionTests(unittest.TestCase):
     def setUp(self):
         self.counterparties, self.evidence, self.assessments, self.checks = review_inputs()
 
-    def build_packet(self, intake_signal=None, capabilities=None, identities=None):
+    def build_packet(self, intake_signal=None, capabilities=None, identities=None, claim_assessments=None):
         return build_intake_commercial_review_packet(
             intake_signal or signal(),
             identities=identities if identities is not None else (product_identity(),),
             capabilities=capabilities if capabilities is not None else (capability(),),
             counterparties=self.counterparties,
             evidence_items=self.evidence,
-            claim_assessments=self.assessments,
+            claim_assessments=claim_assessments if claim_assessments is not None else self.assessments,
             verification_checks=self.checks,
         )
 
@@ -171,12 +171,19 @@ class IntakeCommercialReviewCompositionTests(unittest.TestCase):
         self.assertTrue(packet.has_capability_reviews)
         self.assertTrue(packet.assembled)
 
-    def test_missing_product_specific_capability_and_claim_assessment_are_gaps(self):
+    def test_missing_product_specific_capability_is_an_explicit_gap(self):
         packet = self.build_packet(
+            intake_signal=signal(capability_assertion_ids=()),
             capabilities=(),
         )
         self.assertIn("product_specific_capability_assertion_missing", packet.gaps)
-        self.assertIn("capability_assertion CAP-COAL was not supplied", packet.gaps[0]) if False else None
+        self.assertFalse(packet.has_product_capability_candidates)
+        self.assertFalse(packet.has_capability_reviews)
+
+    def test_missing_claim_assessment_and_verification_are_explicit_gaps(self):
+        packet = self.build_packet(claim_assessments=())
+        self.assertIn("claim_assessment_missing", packet.gaps)
+        self.assertIn("criterion_level_verification_missing", packet.gaps)
 
     def test_cross_scope_identity_is_rejected(self):
         with self.assertRaises(IntakeCommercialReviewError):

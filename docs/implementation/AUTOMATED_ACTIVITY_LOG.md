@@ -11571,3 +11571,11 @@
 - Merge commit: 9c06d612d71dd9476efa6aae5bb0dcf5567813ba
 
 <!-- activity-event:pull_request:synchronize:5936992276:53ba982202d80a156203670ece16af9e7b2c4558 -->
+
+## 2026-12-20T15:11:04.765Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53ba982202d8` fix(tia): surface unverified claim assessment state
+
+<!-- activity-event:push:53ba982202d80a156203670ece16af9e7b2c4558 -->

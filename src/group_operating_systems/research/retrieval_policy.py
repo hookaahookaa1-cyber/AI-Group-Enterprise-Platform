@@ -127,6 +127,8 @@ def _parse_origin(value: str):
         if port not in (None, 443):
             return None
         host = parsed.hostname.encode("idna").decode("ascii").lower()
+        if "*" in host:
+            return None
         return ("https", host, 443)
     except (UnicodeError, ValueError):
         return None

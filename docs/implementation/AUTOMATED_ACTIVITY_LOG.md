@@ -16369,3 +16369,14 @@
 - `47dea8adeb1f` TIA: cover mismatched cost input kind rejection
 
 <!-- activity-event:push:47dea8adeb1fa64dae55815ced7a6aeeeadc8df9 -->
+
+## 2026-12-20T23:23:24.155Z — PR #1806 opened: TIA: validate semantic kinds for named landed-cost inputs
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 47dea8adeb1fa64dae55815ced7a6aeeeadc8df9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5942062005:47dea8adeb1fa64dae55815ced7a6aeeeadc8df9 -->

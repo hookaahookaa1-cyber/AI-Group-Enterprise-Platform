@@ -13570,3 +13570,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50659449662:1:success -->
+
+## 2026-12-20T17:54:35.995Z — Push to refs/heads/feat/tia-intake-d03-source-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27c8555cd208` fix(tia): mark source-less intake provenance incomplete
+
+<!-- activity-event:push:27c8555cd208ec4cc3bf2050f828e9250967f161 -->

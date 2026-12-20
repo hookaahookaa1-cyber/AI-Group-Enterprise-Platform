@@ -10088,3 +10088,11 @@
 - `10bdf93ed667` fix(tia): close managed runtime when supervisor batch config is invalid
 
 <!-- activity-event:push:10bdf93ed6673e8aa244f21382e9e27ef83b589e -->
+
+## 2026-12-20T13:08:40.790Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d8a6d3b7a7b8` test(tia): verify invalid supervisor batch closes runtime
+
+<!-- activity-event:push:d8a6d3b7a7b822b4140bfd0ac3e5268fccd4dccf -->

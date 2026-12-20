@@ -55,7 +55,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         ))
         permissions = (
             "tia.request.create", "tia.counterparty.create", "tia.evidence.add",
-            "tia.offer.receive", "tia.analysis.run", "tia.risk.review",
+            "tia.offer.receive", "tia.analysis.run", "tia.analysis.read", "tia.risk.review",
         )
         for permission in permissions:
             foundation_repo.add_permission_definition(PermissionDefinition(
@@ -201,6 +201,55 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
             self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA"),
             record,
         )
+
+    def test_analysis_read_requires_distinct_permission_and_audits_exact_business_scope(self):
+        _, _, _, offer = self.create_offer()
+        scenario = LandedCostScenario(
+            offer=offer, base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=("freight", "insurance"),
+            cost_components=(
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            ),
+            analyst_id="CALLER", analyzed_at="CALLER",
+        )
+        created = self.app.analyze_offers_as(
+            self.context, scenarios=(scenario,),
+            analyzed_at="2026-11-27T12:30:00Z",
+        )
+        loaded = self.app.read_analysis_as(
+            self.context, analysis_id=created.analysis_id, business_id="BUS-TIA",
+        )
+        self.assertEqual(loaded, created)
+        events = self.app.foundation.repository.list_audit_events(
+            resource_type="commercial_analysis", resource_id=created.analysis_id,
+        )
+        self.assertEqual(
+            [event.action for event in events],
+            ["tia.analysis.run", "tia.analysis.read"],
+        )
+        self.assertTrue(all(event.scope_key == "business:BUS-TIA" for event in events))
+        self.assertTrue(all(event.actor_id == "EMP-001" for event in events))
+
+    def test_analysis_read_denies_when_read_permission_is_absent(self):
+        _, _, _, offer = self.create_offer()
+        scenario = LandedCostScenario(
+            offer=offer, base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=(),
+            cost_components=(),
+            analyst_id="CALLER", analyzed_at="CALLER",
+        )
+        created = self.app.analyze_offers_as(
+            self.context, scenarios=(scenario,),
+            analyzed_at="2026-11-27T12:30:00Z",
+        )
+        self.app.foundation.repository.revoke_scoped_grant("GRANT-tia.analysis.read")
+        with self.assertRaises(PermissionError):
+            self.app.read_analysis_as(
+                self.context, analysis_id=created.analysis_id, business_id="BUS-TIA",
+            )
 
     def test_risk_review_is_saved_with_trusted_reviewer_and_manual_disposition(self):
         _, _, source, offer = self.create_offer()

@@ -14493,3 +14493,11 @@
 - Merge commit: 467f514744decebc411612187036d3732638d987
 
 <!-- activity-event:pull_request:synchronize:5939564830:6f44bb678c6f7d2e49f49f8743849ca3d0bfa10c -->
+
+## 2026-12-20T19:04:51.984Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bc5952b1857d` harden(d03): normalize and constrain retrieval grant URL boundaries
+
+<!-- activity-event:push:bc5952b1857d96bcb3115e3682486c3f11941bfb -->

@@ -11947,3 +11947,14 @@
 - `d4ac180f1aed` feat(tia): add exact-source D03 discovery evidence linkage
 
 <!-- activity-event:push:d4ac180f1aed7fa6585861dfc7d56ae515701091 -->
+
+## 2026-12-20T15:20:46.325Z — PR #1783 opened: feat(tia): link discovery leads to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28a247e4a16d4daceb582158c5315f37f85d51d7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5937363357:28a247e4a16d4daceb582158c5315f37f85d51d7 -->

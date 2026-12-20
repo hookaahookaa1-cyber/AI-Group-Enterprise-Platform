@@ -33,6 +33,7 @@ from tia.requests import (
 from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     WebsiteInspectionService,
@@ -175,6 +176,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             evidence=self.evidence,
             website_inspection=WebsiteInspectionService(
                 self.evidence, fetcher=website_fetcher,
+                retrieval_authorizer=lambda _counterparty: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             rfqs=self.rfqs,

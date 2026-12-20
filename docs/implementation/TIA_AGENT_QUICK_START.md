@@ -55,7 +55,7 @@ Gemini Free remains bounded by DEC-TIA-WPA-002: PUBLIC-only, minimized, terms-pe
 
 Snapshot: **20 December 2026**. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-20.md` for exact PRs, commit SHAs, workflow IDs and limitations. Revalidate live GitHub state before action.
 
-- Current main: `228394cd651fb2bda57705026d117f0666082c71`.
+- Current main: `9fd54bc89a9c3e4420bc56302b60f7b37092ff4d`.
 - W0 / Issue #510: OPEN; not accepted/closed.
 - W1 / Issue #521: OPEN; dependent Foundation integration and protected operations remain gated. Continue independent work.
 - DB2-L / Issue #1358: OPEN.
@@ -64,6 +64,8 @@ Snapshot: **20 December 2026**. Read `docs/implementation/OWNER_EXECUTION_CHECKP
 - PR #1764: merged as `4c37d2e3c31847f067cf5b273b111e820e312b28`; establishes the Owner-only human authority and assistant cross-functional execution model. Decision `TIA-DEC-2026-12-20-02` is in the decision register and mandatory startup guidance.
 - PR #1765: merged as `228394cd651fb2bda57705026d117f0666082c71`; adds documentary stage-gate evidence readiness without implying gate approval. All five exact-head workflows passed: D03 Contract Tests `50566136648`, DB2-L AST Census `50566136646`, W1 D05 AST Census `50566136629`, Project Activity Ledger `50566136657`, Final Enterprise Batch `50566136719`. Post-merge Project Activity Ledger `50566217142` passed; post-merge W1 D05 AST Census `50566217178` was still in progress at checkpoint creation.
 - PR #1763: closed unmerged as stale/diverged; its intended stage-gate readiness change was rebuilt cleanly and merged via #1765. Do not reopen or merge the stale branch.
+- PR #1766: merged as `3f6a1645c1da7f25b5c38bac0286e9c2e5e34492`; refreshed the current checkpoint and quick-start. Project Activity Ledger `50566311426` passed.
+- PR #1767: merged as `9fd54bc89a9c3e4420bc56302b60f7b37092ff4d`; test-only PostgreSQL task-claim commit-ack-loss characterization. Exact-head PostgreSQL Persistence `50566404082`, Final Enterprise Batch `50566404005`, DB2-L AST Census `50566404083`, Project Activity Ledger `50566404074` all passed; post-merge Project Activity Ledger `50566515504` passed. The test proves conservative UNKNOWN/no-replay behavior only; it does not add recovery.
 - Innovation governance decision `TIA-DEC-2026-12-20-01` remains final: Model A weights, inclusive ≥75 priority threshold, unresolved-critical-risk veto, and separate prior approval for every experiment. Operational scoring-scale/aggregation and critical-risk taxonomy details remain unspecified; do not invent them.
 - The Owner-only execution decision `TIA-DEC-2026-12-20-02` applies immediately. The Owner is the only human decision-maker; the assistant performs cross-functional work within delegation and escalates reserved decisions directly to the Owner with options and a recommendation.
 

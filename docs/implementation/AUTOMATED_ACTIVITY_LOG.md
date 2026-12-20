@@ -13812,3 +13812,11 @@
 - Merge commit: 228c7a58de5d6b9ec51a654a013e0bb0c20e0369
 
 <!-- activity-event:pull_request:closed:5938963083:0e09995d3ea3cd8fd7648a26941efae1dbff6158 -->
+
+## 2026-12-20T18:02:37.168Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `228c7a58de5d` feat(tia): add planning-only buyer research for intake signals (#1788)
+
+<!-- activity-event:push:228c7a58de5d6b9ec51a654a013e0bb0c20e0369 -->

@@ -14950,3 +14950,11 @@
 - `523e1aca8e6c` feat(tia): adapt persisted D03 retrieval grants
 
 <!-- activity-event:push:523e1aca8e6c32c36e181096008bb703fe42c00a -->
+
+## 2026-12-20T19:23:33.576Z — Push to refs/heads/tia/d03-retrieval-grant-tia-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `317fd41cf9ef` feat(tia): evaluate D03 retrieval grants at point of use
+
+<!-- activity-event:push:317fd41cf9efc4197edaafed97931d009e90a78f -->

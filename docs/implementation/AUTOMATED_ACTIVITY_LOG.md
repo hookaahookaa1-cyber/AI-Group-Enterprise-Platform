@@ -14229,3 +14229,14 @@
 - `d8a32d20d319` TIA: test fail-closed D03 retrieval mode guard
 
 <!-- activity-event:push:d8a32d20d319dd856a3c5a660ed01550d90f0e7f -->
+
+## 2026-12-20T18:55:02.005Z — PR #1792 opened: TIA: fail closed on undefined D03 retrieval modes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d8a32d20d319dd856a3c5a660ed01550d90f0e7f
+- Base: main
+- Merged: false
+- Merge commit: 7bc8dcf42cfb201212bc32f588b1a37a0014ea6c
+
+<!-- activity-event:pull_request:opened:5939490159:d8a32d20d319dd856a3c5a660ed01550d90f0e7f -->

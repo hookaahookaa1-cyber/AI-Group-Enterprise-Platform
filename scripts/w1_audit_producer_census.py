@@ -508,7 +508,7 @@ def build_census(
     parse_errors.sort(key=lambda item: (item["path"], item["line"] or 0))
 
     return {
-        "schema_version": 5,
+        "schema_version": 6,
         "source_root": Path(root).as_posix(),
         "files_scanned": len(files),
         "parse_error_count": len(parse_errors),
@@ -644,7 +644,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     report = build_census(args.root, reference_roots=args.reference_root)
-    rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    if args.compare_report:
+        base_report = json.loads(Path(args.compare_report).read_text(encoding="utf-8"))
+        report["candidate_delta"] = compare_constructor_candidate_sets(base_report, report)
+    rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\\n"
     if args.output:
         Path(args.output).write_text(rendered, encoding="utf-8")
     else:

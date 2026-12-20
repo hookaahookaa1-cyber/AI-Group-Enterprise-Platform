@@ -11370,3 +11370,13 @@
 - Merge commit: 607e42d12338d103c5dcb335448360d709b648f9
 
 <!-- activity-event:pull_request:edited:5936992276:125acf51ff2dca00746d019811dc14d4415b9a69 -->
+
+## 2026-12-20T14:53:03.587Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7888817354
+- First line: The request-to-capability bridge is now implemented and tested in PR #1781. It reads the existing TradeRequest.product.product_name and performs exact product identity/confirmed-alias matching, then follows only an explicit same-scope WP-2 
+
+<!-- activity-event:comment:7888817354 -->

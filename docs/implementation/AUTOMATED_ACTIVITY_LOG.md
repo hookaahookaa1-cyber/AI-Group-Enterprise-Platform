@@ -11974,3 +11974,14 @@
 - `a979b6bc681a` fix(tia): remove duplicate research linkage exports
 
 <!-- activity-event:push:a979b6bc681ac9fae32a1c85f7f820a03fb6b27e -->
+
+## 2026-12-20T15:21:12.255Z — PR #1783 synchronize: feat(tia): link discovery leads to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a979b6bc681ac9fae32a1c85f7f820a03fb6b27e
+- Base: main
+- Merged: false
+- Merge commit: c4e0fef4eba288fce6b04e8d375066a3aee8d4c0
+
+<!-- activity-event:pull_request:synchronize:5937363357:a979b6bc681ac9fae32a1c85f7f820a03fb6b27e -->

@@ -15155,3 +15155,11 @@
 - `293d9f34ae92` test(tia): inject explicit test authorizer into PostgreSQL journey
 
 <!-- activity-event:push:293d9f34ae92203299badd26d1daa65baa173736 -->
+
+## 2026-12-20T19:28:37.473Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `556ab9802681` test(tia): require explicit website retrieval authorization
+
+<!-- activity-event:push:556ab98026815a73e13741337018966cc52f6c9f -->

@@ -11882,3 +11882,11 @@
 - `1b3d7032e27b` test(tia): fix immutable candidate fixture mutation
 
 <!-- activity-event:push:1b3d7032e27b8a4d0a465c3905cd3369c02e39a4 -->
+
+## 2026-12-20T15:20:09.277Z — Push to refs/heads/feat/tia-d03-discovery-evidence-linkage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `752cb65e27d9` feat(tia): export D03 discovery evidence linkage
+
+<!-- activity-event:push:752cb65e27d9b8d5f2dd9d54dc406c5a735ae096 -->

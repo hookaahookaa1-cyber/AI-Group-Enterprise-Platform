@@ -10069,3 +10069,14 @@
 - `7a64f6fa0fc9` test(tia): reject multi-lease supervisor batches
 
 <!-- activity-event:push:7a64f6fa0fc947fa27e125f59c2060b59c8ce58a -->
+
+## 2026-12-20T13:08:34.482Z — PR #1774 synchronize: [Draft] feat(tia): persist restart-stable supervisor claim intent source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7a64f6fa0fc947fa27e125f59c2060b59c8ce58a
+- Base: main
+- Merged: false
+- Merge commit: b8717dc626faf6cb9f4e412fb9d84aae28da1894
+
+<!-- activity-event:pull_request:synchronize:5936064692:7a64f6fa0fc947fa27e125f59c2060b59c8ce58a -->

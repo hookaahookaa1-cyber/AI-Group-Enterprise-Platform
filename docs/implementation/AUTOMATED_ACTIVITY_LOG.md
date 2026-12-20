@@ -10975,3 +10975,14 @@
 - `99d4bf95513b` test(tia): cover exact scoped product candidate matching
 
 <!-- activity-event:push:99d4bf95513b4a173870491667b4a5c215591e36 -->
+
+## 2026-12-20T14:46:47.254Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b6715d16c7fc7f3df4b064c8f219f9efff4fcc04
+- Base: main
+- Merged: false
+- Merge commit: 9651a3aab3b11e2d530ecd32ad2c4029fcc80137
+
+<!-- activity-event:pull_request:synchronize:5936992276:b6715d16c7fc7f3df4b064c8f219f9efff4fcc04 -->

@@ -9507,3 +9507,11 @@
 - `a5faec889054` docs(tia): document claim token disposal after acknowledgement
 
 <!-- activity-event:push:a5faec8890547dd3687fc0f6e07a77c3d0161698 -->
+
+## 2026-12-20T12:54:42.206Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4c870c331005` docs(tia): record claim intent verification limits
+
+<!-- activity-event:push:4c870c331005d5bf7a12eda5bc2f4d14048a1b24 -->

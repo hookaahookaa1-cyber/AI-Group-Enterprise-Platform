@@ -176,7 +176,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             evidence=self.evidence,
             website_inspection=WebsiteInspectionService(
                 self.evidence, fetcher=website_fetcher,
-                retrieval_authorizer=lambda _counterparty: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             rfqs=self.rfqs,

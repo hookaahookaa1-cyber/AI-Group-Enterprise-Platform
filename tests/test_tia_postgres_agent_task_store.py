@@ -225,10 +225,6 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(recovered[0].fencing_generation, receipt[3])
         self.assertTrue(recovered[0].claim_token)
         self.assertEqual(
-            self.store.list_attempt_events(self.task.task_id),
-            self.store.list_attempt_events(self.task.task_id),
-        )
-        self.assertEqual(
             len([e for e in self.store.list_attempt_events(self.task.task_id) if e.event_type == "claimed"]),
             1,
         )

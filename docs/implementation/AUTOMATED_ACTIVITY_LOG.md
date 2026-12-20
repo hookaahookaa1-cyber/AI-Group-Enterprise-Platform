@@ -9412,3 +9412,11 @@
 - Merge commit: 34ec905ce7ff6814fcfcc7a253f969a90de701fd
 
 <!-- activity-event:pull_request:synchronize:5935944979:028eb6a484aeeb162c5102fe723b5e5099d2f9c8 -->
+
+## 2026-12-20T12:54:11.792Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93c0af8e43db` security(tia): discard claim token after durable receipt acknowledgement
+
+<!-- activity-event:push:93c0af8e43dbec3af52e3f5ab65489c6dd71e18e -->

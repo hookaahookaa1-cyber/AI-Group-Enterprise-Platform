@@ -156,11 +156,11 @@ class ProductServiceAlias:
         _optional_text(self.reviewed_by, "reviewed_by")
         if self.reviewed_at is not None:
             _validate_offset_timestamp(self.reviewed_at, "reviewed_at")
-        if self.match_state == ProductServiceAliasMatchState.CONFIRMED:
+        if self.match_state != ProductServiceAliasMatchState.UNREVIEWED:
             if self.reviewed_by is None or self.reviewed_at is None:
-                raise ValueError("a confirmed alias requires reviewer identity and time")
+                raise ValueError("a reviewed alias state requires reviewer identity and time")
         elif self.reviewed_by is not None or self.reviewed_at is not None:
-            raise ValueError("review metadata is valid only for a confirmed alias")
+            raise ValueError("unreviewed aliases must not carry review metadata")
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,12 +248,12 @@ class SpecificationRevision:
     revision: int
     product_service_id: str
     scope: Scope
+    recorded_at: str
     grade: str | None = None
     form: str | None = None
     intended_use: str | None = None
     attributes: tuple[SpecificationAttribute, ...] = ()
     source_refs: tuple[str, ...] = ()
-    recorded_at: str = ""
     supersedes_revision: int | None = None
 
     def __post_init__(self) -> None:

@@ -11359,3 +11359,14 @@
 - Merge commit: f24da9969bbb5344fa1ad2a8f11a8cca8ad7495d
 
 <!-- activity-event:pull_request:synchronize:5936992276:125acf51ff2dca00746d019811dc14d4415b9a69 -->
+
+## 2026-12-20T14:53:01.614Z — PR #1781 edited: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 125acf51ff2dca00746d019811dc14d4415b9a69
+- Base: main
+- Merged: false
+- Merge commit: 607e42d12338d103c5dcb335448360d709b648f9
+
+<!-- activity-event:pull_request:edited:5936992276:125acf51ff2dca00746d019811dc14d4415b9a69 -->

@@ -17,6 +17,7 @@ from .contracts import (
     ResearchReadPage,
     ResearchSourceMetadata,
 )
+from .source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 
 
 class D03ResearchAdapterError(RuntimeError):
@@ -25,7 +26,10 @@ class D03ResearchAdapterError(RuntimeError):
 
 class D03ResearchApplicationServiceAdapter:
     def __init__(self, application_service) -> None:
-        required = ("list_approved_sources", "read_active_project", "list_project_evidence")
+        required = (
+            "list_approved_sources", "read_approved_source",
+            "read_active_project", "list_project_evidence",
+        )
         if any(not callable(getattr(application_service, name, None)) for name in required):
             raise TypeError("D03 ResearchIntelligenceApplicationService read surface is required")
         self._service = application_service
@@ -33,8 +37,6 @@ class D03ResearchApplicationServiceAdapter:
     @staticmethod
     def _map_page(page, *, scope: Scope, mapper) -> ResearchReadPage:
         try:
-            # D03 owns its page DTO, so validate its envelope structurally
-            # through the TIA contract rather than requiring the TIA class itself.
             if page.scope != scope:
                 raise D03ResearchAdapterError(
                     "D03 response scope does not match the requested exact scope"
@@ -86,6 +88,33 @@ class D03ResearchApplicationServiceAdapter:
             coverage={},
             metadata_version=f"research-source-v{source.version}",
         )
+
+    @staticmethod
+    def _approved_source_retrieval(source) -> ApprovedSourceRetrievalMetadata:
+        if source.status.value != "approved":
+            raise D03ResearchAdapterError("Only an exact D03 APPROVED source can be read")
+        try:
+            return ApprovedSourceRetrievalMetadata(
+                source_id=source.source_id,
+                source_version=source.version,
+                scope=source.scope,
+                source_locator=source.source_locator,
+                retrieval_mode=source.retrieval_mode,
+                rate_limit_per_minute=source.rate_limit_per_minute,
+                permitted_use=source.permitted_use,
+                terms_ref=source.terms_ref,
+                license_ref=source.license_ref,
+                access_policy_ref=source.access_policy_ref,
+                robots_policy_ref=source.robots_policy_ref,
+                trust_tier=source.trust_tier.value,
+                reviewed_by=source.reviewed_by,
+                reviewed_at=source.reviewed_at,
+                owner_approval_ref=source.owner_approval_ref,
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise D03ResearchAdapterError(
+                "D03 approved source is missing required retrieval-policy metadata"
+            ) from exc
 
     @staticmethod
     def _coverage_assertion(assertion) -> ResearchCoverageAssertionReference:
@@ -146,6 +175,25 @@ class D03ResearchApplicationServiceAdapter:
             cursor=cursor, page_size=page_size,
         )
         return self._map_page(page, scope=scope, mapper=self._source)
+
+    def read_approved_source(
+        self, trusted_context, *, scope, source_id, purpose, correlation_id,
+    ) -> ResearchReadPage:
+        """Read exact approved D03 source policy metadata; does not authorize retrieval."""
+        page = self._service.read_approved_source(
+            trusted_context, source_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id,
+        )
+        mapped = self._map_page(
+            page, scope=scope, mapper=self._approved_source_retrieval,
+        )
+        if any(item.source_id != source_id for item in mapped.items):
+            raise D03ResearchAdapterError(
+                "D03 source record does not belong to the requested source"
+            )
+        if any(item.source_version < 1 for item in mapped.items):
+            raise D03ResearchAdapterError("D03 source version is invalid")
+        return mapped
 
     def list_approved_source_coverage(
         self, trusted_context, *, scope, source_refs, purpose, correlation_id,

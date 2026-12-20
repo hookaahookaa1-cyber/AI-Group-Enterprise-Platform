@@ -8596,3 +8596,14 @@
 - Merge commit: c76ed749ba71ed5fe87c676dfe5e7655c100d94d
 
 <!-- activity-event:pull_request:synchronize:5930572136:171089a2fdc0ff500be1d7689eb87fc74e378bb6 -->
+
+## 2026-12-20T01:29:18.244Z — PR #1759 edited: feat(research): add benchmark and innovation intake domain references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 171089a2fdc0ff500be1d7689eb87fc74e378bb6
+- Base: main
+- Merged: false
+- Merge commit: 6b217067c0d826db40e75db0c0074a196c5a0ddc
+
+<!-- activity-event:pull_request:edited:5930572136:171089a2fdc0ff500be1d7689eb87fc74e378bb6 -->

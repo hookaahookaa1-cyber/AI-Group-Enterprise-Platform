@@ -11912,3 +11912,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50643027471:1:skipped -->
+
+## 2026-12-20T15:20:25.131Z — PR #1782 closed: feat(tia): link discovery leads to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 752cb65e27d9b8d5f2dd9d54dc406c5a735ae096
+- Base: main
+- Merged: false
+- Merge commit: c5ecca0775eeed0e3efe826e8d203f467a33923c
+
+<!-- activity-event:pull_request:closed:5937359004:752cb65e27d9b8d5f2dd9d54dc406c5a735ae096 -->

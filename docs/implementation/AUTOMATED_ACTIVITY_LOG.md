@@ -8364,3 +8364,14 @@
 - `ee2e67b556dc` test(research): enforce external innovation intake authority reference
 
 <!-- activity-event:push:ee2e67b556dc82d46f01c4b9e660a04a3af2347a -->
+
+## 2026-12-20T01:20:58.039Z — PR #1759 synchronize: feat(research): add benchmark and innovation intake domain references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee2e67b556dc82d46f01c4b9e660a04a3af2347a
+- Base: main
+- Merged: false
+- Merge commit: 95ccf4271f5747f8cc16e8e7c446e306a38d85e3
+
+<!-- activity-event:pull_request:synchronize:5930572136:ee2e67b556dc82d46f01c4b9e660a04a3af2347a -->

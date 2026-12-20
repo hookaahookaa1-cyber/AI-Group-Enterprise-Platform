@@ -129,6 +129,21 @@ def validate_analysis_input_provenance(
         if item.scope != provenance.scope:
             raise ProvenanceReferenceError(f"source EvidenceItem {evidence_id} is outside the analysis scope")
 
+    expected_component_kinds = {
+        "freight": AnalysisInputKind.FREIGHT,
+        "insurance": AnalysisInputKind.INSURANCE,
+        "port_charges": AnalysisInputKind.PORT_CHARGES,
+        "customs_duty": AnalysisInputKind.CUSTOMS_DUTY,
+        "tax": AnalysisInputKind.TAX,
+        "inland_transport": AnalysisInputKind.INLAND_TRANSPORT,
+        "handling": AnalysisInputKind.HANDLING,
+    }
+    expected_kind = expected_component_kinds.get(provenance.input_key)
+    if expected_kind is not None and provenance.input_kind != expected_kind:
+        raise ProvenanceReferenceError(
+            f"analysis input {provenance.input_key} must use kind {expected_kind.value}"
+        )
+
     is_fx = provenance.input_kind == AnalysisInputKind.FX_RATE
     if is_fx:
         if provenance.input_key == "offer_fx_rate_to_base":

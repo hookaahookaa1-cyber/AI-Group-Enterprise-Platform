@@ -25,8 +25,10 @@ on:
       - "tests/test_tia_intake_d03_evidence_linkage.py"
       - ".github/workflows/tia-d03-research-integration.yml"
   push:
-    branches: [feat/tia-d03-research-integration-contracts, feat/tia-capability-d03-evidence-provenance]
+    branches: [feat/tia-d03-research-integration-contracts, feat/tia-capability-d03-evidence-provenance, "tia/**"]
     paths:
+      - "src/group_operating_systems/research/**"
+      - "tests/test_d03_retrieval_policy.py"
       - "src/tia/research_integration/**"
       - "tests/test_tia_d03_research_integration_contracts.py"
       - "tests/test_tia_layered_research_plan.py"

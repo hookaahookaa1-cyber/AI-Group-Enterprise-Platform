@@ -14874,3 +14874,14 @@
 - `664920354b41` test(d03): keep lifecycle fixtures outside composition census
 
 <!-- activity-event:push:664920354b41b9b957392c905dc64e8b6af115de -->
+
+## 2026-12-20T19:21:19.569Z — PR #1795 synchronize: D03: persist and govern source retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 664920354b41b9b957392c905dc64e8b6af115de
+- Base: main
+- Merged: false
+- Merge commit: 35d77e21903a3c3fb839ef51e8c0cd6e3377900a
+
+<!-- activity-event:pull_request:synchronize:5939733819:664920354b41b9b957392c905dc64e8b6af115de -->

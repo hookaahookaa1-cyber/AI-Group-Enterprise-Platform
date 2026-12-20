@@ -8845,3 +8845,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-owner-only-cross-functional-execution-2026-12-20:92510e0117d45ee5fb61a30a19c9146294adebb9 -->
+
+## 2026-12-20T01:38:21.317Z — Push to refs/heads/docs/tia-owner-only-cross-functional-execution-2026-12-20: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b6c6253b183` docs(governance): record TIA owner-only execution model
+
+<!-- activity-event:push:2b6c6253b183624174637c7379ba0ad68ad6b4ee -->

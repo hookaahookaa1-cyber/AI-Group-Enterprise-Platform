@@ -16517,3 +16517,11 @@
 - `affe562ff112` TIA: bind provenance to server-generated analysis identity
 
 <!-- activity-event:push:affe562ff112cdf31932f27305848af2c8570b46 -->
+
+## 2026-12-20T23:27:45.389Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c40c157c6130` TIA: remove caller-controlled analysis ID from provenance facade
+
+<!-- activity-event:push:c40c157c61305079369531aad9bb4c102152adde -->

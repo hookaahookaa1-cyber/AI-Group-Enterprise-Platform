@@ -14621,3 +14621,14 @@
 - `1d461e801a47` ci(d03): run source retrieval grant conformance tests
 
 <!-- activity-event:push:1d461e801a4718f8eaf6f227678b5fda186d63e4 -->
+
+## 2026-12-20T19:06:00.805Z — PR #1794 synchronize: TIA: record delegated D03 retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1d461e801a4718f8eaf6f227678b5fda186d63e4
+- Base: main
+- Merged: false
+- Merge commit: 51796962ac18637e5954a2764cc441d89a3d466b
+
+<!-- activity-event:pull_request:synchronize:5939564830:1d461e801a4718f8eaf6f227678b5fda186d63e4 -->

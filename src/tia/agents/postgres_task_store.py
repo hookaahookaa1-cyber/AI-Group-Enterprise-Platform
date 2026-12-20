@@ -305,7 +305,7 @@ class PostgreSQLAgentTaskStore:
                         return (AgentTaskLease(
                             _decode_task(json.dumps(task_raw, ensure_ascii=False)),
                             intent[3], claimed[2], claimed[3], claimed[4],
-                            claimed[5], intent[4] if claimed[5] is not None else None,
+                            claimed[5], intent[4],
                         ),)
                 cur.execute(
                     """SELECT task_id FROM tia_agent_tasks

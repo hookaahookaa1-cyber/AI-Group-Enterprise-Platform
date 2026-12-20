@@ -13379,3 +13379,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50658865286:1:cancelled -->
+
+## 2026-12-20T17:48:22.265Z — Push to refs/heads/feat/tia-capability-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a97d356d7c32` ci(tia): cover intake review import dependency
+
+<!-- activity-event:push:a97d356d7c3227265f51b2802095d7587cc14280 -->

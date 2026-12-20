@@ -31,9 +31,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Checkout pull request base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: w1-base
+          fetch-depth: 1
       - name: Test census utility
+        id: census_tests
+        continue-on-error: true
         run: python -m unittest discover -s tests -p "test_w1_audit_producer_census.py"
+      - name: Generate pull request base census
+        if: github.event_name == 'pull_request'
+        run: python w1-base/scripts/w1_audit_producer_census.py --root w1-base/src --reference-root w1-base/tests --output w1-base-census.json
+      - name: Generate source census with base delta
+        if: github.event_name == 'pull_request'
+        run: python scripts/w1_audit_producer_census.py --root src --reference-root tests --compare-report w1-base-census.json --output w1-audit-producer-census.json
       - name: Generate source census
+        if: github.event_name != 'pull_request'
         run: python scripts/w1_audit_producer_census.py --root src --reference-root tests --output w1-audit-producer-census.json
       - name: Publish census summary
         run: |
@@ -72,9 +88,36 @@ jobs:
               "Constructor/factory candidates resolve direct names and simple from-import aliases; local aliases and dynamic paths may remain unresolved. A source candidate does not prove production reachability.",
               "This census does not establish D05 policy eligibility, D02 conformance, production reachability, active permission grants, or witness status.",
           ]
+          delta = report.get("candidate_delta")
+          if delta is not None:
+              lines.extend([
+                  "",
+                  "## Constructor-candidate delta against pull-request base",
+                  "",
+                  f"- Base / head candidates: **{delta['base_candidate_count']} / {delta['head_candidate_count']}**",
+                  f"- Added / removed / net: **{delta['added_count']} / {delta['removed_count']} / {delta['net_delta']:+d}**",
+                  "- Candidate identity excludes line numbers; source locations below use the head/base line as applicable.",
+              ])
+              for item in delta["added"]:
+                  lines.append(
+                      f"- ADDED [{item['caller_root']}] "
+                      f"`{item['caller_path']}:{item['caller_line']}` "
+                      f"— `{item['target_class']}` via `{item['call']}` "
+                      f"in `{item['enclosing_class']}.{item['enclosing_callable']}`"
+                  )
+              for item in delta["removed"]:
+                  lines.append(
+                      f"- REMOVED [{item['caller_root']}] "
+                      f"`{item['caller_path']}:{item['caller_line']}` "
+                      f"— `{item['target_class']}` via `{item['call']}` "
+                      f"in `{item['enclosing_class']}.{item['enclosing_callable']}`"
+                  )
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a", encoding="utf-8") as stream:
               stream.write("\n".join(lines) + "\n")
           PY
+      - name: Enforce census utility test result
+        if: steps.census_tests.outcome == 'failure'
+        run: exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: w1-d05-ast-audit-producer-census

@@ -14336,3 +14336,11 @@
 - First line: Tracking note: this PR is intentionally draft/proposal-only. No runtime or policy authorization is requested through merge; the existing manual-only fail-closed guard remains authoritative until the Owner/D03 policy decision and Architectur
 
 <!-- activity-event:comment:7892621574 -->
+
+## 2026-12-20T19:02:20.423Z — Git ref create: branch tia/dec-2026-12-20-04-d03-delegated-retrieval-policy
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/dec-2026-12-20-04-d03-delegated-retrieval-policy:6b9a8950e1335f47a6d215641043368fe926de78 -->

@@ -6,6 +6,7 @@ from group_foundation.models import Scope
 from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
 
+
 def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
     return json.dumps({
         "analysis_id": item.analysis_id,
@@ -21,6 +22,7 @@ def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
         "scenario_snapshots": [
             {
                 "offer_id": x.offer_id,
+                "offer_source_evidence_ids": list(x.offer_source_evidence_ids),
                 "offer_price_per_tonne": x.offer_price_per_tonne,
                 "offer_currency": x.offer_currency,
                 "offer_fx_rate_to_base": x.offer_fx_rate_to_base,
@@ -71,12 +73,14 @@ def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
         "ranking_complete": item.ranking_complete,
     }, separators=(",", ":"), sort_keys=True)
 
+
 def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
     data = json.loads(raw)
     scope = data["scope"]
     snapshots = tuple(
         AnalysisScenarioSnapshot(
             offer_id=x["offer_id"],
+            offer_source_evidence_ids=tuple(x.get("offer_source_evidence_ids", ())),
             offer_price_per_tonne=x["offer_price_per_tonne"],
             offer_currency=x["offer_currency"],
             offer_fx_rate_to_base=x["offer_fx_rate_to_base"],
@@ -86,7 +90,7 @@ def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
                     component["key"],
                     Decimal(component["amount_per_tonne"]),
                     component["currency"],
-                    __import__("decimal").Decimal(component["fx_rate_to_base"]),
+                    Decimal(component["fx_rate_to_base"]),
                 )
                 for component in x["cost_components"]
             ),
@@ -103,19 +107,19 @@ def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
             offer_id=x["offer_id"],
             base_currency=x["base_currency"],
             status=LandedCostStatus(x["status"]),
-            base_price_per_tonne=__import__("decimal").Decimal(x["base_price_per_tonne"]),
-            additional_costs_per_tonne=__import__("decimal").Decimal(x["additional_costs_per_tonne"]),
+            base_price_per_tonne=Decimal(x["base_price_per_tonne"]),
+            additional_costs_per_tonne=Decimal(x["additional_costs_per_tonne"]),
             total_landed_cost_per_tonne=(
-                __import__("decimal").Decimal(x["total_landed_cost_per_tonne"])
+                Decimal(x["total_landed_cost_per_tonne"])
                 if x["total_landed_cost_per_tonne"] is not None else None
             ),
             missing_components=tuple(x["missing_components"]),
             gross_margin_per_tonne=(
-                __import__("decimal").Decimal(x["gross_margin_per_tonne"])
+                Decimal(x["gross_margin_per_tonne"])
                 if x["gross_margin_per_tonne"] is not None else None
             ),
             gross_margin_percent=(
-                __import__("decimal").Decimal(x["gross_margin_percent"])
+                Decimal(x["gross_margin_percent"])
                 if x["gross_margin_percent"] is not None else None
             ),
             assumptions=tuple(x["assumptions"]),
@@ -138,4 +142,3 @@ def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
         ranked_offer_ids=tuple(data["ranked_offer_ids"]),
         ranking_complete=data["ranking_complete"],
     )
-

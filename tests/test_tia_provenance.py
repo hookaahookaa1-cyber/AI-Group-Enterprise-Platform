@@ -1,6 +1,7 @@
 """Tests for pure WP-5 evidence lineage and identity-link value objects."""
 
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.provenance import (
@@ -782,6 +783,23 @@ class ProvenanceCoverageTests(unittest.TestCase):
                 sample_analysis_record(),
                 tuple(item for item in records if item.input_key != "component_fx_rate_to_base:freight"),
                 evidence,
+            )
+
+    def test_analysis_provenance_coverage_rejects_reused_record_id(self):
+        evidence = (
+            sample_evidence("EV-COST"),
+            sample_evidence("EV-FX"),
+            sample_evidence("EV-COMP-FX"),
+        )
+        records = self._analysis_provenance_records()
+        duplicated_id = (
+            records[0],
+            replace(records[1], provenance_id=records[0].provenance_id),
+            *records[2:],
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_provenance_coverage(
+                sample_analysis_record(), duplicated_id, evidence
             )
 
     def test_report_lineage_coverage_requires_each_section_or_visible_gap(self):

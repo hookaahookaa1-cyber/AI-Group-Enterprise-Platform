@@ -307,7 +307,11 @@ def validate_analysis_provenance_coverage(
     ):
         raise TypeError("provenance_records must be a tuple of AnalysisInputProvenance values")
     keys: set[tuple[str, str]] = set()
+    provenance_ids: set[str] = set()
     for item in provenance_records:
+        if item.provenance_id in provenance_ids:
+            raise ProvenanceReferenceError("duplicate analysis input provenance ID")
+        provenance_ids.add(item.provenance_id)
         key = (item.offer_id, item.input_key)
         if key in keys:
             raise ProvenanceReferenceError("duplicate provenance record for the same offer/input key")

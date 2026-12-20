@@ -154,10 +154,20 @@ def evaluate_source_retrieval_authorization(
     if any(check is not PolicyVerification.VERIFIED for check in checks):
         return RetrievalAuthorizationDisposition.UNKNOWN
     allowed_origin = _parse_origin(grant.origin)
-    requested = _parse_origin(request_url)
-    if allowed_origin is None or requested is None:
+    try:
+        parsed_url = urlsplit(request_url)
+        if (
+            parsed_url.scheme != "https" or not parsed_url.hostname
+            or parsed_url.username is not None or parsed_url.password is not None
+            or parsed_url.port not in (None, 443)
+        ):
+            return RetrievalAuthorizationDisposition.DENIED
+        requested_host = parsed_url.hostname.encode("idna").decode("ascii").lower()
+        requested = ("https", requested_host, parsed_url.port or 443)
+    except (UnicodeError, ValueError):
         return RetrievalAuthorizationDisposition.DENIED
-    parsed_url = urlsplit(request_url)
+    if allowed_origin is None:
+        return RetrievalAuthorizationDisposition.DENIED
     path = parsed_url.path or "/"
     prefix = grant.path_prefix
     if (

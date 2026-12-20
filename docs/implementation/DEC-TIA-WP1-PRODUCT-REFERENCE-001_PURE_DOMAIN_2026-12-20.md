@@ -14,7 +14,7 @@ Proceed with a minimal, TIA-scoped, non-persistent Product/Service reference dom
 2. **Classification:** keep taxonomy assertions separate from identity. Store taxonomy ID/version, code/label, source/evidence and assessment state only when source-backed. UNKNOWN and UNASSESSED remain explicit. No universal taxonomy, external taxonomy provider, HS/customs code or regulatory classification is selected.
 3. **Aliases:** preserve exact observed wording and source/evidence separately from canonical name. Matching is UNREVIEWED by default. CONFIRMED, AMBIGUOUS or REJECTED requires reviewer identity and time. No automatic merge or equivalence.
 4. **Specifications:** preserve immutable revisions. Keep grade, form and intended use separate. Attribute values distinguish SOURCE_STATED, UNKNOWN, NOT_PROVIDED and NOT_APPLICABLE. A source-stated value requires evidence; units, methods and basis remain source-preserving. No conversion or comparability inference.
-5. **Compatibility:** existing TradeRequest/ProductRequirements and Offer/OfferQualitySpec snapshots remain unchanged. Future links must be additive and optional, and unresolved text remains valid and preserved.
+5. **Compatibility and WP-2 linkage:** existing TradeRequest/ProductRequirements and Offer/OfferQualitySpec snapshots remain unchanged. The existing optional WP-2 `CounterpartyCapabilityAssertion.product_service_ref` is consumed as an explicit in-memory reference: exact-scope lookup returns linked assertions with their original assessment state and evidence references. This does not create a new relation, persistence, automatic qualification, verification, availability or commitment. Unresolved text remains valid and preserved.
 6. **Ownership:** the internal reference remains TIA-scoped. D03 remains the source/evidence appraisal steward; D05 retains legal/regulatory interpretation; D02 remains technical custodian subject to W1.
 
 ## Implementation boundary
@@ -24,6 +24,7 @@ This decision authorizes only immutable Python domain objects, pure in-memory re
 - API, Agent tool, permissions, cross-Business/shared catalogue access or durable audit;
 - taxonomy provider, external data transfer, paid usage or source activation;
 - field-level classification policy, purpose/audience, retention, legal hold, deletion, freshness thresholds or UOM conversion rules;
+- automatic supplier qualification, capability verification, availability/capacity confirmation or commercial commitment;
 - customs, HS, licensing, certification, market-access or product-conformity conclusions;
 - production composition, deployment, cutover or launch.
 

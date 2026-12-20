@@ -250,6 +250,84 @@ class PostgreSQLTIACompositionTests(unittest.TestCase):
             for route in composition.api_app.routes
         ))
 
+    def test_composition_wraps_the_exact_d03_application_service(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(
+            repository=SimpleNamespace(connection=connection),
+        )
+        d03_service = SimpleNamespace(
+            list_approved_sources=lambda *args, **kwargs: None,
+            read_active_project=lambda *args, **kwargs: None,
+            list_project_evidence=lambda *args, **kwargs: None,
+            read_source_retrieval_grant=lambda *args, **kwargs: None,
+        )
+        composition = build_postgres_tia_composition(
+            connection,
+            foundation_application=foundation,
+            d03_research_application_service=d03_service,
+        )
+
+        adapter = composition.tia_application.research_read_port
+        self.assertEqual(
+            type(adapter).__name__,
+            "D03ResearchApplicationServiceAdapter",
+        )
+        self.assertIs(adapter._service, d03_service)
+
+    def test_composition_rejects_d03_service_and_explicit_read_port_together(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(
+            repository=SimpleNamespace(connection=connection),
+        )
+        d03_service = SimpleNamespace(
+            list_approved_sources=lambda *args, **kwargs: None,
+            read_active_project=lambda *args, **kwargs: None,
+            list_project_evidence=lambda *args, **kwargs: None,
+            read_source_retrieval_grant=lambda *args, **kwargs: None,
+        )
+        with self.assertRaisesRegex(ValueError, "either the D03 application service"):
+            build_postgres_tia_composition(
+                connection,
+                foundation_application=foundation,
+                research_read_port=object(),
+                d03_research_application_service=d03_service,
+            )
+
+    def test_composition_rejects_d03_service_without_grant_read_surface(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(
+            repository=SimpleNamespace(connection=connection),
+        )
+        incomplete_service = SimpleNamespace(
+            list_approved_sources=lambda *args, **kwargs: None,
+            read_active_project=lambda *args, **kwargs: None,
+            list_project_evidence=lambda *args, **kwargs: None,
+        )
+        with self.assertRaisesRegex(TypeError, "retrieval-grant read operation"):
+            build_postgres_tia_composition(
+                connection,
+                foundation_application=foundation,
+                d03_research_application_service=incomplete_service,
+            )
+
     def test_composition_rejects_a_foundation_connection_mismatch(self):
         from tia.postgres_runtime import build_postgres_tia_composition
 

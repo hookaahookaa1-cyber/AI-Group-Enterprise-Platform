@@ -58,13 +58,17 @@ def build_postgres_tia_composition(
     research_read_port=None,
     research_project_links=None,
     website_retrieval_authorizer=None,
+    d03_research_application_service=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
     All required schemas must already be prepared and verified by the caller.
     Every PostgreSQL adapter is caller-transaction-managed and must receive the
     exact connection used by Foundation. This function never commits, closes,
-    or migrates that connection.
+    or migrates that connection. D03 may be supplied as its already-composed
+    Application Service; TIA wraps it in the authorized cross-domain adapter.
+    D03 persistence and transaction ownership remain entirely outside this
+    PostgreSQL composition and are not made atomic with TIA/Foundation writes.
     """
     if not callable(getattr(connection, "cursor", None)):
         raise TypeError("A caller-managed PostgreSQL connection is required")
@@ -73,6 +77,21 @@ def build_postgres_tia_composition(
         raise TypeError("A FoundationApplication with a PostgreSQL repository is required")
     if getattr(foundation_repository, "connection", None) is not connection:
         raise ValueError("Foundation and TIA must share the exact PostgreSQL connection")
+    if d03_research_application_service is not None:
+        if research_read_port is not None:
+            raise ValueError(
+                "Supply either the D03 application service or an explicit research read port, not both"
+            )
+        from tia.research_integration.d03_adapter import D03ResearchApplicationServiceAdapter
+
+        if not callable(getattr(d03_research_application_service, "read_source_retrieval_grant", None)):
+            raise TypeError(
+                "D03 application service must expose the authorized retrieval-grant read operation"
+            )
+        research_read_port = D03ResearchApplicationServiceAdapter(
+            d03_research_application_service,
+        )
+
     if research_project_links is not None and getattr(
         research_project_links, "connection", None,
     ) is not connection:

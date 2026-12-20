@@ -10126,3 +10126,14 @@
 - `2d184668213f` test(tia): verify worker uses supervisor claim intent source
 
 <!-- activity-event:push:2d184668213f731909a194f5d65c259f38cfe692 -->
+
+## 2026-12-20T13:08:55.460Z — PR #1774 synchronize: [Draft] feat(tia): persist restart-stable supervisor claim intent source
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d184668213f731909a194f5d65c259f38cfe692
+- Base: main
+- Merged: false
+- Merge commit: 770e347260ecb13b8fee5d133f232cc20c6bb779
+
+<!-- activity-event:pull_request:synchronize:5936064692:2d184668213f731909a194f5d65c259f38cfe692 -->

@@ -105,7 +105,7 @@ class IntakeCapabilityReviewTests(unittest.TestCase):
         self.assertIn("claim_assessment:ASSESS-001:unverified", packet.warnings)
         self.assertIn("verification:CHECK-001:inconclusive", packet.warnings)
         self.assertIn("capability_claim_unassessed", packet.warnings)
-        self.assertFalse(packet.assembled)
+        self.assertTrue(packet.assembled)  # Complete references do not mean verified or qualified.
 
     def test_missing_claim_assessment_and_verification_are_explicit_gaps(self):
         packet = build_intake_capability_review_packets(

@@ -2,6 +2,7 @@
 import os
 import time
 import unittest
+from types import SimpleNamespace
 from contextlib import contextmanager
 from dataclasses import replace
 from decimal import Decimal
@@ -17,7 +18,9 @@ from group_foundation.access_control import AccessController
 from group_foundation.errors import (
     AccessDeniedError, AuditAppendNotConfirmedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError,
 )
-from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from group_foundation.models import (
     ApprovalAuthorityRule, Assignment, AssignmentStatus, Business, Company,
     Department, Employee, Group, IdentityStatus, JobRole, LegalEntity,
@@ -1830,12 +1833,24 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             self.connection,
             foundation_application=foundation,
             research_project_links=project_links,
-            website_retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         tia = composition.tia_application
-        # This journey uses a synthetic test-only D03 authorizer; production composition leaves it unset.
-        tia.website_inspection.retrieval_authorizer = (
-            lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED
+        grant = SourceRetrievalAuthorizationGrant(
+            grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
+            source_version=1, scope=scope, origin="https://supplier.example",
+            path_prefix="/", purpose="tia.website.inspect", permitted_use="public research",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms-v1", license_ref="license-v1",
+            access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+            approval_ref="approval-postgres-test", approved_by="EMP-001",
+            approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
+            expires_at="2027-01-01T00:00:00Z",
+        )
+        tia.research_read_port = SimpleNamespace(
+            read_source_retrieval_grant=lambda _context, **_kwargs: grant,
         )
 
         def assert_connection_idle(label):
@@ -1945,7 +1960,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
+            source_version=1,
         )
         self.assertTrue(evidence)
         assert_connection_idle("after website evidence capture")

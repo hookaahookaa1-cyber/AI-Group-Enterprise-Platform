@@ -11277,3 +11277,14 @@
 - `f16085afb087` test(tia): cover discovery from incomplete trade requests
 
 <!-- activity-event:push:f16085afb087cc00da640e6e7ca9545d8840f33b -->
+
+## 2026-12-20T14:51:36.731Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f16085afb087cc00da640e6e7ca9545d8840f33b
+- Base: main
+- Merged: false
+- Merge commit: d4cd254013f6a15a3d43a5342953b30441113eba
+
+<!-- activity-event:pull_request:synchronize:5936992276:f16085afb087cc00da640e6e7ca9545d8840f33b -->

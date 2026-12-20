@@ -101,3 +101,21 @@ Post-merge:
 Distinguish designed, implemented, tested, merged, operationally accepted and production-ready. Exact-head test success does not close a project phase or prove runtime operation. Record branch, SHA, changed paths, PR, exact workflow IDs/results and remaining limitations in the next checkpoint.
 
 **End of checkpoint.**
+
+
+## 8. Owner-approved claim intent implementation — 20 December 2026
+
+- Owner explicitly approved option A: durable caller-correlated Claim Intent.
+- Implementation branch: `feat/tia-durable-claim-intent-recovery`.
+- Added migration `db/migrations/tia/0017_create_tia_agent_claim_intents.sql` with PENDING / CLAIMED / ACKNOWLEDGED states and exact lease receipt binding.
+- PostgreSQLAgentTaskStore now exposes `prepare_claim_intent`, optional `claim_intent_id` on `claim`, and `acknowledge_claim_intent`. Claim lease and receipt are written in one transaction; repeating the same unacknowledged intent returns the exact active lease; a different worker binding is rejected.
+- TIAAgentTaskWorker accepts an explicit caller-supplied `claim_intent_id` and durably acknowledges the receipt before executing. ACKNOWLEDGED intents cannot be delivered again; ambiguous acknowledgement does not proceed to execution.
+- Added PostgreSQL fault-injection conformance coverage for claim COMMIT-ack loss, exact receipt recovery, one-time acknowledgement and expiry to NEEDS_REVIEW without reissue.
+- SQLite reference adapter does not yet implement durable claim intents. Calls without an intent preserve legacy behavior; intent use on unsupported stores fails closed.
+- The portable runner has no durable caller-intent source and does not auto-generate IDs. External caller/supervisor integration remains required; no production worker factory was established.
+- Full implementation contract: `docs/implementation/TIA_DURABLE_CLAIM_INTENT_IMPLEMENTATION_2026-12-20.md`.
+- No production migration, provider, credential, runtime cutover or gate closure is authorized. W1 #521, DB2-L #1358 and production #455 remain open.
+
+
+- Final source-review refinement: the claim-intent receipt requires exact lease-expiry equality before recovery/acknowledgement. On ACKNOWLEDGED transition, the duplicate claim-token copy is cleared from the intent row. The task store's active lease remains the lease authority.
+- Exact-head workflow query for PR #1770 returned no pull_request runs and no combined status entries at checkpoint time. No CI/test pass is claimed; merge is withheld pending actual checks.

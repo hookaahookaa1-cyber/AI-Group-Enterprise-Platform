@@ -188,15 +188,125 @@ class PostgreSQLAgentTaskStore:
                     "active governed task is missing its exact worker capacity reservation; claims are paused"
                 )
 
-    def claim(self, *, limit=1, now=None, worker_id=None):
+    def prepare_claim_intent(self, claim_intent_id, *, worker_id=None, now=None):
+        """Durably register a caller-held claim ID before attempting a lease claim.
+
+        Repeating the same ID is idempotent only for the same worker binding.
+        The caller must persist and reuse this ID after any ambiguous response.
+        """
+        if not isinstance(claim_intent_id, str) or not claim_intent_id.strip() or len(claim_intent_id) > 128:
+            raise ValueError("claim_intent_id must be non-empty text <=128 characters")
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise ValueError("worker_id must be non-empty text when supplied")
+        instant = self._instant(now)
+        with self._connection.transaction():
+            with self._connection.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO tia_agent_claim_intents
+                       (claim_intent_id,worker_id,state,created_at,updated_at)
+                       VALUES (%s,%s,'PENDING',%s,%s)
+                       ON CONFLICT (claim_intent_id) DO NOTHING""",
+                    (claim_intent_id, worker_id, instant, instant),
+                )
+                cur.execute(
+                    """SELECT worker_id,state FROM tia_agent_claim_intents
+                       WHERE claim_intent_id=%s FOR UPDATE""",
+                    (claim_intent_id,),
+                )
+                row = cur.fetchone()
+                if row is None or row[0] != worker_id:
+                    raise AgentTaskConflict("claim intent ID is already bound to a different worker")
+                return row[1]
+
+    def acknowledge_claim_intent(self, claim_intent_id, *, worker_id=None, now=None):
+        """Fence delivery: a caller must durably acknowledge a recovered lease before execution."""
+        if not isinstance(claim_intent_id, str) or not claim_intent_id.strip() or len(claim_intent_id) > 128:
+            raise ValueError("claim_intent_id must be non-empty text <=128 characters")
+        instant = self._instant(now)
+        with self._connection.transaction():
+            with self._connection.cursor() as cur:
+                cur.execute(
+                    """SELECT worker_id,state,task_id,claim_token,attempt_id,
+                              fencing_generation,lease_expires_at
+                       FROM tia_agent_claim_intents
+                       WHERE claim_intent_id=%s FOR UPDATE""",
+                    (claim_intent_id,),
+                )
+                intent = cur.fetchone()
+                if intent is None or intent[0] != worker_id:
+                    raise AgentTaskLeaseError("claim intent is missing or bound to another worker")
+                if intent[1] != "CLAIMED":
+                    raise AgentTaskLeaseError("claim intent has no unacknowledged lease receipt")
+                cur.execute(
+                    """SELECT state,claim_token,lease_expires_at,last_attempt_id,fencing_generation
+                       FROM tia_agent_tasks WHERE task_id=%s FOR UPDATE""",
+                    (intent[2],),
+                )
+                task = cur.fetchone()
+                if (
+                    task is None or task[0] != StoredTaskState.IN_PROGRESS.value
+                    or task[1] != intent[3] or task[2] is None or task[2] <= instant
+                    or task[3] != intent[4] or task[4] != intent[5] or task[2] != intent[6]
+                ):
+                    raise AgentTaskLeaseError("claim intent lease is no longer current; outcome is UNKNOWN")
+                cur.execute(
+                    """UPDATE tia_agent_claim_intents SET state='ACKNOWLEDGED',claim_token=NULL,updated_at=%s
+                       WHERE claim_intent_id=%s AND state='CLAIMED'""",
+                    (instant, claim_intent_id),
+                )
+                if cur.rowcount != 1:
+                    raise AgentTaskLeaseError("claim intent acknowledgement raced with another consumer")
+        return True
+
+    def claim(self, *, limit=1, now=None, worker_id=None, claim_intent_id=None):
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
             raise ValueError("claim limit must be between 1 and 100")
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
+        if claim_intent_id is not None:
+            if not isinstance(claim_intent_id, str) or not claim_intent_id.strip() or len(claim_intent_id) > 128:
+                raise ValueError("claim_intent_id must be non-empty text <=128 characters")
+            if limit != 1:
+                raise ValueError("durable claim intents currently support exactly one lease per intent")
         instant = self._instant(now)
         leases = []
         with self._connection.transaction():
             with self._connection.cursor() as cur:
+                intent = None
+                if claim_intent_id is not None:
+                    cur.execute(
+                        """SELECT worker_id,state,task_id,claim_token,attempt_id,
+                                  fencing_generation,lease_expires_at
+                           FROM tia_agent_claim_intents
+                           WHERE claim_intent_id=%s FOR UPDATE""",
+                        (claim_intent_id,),
+                    )
+                    intent = cur.fetchone()
+                    if intent is None or intent[0] != worker_id:
+                        raise AgentTaskLeaseError("claim intent is missing or bound to another worker")
+                    if intent[1] == "ACKNOWLEDGED":
+                        raise AgentTaskLeaseError("claim intent was already acknowledged; execution outcome is UNKNOWN")
+                    if intent[1] == "CLAIMED":
+                        cur.execute(
+                            """SELECT task_json,state,attempts,lease_expires_at,
+                                      fencing_generation,selected_worker_id,last_attempt_id,claim_token
+                               FROM tia_agent_tasks WHERE task_id=%s FOR UPDATE""",
+                            (intent[2],),
+                        )
+                        claimed = cur.fetchone()
+                        if (
+                            claimed is None or claimed[1] != StoredTaskState.IN_PROGRESS.value
+                            or claimed[3] is None or claimed[3] <= instant
+                            or claimed[4] != intent[5] or claimed[6] != intent[4]
+                            or claimed[7] != intent[3] or claimed[3] != intent[6]
+                        ):
+                            raise AgentTaskLeaseError("claim intent outcome is UNKNOWN; lease is no longer recoverable")
+                        task_raw = claimed[0] if isinstance(claimed[0], dict) else json.loads(claimed[0])
+                        return (AgentTaskLease(
+                            _decode_task(json.dumps(task_raw, ensure_ascii=False)),
+                            intent[3], claimed[2], claimed[3], claimed[4],
+                            claimed[5], intent[4],
+                        ),)
                 cur.execute(
                     """SELECT task_id FROM tia_agent_tasks
                        WHERE state='IN_PROGRESS' AND lease_expires_at<=%s
@@ -339,8 +449,18 @@ class PostgreSQLAgentTaskStore:
                                 lease_expires_at=expiry, attempt_id=attempt_id)
                     leases.append(AgentTaskLease(
                         task, token, attempts + 1, expiry, new_generation,
-                        selected_worker_id, attempt_id if selected_worker_id is not None else None,
+                        selected_worker_id, attempt_id if selected_worker_id is not None or claim_intent_id is not None else None,
                     ))
+                    if claim_intent_id is not None:
+                        cur.execute(
+                            """UPDATE tia_agent_claim_intents
+                               SET state='CLAIMED',task_id=%s,claim_token=%s,attempt_id=%s,
+                                   fencing_generation=%s,lease_expires_at=%s,updated_at=%s
+                               WHERE claim_intent_id=%s AND state='PENDING'""",
+                            (task_id, token, attempt_id, new_generation, expiry, instant, claim_intent_id),
+                        )
+                        if cur.rowcount != 1:
+                            raise AgentTaskLeaseError("claim intent changed before receipt could be committed")
         return tuple(leases)
 
     def _owned(self, cur, task_id, token, instant, fencing_generation=None):

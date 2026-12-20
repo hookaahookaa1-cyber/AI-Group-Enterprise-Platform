@@ -13441,3 +13441,14 @@
 - First line: Progress update (2026-12-20): PR #1786 is open for a pure WP-2 capability-claim ↔ D03 exact-source provenance adapter. It links only exact TIA EvidenceItem/D03 source URLs, preserves D03 versions/statuses, and explicitly does not claim the 
 
 <!-- activity-event:comment:7891544271 -->
+
+## 2026-12-20T17:49:58.640Z — PR #1786 edited: feat(tia): link capability claims to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a97d356d7c3227265f51b2802095d7587cc14280
+- Base: main
+- Merged: false
+- Merge commit: fa494d2776221c108c310389b4fdbab132e8bdf0
+
+<!-- activity-event:pull_request:edited:5938828789:a97d356d7c3227265f51b2802095d7587cc14280 -->

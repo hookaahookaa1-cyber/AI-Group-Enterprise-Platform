@@ -98,13 +98,13 @@ class WebsiteInspectionService:
             raise WebsiteInspectionError("Task scope must exactly match the counterparty Business scope")
         # Persist evidence under the exact Foundation-authorized scope, including Company.
         counterparty = replace(counterparty, scope=task_scope)
-        self._require_retrieval_authorization(counterparty, context, retrieval_authorizer)
         declared_url = context.task.input_payload.get("public_website_url")
         if declared_url != counterparty.website_url:
             raise WebsiteInspectionError("Task must explicitly approve this public website URL for provider inspection")
         declared_counterparty = context.task.input_payload.get("counterparty_id")
         if declared_counterparty is not None and declared_counterparty != counterparty.counterparty_id:
             raise WebsiteInspectionError("Task counterparty identity does not match the inspection target")
+        self._require_retrieval_authorization(counterparty, context, retrieval_authorizer)
         registration = registry.resolve(
             kind=ProviderKind.WEBSITE_INSPECTION, provider_id=provider_id,
             contract_version=contract_version, required_capabilities=required_capabilities,

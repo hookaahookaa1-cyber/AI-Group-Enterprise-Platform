@@ -687,7 +687,9 @@ class TIAApplication:
         actor = self._authorize_business(context, "tia.website.inspect", business_id)
         with self.foundation.repository.transaction():
             item = self.counterparties.get(counterparty_id, business_id=business_id)
-            records = self.website_inspection.inspect(item, adapter)
+            records = self.website_inspection.inspect(
+                item, adapter, authorization_context=context,
+            )
             for record in records:
                 self._audit(actor, "tia.evidence.add.website_inspection", "evidence", record.evidence_id, business_id)
             self._audit(actor, "tia.website.inspect", "counterparty", counterparty_id, business_id)

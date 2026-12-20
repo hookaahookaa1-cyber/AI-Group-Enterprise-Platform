@@ -16509,3 +16509,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5942098556:9e08e9085e6078b51389e4d137ef5e6cc7ee4cc6 -->
+
+## 2026-12-20T23:27:41.911Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `affe562ff112` TIA: bind provenance to server-generated analysis identity
+
+<!-- activity-event:push:affe562ff112cdf31932f27305848af2c8570b46 -->

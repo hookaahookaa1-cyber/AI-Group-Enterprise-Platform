@@ -14602,3 +14602,14 @@
 - `172081e2f97b` test(d03): require source policy and approval references on grants
 
 <!-- activity-event:push:172081e2f97b3ee4ec7739ef50c42ce9c5c7a6e0 -->
+
+## 2026-12-20T19:05:50.410Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50667206767
+- Head SHA: 1f19f230f715c7903a53e467017cbb658846f256
+- Branch: tia/dec-2026-12-20-04-d03-delegated-retrieval-policy
+- Event: pull_request
+
+<!-- activity-event:workflow_run:50667206767:1:cancelled -->

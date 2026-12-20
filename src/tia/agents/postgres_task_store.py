@@ -250,7 +250,7 @@ class PostgreSQLAgentTaskStore:
                 ):
                     raise AgentTaskLeaseError("claim intent lease is no longer current; outcome is UNKNOWN")
                 cur.execute(
-                    """UPDATE tia_agent_claim_intents SET state='ACKNOWLEDGED',updated_at=%s
+                    """UPDATE tia_agent_claim_intents SET state='ACKNOWLEDGED',claim_token=NULL,updated_at=%s
                        WHERE claim_intent_id=%s AND state='CLAIMED'""",
                     (instant, claim_intent_id),
                 )

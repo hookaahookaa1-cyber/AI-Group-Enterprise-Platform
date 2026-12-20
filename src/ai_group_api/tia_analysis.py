@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from tia.analysis.landed_cost import CostComponent, LandedCostScenario, LandedCostStatus
 from tia.offers.sqlite_repository import OfferNotFound
+from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
 from .dependencies import get_trusted_context, require_csrf
 
 
@@ -34,8 +35,30 @@ class TIAAnalysisScenarioInput(BaseModel):
     excluded_costs: list[str] = Field(default_factory=list, max_length=100)
 
 
+class TIAAnalysisInputProvenanceInput(BaseModel):
+    provenance_id: str = Field(min_length=1, max_length=128)
+    analysis_id: str = Field(min_length=1, max_length=128)
+    offer_id: str = Field(min_length=1, max_length=128)
+    input_key: str = Field(min_length=1, max_length=128)
+    input_kind: AnalysisInputKind
+    value_state: AnalysisInputValueState
+    value_text: str | None = None
+    unit: str | None = Field(default=None, max_length=64)
+    currency: str | None = Field(default=None, pattern="^[A-Z]{3}$")
+    base_currency: str | None = Field(default=None, pattern="^[A-Z]{3}$")
+    source_reference: str | None = Field(default=None, max_length=2048)
+    source_evidence_ids: list[str] = Field(default_factory=list, max_length=100)
+    source_observed_at: str | None = None
+    collected_at: str | None = None
+    valid_until: str | None = None
+    provider: str | None = Field(default=None, max_length=128)
+    assumption_rationale: str | None = Field(default=None, max_length=2048)
+
+
 class TIAAnalysisCreateInput(BaseModel):
     scenarios: list[TIAAnalysisScenarioInput] = Field(min_length=1, max_length=100)
+    analysis_id: str | None = Field(default=None, min_length=1, max_length=128)
+    input_provenance: list[TIAAnalysisInputProvenanceInput] = Field(default_factory=list, max_length=1000)
 
 
 def _analysis_payload(item) -> dict[str, object]:
@@ -182,9 +205,41 @@ def register_tia_analysis_routes(app, tia_application) -> None:
                     assumptions=tuple(supplied.assumptions),
                     excluded_costs=tuple(supplied.excluded_costs),
                 ))
+            analyzed_at = datetime.now(timezone.utc).isoformat()
+            provenance_records = []
+            if payload.input_provenance and payload.analysis_id is None:
+                raise ValueError("analysis_id is required when input_provenance is supplied")
+            for entry in payload.input_provenance:
+                offer = offers_by_id.get(entry.offer_id)
+                if offer is None:
+                    raise OfferNotFound(entry.offer_id)
+                provenance_records.append(AnalysisInputProvenance(
+                    provenance_id=entry.provenance_id,
+                    scope=offer.scope,
+                    analysis_id=entry.analysis_id,
+                    offer_id=entry.offer_id,
+                    input_key=entry.input_key,
+                    input_kind=entry.input_kind,
+                    value_state=entry.value_state,
+                    value_text=entry.value_text,
+                    recorded_by="UNTRUSTED_HTTP_CALLER",
+                    recorded_at=analyzed_at,
+                    unit=entry.unit,
+                    currency=entry.currency,
+                    base_currency=entry.base_currency,
+                    source_reference=entry.source_reference,
+                    source_evidence_ids=tuple(entry.source_evidence_ids),
+                    source_observed_at=entry.source_observed_at,
+                    collected_at=entry.collected_at,
+                    valid_until=entry.valid_until,
+                    provider=entry.provider,
+                    assumption_rationale=entry.assumption_rationale,
+                ))
             record = tia_application.analyze_offers_as(
                 context, scenarios=tuple(scenarios),
-                analyzed_at=datetime.now(timezone.utc).isoformat(),
+                analyzed_at=analyzed_at,
+                analysis_id=payload.analysis_id,
+                input_provenance=tuple(provenance_records),
             )
             return _analysis_payload(record)
         except Exception as exc:

@@ -16,7 +16,10 @@ CREATE TABLE tia_agent_claim_intents (
         (state = 'PENDING' AND task_id IS NULL AND claim_token IS NULL
          AND attempt_id IS NULL AND fencing_generation IS NULL AND lease_expires_at IS NULL)
         OR
-        (state IN ('CLAIMED','ACKNOWLEDGED') AND task_id IS NOT NULL AND claim_token IS NOT NULL
+        (state = 'CLAIMED' AND task_id IS NOT NULL AND claim_token IS NOT NULL
+         AND attempt_id IS NOT NULL AND fencing_generation IS NOT NULL AND lease_expires_at IS NOT NULL)
+        OR
+        (state = 'ACKNOWLEDGED' AND task_id IS NOT NULL AND claim_token IS NULL
          AND attempt_id IS NOT NULL AND fencing_generation IS NOT NULL AND lease_expires_at IS NOT NULL)
     )
 );

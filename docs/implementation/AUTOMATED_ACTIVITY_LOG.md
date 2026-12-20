@@ -9272,3 +9272,11 @@
 - `acc0272f7708` feat(tia): allow worker runs to resume caller-correlated claims
 
 <!-- activity-event:push:acc0272f770865e3a4c469e060a63c6f53827903 -->
+
+## 2026-12-20T12:51:52.582Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de90cf0b804b` test(tia): cover claim intent recovery after lost commit acknowledgement
+
+<!-- activity-event:push:de90cf0b804bd33c8dfb3c60eddc4ebceea19911 -->

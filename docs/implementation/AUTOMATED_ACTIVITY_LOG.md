@@ -14866,3 +14866,11 @@
 - Merge commit: 25f1fe58ad6ae4338c4c6e4abac6ed3abcd17647
 
 <!-- activity-event:pull_request:synchronize:5939733819:999ceee5fddff5aeab6b248be0b30c12696a2fa6 -->
+
+## 2026-12-20T19:21:17.343Z — Push to refs/heads/tia/d03-persist-source-retrieval-grants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `664920354b41` test(d03): keep lifecycle fixtures outside composition census
+
+<!-- activity-event:push:664920354b41b9b957392c905dc64e8b6af115de -->

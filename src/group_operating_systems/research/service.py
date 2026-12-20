@@ -7,6 +7,7 @@ import logging
 import unicodedata
 from decimal import Decimal
 from typing import Callable
+from urllib.parse import urlsplit
 from group_foundation.trusted_identity import TrustedRequestContext
 from group_foundation.models import Scope
 from .models import (
@@ -15,6 +16,7 @@ from .models import (
     ResearchReadOutcome,ResearchReadPage,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound
+from .retrieval_policy import PolicyVerification,SourceRetrievalAuthorizationGrant
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
@@ -30,7 +32,8 @@ class ResearchIntelligenceApplicationService:
                  finding_verifier,report_verifier,approval_verifier,
                  repository:SQLiteResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
-                 clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None):
+                 clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None,
+                 retrieval_grant_permission_refs:dict[str,str]|None=None):
         required={"source.create","source.review","source.approve","project.create","project.activate",
             "evidence.capture","evidence.verify","finding.create","finding.review",
             "report.create","report.review","report.approve","research.read"}
@@ -46,6 +49,15 @@ class ResearchIntelligenceApplicationService:
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
         self.read_cursor_signer=read_cursor_signer
         self.coverage_audit_sink=coverage_audit_sink
+        if retrieval_grant_permission_refs is not None:
+            if (not isinstance(retrieval_grant_permission_refs, dict)
+                or set(retrieval_grant_permission_refs) != {"create", "read", "revoke"}
+                or any(not isinstance(value, str) or not value.strip()
+                       for value in retrieval_grant_permission_refs.values())):
+                raise ValueError("Exact retrieval-grant create/read/revoke permission references are required")
+        self.retrieval_grant_permission_refs = (
+            dict(retrieval_grant_permission_refs) if retrieval_grant_permission_refs is not None else None
+        )
 
     def _trusted(self,context):
         if not isinstance(context,TrustedRequestContext): raise ResearchServiceError("Trusted context required")
@@ -54,7 +66,15 @@ class ResearchIntelligenceApplicationService:
         return trusted
 
     def _authorize(self,trusted,key,scope):
-        self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
+        if key.startswith("retrieval_grant."):
+            operation = key.split(".", 1)[1]
+            refs = self.retrieval_grant_permission_refs
+            if refs is None or operation not in refs:
+                raise ResearchServiceError("D03 retrieval-grant lifecycle permissions are not configured")
+            permission_ref = refs[operation]
+        else:
+            permission_ref = self.permission_refs[key]
+        self.authorizer.require_scope(trusted.principal.employee_id,permission_ref,scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
         if record_type=="source": record_id=record.source_id
@@ -355,6 +375,131 @@ class ResearchIntelligenceApplicationService:
             return value
         except Exception as exc:
             raise ResearchServiceError("Research read cursor is invalid or its signature is not verified") from exc
+
+
+    def _authorize_retrieval_grant(self, trusted, operation, scope):
+        self._authorize(trusted, "retrieval_grant." + operation, scope)
+
+    def create_source_retrieval_grant(self, context, grant, *, correlation_id):
+        """Persist a source-specific grant only after exact D03 source and approval checks."""
+        if not isinstance(grant, SourceRetrievalAuthorizationGrant):
+            raise TypeError("D03 source retrieval authorization grant required")
+        trusted = self._trusted(context)
+        self._validate_read_scope(grant.scope)
+        self._authorize_retrieval_grant(trusted, "create", grant.scope)
+        if grant.approved_by != trusted.principal.employee_id:
+            raise ResearchServiceError("Grant approver must match the authenticated employee")
+        if not self.qualified_reviewer or not self.qualified_reviewer.is_qualified_reviewer(
+            trusted.principal.employee_id, review_type="source_retrieval_grant", scope=grant.scope,
+        ):
+            raise ResearchServiceError("Qualified retrieval-grant approver is not verified")
+        if not self.approval_verifier or not self.approval_verifier.verify_approved_request(
+            grant.approval_ref, task_id=grant.grant_id, scope=grant.scope,
+        ):
+            raise ResearchServiceError("Owner approval evidence is not verified for this retrieval grant")
+        checks = (
+            grant.terms_verification, grant.license_verification,
+            grant.access_verification, grant.robots_verification,
+        )
+        if any(check is not PolicyVerification.VERIFIED for check in checks):
+            raise ResearchServiceError("All retrieval policy checks must be VERIFIED before grant persistence")
+        try:
+            source = self.repository.get("source", grant.source_id)
+        except ResearchRecordNotFound as exc:
+            raise ResearchServiceError("Exact approved D03 source does not exist") from exc
+        if (
+            source.status is not ResearchStatus.APPROVED
+            or source.version != grant.source_version
+            or source.scope != grant.scope
+            or source.permitted_use != grant.permitted_use
+            or source.terms_ref != grant.terms_ref
+            or source.license_ref != grant.license_ref
+            or source.access_policy_ref != grant.access_policy_ref
+            or source.robots_policy_ref != grant.robots_policy_ref
+        ):
+            raise ResearchServiceError("Grant does not exactly match the approved D03 source version, scope and policy references")
+        try:
+            source_url = urlsplit(source.source_locator)
+            grant_url = urlsplit(grant.origin)
+            source_host = source_url.hostname.encode("idna").decode("ascii").lower()
+            grant_host = grant_url.hostname.encode("idna").decode("ascii").lower()
+        except (AttributeError, UnicodeError, ValueError) as exc:
+            raise ResearchServiceError("D03 source locator cannot be bound to the grant origin") from exc
+        if (
+            source_url.scheme != "https" or source_url.username is not None
+            or source_url.password is not None or source_url.query or source_url.fragment
+            or (source_url.scheme, source_host, source_url.port or 443)
+               != (grant_url.scheme, grant_host, grant_url.port or 443)
+        ):
+            raise ResearchServiceError("Grant origin must exactly match the approved D03 source locator")
+        with self.transaction_context():
+            saved = self.repository.create_retrieval_grant(grant)
+            self.audit_sink.record_research_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                scope=grant.scope, record_type="retrieval_grant",
+                record_id=grant.grant_id, status="active", version=1,
+                action="research.source.retrieval_grant.created",
+                correlation_id=correlation_id,
+            )
+        return saved
+
+    def read_source_retrieval_grant(
+        self, context, grant_id, *, source_id, source_version, scope,
+        purpose, correlation_id,
+    ):
+        """Read an exact active-source grant through D03 authorization and audit."""
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Retrieval-grant read purpose is required")
+        self._authorize_retrieval_grant(trusted, "read", scope)
+        with self.transaction_context():
+            grant = self.repository.get_retrieval_grant(grant_id, scope=scope)
+            valid = (
+                grant is not None and grant.source_id == source_id
+                and grant.source_version == source_version
+            )
+            if valid:
+                try:
+                    source = self.repository.get("source", source_id)
+                except ResearchRecordNotFound:
+                    source = None
+                valid = (
+                    source is not None and source.status is ResearchStatus.APPROVED
+                    and source.version == source_version and source.scope == scope
+                )
+            self.audit_sink.record_research_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                scope=scope, record_type="retrieval_grant_read",
+                record_id=grant_id, status="complete" if valid else "not_found",
+                version=1, action="research.source.retrieval_grant.read",
+                purpose=purpose, correlation_id=correlation_id,
+            )
+            return grant if valid else None
+
+    def revoke_source_retrieval_grant(self, context, grant_id, *, scope, correlation_id):
+        """Revoke a grant monotonically; revocation cannot be undone."""
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        self._authorize_retrieval_grant(trusted, "revoke", scope)
+        with self.transaction_context():
+            grant = self.repository.get_retrieval_grant(grant_id, scope=scope)
+            if grant is None:
+                raise ResearchServiceError("Retrieval grant was not found in the exact Foundation scope")
+            if grant.revoked:
+                return grant
+            revoked = self.repository.revoke_retrieval_grant(grant_id, scope=scope)
+            self.audit_sink.record_research_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                scope=scope, record_type="retrieval_grant",
+                record_id=grant_id, status="revoked", version=2,
+                action="research.source.retrieval_grant.revoked",
+                correlation_id=correlation_id,
+            )
+        return revoked
 
     def _audit_read(self, trusted, *, scope, record_type, record_id, status,
                     purpose, correlation_id):

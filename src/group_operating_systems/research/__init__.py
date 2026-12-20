@@ -24,6 +24,10 @@ from .innovation_intake import (
     InnovationScoringCriterion, MODEL_A_WEIGHTS, MODEL_A_PRIORITY_THRESHOLD,
     CriticalRiskStatus, InnovationPriorityDisposition, determine_innovation_priority,
 )
+from .retrieval_policy import (
+    PolicyVerification, RetrievalAuthorizationDisposition,
+    SourceRetrievalAuthorizationGrant, evaluate_source_retrieval_authorization,
+)
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
@@ -32,6 +36,8 @@ __all__=[
     "ResearchFindingStatus","ResearchSource","ResearchProject","ResearchEvidence",
     "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict",
+    "PolicyVerification", "RetrievalAuthorizationDisposition",
+    "SourceRetrievalAuthorizationGrant", "evaluate_source_retrieval_authorization",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",
     "ExperimentDesign","ExperimentResult",

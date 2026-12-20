@@ -14288,3 +14288,11 @@
 - First line: Update after PR #1792 merge (squash commit `6b9a8950e1335f47a6d215641043368fe926de78`): added a consumer-side fail-closed retrieval-mode guard. The currently evidenced D03 `manual` mode is classified MANUAL_ONLY; all other values are UNSUPP
 
 <!-- activity-event:comment:7892576359 -->
+
+## 2026-12-20T18:58:57.416Z — Git ref create: branch tia/propose-d03-automated-retrieval-policy
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/propose-d03-automated-retrieval-policy:6b9a8950e1335f47a6d215641043368fe926de78 -->

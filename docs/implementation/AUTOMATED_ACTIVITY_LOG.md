@@ -16179,3 +16179,14 @@
 - `98c0ea5ead55` W1: assert candidate-delta report schema version
 
 <!-- activity-event:push:98c0ea5ead5593e7e7b0640d169c88625f974db7 -->
+
+## 2026-12-20T23:13:14.346Z — PR #1804 opened: W1: report constructor candidate deltas against PR base
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 98c0ea5ead5593e7e7b0640d169c88625f974db7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5941970455:98c0ea5ead5593e7e7b0640d169c88625f974db7 -->

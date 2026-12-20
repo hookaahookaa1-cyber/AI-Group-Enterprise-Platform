@@ -16074,3 +16074,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50677070603:1:success -->
+
+## 2026-12-20T20:42:03.023Z — Push to refs/heads/tia/preserve-offer-evidence-in-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7fb260b01fdd` test: align W1 census with real D03 service fixture
+
+<!-- activity-event:push:7fb260b01fddee5052d7976ae98a3c78860861de -->

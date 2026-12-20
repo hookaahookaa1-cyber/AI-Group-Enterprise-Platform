@@ -3,6 +3,7 @@
 import sqlite3
 import time
 import unittest
+from types import SimpleNamespace
 from decimal import Decimal
 
 from group_foundation.application import FoundationApplication

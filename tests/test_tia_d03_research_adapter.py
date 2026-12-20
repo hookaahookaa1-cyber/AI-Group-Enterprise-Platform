@@ -3,6 +3,9 @@ import unittest
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from group_operating_systems.research.models import (
     ResearchReadOutcome as D03ReadOutcome, ResearchReadPage as D03ReadPage,
     ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus,
@@ -62,6 +65,26 @@ class FakeD03ApplicationService:
             owner_approval_ref="approval-1",
         )
         return self._page((source,))
+
+
+    def read_source_retrieval_grant(self, context, grant_id, **kwargs):
+        self.calls.append(("retrieval-grant", context, grant_id, kwargs))
+        return SourceRetrievalAuthorizationGrant(
+            grant_id=grant_id, source_id=kwargs["source_id"],
+            source_version=kwargs["source_version"], scope=kwargs["scope"],
+            origin="https://registry.example", path_prefix="/public",
+            purpose="TIA supplier verification", permitted_use="public research",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms://registry/v1", license_ref="license://registry/v1",
+            access_policy_ref="access://registry/v1", robots_policy_ref="robots://registry/v1",
+            approval_ref="approval-grant", approved_by="owner-1",
+            approved_at="2026-12-10T10:00:00Z",
+            effective_at="2026-12-10T10:00:00Z",
+            expires_at="2027-01-10T10:00:00Z",
+        )
 
     def list_approved_source_coverage(self, context, **kwargs):
         self.calls.append(("coverage", context, kwargs))
@@ -189,6 +212,35 @@ class D03ResearchAdapterTests(unittest.TestCase):
             adapter.read_approved_source(
                 self.context, scope=self.scope, source_id="SRC-1", expected_source_version=3,
                 purpose="source policy completeness test", correlation_id="corr-source-policy",
+            )
+
+
+    def test_exact_persisted_retrieval_grant_is_read_through_d03(self):
+        grant = self.adapter.read_source_retrieval_grant(
+            self.context, grant_id="GRANT-1", source_id="SRC-1",
+            source_version=3, scope=self.scope,
+            purpose="TIA supplier verification", correlation_id="corr-grant-1",
+        )
+        self.assertIsInstance(grant, SourceRetrievalAuthorizationGrant)
+        self.assertEqual(grant.grant_id, "GRANT-1")
+        self.assertEqual(grant.source_id, "SRC-1")
+        self.assertEqual(grant.scope, self.scope)
+        self.assertEqual(self.service.calls[-1][0], "retrieval-grant")
+
+    def test_retrieval_grant_adapter_rejects_scope_or_identity_drift(self):
+        class WrongGrantService(FakeD03ApplicationService):
+            def read_source_retrieval_grant(inner, context, grant_id, **kwargs):
+                grant = super(WrongGrantService, inner).read_source_retrieval_grant(
+                    context, grant_id, **kwargs,
+                )
+                from dataclasses import replace
+                return replace(grant, source_id="SRC-OTHER")
+        adapter = D03ResearchApplicationServiceAdapter(WrongGrantService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "exact requested identity"):
+            adapter.read_source_retrieval_grant(
+                self.context, grant_id="GRANT-1", source_id="SRC-1",
+                source_version=3, scope=self.scope, purpose="grant drift",
+                correlation_id="corr-grant-drift",
             )
 
     def test_approved_source_coverage_is_mapped_as_typed_read_reference(self):

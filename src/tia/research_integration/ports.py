@@ -6,6 +6,7 @@ from typing import Protocol
 from group_foundation.models import Scope
 
 from .contracts import ResearchReadPage
+from group_operating_systems.research.retrieval_policy import SourceRetrievalAuthorizationGrant
 
 
 class D03ResearchReadPort(Protocol):
@@ -62,4 +63,17 @@ class D03ResearchReadPort(Protocol):
         cursor: str | None = None,
         page_size: int = 100,
     ) -> ResearchReadPage:
+        ...
+
+    def read_source_retrieval_grant(
+        self,
+        trusted_context: object,
+        *,
+        grant_id: str,
+        source_id: str,
+        source_version: int,
+        scope: Scope,
+        purpose: str,
+        correlation_id: str,
+    ) -> SourceRetrievalAuthorizationGrant | None:
         ...

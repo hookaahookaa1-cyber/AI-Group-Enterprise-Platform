@@ -12516,3 +12516,14 @@
 - `35ca2f4b9b35` test(tia): cover intake capability review composition
 
 <!-- activity-event:push:35ca2f4b9b35aedb52bcb624c7fad55937361c4e -->
+
+## 2026-12-20T16:23:01.945Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4ddc46bd3fe9674e7ef43029c2299371bd7026f8
+- Base: main
+- Merged: false
+- Merge commit: abfc9302a35ba6f56259a639258c690a9e9f4e42
+
+<!-- activity-event:pull_request:synchronize:5936992276:4ddc46bd3fe9674e7ef43029c2299371bd7026f8 -->

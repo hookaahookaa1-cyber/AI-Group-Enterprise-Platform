@@ -25,6 +25,7 @@ from tia.requests import (
 from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     UnsafeWebsiteURLError, WebsiteInspectionError, WebsiteInspectionService,
@@ -144,6 +145,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             ),
             website_inspection=WebsiteInspectionService(
                 self.evidence_repo, fetcher=website_fetcher,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
         )
 

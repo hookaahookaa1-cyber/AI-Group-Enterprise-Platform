@@ -13067,3 +13067,14 @@
 - `d2e563a5d45d` test(tia): run intake commercial review acceptance tests
 
 <!-- activity-event:push:d2e563a5d45d14bc6c92f811b80d403971791777 -->
+
+## 2026-12-20T17:43:05.483Z — PR #1785 opened: feat(tia): compose capability-led intake commercial review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d2e563a5d45d14bc6c92f811b80d403971791777
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5938784828:d2e563a5d45d14bc6c92f811b80d403971791777 -->

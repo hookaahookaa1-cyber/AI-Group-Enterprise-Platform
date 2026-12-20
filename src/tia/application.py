@@ -884,6 +884,7 @@ class TIAApplication:
     def analyze_offers_as(
         self, context: TrustedRequestContext, *,
         scenarios: tuple[LandedCostScenario, ...], analyzed_at: str,
+        analysis_id: str | None = None, input_provenance: tuple = (),
     ) -> CommercialAnalysisRecord:
         if self.commercial_analysis is None:
             raise RuntimeError("Commercial analysis service is not configured")
@@ -896,6 +897,7 @@ class TIAApplication:
         with self.foundation.repository.transaction():
             record = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
+                analysis_id=analysis_id, input_provenance=input_provenance,
             )
             self._audit(actor, "tia.analysis.run", "commercial_analysis", record.analysis_id, scope.business_id)
         return record

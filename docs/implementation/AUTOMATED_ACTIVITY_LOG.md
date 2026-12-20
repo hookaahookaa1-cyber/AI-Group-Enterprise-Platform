@@ -13247,3 +13247,14 @@
 - `730eb2231509` feat(tia): compose capability-led intake commercial review (#1785)
 
 <!-- activity-event:push:730eb223150957342e9e6f50ab8e29bf5955d1e0 -->
+
+## 2026-12-20T17:45:38.950Z — PR #1785 closed: feat(tia): compose capability-led intake commercial review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ba901735909da841d18b2e3bf59ca31d02ff76e9
+- Base: main
+- Merged: true
+- Merge commit: 730eb223150957342e9e6f50ab8e29bf5955d1e0
+
+<!-- activity-event:pull_request:closed:5938784828:ba901735909da841d18b2e3bf59ca31d02ff76e9 -->

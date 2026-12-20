@@ -64,6 +64,8 @@ class TIAAgentTaskWorker:
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
         claim_time = now or self.clock()
+        if supervisor_id is not None and limit != 1:
+            raise ValueError("durable supervisor claim intents currently support exactly one lease per run")
         if supervisor_id is not None:
             if claim_intent_id is not None:
                 raise ValueError("supply either claim_intent_id or supervisor_id, not both")

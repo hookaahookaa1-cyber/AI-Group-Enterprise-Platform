@@ -14403,3 +14403,11 @@
 - Merge commit: f33b6d70e04c3ed1bd9ca15e9cfb9bcdcff89e26
 
 <!-- activity-event:pull_request:synchronize:5939564830:8ea65c9be6fb86f8a0b61b19c695b2a59c1d7002 -->
+
+## 2026-12-20T19:04:05.110Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c6201088365` fix(d03): validate request URL against exact authorized origin
+
+<!-- activity-event:push:2c6201088365a12648779883d7347675ff729e5a -->

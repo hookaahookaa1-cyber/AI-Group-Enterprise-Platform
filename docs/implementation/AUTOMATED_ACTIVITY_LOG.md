@@ -9288,3 +9288,11 @@
 - `f51866a2bede` fix(tia): preserve legacy worker claim call
 
 <!-- activity-event:push:f51866a2beded2873a2bdb957a4125f13615c0ec -->
+
+## 2026-12-20T12:52:13.229Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f63ae528e1a5` feat(tia): require durable claim receipt acknowledgement before execution
+
+<!-- activity-event:push:f63ae528e1a548949d603d572aaa815fd019b5f1 -->

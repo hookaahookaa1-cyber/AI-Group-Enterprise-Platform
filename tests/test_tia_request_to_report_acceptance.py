@@ -33,6 +33,7 @@ from tia.requests import (
 from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     WebsiteInspectionService,
@@ -175,6 +176,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             evidence=self.evidence,
             website_inspection=WebsiteInspectionService(
                 self.evidence, fetcher=website_fetcher,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             rfqs=self.rfqs,
@@ -260,6 +262,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
         evidence_items = self.app.inspect_counterparty_website_as(
             self.context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-TIA", adapter=FakeWebsiteAdapter(),
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         self.assertEqual(len(evidence_items), 1)
         evidence = evidence_items[0]

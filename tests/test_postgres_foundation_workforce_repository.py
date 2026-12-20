@@ -17,6 +17,7 @@ from group_foundation.access_control import AccessController
 from group_foundation.errors import (
     AccessDeniedError, AuditAppendNotConfirmedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError,
 )
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from group_foundation.models import (
     ApprovalAuthorityRule, Assignment, AssignmentStatus, Business, Company,
     Department, Employee, Group, IdentityStatus, JobRole, LegalEntity,
@@ -1829,8 +1830,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             self.connection,
             foundation_application=foundation,
             research_project_links=project_links,
+            website_retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         tia = composition.tia_application
+        # This journey uses a synthetic test-only D03 authorizer; production composition leaves it unset.
+        tia.website_inspection.retrieval_authorizer = (
+            lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED
+        )
 
         def assert_connection_idle(label):
             self.assertEqual(
@@ -1939,6 +1945,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         self.assertTrue(evidence)
         assert_connection_idle("after website evidence capture")

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from group_foundation.models import ApprovalRequestStatus, Scope
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.application import (
     TIAApplication, _tia_idempotent_request_id,
     _validate_tia_request_idempotency_key,
@@ -235,7 +236,10 @@ class TIARequestApiTests(unittest.TestCase):
             operational_assessment=self.operational_assessment_service,
             discovery=DiscoveryIngestionService(self.discovery_repository),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
-            website_inspection=WebsiteInspectionService(self.evidence, fetcher=self.website_fetcher),
+            website_inspection=WebsiteInspectionService(
+                self.evidence, fetcher=self.website_fetcher,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            ),
             research_read_port=self.d03_read_port,
         )
         self.app = create_app(

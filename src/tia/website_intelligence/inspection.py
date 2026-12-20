@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from uuid import uuid4
+from collections.abc import Callable
 from dataclasses import replace
 import hashlib
 from collections.abc import Mapping
@@ -21,6 +22,7 @@ from tia.provider_registry import ProviderKind, TIAProviderRegistry
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.tool_broker import ToolBroker
 from tia.provider_tool_adapters import provider_tool_id, serialize_website_url
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 
 
 class WebsiteInspectionError(ValueError):
@@ -33,11 +35,37 @@ class WebsiteInspectionService:
     def __init__(
         self, evidence_repository: TIAEvidenceRepository, *,
         fetcher: PinnedWebsiteHTTPFetcher | None = None,
+        retrieval_authorizer: Callable[[CounterpartyProfile, object], RetrievalAuthorizationDisposition] | None = None,
     ) -> None:
         if fetcher is not None and type(fetcher) is not PinnedWebsiteHTTPFetcher:
             raise TypeError("fetcher must be a PinnedWebsiteHTTPFetcher")
+        if retrieval_authorizer is not None and not callable(retrieval_authorizer):
+            raise TypeError("retrieval_authorizer must be callable")
         self.evidence_repository = evidence_repository
         self.fetcher = fetcher or PinnedWebsiteHTTPFetcher()
+        self.retrieval_authorizer = retrieval_authorizer
+
+
+    def _require_retrieval_authorization(self, counterparty: CounterpartyProfile, authorization_context: object, authorizer=None) -> None:
+        """Fail closed unless an explicitly injected D03 grant evaluator authorizes this fetch."""
+        selected_authorizer = authorizer if authorizer is not None else self.retrieval_authorizer
+        if selected_authorizer is None:
+            raise WebsiteInspectionError(
+                "D03 source-specific retrieval authorization is required before HTTP inspection"
+            )
+        if not callable(selected_authorizer):
+            raise WebsiteInspectionError("D03 source-specific retrieval authorizer is invalid")
+        try:
+            disposition = selected_authorizer(counterparty, authorization_context)
+            disposition = RetrievalAuthorizationDisposition(disposition)
+        except Exception as exc:
+            raise WebsiteInspectionError(
+                "D03 source-specific retrieval authorization could not be verified"
+            ) from exc
+        if disposition is not RetrievalAuthorizationDisposition.AUTHORIZED:
+            raise WebsiteInspectionError(
+                f"D03 source-specific retrieval authorization is {disposition.value}"
+            )
 
     async def inspect_with_provider(
         self, counterparty: CounterpartyProfile, registry: TIAProviderRegistry, *,
@@ -119,12 +147,13 @@ class WebsiteInspectionService:
 
     def inspect(
         self, counterparty: CounterpartyProfile, adapter: WebsiteInspectionAdapter | None = None,
-        *, evidence_id_namespace: str | None = None,
+        *, evidence_id_namespace: str | None = None, authorization_context: object = None, retrieval_authorizer=None,
     ) -> tuple[EvidenceItem, ...]:
         if not isinstance(counterparty, CounterpartyProfile):
             raise TypeError("counterparty must be a CounterpartyProfile")
         if not counterparty.website_url:
             raise WebsiteInspectionError("Counterparty has no registered website URL")
+        self._require_retrieval_authorization(counterparty, authorization_context, retrieval_authorizer)
         adapter = adapter or BasicHTMLWebsiteInspectionAdapter()
         if callable(getattr(adapter, "inspect", None)) or not callable(
             getattr(adapter, "inspect_document", None)

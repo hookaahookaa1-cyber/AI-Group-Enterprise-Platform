@@ -6,6 +6,8 @@ import unittest
 from group_foundation.models import Scope
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from tia.website_intelligence.inspection import WebsiteInspectionError
 from tia.website_intelligence import (
     ExtractedWebsiteFact,
     WebsiteInspectionContent,
@@ -86,14 +88,36 @@ class WebsiteInspectionTests(unittest.TestCase):
         self.fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>safe</html>",
         )
-        self.service = WebsiteInspectionService(self.repository, fetcher=self.fetcher)
+        self.service = WebsiteInspectionService(
+            self.repository, fetcher=self.fetcher,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+        )
 
     def tearDown(self):
         self.connection.close()
 
+
+    def test_http_inspection_fails_closed_without_d03_retrieval_authorizer(self):
+        calls = []
+        self.fetcher._request_once = lambda url, ip, *, deadline: (
+            calls.append(url) or (200, {"content-type": "text/html"}, b"<html>safe</html>")
+        )
+        unbound = WebsiteInspectionService(self.repository, fetcher=self.fetcher)
+        with self.assertRaisesRegex(WebsiteInspectionError, "D03 source-specific retrieval authorization"):
+            unbound.inspect(counterparty(), authorization_context=object())
+        self.assertEqual(calls, [])
+
+    def test_http_inspection_rejects_non_authorized_d03_dispositions(self):
+        denied = WebsiteInspectionService(
+            self.repository, fetcher=self.fetcher,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.UNKNOWN,
+        )
+        with self.assertRaisesRegex(WebsiteInspectionError, "unknown"):
+            denied.inspect(counterparty(), authorization_context=object())
+
     def test_inspection_results_are_persisted_as_source_evidence(self):
         adapter = FakeWebsiteAdapter(inspection_result())
-        records = self.service.inspect(counterparty(), adapter)
+        records = self.service.inspect(counterparty(), adapter, authorization_context=object())
         self.assertEqual(adapter.document.body, b"<html>safe</html>")
         self.assertFalse(hasattr(adapter.document, "requested_url"))
         self.assertEqual(len(records), 2)
@@ -112,7 +136,7 @@ class WebsiteInspectionTests(unittest.TestCase):
             b"<body><h1>Crude Fish Oil</h1>"
             b'<a href="mailto:sales@example.org">Contact</a></body></html>',
         )
-        records = self.service.inspect(counterparty())
+        records = self.service.inspect(counterparty(), authorization_context=object())
         self.assertGreaterEqual(len(records), 3)
         self.assertTrue(all(item.subject_id == "CP-001" for item in records))
         self.assertTrue(all(item.source_url == "https://example.org/" for item in records))
@@ -127,7 +151,7 @@ class WebsiteInspectionTests(unittest.TestCase):
         adapter = FakeWebsiteAdapter(
             inspection_result(requested_url="https://different.example.org")
         )
-        records = self.service.inspect(counterparty(), adapter)
+        records = self.service.inspect(counterparty(), adapter, authorization_context=object())
         self.assertEqual(records[0].source_url, "https://example.org/")
 
     def test_counterparty_without_website_is_not_inspected(self):

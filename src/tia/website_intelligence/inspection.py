@@ -35,7 +35,7 @@ class WebsiteInspectionService:
     def __init__(
         self, evidence_repository: TIAEvidenceRepository, *,
         fetcher: PinnedWebsiteHTTPFetcher | None = None,
-        retrieval_authorizer: Callable[[CounterpartyProfile], RetrievalAuthorizationDisposition] | None = None,
+        retrieval_authorizer: Callable[[CounterpartyProfile, object], RetrievalAuthorizationDisposition] | None = None,
     ) -> None:
         if fetcher is not None and type(fetcher) is not PinnedWebsiteHTTPFetcher:
             raise TypeError("fetcher must be a PinnedWebsiteHTTPFetcher")
@@ -46,14 +46,14 @@ class WebsiteInspectionService:
         self.retrieval_authorizer = retrieval_authorizer
 
 
-    def _require_retrieval_authorization(self, counterparty: CounterpartyProfile) -> None:
+    def _require_retrieval_authorization(self, counterparty: CounterpartyProfile, authorization_context: object) -> None:
         """Fail closed unless an explicitly injected D03 grant evaluator authorizes this fetch."""
         if self.retrieval_authorizer is None:
             raise WebsiteInspectionError(
                 "D03 source-specific retrieval authorization is required before HTTP inspection"
             )
         try:
-            disposition = self.retrieval_authorizer(counterparty)
+            disposition = self.retrieval_authorizer(counterparty, authorization_context)
             disposition = RetrievalAuthorizationDisposition(disposition)
         except Exception as exc:
             raise WebsiteInspectionError(
@@ -144,13 +144,13 @@ class WebsiteInspectionService:
 
     def inspect(
         self, counterparty: CounterpartyProfile, adapter: WebsiteInspectionAdapter | None = None,
-        *, evidence_id_namespace: str | None = None,
+        *, evidence_id_namespace: str | None = None, authorization_context: object = None,
     ) -> tuple[EvidenceItem, ...]:
         if not isinstance(counterparty, CounterpartyProfile):
             raise TypeError("counterparty must be a CounterpartyProfile")
         if not counterparty.website_url:
             raise WebsiteInspectionError("Counterparty has no registered website URL")
-        self._require_retrieval_authorization(counterparty)
+        self._require_retrieval_authorization(counterparty, authorization_context)
         adapter = adapter or BasicHTMLWebsiteInspectionAdapter()
         if callable(getattr(adapter, "inspect", None)) or not callable(
             getattr(adapter, "inspect_document", None)

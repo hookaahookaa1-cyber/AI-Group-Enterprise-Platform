@@ -1,6 +1,7 @@
 """Public WP-3 capability-led intake domain types and pure reference validation."""
 
 from .lifecycle import IntakeTransitionError, IntakeTransitionIntent, transition_signal
+from .review import IntakeCapabilityReviewPacket, IntakeReviewError, build_intake_capability_review_packets
 from .models import (
     HypothesisKind,
     IntakeGeography,
@@ -14,15 +15,18 @@ from .validation import IntakeReferenceError, validate_intake_signal_references
 
 __all__ = [
     "HypothesisKind",
+    "IntakeCapabilityReviewPacket",
     "IntakeGeography",
     "IntakeOriginKind",
     "IntakeReferenceError",
+    "IntakeReviewError",
     "IntakeSignalKind",
     "IntakeSignalStatus",
     "IntakeTransitionError",
     "IntakeTransitionIntent",
     "SignalHypothesis",
     "TIAIntakeSignal",
+    "build_intake_capability_review_packets",
     "transition_signal",
     "validate_intake_signal_references",
 ]

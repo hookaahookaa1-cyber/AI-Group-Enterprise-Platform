@@ -13752,3 +13752,11 @@
 - `bfd4daaee5ff` test(tia): enforce fixed buyer research dependency sequence
 
 <!-- activity-event:push:bfd4daaee5ff17a3e16f9fec6a35ca42e9664ed5 -->
+
+## 2026-12-20T18:00:58.831Z — Push to refs/heads/feat/tia-intake-buyer-research-plan-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9851ca9b9d61` feat(tia): export intake buyer research planning types
+
+<!-- activity-event:push:9851ca9b9d610c30a5d0958c25f8e6a1608e5093 -->

@@ -12078,3 +12078,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50645989183:1:skipped -->
+
+## 2026-12-20T15:47:41.182Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2da78217b491` feat(tia): export intake product capability bridge
+
+<!-- activity-event:push:2da78217b491c6ccdf12920a3c55fdfd0b39bf28 -->

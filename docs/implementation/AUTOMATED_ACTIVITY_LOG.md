@@ -11966,3 +11966,11 @@
 - `e78f99db18d8` test(tia): cover exact-source D03 discovery evidence linkage
 
 <!-- activity-event:push:e78f99db18d897b94f86c0418abf747bd04baa03 -->
+
+## 2026-12-20T15:21:07.929Z — Push to refs/heads/feat/tia-d03-discovery-evidence-linkage-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a979b6bc681a` fix(tia): remove duplicate research linkage exports
+
+<!-- activity-event:push:a979b6bc681ac9fae32a1c85f7f820a03fb6b27e -->

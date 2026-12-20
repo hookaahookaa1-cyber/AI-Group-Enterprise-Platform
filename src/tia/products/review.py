@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from tia.capabilities.models import CapabilityAssessmentState, CounterpartyCapabilityAssertion
+from tia.discovery.models import DiscoveryCandidate, DiscoveryCandidateStatus
 from tia.companies.models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
 from tia.evidence.models import (
     ClaimAssessment,
@@ -15,7 +16,11 @@ from tia.evidence.models import (
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.requests.models import TradeRequest
 
-from .models import ProductServiceAlias, ProductServiceCapabilityCandidate, ProductServiceIdentity, ProductServiceReferenceError
+from .models import (
+    ProductServiceAlias, ProductServiceCapabilityCandidate, ProductServiceIdentity,
+    ProductServiceMatchCandidate, ProductServiceReferenceError,
+    find_exact_product_service_candidates,
+)
 from .discovery import discover_trade_request_capabilities
 
 
@@ -217,3 +222,91 @@ def build_trade_request_review_packets(
         claim_assessments=claim_assessments,
         verification_checks=verification_checks,
     )
+
+
+
+@dataclass(frozen=True, slots=True)
+class ProductDiscoveryLeadPacket:
+    """A request-scoped discovered company lead, not a supplier capability match."""
+
+    request_id: str
+    identity: ProductServiceIdentity
+    product_match: ProductServiceMatchCandidate
+    discovery_candidate: DiscoveryCandidate
+    gaps: tuple[str, ...]
+    warnings: tuple[str, ...]
+
+
+def build_product_discovery_lead_packets(
+    request: TradeRequest,
+    *,
+    identities: tuple[ProductServiceIdentity, ...],
+    discovery_candidates: tuple[DiscoveryCandidate, ...],
+    aliases: tuple[ProductServiceAlias, ...] = (),
+) -> tuple[ProductDiscoveryLeadPacket, ...]:
+    """Attach request-scoped discovery leads to exact product identity matches.
+
+    A DiscoveryCandidate is a sourced lead returned for this request; it is not
+    proof of product supply. Product-specific capability evidence remains an
+    explicit gap until a separately sourced WP-2 assertion exists.
+    """
+    if not isinstance(request, TradeRequest):
+        raise ProductServiceReferenceError("request must be a TradeRequest")
+    if not isinstance(discovery_candidates, tuple) or any(
+        not isinstance(item, DiscoveryCandidate) for item in discovery_candidates
+    ):
+        raise ProductServiceReferenceError("discovery_candidates must be a tuple of DiscoveryCandidate values")
+
+    matches = find_exact_product_service_candidates(
+        request.product.product_name,
+        scope=request.scope,
+        identities=identities,
+        aliases=aliases,
+    )
+    identity_by_id = {item.product_service_id: item for item in identities}
+    candidate_ids: set[str] = set()
+    leads: list[ProductDiscoveryLeadPacket] = []
+    relevant_roles = {
+        CounterpartyRole.SUPPLIER,
+        CounterpartyRole.MANUFACTURER,
+        CounterpartyRole.EXPORTER,
+        CounterpartyRole.DISTRIBUTOR,
+    }
+    for candidate in discovery_candidates:
+        if candidate.candidate_id in candidate_ids:
+            raise ProductServiceReferenceError("discovery candidate IDs must be unique")
+        candidate_ids.add(candidate.candidate_id)
+        if candidate.request_id != request.request_id or candidate.scope != request.scope:
+            raise ProductServiceReferenceError(
+                "discovery candidate must match the exact request ID and Group/Business scope"
+            )
+        for match in matches:
+            identity = identity_by_id[match.product_service_id]
+            gaps: list[str] = []
+            warnings: list[str] = []
+            if not relevant_roles.intersection(candidate.roles):
+                gaps.append("supplier_or_producer_role_not_recorded")
+            if candidate.website_url is None:
+                gaps.append("public_website_not_recorded")
+            gaps.append("product_specific_capability_evidence_missing")
+            if candidate.status == DiscoveryCandidateStatus.REJECTED:
+                warnings.append("discovery_candidate_rejected")
+            elif candidate.status == DiscoveryCandidateStatus.DUPLICATE:
+                warnings.append("discovery_candidate_marked_duplicate")
+            elif candidate.status == DiscoveryCandidateStatus.ACCEPTED:
+                warnings.append("counterparty_profile_creation_accepted_not_supplier_verified")
+            leads.append(ProductDiscoveryLeadPacket(
+                request_id=request.request_id,
+                identity=identity,
+                product_match=match,
+                discovery_candidate=candidate,
+                gaps=tuple(sorted(gaps)),
+                warnings=tuple(sorted(warnings)),
+            ))
+    return tuple(sorted(
+        leads,
+        key=lambda item: (
+            item.identity.product_service_id,
+            item.discovery_candidate.candidate_id,
+        ),
+    ))

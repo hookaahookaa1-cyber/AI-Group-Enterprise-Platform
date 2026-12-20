@@ -150,6 +150,18 @@ class D03ResearchAdapterTests(unittest.TestCase):
                 purpose="source identity binding test", correlation_id="corr-source-binding",
             )
 
+    def test_exact_source_read_rejects_complete_empty_result(self):
+        class EmptySourceService(FakeD03ApplicationService):
+            def read_approved_source(inner, context, source_id, **kwargs):
+                return inner._page(())
+        adapter = D03ResearchApplicationServiceAdapter(EmptySourceService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "exactly one source record"):
+            adapter.read_approved_source(
+                self.context, scope=self.scope, source_id="SRC-1",
+                expected_source_version=3, purpose="empty exact source test",
+                correlation_id="corr-source-empty",
+            )
+
     def test_exact_source_read_rejects_a_changed_source_version(self):
         class ChangedVersionService(FakeD03ApplicationService):
             def read_approved_source(inner, context, source_id, **kwargs):

@@ -36,11 +36,17 @@ async def run_worker_loop(
     worker_id: str,
     batch_size: int,
     poll_seconds: float,
+    supervisor_id: str | None = None,
 ) -> None:
     worker, close = validate_managed_runtime(runtime)
     try:
         while not stop_event.is_set():
-            summary = await worker.run_once(limit=batch_size, worker_id=worker_id)
+            if supervisor_id is None:
+                summary = await worker.run_once(limit=batch_size, worker_id=worker_id)
+            else:
+                summary = await worker.run_once(
+                    limit=batch_size, worker_id=worker_id, supervisor_id=supervisor_id,
+                )
             claimed = getattr(summary, "claimed", None)
             if isinstance(claimed, bool) or not isinstance(claimed, int) or claimed < 0:
                 raise RuntimeConfigurationError("TIA worker batch result has an invalid claimed count")
@@ -66,7 +72,7 @@ async def run_worker_loop(
             await result
 
 
-async def _serve(runtime: Any, *, worker_id: str, batch_size: int, poll_seconds: float) -> None:
+async def _serve(runtime: Any, *, worker_id: str, batch_size: int, poll_seconds: float, supervisor_id: str | None = None) -> None:
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
     for signum in (signal.SIGTERM, signal.SIGINT):
@@ -77,6 +83,7 @@ async def _serve(runtime: Any, *, worker_id: str, batch_size: int, poll_seconds:
     await run_worker_loop(
         runtime, stop_event, worker_id=worker_id,
         batch_size=batch_size, poll_seconds=poll_seconds,
+        supervisor_id=supervisor_id,
     )
 
 
@@ -85,6 +92,9 @@ def main() -> int:
     worker_id = os.environ.get("AI_GROUP_WORKER_ID", "").strip()
     if not worker_id or len(worker_id) > 160:
         raise RuntimeConfigurationError("AI_GROUP_WORKER_ID must be set to a non-empty value <=160 characters")
+    supervisor_id = os.environ.get("AI_GROUP_TIA_WORKER_SUPERVISOR_ID", "").strip() or None
+    if supervisor_id is not None and len(supervisor_id) > 128:
+        raise RuntimeConfigurationError("AI_GROUP_TIA_WORKER_SUPERVISOR_ID must be <=128 characters")
     batch_size = env_int(
         "AI_GROUP_WORKER_BATCH_SIZE", os.environ.get("AI_GROUP_WORKER_BATCH_SIZE"),
         default=1, minimum=1, maximum=100,
@@ -113,7 +123,10 @@ def main() -> int:
                     extra={"event": "tia.worker.factory.cleanup_failed", "outcome": "error"},
                 )
         raise
-    asyncio.run(_serve(runtime, worker_id=worker_id, batch_size=batch_size, poll_seconds=poll_seconds))
+    asyncio.run(_serve(
+        runtime, worker_id=worker_id, batch_size=batch_size,
+        poll_seconds=poll_seconds, supervisor_id=supervisor_id,
+    ))
     return 0
 
 

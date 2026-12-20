@@ -12448,3 +12448,11 @@
 - Merge commit: 905e148fdeeec06c36b786080cb3788178e4d793
 
 <!-- activity-event:pull_request:synchronize:5936992276:d4bc6be0a3bf06f3f36b736360ed713e19d8f063 -->
+
+## 2026-12-20T16:22:39.860Z — Push to refs/heads/feat/tia-wp1-product-service-pure-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6cada650edf1` feat(tia): export intake capability review composition
+
+<!-- activity-event:push:6cada650edf14f72d3041d8c6621ccd65ba0a5cb -->

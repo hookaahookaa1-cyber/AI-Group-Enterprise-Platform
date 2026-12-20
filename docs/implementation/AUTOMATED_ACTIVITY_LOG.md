@@ -14352,3 +14352,14 @@
 - `dfdc1c3da9d7` docs(governance): record delegated D03 retrieval policy decision
 
 <!-- activity-event:push:dfdc1c3da9d70e0d6bb90cd692fa0345339951e2 -->
+
+## 2026-12-20T19:02:47.984Z — PR #1794 opened: TIA: record delegated D03 retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dfdc1c3da9d70e0d6bb90cd692fa0345339951e2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5939564830:dfdc1c3da9d70e0d6bb90cd692fa0345339951e2 -->

@@ -11747,3 +11747,14 @@
 - `e735a0e199e6` feat(tia): export product discovery lead packets
 
 <!-- activity-event:push:e735a0e199e6c6886550260a62ad28ef9416ac0b -->
+
+## 2026-12-20T15:13:24.448Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e735a0e199e6c6886550260a62ad28ef9416ac0b
+- Base: main
+- Merged: false
+- Merge commit: 08fde835a8fb3935343f9b1ff6ad503fd47e12a9
+
+<!-- activity-event:pull_request:synchronize:5936992276:e735a0e199e6c6886550260a62ad28ef9416ac0b -->

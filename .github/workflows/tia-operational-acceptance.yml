@@ -9,6 +9,7 @@ on:
       - feat/tia-operational-orchestration-reporting
     paths:
       - "docs/implementation/TIA_POSTGRES_PERSISTENCE_WORK_PACKAGE_2026-12-11.md"
+      - "docs/implementation/DEC-TIA-WP1-PRODUCT-REFERENCE-001_PURE_DOMAIN_2026-12-20.md"
       - "src/tia/products/**"
       - "src/tia/requests/**"
       - "src/tia/commercial_context/**"
@@ -45,6 +46,7 @@ on:
       - ci/tia-operational-acceptance-tests
     paths:
       - ".github/workflows/tia-operational-acceptance.yml"
+      - "docs/implementation/DEC-TIA-WP1-PRODUCT-REFERENCE-001_PURE_DOMAIN_2026-12-20.md"
       - "src/tia/products/**"
       - "src/tia/requests/**"
       - "src/tia/commercial_context/**"

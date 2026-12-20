@@ -15982,3 +15982,11 @@
 - `a2eaf5c81a6e` Preserve offer evidence references in commercial analysis snapshots
 
 <!-- activity-event:push:a2eaf5c81a6ebbd47f4982c2c4b1baacd6df8eb2 -->
+
+## 2026-12-20T20:34:31.960Z — Push to refs/heads/tia/preserve-offer-evidence-in-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e2a9c4a7af1` Preserve offer evidence references in commercial analysis snapshots
+
+<!-- activity-event:push:2e2a9c4a7af142cef709eb5c48c7d21156021fc6 -->

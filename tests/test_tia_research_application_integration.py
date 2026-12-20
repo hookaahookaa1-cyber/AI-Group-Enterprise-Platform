@@ -5,6 +5,9 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 
 from group_foundation.models import Business, Scope
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from tia.application import TIAApplication, TIAResearchIntegrationError
 from tia.companies import SQLiteCounterpartyRepository
 from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
@@ -20,6 +23,7 @@ from tia.research_integration.contracts import (
 from tia.research_integration.link_repository import (
     ResearchProjectLink, SQLiteResearchProjectLinkRepository,
 )
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.research_integration.d03_adapter import (
     D03ResearchAdapterError, D03ResearchApplicationServiceAdapter,
 )
@@ -53,6 +57,31 @@ class FakeD03ReadPort:
             evidence_refs=("EVD-REF-1",), freshness_state="fresh",
             status="approved", version=1,
         ),))
+
+
+    def read_source_retrieval_grant(self, context, *, grant_id, source_id,
+                                    source_version, scope, purpose, correlation_id):
+        self.calls.append(("retrieval-grant", {
+            "grant_id": grant_id, "source_id": source_id,
+            "source_version": source_version, "scope": scope,
+            "purpose": purpose, "correlation_id": correlation_id,
+        }))
+        return SourceRetrievalAuthorizationGrant(
+            grant_id=grant_id, source_id=source_id, source_version=source_version,
+            scope=scope, origin="https://registry.example",
+            path_prefix="/entity", purpose=purpose,
+            permitted_use="public research",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms://v1", license_ref="license://v1",
+            access_policy_ref="access://v1", robots_policy_ref="robots://v1",
+            approval_ref="approval-1", approved_by="EMP-1",
+            approved_at="2026-12-11T10:00:00Z",
+            effective_at="2026-12-11T10:00:00Z",
+            expires_at="2027-01-11T10:00:00Z",
+        )
 
     def read_active_project(self, context, **kwargs):
         self.calls.append(("project", kwargs))
@@ -190,6 +219,40 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
 
     def tearDown(self):
         self.connection.close()
+
+
+    def test_retrieval_authorization_reads_persisted_grant_and_evaluates_exact_url(self):
+        disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            grant_id="GRANT-1", source_id="SRC-1", source_version=3,
+            purpose="TIA supplier verification",
+            request_url="https://registry.example/entity/123",
+            now="2026-12-20T10:00:00Z",
+        )
+        self.assertEqual(disposition, RetrievalAuthorizationDisposition.AUTHORIZED)
+        self.assertEqual(self.d03.calls[-1][0], "retrieval-grant")
+        self.assertEqual(self.d03.calls[-1][1]["scope"], self.scope)
+
+    def test_retrieval_authorization_denies_url_outside_granted_path(self):
+        disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            grant_id="GRANT-1", source_id="SRC-1", source_version=3,
+            purpose="TIA supplier verification",
+            request_url="https://registry.example/private/admin",
+            now="2026-12-20T10:00:00Z",
+        )
+        self.assertEqual(disposition, RetrievalAuthorizationDisposition.DENIED)
+
+    def test_retrieval_authorization_denies_when_d03_has_no_matching_grant(self):
+        self.d03.read_source_retrieval_grant = lambda *args, **kwargs: None
+        disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            grant_id="GRANT-MISSING", source_id="SRC-1", source_version=3,
+            purpose="TIA supplier verification",
+            request_url="https://registry.example/entity/123",
+            now="2026-12-20T10:00:00Z",
+        )
+        self.assertEqual(disposition, RetrievalAuthorizationDisposition.DENIED)
 
     def test_source_reads_use_the_exact_request_scope_and_d03_port(self):
         page = self.tia.list_d03_approved_sources_as(

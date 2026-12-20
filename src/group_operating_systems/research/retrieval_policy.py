@@ -44,6 +44,11 @@ class SourceRetrievalAuthorizationGrant:
     license_verification: PolicyVerification
     access_verification: PolicyVerification
     robots_verification: PolicyVerification
+    terms_ref: str
+    license_ref: str
+    access_policy_ref: str
+    robots_policy_ref: str
+    approval_ref: str
     approved_by: str
     approved_at: str
     effective_at: str
@@ -54,7 +59,8 @@ class SourceRetrievalAuthorizationGrant:
     def __post_init__(self) -> None:
         for field_name in (
             "grant_id", "source_id", "purpose", "permitted_use",
-            "approved_by", "approved_at", "effective_at", "expires_at",
+            "terms_ref", "license_ref", "access_policy_ref", "robots_policy_ref",
+            "approval_ref", "approved_by", "approved_at", "effective_at", "expires_at",
         ):
             value = getattr(self, field_name)
             if not isinstance(value, str) or not value.strip():
@@ -87,7 +93,12 @@ class SourceRetrievalAuthorizationGrant:
             raise ValueError("path_prefix cannot contain dot segments")
         for field_name in ("approved_at", "effective_at", "expires_at"):
             _parse_utc(getattr(self, field_name), field_name)
-        if _parse_utc(self.expires_at, "expires_at") <= _parse_utc(self.effective_at, "effective_at"):
+        approved_at = _parse_utc(self.approved_at, "approved_at")
+        effective_at = _parse_utc(self.effective_at, "effective_at")
+        expires_at = _parse_utc(self.expires_at, "expires_at")
+        if approved_at > effective_at:
+            raise ValueError("approval cannot occur after the grant becomes effective")
+        if expires_at <= effective_at:
             raise ValueError("expires_at must be later than effective_at")
 
 

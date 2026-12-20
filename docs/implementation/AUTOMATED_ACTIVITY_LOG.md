@@ -15808,3 +15808,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50672303447:1:success -->
+
+## 2026-12-20T19:55:10.184Z — PR #1799 closed: TIA: require D03 grant for governed website provider inspection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 09ac0924ae010f0d8e55801d57decd38794cb5b1
+- Base: main
+- Merged: true
+- Merge commit: 12a7228599402ae75f60dd6051f3da1ab09a5d98
+
+<!-- activity-event:pull_request:closed:5940038883:09ac0924ae010f0d8e55801d57decd38794cb5b1 -->

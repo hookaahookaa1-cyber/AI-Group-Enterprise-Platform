@@ -9953,3 +9953,11 @@
 - `00a92c811fce` feat(tia): recover stable supervisor claim intent across restarts
 
 <!-- activity-event:push:00a92c811fce2d3eb630aa7ee1fcc741c8fd249b -->
+
+## 2026-12-20T13:05:30.812Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce14fb47b0dc` fix(tia): serialize concurrent supervisor cursor creation
+
+<!-- activity-event:push:ce14fb47b0dc2a8ec8f46841d42f813ed28f0ab7 -->

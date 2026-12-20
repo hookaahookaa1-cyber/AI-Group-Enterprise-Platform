@@ -986,6 +986,20 @@ Any Option A design must decide whether claim-token recovery is achieved by (i) 
 
 ### 22.5 Disposition
 
-**No existing caller-correlated claim receipt was found. Option A is the only candidate carried forward, conditional on identifying an already-governed durable caller; no such source is established by this review.** B is unsafe under concurrent worker processes; C is semantically wrong; D needs key/generation decisions; E duplicates state. No implementation option is selected or authorized. This remains documentation-only; no source, tests, schema, migration, API, worker, credential, runtime, retention, incident/hold or production behavior changed. No tests were run for this analysis.
+**Superseded on 20 December 2026 for PostgreSQL TIA supervisor mode:** PRs #1770 and #1774 now provide durable caller-correlated claim intent and restart-stable supervisor identity. See §22.6 below. This does not close the separate Foundation authentication attempt/event correlation or W1 gate. B is unsafe under concurrent worker processes; C is semantically wrong; D needs key/generation decisions; E duplicates state. No implementation option is selected or authorized. This remains documentation-only; no source, tests, schema, migration, API, worker, credential, runtime, retention, incident/hold or production behavior changed. No tests were run for this analysis.
 
 Companion: `W1_D02_WORKLOAD_AUTH_B0_CLAIM_ACK_RECOVERY_OPTIONS_2026-12-19.md`.
+
+
+### 22.6 Current-main reconciliation — PRs #1770 and #1774 (20 December 2026)
+
+The Option A condition in §22.3 and the “no existing caller” conclusion in §22.5 are superseded for the PostgreSQL TIA supervisor path:
+
+1. PR #1770 merged durable `claim_intent_id` support. The stable intent is prepared before claim, bound to one lease, recoverable as the exact active lease while unacknowledged, and acknowledged durably before execution. ACKNOWLEDGED intent replay is refused.
+2. PR #1774 merged `get_or_create_supervisor_claim_intent(supervisor_id, worker_id, now)` and `TIAAgentTaskWorker.run_once(supervisor_id=...)`. PostgreSQL transaction/advisory locking serializes intent creation/rotation; active PENDING/CLAIMED intent is reused across restart; ACKNOWLEDGED/expired/stale intent rotates. Supervisor mode is one lease per run and requires batch size 1.
+3. Exact-head PR #1774 validation passed: PostgreSQL Persistence Conformance (558 passed), TIA Agent Runtime Tests, TIA Portable Runtime, Final Enterprise Batch, TIA DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger. Post-merge main checks for Project Activity Ledger, TIA Portable Runtime and W1 D05 AST Census succeeded.
+4. Scope remains PostgreSQL-only for durable supervisor cursors; SQLite does not implement this contract. A production supervisor deployment/factory is not established. A stable unique supervisor ID and trusted runtime factory must be configured by an authorized deployment; no deployment is implied.
+
+**Remaining D02 boundary:** `FoundationAgentCapabilityAuthorizer` still calls `authenticate_virtual_agent(credential, role_id, scope)` without the worker attempt ID/supervisor correlation. `FoundationApplication.authenticate_virtual_agent()` still generates random per-call event IDs for workload-auth failure, principal denial, assignment denial and success. Claim recovery therefore does not solve same-attempt Foundation authentication recovery, stable semantic event identity, typed UNKNOWN/read-back, session recovery, D01 quarantine/incident operations, D04 linkage/retention, D05 actor/scope mapping or GAP-07 complete-history/witness proof.
+
+**Disposition:** B0 claim acknowledgement recovery is implemented for the PostgreSQL supervisor path; Foundation authentication attempt/event correlation remains OPEN. No new attempt registry is warranted by the evidence. The next technical increment must follow accepted D02/D04/D05 and Architecture/Security contracts; this reconciliation alone does not authorize a linkage field, schema, API, retention rule or event-ID derivation.

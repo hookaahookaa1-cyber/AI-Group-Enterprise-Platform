@@ -13206,3 +13206,14 @@
 - `ba901735909d` test(tia): cover empty intake review scope
 
 <!-- activity-event:push:ba901735909da841d18b2e3bf59ca31d02ff76e9 -->
+
+## 2026-12-20T17:44:29.250Z — PR #1785 synchronize: feat(tia): compose capability-led intake commercial review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ba901735909da841d18b2e3bf59ca31d02ff76e9
+- Base: main
+- Merged: false
+- Merge commit: a5927be53fb48798de658cc78557224d55492b53
+
+<!-- activity-event:pull_request:synchronize:5938784828:ba901735909da841d18b2e3bf59ca31d02ff76e9 -->

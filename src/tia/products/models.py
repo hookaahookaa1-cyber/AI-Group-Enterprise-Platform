@@ -311,3 +311,100 @@ def validate_product_service_references(
                 raise ProductServiceReferenceError(f"{name} identity reference does not match")
             if item.scope != identity.scope:
                 raise ProductServiceReferenceError(f"{name} exact scope does not match")
+
+
+
+class ProductServiceMatchBasis(StrEnum):
+    CANONICAL_NAME = "canonical_name"
+    CONFIRMED_ALIAS = "confirmed_alias"
+
+
+@dataclass(frozen=True, slots=True)
+class ProductServiceMatchCandidate:
+    """An exact textual candidate, not an identity merge or equivalence decision."""
+
+    product_service_id: str
+    basis: ProductServiceMatchBasis
+    matched_text: str
+
+    def __post_init__(self) -> None:
+        _required_text(self.product_service_id, "product_service_id")
+        _required_text(self.matched_text, "matched_text")
+        if not isinstance(self.basis, ProductServiceMatchBasis):
+            raise ValueError("basis must be a ProductServiceMatchBasis")
+
+
+def find_exact_product_service_candidates(
+    query: str,
+    *,
+    scope: Scope,
+    identities: tuple[ProductServiceIdentity, ...],
+    aliases: tuple[ProductServiceAlias, ...] = (),
+) -> tuple[ProductServiceMatchCandidate, ...]:
+    """Return same-scope ACTIVE identities matching exact normalized text only.
+
+    Matching is case-insensitive and collapses repeated whitespace. It does not
+    remove punctuation, perform fuzzy/semantic matching, infer equivalence, or
+    automatically accept an alias. Only explicitly CONFIRMED aliases participate.
+    """
+    _required_text(query, "query")
+    _validate_scope(scope)
+    if not isinstance(identities, tuple) or any(
+        not isinstance(item, ProductServiceIdentity) for item in identities
+    ):
+        raise ProductServiceReferenceError("identities must be a tuple of ProductServiceIdentity values")
+    if not isinstance(aliases, tuple) or any(
+        not isinstance(item, ProductServiceAlias) for item in aliases
+    ):
+        raise ProductServiceReferenceError("aliases must be a tuple of ProductServiceAlias values")
+
+    def normalize(value: str) -> str:
+        return " ".join(value.split()).casefold()
+
+    normalized_query = normalize(query)
+    identity_by_id: dict[str, ProductServiceIdentity] = {}
+    for item in identities:
+        if item.scope != scope:
+            raise ProductServiceReferenceError("candidate identity is outside the requested exact scope")
+        if item.product_service_id in identity_by_id:
+            raise ProductServiceReferenceError("product_service_id values must be unique within exact scope")
+        identity_by_id[item.product_service_id] = item
+
+    for item in aliases:
+        if item.scope != scope:
+            raise ProductServiceReferenceError("candidate alias is outside the requested exact scope")
+        identity = identity_by_id.get(item.product_service_id)
+        if identity is None:
+            raise ProductServiceReferenceError("candidate alias references an identity outside the supplied set")
+
+    candidates: dict[tuple[str, ProductServiceMatchBasis], ProductServiceMatchCandidate] = {}
+    for item in identities:
+        if (
+            item.lifecycle_state == ProductServiceLifecycleState.ACTIVE
+            and normalize(item.canonical_name) == normalized_query
+        ):
+            candidate = ProductServiceMatchCandidate(
+                product_service_id=item.product_service_id,
+                basis=ProductServiceMatchBasis.CANONICAL_NAME,
+                matched_text=item.canonical_name,
+            )
+            candidates[(candidate.product_service_id, candidate.basis)] = candidate
+
+    for item in aliases:
+        identity = identity_by_id[item.product_service_id]
+        if (
+            identity.lifecycle_state == ProductServiceLifecycleState.ACTIVE
+            and item.match_state == ProductServiceAliasMatchState.CONFIRMED
+            and normalize(item.observed_text) == normalized_query
+        ):
+            candidate = ProductServiceMatchCandidate(
+                product_service_id=identity.product_service_id,
+                basis=ProductServiceMatchBasis.CONFIRMED_ALIAS,
+                matched_text=item.observed_text,
+            )
+            candidates[(candidate.product_service_id, candidate.basis)] = candidate
+
+    return tuple(
+        candidates[key]
+        for key in sorted(candidates, key=lambda value: (value[0], value[1].value))
+    )

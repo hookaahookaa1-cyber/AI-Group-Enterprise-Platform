@@ -13,8 +13,10 @@ from tia.evidence.models import (
     EvidencePolarity,
 )
 from tia.verification.models import VerificationCheck, VerificationOutcome
+from tia.requests.models import TradeRequest
 
-from .models import ProductServiceCapabilityCandidate, ProductServiceReferenceError
+from .models import ProductServiceAlias, ProductServiceCapabilityCandidate, ProductServiceIdentity, ProductServiceReferenceError
+from .discovery import discover_trade_request_capabilities
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,3 +189,31 @@ def build_counterparty_review_packets(
             item.candidate.capability.assertion_id,
         ),
     ))
+
+
+
+def build_trade_request_review_packets(
+    request: TradeRequest,
+    *,
+    identities: tuple[ProductServiceIdentity, ...],
+    capabilities,
+    counterparties: tuple[CounterpartyProfile, ...],
+    evidence_items: tuple[EvidenceItem, ...],
+    aliases: tuple[ProductServiceAlias, ...] = (),
+    claim_assessments: tuple[ClaimAssessment, ...] = (),
+    verification_checks: tuple[VerificationCheck, ...] = (),
+) -> tuple[CounterpartyReviewPacket, ...]:
+    """Run progressive request discovery and assemble its existing-record review packets."""
+    candidates = discover_trade_request_capabilities(
+        request,
+        identities=identities,
+        aliases=aliases,
+        capabilities=capabilities,
+    )
+    return build_counterparty_review_packets(
+        candidates,
+        counterparties=counterparties,
+        evidence_items=evidence_items,
+        claim_assessments=claim_assessments,
+        verification_checks=verification_checks,
+    )

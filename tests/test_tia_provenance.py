@@ -784,6 +784,43 @@ class ProvenanceCoverageTests(unittest.TestCase):
                 evidence,
             )
 
+    def test_analysis_provenance_coverage_rejects_reused_record_id(self):
+        evidence = (
+            sample_evidence("EV-COST"),
+            sample_evidence("EV-FX"),
+            sample_evidence("EV-COMP-FX"),
+        )
+        records = self._analysis_provenance_records()
+        duplicated_id = tuple(
+            AnalysisInputProvenance(
+                provenance_id=records[0].provenance_id,
+                scope=item.scope,
+                analysis_id=item.analysis_id,
+                offer_id=item.offer_id,
+                input_key=item.input_key,
+                input_kind=item.input_kind,
+                value_state=item.value_state,
+                value_text=item.value_text,
+                recorded_by=item.recorded_by,
+                recorded_at=item.recorded_at,
+                unit=item.unit,
+                currency=item.currency,
+                base_currency=item.base_currency,
+                source_reference=item.source_reference,
+                source_evidence_ids=item.source_evidence_ids,
+                source_observed_at=item.source_observed_at,
+                collected_at=item.collected_at,
+                valid_until=item.valid_until,
+                provider=item.provider,
+                assumption_rationale=item.assumption_rationale,
+            ) if index == 1 else item
+            for index, item in enumerate(records)
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_provenance_coverage(
+                sample_analysis_record(), duplicated_id, evidence
+            )
+
     def test_report_lineage_coverage_requires_each_section_or_visible_gap(self):
         note = "No evidence was available for the market overview."
         report = TIAReport(

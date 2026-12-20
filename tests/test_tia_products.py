@@ -24,6 +24,7 @@ from tia.products import (
     validate_product_service_references,
     find_exact_product_service_candidates,
     find_capabilities_for_product_service,
+    discover_product_capability_candidates,
 )
 
 
@@ -423,6 +424,85 @@ class ProductCapabilityLinkageTests(unittest.TestCase):
         result = find_capabilities_for_product_service(identity(), capabilities=(rejected,))
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0].assessment_state, CapabilityAssessmentState.REJECTED)
+
+
+class ProductCapabilityDiscoveryAcceptanceTests(unittest.TestCase):
+    def test_three_pilot_products_resolve_only_to_explicitly_linked_capabilities(self):
+        products = (
+            identity(
+                product_service_id="PS-COAL",
+                canonical_name="Egyptian Thermal Coal",
+                kind=ProductServiceKind.COMMODITY,
+            ),
+            identity(
+                product_service_id="PS-APPLES",
+                canonical_name="Polish Apples",
+                kind=ProductServiceKind.PRODUCT,
+            ),
+            identity(
+                product_service_id="PS-FISH-OIL",
+                canonical_name="Crude Fish Oil",
+                kind=ProductServiceKind.COMMODITY,
+            ),
+        )
+        capabilities = (
+            capability_assertion(
+                assertion_id="CAPA-COAL",
+                counterparty_id="CP-COAL",
+                product_service_ref="PS-COAL",
+                activity="supplies Egyptian thermal coal",
+            ),
+            capability_assertion(
+                assertion_id="CAPA-APPLES",
+                counterparty_id="CP-APPLES",
+                product_service_ref="PS-APPLES",
+                activity="supplies Polish apples",
+            ),
+            capability_assertion(
+                assertion_id="CAPA-FISH-OIL",
+                counterparty_id="CP-FISH-OIL",
+                product_service_ref="PS-FISH-OIL",
+                activity="supplies crude fish oil",
+            ),
+        )
+        expected = (
+            ("Egyptian Thermal Coal", "PS-COAL", "CP-COAL"),
+            ("Polish Apples", "PS-APPLES", "CP-APPLES"),
+            ("Crude Fish Oil", "PS-FISH-OIL", "CP-FISH-OIL"),
+        )
+        for query, product_id, counterparty_id in expected:
+            with self.subTest(query=query):
+                results = discover_product_capability_candidates(
+                    query,
+                    scope=SCOPE,
+                    identities=products,
+                    capabilities=capabilities,
+                )
+                self.assertEqual(len(results), 1)
+                self.assertEqual(results[0].identity.product_service_id, product_id)
+                self.assertEqual(results[0].capability.counterparty_id, counterparty_id)
+                self.assertEqual(
+                    results[0].capability.assessment_state,
+                    CapabilityAssessmentState.UNASSESSED,
+                )
+
+    def test_unknown_product_text_does_not_return_near_matches(self):
+        result = discover_product_capability_candidates(
+            "thermal coals",
+            scope=SCOPE,
+            identities=(identity(canonical_name="Thermal Coal"),),
+            capabilities=(capability_assertion(),),
+        )
+        self.assertEqual(result, ())
+
+    def test_product_match_without_explicit_capability_link_returns_no_supplier(self):
+        result = discover_product_capability_candidates(
+            "Thermal Coal",
+            scope=SCOPE,
+            identities=(identity(),),
+            capabilities=(capability_assertion(product_service_ref=None),),
+        )
+        self.assertEqual(result, ())
 
 
 if __name__ == "__main__":

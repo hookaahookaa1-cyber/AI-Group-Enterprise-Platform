@@ -13327,3 +13327,14 @@
 - `0a2e0a09f00e` ci(tia): run capability D03 provenance tests on branch
 
 <!-- activity-event:push:0a2e0a09f00e51022833fdc39de7c4da39514ee4 -->
+
+## 2026-12-20T17:47:48.644Z — PR #1786 synchronize: feat(tia): link capability claims to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0a2e0a09f00e51022833fdc39de7c4da39514ee4
+- Base: main
+- Merged: false
+- Merge commit: 58192dafaae62c8d822b71664dadf5b542c274c5
+
+<!-- activity-event:pull_request:synchronize:5938828789:0a2e0a09f00e51022833fdc39de7c4da39514ee4 -->

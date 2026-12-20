@@ -9768,3 +9768,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5936009783:173867b8904f439a225df8391d6c9a362e09d169 -->
+
+## 2026-12-20T13:00:40.093Z — PR #1772 ready_for_review: [Draft] feat(d03): add task-specific prompts and synthetic evaluations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 173867b8904f439a225df8391d6c9a362e09d169
+- Base: main
+- Merged: false
+- Merge commit: 37c05dfe65e5644aab8bed9b918b81bd75b676b4
+
+<!-- activity-event:pull_request:ready_for_review:5936009783:173867b8904f439a225df8391d6c9a362e09d169 -->

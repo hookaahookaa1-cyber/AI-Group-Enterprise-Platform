@@ -9499,3 +9499,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50627799931:1:skipped -->
+
+## 2026-12-20T12:54:38.295Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5faec889054` docs(tia): document claim token disposal after acknowledgement
+
+<!-- activity-event:push:a5faec8890547dd3687fc0f6e07a77c3d0161698 -->

@@ -13578,3 +13578,14 @@
 - `27c8555cd208` fix(tia): mark source-less intake provenance incomplete
 
 <!-- activity-event:push:27c8555cd208ec4cc3bf2050f828e9250967f161 -->
+
+## 2026-12-20T17:54:40.225Z — PR #1787 synchronize: feat(tia): link capability-led intake sources to D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 27c8555cd208ec4cc3bf2050f828e9250967f161
+- Base: main
+- Merged: false
+- Merge commit: 14e42c7e17fe853755980bd32cf7185e2560b72e
+
+<!-- activity-event:pull_request:synchronize:5938887682:27c8555cd208ec4cc3bf2050f828e9250967f161 -->

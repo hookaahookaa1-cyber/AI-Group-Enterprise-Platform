@@ -13548,3 +13548,14 @@
 - `4a2b3ffdba06` test(tia): run intake D03 provenance in operational acceptance
 
 <!-- activity-event:push:4a2b3ffdba061eecc39fb7cb51bfae83497c6898 -->
+
+## 2026-12-20T17:53:22.724Z — PR #1787 opened: feat(tia): link capability-led intake sources to D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4a2b3ffdba061eecc39fb7cb51bfae83497c6898
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5938887682:4a2b3ffdba061eecc39fb7cb51bfae83497c6898 -->

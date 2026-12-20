@@ -14692,3 +14692,14 @@
 - `246e75b2f949` ci(d03): enable research contract tests on TIA policy branches
 
 <!-- activity-event:push:246e75b2f9499e6ccf19ba60478ed54d8f6486c8 -->
+
+## 2026-12-20T19:07:02.462Z — PR #1794 synchronize: TIA: record delegated D03 retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 246e75b2f9499e6ccf19ba60478ed54d8f6486c8
+- Base: main
+- Merged: false
+- Merge commit: dbbdf0aeacd983fb072e0e33241143f157992e3d
+
+<!-- activity-event:pull_request:synchronize:5939564830:246e75b2f9499e6ccf19ba60478ed54d8f6486c8 -->

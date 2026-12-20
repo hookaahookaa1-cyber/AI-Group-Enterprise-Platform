@@ -1,7 +1,7 @@
 """Public pure WP-1 Product/Service reference domain types."""
 
 from .discovery import discover_trade_request_capabilities
-from .review import CounterpartyReviewPacket, build_counterparty_review_packets
+from .review import CounterpartyReviewPacket, build_counterparty_review_packets, build_trade_request_review_packets
 
 from .models import (
     ProductServiceAlias,
@@ -46,4 +46,5 @@ __all__ = [
     "discover_trade_request_capabilities",
     "CounterpartyReviewPacket",
     "build_counterparty_review_packets",
+    "build_trade_request_review_packets",
 ]

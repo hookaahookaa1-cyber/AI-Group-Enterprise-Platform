@@ -13452,3 +13452,11 @@
 - Merge commit: fa494d2776221c108c310389b4fdbab132e8bdf0
 
 <!-- activity-event:pull_request:edited:5938828789:a97d356d7c3227265f51b2802095d7587cc14280 -->
+
+## 2026-12-20T17:50:03.948Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1ea65257d1d9` feat(tia): link capability claims to exact D03 source evidence (#1786)
+
+<!-- activity-event:push:1ea65257d1d93ad6d514a60304a7e61036f0e9d8 -->

@@ -211,7 +211,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             target_countries=("Peru", "Morocco", "Mauritania"),
             trade_type=TradeType.CROSS_TRADE,
             supplier_countries=("Peru", "Morocco", "Mauritania"),
-            origin_countries=("Peru", "Morocco", "Mauritania"),
+            origin_countries=(),  # Not established by the pilot brief; do not infer from supplier country.
             buyer_country="China",
             destination_country="China",
             annual_quantity_tonnes=Decimal("30000"),
@@ -222,6 +222,12 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             created_by="UNTRUSTED-CALLER",
             created_at="2026-11-27T13:00:00Z",
         ))
+        self.assertEqual(request.trade_type, TradeType.CROSS_TRADE)
+        self.assertEqual(request.supplier_countries, ("Peru", "Morocco", "Mauritania"))
+        self.assertEqual(request.origin_countries, ())
+        self.assertEqual(request.buyer_country, "China")
+        self.assertEqual(request.destination_country, "China")
+        self.assertEqual(request.transit_countries, ())
         ready = TradeRequestLifecycle.transition(
             request, target=TradeRequestStatus.READY_FOR_DISCOVERY,
             actor_id="EMP-001", occurred_at="2026-11-27T13:02:00Z",

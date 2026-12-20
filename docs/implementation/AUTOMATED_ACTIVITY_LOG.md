@@ -16846,3 +16846,11 @@
 - `facffe8fb0e5` Expose authenticated scoped analysis read route
 
 <!-- activity-event:push:facffe8fb0e5d067cef80e9c40341a74b8e96569 -->
+
+## 2026-12-20T23:48:27.080Z — Push to refs/heads/tia/scoped-analysis-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a2bea684b9a` Cover authenticated analysis reads and cross-business denial
+
+<!-- activity-event:push:2a2bea684b9a3b777c1bffe384ee93bc57c2b1a5 -->

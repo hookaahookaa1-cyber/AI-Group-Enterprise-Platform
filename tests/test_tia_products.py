@@ -4,6 +4,7 @@ import unittest
 
 from group_foundation.models import Scope
 from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
+from tia.intake.models import IntakeOriginKind, IntakeSignalKind, TIAIntakeSignal
 from tia.companies import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
 from tia.evidence.models import ClaimAssessment, EvidenceClassification, EvidenceItem, EvidencePolarity
 from tia.verification.models import VerificationCheck, VerificationOutcome
@@ -14,6 +15,8 @@ from tia.capabilities import (
     CounterpartyCapabilityAssertion,
 )
 from tia.products import (
+    IntakeProductCapabilityPacket,
+    build_intake_product_capability_packets,
     ProductServiceAlias,
     ProductServiceAliasMatchState,
     ProductServiceClassification,
@@ -726,6 +729,95 @@ class ProductDiscoveryLeadPacketTests(unittest.TestCase):
         packet, = build_product_discovery_lead_packets(request, identities=(identity(),),
             discovery_candidates=(candidate,))
         self.assertIn("discovery_candidate_rejected", packet.warnings)
+
+
+def intake_signal(**overrides):
+    values = dict(
+        signal_id="SIG-001",
+        scope=SCOPE,
+        kind=IntakeSignalKind.CAPABILITY,
+        origin_kind=IntakeOriginKind.INTERNAL_RESEARCH,
+        origin_reference="research-note:RN-001",
+        title="Thermal coal supply signal",
+        statement="Research identified a potential thermal coal supply capability.",
+        captured_by="EMP-001",
+        captured_at="2026-12-20T12:00:00Z",
+        product_service_refs=("PS-001",),
+    )
+    values.update(overrides)
+    return TIAIntakeSignal(**values)
+
+
+class IntakeProductCapabilityBridgeTests(unittest.TestCase):
+    def test_signal_resolves_only_explicit_product_and_capability_references(self):
+        capability = capability_assertion()
+        packets = build_intake_product_capability_packets(
+            intake_signal(),
+            identities=(identity(),),
+            capabilities=(capability,),
+        )
+        self.assertEqual(len(packets), 1)
+        self.assertEqual(packets[0].signal_id, "SIG-001")
+        self.assertEqual(packets[0].identity.product_service_id, "PS-001")
+        self.assertEqual(packets[0].capability_assertions, (capability,))
+        self.assertTrue(packets[0].has_capability_assertions)
+        self.assertEqual(
+            packets[0].capability_assertions[0].assessment_state,
+            CapabilityAssessmentState.UNASSESSED,
+        )
+
+    def test_product_name_or_signal_statement_does_not_infer_product_reference(self):
+        signal = intake_signal(product_service_refs=())
+        self.assertEqual(
+            build_intake_product_capability_packets(
+                signal, identities=(identity(),), capabilities=(capability_assertion(),)
+            ),
+            (),
+        )
+
+    def test_missing_explicit_product_identity_is_a_contract_error(self):
+        with self.assertRaisesRegex(ProductServiceReferenceError, "was not supplied"):
+            build_intake_product_capability_packets(
+                intake_signal(product_service_refs=("PS-MISSING",)),
+                identities=(),
+                capabilities=(),
+            )
+
+    def test_cross_scope_product_identity_is_rejected(self):
+        with self.assertRaisesRegex(ProductServiceReferenceError, "exact scope"):
+            build_intake_product_capability_packets(
+                intake_signal(),
+                identities=(identity(scope=Scope("GRP-001", business_id="BUS-OTHER")),),
+                capabilities=(),
+            )
+
+    def test_missing_capability_assertion_is_an_explicit_gap(self):
+        packet, = build_intake_product_capability_packets(
+            intake_signal(), identities=(identity(),), capabilities=()
+        )
+        self.assertFalse(packet.has_capability_assertions)
+        self.assertEqual(
+            packet.gaps, ("product_specific_capability_assertion_missing",)
+        )
+
+    def test_rejected_capability_is_preserved_not_filtered_or_promoted(self):
+        rejected = capability_assertion(
+            assessment_state=CapabilityAssessmentState.REJECTED,
+        )
+        packet, = build_intake_product_capability_packets(
+            intake_signal(), identities=(identity(),), capabilities=(rejected,)
+        )
+        self.assertEqual(packet.capability_assertions, (rejected,))
+        self.assertEqual(
+            packet.capability_assertions[0].assessment_state,
+            CapabilityAssessmentState.REJECTED,
+        )
+
+    def test_duplicate_product_identity_ids_are_rejected(self):
+        with self.assertRaisesRegex(ProductServiceReferenceError, "unique"):
+            build_intake_product_capability_packets(
+                intake_signal(), identities=(identity(), identity()), capabilities=()
+            )
 
 
 if __name__ == "__main__":

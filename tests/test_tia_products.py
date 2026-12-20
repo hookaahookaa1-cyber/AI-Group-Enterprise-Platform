@@ -11,11 +11,13 @@ from tia.products import (
     ProductServiceIdentity,
     ProductServiceKind,
     ProductServiceLifecycleState,
+    ProductServiceMatchBasis,
     ProductServiceReferenceError,
     SpecificationAttribute,
     SpecificationRevision,
     SpecificationValueState,
     validate_product_service_references,
+    find_exact_product_service_candidates,
 )
 
 
@@ -273,6 +275,85 @@ class ProductServiceReferenceValidationTests(unittest.TestCase):
             validate_product_service_references(
                 identity(),
                 aliases=(alias(), alias()),
+            )
+
+
+class ProductServiceCandidateMatchingTests(unittest.TestCase):
+    def test_exact_canonical_match_is_case_and_whitespace_insensitive(self):
+        candidates = find_exact_product_service_candidates(
+            "  THERMAL   COAL ",
+            scope=SCOPE,
+            identities=(identity(),),
+        )
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0].basis, ProductServiceMatchBasis.CANONICAL_NAME)
+        self.assertEqual(candidates[0].product_service_id, "PS-001")
+
+    def test_only_confirmed_alias_is_a_candidate(self):
+        unreviewed = alias()
+        confirmed = alias(
+            alias_id="PSA-002",
+            match_state=ProductServiceAliasMatchState.CONFIRMED,
+            reviewed_by="EMP-001",
+            reviewed_at="2026-12-20T10:20:00Z",
+        )
+        self.assertEqual(
+            find_exact_product_service_candidates(
+                "steam coal", scope=SCOPE, identities=(identity(),), aliases=(unreviewed,)
+            ),
+            (),
+        )
+        result = find_exact_product_service_candidates(
+            "steam coal", scope=SCOPE, identities=(identity(),), aliases=(confirmed,)
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].basis, ProductServiceMatchBasis.CONFIRMED_ALIAS)
+
+    def test_ambiguous_alias_never_becomes_candidate(self):
+        ambiguous = alias(
+            match_state=ProductServiceAliasMatchState.AMBIGUOUS,
+            reviewed_by="EMP-001",
+            reviewed_at="2026-12-20T10:20:00Z",
+        )
+        self.assertEqual(
+            find_exact_product_service_candidates(
+                "steam coal", scope=SCOPE, identities=(identity(),), aliases=(ambiguous,)
+            ),
+            (),
+        )
+
+    def test_punctuation_and_fuzzy_variants_are_not_matched(self):
+        self.assertEqual(
+            find_exact_product_service_candidates(
+                "steam-coal", scope=SCOPE, identities=(identity(canonical_name="steam coal"),)
+            ),
+            (),
+        )
+        self.assertEqual(
+            find_exact_product_service_candidates(
+                "therm coal", scope=SCOPE, identities=(identity(),)
+            ),
+            (),
+        )
+
+    def test_deprecated_or_replaced_identity_is_not_candidate(self):
+        deprecated = identity(lifecycle_state=ProductServiceLifecycleState.DEPRECATED)
+        self.assertEqual(
+            find_exact_product_service_candidates("Thermal Coal", scope=SCOPE, identities=(deprecated,)),
+            (),
+        )
+
+    def test_cross_scope_candidates_are_rejected(self):
+        other_scope_identity = identity(scope=Scope("GRP-001", business_id="BUS-OTHER"))
+        with self.assertRaises(ProductServiceReferenceError):
+            find_exact_product_service_candidates(
+                "Thermal Coal", scope=SCOPE, identities=(other_scope_identity,)
+            )
+
+    def test_duplicate_identity_ids_are_rejected(self):
+        with self.assertRaises(ProductServiceReferenceError):
+            find_exact_product_service_candidates(
+                "Thermal Coal", scope=SCOPE, identities=(identity(), identity())
             )
 
 

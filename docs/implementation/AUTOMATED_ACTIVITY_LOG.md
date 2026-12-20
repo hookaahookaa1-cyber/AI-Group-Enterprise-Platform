@@ -10699,3 +10699,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50638563798:1:skipped -->
+
+## 2026-12-20T14:39:08.529Z — PR #1780 ready_for_review: test(tia): cover progressive coal and apples pilot intake
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 281449c3fc8fae0bb339a7a855d7af353523a0d9
+- Base: main
+- Merged: false
+- Merge commit: 1e37b25659da2804488d6ef81756c947a18f2ba0
+
+<!-- activity-event:pull_request:ready_for_review:5936937287:281449c3fc8fae0bb339a7a855d7af353523a0d9 -->

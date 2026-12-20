@@ -454,10 +454,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         records = asyncio.run(service.inspect_with_provider(
             target, registry, provider_id="fake-parser", contract_version="1.0",
             broker=broker, context=ctx,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         ))
         replayed = asyncio.run(service.inspect_with_provider(
             target, registry, provider_id="fake-parser", contract_version="1.0",
             broker=broker, context=ctx,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         ))
         self.assertEqual(len(records), 2)
         self.assertEqual(tuple(item.evidence_id for item in records), tuple(item.evidence_id for item in replayed))
@@ -496,6 +498,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             asyncio.run(service.inspect_with_provider(
                 target, registry, provider_id="fake-parser", contract_version="1.0",
                 broker=broker, context=ctx,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ))
         self.assertEqual(provider.calls, [])
 

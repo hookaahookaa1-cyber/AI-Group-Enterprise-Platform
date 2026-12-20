@@ -37,6 +37,7 @@ from tia.products import (
     build_counterparty_review_packets,
     build_trade_request_review_packets,
     build_product_discovery_lead_packets,
+    build_product_discovery_counterparty_review_packets,
 )
 
 

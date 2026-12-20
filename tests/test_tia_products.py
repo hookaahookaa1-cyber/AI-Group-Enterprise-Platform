@@ -7,6 +7,7 @@ from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
 from tia.companies import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
 from tia.evidence.models import ClaimAssessment, EvidenceClassification, EvidenceItem, EvidencePolarity
 from tia.verification.models import VerificationCheck, VerificationOutcome
+from tia.discovery.models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from tia.capabilities import (
     CapabilityAssessmentState,
     CapabilityFamily,
@@ -32,6 +33,7 @@ from tia.products import (
     discover_trade_request_capabilities,
     build_counterparty_review_packets,
     build_trade_request_review_packets,
+    build_product_discovery_lead_packets,
 )
 
 
@@ -676,6 +678,54 @@ class CounterpartyReviewPacketTests(unittest.TestCase):
         with self.assertRaises(ProductServiceReferenceError):
             build_counterparty_review_packets(self._candidate(),
                 counterparties=(review_profile(), review_profile()), evidence_items=())
+
+class ProductDiscoveryLeadPacketTests(unittest.TestCase):
+    def _request(self):
+        return TradeRequest(request_id="REQ-COAL-LEADS", scope=SCOPE, title="Thermal coal export",
+            buyer_mode=BuyerMode.BALANCED, product=ProductRequirements(product_name="Thermal Coal"),
+            target_countries=(), created_by="EMP-001", created_at="2026-12-20T12:00:00Z")
+
+    def _lead(self, **overrides):
+        request = self._request()
+        seed = CandidateSeed(legal_name="Delta Coal Exporters Ltd", country="Egypt",
+            roles=(CounterpartyRole.EXPORTER,), source_url="https://directory.example/delta",
+            source_name="Public trade directory", discovered_at="2026-12-20T12:30:00Z",
+            website_url="https://delta.example")
+        candidate = DiscoveryCandidate.from_seed(candidate_id="DCR-001", request=request, seed=seed)
+        if overrides:
+            from dataclasses import replace
+            candidate = replace(candidate, **overrides)
+        return request, candidate
+
+    def test_request_scoped_discovery_lead_is_linked_to_exact_product_identity(self):
+        request, candidate = self._lead()
+        packets = build_product_discovery_lead_packets(request, identities=(identity(),),
+            discovery_candidates=(candidate,))
+        self.assertEqual(len(packets), 1)
+        self.assertEqual(packets[0].identity.product_service_id, "PS-001")
+        self.assertEqual(packets[0].discovery_candidate.candidate_id, "DCR-001")
+        self.assertIn("product_specific_capability_evidence_missing", packets[0].gaps)
+        self.assertEqual(packets[0].discovery_candidate.source_url, "https://directory.example/delta")
+
+    def test_request_and_scope_mismatch_is_rejected(self):
+        request, candidate = self._lead()
+        from dataclasses import replace
+        with self.assertRaises(ProductServiceReferenceError):
+            build_product_discovery_lead_packets(request, identities=(identity(),),
+                discovery_candidates=(replace(candidate, request_id="REQ-OTHER"),))
+
+    def test_missing_website_and_non_supplier_role_are_gaps(self):
+        request, candidate = self._lead(roles=(CounterpartyRole.BUYER,), website_url=None)
+        packet, = build_product_discovery_lead_packets(request, identities=(identity(),),
+            discovery_candidates=(candidate,))
+        self.assertIn("public_website_not_recorded", packet.gaps)
+        self.assertIn("supplier_or_producer_role_not_recorded", packet.gaps)
+
+    def test_rejected_discovery_lead_is_not_silently_promoted(self):
+        request, candidate = self._lead(status=DiscoveryCandidateStatus.REJECTED)
+        packet, = build_product_discovery_lead_packets(request, identities=(identity(),),
+            discovery_candidates=(candidate,))
+        self.assertIn("discovery_candidate_rejected", packet.warnings)
 
 
 if __name__ == "__main__":

@@ -66,7 +66,15 @@ class ResearchIntelligenceApplicationService:
         return trusted
 
     def _authorize(self,trusted,key,scope):
-        self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
+        if key.startswith("retrieval_grant."):
+            operation = key.split(".", 1)[1]
+            refs = self.retrieval_grant_permission_refs
+            if refs is None or operation not in refs:
+                raise ResearchServiceError("D03 retrieval-grant lifecycle permissions are not configured")
+            permission_ref = refs[operation]
+        else:
+            permission_ref = self.permission_refs[key]
+        self.authorizer.require_scope(trusted.principal.employee_id,permission_ref,scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
         if record_type=="source": record_id=record.source_id
@@ -370,12 +378,7 @@ class ResearchIntelligenceApplicationService:
 
 
     def _authorize_retrieval_grant(self, trusted, operation, scope):
-        refs = self.retrieval_grant_permission_refs
-        if refs is None:
-            raise ResearchServiceError("D03 retrieval-grant lifecycle permissions are not configured")
-        self.authorizer.require_scope(
-            trusted.principal.employee_id, refs[operation], scope,
-        )
+        self._authorize(trusted, "retrieval_grant." + operation, scope)
 
     def create_source_retrieval_grant(self, context, grant, *, correlation_id):
         """Persist a source-specific grant only after exact D03 source and approval checks."""

@@ -16498,3 +16498,14 @@
 - `9e08e9085e60` TIA: bind provenance values to exact persisted analysis inputs
 
 <!-- activity-event:push:9e08e9085e6078b51389e4d137ef5e6cc7ee4cc6 -->
+
+## 2026-12-20T23:27:37.211Z — PR #1807 opened: TIA: persist analysis input provenance in commercial snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e08e9085e6078b51389e4d137ef5e6cc7ee4cc6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5942098556:9e08e9085e6078b51389e4d137ef5e6cc7ee4cc6 -->

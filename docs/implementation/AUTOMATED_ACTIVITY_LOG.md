@@ -9749,3 +9749,11 @@
 - `173867b8904f` docs(d03): link prompt catalog to draft synthetic evaluation packages
 
 <!-- activity-event:push:173867b8904f439a225df8391d6c9a362e09d169 -->
+
+## 2026-12-20T13:00:33.053Z — Push to refs/heads/feat/d03-task-prompts-synthetic-evals: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89b3c8c65772` docs(d03): define task prompts and synthetic evaluation boundaries
+
+<!-- activity-event:push:89b3c8c65772c4b8af86159ee3a8cb2b4f70ce19 -->

@@ -16044,3 +16044,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50676639102:1:success -->
+
+## 2026-12-20T20:39:06.193Z — Push to refs/heads/tia/preserve-offer-evidence-in-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6b772f404761` test: expose W1 census constructor candidates on baseline mismatch
+
+<!-- activity-event:push:6b772f404761908aba88e1580ddcc17df09d5bca -->

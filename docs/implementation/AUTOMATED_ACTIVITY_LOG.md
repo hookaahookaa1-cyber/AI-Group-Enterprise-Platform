@@ -13608,3 +13608,14 @@
 - Merge commit: 616f5db8a73f83a1b8ab6e54f982c9628f1579c1
 
 <!-- activity-event:pull_request:synchronize:5938887682:5df87c7ab2c85dcc5f94b85b425e34880064955d -->
+
+## 2026-12-20T17:54:54.379Z — PR #1787 edited: feat(tia): link capability-led intake sources to D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5df87c7ab2c85dcc5f94b85b425e34880064955d
+- Base: main
+- Merged: false
+- Merge commit: c6298b56d46984aef6c85c990fb3beb64ff52375
+
+<!-- activity-event:pull_request:edited:5938887682:5df87c7ab2c85dcc5f94b85b425e34880064955d -->

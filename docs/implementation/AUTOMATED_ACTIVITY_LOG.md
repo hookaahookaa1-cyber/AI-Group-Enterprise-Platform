@@ -10178,3 +10178,11 @@
 - Merge commit: 24e4d10cfc37600add8b033a3ad57b2e5e89cfb7
 
 <!-- activity-event:pull_request:synchronize:5936064692:b88ed017ee178b55f1d1dd6f917e5f72b2752d97 -->
+
+## 2026-12-20T13:10:20.765Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b88ed017ee17` docs(tia): add supervisor cursor implementation details
+
+<!-- activity-event:push:b88ed017ee178b55f1d1dd6f917e5f72b2752d97 -->

@@ -115,3 +115,7 @@ Distinguish designed, implemented, tested, merged, operationally accepted and pr
 - The portable runner has no durable caller-intent source and does not auto-generate IDs. External caller/supervisor integration remains required; no production worker factory was established.
 - Full implementation contract: `docs/implementation/TIA_DURABLE_CLAIM_INTENT_IMPLEMENTATION_2026-12-20.md`.
 - No production migration, provider, credential, runtime cutover or gate closure is authorized. W1 #521, DB2-L #1358 and production #455 remain open.
+
+
+- Final source-review refinement: the claim-intent receipt requires exact lease-expiry equality before recovery/acknowledgement. On ACKNOWLEDGED transition, the duplicate claim-token copy is cleared from the intent row. The task store's active lease remains the lease authority.
+- Exact-head workflow query for PR #1770 returned no pull_request runs and no combined status entries at checkpoint time. No CI/test pass is claimed; merge is withheld pending actual checks.

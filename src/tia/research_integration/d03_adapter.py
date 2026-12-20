@@ -26,10 +26,7 @@ class D03ResearchAdapterError(RuntimeError):
 
 class D03ResearchApplicationServiceAdapter:
     def __init__(self, application_service) -> None:
-        required = (
-            "list_approved_sources", "read_approved_source",
-            "read_active_project", "list_project_evidence",
-        )
+        required = ("list_approved_sources", "read_active_project", "list_project_evidence")
         if any(not callable(getattr(application_service, name, None)) for name in required):
             raise TypeError("D03 ResearchIntelligenceApplicationService read surface is required")
         self._service = application_service
@@ -180,7 +177,10 @@ class D03ResearchApplicationServiceAdapter:
         self, trusted_context, *, scope, source_id, purpose, correlation_id,
     ) -> ResearchReadPage:
         """Read exact approved D03 source policy metadata; does not authorize retrieval."""
-        page = self._service.read_approved_source(
+        reader = getattr(self._service, "read_approved_source", None)
+        if not callable(reader):
+            raise D03ResearchAdapterError("D03 exact approved-source read is not configured")
+        page = reader(
             trusted_context, source_id, scope=scope, purpose=purpose,
             correlation_id=correlation_id,
         )

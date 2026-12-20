@@ -9374,3 +9374,11 @@
 - `8da394e99a11` refactor(tia): keep legacy task store protocol provider-neutral
 
 <!-- activity-event:push:8da394e99a11a0d8d6474a2b40e9447439806e3a -->
+
+## 2026-12-20T12:53:41.492Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e80daaded80a` fix(tia): use fresh time and dynamic durable claim capability
+
+<!-- activity-event:push:e80daaded80ad67120bc364171de74721630dece -->

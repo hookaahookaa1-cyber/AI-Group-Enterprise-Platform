@@ -14433,3 +14433,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50667045877:1:cancelled -->
+
+## 2026-12-20T19:04:15.855Z — Push to refs/heads/tia/dec-2026-12-20-04-d03-delegated-retrieval-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6f44bb678c6f` test(d03): cover exact retrieval grant authorization and denials
+
+<!-- activity-event:push:6f44bb678c6f7d2e49f49f8743849ca3d0bfa10c -->

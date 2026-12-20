@@ -15677,3 +15677,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5940038883:53fbbf654c0c5dde736198a44ce80b63ac2d91ec -->
+
+## 2026-12-20T19:52:08.482Z — Push to refs/heads/tia/require-d03-grant-for-governed-website-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b8db12f617a9` test(tia): supply synthetic D03 grants to provider fixtures
+
+<!-- activity-event:push:b8db12f617a9a0cdf32dc67f5b5ddeefffc18f46 -->

@@ -10824,3 +10824,14 @@
 - `34c183e454cd` docs(tia): record bounded WP1 product reference decision
 
 <!-- activity-event:push:34c183e454cd8b6297ad6058173b52c5be8b4f1b -->
+
+## 2026-12-20T14:43:42.496Z — PR #1781 opened: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 34c183e454cd8b6297ad6058173b52c5be8b4f1b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5936992276:34c183e454cd8b6297ad6058173b52c5be8b4f1b -->

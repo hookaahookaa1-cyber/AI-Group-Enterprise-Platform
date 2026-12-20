@@ -11091,3 +11091,14 @@
 - `f4e366791cce` test(tia): cover product capability reference linkage
 
 <!-- activity-event:push:f4e366791cce3ab935f487175c8ff5a5222aa612 -->
+
+## 2026-12-20T14:49:03.614Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 241c093e0f0bb928c8d179e24ef51cce6a2ceed7
+- Base: main
+- Merged: false
+- Merge commit: 7fd16667a695c6821aee1199a6ef16b35cecca14
+
+<!-- activity-event:pull_request:synchronize:5936992276:241c093e0f0bb928c8d179e24ef51cce6a2ceed7 -->

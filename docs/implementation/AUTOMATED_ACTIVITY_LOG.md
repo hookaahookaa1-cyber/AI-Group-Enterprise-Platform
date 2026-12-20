@@ -13516,3 +13516,11 @@
 - `5e5acd59cb2c` test(tia): cover intake signal D03 source provenance
 
 <!-- activity-event:push:5e5acd59cb2c6863b3013e309d6f7571a6e151eb -->
+
+## 2026-12-20T17:52:58.795Z — Push to refs/heads/feat/tia-intake-d03-source-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe69da62c7fe` feat(tia): export intake D03 provenance adapter
+
+<!-- activity-event:push:fe69da62c7fec5abd798f78a3702001d59c65ac1 -->

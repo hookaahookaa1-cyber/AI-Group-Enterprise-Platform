@@ -140,6 +140,7 @@ def build_counterparty_review_packets(
                     continue
                 linked_assessments.append(assessment)
                 if assessment.classification in {
+                    EvidenceClassification.UNVERIFIED,
                     EvidenceClassification.CONFLICTING,
                     EvidenceClassification.OUTDATED,
                     EvidenceClassification.REJECTED,

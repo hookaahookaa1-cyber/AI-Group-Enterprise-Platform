@@ -16,6 +16,7 @@ from .models import (
     SpecificationValueState,
     validate_product_service_references,
     find_exact_product_service_candidates,
+    find_capabilities_for_product_service,
 )
 
 __all__ = [
@@ -34,4 +35,5 @@ __all__ = [
     "SpecificationValueState",
     "validate_product_service_references",
     "find_exact_product_service_candidates",
+    "find_capabilities_for_product_service",
 ]

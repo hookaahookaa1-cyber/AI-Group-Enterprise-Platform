@@ -14803,3 +14803,14 @@
 - `b795cd8ac28b` ci(d03): run durable retrieval grant lifecycle tests
 
 <!-- activity-event:push:b795cd8ac28b5cf2c2f2f3e509e6366213b1e212 -->
+
+## 2026-12-20T19:20:01.298Z — PR #1795 opened: D03: persist and govern source retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b795cd8ac28b5cf2c2f2f3e509e6366213b1e212
+- Base: main
+- Merged: false
+- Merge commit: 25f1fe58ad6ae4338c4c6e4abac6ed3abcd17647
+
+<!-- activity-event:pull_request:opened:5939733819:b795cd8ac28b5cf2c2f2f3e509e6366213b1e212 -->

@@ -9461,3 +9461,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50627764177:1:skipped -->
+
+## 2026-12-20T12:54:22.802Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f677584d23d1` test(tia): assert claim secret is cleared after acknowledgement
+
+<!-- activity-event:push:f677584d23d139faf1645492df76564251502ae0 -->

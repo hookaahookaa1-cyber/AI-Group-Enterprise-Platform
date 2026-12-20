@@ -67,34 +67,21 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         self.repository = SQLiteResearchRepository(self.connection)
         self.scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
         self.audit = AuditSink()
-        self.service = ResearchIntelligenceApplicationService(
-            context_verifier=ContextVerifier(),
-            authorizer=Authorizer(),
-            source_policy_verifier=None,
-            evidence_capture_verifier=None,
-            document_storage_verifier=None,
-            qualified_reviewer=QualifiedReviewer(),
-            finding_verifier=None,
-            report_verifier=None,
-            approval_verifier=ApprovalVerifier(),
-            repository=self.repository,
-            audit_sink=self.audit,
-            transaction_context=nullcontext,
-            permission_refs={
-                key: "permission:" + key for key in (
-                    "source.create", "source.review", "source.approve",
-                    "project.create", "project.activate", "evidence.capture",
-                    "evidence.verify", "finding.create", "finding.review",
-                    "report.create", "report.review", "report.approve", "research.read",
-                )
-            },
-            clock=lambda: "2026-12-20T10:00:00Z",
-            retrieval_grant_permission_refs={
-                "create": "permission:retrieval_grant.create",
-                "read": "permission:retrieval_grant.read",
-                "revoke": "permission:retrieval_grant.revoke",
-            },
-        )
+        # Allocate the service without a second composition root: this suite isolates
+        # the grant lifecycle methods and their injected D03 ports.
+        self.service = object.__new__(ResearchIntelligenceApplicationService)
+        self.service.context_verifier = ContextVerifier()
+        self.service.authorizer = Authorizer()
+        self.service.qualified_reviewer = QualifiedReviewer()
+        self.service.approval_verifier = ApprovalVerifier()
+        self.service.repository = self.repository
+        self.service.audit_sink = self.audit
+        self.service.transaction_context = nullcontext
+        self.service.retrieval_grant_permission_refs = {
+            "create": "permission:retrieval_grant.create",
+            "read": "permission:retrieval_grant.read",
+            "revoke": "permission:retrieval_grant.revoke",
+        }
         draft = ResearchSource(
             source_id="SRC-1", scope=self.scope, name="Official Registry",
             source_type=ResearchSourceType.OFFICIAL_REGISTRY,

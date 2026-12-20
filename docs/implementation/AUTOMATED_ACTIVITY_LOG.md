@@ -13712,3 +13712,11 @@
 - `bbd3641c6797` feat(tia): export intake buyer research planning types
 
 <!-- activity-event:push:bbd3641c6797787c2d7a0570238660111fb7e018 -->
+
+## 2026-12-20T17:59:05.648Z — Push to refs/heads/feat/tia-intake-buyer-research-plan: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cee6754d00de` test(tia): include buyer research planning in operational acceptance
+
+<!-- activity-event:push:cee6754d00de83bdab00346731a2b0a57ece5345 -->

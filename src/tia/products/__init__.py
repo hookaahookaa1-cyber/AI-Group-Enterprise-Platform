@@ -8,11 +8,14 @@ from .models import (
     ProductServiceIdentity,
     ProductServiceKind,
     ProductServiceLifecycleState,
+    ProductServiceMatchBasis,
+    ProductServiceMatchCandidate,
     ProductServiceReferenceError,
     SpecificationAttribute,
     SpecificationRevision,
     SpecificationValueState,
     validate_product_service_references,
+    find_exact_product_service_candidates,
 )
 
 __all__ = [
@@ -23,9 +26,12 @@ __all__ = [
     "ProductServiceIdentity",
     "ProductServiceKind",
     "ProductServiceLifecycleState",
+    "ProductServiceMatchBasis",
+    "ProductServiceMatchCandidate",
     "ProductServiceReferenceError",
     "SpecificationAttribute",
     "SpecificationRevision",
     "SpecificationValueState",
     "validate_product_service_references",
+    "find_exact_product_service_candidates",
 ]

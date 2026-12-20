@@ -9137,3 +9137,11 @@
 - `ca3714924c87` docs(tia): record task-claim ack-loss test evidence
 
 <!-- activity-event:push:ca3714924c878601b732cb63662d94bdd906a9cd -->
+
+## 2026-12-20T01:45:14.642Z — Push to refs/heads/docs/tia-checkpoint-postgres-claim-ack-2026-12-20: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7e426208b2c3` docs(tia): refresh quick start with latest merged work
+
+<!-- activity-event:push:7e426208b2c3479530214c9485082e6f56316e73 -->

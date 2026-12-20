@@ -14714,3 +14714,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50667343006:1:cancelled -->
+
+## 2026-12-20T19:07:39.321Z — PR #1794 edited: TIA: record delegated D03 retrieval policy decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 246e75b2f9499e6ccf19ba60478ed54d8f6486c8
+- Base: main
+- Merged: false
+- Merge commit: 56e3fdebd4ef9575b2fb38582534cb46eb4f258f
+
+<!-- activity-event:pull_request:edited:5939564830:246e75b2f9499e6ccf19ba60478ed54d8f6486c8 -->

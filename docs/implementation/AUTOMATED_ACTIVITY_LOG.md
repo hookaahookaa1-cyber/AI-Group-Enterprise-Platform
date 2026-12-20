@@ -11199,3 +11199,14 @@
 - `4fbe1ad4f16c` test(tia): cover integrated pilot product capability discovery
 
 <!-- activity-event:push:4fbe1ad4f16c59dbd6d3cefc6e8c860d14ed6a7a -->
+
+## 2026-12-20T14:50:27.838Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4fbe1ad4f16c59dbd6d3cefc6e8c860d14ed6a7a
+- Base: main
+- Merged: false
+- Merge commit: a34c27e11e398dbbba08e858430a7702ec83efba
+
+<!-- activity-event:pull_request:synchronize:5936992276:4fbe1ad4f16c59dbd6d3cefc6e8c860d14ed6a7a -->

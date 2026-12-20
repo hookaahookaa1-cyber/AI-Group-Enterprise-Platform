@@ -16713,3 +16713,14 @@
 - `6f4a3c800edd` TIA: fix provenance imports in end-to-end acceptance test
 
 <!-- activity-event:push:6f4a3c800eddbdb4f70347897df567f3f7ea0288 -->
+
+## 2026-12-20T23:43:01.954Z — PR #1808 synchronize: TIA: verify provenance through commercial request-to-report journey
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6f4a3c800eddbdb4f70347897df567f3f7ea0288
+- Base: main
+- Merged: false
+- Merge commit: ecb2ec21a2acf3adca0f9b58389b361795ebba4c
+
+<!-- activity-event:pull_request:synchronize:5942162582:6f4a3c800eddbdb4f70347897df567f3f7ea0288 -->

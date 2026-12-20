@@ -104,6 +104,14 @@ class IntakeBuyerResearchPlanDraft:
             not isinstance(item, str) or not item.strip() for item in self.blocking_gaps
         ):
             raise ValueError("blocking_gaps must contain non-empty strings")
+        required_gaps = {
+            "D03_SOURCE_COVERAGE_NOT_RESOLVED_SOURCE_SELECTION_DISABLED",
+            "PLANNING_ONLY_NO_EXTERNAL_RESEARCH_OR_OUTREACH_AUTHORIZED",
+        }
+        if not required_gaps.issubset(set(self.blocking_gaps)):
+            raise ValueError("buyer research plans must remain blocked by D03 coverage and execution authorization")
+        if not self.buyer_market_countries and "NO_EXPLICIT_BUYER_MARKET_COUNTRY_SELECTOR" not in self.blocking_gaps:
+            raise ValueError("a plan without explicit buyer markets must state the missing selector")
         expected = {
             (country, layer)
             for country in self.buyer_market_countries
@@ -117,6 +125,15 @@ class IntakeBuyerResearchPlanDraft:
         if len(task_ids) != len(self.tasks):
             raise ValueError("task IDs must be unique")
         by_id = {task.task_id: task for task in self.tasks}
+        by_market_layer = {(task.buyer_market_country, task.layer): task for task in self.tasks}
+        buyer_hypothesis_ids = {
+            item.hypothesis_id for item in self.hypotheses
+            if item.kind in {
+                HypothesisKind.BUYER_SEGMENT,
+                HypothesisKind.CUSTOMER_PROBLEM,
+                HypothesisKind.DEMAND,
+            }
+        }
         for task in self.tasks:
             if (
                 task.signal_id != self.signal_id
@@ -126,6 +143,8 @@ class IntakeBuyerResearchPlanDraft:
                 raise ValueError("every task must preserve exact signal and product identity")
             if not set(task.hypothesis_ids).issubset(hypothesis_ids):
                 raise ValueError("task hypotheses must be exact references from the signal")
+            if not set(task.hypothesis_ids).issubset(buyer_hypothesis_ids):
+                raise ValueError("task hypotheses must be buyer-segment, customer-problem or demand hypotheses")
             if not set(task.depends_on).issubset(task_ids):
                 raise ValueError("task dependencies must reference this plan")
             if task.task_id != IntakeBuyerResearchPlanBuilder._task_id(
@@ -133,10 +152,12 @@ class IntakeBuyerResearchPlanDraft:
                 self.product_name, task.buyer_market_country, task.layer,
             ):
                 raise ValueError("task ID does not match its exact plan identity")
-            for dependency_id in task.depends_on:
-                dependency = by_id[dependency_id]
-                if dependency.buyer_market_country != task.buyer_market_country:
-                    raise ValueError("dependencies must remain within one exact buyer market")
+            layer_index = tuple(BuyerResearchLayer).index(task.layer)
+            expected_dependencies = () if layer_index == 0 else (
+                by_market_layer[(task.buyer_market_country, tuple(BuyerResearchLayer)[layer_index - 1])].task_id,
+            )
+            if task.depends_on != expected_dependencies:
+                raise ValueError("buyer research dependencies must follow the fixed four-layer sequence")
         if any(task.execution_enabled or task.source_ids for task in self.tasks):
             raise ValueError("buyer research plan cannot select sources or enable execution")
 

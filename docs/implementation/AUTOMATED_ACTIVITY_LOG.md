@@ -9687,3 +9687,11 @@
 - Merge commit: 139f20e224d4df9d84b12f1a3c61c6fb9f95f1a2
 
 <!-- activity-event:pull_request:ready_for_review:5935991914:ea5d3b4903084ae9eb0e222c1309541fe04530cb -->
+
+## 2026-12-20T12:59:02.491Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14a7c56f7856` docs(tia): record merged durable claim intent evidence (#1771)
+
+<!-- activity-event:push:14a7c56f7856c6c8eed298ad4ad65e8494974480 -->

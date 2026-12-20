@@ -16466,3 +16466,11 @@
 - `1fa47975ed3d` TIA: test persisted analysis provenance and legacy compatibility
 
 <!-- activity-event:push:1fa47975ed3d97227ce105d9cc361277164ed922 -->
+
+## 2026-12-20T23:27:07.072Z — Push to refs/heads/tia/persist-analysis-input-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eead63fa762d` TIA: accept scoped provenance records in commercial analysis service
+
+<!-- activity-event:push:eead63fa762dc22ef5f7901352c1b379ca207ecb -->

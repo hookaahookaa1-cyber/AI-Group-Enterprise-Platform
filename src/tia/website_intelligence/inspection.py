@@ -73,6 +73,7 @@ class WebsiteInspectionService:
         broker: ToolBroker, context: AgentExecutionContext,
         required_capabilities: frozenset[str] = frozenset({"public_website_inspection"}),
         data_classification: str = "public",
+        retrieval_authorizer=None,
     ) -> tuple[EvidenceItem, ...]:
         """Resolve and invoke a registered website provider exclusively through ToolBroker."""
         if not isinstance(counterparty, CounterpartyProfile):
@@ -97,6 +98,7 @@ class WebsiteInspectionService:
             raise WebsiteInspectionError("Task scope must exactly match the counterparty Business scope")
         # Persist evidence under the exact Foundation-authorized scope, including Company.
         counterparty = replace(counterparty, scope=task_scope)
+        self._require_retrieval_authorization(counterparty, context, retrieval_authorizer)
         declared_url = context.task.input_payload.get("public_website_url")
         if declared_url != counterparty.website_url:
             raise WebsiteInspectionError("Task must explicitly approve this public website URL for provider inspection")

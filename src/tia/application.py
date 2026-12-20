@@ -50,6 +50,9 @@ from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewS
 from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
+from group_operating_systems.research.retrieval_policy import (
+    RetrievalAuthorizationDisposition, evaluate_source_retrieval_authorization,
+)
 from tia.research_integration.contracts import ResearchReadOutcome
 from tia.research_integration.coverage_assessment import (
     TIAResearchCoverageEvidenceReader,
@@ -444,6 +447,39 @@ class TIAApplication:
         plan = TIAResearchCoveragePlanBuilder().build(request)
         return TIAResearchCoverageEvidenceReader(self.research_read_port).assess(
             plan, context, correlation_id=correlation_id,
+        )
+
+
+    def evaluate_d03_source_retrieval_authorization_as(
+        self, context, *, request_id, business_id, grant_id, source_id,
+        source_version, purpose, request_url, now,
+    ) -> RetrievalAuthorizationDisposition:
+        """Evaluate one D03-persisted grant at point of use; this method performs no fetch."""
+        if self.research_read_port is None:
+            raise TIAResearchIntegrationError("D03 Research read port is not configured")
+        reader = getattr(self.research_read_port, "read_source_retrieval_grant", None)
+        if not callable(reader):
+            raise TIAResearchIntegrationError("D03 retrieval-grant read operation is not configured")
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        business = self.foundation.repository.get_business(business_id)
+        if business is None or request.scope != Scope(
+            business.group_id, business.company_id, business.business_id,
+        ):
+            raise TIAResearchIntegrationError(
+                "TradeRequest scope does not match the authoritative Foundation Business scope"
+            )
+        grant = reader(
+            context, grant_id=grant_id, source_id=source_id,
+            source_version=source_version, scope=request.scope,
+            purpose=purpose, correlation_id=f"tia-retrieval-grant:{request_id}:{grant_id}",
+        )
+        if grant is None:
+            return RetrievalAuthorizationDisposition.DENIED
+        return evaluate_source_retrieval_authorization(
+            grant, source_id=source_id, source_version=source_version,
+            scope=request.scope, purpose=purpose, request_url=request_url, now=now,
         )
 
     def read_d03_active_project_as(

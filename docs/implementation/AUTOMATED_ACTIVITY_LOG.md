@@ -9977,3 +9977,11 @@
 - `3532f5bb7d10` feat(tia): resolve stable claim intents from supervisor identity
 
 <!-- activity-event:push:3532f5bb7d10920577203dcf21c22c98c42d996a -->
+
+## 2026-12-20T13:06:05.227Z — Push to refs/heads/feat/tia-durable-supervisor-intent-source: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5555e3eb80b2` test(tia): cover restart-stable supervisor intent recovery
+
+<!-- activity-event:push:5555e3eb80b20f92d1c4face994a1d47cfe72d5b -->

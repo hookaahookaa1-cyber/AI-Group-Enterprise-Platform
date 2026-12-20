@@ -15313,3 +15313,14 @@
 - `ed29145f098d` fix(tia): require per-request retrieval authorization for website inspection
 
 <!-- activity-event:push:ed29145f098dda671afe2a6d8d23eba462f36bfd -->
+
+## 2026-12-20T19:34:36.523Z — PR #1797 synchronize: TIA: block website HTTP inspection without D03 authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 233c7de51c0afe355fb6e127ca9feb643ccbeee9
+- Base: main
+- Merged: false
+- Merge commit: c401b765428d96ada8e96c93e53221c2cac89e6d
+
+<!-- activity-event:pull_request:synchronize:5939817904:233c7de51c0afe355fb6e127ca9feb643ccbeee9 -->

@@ -1,6 +1,7 @@
 """Tests for pure WP-5 evidence lineage and identity-link value objects."""
 
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.provenance import (
@@ -791,30 +792,10 @@ class ProvenanceCoverageTests(unittest.TestCase):
             sample_evidence("EV-COMP-FX"),
         )
         records = self._analysis_provenance_records()
-        duplicated_id = tuple(
-            AnalysisInputProvenance(
-                provenance_id=records[0].provenance_id,
-                scope=item.scope,
-                analysis_id=item.analysis_id,
-                offer_id=item.offer_id,
-                input_key=item.input_key,
-                input_kind=item.input_kind,
-                value_state=item.value_state,
-                value_text=item.value_text,
-                recorded_by=item.recorded_by,
-                recorded_at=item.recorded_at,
-                unit=item.unit,
-                currency=item.currency,
-                base_currency=item.base_currency,
-                source_reference=item.source_reference,
-                source_evidence_ids=item.source_evidence_ids,
-                source_observed_at=item.source_observed_at,
-                collected_at=item.collected_at,
-                valid_until=item.valid_until,
-                provider=item.provider,
-                assumption_rationale=item.assumption_rationale,
-            ) if index == 1 else item
-            for index, item in enumerate(records)
+        duplicated_id = (
+            records[0],
+            replace(records[1], provenance_id=records[0].provenance_id),
+            *records[2:],
         )
         with self.assertRaises(ProvenanceReferenceError):
             validate_analysis_provenance_coverage(

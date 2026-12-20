@@ -14996,3 +14996,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5939768604:639e0f2df4d9ba4e36deccd82f14edb9c79850b3 -->
+
+## 2026-12-20T19:24:12.126Z — PR #1796 ready_for_review: TIA: consume persisted D03 retrieval grants at point of use
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 639e0f2df4d9ba4e36deccd82f14edb9c79850b3
+- Base: main
+- Merged: false
+- Merge commit: deae51923497ab33f2e9321b1b6bc3ebd315d04a
+
+<!-- activity-event:pull_request:ready_for_review:5939768604:639e0f2df4d9ba4e36deccd82f14edb9c79850b3 -->

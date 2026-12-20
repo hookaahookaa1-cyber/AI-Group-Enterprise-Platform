@@ -1,11 +1,12 @@
 """Scoped SQLite persistence for research intelligence evidence and reports."""
 from __future__ import annotations
 import json,sqlite3
-from dataclasses import fields
+from dataclasses import fields,replace
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
+from .retrieval_policy import PolicyVerification,SourceRetrievalAuthorizationGrant
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
@@ -52,6 +53,12 @@ class SQLiteResearchRepository:
             company_id TEXT, business_id TEXT, project_id TEXT, status TEXT NOT NULL,
             version INTEGER NOT NULL, record_json TEXT NOT NULL,
             PRIMARY KEY(record_type,record_id))""")
+        connection.execute("""CREATE TABLE IF NOT EXISTS group_research_retrieval_grants (
+            grant_id TEXT PRIMARY KEY, source_id TEXT NOT NULL, source_version INTEGER NOT NULL,
+            group_id TEXT NOT NULL, company_id TEXT, business_id TEXT, revoked INTEGER NOT NULL,
+            record_json TEXT NOT NULL)""")
+        connection.execute("""CREATE INDEX IF NOT EXISTS idx_research_retrieval_grants_source_scope
+            ON group_research_retrieval_grants(source_id,source_version,group_id,company_id,business_id)""")
 
     @classmethod
     def _serialize(cls,record):
@@ -147,6 +154,76 @@ class SQLiteResearchRepository:
             (record.status.value,record.version,self._serialize(record),record_type,key,expected_version))
         if cur.rowcount!=1: raise ResearchRecordConflict(key)
         return record
+
+
+    @staticmethod
+    def _serialize_retrieval_grant(grant):
+        data = {}
+        for field in fields(grant):
+            value = getattr(grant, field.name)
+            if isinstance(value, Scope):
+                value = {"group_id": value.group_id, "company_id": value.company_id,
+                         "business_id": value.business_id}
+            elif isinstance(value, StrEnum):
+                value = value.value
+            data[field.name] = value
+        return json.dumps(data, sort_keys=True, separators=(",", ":"))
+
+    @staticmethod
+    def _deserialize_retrieval_grant(raw):
+        data = json.loads(raw)
+        scope = data["scope"]
+        data["scope"] = Scope(scope["group_id"], company_id=scope.get("company_id"),
+                              business_id=scope.get("business_id"))
+        for key in ("terms_verification", "license_verification",
+                    "access_verification", "robots_verification"):
+            data[key] = PolicyVerification(data[key])
+        return SourceRetrievalAuthorizationGrant(**data)
+
+    def create_retrieval_grant(self, grant):
+        if not isinstance(grant, SourceRetrievalAuthorizationGrant):
+            raise TypeError("D03 source retrieval authorization grant required")
+        try:
+            self.connection.execute(
+                """INSERT INTO group_research_retrieval_grants
+                VALUES (?,?,?,?,?,?,?,?)""",
+                (grant.grant_id, grant.source_id, grant.source_version,
+                 grant.scope.group_id, grant.scope.company_id, grant.scope.business_id,
+                 int(grant.revoked), self._serialize_retrieval_grant(grant)),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise ResearchRecordConflict(grant.grant_id) from exc
+        return grant
+
+    def get_retrieval_grant(self, grant_id, *, scope):
+        if not isinstance(scope, Scope):
+            raise TypeError("Foundation scope required")
+        row = self.connection.execute(
+            """SELECT record_json FROM group_research_retrieval_grants
+            WHERE grant_id=? AND group_id=? AND company_id IS ? AND business_id IS ?""",
+            (grant_id, scope.group_id, scope.company_id, scope.business_id),
+        ).fetchone()
+        if row is None:
+            return None
+        return self._deserialize_retrieval_grant(row[0])
+
+    def revoke_retrieval_grant(self, grant_id, *, scope):
+        grant = self.get_retrieval_grant(grant_id, scope=scope)
+        if grant is None:
+            raise ResearchRecordNotFound(grant_id)
+        if grant.revoked:
+            return grant
+        revoked = replace(grant, revoked=True)
+        cursor = self.connection.execute(
+            """UPDATE group_research_retrieval_grants
+            SET revoked=1, record_json=?
+            WHERE grant_id=? AND group_id=? AND company_id IS ? AND business_id IS ? AND revoked=0""",
+            (self._serialize_retrieval_grant(revoked), grant_id, scope.group_id,
+             scope.company_id, scope.business_id),
+        )
+        if cursor.rowcount != 1:
+            raise ResearchRecordConflict(grant_id)
+        return revoked
 
     def list_for_scope(self,record_type,scope:Scope,*,limit=250):
         if record_type not in self._MODELS: raise ValueError("Unknown research record type")

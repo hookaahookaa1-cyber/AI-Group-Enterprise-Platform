@@ -72,14 +72,3 @@ __all__ += [
     "DiscoveryEvidenceLinkError",
     "link_discovery_candidates_to_d03_evidence",
 ]
-
-from .discovery_evidence import (
-    DiscoveryEvidenceLink,
-    DiscoveryEvidenceLinkError,
-    link_discovery_candidates_to_d03_evidence,
-)
-__all__ += [
-    "DiscoveryEvidenceLink",
-    "DiscoveryEvidenceLinkError",
-    "link_discovery_candidates_to_d03_evidence",
-]

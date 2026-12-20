@@ -8623,3 +8623,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-innovation-policy-final-clarification-2026-12-20:aa59afcb5d0024a639fcf4237e3c2d9959103326 -->
+
+## 2026-12-20T01:29:31.729Z — PR #1759 closed: feat(research): add benchmark and innovation intake domain references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 171089a2fdc0ff500be1d7689eb87fc74e378bb6
+- Base: main
+- Merged: true
+- Merge commit: aa59afcb5d0024a639fcf4237e3c2d9959103326
+
+<!-- activity-event:pull_request:closed:5930572136:171089a2fdc0ff500be1d7689eb87fc74e378bb6 -->

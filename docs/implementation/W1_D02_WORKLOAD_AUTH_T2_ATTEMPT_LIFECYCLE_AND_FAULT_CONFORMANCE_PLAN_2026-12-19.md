@@ -184,3 +184,18 @@ Replay anti-reuse expiry and attempt recovery retention are separate policy cloc
 **Next review sequence:** D02 selects the logical attempt/replay contract; D04 approves the minimum linkage and lifecycle; D05 finalizes source action/actor/resource/scope; D01 defines operational UNKNOWN hold/release; Architecture/Security challenges the integrated contract and tests; only then may a bounded implementation proposal be prepared for Owner/governed authorization.
 
 **Non-authorization:** this is documentation-only. No source, tests, schema, migration, API, permissions, credentials, provider, replay/session/audit behavior, incident/quarantine, notification, retention, runtime, deployment or production behavior changed or was authorized. No tests were run for this worksheet. WA-01/WA-02/WA-04/WA-06/WA-07/WA-08/WA-09/WA-10/WA-11/WA-12 remain open or blocked as recorded in PR #1756; WA-13 remains prepared, not accepted. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+
+**Owner decision:** R2 is selected for B1: create/retain the companion replay-to-attempt binding atomically with replay consumption. The attempt handle must be caller-known before the first side effect and stable across retry/restart. This does not finalize the logical attempt record's field set or retention policy; D04/D02/D05/D01 and Architecture/Security dependencies remain open.
+
+
+
+## Owner decision — R2 selected (20 December 2026)
+
+**Owner decision: APPROVED.** Select R2, a separate companion replay-to-attempt binding relation, rather than adding an attempt reference to the existing replay row (R1). The companion relation and replay-consumption marker must be committed atomically in the same replay-consumption transaction. This preserves the existing replay-table contract and avoids expanding its immutable v1 column shape.
+
+This selection closes the R1-versus-R2 design choice only. It does not approve concrete column names/types, indexes, retention periods, deletion/legal-hold rules, backup/restore policy, reader permissions, export, production migration or deployment. D04 must approve minimum fields, classification and lifecycle; D02 must complete typed consume/read-back/completeness semantics; D05 must finalize actor/resource/scope mapping; D01 must define UNKNOWN hold and release operations; Architecture/Security must review isolation, enumeration, transaction ownership and recovery threats.
+
+Replay anti-reuse expiry and attempt/recovery evidence retention remain separate clocks. Expiry or cleanup of the replay marker must not erase the only evidence needed to reconcile an unresolved attempt. Missing or incomplete evidence is UNKNOWN, never proof of non-consumption. No blind credential replay is allowed after UNKNOWN.
+
+Implementation is not authorized by this decision record alone. Prepare the bounded schema/adapter/test proposal only after the named dependencies are resolved and reviewed. No production activation is implied.

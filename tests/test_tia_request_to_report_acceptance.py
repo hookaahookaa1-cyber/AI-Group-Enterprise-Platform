@@ -364,10 +364,75 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
                 excluded_costs=("Customs and inland delivery excluded pending data.",),
             ),),
             analyzed_at="2026-11-27T13:30:00Z",
+            input_provenance=(
+                AnalysisInputProvenance(
+                    provenance_id="AIP-FREIGHT-OP-001",
+                    scope=self.scope,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
+                    offer_id=offer.offer_id,
+                    input_key="freight",
+                    input_kind=AnalysisInputKind.FREIGHT,
+                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_text="100",
+                    recorded_by="UNTRUSTED-CALLER",
+                    recorded_at="2026-11-27T13:30:00Z",
+                    unit="per_tonne",
+                    currency="USD",
+                    base_currency="USD",
+                    assumption_rationale="Synthetic analyst estimate for the acceptance fixture.",
+                ),
+                AnalysisInputProvenance(
+                    provenance_id="AIP-INSURANCE-OP-001",
+                    scope=self.scope,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
+                    offer_id=offer.offer_id,
+                    input_key="insurance",
+                    input_kind=AnalysisInputKind.INSURANCE,
+                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_text="20",
+                    recorded_by="UNTRUSTED-CALLER",
+                    recorded_at="2026-11-27T13:30:00Z",
+                    unit="per_tonne",
+                    currency="USD",
+                    base_currency="USD",
+                    assumption_rationale="Synthetic analyst estimate for the acceptance fixture.",
+                ),
+                AnalysisInputProvenance(
+                    provenance_id="AIP-FX-OP-001",
+                    scope=self.scope,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
+                    offer_id=offer.offer_id,
+                    input_key="offer_fx_rate_to_base",
+                    input_kind=AnalysisInputKind.FX_RATE,
+                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_text="1",
+                    recorded_by="UNTRUSTED-CALLER",
+                    recorded_at="2026-11-27T13:30:00Z",
+                    currency="USD",
+                    base_currency="USD",
+                    assumption_rationale="Synthetic USD-to-USD identity conversion for the acceptance fixture.",
+                ),
+            ),
         )
         self.assertEqual(analysis.analyst_id, "EMP-001")
         self.assertEqual(analysis.results[0].total_landed_cost_per_tonne, Decimal("1370"))
         self.assertEqual(analysis.results[0].gross_margin_per_tonne, Decimal("230"))
+        self.assertEqual(len(analysis.input_provenance), 3)
+        self.assertTrue(all(item.analysis_id == analysis.analysis_id for item in analysis.input_provenance))
+        self.assertTrue(all(item.recorded_by == "EMP-001" for item in analysis.input_provenance))
+        self.assertTrue(all(item.recorded_at == analysis.analyzed_at for item in analysis.input_provenance))
+        restored_analysis = self.analyses.get_for_business(
+            analysis.analysis_id, business_id="BUS-TIA",
+        )
+        self.assertEqual(restored_analysis.input_provenance, analysis.input_provenance)
+        self.assertEqual(
+            {item.input_key: item.value_state for item in restored_analysis.input_provenance},
+            {
+                "freight": AnalysisInputValueState.ASSUMPTION,
+                "insurance": AnalysisInputValueState.ASSUMPTION,
+                "offer_fx_rate_to_base": AnalysisInputValueState.ASSUMPTION,
+            },
+        )
 
         risk = self.app.record_offer_risk_review_as(
             self.context,

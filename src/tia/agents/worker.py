@@ -57,12 +57,22 @@ class TIAAgentTaskWorker:
     async def run_once(
         self, *, limit: int = 1, now: datetime | None = None,
         retry_delay_seconds: int = 5, worker_id: str | None = None,
+        claim_intent_id: str | None = None,
     ) -> AgentTaskWorkerRun:
         if isinstance(retry_delay_seconds, bool) or not isinstance(retry_delay_seconds, int) or retry_delay_seconds < 0:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
-        leases = self.store.claim(limit=limit, now=now or self.clock(), worker_id=worker_id)
+        claim_time = now or self.clock()
+        if claim_intent_id is not None:
+            prepare = getattr(self.store, "prepare_claim_intent", None)
+            if not callable(prepare):
+                raise RuntimeError("task store does not support durable caller-correlated claim intents")
+            prepare(claim_intent_id, worker_id=worker_id, now=claim_time)
+        leases = self.store.claim(
+            limit=limit, now=claim_time, worker_id=worker_id,
+            claim_intent_id=claim_intent_id,
+        )
         failed_over = sum(
             1 for lease in leases
             if lease.task.execution_policy is not None

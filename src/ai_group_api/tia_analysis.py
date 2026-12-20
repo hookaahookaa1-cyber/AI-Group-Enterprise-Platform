@@ -50,6 +50,30 @@ def _analysis_payload(item) -> dict[str, object]:
         "base_currency": item.base_currency,
         "analyst_id": item.analyst_id,
         "analyzed_at": item.analyzed_at,
+        "input_provenance": [
+            {
+                "provenance_id": entry.provenance_id,
+                "analysis_id": entry.analysis_id,
+                "offer_id": entry.offer_id,
+                "input_key": entry.input_key,
+                "input_kind": entry.input_kind.value,
+                "value_state": entry.value_state.value,
+                "value_text": entry.value_text,
+                "unit": entry.unit,
+                "currency": entry.currency,
+                "base_currency": entry.base_currency,
+                "source_reference": entry.source_reference,
+                "source_evidence_ids": list(entry.source_evidence_ids),
+                "source_observed_at": entry.source_observed_at,
+                "collected_at": entry.collected_at,
+                "valid_until": entry.valid_until,
+                "provider": entry.provider,
+                "assumption_rationale": entry.assumption_rationale,
+                "recorded_by": entry.recorded_by,
+                "recorded_at": entry.recorded_at,
+            }
+            for entry in item.input_provenance
+        ],
         "scenario_snapshots": [
             {
                 "offer_id": snapshot.offer_id,

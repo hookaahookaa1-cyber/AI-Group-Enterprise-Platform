@@ -9382,3 +9382,11 @@
 - `e80daaded80a` fix(tia): use fresh time and dynamic durable claim capability
 
 <!-- activity-event:push:e80daaded80ad67120bc364171de74721630dece -->
+
+## 2026-12-20T12:53:41.667Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `028eb6a484ae` test(tia): remove redundant attempt history self-comparison
+
+<!-- activity-event:push:028eb6a484aeeb162c5102fe723b5e5099d2f9c8 -->

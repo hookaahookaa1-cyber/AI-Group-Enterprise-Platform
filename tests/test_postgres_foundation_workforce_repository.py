@@ -1833,6 +1833,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             website_retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         tia = composition.tia_application
+        # This journey uses a synthetic test-only D03 authorizer; production composition leaves it unset.
+        tia.website_inspection.retrieval_authorizer = (
+            lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED
+        )
 
         def assert_connection_idle(label):
             self.assertEqual(

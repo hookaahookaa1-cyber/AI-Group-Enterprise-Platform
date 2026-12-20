@@ -14062,3 +14062,11 @@
 - `6e996c288f25` Keep exact-source read additive for existing D03 adapter consumers
 
 <!-- activity-event:push:6e996c288f252eea0868b670d524faed7b77cc23 -->
+
+## 2026-12-20T18:43:07.833Z — Push to refs/heads/tia/d03-approved-source-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a89055026471` Bind approved source read to caller's exact source version
+
+<!-- activity-event:push:a890550264719de57902ac25002e15939d045146 -->

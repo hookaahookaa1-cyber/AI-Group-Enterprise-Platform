@@ -9344,3 +9344,14 @@
 - `51073615ce36` docs(tia): record owner-approved claim intent implementation
 
 <!-- activity-event:push:51073615ce36b4966801801fd2671516bc87ad66 -->
+
+## 2026-12-20T12:53:15.779Z — PR #1770 opened: [Draft] feat(tia): add durable caller-correlated claim intent recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 51073615ce36b4966801801fd2671516bc87ad66
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5935944979:51073615ce36b4966801801fd2671516bc87ad66 -->

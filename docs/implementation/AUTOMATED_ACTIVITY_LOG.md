@@ -14795,3 +14795,11 @@
 - `23d1dbbddad4` test(d03): cover durable source retrieval grant lifecycle
 
 <!-- activity-event:push:23d1dbbddad47a3c29ea7cf19a400b93d8b13211 -->
+
+## 2026-12-20T19:19:48.978Z — Push to refs/heads/tia/d03-persist-source-retrieval-grants: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b795cd8ac28b` ci(d03): run durable retrieval grant lifecycle tests
+
+<!-- activity-event:push:b795cd8ac28b5cf2c2f2f3e509e6366213b1e212 -->

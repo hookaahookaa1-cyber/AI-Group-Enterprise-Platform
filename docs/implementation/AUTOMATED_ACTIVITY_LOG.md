@@ -15297,3 +15297,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50670096560:1:success -->
+
+## 2026-12-20T19:34:29.958Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `118ddd8e9447` fix(tia): allow explicit per-request D03 retrieval authorizer
+
+<!-- activity-event:push:118ddd8e94473f4687a1b323125ee17a503d3af4 -->

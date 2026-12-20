@@ -3,7 +3,7 @@
 **Snapshot time:** 20 December 2026  
 **Purpose:** Current execution handoff for the next TIA session.  
 **Authority:** TIA-DEC-2026-12-20-02, TIA-DEC-2026-12-10-01, DEC-AUTH-004 and applicable higher-priority decisions.  
-**Current main:** `228394cd651fb2bda57705026d117f0666082c71`.
+**Current main:** `9fd54bc89a9c3e4420bc56302b60f7b37092ff4d`.
 
 ## 1. Current execution model
 
@@ -41,6 +41,28 @@ Exact-head PR #1765 workflows — all SUCCESS:
 Post-merge:
 - Project Activity Ledger run `50566217142`: SUCCESS.
 - W1 D05 AST Audit Producer Census run `50566217178`: IN PROGRESS at checkpoint creation; refresh before claiming a result.
+
+### PR #1766 — checkpoint and quick-start refresh
+
+- Merge commit: `3f6a1645c1da7f25b5c38bac0286e9c2e5e34492`.
+- Added this checkpoint and made the Quick Start point to it.
+- Exact-head Project Activity Ledger run `50566311426`: SUCCESS.
+- Documentation-only; no new authority or runtime behavior.
+
+### PR #1767 — PostgreSQL task-claim commit-ack-loss characterization
+
+- Merge commit / current main: `9fd54bc89a9c3e4420bc56302b60f7b37092ff4d`.
+- Test-only fault injection proves that a committed claim lease and `claimed` event can exist even when the caller receives no lease due to lost COMMIT acknowledgement.
+- The existing expiry path classifies the outcome as `LEASE_EXPIRED_OUTCOME_UNKNOWN`, moves the task to `NEEDS_REVIEW`, and does not reissue a lease.
+- Exact-head workflows all SUCCESS: PostgreSQL Persistence Conformance `50566404082`; Final Enterprise Batch `50566404005`; DB2-L AST Census `50566404083`; Project Activity Ledger `50566404074`.
+- Post-merge Project Activity Ledger `50566515504`: SUCCESS.
+- This does not implement same-identity lease recovery, typed claim receipts, process-loss recovery, operator reconciliation, automatic retries or production worker behavior.
+
+### Superseded PR #1757
+
+- Closed unmerged because its branch diverged from current main.
+- Its bounded test was rebuilt from current main and merged via #1767.
+- Do not reopen or merge the stale branch.
 
 ### Superseded PR #1763
 

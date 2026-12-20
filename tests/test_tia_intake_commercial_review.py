@@ -120,7 +120,7 @@ class IntakeCommercialReviewCompositionTests(unittest.TestCase):
     def setUp(self):
         self.counterparties, self.evidence, self.assessments, self.checks = review_inputs()
 
-    def build_packet(self, intake_signal=None, capabilities=None, identities=None, claim_assessments=None):
+    def build_packet(self, intake_signal=None, capabilities=None, identities=None, claim_assessments=None, verification_checks=None):
         return build_intake_commercial_review_packet(
             intake_signal or signal(),
             identities=identities if identities is not None else (product_identity(),),
@@ -128,7 +128,7 @@ class IntakeCommercialReviewCompositionTests(unittest.TestCase):
             counterparties=self.counterparties,
             evidence_items=self.evidence,
             claim_assessments=claim_assessments if claim_assessments is not None else self.assessments,
-            verification_checks=self.checks,
+            verification_checks=verification_checks if verification_checks is not None else self.checks,
         )
 
     def test_composes_product_candidate_and_explicit_claim_review_without_promotion(self):
@@ -181,7 +181,7 @@ class IntakeCommercialReviewCompositionTests(unittest.TestCase):
         self.assertFalse(packet.has_capability_reviews)
 
     def test_missing_claim_assessment_and_verification_are_explicit_gaps(self):
-        packet = self.build_packet(claim_assessments=())
+        packet = self.build_packet(claim_assessments=(), verification_checks=())
         self.assertIn("claim_assessment_missing", packet.gaps)
         self.assertIn("criterion_level_verification_missing", packet.gaps)
 

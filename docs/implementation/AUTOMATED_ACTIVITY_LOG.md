@@ -16147,3 +16147,11 @@
 - `98f41d956ec2` W1: test candidate inventory deltas
 
 <!-- activity-event:push:98f41d956ec2de125607715de67c43980ec6393d -->
+
+## 2026-12-20T23:12:41.936Z — Push to refs/heads/tia/w1-census-candidate-delta: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27f74ab1cb66` W1: report PR-base constructor candidate deltas
+
+<!-- activity-event:push:27f74ab1cb66c5233a01d6cf388c9e0f4f833364 -->

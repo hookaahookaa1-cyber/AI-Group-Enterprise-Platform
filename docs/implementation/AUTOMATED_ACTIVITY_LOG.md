@@ -9264,3 +9264,11 @@
 - `abe3a00228f1` feat(tia): declare durable claim intent store contract
 
 <!-- activity-event:push:abe3a00228f1c7ed22bf012e2017e7fc8d200968 -->
+
+## 2026-12-20T12:51:35.479Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `acc0272f7708` feat(tia): allow worker runs to resume caller-correlated claims
+
+<!-- activity-event:push:acc0272f770865e3a4c469e060a63c6f53827903 -->

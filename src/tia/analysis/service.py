@@ -10,6 +10,7 @@ from tia.offers.repository import OfferNotFound, OfferRepository
 from .landed_cost import LandedCostCalculator, LandedCostScenario
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
 from .repository_port import CommercialAnalysisRepository
+from tia.provenance.models import AnalysisInputProvenance
 
 
 class CommercialAnalysisError(ValueError):
@@ -32,6 +33,8 @@ class CommercialAnalysisService:
         *,
         analyst_id: str,
         analyzed_at: str,
+        analysis_id: str | None = None,
+        input_provenance: tuple[AnalysisInputProvenance, ...] = (),
     ) -> CommercialAnalysisRecord:
         if not scenarios:
             raise CommercialAnalysisError("At least one offer scenario is required")
@@ -39,6 +42,12 @@ class CommercialAnalysisService:
             raise CommercialAnalysisError("A trusted analyst identity is required")
         if not isinstance(analyzed_at, str) or not analyzed_at.strip():
             raise CommercialAnalysisError("An analysis timestamp is required")
+        if not isinstance(input_provenance, tuple) or any(
+            not isinstance(item, AnalysisInputProvenance) for item in input_provenance
+        ):
+            raise CommercialAnalysisError("input_provenance must be a tuple of AnalysisInputProvenance values")
+        if input_provenance and (not isinstance(analysis_id, str) or not analysis_id.strip()):
+            raise CommercialAnalysisError("A caller-supplied analysis_id is required when provenance is supplied")
         first = scenarios[0]
         if any(
             item.offer.scope != first.offer.scope
@@ -81,8 +90,16 @@ class CommercialAnalysisService:
             )
             for item in trusted_scenarios
         )
+        resolved_analysis_id = analysis_id or f"ANL-{uuid4().hex}"
+        if input_provenance:
+            scenario_offer_ids = {item.offer.offer_id for item in trusted_scenarios}
+            for entry in input_provenance:
+                if entry.analysis_id != resolved_analysis_id or entry.scope != first.offer.scope:
+                    raise CommercialAnalysisError("Input provenance must match the exact analysis ID and Business scope")
+                if entry.offer_id not in scenario_offer_ids:
+                    raise CommercialAnalysisError("Input provenance must reference an offer in this analysis")
         record = CommercialAnalysisRecord(
-            analysis_id=f"ANL-{uuid4().hex}",
+            analysis_id=resolved_analysis_id,
             request_id=first.offer.request_id,
             scope=first.offer.scope,
             base_currency=comparison.base_currency,
@@ -92,5 +109,6 @@ class CommercialAnalysisService:
             results=comparison.results,
             ranked_offer_ids=comparison.ranked_offer_ids,
             ranking_complete=comparison.ranking_complete,
+            input_provenance=input_provenance,
         )
         return self.analyses.add(record)

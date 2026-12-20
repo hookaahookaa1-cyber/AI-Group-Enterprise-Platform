@@ -9431,3 +9431,11 @@
 - Merge commit: 7eb21c995e8b43f6957ec74dbd5700aff44b5464
 
 <!-- activity-event:pull_request:synchronize:5935944979:93c0af8e43dbec3af52e3f5ab65489c6dd71e18e -->
+
+## 2026-12-20T12:54:13.037Z — Push to refs/heads/feat/tia-durable-claim-intent-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a3b158e3e3f` security(tia): clear recovered lease token after delivery acknowledgement
+
+<!-- activity-event:push:7a3b158e3e3f483069a6a7de1f0e1d0ec816fb86 -->

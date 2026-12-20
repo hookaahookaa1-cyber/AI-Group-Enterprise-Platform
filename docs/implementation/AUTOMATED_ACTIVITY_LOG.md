@@ -8942,3 +8942,14 @@
 - `fa1c3c7b0d09` test(d03): cover stage-gate evidence readiness
 
 <!-- activity-event:push:fa1c3c7b0d09cd51babb8c45f5efd4c89173e79f -->
+
+## 2026-12-20T01:40:21.596Z — PR #1765 opened: feat(d03): distinguish stage-gate evidence readiness from approval
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e83020db61ab73e76b784c133e25506b097361bc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5930714147:e83020db61ab73e76b784c133e25506b097361bc -->

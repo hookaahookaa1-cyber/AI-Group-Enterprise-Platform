@@ -12617,3 +12617,14 @@
 - `407338985eb8` test(tia): distinguish packet assembly from claim verification
 
 <!-- activity-event:push:407338985eb8a4a0ca7bbeda925e192df724bdfa -->
+
+## 2026-12-20T16:24:45.765Z — PR #1781 synchronize: feat(tia): add bounded WP1 Product/Service domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 407338985eb8a4a0ca7bbeda925e192df724bdfa
+- Base: main
+- Merged: false
+- Merge commit: 370602cc1875abdf429894af46444aa50b1aeff6
+
+<!-- activity-event:pull_request:synchronize:5936992276:407338985eb8a4a0ca7bbeda925e192df724bdfa -->

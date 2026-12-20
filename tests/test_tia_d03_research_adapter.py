@@ -15,6 +15,7 @@ from tia.research_integration.contracts import (
     ResearchReadOutcome, D03EvidenceStatus, ResearchSourceMetadata,
     ResearchProjectReference, ResearchEvidenceReference, ResearchCoverageAssertionReference,
 )
+from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 
 
 class FakeD03ApplicationService:
@@ -34,6 +35,31 @@ class FakeD03ApplicationService:
             source_id="SRC-1", version=3, status=ResearchStatus.APPROVED,
             scope=self.scope, trust_tier=ResearchTrustTier.TIER_1,
             permitted_use="public research",
+            source_locator="https://registry.example/public",
+            retrieval_mode="manual",
+            rate_limit_per_minute=10,
+            terms_ref="terms://registry/v1",
+            license_ref="license://registry/v1",
+            access_policy_ref="access://registry/v1",
+            robots_policy_ref="robots://registry/v1",
+            reviewed_by="reviewer-1",
+            reviewed_at="2026-12-10T10:00:00Z",
+            owner_approval_ref="approval-1",
+        )
+        return self._page((source,))
+
+    def read_approved_source(self, context, source_id, **kwargs):
+        self.calls.append(("source-detail", context, source_id, kwargs))
+        source = SimpleNamespace(
+            source_id=source_id, version=3, status=ResearchStatus.APPROVED,
+            scope=self.scope, trust_tier=ResearchTrustTier.TIER_1,
+            permitted_use="public research",
+            source_locator="https://registry.example/public",
+            retrieval_mode="manual", rate_limit_per_minute=10,
+            terms_ref="terms://registry/v1", license_ref="license://registry/v1",
+            access_policy_ref="access://registry/v1", robots_policy_ref="robots://registry/v1",
+            reviewed_by="reviewer-1", reviewed_at="2026-12-10T10:00:00Z",
+            owner_approval_ref="approval-1",
         )
         return self._page((source,))
 
@@ -91,6 +117,52 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].coverage, {})
         self.assertEqual(page.items[0].status, "approved")
         self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA source selection")
+
+    def test_exact_approved_source_read_preserves_retrieval_policy_without_authorizing_fetch(self):
+        page = self.adapter.read_approved_source(
+            self.context, scope=self.scope, source_id="SRC-1",
+            purpose="TIA exact source policy evaluation", correlation_id="corr-source-1",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        source = page.items[0]
+        self.assertIsInstance(source, ApprovedSourceRetrievalMetadata)
+        self.assertEqual(source.source_id, "SRC-1")
+        self.assertEqual(source.source_version, 3)
+        self.assertEqual(source.source_locator, "https://registry.example/public")
+        self.assertEqual(source.retrieval_mode, "manual")
+        self.assertEqual(source.rate_limit_per_minute, 10)
+        self.assertEqual(source.terms_ref, "terms://registry/v1")
+        self.assertEqual(source.owner_approval_ref, "approval-1")
+        self.assertEqual(self.service.calls[-1][0], "source-detail")
+        self.assertEqual(self.service.calls[-1][2], "SRC-1")
+
+    def test_exact_source_read_rejects_a_different_source_identity(self):
+        class WrongSourceService(FakeD03ApplicationService):
+            def read_approved_source(inner, context, source_id, **kwargs):
+                page = super(WrongSourceService, inner).read_approved_source(context, source_id, **kwargs)
+                source = SimpleNamespace(**vars(page.items[0]))
+                source.source_id = "SRC-OTHER"
+                return inner._page((source,))
+        adapter = D03ResearchApplicationServiceAdapter(WrongSourceService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "requested source"):
+            adapter.read_approved_source(
+                self.context, scope=self.scope, source_id="SRC-1",
+                purpose="source identity binding test", correlation_id="corr-source-binding",
+            )
+
+    def test_exact_source_read_rejects_missing_policy_metadata(self):
+        class MissingPolicyService(FakeD03ApplicationService):
+            def read_approved_source(inner, context, source_id, **kwargs):
+                page = super(MissingPolicyService, inner).read_approved_source(context, source_id, **kwargs)
+                source = SimpleNamespace(**vars(page.items[0]))
+                del source.robots_policy_ref
+                return inner._page((source,))
+        adapter = D03ResearchApplicationServiceAdapter(MissingPolicyService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "missing required retrieval-policy"):
+            adapter.read_approved_source(
+                self.context, scope=self.scope, source_id="SRC-1",
+                purpose="source policy completeness test", correlation_id="corr-source-policy",
+            )
 
     def test_approved_source_coverage_is_mapped_as_typed_read_reference(self):
         page = self.adapter.list_approved_source_coverage(

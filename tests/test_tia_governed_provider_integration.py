@@ -21,6 +21,7 @@ from tia.provider_registry import (
     ProviderContract, ProviderKind, ProviderRegistration, TIAProviderRegistry,
 )
 from tia.provider_tool_adapters import build_provider_tool_bindings
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.website_intelligence.inspection import WebsiteInspectionService
 from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
 from tia.website_intelligence.models import WebsiteInspectionContent
@@ -203,10 +204,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         first = asyncio.run(service.run_with_provider(
             request, registry, provider_id="fake-search", contract_version="1.0",
             broker=broker, context=ctx,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         ))
         second = asyncio.run(service.run_with_provider(
             request, registry, provider_id="fake-search", contract_version="1.0",
             broker=broker, context=ctx,
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         ))
         self.assertEqual((first.accepted_count, second.duplicate_count), (1, 1))
         self.assertEqual(len(provider.calls), 1)
@@ -237,6 +240,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             asyncio.run(service.run_with_provider(
                 request, registry, provider_id="fake-search", contract_version="1.0",
                 broker=broker, context=ctx,
+                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
             ))
         self.assertEqual(provider.calls, [])
 
@@ -472,6 +476,28 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual([row["outcome"] for row in usage_outbox], ["reservation_recorded", "usage_settled"])
         self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
         connection.close()
+
+    def test_website_provider_fails_closed_without_d03_retrieval_grant(self):
+        target = replace(counterparty(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
+        provider = FakeWebsiteProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-parser", provider, "public_website_inspection")
+        broker, _, reconciliation_store = broker_for(registry)
+        self.addCleanup(reconciliation_store.connection.close)
+        connection = sqlite3.connect(":memory:")
+        self.addCleanup(connection.close)
+        service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
+        ctx = context(
+            "tia.agent.website_intelligence", target.scope, "REQ-WEB-NO-GRANT",
+            "public_page.inspect",
+            {"counterparty_id": target.counterparty_id, "public_website_url": target.website_url},
+        )
+        with self.assertRaisesRegex(WebsiteInspectionError, "D03 source-specific retrieval authorization is required"):
+            asyncio.run(service.inspect_with_provider(
+                target, registry, provider_id="fake-parser", contract_version="1.0",
+                broker=broker, context=ctx,
+            ))
+        self.assertEqual(provider.calls, [])
 
     def test_external_browser_without_verified_security_contract_is_rejected(self):
         class FakeExternalBrowser:

@@ -13387,3 +13387,14 @@
 - `a97d356d7c32` ci(tia): cover intake review import dependency
 
 <!-- activity-event:push:a97d356d7c3227265f51b2802095d7587cc14280 -->
+
+## 2026-12-20T17:48:22.883Z — PR #1786 synchronize: feat(tia): link capability claims to exact D03 source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a97d356d7c3227265f51b2802095d7587cc14280
+- Base: main
+- Merged: false
+- Merge commit: 0c0d1f323a7c2d7f3a6fb2ff5bfda42813956b10
+
+<!-- activity-event:pull_request:synchronize:5938828789:a97d356d7c3227265f51b2802095d7587cc14280 -->

@@ -76,6 +76,11 @@ class TIAAgentTaskWorker:
                 limit=limit, now=claim_time, worker_id=worker_id,
                 claim_intent_id=claim_intent_id,
             )
+            if leases:
+                acknowledge = getattr(self.store, "acknowledge_claim_intent", None)
+                if not callable(acknowledge):
+                    raise RuntimeError("task store cannot acknowledge durable claim receipts")
+                acknowledge(claim_intent_id, worker_id=worker_id, now=claim_time)
         failed_over = sum(
             1 for lease in leases
             if lease.task.execution_policy is not None

@@ -1663,10 +1663,17 @@ class TIARequestApiTests(unittest.TestCase):
         restored_analysis = self.analyses.get_for_business(
             analysis["analysis_id"], business_id="BUS-TIA",
         )
+        self.assertEqual(len(restored_analysis.input_provenance), 3)
         self.assertEqual(
-            tuple(restored_analysis.input_provenance),
-            tuple(self.analyses.get_for_business(analysis["analysis_id"], business_id="BUS-TIA").input_provenance),
+            {entry.provenance_id for entry in restored_analysis.input_provenance},
+            {"API-PROV-FREIGHT-001", "API-PROV-INSURANCE-001", "API-PROV-FX-001"},
         )
+        restored_freight = next(
+            entry for entry in restored_analysis.input_provenance
+            if entry.input_key == "freight"
+        )
+        self.assertEqual(restored_freight.source_evidence_ids, (evidence_id,))
+        self.assertEqual(restored_freight.value_state.value, "source_stated")
         self.assertEqual(analysis["ranked_offer_ids"], [offer["offer_id"]])
         result = analysis["results"][0]
         self.assertEqual(result["status"], "complete")

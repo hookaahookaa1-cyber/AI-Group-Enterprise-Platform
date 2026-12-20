@@ -16171,3 +16171,11 @@
 - `bffe37c7aa0a` W1: correct census report newline serialization
 
 <!-- activity-event:push:bffe37c7aa0a53326c8666a89bf3d9670d29d9e3 -->
+
+## 2026-12-20T23:13:06.341Z — Push to refs/heads/tia/w1-census-candidate-delta: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `98c0ea5ead55` W1: assert candidate-delta report schema version
+
+<!-- activity-event:push:98c0ea5ead5593e7e7b0640d169c88625f974db7 -->

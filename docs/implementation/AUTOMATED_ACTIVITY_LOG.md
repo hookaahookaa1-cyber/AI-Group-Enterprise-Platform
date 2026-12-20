@@ -15737,3 +15737,11 @@
 - Merge commit: e9c6564246bb2005a35c3c384d994855c4a84ce4
 
 <!-- activity-event:pull_request:synchronize:5940038883:d5710e55bd9b9413e6cd97b8edfd20828a5e9751 -->
+
+## 2026-12-20T19:53:19.674Z — Push to refs/heads/tia/require-d03-grant-for-governed-website-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `417acb7ff10c` test(tia): correct provider authorization fixtures
+
+<!-- activity-event:push:417acb7ff10c9f1d4769a7478edace607b0ea7bf -->

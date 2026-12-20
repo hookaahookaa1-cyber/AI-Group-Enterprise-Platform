@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from group_foundation.errors import AccessDeniedError
 from tia.analysis.landed_cost import CostComponent, LandedCostScenario, LandedCostStatus
+from tia.analysis.repository_port import CommercialAnalysisNotFound
 from tia.offers.sqlite_repository import OfferNotFound
 from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
 from .dependencies import get_trusted_context, require_csrf
@@ -159,6 +160,8 @@ def register_tia_analysis_routes(app, tia_application) -> None:
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
         if isinstance(exc, OfferNotFound):
             raise HTTPException(status_code=404, detail="tia_offer_not_found") from exc
+        if isinstance(exc, CommercialAnalysisNotFound):
+            raise HTTPException(status_code=404, detail="tia_analysis_not_found") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_analysis") from exc
         raise exc
@@ -244,3 +247,22 @@ def register_tia_analysis_routes(app, tia_application) -> None:
         "/api/v1/tia/analyses", create_analysis,
         methods=["POST"], status_code=201, tags=["tia-analysis"],
     )
+
+    async def read_analysis(
+        analysis_id: str,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            record = tia_application.read_analysis_as(
+                context, analysis_id=analysis_id, business_id=business_id,
+            )
+            return _analysis_payload(record)
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/analyses/{analysis_id}", read_analysis,
+        methods=["GET"], tags=["tia-analysis"],
+    )
+

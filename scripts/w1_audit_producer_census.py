@@ -508,7 +508,7 @@ def build_census(
     parse_errors.sort(key=lambda item: (item["path"], item["line"] or 0))
 
     return {
-        "schema_version": 5,
+        "schema_version": 6,
         "source_root": Path(root).as_posix(),
         "files_scanned": len(files),
         "parse_error_count": len(parse_errors),
@@ -563,10 +563,80 @@ def build_census(
     }
 
 
+def compare_constructor_candidate_sets(
+    base_report: dict[str, Any],
+    head_report: dict[str, Any],
+) -> dict[str, Any]:
+    """Return a stable multiset delta for require_scope constructor candidates.
+
+    Source line numbers are reported but excluded from identity so unrelated
+    edits above a call do not create false additions/removals. Multiplicity is
+    preserved, so two calls in the same callable remain two candidates.
+    """
+    fields = (
+        "target_class",
+        "caller_root",
+        "caller_path",
+        "call",
+        "enclosing_class",
+        "enclosing_callable",
+    )
+
+    def grouped(report: dict[str, Any]) -> dict[tuple[str, ...], list[dict[str, Any]]]:
+        candidates = report.get("require_scope_constructor_call_candidates")
+        if not isinstance(candidates, list):
+            raise ValueError("report is missing require_scope_constructor_call_candidates")
+        result: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                raise ValueError("constructor candidate entries must be objects")
+            identity = tuple(str(candidate.get(field, "")) for field in fields)
+            result.setdefault(identity, []).append(candidate)
+        for entries in result.values():
+            entries.sort(key=lambda item: (item.get("caller_line", 0), json.dumps(item, sort_keys=True)))
+        return result
+
+    base_groups = grouped(base_report)
+    head_groups = grouped(head_report)
+    added: list[dict[str, Any]] = []
+    removed: list[dict[str, Any]] = []
+    for identity in sorted(set(base_groups) | set(head_groups)):
+        base_entries = base_groups.get(identity, [])
+        head_entries = head_groups.get(identity, [])
+        if len(head_entries) > len(base_entries):
+            added.extend(head_entries[len(base_entries):])
+        elif len(base_entries) > len(head_entries):
+            removed.extend(base_entries[len(head_entries):])
+
+    order = lambda item: (
+        item.get("caller_root", ""),
+        item.get("caller_path", ""),
+        item.get("caller_line", 0),
+        item.get("target_class", ""),
+        item.get("call", ""),
+    )
+    added.sort(key=order)
+    removed.sort(key=order)
+    base_count = sum(len(items) for items in base_groups.values())
+    head_count = sum(len(items) for items in head_groups.values())
+    return {
+        "base_candidate_count": base_count,
+        "head_candidate_count": head_count,
+        "added_count": len(added),
+        "removed_count": len(removed),
+        "net_delta": head_count - base_count,
+        "identity_fields": list(fields),
+        "line_number_is_identity": False,
+        "added": added,
+        "removed": removed,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default="src", help="Python source root to scan (default: src)")
     parser.add_argument("--output", help="Optional JSON output path; stdout is used when omitted")
+    parser.add_argument("--compare-report", help="Optional JSON census report from the PR base revision")
     parser.add_argument(
         "--reference-root", action="append", default=[],
         help="Additional Python root to scan for direct constructor-call candidates (repeatable)",
@@ -574,6 +644,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     report = build_census(args.root, reference_roots=args.reference_root)
+    if args.compare_report:
+        base_report = json.loads(Path(args.compare_report).read_text(encoding="utf-8"))
+        report["candidate_delta"] = compare_constructor_candidate_sets(base_report, report)
     rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:
         Path(args.output).write_text(rendered, encoding="utf-8")

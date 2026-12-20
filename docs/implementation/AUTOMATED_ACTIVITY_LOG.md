@@ -8145,3 +8145,11 @@
 - `8504ba78b9bf` test(research): cover AD-044 prototype record boundaries
 
 <!-- activity-event:push:8504ba78b9bf4e0f783c21a3b713e467ebaebe80 -->
+
+## 2026-12-20T01:08:52.564Z — Push to refs/heads/feat/ad044-experiment-domain-reference-2026-12-19: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `158ac293d0ce` docs(research): map AD-044 logical record ownership and coverage
+
+<!-- activity-event:push:158ac293d0ce9ec29beea68b980cf4fac43682bb -->

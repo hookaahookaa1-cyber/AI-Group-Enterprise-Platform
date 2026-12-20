@@ -22,7 +22,7 @@ Existing model-evaluation reports/stores remain distinct and are not duplicated 
 This increment adds:
 
 - InnovationIntakeRecord: immutable, scoped idea intake with submitter/source provenance, problem/need, proposed change, domain, beneficiary and evidence references. It is not automatically an AD-019 opportunity or portfolio entry.
-- InnovationCriterionAssessment and InnovationAssessmentRecord: criterion-level scores, rationale and evidence tied to a versioned rubric and explicit approval reference. No criteria weights, scoring scale, aggregate score or prioritization thresholds are invented. An aggregate score is recorded only when an explicit aggregation-method reference is supplied; calculation and rubric governance remain external.
+- InnovationCriterionAssessment and InnovationAssessmentRecord: criterion-level scores, rationale and evidence tied to a versioned, explicitly approved rubric. The final Owner-approved Model A weights and inclusive priority threshold are recorded in TIA-DEC-2026-12-20-01: commercial value/expected return 25%; strategic fit 15%; problem size/demand 15%; technical feasibility 15%; operational feasibility 10%; risk/compliance 10%; evidence quality 10%; priority threshold ≥75/100. The criterion scale, weighted calculation, rounding and missing/not-applicable rules remain unspecified; this domain record therefore does not calculate or infer an aggregate. An externally governed aggregate may be recorded only with an explicit aggregation-method reference.
 - InnovationStageGateEvidence: stage-specific required/supplied evidence, unresolved questions, risk, finance and legal/IP references. evidence_complete reports only documentary completeness; gate_approved is always false. Any decision reference points to the canonical AD-016/017 or AD-019 decision owner.
 - InnovationBenefitMeasurementPlan: AD-041 metric reference/version, explicit baseline availability, optional existing baseline/target references, measurement method/window, accountable owner and AD-029 cost references. It does not create metric observations, financial actuals, targets or a benefits ledger.
 
@@ -33,8 +33,8 @@ AD-019 remains authoritative for strategic intake, opportunity, business case an
 This package does not:
 - create a database, repository, migration, API, event, scheduler, benchmark runner or innovation portfolio;
 - approve an experiment, benchmark, pilot, stage gate, development, adoption, spend, provider, contract or production action;
-- select or invent Owner scoring criteria, weights, thresholds, benefit targets or ROI;
+- invent criterion scales, scoring calculations, rounding or missing-value rules; alter the approved Model A weights or inclusive ≥75 threshold; or invent benefit targets or ROI;
 - access production data, external contributors, paid datasets or providers;
 - replace D02/AD-035 model lifecycle, AD-036 data quality, AD-019 portfolio, AD-016/017 approvals, AD-029 finance or AD-041 analytics.
 
-No benchmark execution, innovation prioritization, operational benefit or D03 completion is claimed. The records are traceability and validation boundaries only.
+No benchmark execution, calculated innovation priority, operational benefit or D03 completion is claimed. The approved policy is authoritative; its unresolved calculation and risk-classification details remain outside this bounded domain increment. The records are traceability and validation boundaries only.

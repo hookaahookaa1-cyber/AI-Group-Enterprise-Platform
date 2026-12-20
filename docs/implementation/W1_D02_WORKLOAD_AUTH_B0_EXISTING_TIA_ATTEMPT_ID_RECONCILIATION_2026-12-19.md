@@ -80,3 +80,22 @@ Threading an attempt ID into the current authorizer alone would not implement st
 **B0 candidate found, contract incomplete.** Reuse of the existing TIA worker attempt ID is preferred for further review over a second task-attempt registry, but it is not selected or authorized. It solves the pre-auth identity gap only after successful lease delivery; it does not solve lost claim acknowledgement or later D02/D01 recovery gaps.
 
 This is documentation-only. No source, tests, schema, migration, API, credential, replay, retention, runtime, permission, incident/hold, deployment or production behavior changed. No tests were run for this reconciliation. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains GATED.
+
+
+## 9. Current-main reconciliation after PRs #1770 and #1774 — 20 December 2026
+
+The 19 December claim-recovery conclusion above is superseded for the PostgreSQL TIA worker supervisor path by two subsequently merged increments:
+
+- **PR #1770** (merge commit `0ffa0f44160e366f00aff3bad9dd395f91356dcf`) added durable caller-correlated claim intents. A caller-supplied stable intent is persisted before claim; the task store binds one lease to that intent; repeating an unacknowledged intent recovers the exact active lease receipt; acknowledgement is persisted before task execution; an acknowledged intent cannot be delivered again.
+- **PR #1774** (merge commit `4015c5cd2912154e52ddcb3160e27a4aab6866f1`) added a PostgreSQL-backed, restart-stable supervisor cursor. `TIAAgentTaskWorker.run_once(supervisor_id=...)` resolves the durable intent for the stable supervisor/worker pair. PENDING and active CLAIMED intents are reused across restart; acknowledged, expired or stale intents rotate without replay. Supervisor mode enforces one lease per run and batch size 1.
+- The exact-head PR #1774 checks passed: PostgreSQL Persistence Conformance (558 passed), TIA Agent Runtime Tests, TIA Portable Runtime, Final Enterprise Batch, TIA DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger. Post-merge main Project Activity Ledger, TIA Portable Runtime and W1 D05 AST Census also succeeded.
+
+**Updated disposition:** the earlier statement that no durable caller-correlated claim-intent source exists is no longer current for PostgreSQL TIA supervisor mode. The claim COMMIT-ack-loss recovery gap is materially addressed for that path. This is not SQLite parity and does not establish a production supervisor deployment or factory; the portable launcher still requires a stable unique `AI_GROUP_TIA_WORKER_SUPERVISOR_ID` and a trusted runtime factory, neither of which is a production deployment authorization.
+
+**The remaining workload-authentication gap is downstream of claim recovery:** the current `FoundationAgentCapabilityAuthorizer` calls `authenticate_virtual_agent(credential, role_id, scope)` without passing the worker attempt ID/supervisor correlation into Foundation. `FoundationApplication.authenticate_virtual_agent()` still generates random per-call event IDs for workload-auth failure, principal denial, assignment denial and success. Thus #1770/#1774 do not yet provide same-attempt Foundation authentication recovery, stable semantic audit-event identity, typed authentication UNKNOWN/read-back, session recovery, D01 quarantine/incident operations, D04 attempt-linkage/retention approval, D05 actor/scope mapping, or complete GAP-07 witness/history proof.
+
+The implementation sources on current main are `src/tia/agents/worker.py` (supervisor/claim-intent resolution before claim), `src/tia/agents/postgres_task_store.py` (`get_or_create_supervisor_claim_intent`, `prepare_claim_intent`, `acknowledge_claim_intent`) and `src/group_foundation/application.py` (`authenticate_virtual_agent` still has no attempt-handle parameter and creates random event IDs). The exact current-main source signature and event construction were rechecked at `f1a3c3e47ed75d358e02595f5181f2e3e27b5c0c`.
+
+**Next D02 work is therefore not another claim-intent registry.** It is to reconcile the already durable supervisor/attempt identity with the Foundation authentication envelope and its append/read-back lifecycle, after the required D02/D04/D05 and Architecture/Security decisions. Do not implement a new attempt-link field, replay binding, retention policy or event-ID derivation from this documentation correction alone.
+
+This addendum is source reconciliation only; it changes no runtime contract, schema, API, permission, credential, audit behavior or production activation.

@@ -16082,3 +16082,14 @@
 - `7fb260b01fdd` test: align W1 census with real D03 service fixture
 
 <!-- activity-event:push:7fb260b01fddee5052d7976ae98a3c78860861de -->
+
+## 2026-12-20T20:42:05.512Z — PR #1803 synchronize: TIA: preserve offer evidence references in commercial analysis
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7fb260b01fddee5052d7976ae98a3c78860861de
+- Base: main
+- Merged: false
+- Merge commit: d441272f976acffd532534a84839aba4dbdb7be8
+
+<!-- activity-event:pull_request:synchronize:5940462556:7fb260b01fddee5052d7976ae98a3c78860861de -->

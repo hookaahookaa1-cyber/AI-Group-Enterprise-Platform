@@ -232,6 +232,10 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         self.assertTrue(self.store.acknowledge_claim_intent(
             "claim-intent-001", now=self.now + timedelta(seconds=1),
         ))
+        self.assertIsNone(self.connection.execute(
+            "SELECT claim_token FROM tia_agent_claim_intents WHERE claim_intent_id=%s",
+            ("claim-intent-001",),
+        ).fetchone()[0])
         with self.assertRaises(AgentTaskLeaseError):
             self.store.acknowledge_claim_intent(
                 "claim-intent-001", now=self.now + timedelta(seconds=2),

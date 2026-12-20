@@ -16052,3 +16052,14 @@
 - `6b772f404761` test: expose W1 census constructor candidates on baseline mismatch
 
 <!-- activity-event:push:6b772f404761908aba88e1580ddcc17df09d5bca -->
+
+## 2026-12-20T20:39:07.936Z — PR #1803 synchronize: TIA: preserve offer evidence references in commercial analysis
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6b772f404761908aba88e1580ddcc17df09d5bca
+- Base: main
+- Merged: false
+- Merge commit: 66b7bf5f8fd4de9357a833d90ccca552e13d05d4
+
+<!-- activity-event:pull_request:synchronize:5940462556:6b772f404761908aba88e1580ddcc17df09d5bca -->

@@ -15107,3 +15107,11 @@
 - `d3bf25c98afc` test(tia): verify website fetch fails closed without D03 grant
 
 <!-- activity-event:push:d3bf25c98afc2b4e652ee6dc2243805a0ce31197 -->
+
+## 2026-12-20T19:28:22.793Z — Push to refs/heads/tia/block-website-fetch-without-d03-grant: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e1f8735ce4a` fix(tia): bind website authorization to trusted request context
+
+<!-- activity-event:push:9e1f8735ce4a3916d70a14adaf518d2fa963ddf7 -->

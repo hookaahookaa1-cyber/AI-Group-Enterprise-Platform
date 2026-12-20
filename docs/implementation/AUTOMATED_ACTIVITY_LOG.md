@@ -14363,3 +14363,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5939564830:dfdc1c3da9d70e0d6bb90cd692fa0345339951e2 -->
+
+## 2026-12-20T19:02:59.662Z — PR #1793 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1793#issuecomment-7892674016
+- First line: Superseded for TIA/D03 delegated operational decisions by TIA-DEC-2026-12-20-04, recorded in PR #1794: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1794. PR #1793 remains a historical proposal record; it does not
+
+<!-- activity-event:comment:7892674016 -->

@@ -15064,3 +15064,14 @@
 - `8c4d2aabc995` TIA: consume persisted D03 retrieval grants at point of use (#1796)
 
 <!-- activity-event:push:8c4d2aabc99570567a9c700528bd8df9d714caa2 -->
+
+## 2026-12-20T19:26:04.860Z — PR #1796 closed: TIA: consume persisted D03 retrieval grants at point of use
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1a34d08d522cecce913f3fbd7cef298ff7bb49f5
+- Base: main
+- Merged: true
+- Merge commit: 8c4d2aabc99570567a9c700528bd8df9d714caa2
+
+<!-- activity-event:pull_request:closed:5939768604:1a34d08d522cecce913f3fbd7cef298ff7bb49f5 -->

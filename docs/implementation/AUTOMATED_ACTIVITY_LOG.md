@@ -9649,3 +9649,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5935991914:ea5d3b4903084ae9eb0e222c1309541fe04530cb -->
+
+## 2026-12-20T12:58:44.550Z — Push to refs/heads/docs/tia-claim-intent-merge-checkpoint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea5d3b490308` docs(tia): record merged durable claim intent evidence
+
+<!-- activity-event:push:ea5d3b4903084ae9eb0e222c1309541fe04530cb -->

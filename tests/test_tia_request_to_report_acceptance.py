@@ -262,6 +262,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
         evidence_items = self.app.inspect_counterparty_website_as(
             self.context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-TIA", adapter=FakeWebsiteAdapter(),
+            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
         )
         self.assertEqual(len(evidence_items), 1)
         evidence = evidence_items[0]

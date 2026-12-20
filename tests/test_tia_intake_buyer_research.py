@@ -147,6 +147,13 @@ class IntakeBuyerResearchPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit non-empty"):
             self.build(countries=(" ",))
 
+    def test_plan_rejects_dependency_graph_that_breaks_the_fixed_sequence(self):
+        plan = self.build()
+        tasks = list(plan.tasks)
+        tasks[2] = replace(tasks[2], depends_on=(tasks[0].task_id,))
+        with self.assertRaisesRegex(ValueError, "fixed four-layer sequence"):
+            replace(plan, tasks=tuple(tasks))
+
     def test_task_constructor_rejects_source_selection_and_execution(self):
         task = self.build().tasks[0]
         with self.assertRaisesRegex(ValueError, "cannot select source"):

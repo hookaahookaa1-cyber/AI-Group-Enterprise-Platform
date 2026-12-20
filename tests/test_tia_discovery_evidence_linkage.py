@@ -1,5 +1,6 @@
 """Tests for exact-source TIA discovery ↔ D03 evidence linkage."""
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyRole
@@ -149,9 +150,7 @@ class DiscoveryEvidenceLinkageTests(unittest.TestCase):
                 discovered_at="2026-12-20T10:01:00Z",
             ),
         )
-        wrong_request = DiscoveryCandidate(
-            **{**wrong_request.__dict__, "request_id": "REQ-OTHER"}
-        )
+        wrong_request = replace(wrong_request, request_id="REQ-OTHER")
         with self.assertRaisesRegex(DiscoveryEvidenceLinkError, "request ID"):
             link_discovery_candidates_to_d03_evidence(
                 (wrong_request,),

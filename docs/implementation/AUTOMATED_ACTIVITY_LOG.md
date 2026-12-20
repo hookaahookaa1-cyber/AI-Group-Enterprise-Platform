@@ -12837,3 +12837,13 @@
 - Merge commit: 76d6805c4ef2c13ea722ae8c6b94ea491a28f3d7
 
 <!-- activity-event:pull_request:edited:5936992276:20b23c8de60cb5b35fd096f2daa51cfe9b99c2f7 -->
+
+## 2026-12-20T16:28:36.679Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-7890299360
+- First line: WP-1 ↔ D03 provenance adapter added to PR #1781 at head `20b23c8de60cb5b35fd096f2daa51cfe9b99c2f7`. It joins only exact request/candidate IDs, preserves D03 gaps/warnings, and explicitly prevents interpreting D03 provenance as supplier or c
+
+<!-- activity-event:comment:7890299360 -->

@@ -2,8 +2,7 @@
 from .models import (
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,
     ResearchFindingStatus,ResearchSource,ResearchProject,ResearchEvidence,
-    ResearchReadOutcome,ResearchReadPage,
-    ResearchFinding,ResearchReport,
+    ResearchReadOutcome,ResearchReadPage,ResearchFinding,ResearchReport,
 )
 from .experimentation import (
     ExperimentDesignStatus, ExperimentEnvironment, ExperimentOutcome,
@@ -14,6 +13,15 @@ from .innovation_validation import (
     PrototypeEvaluation, SolutionValidationCriterionResult, SolutionValidationRecord,
 )
 from .prototype import PrototypeRecord, PrototypeStatus
+from .benchmarking import (
+    BenchmarkSubjectType, BenchmarkDataClassification, BenchmarkDatasetSnapshot,
+    BenchmarkMetricObservation, BenchmarkDefinition, BenchmarkRunRecord,
+)
+from .innovation_intake import (
+    InnovationIntakeSource, InnovationIntakeStatus, InnovationStage, BaselineAvailability,
+    InnovationIntakeRecord, InnovationCriterionAssessment, InnovationAssessmentRecord,
+    InnovationStageGateEvidence, InnovationBenefitMeasurementPlan,
+)
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
@@ -28,4 +36,9 @@ __all__=[
     "CriterionDisposition","PrototypeCriterionResult","ProofOfConceptRecord",
     "PrototypeEvaluation", "SolutionValidationCriterionResult", "SolutionValidationRecord",
     "PrototypeRecord", "PrototypeStatus",
+    "BenchmarkSubjectType", "BenchmarkDataClassification", "BenchmarkDatasetSnapshot",
+    "BenchmarkMetricObservation", "BenchmarkDefinition", "BenchmarkRunRecord",
+    "InnovationIntakeSource", "InnovationIntakeStatus", "InnovationStage", "BaselineAvailability",
+    "InnovationIntakeRecord", "InnovationCriterionAssessment", "InnovationAssessmentRecord",
+    "InnovationStageGateEvidence", "InnovationBenefitMeasurementPlan",
 ]

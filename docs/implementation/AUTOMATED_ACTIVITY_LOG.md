@@ -13108,3 +13108,14 @@
 - Merge commit: 25f17bb1ec284cd7454f1eade102bb34254b8a7d
 
 <!-- activity-event:pull_request:ready_for_review:5938784828:93ef805983a2da8fa61f33f93b8f05a31e7dbc78 -->
+
+## 2026-12-20T17:43:34.898Z — PR #1785 synchronize: feat(tia): compose capability-led intake commercial review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 93ef805983a2da8fa61f33f93b8f05a31e7dbc78
+- Base: main
+- Merged: false
+- Merge commit: 25f17bb1ec284cd7454f1eade102bb34254b8a7d
+
+<!-- activity-event:pull_request:synchronize:5938784828:93ef805983a2da8fa61f33f93b8f05a31e7dbc78 -->

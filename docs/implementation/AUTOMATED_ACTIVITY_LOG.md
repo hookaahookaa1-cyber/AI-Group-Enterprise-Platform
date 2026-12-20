@@ -14184,3 +14184,14 @@
 - `45f9d78b8ce3` TIA: expose exact approved D03 source retrieval metadata (#1791)
 
 <!-- activity-event:push:45f9d78b8ce3f634373c3b45511469c3aae4af1c -->
+
+## 2026-12-20T18:52:48.484Z — PR #1791 closed: TIA: expose exact approved D03 source retrieval metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 403675de791d432c9fe6646183dbf7537435ae15
+- Base: main
+- Merged: true
+- Merge commit: 45f9d78b8ce3f634373c3b45511469c3aae4af1c
+
+<!-- activity-event:pull_request:closed:5939380072:403675de791d432c9fe6646183dbf7537435ae15 -->

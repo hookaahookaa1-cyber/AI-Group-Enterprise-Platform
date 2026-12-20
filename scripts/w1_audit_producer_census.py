@@ -647,7 +647,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.compare_report:
         base_report = json.loads(Path(args.compare_report).read_text(encoding="utf-8"))
         report["candidate_delta"] = compare_constructor_candidate_sets(base_report, report)
-    rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\\n"
+    rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:
         Path(args.output).write_text(rendered, encoding="utf-8")
     else:

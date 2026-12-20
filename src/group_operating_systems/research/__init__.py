@@ -21,6 +21,8 @@ from .innovation_intake import (
     InnovationIntakeSource, InnovationIntakeStatus, InnovationStage, BaselineAvailability,
     InnovationIntakeRecord, InnovationCriterionAssessment, InnovationAssessmentRecord,
     InnovationStageGateEvidence, InnovationBenefitMeasurementPlan,
+    InnovationScoringCriterion, MODEL_A_WEIGHTS, MODEL_A_PRIORITY_THRESHOLD,
+    CriticalRiskStatus, InnovationPriorityDisposition, determine_innovation_priority,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
@@ -41,4 +43,6 @@ __all__=[
     "InnovationIntakeSource", "InnovationIntakeStatus", "InnovationStage", "BaselineAvailability",
     "InnovationIntakeRecord", "InnovationCriterionAssessment", "InnovationAssessmentRecord",
     "InnovationStageGateEvidence", "InnovationBenefitMeasurementPlan",
+    "InnovationScoringCriterion", "MODEL_A_WEIGHTS", "MODEL_A_PRIORITY_THRESHOLD",
+    "CriticalRiskStatus", "InnovationPriorityDisposition", "determine_innovation_priority",
 ]

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.w1_audit_producer_census import build_census
+from scripts.w1_audit_producer_census import build_census, compare_constructor_candidate_sets
 
 
 class W1AuditProducerCensusTests(unittest.TestCase):
@@ -321,6 +321,69 @@ def test_service():
                 "injected_authorizer_port": 38,
             },
         )
+
+
+    def test_candidate_delta_reports_added_and_removed_candidates_without_line_shift_noise(self):
+        stable_base = {
+            "target_class": "ScopedService",
+            "caller_root": "tests",
+            "caller_path": "test_service.py",
+            "caller_line": 12,
+            "call": "ScopedService",
+            "enclosing_class": "ServiceTests",
+            "enclosing_callable": "test_existing",
+        }
+        removed = {
+            "target_class": "ScopedService",
+            "caller_root": "tests",
+            "caller_path": "test_old.py",
+            "caller_line": 8,
+            "call": "ScopedService",
+            "enclosing_class": "",
+            "enclosing_callable": "test_removed",
+        }
+        stable_head = {**stable_base, "caller_line": 47}
+        added = {
+            "target_class": "ScopedService",
+            "caller_root": "tests",
+            "caller_path": "test_new.py",
+            "caller_line": 5,
+            "call": "ScopedService",
+            "enclosing_class": "",
+            "enclosing_callable": "test_added",
+        }
+
+        delta = compare_constructor_candidate_sets(
+            {"require_scope_constructor_call_candidates": [stable_base, removed]},
+            {"require_scope_constructor_call_candidates": [stable_head, added]},
+        )
+
+        self.assertEqual(delta["base_candidate_count"], 2)
+        self.assertEqual(delta["head_candidate_count"], 2)
+        self.assertEqual(delta["added_count"], 1)
+        self.assertEqual(delta["removed_count"], 1)
+        self.assertEqual(delta["net_delta"], 0)
+        self.assertFalse(delta["line_number_is_identity"])
+        self.assertEqual(delta["added"], [added])
+        self.assertEqual(delta["removed"], [removed])
+
+    def test_candidate_delta_preserves_duplicate_call_multiplicity(self):
+        candidate = {
+            "target_class": "ScopedService",
+            "caller_root": "tests",
+            "caller_path": "test_service.py",
+            "caller_line": 12,
+            "call": "ScopedService",
+            "enclosing_class": "ServiceTests",
+            "enclosing_callable": "test_existing",
+        }
+        delta = compare_constructor_candidate_sets(
+            {"require_scope_constructor_call_candidates": [candidate]},
+            {"require_scope_constructor_call_candidates": [candidate, {**candidate, "caller_line": 13}]},
+        )
+        self.assertEqual(delta["added_count"], 1)
+        self.assertEqual(delta["removed_count"], 0)
+        self.assertEqual(delta["added"][0]["caller_line"], 13)
 
 
 if __name__ == "__main__":

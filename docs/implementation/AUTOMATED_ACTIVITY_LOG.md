@@ -25176,3 +25176,14 @@
 - `1df8dd64196e` test(tia): explicitly activate synthetic source in governed fetch test
 
 <!-- activity-event:push:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->
+
+## 2026-12-21T19:46:18.835Z — PR #1899 synchronize: fix(tia): gate D03 automated HTTP behind explicit source activation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1df8dd64196e2474fb58c28941e9f1420a2b0400
+- Base: main
+- Merged: false
+- Merge commit: 968e5d0bf0fe7aac9a9366730effb28ea7d4a61c
+
+<!-- activity-event:pull_request:synchronize:5959542734:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->

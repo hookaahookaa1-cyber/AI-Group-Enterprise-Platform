@@ -59,6 +59,17 @@ class FakeExecutor:
         self.model_usage_guard = guard
 
 
+class FakeFoundationAuditRepository:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def append_audit_once(self, event):
+        raise AssertionError("audit delivery occurs only when explicitly run")
+
+    def lookup_audit_event(self, expected):
+        raise AssertionError("audit delivery occurs only when explicitly run")
+
+
 class FakeFoundationAuthorization:
     def authenticate_virtual_agent(self, credential, *, role_id, scope):
         raise AssertionError("credentials must not be requested during composition")
@@ -116,6 +127,44 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
         self.assertFalse(runtime.model_usage_audit_delivery_configured)
         self.assertFalse(hasattr(runtime, "tool_broker"))
+
+
+    def test_composes_model_usage_relay_only_with_separate_foundation_connection(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        foundation_connection = FakeConnection()
+        repository = FakeFoundationAuditRepository(foundation_connection)
+        runtime = build_postgres_tia_agent_runtime(
+            connection,
+            store=store,
+            foundation_authorization=FakeFoundationAuthorization(),
+            credential_provider=FakeCredentials(),
+            executor=executor,
+            model_invocation_ledger=ledger,
+            model_usage_guard=guard,
+            capability_repository=profiles,
+            foundation_workforce_port=workforce,
+            foundation_audit_repository=repository,
+        )
+        self.assertTrue(runtime.model_usage_audit_delivery_configured)
+        self.assertIs(runtime.model_usage_audit_relay.connection, connection)
+        self.assertIs(runtime.model_usage_audit_relay.repository, repository)
+
+    def test_rejects_foundation_audit_repository_on_source_connection(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        repository = FakeFoundationAuditRepository(connection)
+        with self.assertRaisesRegex(ValueError, "separate authoritative connection"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+                foundation_audit_repository=repository,
+            )
 
     def test_rejects_split_model_ledger_connection(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()

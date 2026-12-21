@@ -6,7 +6,7 @@ Allow work to resume safely from any new ChatGPT conversation without relying on
 ## Mandatory startup sequence — checkpoint-first, evidence-driven
 
 1. Read `docs/implementation/TIA_AGENT_QUICK_START.md` for the concise mission, authority, known blockers and execution sequence.
-2. Read the latest dated Owner checkpoint, currently `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md`; verify whether a newer checkpoint supersedes it.
+2. Read the latest dated Owner checkpoint, currently `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md`; verify whether a newer checkpoint supersedes it.
 3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md`, the applicable DEC-AUTH-001..004 records and the relevant entries in `docs/governance/DECISION_REGISTER.md`. Do not ask the Owner to repeat standing authority.
 4. Read this protocol.
 5. Fetch the live `main` HEAD; never assume a SHA recorded in a checkpoint is current.
@@ -149,3 +149,8 @@ These controls reduce and expose conflicts; they cannot guarantee zero conflicts
 ### DEC-AUTH-003 — mandatory production-first and risk-proportionate rule
 
 Restore this Owner decision at every session start. It applies Group-wide, across every department and Company/Business. The assistant acts as the interim departmental decision surrogate across D01–D09 under DEC-AUTH-001/002 and must decide routine delegated matters rather than await routine Owner confirmation. For ordinary commercial activity, use effective baseline security without unnecessary financial-grade friction. For actual financial instruments, money/value movement/custody, payment initiation or live bank/wallet/payment APIs, security and transaction integrity take priority for the affected capability. Keep restrictions narrow, continue safe work, and preserve all Owner-reserved decisions, legal/foundational controls and production gates. No production departmental agent or formal department review is implied by this interim delegation.
+
+
+## TIA continuation pointer — 21 December 2026
+
+The latest TIA handoff is `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md`. It supersedes older TIA checkpoint snapshots for current position only; approved decisions, source specifications and this protocol remain governing. The TIA Quick Start, Master Execution Plan, Phase Tracker, README continuation pointer and `TIA_SESSION_HANDOVER.md` were refreshed in the same documentation closeout. Always reconcile against live `main`, issues, PRs and exact workflow results.

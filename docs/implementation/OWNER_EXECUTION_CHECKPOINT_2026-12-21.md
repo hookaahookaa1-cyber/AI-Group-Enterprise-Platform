@@ -498,3 +498,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head checks all succeeded: PostgreSQL Persistence Conformance `50831085802`; Final Enterprise Batch Acceptance `50831085804`; DB2-L AST Census `50831085797`; Project Activity Ledger append-event runs `50831085754` / `50831077903`.
 - Issue #1358 received the test evidence and remains OPEN / GATED. This is disposable PostgreSQL semantic characterization only; no production role, policy, grant, tenant context, migration or runtime behavior was changed.
 - Next: Architecture/Security must accept the exact application role, owner/BYPASSRLS posture, tenant-context lifecycle and policy matrix before positive tenant-policy or cross-tenant tests. Full Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 48. Architecture/Security RLS runtime-role decision brief prepared — 21 December 2026
+
+- Added `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md` against verified main baseline `a25f31cef0409e8286347268689da534a5f04143`.
+- The brief consolidates the verified TIA authorization path, exact shared-connection composition, caller-owned transaction constraints, the 13-table relational scope-column matrix, and the passing non-owner default-deny characterization.
+- It presents two principal alternatives without selecting either: (A) trusted owner/BYPASSRLS service role with application-enforced scope; (B) non-owner least-privilege role with transaction-local Business context and RLS policies.
+- It explicitly surfaces the nonuniform Company relational projection (only a subset of tables has company_id), the migration-ledger access boundary, transaction/pool lifecycle and hierarchy-integrity questions.
+- No runtime, role, grant, policy, GUC, migration or production behavior changed. This is a decision brief for Architecture/Security, not an approval.
+- Next: Architecture/Security review and explicit disposition. Positive tenant-policy tests and runtime changes remain gated until the role/policy contract is accepted. #1358 remains OPEN; Agent Runtime remains NON_ACTIVATABLE.

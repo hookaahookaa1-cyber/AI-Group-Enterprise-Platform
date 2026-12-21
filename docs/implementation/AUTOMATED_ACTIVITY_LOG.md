@@ -25744,3 +25744,11 @@
 - `3086c480d0b4` test(d03): bind synthetic retrieval grants to policy verification receipt
 
 <!-- activity-event:push:3086c480d0b41818903a9dc834e656d2d81665f6 -->
+
+## 2026-12-21T20:52:47.293Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5f2a20dbac5` feat(d03): export typed source policy verification contract
+
+<!-- activity-event:push:a5f2a20dbac5b0f9bfd388ae4d4b37f997bf9b2c -->

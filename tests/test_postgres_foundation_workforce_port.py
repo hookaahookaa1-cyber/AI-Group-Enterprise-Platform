@@ -102,6 +102,27 @@ class PostgreSQLFoundationWorkforcePortTests(unittest.TestCase):
             "EMP-001", scope=Scope("GRP-001"), allowed_role_ids=("ROLE-001",),
         ))
 
+    def test_list_active_business_scopes_returns_only_unique_exact_assignment(self):
+        expected = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
+        self.assertEqual(
+            self.port.list_active_business_scopes("EMP-001", role_id="ROLE-001"),
+            (expected,),
+        )
+        self.assertEqual(
+            self.port.list_active_business_scopes("EMP-001", role_id="ROLE-OTHER"),
+            (),
+        )
+        self.connection.execute(
+            """INSERT INTO assignments
+               (assignment_id,employee_id,role_id,group_id,company_id,business_id,status)
+               VALUES ('ASN-002','EMP-001','ROLE-001','GRP-001','CO-001','BUS-001','accepted')"""
+        )
+        self.connection.commit()
+        self.assertEqual(
+            self.port.list_active_business_scopes("EMP-001", role_id="ROLE-001"),
+            (),
+        )
+
     def test_assignment_must_be_unique_and_active(self):
         scope = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
         self.connection.execute(
@@ -140,6 +161,9 @@ class PostgreSQLFoundationWorkforcePortTests(unittest.TestCase):
                     scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
                     allowed_role_ids=("ROLE-001",),
                 ))
+                self.assertEqual(
+                    self.port.list_active_business_scopes("EMP-001", role_id="ROLE-001"), (),
+                )
                 raise RuntimeError("force caller rollback")
         self.assertTrue(self.port.has_active_assignment(
             "EMP-001",

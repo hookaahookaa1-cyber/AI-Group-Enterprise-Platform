@@ -38,6 +38,11 @@ class RuntimeCompositionTests(unittest.TestCase):
             foundation = FoundationApplication()
             ledger = SQLiteTIAToolInvocationLedger(db)
             model_ledger = SQLiteModelInvocationLedger(db)
+            # The reference composition can accept a caller-owned recovery runner;
+            # no scheduler or production activation is created by the factory.
+            class RecoveryRunner:
+                async def run_once(self, *, worker_id): return None
+            recovery_runner = RecoveryRunner()
             runtime = build_tia_agent_runtime(
                 store,
                 foundation=foundation,
@@ -48,9 +53,11 @@ class RuntimeCompositionTests(unittest.TestCase):
                 invocation_ledger=ledger,
                 model_invocation_ledger=model_ledger,
                 audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                incident_projection_recovery_runner=recovery_runner,
             )
             self.assertIsInstance(runtime.authorizer, FoundationAgentCapabilityAuthorizer)
             self.assertIs(runtime.worker.authorizer, runtime.authorizer)
+            self.assertIs(runtime.worker.incident_projection_recovery_runner, recovery_runner)
             self.assertIs(runtime.tool_broker.capability_authorizer, runtime.authorizer)
             self.assertIs(runtime.tool_broker.invocation_ledger, ledger)
             self.assertIs(runtime.model_invocation_ledger, model_ledger)

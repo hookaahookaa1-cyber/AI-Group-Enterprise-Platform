@@ -82,6 +82,11 @@ async def run_worker_loop(
                     "succeeded": getattr(summary, "succeeded", None),
                     "retried": getattr(summary, "retried", None),
                     "dead_lettered": getattr(summary, "dead_lettered", None),
+                    "incident_projection_scopes": getattr(summary, "incident_projection_scopes", 0),
+                    "incident_projection_examined": getattr(summary, "incident_projection_examined", 0),
+                    "incident_projection_projected": getattr(summary, "incident_projection_projected", 0),
+                    "incident_projection_failed": getattr(summary, "incident_projection_failed", 0),
+                    "incident_projection_skipped": getattr(summary, "incident_projection_skipped", 0),
                 },
             )
             if claimed == 0 and not stop_event.is_set():

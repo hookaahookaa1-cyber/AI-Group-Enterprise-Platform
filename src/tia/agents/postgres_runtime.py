@@ -117,7 +117,7 @@ def build_postgres_tia_agent_runtime(
         raise ValueError("Foundation workforce port must use the exact runtime connection")
     required_port_methods = (
         "get_worker_directory_record", "resolve_principal_ref",
-        "has_active_assignment", "refresh_read_model",
+        "has_active_assignment", "list_active_business_scopes", "refresh_read_model",
     )
     if any(not callable(getattr(workforce_port, name, None)) for name in required_port_methods):
         raise TypeError("Foundation workforce port is incomplete")

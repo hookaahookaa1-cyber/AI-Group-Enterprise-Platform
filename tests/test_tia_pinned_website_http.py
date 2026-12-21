@@ -70,6 +70,38 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(calls, ["https://example.com/public/item"])
 
+    def test_automated_retrieval_requires_shared_limiter(self):
+        with self.assertRaisesRegex(ValueError, "shared retrieval limiter"):
+            PinnedWebsiteHTTPFetcher(
+                automated_retrieval_enabled=True,
+                activated_source_ids={"SRC-REQUIRES-LIMITER"},
+            )
+
+    def test_in_memory_limiter_enforces_rate_and_concurrency_for_tests(self):
+        now = [100.0]
+        limiter = InMemoryRetrievalReservationLimiter(clock=lambda: now[0])
+        first = limiter.reserve(
+            "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
+        )
+        with self.assertRaisesRegex(Exception, "concurrency limit"):
+            limiter.reserve(
+                "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
+            )
+        limiter.release("SRC-LIMITER-TEST", first)
+        second = limiter.reserve(
+            "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
+        )
+        limiter.release("SRC-LIMITER-TEST", second)
+        with self.assertRaisesRegex(Exception, "rate limit"):
+            limiter.reserve(
+                "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
+            )
+        now[0] += 61
+        third = limiter.reserve(
+            "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
+        )
+        limiter.release("SRC-LIMITER-TEST", third)
+
     def test_d03_authorization_round_trips_through_json_compatible_payload(self):
         policy = authorization(source_id="SRC-PAYLOAD-TEST")
         restored = AuthorizedHTTPRetrieval.from_payload(policy.to_payload())

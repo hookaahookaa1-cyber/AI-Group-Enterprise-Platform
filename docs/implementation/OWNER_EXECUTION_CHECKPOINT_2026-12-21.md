@@ -339,3 +339,17 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50818044223`; Final Enterprise Batch Acceptance `50818045156`; TIA DB2-L AST Census `50818044061`; Project Activity Ledger `50818045139`.
 - No real credentials, model/provider, external network, side effect, ToolBroker or production worker loop is used. Runtime remains `NON_ACTIVATABLE`; relay delivery is still opt-in via a separate Foundation repository connection.
 - **Remaining validation:** run composed-runtime relay recovery tests for lost append acknowledgement, exact Foundation read-back and conflict/incomplete lookup. Existing component tests cover these cases; the additional test should ensure composition does not weaken their behavior. EC-08 ToolBroker typed-audit gates remain separate and closed.
+
+
+
+## 31. PR #1849 merged — composed routed-model and FND-079 delivery integration — 21 December 2026
+
+- **PR #1849 merged** as `131026c2b5d2120c0351fa3dfdd19241ebdebcbe`.
+- Extends the earlier PR #1848 relay-only fixture: the integration now runs the actual composed PostgreSQL worker through `RoutedLLMRoleExecutor` and a synthetic in-process model adapter, then delivers the two resulting durable model-usage outbox events through the opt-in FND-079 relay.
+- The Foundation audit store uses a distinct PostgreSQL connection and isolated test schema. The relay resolves the exact synthetic worker/role/Business actor, appends or confirms both immutable Foundation events, and only then acknowledges the source rows.
+- Assertions verify both source events become `DELIVERED`, each Foundation event ID equals its deterministic source outbox ID, the actor is the exact synthetic worker employee, the action/outcome pairs are `reservation_created/RESERVED` and `invocation_counted/COUNTED`, and the reason retains the bounded `tia.model_usage.audit.v1` representation.
+- The first exact-head PostgreSQL run exposed a test-fixture omission: the composed runtime fixture applied migration 0015 but not FND-079 migration 0016, so the relay could not read `hold_code`. The fixture was corrected to apply the existing 0016 migration; no production source behavior was changed.
+- Exact corrected-head checks all succeeded: TIA PostgreSQL Persistence Conformance run `50818389513`; Final Enterprise Batch Acceptance run `50818389649`; TIA DB2-L AST Census run `50818389573`; Project Activity Ledger pull-request run `50818390007` and push run `50818382867`.
+- No live provider/model, real credential, external network, external side effect, ToolBroker or worker process is used. Runtime remains `NON_ACTIVATABLE`; relay delivery remains opt-in and no scheduler is composed.
+- This is integration-test evidence, not D02/D01 operational acceptance. FND-079 append/read-back/recovery and UNKNOWN/conflict/quarantine ownership remain subject to their existing cross-domain decisions. EC-08 ToolBroker typed-audit gates remain separate and closed.
+- **Next safe step:** extend the composed-runtime integration with controlled Foundation append-acknowledgement loss and restart/reconstruction, proving exact same-event read-back recovery and no duplicate Foundation event or model invocation. Also retain fail-closed coverage for incomplete/conflicting lookup. Do not add automatic scheduling, production activation or a live worker loop.

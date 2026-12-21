@@ -1311,3 +1311,36 @@ Statuses remain unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L 
 ### Free production tooling authority
 
 The Owner also explicitly authorized progressive adoption of free production-grade tooling when it closes a real TIA operational gap. The execution lead may choose and integrate free/open-source/local/self-hosted tools for tests, CI/CD, security analysis, observability, backup/restore, failure injection, recovery and automation under delegation. A "free" hosted service that requires new external accounts/credentials, protected-data transfer, legal terms, paid upgrades or material external production exposure is still an Owner decision. Do not postpone useful production controls merely because this is an MVP.
+
+## TIA reconciliation-to-incident projection — PR #1910 (21 December 2026)
+
+PR #1910 merged as `e4a5ea8c9c77e518811d18962aecc45049adc71d`.
+
+### Delivered capability
+
+- Added `TIAReconciliationIncidentProjector` at `src/tia/agents/operational_incidents.py`.
+- It projects an OPEN `ReconciliationCase` into the existing Platform Incident Registry and internal notification inbox using the already implemented trusted `IncidentApplicationService` and `InternalNotificationService`.
+- Source identity is deterministic from exact Group/Company/Business scope, source type and reconciliation case ID. It does not create a second queue or persistence model.
+- It requires a live `TrustedRequestContext`, exact incident read/create and notification-create permissions, an explicitly configured severity, and an explicitly configured role queue. Severity and staffing are not inferred.
+- If incident creation commits but notification creation fails, a later same-case projection reuses the incident's original timestamp and safely retries notification creation without duplicating the incident.
+- Tests cover idempotent projection, exact permission checks, scope mismatch rejection, non-OPEN case rejection, and failure/replay recovery.
+
+### Validation evidence
+
+Exact PR head `75e41ebeada6edf1ff09320f2c23df6b7dd02bbf` passed:
+- Final Enterprise Batch Acceptance Tests.
+- TIA Agent Runtime Tests.
+- W1 D05 AST Audit Producer Census (the reviewed test/reference constructor baseline moved 203 → 206; source-side candidates unchanged).
+- TIA DB2-L AST Census.
+- TIA PostgreSQL Persistence Conformance.
+- Project Activity Ledger.
+
+PR #1910 merged successfully. Main was verified at `e4a5ea8c9c77e518811d18962aecc45049adc71d`. No post-merge push workflow runs were returned at verification time. No independent review was recorded; the change was delivered under Owner delegation with automated CI.
+
+### Remaining integration boundary — do not overstate
+
+This is a tested application-service projection capability, **not yet an automatically invoked production workflow**. The provider adapter's UNKNOWN hook is not yet composed with a live trusted-context provider/projector, and there is no scheduled recovery worker invoking projection for pending cases. A runtime composition must reauthenticate the exact workload identity and verify all three permissions before calling the projector. A production severity policy and real Foundation queue-to-role mapping must be explicitly configured; test values do not establish production policy or staffing.
+
+SQLite incident/inbox stores remain reference persistence in this path. PostgreSQL authoritative persistence, cross-store transactional/outbox recovery, runtime worker wiring, external alert delivery and human acknowledgement remain unproven. No provider was activated, no external HTTP or paid provider was used, and no deployment or credential change occurred.
+
+Next execution: build the trusted runtime composition and durable retry/recovery path for projecting open reconciliation cases, then establish PostgreSQL authoritative incident/inbox persistence and restart/failure-injection evidence. Keep W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

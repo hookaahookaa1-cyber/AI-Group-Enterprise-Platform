@@ -781,3 +781,48 @@ Main was verified at `b96afbdeec67467eab86e2b74c71a0369927ff97`. No post-merge p
 No source was activated, no live external HTTP or paid provider was used, no credentials or deployments were changed, and no production activation occurred. The merged D01 work is a trusted application-service capability on the existing SQLite reference stores; it is not PostgreSQL production persistence or full operational readiness.
 
 W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. TIA MVP/backend and AI Group integration remain the priority; no dashboard diversion.
+
+## 68. TIA reconciliation-to-incident projection — PR #1910 — 21 December 2026
+
+### Merged implementation
+
+PR #1910 merged as `e4a5ea8c9c77e518811d18962aecc45049adc71d`.
+
+Added `TIAReconciliationIncidentProjector` in `src/tia/agents/operational_incidents.py`. It maps an OPEN provider `ReconciliationCase` to the existing Platform Incident Registry and internal notification inbox using the trusted application services. It derives stable source identity from exact Group/Company/Business scope plus case ID; no parallel queue/table is introduced.
+
+The projection requires:
+- a live Foundation `TrustedRequestContext`;
+- exact permissions `operations.incident.read`, `operations.incident.create`, and `operations.notification.create`;
+- explicit severity configuration;
+- an explicitly configured role queue.
+
+If incident creation succeeds but notification creation fails, replay reads the existing incident and reuses its original occurrence timestamp; the incident is not duplicated and notification creation can be retried idempotently.
+
+### Tests and exact CI evidence
+
+Exact head `75e41ebeada6edf1ff09320f2c23df6b7dd02bbf` passed all seven reported checks:
+- Final Enterprise Batch Acceptance Tests.
+- TIA Agent Runtime Tests.
+- W1 D05 AST Audit Producer Census.
+- TIA DB2-L AST Census.
+- TIA PostgreSQL Persistence Conformance.
+- Project Activity Ledger (two check runs were reported for append-event and both completed successfully).
+
+The D05 reference/test constructor-candidate baseline was explicitly reviewed and updated from 203 to 206 because the new test module adds one incident-service and two notification-service fixtures. No source-side constructor candidates or authorization boundary changed.
+
+Main verified at `e4a5ea8c9c77e518811d18962aecc45049adc71d`. No post-merge push workflow runs were returned at verification time.
+
+### Not yet established
+
+The projection service is not yet automatically invoked by the provider UNKNOWN hook or a recovery worker. A live trusted-context provider and runtime composition are still required; do not pass a fabricated or expired actor context. Severity and queue mappings must be configured from explicit policy, not test fixtures. The current work does not establish human staffing, external delivery or acknowledgement.
+
+SQLite remains reference persistence. PostgreSQL authoritative incident/inbox persistence, cross-store atomicity or durable outbox, restart/recovery execution, and production runtime composition remain open. No source activation, live HTTP, paid provider, credential change or deployment occurred.
+
+### Next work
+
+1. Compose a reauthenticated Foundation workload identity with the projector, checking all three exact permissions and keeping the session valid only for the projection operation.
+2. Add a durable pending-projection/recovery path so a notification failure is retried after process restart without repeating provider execution or losing the original source identity.
+3. Establish the PostgreSQL authoritative incident/inbox implementation and explicit transaction/outbox boundary.
+4. Add process-kill/restart and failure-injection acceptance tests across reconciliation case → incident → notification.
+
+Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

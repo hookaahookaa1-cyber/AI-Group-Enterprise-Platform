@@ -186,3 +186,10 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Exact `ACK_LOSS_CONFIRMED` is treated as committed only after same-event exact read-back; unconfirmed outcomes preserve the original denial and emit only a payload-free diagnostic.
 - See `W1_D01_DENIAL_AUDIT_TYPED_RECEIPT_OUTCOME_MATRIX_2026-12-17.md` for scope and non-claims. This remains test-only; no durable denial recovery or runtime channel was added.
 - D01 durable denial visibility/recovery OPEN; D02 R8 OPEN; all 11 D05 rows UNKNOWN / NOT_PROVABLE; W1/#521 OPEN / BLOCKING W2.
+
+
+## Latest merged continuation — PR #1862 (21 December 2026)
+
+- Verified main after PR #1862: `8c3fed02c5c29c4897842d576df6f3e9c4c25fd6` (refresh live main before acting).
+- Complete direct-SQLite census: 21 modules under `src/tia/` (12 domain repositories + nine Agent/Runtime/tool execution). See `TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md`.
+- Next: PostgreSQL conformance suite for the twelve existing domain repositories. Do not create duplicate adapters. #1358 remains open; full Agent Runtime and production readiness remain unaccepted.

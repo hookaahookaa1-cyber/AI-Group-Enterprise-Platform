@@ -19,10 +19,12 @@ from .execution import AgentExecutor
 from .foundation_authorizer import (
     AgentWorkloadCredentialProvider,
     FoundationAgentCapabilityAuthorizer,
+    FoundationModelUsageActorResolver,
     FoundationWorkloadAuthorizationPort,
 )
 from .postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
 from .postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
+from .postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
 from .postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from .postgres_task_store import PostgreSQLAgentTaskStore
 from .worker import TIAAgentTaskWorker
@@ -45,7 +47,11 @@ class PostgreSQLTIAAgentRuntime:
     model_usage_guard: PostgreSQLModelUsageGuard
     foundation_workforce_port: PostgreSQLFoundationWorkforcePort
     capability_repository: PostgreSQLAgentCapabilityRepository
-    model_usage_audit_delivery_configured: bool = False
+    model_usage_audit_relay: PostgreSQLModelUsageAuditOutboxRelay | None = None
+
+    @property
+    def model_usage_audit_delivery_configured(self) -> bool:
+        return self.model_usage_audit_relay is not None
     activation_status: str = "NON_ACTIVATABLE"
 
 
@@ -61,6 +67,7 @@ def build_postgres_tia_agent_runtime(
     capability_repository: PostgreSQLAgentCapabilityRepository,
     capability_permissions: Mapping[str, str] | None = None,
     foundation_workforce_port: PostgreSQLFoundationWorkforcePort | None = None,
+    foundation_audit_repository: Any | None = None,
     allow_initial_alternate_claims: bool = False,
 ) -> PostgreSQLTIAAgentRuntime:
     """Compose a PostgreSQL-backed, model-only TIA task worker.
@@ -69,7 +76,9 @@ def build_postgres_tia_agent_runtime(
     connection. The capability repository and Foundation workforce port are
     injected so this function does not apply migrations or create schema.
     Model usage is guarded and durably outboxed by the injected routed executor;
-    delivery is intentionally not configured by this composition.
+    delivery is opt-in: when a separate Foundation audit repository is injected,
+    the existing FND-079 model-usage relay is composed over a distinct connection.
+    This is not the EC-08 ToolBroker typed-audit port.
     """
     if connection is None or not callable(getattr(connection, "cursor", None)):
         raise TypeError("a caller-managed psycopg connection is required")
@@ -98,7 +107,11 @@ def build_postgres_tia_agent_runtime(
     if foundation_authorization is None or credential_provider is None:
         raise ValueError("Foundation workload authorization and credential provider are required")
 
-    workforce_port = foundation_workforce_port or PostgreSQLFoundationWorkforcePort(connection)
+    workforce_port = (
+        foundation_workforce_port
+        if foundation_workforce_port is not None
+        else PostgreSQLFoundationWorkforcePort(connection)
+    )
     if getattr(workforce_port, "connection", None) is not connection:
         raise ValueError("Foundation workforce port must use the exact runtime connection")
     required_port_methods = (
@@ -130,6 +143,21 @@ def build_postgres_tia_agent_runtime(
         authorizer=authorizer,
         executor=executor,
     )
+    model_usage_audit_relay = None
+    if foundation_audit_repository is not None:
+        foundation_audit_connection = getattr(foundation_audit_repository, "connection", None)
+        if foundation_audit_connection is None or foundation_audit_connection is connection:
+            raise ValueError(
+                "Foundation model-usage audit repository must use a separate authoritative connection"
+            )
+        model_usage_audit_relay = PostgreSQLModelUsageAuditOutboxRelay(
+            connection,
+            foundation_audit_repository,
+            FoundationModelUsageActorResolver(
+                foundation_authorization,
+                credential_provider=credential_provider,
+            ),
+        )
     return PostgreSQLTIAAgentRuntime(
         worker=worker,
         store=store,
@@ -139,4 +167,5 @@ def build_postgres_tia_agent_runtime(
         model_usage_guard=model_usage_guard,
         foundation_workforce_port=workforce_port,
         capability_repository=capability_repository,
+        model_usage_audit_relay=model_usage_audit_relay,
     )

@@ -225,3 +225,12 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - New DB2-L security acceptance gap: RLS is enabled on TIA business tables, but no CREATE POLICY/FORCE RLS declarations were found in the reviewed repository and no test exercises a non-owner application role. Effective tenant isolation at the database layer remains UNKNOWN / NOT ACCEPTED. See TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md.
 - Next: Architecture/Security decision on the exact DB role, owner/BYPASSRLS posture, tenant-context lifecycle and policy matrix; then disposable non-owner-role characterization. Do not alter policies, grants or runtime behavior before acceptance.
 - Business repository conformance coverage remains eleven shared suites across twelve modules; full Agent Runtime and production readiness remain unaccepted. #1358 remains open.
+
+
+## Latest continuation — PR #1869 (21 December 2026)
+
+- Main baseline before this increment: `a8ce0199d14838863dc60ef2fa9b216766673ea9`; refresh live main before acting.
+- Added a disposable PostgreSQL characterization of RLS default-deny behavior for a non-owner role with explicit schema/table grants. It verifies zero visible rows, zero UPDATE/DELETE effects, rejected INSERT, and table-owner visibility, without creating any row policy.
+- The test uses a unique isolated schema and temporary NOLOGIN role with cleanup; it runs in the existing PostgreSQL persistence workflow through `tests/test_tia_postgres_migrations.py`.
+- This is not an application-role selection or production isolation acceptance. Architecture/Security must still decide the exact app role, tenant context and table policy matrix before positive tenant-policy tests or runtime changes.
+- Full Agent Runtime remains NON_ACTIVATABLE; #1358 remains OPEN.

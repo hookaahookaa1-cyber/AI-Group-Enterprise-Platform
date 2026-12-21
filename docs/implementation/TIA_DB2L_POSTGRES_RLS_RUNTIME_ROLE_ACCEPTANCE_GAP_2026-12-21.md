@@ -69,9 +69,9 @@ No policy, role, grant, migration, runtime setting or production behavior is app
 
 ## 5. Safe next increment
 
-1. Obtain Architecture/Security disposition for the intended database role and RLS trust boundary.
-2. Add disposable-PostgreSQL characterization tests using explicitly created non-owner roles, with schema/table grants separated from RLS policy effects.
-3. Test default-deny behavior as the current baseline, then add positive tenant-scoped access tests only after the policy contract is approved.
+1. **Completed in this increment:** add a disposable-PostgreSQL characterization test using a uniquely named NOLOGIN non-owner role, with schema/table privileges granted explicitly. It confirms that, with RLS enabled and no row policy, SELECT returns no rows, UPDATE/DELETE affect zero rows, INSERT is rejected, and the table owner still sees its own row. The test creates and drops only its temporary role and uses the isolated test schema.
+2. Obtain Architecture/Security disposition for the intended application database role and RLS trust boundary.
+3. Only after policy acceptance, add positive tenant-scoped access tests and negative cross-tenant tests under the exact intended non-owner role.
 4. Verify the complete TIA HTTP composition under the accepted role and exact Foundation/TIA connection topology.
 5. Keep owner/BYPASSRLS behavior and Data API restrictions distinct; do not treat RLS-enabled catalog flags as proof of tenant isolation.
 

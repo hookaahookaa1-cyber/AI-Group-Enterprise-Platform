@@ -4318,3 +4318,11 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - The source-bound gap note TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md records that the TIA business migration enables RLS on thirteen business tables and the migration ledger, while the reviewed repository contains no CREATE POLICY/FORCE RLS declarations. Current tests do not establish access behavior under a non-owner application role.
 - This is UNKNOWN / NOT ACCEPTED, not a production defect finding. Before any role, policy, grant or runtime context changes, Architecture/Security must accept the exact app role, owner/BYPASSRLS posture, tenant context lifecycle and table policy matrix.
 - Next safe increment: disposable PostgreSQL characterization under an approved non-owner role. No live database or policy changes were made; #1358 remains OPEN and Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 24.7 PR #1869 — PostgreSQL RLS non-owner default-deny characterization — 21 December 2026
+
+- Added a disposable integration test in `tests/test_tia_postgres_migrations.py` that creates a unique NOLOGIN role in the test database, grants schema/table privileges, and verifies default-deny behavior on a TIA business table with RLS enabled and no row policy.
+- The test asserts zero visible rows and zero UPDATE/DELETE effects for the non-owner role, rejected INSERT, and continued visibility for the table owner. It revokes temporary grants and drops the temporary role. The existing disposable PostgreSQL workflow already includes this migration test file.
+- This establishes a PostgreSQL semantic baseline only; it does not choose the application runtime role or approve tenant policies. No persistent grants, policies, role configuration, tenant context or runtime behavior changed.
+- Next: Architecture/Security acceptance of the intended application role and tenant policy contract. Positive tenant access and cross-tenant isolation tests remain gated on that decision. PR #1869 requires exact-head PostgreSQL Persistence Conformance and Enterprise Batch Acceptance before merge; #1358 remains OPEN and Agent Runtime NON_ACTIVATABLE.

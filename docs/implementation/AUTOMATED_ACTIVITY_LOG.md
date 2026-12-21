@@ -23006,3 +23006,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-worker-cleanup-precedence-handover-2026-12-21:826567f1a6e8bf3d12b7438a9294d7c93ba479b1 -->
+
+## 2026-12-21T17:26:08.542Z — Push to refs/heads/docs/tia-worker-cleanup-precedence-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a683cdfd3539` docs(tia): record worker cleanup error precedence
+
+<!-- activity-event:push:a683cdfd3539e4d0a262ec94ae0ac438a3bee9db -->

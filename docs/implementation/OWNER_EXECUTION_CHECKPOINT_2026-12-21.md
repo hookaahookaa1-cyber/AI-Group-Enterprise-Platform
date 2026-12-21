@@ -687,3 +687,21 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - For a gated work package, separate (a) technical choices and implementation details that can be decided under delegation, (b) safe non-activating work that can proceed now, and (c) genuinely reserved decisions or required independent security/repository reviews. Stop only the affected gated portion; do not freeze unrelated MVP progress.
 - Do not use missing department-agent responses as a generic blocker. Where an accepted decision already exists with conditions, discharge conditions within delegated technical scope and escalate only the residual reserved/professional judgment.
 - This section changes execution posture only; it does not alter W0/W1/W2 order, D02/D04/D05 dispositions, Foundation's authoritative PostgreSQL contract, Architecture/Security RLS acceptance, DB2-L gates, production gates, or activation authority. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 65. D03 shared retrieval budget and source-policy verifier regression — 21 December 2026
+
+### Merged implementation
+
+- PR #1901 merged as `6692aa2de7f6e7aa1d6124e0280a7bb9ecc554c2`: D03 automated website retrieval now requires an injected shared reservation limiter when enabled. The PostgreSQL implementation uses per-source transaction-scoped advisory locks, database time, a rolling 60-second request window and expiring concurrency leases. Reservation/release use short independent transactions; no database transaction is held open during HTTP.
+- The limiter migration `tia.website-retrieval-runtime` is isolated and was not applied. RLS is enabled on its internal table without a user-facing policy; runtime-role access remains a DB2-L/security gate. The PostgreSQL TIA composition remains disabled by default and requires explicit global enablement, a PostgreSQL shared limiter and a source allowlist. No source was activated.
+- PR #1902 merged as `d4f18d8dda85a98cea376ef88c9210a7d3cdb7e6`: D03 grant lifecycle tests now exercise the actual source-policy verifier dependency. The D03 contract workflow passed 202 tests; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger also succeeded.
+- The grant creation service already fails closed unless a callable `source_policy_verifier.verify_source_policy` independently revalidates the exact source locator, terms, license, access-policy and robots-policy references, permitted use and retrieval mode. PR #1902 replaced a placeholder test dependency with a deterministic synthetic verifier and added positive, negative-result and missing-verifier tests.
+
+### Operational gap — do not mark closed
+
+- A repository-wide source search found no concrete production `SourcePolicyVerifier` implementation; only the injected service port and test doubles are present. Therefore synthetic contract tests prove fail-closed wiring, not actual verification of live terms, licenses, access restrictions or robots policy.
+- Next bounded implementation: define and integrate a production-grade source-policy verification/evidence contract with verifiable provenance, freshness, exact source/version/scope binding, independent reviewer attribution and fail-closed unavailable/ambiguous states. Keep all tests synthetic/local. Do not introduce live external policy fetches, paid services or source activation without separate source-specific approval and security/operational gates.
+- D03 currently remains SQLite-backed while TIA's shared retrieval limiter is PostgreSQL; do not claim cross-domain atomicity. Runtime-role RLS, PostgreSQL authoritative D03 persistence, production worker composition and source-specific activation remain separate gates.
+- Main was verified at PR #1902 merge commit `d4f18d8dda85a98cea376ef88c9210a7d3cdb7e6`; the handover documentation was subsequently updated. No post-merge push workflows were returned at verification time.
+- Status unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

@@ -1277,3 +1277,33 @@ No source-specific activation, paid provider, external HTTP, production migratio
 Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
 
 Next: integrate a real production verifier behind the typed port only after its trusted evidence source and review responsibility are defined; otherwise continue independent end-to-end TIA backend work without activating retrieval.
+
+
+## Delegated D01 operational path and trusted creation — PRs #1905–#1907 (21 December 2026)
+
+The Owner clarified the operating model for this project: TIA is currently being managed and executed by the Owner and the delegated TIA execution lead. No departmental Agents, separately staffed authority owners, or independent reviewers are active. Internal technical, architectural, security-design, operational and implementation decisions within the agreed TIA vision are delegated to the execution lead; do not block engineering while waiting for unstaffed internal roles. The Owner retains decisions that require a real external person or commitment, including legal/professional judgment, paid spend, third-party accounts/credentials, external communications, and material production exposure requiring Owner action. Automated CI and self-review are engineering controls, not independent assurance. This clarification supersedes older handover wording that treated an unstaffed internal reviewer as a prerequisite for delegated engineering decisions.
+
+### Merged work
+
+- PR #1905 merged as `1d846afd7e4485af1516beaaad9425d56eb0a9de`: D04/EC-08 source bounds and canonicalization source review. It records the current 256-character Python string check, JSON payload canonicalization and SHA-256 behavior, missing UTF-8 byte bounds/closed identifier grammars, and the absence of a persisted canonicalization-version identifier. It does not turn the candidate canonicalization label into an approved production contract or close W1.
+- PR #1906 merged as `bd8a7b8971be54dbb869ca8eda781b56bfdcd91e`: D01 delegated operational disposition. It establishes project triage, UNKNOWN/CONFLICT/quarantine handling, escalation to the Owner, and the boundary between GitHub engineering work tracking and production incident/notification systems.
+- PR #1907 merged as `b96afbdeec67467eab86e2b74c71a0369927ff97`: trusted idempotent incident and internal-notification creation through the existing Platform Incident Registry and notification inbox. Main was verified at this merge commit.
+
+### D01 implementation delivered
+
+- `IncidentApplicationService.open_from_source` now creates or confirms a stable incident identity bound to source type/event identity and exact Group/Company/Business scope. It uses a dedicated `operations.incident.create` permission, preserves the trusted opener in incident history, and rejects same-identity immutable-content conflicts.
+- `InternalNotificationService.create_incident_notification` now creates or confirms a stable notification bound to the same source identity and exact scope. It uses a separate `operations.notification.create` permission and an explicitly configured role queue. A conflicting incident/source/notification payload is rejected rather than silently accepted.
+- The existing registry/inbox are reused; no parallel exception queue or new table was introduced.
+- A focused test module was added and included in the Final Enterprise Batch Acceptance workflow's shared incident-registry test step. The W1 D05 AST census baseline was explicitly updated from 201 to 203 test/reference constructor candidates for the two new trusted-service fixtures; the census workflow passed.
+- PR #1907 exact-head checks passed: Final Enterprise Batch Acceptance Tests, W1 D05 AST Audit Producer Census, TIA DB2-L AST Census and Project Activity Ledger. No PR review was requested or recorded; mergeability and checks were verified. This is delegated internal self-review plus automated CI, not independent assurance.
+- No post-merge push workflow runs were returned at verification time.
+
+### Remaining boundaries
+
+- The new permission IDs are source-level service contracts. No production permission-catalogue activation, role assignment or live Foundation grant is established.
+- SQLite remains a reference/development/test implementation. This does not establish PostgreSQL authoritative incident/inbox persistence or production service composition.
+- A configured role queue does not imply that a human is staffed, receives an external alert, or acknowledges it. There is no staffed on-call rota, response SLA or external notification transport.
+- No production activation, deployment, live external retrieval, paid provider, credential issuance or external communication occurred.
+- D01 trusted creation is now implemented at the service boundary, but runtime wiring from TIA UNKNOWN/quarantine events into these services, durable PostgreSQL persistence, and end-to-end restart/recovery evidence remain future implementation work.
+
+Statuses remain unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. Continue the TIA MVP/backend and AI Group integration path; do not divert to dashboard work.

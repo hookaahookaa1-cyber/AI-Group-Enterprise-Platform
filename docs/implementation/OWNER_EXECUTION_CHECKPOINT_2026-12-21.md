@@ -735,3 +735,49 @@ PR #1903 and PR #1904 applicable checks passed: D03 Research Integration Contrac
 - No source activation, external HTTP, paid provider, production migration, deployment or credential change occurred.
 - D03 remains SQLite-backed; TIA PostgreSQL shared retrieval budgets are separate and do not provide cross-domain atomicity. Runtime-role RLS, PostgreSQL authoritative D03 persistence, production worker composition and pilot activation remain separate gates.
 - Status unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 67. Owner delegation clarification and D01 trusted operational creation — 21 December 2026
+
+### Operating authority — supersedes conflicting older wording
+
+The Owner has explicitly confirmed that the current project is managed by the Owner and the delegated TIA execution lead; there are no active departmental Agents, separately staffed authority owners or independent reviewers. The execution lead is authorized to decide and implement internal technical, architectural, security-design, operational and programming matters within the agreed project vision. Absence of an unstaffed internal role or independent reviewer is not a blocker for such work. Automated tests and the execution lead's self-review are engineering controls only; they must not be described as independent assurance.
+
+The Owner retains decisions requiring a real external person or commitment, including qualified legal/professional judgment, paid spend, third-party provider/account/credential commitments, external communications, and material production exposure that requires Owner action. Present any such decision to the Owner with plain-language options, recommendation, consequences and risks; continue unaffected internal work.
+
+This section supersedes earlier checkpoint wording that treated an independent departmental/security reviewer as a prerequisite for internal delegated engineering. It does not authorize impersonating a human, claiming a non-existent review, bypassing repository controls or claiming production readiness without the relevant evidence.
+
+### Merged PRs and exact evidence
+
+- **PR #1905** — merged as `1d846afd7e4485af1516beaaad9425d56eb0a9de`. D04/EC-08 source-bounds and canonicalization review only; it records source facts and gaps without approving a production canonicalization contract.
+- **PR #1906** — merged as `bd8a7b8971be54dbb869ca8eda781b56bfdcd91e`. D01 delegated operational disposition for UNKNOWN, conflict, quarantine, severity triage and Owner escalation.
+- **PR #1907** — merged as `b96afbdeec67467eab86e2b74c71a0369927ff97`. Adds trusted idempotent incident and internal-notification creation through existing services.
+
+PR #1907 exact-head CI passed:
+- Final Enterprise Batch Acceptance Tests.
+- W1 D05 AST Audit Producer Census (including the explicitly reviewed 201 → 203 test/reference constructor-candidate baseline change).
+- TIA DB2-L AST Census.
+- Project Activity Ledger.
+
+Main was verified at `b96afbdeec67467eab86e2b74c71a0369927ff97`. No post-merge push workflow runs were returned at verification time. PR reviews were empty; no independent reviewer is staffed or required for this delegated internal change.
+
+### D01 trusted service boundary delivered
+
+- `IncidentApplicationService.open_from_source`: dedicated `operations.incident.create` permission; trusted actor; complete exact Group/Company/Business scope; deterministic identity from source type/event and scope; create-or-confirm semantics; immutable-content conflict rejection; trusted opener recorded in incident event history.
+- `InternalNotificationService.create_incident_notification`: dedicated `operations.notification.create` permission; trusted actor; complete exact scope; deterministic source identity shared with the incident; explicitly configured role queue; bounded notification type; idempotent create-or-confirm; immutable-content conflict rejection.
+- Existing Platform Incident Registry and internal notification inbox are reused. No parallel queue or new table was added.
+- Focused tests cover successful creation, idempotent replay, changed-content conflicts, permission denial, incomplete scope, configured-queue rejection, and actor attribution. The focused test module is wired into the Final Enterprise Batch Acceptance workflow.
+
+### Remaining engineering work — continue without artificial approval waits
+
+1. Wire TIA UNKNOWN/quarantine/reconciliation outcomes to the trusted incident and notification application services, preserving the exact source identity and scope.
+2. Add failure-injection and restart/recovery tests for incident creation succeeding while notification creation fails, then replaying safely with the same source identity.
+3. Establish the PostgreSQL authoritative implementation and transaction/atomicity contract before claiming production durability; SQLite remains reference/test only.
+4. Add a real runtime composition path and source-level permission catalogue/authorization wiring. New permission identifiers do not prove active production catalogue entries or grants.
+5. Do not treat configured role queues as staffed recipients, external alert delivery, human acknowledgement or an on-call rota. No external notification provider or SLA is configured.
+
+### Non-claims and status
+
+No source was activated, no live external HTTP or paid provider was used, no credentials or deployments were changed, and no production activation occurred. The merged D01 work is a trusted application-service capability on the existing SQLite reference stores; it is not PostgreSQL production persistence or full operational readiness.
+
+W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. TIA MVP/backend and AI Group integration remain the priority; no dashboard diversion.

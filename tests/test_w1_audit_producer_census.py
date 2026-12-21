@@ -300,9 +300,13 @@ def test_service():
         # and authorization boundaries remained unchanged.
         # 199 -> 200: PR #1801 replaced an object.__new__ D03 fixture with a
         # normally constructed ResearchIntelligenceApplicationService, adding
-        # one legitimate test-side constructor candidate. No automatic baseline
-        # increments are permitted; each future delta must be inspected and explained.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 200)
+        # one legitimate test-side constructor candidate.
+        # 200 -> 201: PR #1814 replaced a synthetic D03 grant-read lambda with a
+        # normally constructed ResearchIntelligenceApplicationService in the
+        # PostgreSQL TIA journey, adding one legitimate test-side candidate.
+        # No automatic baseline increments are permitted; each future delta
+        # must be inspected and explained.
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 201)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

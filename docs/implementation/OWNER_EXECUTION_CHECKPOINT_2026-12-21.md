@@ -383,3 +383,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - **Current verified engineering state:** worker-only PostgreSQL runtime is implemented and tested through synthetic governed task execution, routed model invocation, quota accounting, ambiguous-outcome quarantine, quota denial before adapter entry, opt-in Foundation audit relay delivery, lost-ack exact read-back recovery and incomplete-readback quarantine.
 - **Not authorized / not accepted:** live model/provider activation, paid usage, real credentials, external data transfer/effects, worker scheduling or production process activation, deployment/release, and production readiness. Runtime remains `NON_ACTIVATABLE`. EC-08 ToolBroker typed audit remains gated by D01/D04/D05/Foundation/Architecture-Security acceptance. #1358/#455/#521 and related AI Group foundations remain open/gated.
 - Next strategic work must reconcile this engineering baseline against the authoritative W1/DB2-L production-readiness gates and prepare a bounded Owner review; do not infer acceptance from CI or synthetic PostgreSQL integration tests.
+
+
+
+## 35. PR #1854 merged — composed relay source-ACK loss recovery — 21 December 2026
+
+- **PR #1854 merged** as `d1b647f0cd6d6589733d2bab6976a3779aa5389c`.
+- Supplements PR #1851's Foundation append-acknowledgement-loss scenario with a distinct failure point: Foundation append-or-confirm commits the immutable event, then a PostgreSQL trigger injects failure in the TIA source outbox ACK transaction.
+- The integration verifies both source rows remain `PENDING` with their exact worker actor frozen, while the two Foundation events are already durable. After the injected failure is removed and the runtime/relay is reconstructed, exact event-ID read-back delivers both source ACKs.
+- Recovery creates no duplicate Foundation event, performs no second model invocation, and does not resolve the already-frozen actor again. Runtime remains `NON_ACTIVATABLE`.
+- The first test run exposed a PL/pgSQL trigger-body quoting issue; the corrected run exposed that the test's Foundation read Unit-of-Work had to be explicitly committed before exact lookup. Both were fixed in test code only.
+- Exact corrected-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50819754597`; Final Enterprise Batch Acceptance `50819754554`; TIA DB2-L AST Census `50819754537`; Project Activity Ledger pull-request run `50819754485` and push run `50819741049`.
+- No live provider/model, real credentials, external network/effect, ToolBroker, scheduler or production worker process is used. This does not change FND-079 D01/D02 operational acceptance or authorize production activation.
+- **Current next strategic step remains:** reconcile the verified PostgreSQL runtime and relay engineering baseline against W1/DB2-L and AI Group production-readiness gates (#1358/#455/#521), then prepare an Owner-reviewed activation proposal only after remaining operational and domain-owner decisions are accepted.

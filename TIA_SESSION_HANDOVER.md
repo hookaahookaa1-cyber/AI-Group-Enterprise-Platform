@@ -1167,3 +1167,11 @@ PR #1883 merged as `7dffa1ae7f4363ddc003e55478d53b1b5710d59a`. Test-only failure
 This is generic runner cancellation/finally coverage, not proof of concrete driver/provider cancellation, cross-store rollback, deployed signal handling, or production resource ownership. Factory cleanup of partially acquired resources remains the factory's responsibility if it fails before returning a runtime; the runner cannot close an object it never received. The caller-owned `PostgreSQLTIAAgentRuntime` must not gain a misleading close method that closes injected shared resources.
 
 Resume from Owner checkpoint Section 56, `TIA_AGENT_QUICK_START.md`, and the DB2-L transaction ownership review addendum for PR #1883. Continue only non-activating lifecycle/failure evidence. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE. Do not change EC-08 typed audit or the RLS runtime-role contract before their explicit Foundation and Architecture/Security gates.
+
+
+
+## Latest TIA continuation — PR #1885 merged (21 December 2026)
+
+PR #1885 merged as `826567f1a6e8bf3d12b7438a9294d7c93ba479b1`. The worker loop now preserves an active batch exception or `asyncio.CancelledError` when `close()` also raises an ordinary exception, logging cleanup failure separately. A cleanup-only failure on normal shutdown still propagates. Exact-head Portable Runtime/OCI build, TIA Agent Runtime Tests, Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 Census and Project Activity Ledger all succeeded.
+
+This does not prove successful resource release when close fails. Keep operational recovery and resource-owner responsibility explicit. Resume from Owner checkpoint Section 57 and the DB2-L review addendum for PR #1885. Next bounded increment: test that a cleanup-only close failure is surfaced on normal shutdown. No production PostgreSQL factory or activation is authorized. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

@@ -19489,3 +19489,14 @@
 - `0995c1f52552` test(tia): avoid timestamp-order assumptions in usage events
 
 <!-- activity-event:push:0995c1f525522db75f631d60e4bfd60fa774fa96 -->
+
+## 2026-12-21T13:50:08.672Z — PR #1841 closed: docs(tia): checkpoint PostgreSQL governed worker integration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e35f48ca6fe0df3f91cb31a76c4bd9e725ac5b2f
+- Base: main
+- Merged: true
+- Merge commit: ddf7ebf1326dccbd6258d91c64c9bf2705613f07
+
+<!-- activity-event:pull_request:closed:5953220522:e35f48ca6fe0df3f91cb31a76c4bd9e725ac5b2f -->

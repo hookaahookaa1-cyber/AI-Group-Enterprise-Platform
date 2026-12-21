@@ -26854,3 +26854,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5961732538:4910b445a8b4c4463bcd3d92f8dbaae33bac32c1 -->
+
+## 2026-12-21T21:55:29.883Z — Push to refs/heads/feat/tia-reconciliation-incident-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2634cf104b2` fix(tia): correct incident projector package exports
+
+<!-- activity-event:push:d2634cf104b2e9764a093c9312bfa94b0790e4d0 -->

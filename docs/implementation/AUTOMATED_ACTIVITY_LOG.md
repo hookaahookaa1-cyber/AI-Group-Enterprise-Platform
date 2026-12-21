@@ -24153,3 +24153,11 @@
 - `a7c534b358e1` test(tia): cover D03 transport scope expiry and rate enforcement
 
 <!-- activity-event:push:a7c534b358e12cc248305093701a7b769e0e9c89 -->
+
+## 2026-12-21T19:29:23.150Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2564a88ff47f` test(tia): keep parser adapter rejection behind valid typed grant
+
+<!-- activity-event:push:2564a88ff47fbc37ccf35111ebe8ed0f126b3af8 -->

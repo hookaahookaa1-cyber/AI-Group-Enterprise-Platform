@@ -22933,3 +22933,11 @@
 - `de8f63937177` docs(tia): record worker cancellation cleanup evidence (#1884)
 
 <!-- activity-event:push:de8f63937177f412ffec0369f1d6a5511a2ce046 -->
+
+## 2026-12-21T17:24:46.893Z — Git ref create: branch fix/tia-worker-cleanup-error-precedence-2026-12-21
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:fix/tia-worker-cleanup-error-precedence-2026-12-21:de8f63937177f412ffec0369f1d6a5511a2ce046 -->

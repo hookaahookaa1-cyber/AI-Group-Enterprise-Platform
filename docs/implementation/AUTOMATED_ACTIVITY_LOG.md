@@ -24401,3 +24401,11 @@
 - `8feb47e9b155` test(tia): assert HTTP website URL is rejected by D03 authority before transport
 
 <!-- activity-event:push:8feb47e9b1555c7d4077434af05edf868ec9ee16 -->
+
+## 2026-12-21T19:33:07.162Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `146da07817c7` fix(tia): reject encoded traversal on every authorized redirect hop
+
+<!-- activity-event:push:146da07817c73b238feb501e32f7564f78eb62cd -->

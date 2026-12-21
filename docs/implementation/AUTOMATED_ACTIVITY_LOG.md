@@ -805,3 +805,11 @@
 - `5e81dcb7be34` feat(platform): add PostgreSQL notification inbox adapter
 
 <!-- activity-event:push:5e81dcb7be34d25ee885f3194ea4ba456133308d -->
+
+## 2026-12-21T22:49:43.242Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53b076bb38b4` fix(platform): use multiline SQL literal for inbox lookup
+
+<!-- activity-event:push:53b076bb38b4afe574c0ca04e978ad3b2be579cf -->

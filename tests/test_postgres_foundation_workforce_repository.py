@@ -1,5 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """PostgreSQL Foundation workforce write repository and cross-store UoW tests."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 import os
 import sqlite3
 import time

@@ -52,9 +52,8 @@ from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewS
 from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
-from group_operating_systems.research.retrieval_policy import (
-    RetrievalAuthorizationDisposition, evaluate_source_retrieval_authorization,
-)
+from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from tia.research_integration.authorized_http import authorize_grant_for_http_fetch
 
 TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"
 from tia.research_integration.contracts import ResearchReadOutcome
@@ -717,7 +716,7 @@ class TIAApplication:
                 )
                 if grant is None:
                     return RetrievalAuthorizationDisposition.DENIED
-                return evaluate_source_retrieval_authorization(
+                return authorize_grant_for_http_fetch(
                     grant,
                     source_id=source_id,
                     source_version=source_version,
@@ -725,6 +724,7 @@ class TIAApplication:
                     purpose=TIA_WEBSITE_INSPECTION_PURPOSE,
                     request_url=counterparty.website_url,
                     now=datetime.now(timezone.utc).isoformat(),
+                    rate_limit_per_minute=10,
                 )
 
             records = self.website_inspection.inspect(

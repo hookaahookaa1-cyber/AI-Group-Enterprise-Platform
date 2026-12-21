@@ -443,6 +443,29 @@ class ResearchIntelligenceApplicationService:
             grant_prefix == source_prefix or grant_prefix.startswith(source_prefix + "/")
         ):
             raise ResearchServiceError("Grant path boundary must remain within the approved D03 source locator path")
+        policy_verifier = getattr(self.source_policy_verifier, "verify_source_policy", None)
+        if not callable(policy_verifier):
+            raise ResearchServiceError(
+                "D03 source policy verifier is required to revalidate retrieval policy at grant creation"
+            )
+        try:
+            policy_verified = policy_verifier(
+                source.source_locator,
+                terms_ref=source.terms_ref,
+                license_ref=source.license_ref,
+                access_policy_ref=source.access_policy_ref,
+                robots_policy_ref=source.robots_policy_ref,
+                permitted_use=source.permitted_use,
+                retrieval_mode=source.retrieval_mode,
+            )
+        except Exception as exc:
+            raise ResearchServiceError(
+                "D03 source terms, license, access and robots policy revalidation failed"
+            ) from exc
+        if policy_verified is not True:
+            raise ResearchServiceError(
+                "D03 source terms, license, access and robots policy are not currently verified"
+            )
         with self.transaction_context():
             saved = self.repository.create_retrieval_grant(grant)
             self.audit_sink.record_research_event(

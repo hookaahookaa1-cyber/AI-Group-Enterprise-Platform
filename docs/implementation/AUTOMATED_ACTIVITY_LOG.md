@@ -845,3 +845,11 @@
 - `cd7f8f96ba79` refactor(platform): type notification inbox repository port
 
 <!-- activity-event:push:cd7f8f96ba791c3b94689027c94187e75e9f6c56 -->
+
+## 2026-12-21T22:51:39.360Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4c6070b3027d` feat(platform): export PostgreSQL incident and inbox adapters
+
+<!-- activity-event:push:4c6070b3027d98b2bac141a9f6060e3c5ea535be -->

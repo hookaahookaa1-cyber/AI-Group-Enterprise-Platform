@@ -1175,3 +1175,11 @@ Resume from Owner checkpoint Section 56, `TIA_AGENT_QUICK_START.md`, and the DB2
 PR #1885 merged as `826567f1a6e8bf3d12b7438a9294d7c93ba479b1`. The worker loop now preserves an active batch exception or `asyncio.CancelledError` when `close()` also raises an ordinary exception, logging cleanup failure separately. A cleanup-only failure on normal shutdown still propagates. Exact-head Portable Runtime/OCI build, TIA Agent Runtime Tests, Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 Census and Project Activity Ledger all succeeded.
 
 This does not prove successful resource release when close fails. Keep operational recovery and resource-owner responsibility explicit. Resume from Owner checkpoint Section 57 and the DB2-L review addendum for PR #1885. Next bounded increment: test that a cleanup-only close failure is surfaced on normal shutdown. No production PostgreSQL factory or activation is authorized. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+
+## Latest TIA continuation — PR #1887 merged (21 December 2026)
+
+PR #1887 merged as `08f5346f7a977114a7f12e7755c0b41c758b2e8b`. Test-only coverage proves a managed-runtime `close()` exception propagates when the worker loop has no earlier failure. Together with PR #1885, both error-precedence branches are now characterized: preserve primary batch failure/cancellation, and surface cleanup-only failure. Exact-head TIA Portable Runtime/OCI build, DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
+
+Resume from Owner checkpoint Section 58 and the DB2-L review addendum for PR #1887. Next: inspect factory construction failure and resource acquisition boundaries without adding a production factory or pretending the runner can clean resources it never received. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

@@ -21859,3 +21859,12 @@
 - Merge commit: 371f9e897f0cd9e5e750b53b69e56a76a5e3e935
 
 <!-- activity-event:pull_request:closed:5955071482:fc582056ffae57d7ab5fa32b66a49228f395ecc1 -->
+
+## 2026-12-21T15:28:43.509Z — Push to refs/heads/main: 2 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc582056ffae` test(tia): characterize RLS default-deny across all business tables
+- `371f9e897f0c` Merge pull request #1872 from hookaahookaa1-cyber/test/tia-rls-default-deny-all-business-tables-20261221
+
+<!-- activity-event:push:371f9e897f0cd9e5e750b53b69e56a76a5e3e935 -->

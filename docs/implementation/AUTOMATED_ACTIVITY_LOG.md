@@ -19880,3 +19880,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50817202790:1:success -->
+
+## 2026-12-21T14:02:54.600Z — Push to refs/heads/tia/postgres-quota-denial-integration-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ba68a1919f4b` test(tia): assert absence of quota reservation with typed not-found
+
+<!-- activity-event:push:ba68a1919f4b6748c66d200060abcf8081d49376 -->

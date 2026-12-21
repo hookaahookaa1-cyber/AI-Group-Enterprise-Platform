@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from group_foundation.models import Scope
 
@@ -134,6 +134,32 @@ def _parse_origin(value: str):
         return None
 
 
+
+def _normalized_retrieval_path(path: str) -> str | None:
+    """Decode safe path escapes once and reject traversal/encoded separators.
+
+    The authorization prefix is enforced by the origin server, which may
+    interpret percent-encoded path bytes differently from the raw URL string.
+    Compare one decoded representation and reject ambiguous/double-encoded
+    paths before an authorization can be granted.
+    """
+    if not isinstance(path, str) or not path.startswith("/") or "\\\\" in path:
+        return None
+    try:
+        decoded = unquote(path, errors="strict")
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if (
+        "\\\\" in decoded
+        or "%" in decoded
+        or any(ord(char) < 32 or ord(char) == 127 for char in decoded)
+        or decoded.count("/") != path.count("/")
+        or any(segment in {".", ".."} for segment in decoded.split("/"))
+    ):
+        return None
+    return decoded
+
+
 def evaluate_source_retrieval_authorization(
     grant: SourceRetrievalAuthorizationGrant,
     *,
@@ -194,12 +220,12 @@ def evaluate_source_retrieval_authorization(
         return RetrievalAuthorizationDisposition.DENIED
     if allowed_origin is None:
         return RetrievalAuthorizationDisposition.DENIED
-    path = parsed_url.path or "/"
-    prefix = grant.path_prefix
-    if (
-        requested != allowed_origin
-        or not (path == prefix.rstrip("/") or path.startswith(prefix.rstrip("/") + "/"))
-    ):
+    path = _normalized_retrieval_path(parsed_url.path or "/")
+    prefix = _normalized_retrieval_path(grant.path_prefix)
+    if path is None or prefix is None or requested != allowed_origin:
+        return RetrievalAuthorizationDisposition.DENIED
+    prefix_base = prefix.rstrip("/")
+    if not (path == prefix_base or path.startswith(prefix_base + "/")):
         return RetrievalAuthorizationDisposition.DENIED
     if parsed_url.query or parsed_url.fragment:
         return RetrievalAuthorizationDisposition.DENIED

@@ -25130,3 +25130,11 @@
 - `ac595d38887d` test(tia): explicitly activate synthetic retrieval sources in fixtures
 
 <!-- activity-event:push:ac595d38887d4e91dca28a90f43b450f0b4b0a2c -->
+
+## 2026-12-21T19:44:47.660Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4fa51763f845` test(tia): enable only synthetic SRC-TEST in broker fixture
+
+<!-- activity-event:push:4fa51763f845c39629c4ae9331d96cbb946639a7 -->

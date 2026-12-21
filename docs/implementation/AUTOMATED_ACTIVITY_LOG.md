@@ -18297,3 +18297,11 @@
 - `0ba06980cb7a` docs(tia): prepare EC-08 owner decision brief
 
 <!-- activity-event:push:0ba06980cb7a2a83301e9b044429fc9833ca1e50 -->
+
+## 2026-12-21T04:54:47.330Z — Push to refs/heads/tia/ec08-owner-decision-brief-candidates: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c6ed682018cd` docs(tia): refresh checkpoint after PR 1823 and decision brief
+
+<!-- activity-event:push:c6ed682018cd00a74ce4a4508b38d30d767262ba -->

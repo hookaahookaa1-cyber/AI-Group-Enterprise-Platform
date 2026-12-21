@@ -36,6 +36,10 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
             cur.execute(Path("db/migrations/tia/0017_create_tia_agent_claim_intents.sql").read_text())
             cur.execute(Path("db/migrations/tia/0018_create_tia_agent_claim_supervisors.sql").read_text())
+            cur.execute("""CREATE TABLE group_agent_task_reservations (
+                task_id TEXT PRIMARY KEY, employee_id TEXT NOT NULL, group_id TEXT NOT NULL,
+                status TEXT NOT NULL, updated_at TEXT NOT NULL
+            )""")
         cls.connection.commit()
         cls.store = PostgreSQLAgentTaskStore(cls.connection, lease_seconds=20, max_attempts=2)
         cls.now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
@@ -56,13 +60,14 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_claim_intents CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS group_agent_task_reservations CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation()")
         cls.connection.commit()
         cls.connection.close()
 
     def setUp(self):
         with self.connection.cursor() as cur:
-            cur.execute("TRUNCATE tia_agent_claim_supervisors,tia_agent_claim_intents,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
+            cur.execute("TRUNCATE group_agent_task_reservations,tia_agent_claim_supervisors,tia_agent_claim_intents,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
         self.connection.commit()
         self.store.configure_workforce_candidate_resolution(None, required=False)
 
@@ -99,10 +104,22 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
                 inner_self.connection = connection
 
             def reserve_task_slot(inner_self, *, employee_id, task_id, scope, updated_at):
-                return employee_id == "EMP-SUPERVISOR"
+                inner_self.connection.execute(
+                    """INSERT INTO group_agent_task_reservations
+                       (task_id,employee_id,group_id,status,updated_at)
+                       VALUES (%s,%s,%s,'reserved',%s)
+                       ON CONFLICT(task_id) DO UPDATE SET employee_id=EXCLUDED.employee_id,
+                         group_id=EXCLUDED.group_id,status='reserved',updated_at=EXCLUDED.updated_at""",
+                    (task_id, employee_id, scope.group_id, updated_at),
+                )
+                return True
 
             def release_task_slot(inner_self, task_id, *, updated_at):
-                return None
+                inner_self.connection.execute(
+                    """UPDATE group_agent_task_reservations SET status='released',updated_at=%s
+                       WHERE task_id=%s AND status='reserved'""",
+                    (updated_at, task_id),
+                )
 
         class Resolver:
             def __init__(inner_self, connection):

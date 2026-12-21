@@ -192,3 +192,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Cached READ_ONLY replay is included as a distinct source row/observation only with distinguishable identity. It does not resolve an earlier terminal append ambiguity. The policy interaction when that earlier append remains UNKNOWN must be settled within D01/D02 operational controls before activation.
 - **Next safe work:** update the D02 decision ledger and implementation traceability, then perform dependency-safe source mapping and prepare the Foundation / Architecture-Security API acceptance package. Do not implement an adapter, schema, concrete identity or runtime gate until its independent contract prerequisites are accepted.
 - #521, #1358 and #455 remain OPEN / gated. No production activation, live retrieval/provider use, paid usage, external transfer, credentials, deployment or production-readiness claim is authorized.
+
+
+## 17. PR #1829 merge and EC-08 source mapping continuation — 21 December 2026
+
+- **PR #1829 merged** as `0360a1d1763a00e9c4a990e1cb6190b217c47d5f`. Its exact head `f01a7a59b9bf386a353091e6cb6f836820a2e795` passed Final Enterprise Batch Acceptance run `50732613323` and Project Activity Ledger run `50732613309`; both completed successfully before merge.
+- Owner approval of all nine EC-08 D02 dispositions is now recorded in `TIA-DEC-2026-12-21-05_EC08_D02_Owner_Selection.md`.
+- The selected EC-08 v1 immutable source rows are: destination-fence unavailable; invocation-ledger fence unavailable; stale-lease denial; cached READ_ONLY `idempotent_replay` observation; `started`; trusted `not_executed_before_provider`; `outcome_unknown`; and `completed`.
+- Generic pre-entry validation denials and invocation claim-conflict/reconciliation branches are explicitly deferred; do not synthesize Foundation audit events for them.
+- The source transition mapping and current non-conformance are documented in the EC-08 proposal and dependency ledger. Current TIA sink remains legacy: `None` return, fresh UUID per append, legacy `append_audit`, collapsed scope key and free-form reason. No typed PostgreSQL end-to-end path is proven.
+- **Next:** close D04 final event projection/provenance/bounds, D05 actor/effect/scope/witness, D01 UNKNOWN operational ownership/release and Foundation + Architecture/Security typed PostgreSQL API/primary read-back/UoW/failure semantics. Then and only then implement the single Foundation-backed adapter and WP-B/WP-C/WP-D tests.
+- No new event identity algorithm, schema, adapter, runtime gate, permission, provider, credential, retention, export, production deployment or activation is approved. #521, #1358 and #455 remain OPEN / gated.

@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.13 — TIA backend/runtime continuity checkpoint (2026-12-21)
+**Version:** 4.14 — TIA backend/runtime and RLS characterization checkpoint (2026-12-21)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at checkpoint:** `f17c0d3c9acca762ac7a27f46270775a0935ae10` (2026-12-21; PR #1818 merged; see latest checkpoint for live verification)
-**Latest application-code/test baseline:** `f17c0d3c9acca762ac7a27f46270775a0935ae10` (PR #1818 PostgreSQL usage-guard target-bound lifecycle conformance; no production runtime activation)
+**Current main HEAD at checkpoint:** `371f9e897f0cd9e5e750b53b69e56a76a5e3e935` (2026-12-21; PR #1872 merged; see latest checkpoint for live verification)
+**Latest application-code/test baseline:** `371f9e897f0cd9e5e750b53b69e56a76a5e3e935` (PR #1872 RLS all-table disposable PostgreSQL characterization; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)

@@ -1,5 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """HTTP acceptance tests for authenticated TIA trade-request routes."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 from contextlib import contextmanager
 import sqlite3
 from decimal import Decimal

@@ -17,6 +17,8 @@ from queue import Empty, Queue
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 
+from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval
+
 from .url_policy import (
     UnsafeWebsiteURLError,
     WebsiteFetchLimits,
@@ -198,18 +200,42 @@ class PinnedWebsiteHTTPFetcher:
         finally:
             connection.close()
 
-    def fetch(self, url: str) -> WebsiteFetchResponse:
+    def fetch(
+        self, url: str, *, authorization: AuthorizedHTTPRetrieval | None = None,
+    ) -> WebsiteFetchResponse:
+        if authorization is not None:
+            if not isinstance(authorization, AuthorizedHTTPRetrieval):
+                raise WebsiteFetchError("typed D03 HTTP retrieval authorization is required")
+            if not authorization.allows_url(url):
+                raise UnsafeWebsiteURLError("requested URL is outside the exact D03 origin/path grant")
+            if (
+                self.limits.timeout_seconds > authorization.timeout_seconds
+                or self.limits.max_response_bytes > authorization.max_response_bytes
+            ):
+                raise WebsiteFetchError("fetcher limits exceed the authorized D03 profile")
         requested = url
         current = url
         redirects: list[str] = []
         connected_ip = ""
-        deadline = time.monotonic() + self.limits.timeout_seconds
-        for hop in range(self.limits.max_redirects + 1):
+        timeout_seconds = min(
+            self.limits.timeout_seconds,
+            authorization.timeout_seconds if authorization is not None else self.limits.timeout_seconds,
+        )
+        max_redirects = min(
+            self.limits.max_redirects,
+            authorization.max_redirects if authorization is not None else self.limits.max_redirects,
+        )
+        deadline = time.monotonic() + timeout_seconds
+        for hop in range(max_redirects + 1):
             if time.monotonic() >= deadline:
                 raise WebsiteFetchError("website fetch exceeded its time limit")
             resolver = lambda host: self._resolve(host, deadline)
             current = validate_public_website_url(current, resolver)
+            if authorization is not None and not authorization.allows_url(current):
+                raise UnsafeWebsiteURLError("redirect escaped the exact D03 origin/path grant")
             parsed = urlsplit(current)
+            if authorization is not None and parsed.scheme != "https":
+                raise UnsafeWebsiteURLError("D03 automated retrieval requires HTTPS")
             try:
                 literal = ipaddress.ip_address(parsed.hostname or "")
                 addresses = (str(literal),)
@@ -227,19 +253,25 @@ class PinnedWebsiteHTTPFetcher:
                 location = headers.get("location")
                 if not location:
                     raise WebsiteFetchError("redirect response has no Location header")
-                if hop >= self.limits.max_redirects:
+                if hop >= max_redirects:
                     raise UnsafeWebsiteURLError("redirect limit exceeded")
                 destination = urljoin(current, location)
                 # Validate before following; next loop resolves and pins that hop.
                 validate_public_website_url(destination, resolver)
+                if authorization is not None and not authorization.allows_url(destination):
+                    raise UnsafeWebsiteURLError("redirect escaped the exact D03 origin/path grant")
                 redirects.append(destination)
                 current = destination
                 continue
             if status != 200:
                 raise WebsiteFetchError(f"website returned HTTP status {status}")
             content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
-            if content_type not in {"text/html", "application/xhtml+xml"}:
-                raise WebsiteFetchError("website response is not HTML")
+            allowed_content_types = (
+                authorization.allowed_content_types
+                if authorization is not None else ("text/html", "application/xhtml+xml")
+            )
+            if content_type not in allowed_content_types:
+                raise WebsiteFetchError("website response content type is not authorized")
             if headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
                 raise WebsiteFetchError("compressed website responses are not accepted")
             return WebsiteFetchResponse(

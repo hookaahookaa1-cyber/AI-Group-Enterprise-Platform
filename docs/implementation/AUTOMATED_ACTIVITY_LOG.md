@@ -25792,3 +25792,11 @@
 - `3eb2127e3dd9` feat(d03): version policy-attested retrieval grants as contract v2
 
 <!-- activity-event:push:3eb2127e3dd9a80a15ead7aade5ccb202525db93 -->
+
+## 2026-12-21T20:54:26.718Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f991b185af91` test(d03): reject boolean and mismatched policy verification receipts
+
+<!-- activity-event:push:f991b185af9136efc1b3ab19be84204c91a87745 -->

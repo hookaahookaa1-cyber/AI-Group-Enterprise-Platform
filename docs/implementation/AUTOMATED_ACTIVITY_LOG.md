@@ -700,3 +700,14 @@
 - `0a8c9834b293` test(tia): require scope enumeration port contract
 
 <!-- activity-event:push:0a8c9834b29346bd75138643ed7850735dd05c31 -->
+
+## 2026-12-21T22:43:26.675Z — PR #1918 opened: feat(tia): run recovery in the existing Foundation-scoped worker loop
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0a8c9834b29346bd75138643ed7850735dd05c31
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5962504921:0a8c9834b29346bd75138643ed7850735dd05c31 -->

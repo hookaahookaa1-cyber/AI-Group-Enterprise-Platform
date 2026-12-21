@@ -26006,3 +26006,14 @@
 - `682e44668dd5` test(tia): correct D03 source approval metadata fixture
 
 <!-- activity-event:push:682e44668dd53f3ab8fffde353f18cc715894b4b -->
+
+## 2026-12-21T21:01:44.714Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 682e44668dd53f3ab8fffde353f18cc715894b4b
+- Base: main
+- Merged: false
+- Merge commit: bf33fd94849a43473a5f08775c4fb75ac79845c5
+
+<!-- activity-event:pull_request:synchronize:5960720235:682e44668dd53f3ab8fffde353f18cc715894b4b -->

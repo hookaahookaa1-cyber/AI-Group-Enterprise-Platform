@@ -25090,3 +25090,11 @@
 - `23b881b35531` test(tia): explicitly activate synthetic source for private DNS rejection test
 
 <!-- activity-event:push:23b881b3553177eee52749d64eaca5b26661e327 -->
+
+## 2026-12-21T19:44:26.955Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d47bcd5afa13` test(tia): explicitly activate synthetic retrieval sources in fixtures
+
+<!-- activity-event:push:d47bcd5afa1332510d0722c9d879768c3218c7cc -->

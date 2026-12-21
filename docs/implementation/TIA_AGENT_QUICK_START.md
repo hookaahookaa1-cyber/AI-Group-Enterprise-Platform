@@ -280,3 +280,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Review confirms bounded TIA transaction ownership and the specific #1877–#1879 COMMIT-loss evidence while separating those tests from cross-store Foundation delivery and independent failure-domain acceptance.
 - Newly explicit operational gaps: managed worker `close()` lifecycle is missing from the model-only composition; FND-079 delivery scheduling/alert/escalation is not established; terminal quarantine has no authorized resolution workflow; backup/restore and RPO/RTO are not evidenced.
 - No code/runtime/schema/security/production behavior changed. W0 remains ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## Latest worker lifecycle update — PR #1881 (21 December 2026)
+
+- PR #1881 merged: `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`.
+- Worker runner now best-effort cleans up invalid direct-loop runtime compositions, awaits asynchronous close, and logs cleanup failure without masking the original contract error.
+- Exact-head Portable Runtime (including OCI build), TIA Agent Runtime, Enterprise Batch Acceptance, Census and Project Activity Ledger checks succeeded.
+- No PostgreSQL managed factory, connection ownership, schema, role, credential or activation behavior was introduced. Runtime remains NON_ACTIVATABLE; #1358/#455 remain OPEN/GATED.

@@ -25672,3 +25672,11 @@
 - `ac8383f55c45` feat(d03): require exact fresh policy receipts for source and grant
 
 <!-- activity-event:push:ac8383f55c45941539c5a15bda6fddb78aaa4319 -->
+
+## 2026-12-21T20:51:54.622Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `118948bb1790` test(d03): return typed source policy evidence from verifier
+
+<!-- activity-event:push:118948bb179080b675351770a04a04b8769160a8 -->

@@ -38,6 +38,37 @@ def authorization(*, source_id="SRC-PINNED-TEST", path_prefix="/public", expires
 
 class PinnedWebsiteHTTPTests(unittest.TestCase):
 
+    def test_d03_transport_requires_global_and_source_specific_activation(self):
+        policy = authorization(source_id="SRC-GATE-TEST")
+        calls = []
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            calls.append(url) or (200, {"content-type": "text/html"}, b"ok")
+        )
+        with self.assertRaisesRegex(WebsiteFetchError, "typed D03 authorization"):
+            fetcher.fetch("https://example.com/public/item")
+        with self.assertRaisesRegex(WebsiteFetchError, "activation gate is disabled"):
+            fetcher.fetch("https://example.com/public/item", authorization=policy)
+        self.assertEqual(calls, [])
+
+        source_not_activated = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-OTHER"},
+        )
+        source_not_activated._request_once = fetcher._request_once
+        with self.assertRaisesRegex(WebsiteFetchError, "no explicit automated retrieval activation"):
+            source_not_activated.fetch("https://example.com/public/item", authorization=policy)
+        self.assertEqual(calls, [])
+
+        activated = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-GATE-TEST"},
+        )
+        activated._request_once = fetcher._request_once
+        response = activated.fetch("https://example.com/public/item", authorization=policy)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(calls, ["https://example.com/public/item"])
+
     def test_d03_authorization_round_trips_through_json_compatible_payload(self):
         policy = authorization(source_id="SRC-PAYLOAD-TEST")
         restored = AuthorizedHTTPRetrieval.from_payload(policy.to_payload())
@@ -57,7 +88,10 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         self.assertTrue(policy.allows_url("https://example.com/public/item"))
 
     def test_d03_redirect_cannot_escape_approved_path_boundary(self):
-        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-REDIRECT-TEST"},
+        )
         calls = []
         fetcher._request_once = lambda url, ip, *, deadline: (
             calls.append(url) or (302, {"location": "/private/item"}, b"")
@@ -70,7 +104,10 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         self.assertEqual(calls, ["https://example.com/public/start"])
 
     def test_d03_authorization_expiry_is_rechecked_at_transport_entry(self):
-        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-EXPIRED-TEST"},
+        )
         calls = []
         fetcher._request_once = lambda url, ip, *, deadline: (
             calls.append(url) or (200, {"content-type": "text/html"}, b"ok")
@@ -85,7 +122,10 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         self.assertEqual(calls, [])
 
     def test_d03_per_source_rate_limit_is_enforced_before_network_call(self):
-        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-RATE-TEST"},
+        )
         calls = []
         fetcher._request_once = lambda url, ip, *, deadline: (
             calls.append(url) or (200, {"content-type": "text/html"}, b"ok")
@@ -109,7 +149,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
             return 200, {"content-type": "text/html; charset=utf-8"}, b"<html>ok</html>"
 
         fetcher._request_once = request_once
-        result = fetcher.fetch("https://example.com")
+        result = fetcher._fetch("https://example.com")
         self.assertEqual(result.final_url, "https://example.com/about")
         self.assertEqual(result.redirect_chain, ("https://example.com/about",))
         self.assertEqual(result.connected_ip, PUBLIC_IP)
@@ -132,7 +172,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
 
         fetcher._request_once = request_once
         with self.assertRaises(UnsafeWebsiteURLError):
-            fetcher.fetch("https://example.com")
+            fetcher._fetch("https://example.com")
         self.assertEqual(len(calls), 1)
 
     def test_redirect_count_is_bounded(self):
@@ -144,7 +184,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
             302, {"location": "/next"}, b"",
         )
         with self.assertRaises(UnsafeWebsiteURLError):
-            fetcher.fetch("https://example.com")
+            fetcher._fetch("https://example.com")
 
     def test_dns_rebinding_between_validation_and_pin_fails_closed(self):
         answers = iter(((PUBLIC_IP,), ("10.0.0.7",)))
@@ -153,7 +193,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         requests = []
         fetcher._request_once = lambda url, ip, *, deadline: requests.append((url, ip))
         with self.assertRaises(UnsafeWebsiteURLError):
-            fetcher.fetch("https://example.com")
+            fetcher._fetch("https://example.com")
         self.assertEqual(requests, [])
 
     def test_public_https_fetch_uses_verified_public_address(self):
@@ -163,7 +203,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
             requests.append((url, ip))
             or (200, {"content-type": "text/html"}, b"<html>public</html>")
         )
-        response = fetcher.fetch("https://example.com")
+        response = fetcher._fetch("https://example.com")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.connected_ip, PUBLIC_IP)
         self.assertEqual(requests, [("https://example.com/", PUBLIC_IP)])
@@ -178,7 +218,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
             limits=WebsiteFetchLimits(timeout_seconds=0.01),
         )
         with self.assertRaises(WebsiteFetchError):
-            fetcher.fetch("https://example.com")
+            fetcher._fetch("https://example.com")
 
     @patch("tia.website_intelligence.pinned_http._PinnedHTTPSConnection")
     def test_response_body_is_bounded_even_without_content_length(self, connection_type):

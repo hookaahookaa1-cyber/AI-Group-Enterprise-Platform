@@ -25074,3 +25074,11 @@
 - `8968939a2880` fix(tia): close unauthenticated direct HTTP fetch bypass
 
 <!-- activity-event:push:8968939a2880eb795caf43255e74e3a9ff37256a -->
+
+## 2026-12-21T19:43:55.905Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fde4c12b2e92` test(tia): prove automated HTTP remains disabled until explicit source activation
+
+<!-- activity-event:push:fde4c12b2e92857b6f3098b2fc58104c63851e31 -->

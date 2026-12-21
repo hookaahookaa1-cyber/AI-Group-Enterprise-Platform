@@ -62,6 +62,7 @@ def build_tia_agent_runtime(
     secret_gateway: TIASecretGateway | None = None,
     agent_capability_repository=None,
     allow_initial_alternate_claims: bool = False,
+    incident_projection_recovery_runner=None,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
@@ -128,6 +129,7 @@ def build_tia_agent_runtime(
     )
     worker = TIAAgentTaskWorker(
         store, authorizer=authorizer, executor=executor,
+        incident_projection_recovery_runner=incident_projection_recovery_runner,
     )
     broker = ToolBroker(
         tool_registry, tool_adapters,

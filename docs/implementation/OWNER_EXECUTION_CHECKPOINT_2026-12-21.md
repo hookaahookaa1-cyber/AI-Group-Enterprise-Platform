@@ -223,3 +223,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Existing D04 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 disposition is APPROVE-WITH-CONDITIONS for exact actor/effect rows. Neither is generalized to schema/API/production acceptance.
 - D01 UNKNOWN operational ownership/queue/escalation/recovery remains unaccepted. Foundation has a provider-neutral typed contract but no PostgreSQL implementation of `FoundationAuditAppendPort`; the legacy TIA sink remains non-conformant.
 - **Next:** submit the package for accountable D04/D05/D01 and Foundation/Architecture-Security review. Until accepted, do not implement adapter, schema or runtime gate. #521, #1358 and #455 remain OPEN / gated.
+
+
+## 19. PR #1831 merged — EC-08 cross-domain acceptance package baseline — 21 December 2026
+
+- **PR #1831 merged** as `efe982a1701f6b7e34d24248ccec7b24d525844b`. Exact-head Final Enterprise Batch Acceptance run `50733236103` and Project Activity Ledger run `50733235884` both completed successfully.
+- Canonical package is now on main: `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`.
+- Package is an engineering handoff only. It carries forward D04 ACCEPT-WITH-CONDITIONS and D05 APPROVE-WITH-CONDITIONS without broadening them; lists D01 UNKNOWN operational decisions requiring accountable disposition; and specifies Foundation + Architecture/Security acceptance evidence for authoritative PostgreSQL typed append, exact lookup/completeness, transaction ownership, recovery, restore and failure-domain behavior.
+- No accountable D01/D04/D05/Foundation/Architecture-Security acceptance has been inferred from PR merge or CI success.
+- **Current hard gate:** do not implement EC-08 Foundation adapter, schema or ToolBroker runtime gate until the required domain owners accept their respective items and Foundation + Architecture/Security accept the concrete PostgreSQL contract. No parallel audit journal/table.
+- No live provider, credential, paid usage, external transfer, deployment, production activation or production readiness is authorized. #521, #1358 and #455 remain OPEN / gated.
+- **Next execution:** use the package as the agenda for explicit domain-owner acceptance. Once those decisions are recorded, translate only accepted decisions into a single Foundation-backed PostgreSQL implementation and its failure/recovery conformance suite.

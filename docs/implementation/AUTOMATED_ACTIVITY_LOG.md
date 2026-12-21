@@ -26088,3 +26088,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50898858588:1:success -->
+
+## 2026-12-21T21:06:41.305Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b15bf0bc7508` feat(d03): require typed source policy attestation for retrieval grants (#1903)
+
+<!-- activity-event:push:b15bf0bc75088f84728b7b4ffbd985e6f7a4df63 -->

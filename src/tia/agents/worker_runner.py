@@ -89,7 +89,21 @@ async def run_worker_loop(
                     await asyncio.wait_for(stop_event.wait(), timeout=poll_seconds)
                 except asyncio.TimeoutError:
                     pass
-    finally:
+    except BaseException:
+        # Preserve the primary batch failure or cancellation. Cleanup failures
+        # are observable, but must not replace the exception already in flight.
+        try:
+            result = close()
+            if inspect.isawaitable(result):
+                await result
+        except Exception:
+            logger.error(
+                "worker runtime cleanup failed while handling a primary error",
+                extra={"event": "tia.worker.runtime.cleanup_failed", "outcome": "error"},
+                exc_info=True,
+            )
+        raise
+    else:
         result = close()
         if inspect.isawaitable(result):
             await result

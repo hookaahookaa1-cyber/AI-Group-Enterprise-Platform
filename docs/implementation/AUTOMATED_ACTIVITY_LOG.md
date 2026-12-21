@@ -1101,3 +1101,11 @@
 - `f9017bec6a92` test(tia): reject unmapped incident notification queues
 
 <!-- activity-event:push:f9017bec6a9288228a9d551a8260d7832018f40b -->
+
+## 2026-12-21T23:08:26.089Z — Push to refs/heads/feat/tia-postgres-incident-projection-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a12ffb51c4b1` docs(tia): clarify exact recovery worker identity requirement
+
+<!-- activity-event:push:a12ffb51c4b1afecbc7f0ebd38e74d9549283cfb -->

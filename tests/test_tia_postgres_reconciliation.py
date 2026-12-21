@@ -63,6 +63,9 @@ class CommitAckLossConnection:
     def transaction(self):
         return CommitAckLossTransaction(self.connection, self)
 
+    def __getattr__(self, name):
+        return getattr(self.connection, name)
+
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLTIAReconciliationTests(unittest.TestCase):
@@ -234,6 +237,38 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         with self.connection.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM tia_reconciliation_audit_outbox WHERE case_id=%s", ("CASE-A",))
             self.assertEqual(cur.fetchone()[0], 1)
+
+
+    def test_audit_outbox_ack_commit_loss_is_confirmed_without_redelivery(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+        asyncio.run(self.store.settle_both(
+            case, self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT),
+            actor_role_id="tia.agent.research",
+        ))
+        pending = self.store.pending_audit_outbox()
+        self.assertEqual(len(pending), 1)
+        event_id = pending[0]["event_id"]
+        delivered_at = datetime.now(timezone.utc)
+
+        uncertain_connection = CommitAckLossConnection(self.connection)
+        uncertain_store = PostgreSQLTIAReconciliationStore(
+            uncertain_connection,
+            invocation_ledger=PostgreSQLTIAToolInvocationLedger(uncertain_connection),
+            usage_guard=PostgreSQLProviderUsageGuard(uncertain_connection),
+        )
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            uncertain_store.acknowledge_audit_outbox(event_id, delivered_at=delivered_at)
+
+        # The source ACK committed despite the lost response; it is no longer pending.
+        self.assertEqual(self.store.pending_audit_outbox(), ())
+        self.assertEqual(self.store.audit_outbox_health(), (0, 1, None))
+
+        # Repeating the exact source ACK is a harmless no-op, not a second delivery.
+        uncertain_store.acknowledge_audit_outbox(event_id, delivered_at=delivered_at)
+        self.assertEqual(self.store.audit_outbox_health(), (0, 1, None))
 
     def test_confirmed_non_execution_releases_usage_and_sets_explicit_invocation_state(self):
         self.seed_invocation()

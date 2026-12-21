@@ -32,6 +32,9 @@ class FakeWorkforcePort:
     def has_active_assignment(self, employee_id, *, scope, allowed_role_ids):
         raise AssertionError("read only when a task is claimed")
 
+    def list_active_business_scopes(self, employee_id, *, role_id):
+        raise AssertionError("read only when recovery is invoked")
+
     def refresh_read_model(self):
         return None
 

@@ -18874,3 +18874,14 @@
 - `19e492ad0bd2` docs(tia): record merged EC-08 cross-domain acceptance package (#1832)
 
 <!-- activity-event:push:19e492ad0bd2efea012104eff002d2ca5f299d85 -->
+
+## 2026-12-21T13:21:48.652Z — PR #1832 closed: docs(tia): checkpoint EC-08 cross-domain package merge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 664aabfdef4c6bde98ee7b49e8b031581f8d30c0
+- Base: main
+- Merged: true
+- Merge commit: 19e492ad0bd2efea012104eff002d2ca5f299d85
+
+<!-- activity-event:pull_request:closed:5945576422:664aabfdef4c6bde98ee7b49e8b031581f8d30c0 -->

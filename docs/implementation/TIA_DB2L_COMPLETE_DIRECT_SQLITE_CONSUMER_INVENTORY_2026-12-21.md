@@ -145,3 +145,19 @@ A disposable PostgreSQL test now confirms default-deny behavior for a temporary 
 - Exact-head PostgreSQL Persistence Conformance `50839041257`: **586 passed**; Final Enterprise Batch Acceptance `50839041279`, DB2-L AST Census `50839041287`, and Project Activity Ledger PR/push runs `50839041197` / `50839014042`: SUCCESS.
 - PR #1874 merged as `b1d4e75bb046dbf8542a8705d33cf8f93f711054`. Test-only: no production ledger behavior, schema, migration, runtime or provider behavior changed.
 - This supplements the existing model-usage audit outbox and task-store commit-ack recovery tests; it does not close the full DB2-L runtime recovery gate or authorize activation.
+
+
+## 12. PR #1877 — PostgreSQL Tool Invocation COMMIT-acknowledgement loss — 21 December 2026
+
+- Added two deterministic test-only post-COMMIT acknowledgement-loss cases in `tests/test_tia_postgres_tool_invocation_ledger.py`.
+- A committed first claim is read back as exactly one durable `started` invocation; a same-identity retry is blocked.
+- A committed completion retains its cached result; only explicit completed-result replay returns it, and the ordinary claim path remains blocked.
+- PR #1877 merged as `ae4100c5043443bed682c62adee77e3cd6e93f3f`. Exact-head PostgreSQL Persistence Conformance: **588 passed**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger: SUCCESS.
+- Test-only; no production behavior, schema, migration, runtime or provider behavior changed.
+
+## 13. PR #1878 — coordinated PostgreSQL reconciliation COMMIT-acknowledgement loss — 21 December 2026
+
+- Added deterministic test-only post-COMMIT acknowledgement-loss coverage to `tests/test_tia_postgres_reconciliation.py`.
+- The test proves the reconciliation case, provider usage reservation, tool invocation status and TIA audit outbox event commit atomically on the exact shared connection. Exact read-back confirms one event; replaying the identical decision/evidence returns the existing result without a duplicate.
+- PR #1878 merged as `9431cd8ec9d6d5124e4926c157b607c25e4c7e7c`. Exact-head PostgreSQL Persistence Conformance: **589 passed**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger: SUCCESS.
+- This closes only the tested acknowledgement-loss characterization for this transaction. It does not close cross-store Foundation delivery, EC-08 typed audit, RLS app-role acceptance, complete runtime composition, DB2-L #1358 or production readiness.

@@ -26,6 +26,7 @@ from .innovation_intake import (
 )
 from .retrieval_policy import (
     PolicyVerification, RetrievalAuthorizationDisposition,
+    SourcePolicyVerificationReceipt, SourcePolicyVerifier,
     SourceRetrievalAuthorizationGrant, evaluate_source_retrieval_authorization,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
@@ -37,6 +38,7 @@ __all__=[
     "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict",
     "PolicyVerification", "RetrievalAuthorizationDisposition",
+    "SourcePolicyVerificationReceipt", "SourcePolicyVerifier",
     "SourceRetrievalAuthorizationGrant", "evaluate_source_retrieval_authorization",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",

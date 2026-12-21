@@ -1069,3 +1069,11 @@
 - `6a06f90247de` test(tia): verify shared Foundation authorization bindings
 
 <!-- activity-event:push:6a06f90247de261fd6ed111642136c21225211b3 -->
+
+## 2026-12-21T23:06:24.469Z — Push to refs/heads/feat/tia-postgres-incident-projection-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f04d02fa6b99` fix(tia): enforce projection Foundation bindings at runtime
+
+<!-- activity-event:push:f04d02fa6b995297af9457831b1fc639b4671003 -->

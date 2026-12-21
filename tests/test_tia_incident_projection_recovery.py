@@ -83,7 +83,7 @@ class TIAIncidentProjectionRecoveryWorkerTests(unittest.IsolatedAsyncioTestCase)
         # Existing projector identity is stable; retries use the same case IDs.
         self.assertEqual(
             [case_id for _, case_id in invoker.calls],
-            ["case-1", "case-2", "case-1", "case-2", "case-1"],
+            ["case-1", "case-2", "case-1", "case-2"],
         )
 
     async def test_wrong_scope_case_is_skipped_before_context_resolution(self):

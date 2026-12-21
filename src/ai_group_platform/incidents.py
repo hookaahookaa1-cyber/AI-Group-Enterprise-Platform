@@ -148,6 +148,7 @@ class SQLiteIncidentRegistry:
         self, *, business_id: str, service_id: str, fingerprint: str,
         severity: IncidentSeverity, reason_code: str, incident_id: str | None = None,
         occurred_at: datetime | None = None, commit: bool = True,
+        actor_id: str = "SYSTEM",
     ) -> tuple[Incident, bool]:
         for name, value in (("business_id", business_id), ("service_id", service_id)):
             if not isinstance(value, str) or not value.strip() or len(value) > 128:
@@ -160,6 +161,8 @@ class SQLiteIncidentRegistry:
         identifier = incident_id or f"INC-{uuid4().hex}"
         if not isinstance(identifier, str) or not identifier.strip() or len(identifier) > 128:
             raise ValueError("incident_id must be non-empty text <=128 characters")
+        if not isinstance(actor_id, str) or not actor_id.strip() or len(actor_id) > 128:
+            raise ValueError("actor_id is required")
         instant = self._timestamp(occurred_at).isoformat()
         if commit and self.db.in_transaction:
             raise RuntimeError("incident creation cannot start inside an active transaction")
@@ -186,7 +189,7 @@ class SQLiteIncidentRegistry:
             )
             self.db.execute(
                 "INSERT INTO platform_incident_events VALUES (?,?,?,?,?,?)",
-                (f"IE-{uuid4().hex}", identifier, "SYSTEM", "OPENED", code, instant),
+                (f"IE-{uuid4().hex}", identifier, actor_id, "OPENED", code, instant),
             )
             row = self.db.execute(
                 "SELECT * FROM platform_incidents WHERE incident_id=?", (identifier,),

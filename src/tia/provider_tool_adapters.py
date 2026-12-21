@@ -190,7 +190,7 @@ def serialize_website_url(url: str, authorization=None) -> dict[str, object]:
         )
     if not authorization.allows_url(url):
         raise GovernedProviderAdapterError("Website URL is outside the exact D03 grant")
-    return {"website_url": url, "retrieval_authorization": authorization}
+    return {"website_url": url, "retrieval_authorization": authorization.to_payload()}
 
 
 def _assert_provider_eligible(registration: ProviderRegistration, required_capability: str) -> None:
@@ -457,9 +457,14 @@ class _WebsiteInspectionToolAdapter(_ProviderUsageAdapter):
         _assert_provider_eligible(self.registration, "public_website_inspection")
         website_url = _website_url_from_payload(payload)
         from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval
-        retrieval_authorization = payload.get("retrieval_authorization")
-        if not isinstance(retrieval_authorization, AuthorizedHTTPRetrieval):
-            raise GovernedProviderAdapterError("ToolBroker payload lacks typed D03 transport authorization")
+        try:
+            retrieval_authorization = AuthorizedHTTPRetrieval.from_payload(
+                payload.get("retrieval_authorization")
+            )
+        except (TypeError, ValueError, KeyError) as exc:
+            raise GovernedProviderAdapterError(
+                "ToolBroker payload lacks valid typed D03 transport authorization"
+            ) from exc
         if (
             retrieval_authorization.scope.group_id != scope.group_id
             or retrieval_authorization.scope.company_id != scope.company_id

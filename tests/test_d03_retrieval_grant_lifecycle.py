@@ -413,12 +413,13 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
                 actor(), self.grant(license_ref="license://other"), correlation_id="wrong-policy",
             )
 
-    def test_unverified_policy_cannot_be_persisted(self):
-        with self.assertRaisesRegex(ResearchServiceError, "must be VERIFIED"):
-            self.service.create_source_retrieval_grant(
-                actor(), self.grant(robots_verification=PolicyVerification.UNKNOWN),
-                correlation_id="unknown-policy",
-            )
+    def test_caller_supplied_policy_status_is_not_authoritative(self):
+        created = self.service.create_source_retrieval_grant(
+            actor(), self.grant(robots_verification=PolicyVerification.UNKNOWN),
+            correlation_id="caller-status-not-authoritative",
+        )
+        self.assertEqual(created.robots_verification, PolicyVerification.VERIFIED)
+        self.assertEqual(created.policy_verification_ref, "policy-verification:SRC-1")
 
     def test_missing_lifecycle_permissions_fail_closed(self):
         self.service.retrieval_grant_permission_refs = None

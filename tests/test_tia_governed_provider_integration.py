@@ -163,7 +163,9 @@ def broker_for(registry, *, accepted=True, website_fetcher=None, usage_audit_sin
         registry, usage_executor=GovernedProviderExecutor(guard),
         usage_bindings=bindings, usage_audit_sink=(usage_audit_sink or audit),
         reconciliation_case_store=reconciliation_store,
-        website_fetcher=website_fetcher,
+        website_fetcher=website_fetcher or PinnedWebsiteHTTPFetcher(
+            automated_retrieval_enabled=True, activated_source_ids={"SRC-TEST"},
+        ),
     )
     broker = ToolBroker(
         ToolRegistry(specs), adapters,
@@ -436,7 +438,10 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-parser", provider, "public_website_inspection")
-        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("93.184.216.34",))
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("93.184.216.34",), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-TEST"},
+        )
         fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>bounded public content</html>",
         )
@@ -521,7 +526,10 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-parser", provider, "public_website_inspection")
-        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("127.0.0.1",))
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("127.0.0.1",), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-TEST"},
+        )
         fetcher._request_once = lambda url, ip, *, deadline: self.fail(
             "unsafe destinations must be rejected before connecting"
         )

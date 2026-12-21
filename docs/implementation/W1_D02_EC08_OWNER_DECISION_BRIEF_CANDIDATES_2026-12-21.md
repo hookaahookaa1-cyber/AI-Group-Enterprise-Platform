@@ -52,3 +52,17 @@ This brief is not approval. The following must be explicit before code changes:
 No event identity algorithm, schema, migration, API, runtime behavior, permission, credential, provider, retention, export, paid usage, external transfer, deployment or production activation is authorized by this brief. It does not close #521, #1358 or #455.
 
 **Disposition: RECOMMENDATIONS FOR OWNER REVIEW ONLY — NOT SELECTED / NOT ACCEPTED.**
+
+
+## Source clarification — cached READ_ONLY replay after terminal append ambiguity
+
+**Evidence checked against the current ToolBroker source and existing tests; this section records behavior, not a D02 selection.**
+
+- The ToolBroker records the invocation-ledger claim before attempting the `started` audit append. If that append call raises, the claim remains `started`; the adapter/secret gateway are not entered, and a same-identity retry is blocked pending reconciliation. This is consistent with the existing A3 claim-retention record.
+- After an adapter returns successfully, the broker completes the invocation-ledger row before attempting the terminal `completed` audit append. The EC-12 integration probe models append-then-raise: the operation remains `completed`, the adapter was called once, and the caller sees the terminal audit failure.
+- The same probe then invokes the same READ_ONLY identity again. Current behavior returns the cached result without a second adapter call, while attempting a separate `idempotent_replay` audit record. Thus "never replay after terminal append UNKNOWN" must not be read as "never serve an already-completed cached READ_ONLY result"; the source currently distinguishes cached-result reuse from repeating the adapter effect.
+- This cached-result path does not resolve the earlier `completed` append ambiguity. Nor does the test prove that the later `idempotent_replay` append is durably committed: it uses a fake sink. The earlier terminal event still needs exact identity/read-back recovery.
+- The current source order also means a successful return from the legacy sink is not authoritative COMMITTED proof: `ToolAuditSink.record_attempt` returns `None`. The proposed start gate therefore remains a future typed-contract requirement, not a property proven by the current implementation.
+
+**Decision implication for Owner review:** keep three cases distinct: (a) start append ambiguity before adapter entry; (b) terminal append ambiguity after an operation has completed; and (c) later retrieval of a cached READ_ONLY result. D02/D01 must explicitly decide whether case (c) is permitted while the prior terminal append remains unresolved and how its own observation is identified. Until selected, do not change current runtime semantics or claim that cached replay resolves audit state.
+

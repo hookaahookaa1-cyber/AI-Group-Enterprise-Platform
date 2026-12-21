@@ -54,6 +54,7 @@ def grant(**overrides):
         license_ref="license://registry/v1",
         access_policy_ref="access://registry/v1",
         robots_policy_ref="robots://registry/v1",
+        policy_verification_ref="policy-verification://synthetic",
         approval_ref="approval-1",
         approved_by="reviewer-1",
         approved_at="2026-12-10T10:00:00Z",

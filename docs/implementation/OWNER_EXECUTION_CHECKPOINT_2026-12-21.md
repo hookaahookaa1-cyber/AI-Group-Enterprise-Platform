@@ -412,3 +412,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - It distinguishes Implemented/Tested from Designed/Conditional, Operationally Accepted and Production Ready; explicitly states FND-079 model-usage audit relay is not the EC-08 ToolBroker typed-audit contract.
 - Recommended order: complete DB2-L inventory; close Foundation/EC-08 domain contracts; close workload identity; define operational recovery; close model-provider trust; run end-to-end acceptance; then prepare a bounded Owner review proposal.
 - No live provider, paid usage, real credentials, external transfer/effects, scheduler, deployment, production release or production acceptance is authorized. Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 38. PR #1860 merged — current-main DB2-L runtime reconciliation — 21 December 2026
+
+- **PR #1860 merged** as `7987a72b1d010bf8b4398fab1f4d9fd67dd6761e`.
+- Updated three dated DB2-L evidence documents with a current-main addendum: the Agent Runtime Composition Matrix, the DB2-L Current-main Delta Reconciliation, and the Direct SQLite Agent Module Classification.
+- Corrected the historical statement that no PostgreSQL Agent Runtime composition root exists: a bounded model-only, non-activatable PostgreSQL worker runtime is now IMPLEMENTED / TESTED. The addendum clearly distinguishes it from the complete #1358 runtime and does not overwrite the historical source snapshots.
+- Recorded exclusions and remaining gaps: ToolBroker/EC-08, tool invocation and secret gateway, reconciliation/overrun composition, managed production worker factory/close lifecycle, trusted production credential issuer/verifier, independent Foundation/TIA failure domains, hosted backup/restore/RPO/RTO, and deployment/activation.
+- Exact-head documentation checks succeeded: Final Enterprise Batch Acceptance `50820804706`; Project Activity Ledger pull-request run `50820804707` and push run `50820782369`.
+- W1/#521, DB2-L/#1358, TIA production/#455, model routing/#417 and AI Group engine/#510 remain OPEN / GATED. Runtime remains `NON_ACTIVATABLE`; no production activation or deployment is authorized.

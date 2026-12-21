@@ -19337,3 +19337,14 @@
 - `a3172da5c726` test(tia): close caller-owned PostgreSQL read unit of work
 
 <!-- activity-event:push:a3172da5c7264a5f21b61bd068f02de6c007ce93 -->
+
+## 2026-12-21T13:46:18.222Z — PR #1839 synchronize: test(tia): exercise composed PostgreSQL worker lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a3172da5c7264a5f21b61bd068f02de6c007ce93
+- Base: main
+- Merged: false
+- Merge commit: 1542e7c28f05c2ef6217b210dd008086b4fec6ad
+
+<!-- activity-event:pull_request:synchronize:5953159426:a3172da5c7264a5f21b61bd068f02de6c007ce93 -->

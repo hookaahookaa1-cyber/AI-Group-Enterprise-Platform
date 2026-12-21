@@ -204,7 +204,7 @@ def build_authorized_http_retrieval(
         scope=grant.scope,
         grant_id=grant.grant_id,
         purpose=purpose,
-        origin=grant.origin,
+        origin=f"{urlsplit(grant.origin).scheme}://{urlsplit(grant.origin).netloc}",
         path_prefix=grant.path_prefix,
         expires_at=grant.expires_at,
         timeout_seconds=profile.TIMEOUT_SECONDS,

@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1834 PostgreSQL worker runtime merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1836 model-usage relay composition merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `6d5e877ee20f6638f4a0ff255e9179b68cab0479`  
+**Verified main HEAD:** `6974a4a51e340d3578eac5e5b5bf077d479e5507`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -264,3 +264,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head checks all succeeded: TIA Agent Runtime Tests `50812543807`; Final Enterprise Batch Acceptance `50812543812`; TIA DB2-L AST Census `50812543869`; W1 D05 AST Audit Producer Census `50812543890`; Project Activity Ledger `50812543721`.
 - **Important limitations:** runtime status remains `NON_ACTIVATABLE`; model-usage audit outbox delivery is not composed; ToolBroker/tools/secret gateway/ToolAuditSink are absent. EC-08 remains a hard gate for ToolBroker. This work is not end-to-end PostgreSQL behavioral integration, operational acceptance, production activation or production readiness.
 - **Next safe step:** design a separately bounded model-usage outbox delivery composition against the already-existing Foundation model-usage audit contract, including failure/recovery tests and exact transaction boundaries. Keep it distinct from EC-08 ToolBroker audit. Then extend PostgreSQL worker integration tests with real disposable PostgreSQL persistence and governed task claim/completion using synthetic Foundation ports. No deployment/activation absent separate Owner approval.
+
+
+## 24. PR #1836 merged — opt-in PostgreSQL model-usage audit relay — 21 December 2026
+
+- **PR #1836 merged** as `6974a4a51e340d3578eac5e5b5bf077d479e5507`.
+- The worker-only PostgreSQL composition now optionally accepts a preconstructed Foundation audit repository on a distinct authoritative connection and composes the existing `PostgreSQLModelUsageAuditOutboxRelay` with `FoundationModelUsageActorResolver`.
+- This is the existing FND-079 model-usage outbox path. It uses the existing append-or-confirm/quarantine relay and does not create a parallel audit store. It is distinct from the unresolved EC-08 ToolBroker `FoundationAuditAppendPort` integration.
+- PR #1836 exact-head TIA Agent Runtime Tests, Final Enterprise Batch Acceptance, TIA DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger all succeeded.
+- **Coverage correction:** review after merge found that the new `tests/test_tia_postgres_runtime_composition.py` file was not yet included in either the focused TIA Agent Runtime test command or the disposable PostgreSQL conformance workflow. Therefore PR #1836's passing checks did not execute that newly added test module or its opt-in relay-construction cases. This is a test-discovery gap, not a claimed test pass.
+- Follow-up PR #1837 adds the test module to the focused agent workflow and the disposable PostgreSQL workflow, including the new composition test in the latter. Until that CI wiring is merged and passes, treat the new composition tests as authored but not CI-verified.
+- Runtime remains `NON_ACTIVATABLE`; no worker loop, provider activation, external side effect, production release or production readiness is authorized. EC-08 remains a hard ToolBroker gate.

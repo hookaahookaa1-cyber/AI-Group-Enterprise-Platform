@@ -24698,3 +24698,11 @@
 - Merge commit: e4602a2ffea000715e31ae1b93b39d7d5753179e
 
 <!-- activity-event:pull_request:synchronize:5959293351:f51a0afc5b030fc91049311eb67068e079676a95 -->
+
+## 2026-12-21T19:35:51.188Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a24ad37ab803` feat(tia): require D03 source policy and grant reads in PostgreSQL composition
+
+<!-- activity-event:push:a24ad37ab8030517191517cc8540943d1d9cba5d -->

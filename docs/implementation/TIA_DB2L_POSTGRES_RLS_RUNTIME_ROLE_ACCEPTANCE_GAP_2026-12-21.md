@@ -1,0 +1,84 @@
+# TIA DB2-L — PostgreSQL RLS and Runtime Database-Role Acceptance Gap
+
+**Snapshot:** 21 December 2026  
+**Verified main baseline:** f30686b5d7afb76aa2667ad4f6a66e0fb6568973  
+**Scope:** Static source and test review only. No database connection or production role inspection was performed.
+
+## 1. Executive finding
+
+The TIA business migration plan enables PostgreSQL Row-Level Security (RLS) on the thirteen TIA business tables and the shared schema-migration ledger. The source then verifies only that PostgreSQL reports RLS as enabled. The bounded repository search found no CREATE POLICY or FORCE ROW LEVEL SECURITY declarations.
+
+The current evidence therefore establishes **RLS enabled**, but does not establish the effective authorization behavior of the production TIA application role, a tenant-context propagation mechanism, or database-enforced tenant isolation. This is an acceptance gap, not proof that the current deployment is defective: the application may intentionally use a trusted owner/BYPASSRLS connection while the Data API is denied by default. That deployment role and trust model are not proven by the source reviewed.
+
+## 2. Source evidence
+
+### 2.1 Migration behavior
+
+src/tia/postgres_migrations.py::TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS:
+- executes ALTER TABLE ... ENABLE ROW LEVEL SECURITY for thirteen TIA business tables;
+- also enables RLS on ai_group_schema_migrations;
+- verifies each table's pg_class.relrowsecurity flag;
+- does not declare row policies, FORCE ROW LEVEL SECURITY, or verify the set of pg_policies.
+
+The migration plan applies this security component after the business repository migrations. It remains explicit and opt-in; repository construction does not run it.
+
+### 2.2 Test behavior
+
+tests/test_tia_postgres_migrations.py::test_ordered_plan_applies_verifies_and_is_idempotent:
+- applies the complete ordered migration plan;
+- verifies it;
+- reapplies it to prove idempotency;
+- checks that RLS is enabled on the expected fourteen relations;
+- checks that Agent Runtime tables are absent.
+
+The test does not create a non-owner application role, grant it schema/table privileges, issue SELECT/INSERT under that role, verify default-deny behavior, or verify tenant-specific row policies. The disposable workflow's PostgreSQL service is not evidence of the production runtime role.
+
+### 2.3 Runtime composition behavior
+
+src/tia/postgres_runtime.py::build_postgres_tia_composition:
+- requires a caller-managed PostgreSQL connection;
+- requires the supplied Foundation repository to retain the exact same connection object;
+- constructs all TIA business repositories on that connection;
+- does not validate the database role, issue SET ROLE, establish a tenant/session GUC, or install a database policy context.
+
+The repositories apply Business-scoped predicates in their own SQL methods. Those predicates are application query behavior and are not a substitute for accepted database RLS policies.
+
+## 3. PostgreSQL security semantics and the unresolved decision
+
+For a table with RLS enabled and no applicable policy, ordinary roles subject to RLS receive default-deny behavior. Table owners normally bypass RLS unless FORCE ROW LEVEL SECURITY is enabled; superusers and roles with BYPASSRLS also bypass it.
+
+Therefore two materially different runtime outcomes remain possible:
+1. A non-owner, non-BYPASSRLS runtime role may be unable to read or write the TIA tables until explicit policies and tenant context are provided.
+2. An owner/BYPASSRLS runtime role may operate successfully, but RLS is not enforcing row-level tenant isolation for that role.
+
+The current source does not identify which outcome is intended or used in a real deployment. Do not infer either outcome from the disposable CI tests.
+
+## 4. Required Architecture/Security acceptance inputs
+
+Before changing database policy or runtime role behavior, accept and record:
+- exact production application database role(s), ownership and BYPASSRLS attributes;
+- whether the application intentionally uses an owner/service role or a least-privilege non-owner role;
+- the authoritative source and lifecycle of Group/Company/Business tenant context;
+- whether tenant context is transaction-local and how it is cleared on connection reuse;
+- the policy predicates and table-by-table read/write matrix;
+- whether FORCE ROW LEVEL SECURITY is required and how migrations/maintenance operate under it;
+- treatment of background workers, migrations, health checks, Foundation/TIA shared connection, and privileged administrative operations;
+- negative cross-tenant tests and positive same-tenant tests under the exact non-owner runtime role.
+
+No policy, role, grant, migration, runtime setting or production behavior is approved by this gap note.
+
+## 5. Safe next increment
+
+1. Obtain Architecture/Security disposition for the intended database role and RLS trust boundary.
+2. Add disposable-PostgreSQL characterization tests using explicitly created non-owner roles, with schema/table grants separated from RLS policy effects.
+3. Test default-deny behavior as the current baseline, then add positive tenant-scoped access tests only after the policy contract is approved.
+4. Verify the complete TIA HTTP composition under the accepted role and exact Foundation/TIA connection topology.
+5. Keep owner/BYPASSRLS behavior and Data API restrictions distinct; do not treat RLS-enabled catalog flags as proof of tenant isolation.
+
+## 6. Non-claims and status
+
+- No production database was inspected.
+- No application database role, credential, grant, policy, tenant GUC or live data was accessed.
+- No runtime or schema behavior changed.
+- The twelve business-domain repository conformance suites remain useful for repository-port behavior, but do not close this RLS/runtime-role gate.
+- The complete PostgreSQL Agent Runtime remains NON_ACTIVATABLE; EC-08 typed audit, W1/Foundation, DB2-L reachability, hosted recovery and production release gates remain open.

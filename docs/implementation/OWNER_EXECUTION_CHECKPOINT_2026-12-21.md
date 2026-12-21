@@ -213,3 +213,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Existing D04 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 disposition is APPROVE-WITH-CONDITIONS for exact actor/effect rows. Neither is generalized to schema/API/production acceptance.
 - D01 UNKNOWN operational ownership/queue/escalation/recovery remains unaccepted. Foundation has a provider-neutral typed contract but no PostgreSQL implementation of `FoundationAuditAppendPort`; the legacy TIA sink remains non-conformant.
 - **Next:** submit the package for accountable D04/D05/D01 and Foundation/Architecture-Security review. Until those gates are accepted, do not implement an adapter, schema or runtime gate. #521, #1358 and #455 remain OPEN / gated.
+
+
+## 18. PR #1830 merge and cross-domain acceptance continuation — 21 December 2026
+
+- **PR #1830 merged** as `baffda7fe0cf97af8aaaea8055ffbc88fd541aec`; exact-head Enterprise Batch Acceptance run `50732879100` and Project Activity Ledger run `50732879093` both succeeded before merge.
+- The EC-08 source map records the eight Owner-selected immutable ToolBroker semantic rows and explicitly defers generic pre-entry validation and invocation claim-conflict/reconciliation branches. No runtime behavior changed.
+- Prepared `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`, consolidating existing D04 conditional minimization, D05 actor/effect dispositions, outstanding D01 UNKNOWN operations decisions and Foundation + Architecture/Security PostgreSQL acceptance criteria.
+- Existing D04 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 disposition is APPROVE-WITH-CONDITIONS for exact actor/effect rows. Neither is generalized to schema/API/production acceptance.
+- D01 UNKNOWN operational ownership/queue/escalation/recovery remains unaccepted. Foundation has a provider-neutral typed contract but no PostgreSQL implementation of `FoundationAuditAppendPort`; the legacy TIA sink remains non-conformant.
+- **Next:** submit the package for accountable D04/D05/D01 and Foundation/Architecture-Security review. Until accepted, do not implement adapter, schema or runtime gate. #521, #1358 and #455 remain OPEN / gated.

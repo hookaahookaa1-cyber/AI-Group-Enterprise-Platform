@@ -21,6 +21,7 @@ from tia.analysis import (
     SQLiteCommercialAnalysisRepository, SQLiteRiskReviewRepository,
 )
 from tia.application import TIAApplication
+from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpartyRepository
 from tia.discovery import CandidateSeed, DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
@@ -186,7 +187,27 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
             expires_at="2027-01-01T00:00:00Z",
         )
+        def read_approved_source(_context, **kwargs):
+            return SimpleNamespace(
+                outcome=SimpleNamespace(value="complete"),
+                items=(ApprovedSourceRetrievalMetadata(
+                    source_id=kwargs["source_id"],
+                    source_version=kwargs["expected_source_version"],
+                    scope=kwargs["scope"],
+                    source_locator="https://supplier.example/",
+                    retrieval_mode="automated_http_v1",
+                    rate_limit_per_minute=10,
+                    permitted_use="public research",
+                    terms_ref="terms-v1", license_ref="license-v1",
+                    access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+                    trust_tier="tier_1", reviewed_by="EMP-001",
+                    reviewed_at="2026-11-01T00:00:00Z",
+                    owner_approval_ref="approval-grant-e2e",
+                ),),
+            )
+
         self.d03_read_port = SimpleNamespace(
+            read_approved_source=read_approved_source,
             read_source_retrieval_grant=lambda _context, **_kwargs: grant,
         )
         self.app = TIAApplication(

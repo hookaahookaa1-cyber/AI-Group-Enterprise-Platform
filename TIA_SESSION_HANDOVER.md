@@ -1412,7 +1412,7 @@ No source activation, live external HTTP, paid provider, credential change, depl
 - `FoundationTIAIncidentProjectionInvoker` now requires policy-bound case worker/attempt to equal the verified execution context. New `TIAReconciliationCaseExecutionContextResolver` rebuilds the exact task/role/scope and only restores policy-bound identity from the case's immutable worker/attempt pair; Foundation authentication and the fixed permission checks still occur for each projection.
 - Legacy standard cases remain NULL-bound. Policy-bound recovery rejects them; no backfill or inferred identity was attempted. Usage-overrun cases remain on their separate path.
 - PR #1914 remains the merged recovery component (`e8d3cbf8607b215255f879c6a598d8ce149e1be1`): it scans OPEN cases for one exact Business scope and retries idempotently. It still has no concrete authorized scope enumerator or periodic runtime composition.
-- Post-merge push evidence for PR #1916: Project Activity Ledger run `50915802381` SUCCESS; W1 D05 Census run `50915802490` QUEUED at last inspection. No post-merge acceptance success is claimed yet.
+- Post-merge push evidence for PR #1916: Project Activity Ledger run `50915802381` SUCCESS and W1 D05 Census run `50915802490` SUCCESS. No separate post-merge Enterprise Acceptance result is claimed.
 
 ### Next implementation order
 

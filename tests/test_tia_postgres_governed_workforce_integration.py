@@ -368,12 +368,16 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                 raise AssertionError("synthetic Foundation session should not be opened")
 
         class SyntheticCredentials:
-            def get_credential(self, role_id):
+            def __init__(inner_self):
+                inner_self.requests = []
+
+            def get_credential(inner_self, role_id):
                 raise AssertionError("worker-bound credential resolution is required")
 
-            def get_credential_for_worker(self, worker_id, role_id):
+            def get_credential_for_worker(inner_self, worker_id, role_id):
                 if (worker_id, role_id) != (WORKER, ROLE):
                     raise AssertionError("credential request is not bound to exact worker and role")
+                inner_self.requests.append((worker_id, role_id))
                 return "synthetic-workload-credential"
 
         class SyntheticModelAdapter:
@@ -454,11 +458,13 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         foundation_audit_repository = PostgreSQLFoundationAuditStore(
             self.foundation_audit_connection
         )
+        foundation_authorization = SyntheticFoundationAuthorization()
+        credentials = SyntheticCredentials()
         runtime = build_postgres_tia_agent_runtime(
             self.connection,
             store=self.task_store,
-            foundation_authorization=SyntheticFoundationAuthorization(),
-            credential_provider=SyntheticCredentials(),
+            foundation_authorization=foundation_authorization,
+            credential_provider=credentials,
             executor=executor,
             model_invocation_ledger=model_ledger,
             model_usage_guard=usage_guard,
@@ -501,7 +507,71 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertTrue(all(row[1] == "PENDING" for row in outbox))
         self.assertIsNotNone(runtime.model_usage_audit_relay)
         self.assertTrue(runtime.model_usage_audit_delivery_configured)
-        self.assertEqual(runtime.model_usage_audit_relay.relay_pending(), 2)
+        # Simulate a lost source ACK after Foundation has durably committed.
+        # The source rows must stay PENDING, then recover by exact event lookup
+        # after the relay/runtime is reconstructed, without a second model call.
+        self.connection.execute(
+            """CREATE OR REPLACE FUNCTION fail_composed_fnd079_source_ack()
+               RETURNS trigger LANGUAGE plpgsql AS $
+               BEGIN
+                   RAISE EXCEPTION 'injected composed relay source ACK loss';
+               END;
+               $"""
+        )
+        self.connection.execute(
+            """CREATE TRIGGER fail_composed_fnd079_source_ack
+               BEFORE UPDATE OF delivery_state ON tia_model_usage_audit_outbox
+               FOR EACH ROW
+               WHEN (OLD.delivery_state='PENDING' AND NEW.delivery_state='DELIVERED')
+               EXECUTE FUNCTION fail_composed_fnd079_source_ack()"""
+        )
+        self.connection.commit()
+        first_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
+        self.assertEqual(first_batch.attempted_count, 2)
+        self.assertEqual(first_batch.delivered_count, 0)
+        self.assertEqual(len(first_batch.failed_outbox_ids), 2)
+        self.assertEqual(first_batch.pending_count, 2)
+        pending_after_ack_loss = self.connection.execute(
+            """SELECT outbox_id,delivery_state,foundation_actor_id
+               FROM tia_model_usage_audit_outbox WHERE reservation_id=%s
+               ORDER BY event_time,outbox_id""",
+            (attempts[0].attempt_id,),
+        ).fetchall()
+        self.assertTrue(all(row[1] == "PENDING" for row in pending_after_ack_loss))
+        self.assertTrue(all(row[2] == WORKER for row in pending_after_ack_loss))
+        committed_before_recovery = foundation_audit_repository.list_audit_events(
+            resource_type="tia_model_usage"
+        )
+        self.assertEqual(len(committed_before_recovery), 2)
+        self.assertCountEqual(
+            [event.event_id for event in committed_before_recovery],
+            [row[0] for row in pending_after_ack_loss],
+        )
+        credential_requests_before_recovery = len(credentials.requests)
+
+        self.connection.execute("DROP TRIGGER fail_composed_fnd079_source_ack ON tia_model_usage_audit_outbox")
+        self.connection.execute("DROP FUNCTION fail_composed_fnd079_source_ack()")
+        self.connection.commit()
+        recovered_runtime = build_postgres_tia_agent_runtime(
+            self.connection,
+            store=self.task_store,
+            foundation_authorization=foundation_authorization,
+            credential_provider=credentials,
+            executor=executor,
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=usage_guard,
+            capability_repository=self.capabilities,
+            foundation_workforce_port=self.workforce_port,
+            foundation_audit_repository=foundation_audit_repository,
+        )
+        recovery_batch = recovered_runtime.model_usage_audit_relay.relay_batch(limit=10)
+        self.assertEqual(recovery_batch.attempted_count, 2)
+        self.assertEqual(recovery_batch.delivered_count, 2)
+        self.assertEqual(recovery_batch.failed_outbox_ids, ())
+        self.assertEqual(recovery_batch.pending_count, 0)
+        self.assertEqual(len(credentials.requests), credential_requests_before_recovery)
+        self.assertEqual(adapter.calls, 1)
+
         delivered = self.connection.execute(
             """SELECT event_type,delivery_state,foundation_event_id
                FROM tia_model_usage_audit_outbox WHERE reservation_id=%s
@@ -528,8 +598,8 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             ],
         )
         self.assertTrue(all('"schema":"tia.model_usage.audit.v1"' in event.reason for event in foundation_events))
-        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
-        self.assertFalse(hasattr(runtime, "tool_broker"))
+        self.assertEqual(recovered_runtime.activation_status, "NON_ACTIVATABLE")
+        self.assertFalse(hasattr(recovered_runtime, "tool_broker"))
         self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)
         self.connection.commit()
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")

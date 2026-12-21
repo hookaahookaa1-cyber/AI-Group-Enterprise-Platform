@@ -17399,3 +17399,11 @@
 - `78affd01d0ca` TIA: prove D03 grant revocation blocks website inspection
 
 <!-- activity-event:push:78affd01d0ca6e6630370c5270f89d1b14095add -->
+
+## 2026-12-21T02:56:05.865Z — Push to refs/heads/tia/harden-d03-request-path-normalization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c5c65fbaf77` D03: normalize request paths before grant authorization
+
+<!-- activity-event:push:5c5c65fbaf77ea4911fa72ee69922a03a346d105 -->

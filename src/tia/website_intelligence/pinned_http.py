@@ -218,7 +218,7 @@ class PinnedWebsiteHTTPFetcher:
         self, url: str, *, authorization: AuthorizedHTTPRetrieval | None = None,
     ) -> WebsiteFetchResponse:
         if authorization is None:
-            return self._fetch(url)
+            raise WebsiteFetchError("typed D03 authorization is required for website HTTP transport")
         if not isinstance(authorization, AuthorizedHTTPRetrieval):
             raise WebsiteFetchError("typed D03 HTTP retrieval authorization is required")
         if not self.automated_retrieval_enabled:

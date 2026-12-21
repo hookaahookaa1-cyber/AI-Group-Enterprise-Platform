@@ -180,7 +180,7 @@ class _D03ResearchReadPort:
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             trust_tier="tier_1", reviewed_by="EMP-TIA-OWNER",
             reviewed_at="2026-12-01T00:00:00Z",
-            owner_approval_ref="approval-grant-1",
+            owner_approval_ref="approval-source-1",
         ),))
 
     def read_source_retrieval_grant(
@@ -197,6 +197,7 @@ class _D03ResearchReadPort:
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
+            policy_verification_ref="policy-verification://synthetic",
             terms_ref="terms-v1", license_ref="license-v1",
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             approval_ref="approval-grant-1", approved_by="EMP-TIA-OWNER",
@@ -1191,6 +1192,15 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(counterparty.roles, candidate.roles)
         self.assertIn(("tia.counterparty.create", False), self.foundation.authorization_checks)
         self.assertTrue(all(not in_transaction for _, in_transaction in self.foundation.authorization_checks))
+        inspection_context = self.foundation.resume_session("s" * 32)
+        disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
+            inspection_context, request_id=request_id, business_id="BUS-TIA",
+            grant_id="GRANT-WEB-1", source_id="SRC-API-1", source_version=4,
+            purpose="tia.website.inspect", correlation_id="api-test-auth-check",
+            request_url=counterparty.website_url,
+            now="2026-12-21T21:00:00Z",
+        )
+        self.assertEqual(disposition.value, "authorized")
         inspected = self.client.post(
             f"/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
             params={"business_id": "BUS-TIA"},

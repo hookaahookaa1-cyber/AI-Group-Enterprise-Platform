@@ -9,6 +9,9 @@ from group_operating_systems.research.models import (
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
 )
 from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourcePolicyVerificationReceipt,
+)
 from group_operating_systems.research.service import ResearchIntelligenceApplicationService,ResearchServiceError
 
 
@@ -31,8 +34,36 @@ class _Authorizer:
 
 
 class _SourcePolicy:
-    def verify_source_policy(self,locator,*,terms_ref,license_ref,access_policy_ref,robots_policy_ref,permitted_use,retrieval_mode):
-        return locator.startswith("https://") and terms_ref.startswith("terms://") and license_ref.startswith("license://") and retrieval_mode=="manual"
+    def verify_source_policy(
+        self, locator, *, source_id, source_version, scope, permitted_use,
+        retrieval_mode, purpose, terms_ref, license_ref, access_policy_ref,
+        robots_policy_ref, now,
+    ):
+        valid = (
+            locator.startswith("https://")
+            and terms_ref.startswith("terms://")
+            and license_ref.startswith("license://")
+            and access_policy_ref.startswith("access://")
+            and robots_policy_ref.startswith("robots://")
+            and retrieval_mode == "manual"
+        )
+        status = PolicyVerification.VERIFIED if valid else PolicyVerification.UNKNOWN
+        return SourcePolicyVerificationReceipt(
+            verification_ref="policy-verification:" + source_id,
+            verifier_id="synthetic-d03-policy-verifier",
+            source_id=source_id, source_version=source_version, scope=scope,
+            source_locator=locator, permitted_use=permitted_use,
+            retrieval_mode=retrieval_mode, purpose=purpose,
+            terms_ref=terms_ref, license_ref=license_ref,
+            access_policy_ref=access_policy_ref, robots_policy_ref=robots_policy_ref,
+            terms_verification=status, license_verification=status,
+            access_verification=status, robots_verification=status,
+            terms_evidence_ref="evidence://terms" if valid else None,
+            license_evidence_ref="evidence://license" if valid else None,
+            access_evidence_ref="evidence://access" if valid else None,
+            robots_evidence_ref="evidence://robots" if valid else None,
+            verified_at=now, expires_at="2027-01-20T10:00:00Z",
+        )
 
 
 class _Capture:

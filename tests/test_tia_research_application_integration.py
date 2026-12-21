@@ -83,7 +83,7 @@ class FakeD03ReadPort:
             trust_tier="tier_1",
             reviewed_by="EMP-1",
             reviewed_at="2026-12-11T10:00:00Z",
-            owner_approval_ref="approval-1",
+approval_ref="approval-1",
         ),))
 
     def read_source_retrieval_grant(self, context, *, grant_id, source_id,
@@ -102,6 +102,7 @@ class FakeD03ReadPort:
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
+            policy_verification_ref="policy-verification://synthetic",
             terms_ref="terms://v1", license_ref="license://v1",
             access_policy_ref="access://v1", robots_policy_ref="robots://v1",
             approval_ref="approval-1", approved_by="EMP-1",
@@ -249,6 +250,14 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
 
 
     def test_retrieval_authorization_reads_persisted_grant_and_evaluates_exact_url(self):
+        direct_grant = self.d03.read_source_retrieval_grant(
+            self.context, grant_id="GRANT-1", source_id="SRC-1",
+            source_version=3, scope=self.scope,
+            purpose="TIA supplier verification", correlation_id="debug-policy-receipt",
+        )
+        self.assertEqual(direct_grant.policy_verification_ref, "policy-verification://synthetic")
+        self.assertEqual(direct_grant.contract_version, 2)
+        self.assertEqual(direct_grant.terms_verification, PolicyVerification.VERIFIED)
         disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
             self.context, request_id="REQ-1", business_id="BUS-1",
             grant_id="GRANT-1", source_id="SRC-1", source_version=3,

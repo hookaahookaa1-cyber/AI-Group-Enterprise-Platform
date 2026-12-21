@@ -1,6 +1,7 @@
 """Conformance tests for D03 source-specific retrieval authorization."""
 import unittest
 from dataclasses import replace
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_operating_systems.research.retrieval_policy import (
@@ -31,6 +32,7 @@ class D03RetrievalPolicyTests(unittest.TestCase):
             license_ref="license://registry/v1",
             access_policy_ref="access://registry/v1",
             robots_policy_ref="robots://registry/v1",
+            policy_verification_ref="policy-verification://RAG-1",
             approval_ref="approval://RAG-1",
             approved_by="reviewer-1",
             approved_at="2026-12-20T10:00:00Z",
@@ -49,6 +51,20 @@ class D03RetrievalPolicyTests(unittest.TestCase):
         }
         args.update(overrides)
         return evaluate_source_retrieval_authorization(self.grant, **args)
+
+    def test_policy_receipt_reference_is_required_for_authorization(self):
+        legacy_grant = replace(self.grant, policy_verification_ref=None)
+        result = evaluate_source_retrieval_authorization(
+            legacy_grant, source_id="SRC-1", source_version=3,
+            scope=self.scope, purpose="commercial supplier research",
+            request_url="https://registry.example/public/catalog/item-1",
+            now="2026-12-20T11:00:00Z",
+        )
+        self.assertEqual(result, RetrievalAuthorizationDisposition.UNKNOWN)
+
+    def test_legacy_contract_v1_is_not_accepted_as_policy_attested_v2(self):
+        with self.assertRaisesRegex(ValueError, "unsupported retrieval authorization contract version"):
+            replace(self.grant, contract_version=1)
 
     def test_exact_grant_authorizes_only_its_source_version_scope_purpose_and_path(self):
         self.assertEqual(self.evaluate(), RetrievalAuthorizationDisposition.AUTHORIZED)

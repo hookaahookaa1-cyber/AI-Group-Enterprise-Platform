@@ -1,5 +1,6 @@
 """D03 durable source retrieval-grant lifecycle tests."""
 import sqlite3
+from dataclasses import replace
 import unittest
 from contextlib import nullcontext
 
@@ -13,6 +14,7 @@ from group_operating_systems.research.repository import (
 )
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
+    SourcePolicyVerificationReceipt,
 )
 from group_operating_systems.research.service import (
     ResearchIntelligenceApplicationService, ResearchServiceError,
@@ -54,24 +56,35 @@ class SourcePolicyVerifier:
         self.calls = []
 
     def verify_source_policy(
-        self, locator, *, terms_ref, license_ref, access_policy_ref,
-        robots_policy_ref, permitted_use, retrieval_mode,
+        self, locator, *, source_id, source_version, scope, permitted_use,
+        retrieval_mode, purpose, terms_ref, license_ref, access_policy_ref,
+        robots_policy_ref, now,
     ):
         self.calls.append({
-            "locator": locator, "terms_ref": terms_ref,
-            "license_ref": license_ref, "access_policy_ref": access_policy_ref,
+            "locator": locator, "source_id": source_id,
+            "source_version": source_version, "scope": scope,
+            "terms_ref": terms_ref, "license_ref": license_ref,
+            "access_policy_ref": access_policy_ref,
             "robots_policy_ref": robots_policy_ref, "permitted_use": permitted_use,
-            "retrieval_mode": retrieval_mode,
+            "retrieval_mode": retrieval_mode, "purpose": purpose, "now": now,
         })
-        return (
-            self.accepted
-            and locator == "https://registry.example.invalid/companies"
-            and terms_ref == "terms://registry-v1"
-            and license_ref == "license://public-v1"
-            and access_policy_ref == "access://public"
-            and robots_policy_ref == "robots://allow"
-            and permitted_use == "Public company research"
-            and retrieval_mode == "automated_http_v1"
+        verified = self.accepted
+        status = PolicyVerification.VERIFIED if verified else PolicyVerification.UNKNOWN
+        return SourcePolicyVerificationReceipt(
+            verification_ref="policy-verification:" + source_id,
+            verifier_id="synthetic-d03-policy-verifier",
+            source_id=source_id, source_version=source_version, scope=scope,
+            source_locator=locator, permitted_use=permitted_use,
+            retrieval_mode=retrieval_mode, purpose=purpose,
+            terms_ref=terms_ref, license_ref=license_ref,
+            access_policy_ref=access_policy_ref, robots_policy_ref=robots_policy_ref,
+            terms_verification=status, license_verification=status,
+            access_verification=status, robots_verification=status,
+            terms_evidence_ref="evidence://terms" if verified else None,
+            license_evidence_ref="evidence://license" if verified else None,
+            access_evidence_ref="evidence://access" if verified else None,
+            robots_evidence_ref="evidence://robots" if verified else None,
+            verified_at=now, expires_at="2027-01-20T09:00:00Z",
         )
 
 
@@ -183,22 +196,62 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         self.assertEqual(len(verifier.calls), 1)
         self.assertEqual(verifier.calls[0], {
             "locator": "https://registry.example.invalid/companies",
+            "source_id": "SRC-1",
+            "source_version": 3,
+            "scope": self.scope,
             "terms_ref": "terms://registry-v1",
             "license_ref": "license://public-v1",
             "access_policy_ref": "access://public",
             "robots_policy_ref": "robots://allow",
             "permitted_use": "Public company research",
             "retrieval_mode": "automated_http_v1",
+            "purpose": "TIA supplier verification",
+            "now": "2026-12-20T10:00:00Z",
         })
 
     def test_grant_creation_rejects_policy_verifier_negative_result(self):
         self.service.source_policy_verifier = SourcePolicyVerifier(accepted=False)
         with self.assertRaisesRegex(
             ResearchServiceError,
-            "source terms, license, access and robots policy are not currently verified",
+            "source policy receipt is unverified, stale, incomplete or mismatched",
         ):
             self.service.create_source_retrieval_grant(
                 actor(), self.grant(), correlation_id="policy-verifier-negative",
+            )
+        self.assertIsNone(
+            self.repository.get_retrieval_grant("GRANT-1", scope=self.scope)
+        )
+
+    def test_grant_creation_rejects_legacy_boolean_verifier_result(self):
+        class LegacyBooleanVerifier:
+            def verify_source_policy(inner_self, *args, **kwargs):
+                return True
+
+        self.service.source_policy_verifier = LegacyBooleanVerifier()
+        with self.assertRaisesRegex(
+            ResearchServiceError,
+            "must return a typed verification receipt",
+        ):
+            self.service.create_source_retrieval_grant(
+                actor(), self.grant(), correlation_id="policy-verifier-legacy-bool",
+            )
+        self.assertIsNone(
+            self.repository.get_retrieval_grant("GRANT-1", scope=self.scope)
+        )
+
+    def test_grant_creation_rejects_receipt_bound_to_another_source_version(self):
+        class WrongVersionVerifier(SourcePolicyVerifier):
+            def verify_source_policy(inner_self, *args, **kwargs):
+                receipt = super().verify_source_policy(*args, **kwargs)
+                return replace(receipt, source_version=receipt.source_version + 1)
+
+        self.service.source_policy_verifier = WrongVersionVerifier()
+        with self.assertRaisesRegex(
+            ResearchServiceError,
+            "source policy receipt is unverified, stale, incomplete or mismatched",
+        ):
+            self.service.create_source_retrieval_grant(
+                actor(), self.grant(), correlation_id="policy-verifier-wrong-version",
             )
         self.assertIsNone(
             self.repository.get_retrieval_grant("GRANT-1", scope=self.scope)
@@ -222,7 +275,9 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         created = self.service.create_source_retrieval_grant(
             actor(), grant, correlation_id="grant-create",
         )
-        self.assertEqual(created, grant)
+        self.assertEqual(created, replace(
+            grant, policy_verification_ref="policy-verification:SRC-1",
+        ))
         self.assertEqual(self.audit.events[-1]["action"], "research.source.retrieval_grant.created")
 
         reopened = SQLiteResearchRepository(self.connection)
@@ -233,7 +288,7 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
             scope=self.scope, purpose="TIA point-of-use grant lookup",
             correlation_id="grant-read",
         )
-        self.assertEqual(read, grant)
+        self.assertEqual(read, created)
 
         revoked = self.service.revoke_source_retrieval_grant(
             actor(), "GRANT-1", scope=self.scope, correlation_id="grant-revoke",
@@ -250,7 +305,7 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         )
 
         grant = self.grant()
-        self.service.create_source_retrieval_grant(
+        created = self.service.create_source_retrieval_grant(
             actor(), grant, correlation_id="adapter-create",
         )
         adapter = D03ResearchApplicationServiceAdapter(self.service)
@@ -261,7 +316,7 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
             purpose="TIA supplier website inspection",
             correlation_id="adapter-read",
         )
-        self.assertEqual(read, grant)
+        self.assertEqual(read, created)
         self.assertEqual(
             self.audit.events[-1]["action"],
             "research.source.retrieval_grant.read",
@@ -358,12 +413,13 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
                 actor(), self.grant(license_ref="license://other"), correlation_id="wrong-policy",
             )
 
-    def test_unverified_policy_cannot_be_persisted(self):
-        with self.assertRaisesRegex(ResearchServiceError, "must be VERIFIED"):
-            self.service.create_source_retrieval_grant(
-                actor(), self.grant(robots_verification=PolicyVerification.UNKNOWN),
-                correlation_id="unknown-policy",
-            )
+    def test_caller_supplied_policy_status_is_not_authoritative(self):
+        created = self.service.create_source_retrieval_grant(
+            actor(), self.grant(robots_verification=PolicyVerification.UNKNOWN),
+            correlation_id="caller-status-not-authoritative",
+        )
+        self.assertEqual(created.robots_verification, PolicyVerification.VERIFIED)
+        self.assertEqual(created.policy_verification_ref, "policy-verification:SRC-1")
 
     def test_missing_lifecycle_permissions_fail_closed(self):
         self.service.retrieval_grant_permission_refs = None

@@ -47,7 +47,7 @@ class FakeD03ApplicationService:
             robots_policy_ref="robots://registry/v1",
             reviewed_by="reviewer-1",
             reviewed_at="2026-12-10T10:00:00Z",
-            owner_approval_ref="approval-1",
+approval_ref="approval-1",
         )
         return self._page((source,))
 
@@ -78,6 +78,7 @@ class FakeD03ApplicationService:
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
+            policy_verification_ref="policy-verification://synthetic",
             terms_ref="terms://registry/v1", license_ref="license://registry/v1",
             access_policy_ref="access://registry/v1", robots_policy_ref="robots://registry/v1",
             approval_ref="approval-grant", approved_by="owner-1",

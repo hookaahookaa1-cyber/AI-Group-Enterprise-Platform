@@ -22925,3 +22925,11 @@
 - Merge commit: de8f63937177f412ffec0369f1d6a5511a2ce046
 
 <!-- activity-event:pull_request:closed:5957194965:94be5b12b5c12b21f635548e2122a8d7e50089ad -->
+
+## 2026-12-21T17:24:36.914Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de8f63937177` docs(tia): record worker cancellation cleanup evidence (#1884)
+
+<!-- activity-event:push:de8f63937177f412ffec0369f1d6a5511a2ce046 -->

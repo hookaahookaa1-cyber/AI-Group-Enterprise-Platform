@@ -95,10 +95,19 @@ class PinnedWebsiteHTTPFetcher:
         self, *, limits: WebsiteFetchLimits | None = None,
         resolver: Callable[[str], Iterable[str]] = resolve_public_host,
         ssl_context: ssl.SSLContext | None = None,
+        automated_retrieval_enabled: bool = False,
+        activated_source_ids: Iterable[str] = (),
     ) -> None:
         self.limits = limits or WebsiteFetchLimits()
         self.resolver = resolver
         self.ssl_context = ssl_context or ssl.create_default_context()
+        self.automated_retrieval_enabled = automated_retrieval_enabled is True
+        self.activated_source_ids = frozenset(
+            source_id for source_id in activated_source_ids
+            if isinstance(source_id, str) and source_id.strip()
+        )
+        if automated_retrieval_enabled and not self.activated_source_ids:
+            raise ValueError("D03 automated retrieval requires an explicit source activation allowlist")
 
     def _resolve(self, host: str, deadline: float) -> tuple[str, ...]:
         remaining = deadline - time.monotonic()
@@ -212,6 +221,10 @@ class PinnedWebsiteHTTPFetcher:
             return self._fetch(url)
         if not isinstance(authorization, AuthorizedHTTPRetrieval):
             raise WebsiteFetchError("typed D03 HTTP retrieval authorization is required")
+        if not self.automated_retrieval_enabled:
+            raise WebsiteFetchError("D03 automated HTTP retrieval activation gate is disabled")
+        if authorization.source_id not in self.activated_source_ids:
+            raise WebsiteFetchError("D03 source has no explicit automated retrieval activation")
         source_id = authorization.source_id
         with self._source_state_lock:
             slot = self._source_slots.setdefault(

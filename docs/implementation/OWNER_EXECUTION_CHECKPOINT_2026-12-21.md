@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, after PR #1818 merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1820 merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD at continuity refresh:** `9dc420e1f5f5d39f43a601363722d0da86043259` (documentation-only after code baseline `f17c0d3c9acca762ac7a27f46270775a0935ae10`)  
+**Verified main HEAD:** `3128008f14cf6a10ef1f1d7a2fd6545e2c6155a9`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -71,7 +71,7 @@ A new TIA conversation must:
 ## 6. Next execution sequence
 
 1. **Completed partial refresh:** exact-head DB2-L AST census run 50718335561 (PR #1818 head 10c95fad33402279427b547ffc8385e3835bf038; merged code baseline f17c0d3c9acca762ac7a27f46270775a0935ae10) reports 387 source files, 379 test files, 413 consumer/indicator files, 82 source files importing SQLite across the scanned Group/TIA roots, and 8 direct SQLite-import modules under src/tia/agents/. This is a bounded static census, not a complete runtime dependency graph.
-2. **Next:** classify those 8 Agent/Runtime modules by ownership, transaction boundaries, connection identity, caller/factory reachability and recovery semantics; reconcile the WP5 storage/audit inventory where it overlaps the runtime path.
+2. **Completed:** source-grounded classification of all 8 direct-SQLite Agent/Runtime modules is recorded in `docs/implementation/TIA_DB2L_DIRECT_SQLITE_AGENT_MODULE_CLASSIFICATION_2026-12-21.md`. It identifies existing PostgreSQL counterparts, transaction boundaries and the one missing full composition root; it does not claim a complete indirect dependency graph.
 3. Continue Issue #521 Foundation workload identity, shared transaction/audit, typed append/read-back, UNKNOWN/quarantine and recovery dependencies. Do not implement a PostgreSQL Agent Runtime factory until its required Foundation contracts are accepted.
 4. Define the next dependency-safe PostgreSQL runtime slice only against accepted Foundation identity/authorization/transaction/audit contracts; do not create a speculative parallel runtime or duplicate launchers.
 5. Close DB2-L #1358 with evidence for actual composition, ownership, recovery and audit semantics; then re-evaluate TIA Production #455.
@@ -93,3 +93,22 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - The census artifact is available in the PR #1818 workflow run; do not rerun it at every conversation start. Reuse this evidence until a source/code change materially changes the census inputs.
 
 **Disposition:** direct-import census refreshed; full Agent/Runtime participant classification, Foundation W1 acceptance, cross-store recovery and production runtime composition remain open.
+
+## 9. Current-main execution addendum — PR #1819/#1820, 21 December 2026
+
+- **Current main:** `3128008f14cf6a10ef1f1d7a2fd6545e2c6155a9`.
+- **PR #1819 merged** as `9601831b4c034dfd52cef15d9769dbe46f0bf44b`: refreshed the checkpoint and reconciled the Agent Runtime composition/participant matrices with PR #1817/#1818 and the exact-head DB2-L AST census. Documentation-only.
+- **PR #1820 merged** as `3128008f14cf6a10ef1f1d7a2fd6545e2c6155a9`: adds an end-to-end disposable-PostgreSQL test joining `PostgreSQLAgentTaskStore`, durable supervisor claim-intent resolution and the actual `TIAAgentTaskWorker.run_once(supervisor_id=...)` path.
+- The PR #1820 test verifies a governed task's exact employee assignment, PostgreSQL task-claim/receipt binding, durable `ACKNOWLEDGED` state before executor entry, exact live attempt/fencing validation, successful task completion, and release of the Group workforce capacity reservation. Exact PR head: `43292c8ae744d33b08f62e7474ed673cc74f1f52`.
+- Exact-head PR #1820 checks all succeeded: TIA PostgreSQL Persistence Conformance (**572 passed**), TIA Agent Runtime Tests, Final Enterprise Batch Acceptance, both AST census workflows and Project Activity Ledger.
+- PR #1820 also makes the worker execution boundary explicit: only policy-bound tasks pass the claimed worker/attempt identity into Foundation authorization and execution context. A supervisor/claim owner is not silently treated as a task-assigned employee.
+- This closes the tested **PostgreSQL task-store ↔ worker supervisor-claim integration seam**. It does not create the PostgreSQL Agent Runtime composition root, real Foundation credential configuration, production workforce/capability repositories, ToolBroker typed audit receipts, D02 replay/session recovery, or production worker factory/deployment.
+- The #521 issue history's December 19 B0 claim-acknowledgement gap is superseded by merged PRs #1770/#1774 (caller-correlated claim intent and restart-stable supervisor cursor), with PR #1820 now covering the worker/store integration. Do not reopen that solved implementation slice. W1/#521 remains open for workload-auth replay/session recovery, shared Foundation transaction/audit contracts, typed append/read-back, UNKNOWN operations and recovery.
+- Full eight-module classification: `docs/implementation/TIA_DB2L_DIRECT_SQLITE_AGENT_MODULE_CLASSIFICATION_2026-12-21.md`.
+
+**Updated next sequence:**
+1. Reconcile the eight-module classification against the indirect imports and the complete participant inventory only where a source change or new runtime binding changes the evidence; do not rerun the same static census at each conversation start.
+2. Continue the actual Foundation W1/#521 blockers: typed workload identity/replay/session recovery, typed audit append receipt and exact read-back, transaction ownership, UNKNOWN/quarantine/release and restart recovery. Reuse already-merged B0 claim-intent work.
+3. After the required Foundation contracts are accepted, design one dependency-safe PostgreSQL Agent Runtime composition root using the existing adapters; no parallel runtime, duplicate worker launcher or live activation before then.
+4. Close DB2-L/#1358 only with evidence for production-reachable composition, ownership, recovery, audit and restore semantics; then re-evaluate #455.
+5. Keep dashboard work at backend integration/verification level until the operating capabilities are real and accepted.

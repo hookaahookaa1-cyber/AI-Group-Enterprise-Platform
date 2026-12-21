@@ -239,7 +239,9 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         created = self.service.create_source_retrieval_grant(
             actor(), grant, correlation_id="grant-create",
         )
-        self.assertEqual(created, grant)
+        self.assertEqual(created, replace(
+            grant, policy_verification_ref="policy-verification:SRC-1",
+        ))
         self.assertEqual(self.audit.events[-1]["action"], "research.source.retrieval_grant.created")
 
         reopened = SQLiteResearchRepository(self.connection)
@@ -250,7 +252,7 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
             scope=self.scope, purpose="TIA point-of-use grant lookup",
             correlation_id="grant-read",
         )
-        self.assertEqual(read, grant)
+        self.assertEqual(read, created)
 
         revoked = self.service.revoke_source_retrieval_grant(
             actor(), "GRANT-1", scope=self.scope, correlation_id="grant-revoke",
@@ -267,7 +269,7 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         )
 
         grant = self.grant()
-        self.service.create_source_retrieval_grant(
+        created = self.service.create_source_retrieval_grant(
             actor(), grant, correlation_id="adapter-create",
         )
         adapter = D03ResearchApplicationServiceAdapter(self.service)
@@ -278,7 +280,7 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
             purpose="TIA supplier website inspection",
             correlation_id="adapter-read",
         )
-        self.assertEqual(read, grant)
+        self.assertEqual(read, created)
         self.assertEqual(
             self.audit.events[-1]["action"],
             "research.source.retrieval_grant.read",

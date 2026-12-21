@@ -1,5 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """Integration tests proving registered TIA providers execute only via ToolBroker."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 import asyncio
 from dataclasses import replace
 import sqlite3

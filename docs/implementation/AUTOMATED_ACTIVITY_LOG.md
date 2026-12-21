@@ -1163,3 +1163,14 @@
 - `bc026bf5b97f` fix(tia): validate projector bindings before access
 
 <!-- activity-event:push:bc026bf5b97fc8e81b44b2c7c3ed8d8d38e39b2d -->
+
+## 2026-12-21T23:09:53.216Z — PR #1921 synchronize: feat(tia): wire PostgreSQL incident recovery into worker runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bc026bf5b97fc8e81b44b2c7c3ed8d8d38e39b2d
+- Base: main
+- Merged: false
+- Merge commit: 6ee7312cb0663221ba81cc77110ccdd592443db8
+
+<!-- activity-event:pull_request:synchronize:5962911092:bc026bf5b97fc8e81b44b2c7c3ed8d8d38e39b2d -->

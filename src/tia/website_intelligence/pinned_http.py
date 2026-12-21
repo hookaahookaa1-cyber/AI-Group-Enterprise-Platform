@@ -7,6 +7,7 @@ resolving the hostname a second time. TLS still verifies the original hostname.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import http.client
 import ipaddress
 import socket
@@ -237,6 +238,12 @@ class PinnedWebsiteHTTPFetcher:
         if authorization is not None:
             if not isinstance(authorization, AuthorizedHTTPRetrieval):
                 raise WebsiteFetchError("typed D03 HTTP retrieval authorization is required")
+            try:
+                expires_at = datetime.fromisoformat(authorization.expires_at.replace("Z", "+00:00"))
+            except (AttributeError, TypeError, ValueError) as exc:
+                raise WebsiteFetchError("D03 retrieval authorization expiry is invalid") from exc
+            if expires_at.tzinfo is None or datetime.now(timezone.utc) >= expires_at.astimezone(timezone.utc):
+                raise WebsiteFetchError("D03 retrieval authorization has expired")
             if not authorization.allows_url(url):
                 raise UnsafeWebsiteURLError("requested URL is outside the exact D03 origin/path grant")
             if (

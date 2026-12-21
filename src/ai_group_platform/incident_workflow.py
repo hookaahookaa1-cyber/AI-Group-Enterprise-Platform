@@ -33,9 +33,9 @@ class IncidentApplicationService:
                          source_event_id: str, severity, reason_code: str,
                          occurred_at: datetime):
         """Create or confirm one exact Business incident for a stable source identity."""
-        trusted = self._trusted(context, scope, self.CREATE_PERMISSION)
-        if not scope.group_id or not scope.company_id or not scope.business_id:
+        if not isinstance(scope, Scope) or not scope.group_id or not scope.company_id or not scope.business_id:
             raise IncidentWorkflowError("Complete Group/Company/Business scope is required")
+        trusted = self._trusted(context, scope, self.CREATE_PERMISSION)
         for name, value, limit in (("source_type", source_type, 128),
                                    ("source_event_id", source_event_id, 256)):
             if (not isinstance(value, str) or not value.strip() or len(value) > limit

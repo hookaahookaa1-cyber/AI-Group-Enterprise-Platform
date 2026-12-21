@@ -83,7 +83,8 @@ class FakeD03ReadPort:
             trust_tier="tier_1",
             reviewed_by="EMP-1",
             reviewed_at="2026-12-11T10:00:00Z",
-            owner_approval_ref="approval-1",
+            owner_policy_verification_ref="policy-verification://synthetic",
+approval_ref="approval-1",
         ),))
 
     def read_source_retrieval_grant(self, context, *, grant_id, source_id,

@@ -80,6 +80,10 @@ from .execution import (
     AgentCapabilityAuthorizer, AgentExecutionContext, AgentExecutionDenied,
     AgentExecutionService, AgentExecutionTimeout, AgentExecutor,
 )
+from .postgres_runtime import (
+    PostgreSQLTIAAgentRuntime, PostgreSQLTIAIncidentProjectionComponents,
+    build_postgres_tia_agent_runtime, build_postgres_tia_incident_projection_components,
+)
 
 __all__ = [
     "AgentRoleSpec", "RoleCatalog", "SkillSpec", "TIA_ROLE_CATALOG",
@@ -92,6 +96,8 @@ __all__ = [
     "AgentTaskStatus", "validate_result_for_task",
     "AgentCapabilityAuthorizer", "AgentExecutionContext", "AgentExecutionDenied",
     "AgentExecutionService", "AgentExecutionTimeout", "AgentExecutor",
+    "PostgreSQLTIAAgentRuntime", "PostgreSQLTIAIncidentProjectionComponents",
+    "build_postgres_tia_agent_runtime", "build_postgres_tia_incident_projection_components",
     "ToolAccessDenied", "ToolAdapter", "ToolApprovalVerifier", "ToolAuditSink",
     "ToolBroker", "ToolBrokerError", "ToolCallResult", "ToolEffect", "ToolRegistry", "ToolSpec",
     "FoundationRegistryToolAuditSink",

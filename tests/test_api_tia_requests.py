@@ -139,6 +139,9 @@ class _Foundation:
             raise PermissionError("denied")
 
 
+from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
+
+
 class _D03ResearchReadPort:
     def __init__(self):
         self.calls = []
@@ -155,6 +158,27 @@ class _D03ResearchReadPort:
         return self._page(scope, (ResearchSourceMetadata(
             "SRC-API-1", 4, "approved", scope, "tier_1",
             "public research", {}, "source-v4",
+        ),))
+
+    def read_approved_source(
+        self, context, *, scope, source_id, expected_source_version, purpose, correlation_id,
+    ):
+        self.calls.append(("approved_source_policy", source_id, expected_source_version, scope, purpose))
+        if (source_id, expected_source_version) != ("SRC-API-1", 4):
+            return self._page(scope, ())
+        return self._page(scope, (ApprovedSourceRetrievalMetadata(
+            source_id=source_id,
+            source_version=expected_source_version,
+            scope=scope,
+            source_locator="https://supplier.example/",
+            retrieval_mode="automated_http_v1",
+            rate_limit_per_minute=10,
+            permitted_use="public research",
+            terms_ref="terms-v1", license_ref="license-v1",
+            access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+            trust_tier="tier_1", reviewed_by="EMP-TIA-OWNER",
+            reviewed_at="2026-12-01T00:00:00Z",
+            owner_approval_ref="approval-grant-1",
         ),))
 
     def read_source_retrieval_grant(

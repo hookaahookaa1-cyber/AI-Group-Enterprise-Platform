@@ -1,9 +1,23 @@
 # TIA Session Handover
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-21
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `7b517cb47c0d3eba5e78cfd62be4317201702378`
+**Main commit at latest handover update:** `f17c0d3c9acca762ac7a27f46270775a0935ae10`
+
+
+> **CURRENT HANDOFF — 21 December 2026:** This legacy handover has been refreshed to point to the canonical [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md). Read that checkpoint first for the verified PR #1815–#1818 state, exact current code baseline, blockers and next backend/runtime tasks. The detailed historical sections below are retained for lineage and must not override the dated checkpoint or live GitHub evidence.
+
+## Current continuation snapshot — 21 December 2026 (PR #1818)
+
+- Current code baseline at checkpoint: `f17c0d3c9acca762ac7a27f46270775a0935ae10`; canonical handoff: [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md).
+- PRs #1815–#1818 are merged. Latest PR #1818 (`f17c0d3c9acca762ac7a27f46270775a0935ae10`) proves the target-bound adapter's PostgreSQL usage-guard lifecycle for pre-entry reservation release and ambiguous `OUTCOME_UNCERTAIN`.
+- PR #1817 adds provider-neutral `ModelUsageGuard`; the routed executor accepts PostgreSQL guard + PostgreSQL invocation ledger only when both share the exact same connection object. This removes a concrete SQLite type blocker but does not create a PostgreSQL Agent Runtime.
+- D03 grant revocation and encoded path traversal denial are covered by merged PRs #1815/#1816.
+- Backend remains NOT operationally accepted as a complete PostgreSQL Agent Runtime: `build_tia_agent_runtime` is still SQLite-bound; D03 persistence remains SQLite-backed; concrete production Foundation/TIA API/worker composition, shared transaction ownership and audit recovery remain unproven.
+- Open blockers: #510, #521, #1358, #455, #417. #521 and #1358 are the immediate shared Foundation / TIA runtime dependencies; #455 remains gated.
+- Next: refresh the DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against current source; inventory direct SQLite consumers; then implement only the next dependency-safe PostgreSQL runtime slice.
+- Continue backend/AI Group integration; do not prioritize dashboard polish. No live retrieval/provider transfer, credentials, paid usage, production permission activation, deployment or production release is authorized.
 
 ## 1. Purpose
 

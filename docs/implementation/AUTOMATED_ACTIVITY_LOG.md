@@ -628,3 +628,11 @@
 - `2835e2fd5ee4` test(tia): verify Foundation-scoped recovery lifecycle
 
 <!-- activity-event:push:2835e2fd5ee4d53ffa3ea4aeed5b213559f32d5c -->
+
+## 2026-12-21T22:41:38.922Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1cf0acf6ec5f` fix(tia): validate recovery identity before claiming tasks
+
+<!-- activity-event:push:1cf0acf6ec5fb248d6dc91b91ef043491f4f4626 -->

@@ -23030,3 +23030,11 @@
 - `d01861488f9c` docs(tia): update session handover for cleanup precedence
 
 <!-- activity-event:push:d01861488f9c6379b382df21d55e9a7cd83a82db -->
+
+## 2026-12-21T17:26:31.682Z — Push to refs/heads/docs/tia-worker-cleanup-precedence-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23eb2e068df4` docs(tia): clarify cleanup failure precedence
+
+<!-- activity-event:push:23eb2e068df4748f77571628f4da2a2d6a7512c4 -->

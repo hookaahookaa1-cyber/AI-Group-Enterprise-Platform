@@ -676,3 +676,11 @@
 - `8d9c562eda54` test(tia): verify reference recovery runner composition
 
 <!-- activity-event:push:8d9c562eda545c57915eb8ce09ddd80c97171c53 -->
+
+## 2026-12-21T22:42:56.182Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab52c2430243` fix(tia): inject recovery runner in reference runtime test
+
+<!-- activity-event:push:ab52c243024361b43fa3bac7b2996b8324d5f7f3 -->

@@ -180,7 +180,6 @@ class _D03ResearchReadPort:
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             trust_tier="tier_1", reviewed_by="EMP-TIA-OWNER",
             reviewed_at="2026-12-01T00:00:00Z",
-            owner_policy_verification_ref="policy-verification://synthetic",
 approval_ref="approval-grant-1",
         ),))
 
@@ -198,6 +197,7 @@ approval_ref="approval-grant-1",
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
+            policy_verification_ref="policy-verification://synthetic",
             terms_ref="terms-v1", license_ref="license-v1",
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             approval_ref="approval-grant-1", approved_by="EMP-TIA-OWNER",

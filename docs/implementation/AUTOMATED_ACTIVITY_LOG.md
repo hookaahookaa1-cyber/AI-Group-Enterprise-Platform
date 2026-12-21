@@ -76,3 +76,14 @@
 - `5d6d6507990a` feat(tia): export incident projection recovery worker
 
 <!-- activity-event:push:5d6d6507990a28dc7316dc5c671193dbb15494bc -->
+
+## 2026-12-21T22:19:31.752Z — PR #1914 opened: feat(tia): add restart-safe reconciliation incident projection recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c94a1fa641fa2de25b143eea0215487c7639528f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5962132710:c94a1fa641fa2de25b143eea0215487c7639528f -->

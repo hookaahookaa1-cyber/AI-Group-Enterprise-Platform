@@ -337,3 +337,11 @@
 - `6daea6927ba9` fix(tia): enforce reconciliation identity pair in sqlite
 
 <!-- activity-event:push:6daea6927ba96a1bbd4bfb97fe525f10cfd79022 -->
+
+## 2026-12-21T22:33:18.095Z — Push to refs/heads/feat/tia-reconciliation-execution-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `39de47dafe96` fix(tia): preserve unknown cases when provenance is unavailable
+
+<!-- activity-event:push:39de47dafe968ac1ff12f00aea3b07db48a7d582 -->

@@ -1077,3 +1077,11 @@
 - `f04d02fa6b99` fix(tia): enforce projection Foundation bindings at runtime
 
 <!-- activity-event:push:f04d02fa6b995297af9457831b1fc639b4671003 -->
+
+## 2026-12-21T23:06:27.007Z — Push to refs/heads/feat/tia-postgres-incident-projection-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8e4bf97d0bcf` fix(tia): bind projection services to shared Foundation ports
+
+<!-- activity-event:push:8e4bf97d0bcf7cd67ea964e5ef470c805ac236ad -->

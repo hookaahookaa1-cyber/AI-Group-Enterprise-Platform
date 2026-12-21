@@ -156,3 +156,12 @@ The current PostgreSQL model-only composition helper receives a caller-owned psy
 **Future contract (not yet implemented or approved for production):** every acquired resource is registered for cleanup immediately after acquisition; failed construction unwinds only resources acquired by that factory, in reverse order; pool close is distinguished from returning a checked-out connection; the original construction exception or cancellation remains primary if cleanup also fails; and ownership transfers exactly once to a returned managed wrapper. That wrapper's `close()` releases only resources it owns and is responsible for orderly worker shutdown. The model-only composition object must not close injected shared resources.
 
 No speculative resource helper, concrete factory, role/policy, schema, migration, credential, provider, scheduler or deployment behavior is introduced. Section 4.1 remains OPEN; #1358 remains OPEN/GATED; full runtime remains NON-ACTIVATABLE.
+
+
+## Addendum — PR #1892 PostgreSQL usage-overrun settlement conformance (21 December 2026)
+
+PR #1892 merged as `946fdcea04a3bfd91f35866a597c93ba1b300e1b`. Test-only PostgreSQL coverage exercises `PostgreSQLTIAUsageOverrunStore.settle_overrun` with a synthetic exact-connection revalidator. The positive path verifies atomic state transition of the usage reservation, invocation and overrun case, one terminal TIA reconciliation outbox event, and idempotent retry without duplicate event or repeated revalidation. The negative path verifies a rejected live revalidation leaves the reservation in `RECONCILIATION_REQUIRED`, invocation `outcome_unknown`, case `OPEN`, and no terminal settlement event.
+
+Exact-head checks all succeeded: Final Enterprise Batch Acceptance `50864664925`, Project Activity Ledger `50864664904`, TIA DB2-L AST Census `50864664983`, and TIA PostgreSQL Persistence Conformance `50864664884`.
+
+**Evidence boundary:** the revalidator is synthetic test infrastructure, not the authoritative Foundation approval registry/verifier or production identity proof. This does not establish EC-08 typed audit acceptance, independent failure domains, backup/restore/RPO/RTO or production settlement readiness. No production behavior, schema, migration, role, RLS, policy, credential, provider, scheduler or activation change. Section 4.1 remains OPEN; #1358 remains OPEN/GATED; full runtime remains NON-ACTIVATABLE.

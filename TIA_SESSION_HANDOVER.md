@@ -1344,3 +1344,29 @@ This is a tested application-service projection capability, **not yet an automat
 SQLite incident/inbox stores remain reference persistence in this path. PostgreSQL authoritative persistence, cross-store transactional/outbox recovery, runtime worker wiring, external alert delivery and human acknowledgement remain unproven. No provider was activated, no external HTTP or paid provider was used, and no deployment or credential change occurred.
 
 Next execution: build the trusted runtime composition and durable retry/recovery path for projecting open reconciliation cases, then establish PostgreSQL authoritative incident/inbox persistence and restart/failure-injection evidence. Keep W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 69. Foundation-authenticated D01 incident projection invoker — PR #1912 — 21 December 2026
+
+### Merged implementation
+
+- PR #1912 merged to `main` as `caf3124316f2ccf61a74f2b3f17ed40707932161` (squash merge); exact PR head: `b0ffff67129ad164bc51f9fd954f0b00639638a0`.
+- Added `FoundationTIAIncidentProjectionInvoker` in `src/tia/agents/foundation_authorizer.py`. It authenticates the exact TIA task role and scope through Foundation, checks that the OPEN reconciliation case matches task ID, role ID and scope, and re-checks `operations.incident.read`, `operations.incident.create`, and `operations.notification.create`.
+- A worker-specific credential is used only when the task has an execution policy and the worker identity is verified. The short-lived trusted session is revoked in `finally` after projection.
+- Optional invoker injection is exposed through `src/tia/provider_tool_adapters.py` and `build_provider_tool_bindings`. Once a standard OPEN reconciliation case is durably created, a configured invoker may project it. If projection fails, the durable case remains; this PR does not add a scheduled retry worker. Overrun-case projection is not included.
+- Focused tests cover short-lived session lifecycle, fixed permissions, Foundation denial/revocation, exact task/case/role/scope matching, worker mismatch and worker-specific credential selection.
+
+### Exact-head CI and merge evidence
+
+Exact PR head `b0ffff67129ad164bc51f9fd954f0b00639638a0` passed all eight reported workflow runs: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime Tests, TIA DB2-L AST Census, TIA Governed Provider Integration Tests, Project Activity Ledger, W1 D05 AST Audit Producer Census, TIA Reconciliation Tests, and Final Enterprise Batch Acceptance Tests. The previously pending PostgreSQL conformance job completed successfully before merge.
+
+PR #1912 is closed/merged. The `main` branch was independently fetched and confirmed at `caf3124316f2ccf61a74f2b3f17ed40707932161`. No post-merge push workflow runs were returned at verification time.
+
+### Remaining boundary and next work
+
+- The invoker remains an optional composition port; this merge does not configure live Foundation credentials, role grants, severity policy, queue mapping, or a production runtime. No automatic retry/recovery worker is present.
+- The projector still relies on SQLite reference persistence. PostgreSQL authoritative incident/inbox persistence, cross-store transaction/outbox semantics and restart recovery remain open.
+- Next: implement durable replay/recovery from the reconciliation case without re-running provider execution or changing source identity/timestamps; then establish the authoritative PostgreSQL incident/inbox transaction and outbox boundary from existing contracts before changing schema or adding parallel persistence.
+- No source activation, live external HTTP, paid provider, credential change, deployment or production release occurred.
+
+W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

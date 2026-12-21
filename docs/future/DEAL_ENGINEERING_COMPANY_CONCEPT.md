@@ -306,6 +306,120 @@ This document records a future strategic concept only. It is not an approved com
 
 AI Group's existing governance, architecture, phase gates and Owner-reserved decisions remain controlling. TIA and the approved Group roadmap retain priority. Any future work must begin with a fresh repository and capability review, avoid duplicate plans and systems, and receive explicit approval for the proposed scope.
 
+
+## 17. Reference case D — Construction delivery against in-kind residential units (Sky View, El Shorouk)
+
+**Case status:** A live opportunity described by the owner and supported by two supplied documents: a one-page feasibility sheet for a 524 m² plot and an 11-page Sky View presentation. All owner statements, marketing claims, area schedules, prices, costs, permissions, inventory and project progress are preliminary inputs requiring independent verification. This section records a reference case and a method; it is not a valuation, offer or transaction recommendation.
+
+### 17.1 Opportunity as currently understood
+
+The owner seeks two construction companies to deliver two of the ten buildings in the Sky View development. Each building is described as occupying a separate 524 m² plot. The proposed consideration is residential units within the same development, with entitlement/transfer intended to progress in line with certified execution.
+
+The owner reportedly said that one building is being executed, parts of a second building are underway, and the basement of a third has started. Sales were described as broadly in line with a subdued market: sales exist, but performance is not strong. These statements must be checked against site inspection, engineer reports, contracts, sales and reservation ledgers, collections, cancellations, receivables and project accounts.
+
+The supplied feasibility sheet states, for one 524 m² plot, a 1,197 m² built-up area, construction cost of EGP 9.576m at EGP 8,000/m², land value of EGP 10.48m at EGP 20,000/m², and residential revenue based on EGP 30,000 per saleable square metre, plus garage revenue. It uses a 30% loading assumption. The presentation describes ten buildings on 6,500 m², two phases, phase-one progress stated as 60%, a two-year delivery horizon for phase two, advertised unit prices of EGP 30,000–38,000/m², discounts up to 18%, and payment plans from five to ten years. These figures are not verified facts. Reconcile permitted areas, net saleable area, loading, roof/garage treatment, cost inclusions, title, approvals, phase status, actual net selling prices and cash collections before using them.
+
+### 17.2 Infer the real constraint; do not accept the requested solution as the problem
+
+The apparent request is “find two contractors.” The company should test whether the underlying need is instead (or also) to:
+- accelerate delivery and create visible progress across the wider development;
+- improve buyer confidence and sales conversion/collection velocity;
+- reduce the owner's near-term cash burden;
+- transfer construction, procurement or completion risk;
+- add a capable development partner whose value extends beyond the two assigned buildings.
+
+These are hypotheses, not established motives. Infer from evidence and then validate with focused, non-leading questions. Clearly label verified facts, owner claims, assumptions and unknowns.
+
+### 17.3 Rebuild economics and test the exchange ratio
+
+The illustrative “two buildings delivered for units equivalent to one building” (described as 50%) is not a self-validating fair ratio. First define what the 50% applies to: unit count, saleable area, independently assessed value, net project value, or a specifically defined entitlement pool. One building's inventory is not automatically equal in value to half of two other buildings.
+
+Reconstruct:
+- land value using comparable evidence, title, planning rights, infrastructure and encumbrances;
+- approved buildable/saleable area and actual quantity schedules;
+- detailed cost-to-complete by work package, including preliminaries, infrastructure interfaces, utilities, lifts, façade, common areas, basement/garage, testing, handover, taxes, escalation, contingency and financing;
+- achievable net selling prices by unit type, location, floor, status and payment plan;
+- discounts, commissions, cancellations, defaults, collection curves and cash actually collected;
+- value, availability and restrictions of every unit offered as consideration;
+- contractor/developer overhead, margin, financing cost, risk premium and required return.
+
+Do not treat an advertised EGP 30,000/m² as a realized cash price. For a two-year construction period, model net prices and collection profiles that are realistically achievable around construction and delivery. Compare three- and four-year payment plans where supported by market evidence; treat longer plans as alternatives, not cash equivalents. Discount future instalments and model absorption, collection delay and default. Similarly, test rather than assume the EGP 20,000/m² land input and EGP 8,000/m² construction input.
+
+### 17.4 Value created beyond the direct scope
+
+Assess whether the incoming party's participation can create incremental value for the whole ten-building development through faster visible completion, stronger delivery confidence, improved buyer conversion, better net prices or collections, procurement savings, reduced execution risk, or release of the owner's management capacity.
+
+Separate **direct contracted contribution** from **wider project value contribution**. Attribute and quantify incremental benefits where evidence permits; do not double-count benefits already priced into the construction contract or contractor margin. Any premium entitlement for wider benefits should be conditional on measurable additional deliverables or outcomes. If attribution is uncertain, use contingent incentives rather than an unconditional extra share.
+
+### 17.5 Generate and compare alternative structures
+
+Do not default to two direct contractors. Compare at least:
+1. **Direct contractor exchange:** qualified contractors deliver defined scopes for independently valued in-kind consideration.
+2. **Investor-led delivery:** an investor provides some/all funding and appoints or manages contractors.
+3. **Developer partnership:** an experienced developer contributes delivery management, procurement, capital, sales capability or a defined combination.
+4. **Supplier participation:** selected suppliers provide materials/equipment on deferred, credit or in-kind terms, reducing cash burden while pricing supplier credit, quality and delivery risk.
+5. **Package-based procurement:** split technically coherent work packages among specialists where this improves price/capability, while preserving clear interface management and accountability.
+6. **Hybrid consortium:** combine investor capital, main contractor, specialist subcontractors and supplier participation under one coordinated governance and delivery structure.
+
+Compare total economic cost, cash need by month/milestone, completion probability, time, quality accountability, counterparty capacity, owner's retained value, governance complexity, legal feasibility and downside exposure. Include a baseline in which the owner continues self-delivery or defers the transaction.
+
+### 17.6 Reallocate the form and source of consideration
+
+Do not assume the contractor must receive units only from the buildings it constructs. Subject to ownership, availability, prior sales/reservations, encumbrances, approvals and legal feasibility, compare:
+- units in the buildings being delivered;
+- unallocated units in more advanced or completed buildings;
+- a mix across buildings or phases;
+- progressive unit reservation/vesting against certified work;
+- a defined combination of units, cash and/or supplier credits.
+
+Units in advanced buildings may be easier to inspect, market or resell and may reduce delivery risk for the incoming party. They may also be more valuable inventory for the owner. Compare net realizable value and liquidity for each party rather than assuming that a particular pool is inherently better.
+
+A more liquid or earlier-delivery unit pool may substitute for an increased percentage, cash payment or other concession. Conversely, a wider-project obligation may justify additional consideration only if its incremental value is demonstrated and not already compensated. The engine should optimize the form, timing and source of consideration—not simply increase the share.
+
+### 17.7 Progressive entitlement, sale and mortgage flexibility
+
+Distinguish clearly between: (a) certified value of work completed, (b) accrued contractual entitlement, (c) reservation/allocation of specific units, (d) legally effective assignment or transfer, and (e) registered title and ability to sell, assign or mortgage.
+
+Investigate whether milestone-based entitlement can provide useful liquidity to contractors or suppliers, and whether units can lawfully be resold, assigned or used as collateral before completion. These rights are not automatic when a construction milestone is reached. Egyptian legal counsel must review title, registration, developer authority, project approvals, existing buyer rights, lender/security interests and enforceability.
+
+Potential mechanisms for professional review include milestone-based reservation, controlled/escrow documentation, independent engineer certification, retention and defects holdbacks, substitution rules, performance security, step-in rights and restrictions on onward transfer until agreed conditions are met. Prevent double allocation and conflicting claims over inventory.
+
+### 17.8 Model both the building-level and whole-project economics
+
+Run two linked views:
+- **Scope-level:** do the two buildings and their assigned consideration form a viable exchange?
+- **Whole-project:** does the incoming party improve the remaining development's value, sales, cash flow, completion probability or risk profile, and what part of that improvement is attributable to the intervention?
+
+Map only necessary stakeholders: owner, developer/investor, main and specialist contractors, suppliers, existing/prospective buyers, financiers, project manager, engineer, legal advisers and relevant authorities. For each, record contribution, incentives, constraints, authority, dependencies and failure impact.
+
+Model monthly or milestone cash needs and sources. Supplier credit may reduce immediate cash needs but increase purchase price or delivery/quality risk. Investor capital may accelerate work but dilute owner economics. Unit transfers conserve cash but reduce future retail inventory. Trace every claimed saving and risk transfer to the party that actually bears it.
+
+### 17.9 Required decision outputs
+
+A case analysis should produce:
+1. verified project, title, approvals, progress and inventory baseline;
+2. reconciled area, cost-to-complete and sales/collections model;
+3. conservative, base and upside cash-flow scenarios, including realistic three- and four-year collection alternatives where supported;
+4. owner objective/constraint hypotheses separated from verified facts;
+5. at least three viable structures plus a no-deal/self-delivery baseline;
+6. comparison of contractor, investor, developer, supplier and hybrid options;
+7. unit-entitlement matrix showing source building, status, net value, liquidity, restrictions and transfer conditions;
+8. supplier participation/procurement assessment;
+9. attributable whole-project value assessment with double-counting controls;
+10. risk allocation, security, governance and legal-review requirements;
+11. a defensible negotiation range and conditions, not an unsupported single “fair percentage”; and
+12. explicit stop/defer conditions for title, approvals, economics, inventory, sales evidence or counterparty capacity failures.
+
+### 17.10 Methodological lesson
+
+This case demonstrates that deal engineering is not simply matching an owner with a contractor or investor. It is reconstructing the opportunity, inferring the real constraint, valuing direct and indirect contributions, generating alternative capital/delivery/supply structures, and reallocating consideration across assets, services, time and risk.
+
+> Do not price a party only by the work it performs or asset it contributes. Assess the incremental, evidenced value it creates for the whole opportunity, identify who captures that value, and design consideration so the same benefit is not rewarded twice.
+
+The company must be able to conclude that the original proposal is already best, another structure is superior, or no structure is attractive or safe enough to proceed.
+
+**Scope boundary:** This reference case expands the future concept only. It does not authorize live valuation, counterparty outreach, solicitation, legal structuring, commercial offers, expenditure or implementation. TIA and the approved AI Group roadmap retain priority.
+
 ---
 
 **End of concept document.**

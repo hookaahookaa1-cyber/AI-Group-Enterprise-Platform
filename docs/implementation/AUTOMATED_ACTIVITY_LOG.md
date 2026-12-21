@@ -25987,3 +25987,14 @@
 - Merge commit: bcbc347953162462d2589dd7330fdb926219f417
 
 <!-- activity-event:pull_request:synchronize:5960720235:509dc1483e24eec06a153aee0b3e168710af8cc8 -->
+
+## 2026-12-21T21:01:13.718Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50897966428
+- Head SHA: 509dc1483e24eec06a153aee0b3e168710af8cc8
+- Branch: feat/d03-typed-source-policy-attestation-v1
+- Event: pull_request
+
+<!-- activity-event:workflow_run:50897966428:1:failure -->

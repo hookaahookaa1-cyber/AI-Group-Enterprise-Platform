@@ -156,7 +156,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             terms_ref="terms-v1", license_ref="license-v1",
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             policy_verification_ref="policy-verification://synthetic",
-approval_ref="approval-grant-e2e", approved_by="EMP-001",
+            approval_ref="approval-grant-e2e", approved_by="EMP-001",
             approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
             expires_at="2027-01-01T00:00:00Z",
         )

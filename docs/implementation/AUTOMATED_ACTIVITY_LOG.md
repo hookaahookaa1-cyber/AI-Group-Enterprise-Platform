@@ -24172,3 +24172,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5959293351:2564a88ff47fbc37ccf35111ebe8ed0f126b3af8 -->
+
+## 2026-12-21T19:30:14.253Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c0f23390c30` fix(tia): bind typed retrieval context to requested source version and scope
+
+<!-- activity-event:push:2c0f23390c30690e0855e1ba5ca068e771277bb0 -->

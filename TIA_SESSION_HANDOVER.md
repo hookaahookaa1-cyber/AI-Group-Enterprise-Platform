@@ -1126,3 +1126,12 @@ Next: prove the real Group API/worker production root, concrete trusted workload
 ## Runtime factory boundary clarification — 17 December 2026
 
 Current source has portable `ai-group-api` and `ai-group-tia-worker` launchers, requiring explicit `AI_GROUP_API_FACTORY` / `AI_GROUP_TIA_WORKER_FACTORY`. They are process shells only. `build_postgres_tia_composition` is a reusable HTTP factory but has no non-test production caller established. Do not create duplicate launchers; the next missing layer is the trusted concrete API/worker factory and its Foundation/permission/PostgreSQL Agent Runtime bindings. DB2-L/#1358 and W1/#521 remain open; Cloud Run resources and deployment remain Owner-gated. See the updated 17 December Owner checkpoint and runtime-entrypoint revalidation Section 7.
+
+
+## Latest TIA continuation — PRs #1877 and #1878 merged (21 December 2026)
+
+- PR #1877 merged as `ae4100c5043443bed682c62adee77e3cd6e93f3f`: test-only PostgreSQL Tool Invocation Ledger COMMIT-acknowledgement-loss characterization. Exact-head PostgreSQL conformance **588 passed**; Enterprise Batch, DB2-L AST Census and Project Activity Ledger succeeded.
+- PR #1878 merged as `9431cd8ec9d6d5124e4926c157b607c25e4c7e7c`: test-only coordinated reconciliation COMMIT-acknowledgement-loss characterization. Exact read-back verifies the reconciliation case, usage reservation, invocation status and one outbox event committed together; identical retry does not duplicate the event. Exact-head PostgreSQL conformance **589 passed**; Enterprise Batch, DB2-L AST Census and Project Activity Ledger succeeded.
+- Both PRs changed tests only. No production runtime, schema, migration, provider, role, audit contract or activation behavior changed.
+- Resume from `docs/implementation/TIA_AGENT_QUICK_START.md` and `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md` Sections 51–52.
+- Next: continue the bounded DB2-L transaction/recovery and operational-acceptance gap review. Keep EC-08 typed audit and PostgreSQL RLS runtime-role changes behind their explicit gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

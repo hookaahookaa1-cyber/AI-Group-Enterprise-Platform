@@ -1,0 +1,54 @@
+# EC-08 D02 — Owner Decision Brief (candidate dispositions)
+
+**Date:** 21 December 2026  
+**Baseline:** `main` at `086ad5a1ddbee0ef29dd082b7c2b9eedd6eb2344`  
+**Status:** DECISION BRIEF — RECOMMENDATIONS ONLY; NOT SELECTED OR ACCEPTED  
+**Authority:** Owner decision required for D02 selections; D04/D05/D01 and Foundation / Architecture-Security authorities retain their own decision scope.  
+**Related:** `W1_D02_EC08_TOOLBROKER_SEMANTIC_TRANSITION_CONTRACT_PROPOSAL_2026-12-14.md`; `W1_D02_EC08_DECISION_DEPENDENCY_LEDGER_2026-12-18.md`; PR #1822; PR #1823.
+
+## Purpose
+
+The existing proposal already contains the source-row matrix and the dependency ledger already defines EC08-D02-01..09. This brief does not replace either. It translates those nine open items into a compact candidate disposition for Owner review, so implementation does not turn unresolved semantics into accidental defaults.
+
+## Recommended bounded v1 scope
+
+Limit EC-08 v1 to the existing exact producer action `tia.tool.invoke` and the semantic transitions already emitted by ToolBroker. Do not add new pre-entry denial events, conflict events, or inferred lifecycle events merely to improve coverage. For each included transition, keep execution state and Foundation append state independent.
+
+| Existing decision item | Candidate disposition for Owner review | Why / safe stop |
+|---|---|---|
+| **EC08-D02-01 — source rows** | Include the existing emitted transitions: destination-fence unavailable, invocation-ledger fence unavailable, stale-lease denial, cached READ_ONLY replay, started, trusted pre-provider denial, outcome_unknown, completed. Defer generic pre-entry validation and claim-conflict/reconciliation branches unless separately selected. | This avoids silently expanding the producer surface. Deferred branches produce no new EC-08 event until selected. |
+| **EC08-D02-02 — event vs state update** | Treat each selected, source-emitted semantic transition as an immutable event; treat append retry/read-back as operations on that same event, not new events. Treat invocation-ledger claim state and reconciliation-case state as separate systems, not Foundation audit events by inference. | A semantic transition is not the same as a mutable execution row. If a transition cannot be uniquely distinguished, defer it rather than invent an identity. |
+| **EC08-D02-03 — identity and immutable projection** | Require the accepted generic D02 source-specific hybrid identity abstraction, namespaced by producer and contract version. Select no concrete key/preimage, encoding, digest, event ID algorithm, or immutable field list in this brief. | These require explicit Owner D02 selection plus D04 field approval. Task ID, attempt ID, idempotency key, correlation ID and payload digest are not individually sufficient by assumption. |
+| **EC08-D02-04 — append / exact lookup** | Use the already selected generic outcomes COMMITTED / REJECTED / UNKNOWN and FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN, but require Foundation to name the actual accepted PostgreSQL API, receipt, primary lookup and completeness proof before adapter work. | Legacy `append_audit` returning `None`, a list query, stale replica, or unproven absence cannot satisfy this item. |
+| **EC08-D02-05 — start and terminal gating** | Do not enter the adapter until the start event is authoritatively COMMITTED. Definite REJECTED blocks entry. UNKNOWN blocks entry and retains the claim for exact recovery. After adapter entry, never replay solely because terminal audit is unresolved. | This preserves the existing no-blind-replay behavior while adding typed proof only after Foundation acceptance. |
+| **EC08-D02-06 — transaction owner** | Prefer joining the actual caller-owned UoW when the domain operation and audit share a transaction; otherwise use a separately approved short Foundation-owned append transaction. Never claim atomicity across the invocation ledger, provider, reconciliation case and audit store unless a real shared transaction proves it. | The actual EC-08 composition and connection identity must be reviewed by Foundation / Architecture-Security. Staged receipt is not final COMMITTED. |
+| **EC08-D02-07 — D04 fields** | Preserve the D04 minimization direction: task ID once as resource ID; canonical tool ID; conditionally retain only fields with proven reconciliation need; prohibit payload, secrets, provider response, exception text and unrestricted free text. Remove the current free-form reason duplication only as part of an approved schema/API migration. | No field bounds, retention or schema change is selected here. |
+| **EC08-D02-08 — D05 actor/effect/scope** | Preserve current D05: policy-bound READ_ONLY remains FOUNDATION_ONLY; INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT remain WITNESS_REQUIRED; role-only actor attribution remains UNKNOWN / NOT_PROVABLE. Require typed actor kind, effect class and exact authorized scope provenance before claiming conformance. | No role ID → human actor inference, no scope ancestry inferred from a single scope key, and no implied witness bridge. |
+| **EC08-D02-09 — D01 UNKNOWN handling** | Preserve execution result/denial independently; unresolved append/read-back enters an explicit UNKNOWN/quarantine/reconciliation path with no automatic retry, no replacement event ID and no release based on incomplete lookup. Operator resolution requires authoritative evidence. | D01 must accept the actual queue, ownership, alert/escalation and release controls before runtime activation. |
+
+## Required branch-specific guardrails
+
+1. **Start event:** a call returning from a legacy `None` sink is not COMMITTED proof. Until the typed Foundation path exists, current behavior remains a non-production legacy boundary; do not represent it as conformant.
+2. **Start append UNKNOWN:** no adapter entry; preserve the original claim and recover the same semantic event identity once selected.
+3. **Adapter outcome UNKNOWN:** retain non-replayability. Reconciliation-case registration and Foundation append acknowledgement remain independent outcomes.
+4. **Completed execution + terminal append UNKNOWN:** preserve the completed execution result; resolve only the same terminal audit event. Do not roll back or repeat the tool operation.
+5. **Cached READ_ONLY replay:** candidate distinct observation event only if D02 accepts the source row and identity can distinguish each replay observation without using the task/idempotency key as a substitute.
+6. **Trusted pre-provider signal:** retain the trusted proof boundary; do not classify generic adapter exceptions as proof of non-entry.
+7. **Role-only execution:** no attributable-actor closure until the D05 path is separately resolved.
+
+## Approval and implementation gates
+
+This brief is not approval. The following must be explicit before code changes:
+
+- Owner selects or edits the nine D02 dispositions and the concrete EC-08 source-row set.
+- D04 confirms the final field/provenance allowlist and bounds.
+- D05 / Architecture-Security accept actor, effect, scope and witness evidence.
+- D01 accepts UNKNOWN/quarantine/reconciliation ownership and release controls.
+- Foundation + Architecture-Security accept the concrete same-system-of-record PostgreSQL API, receipt semantics, exact primary read-back, completeness and transaction ownership.
+- Only then implement WP-B/WP-C/WP-D and run exact-head PostgreSQL and enterprise acceptance.
+
+## Non-authorization
+
+No event identity algorithm, schema, migration, API, runtime behavior, permission, credential, provider, retention, export, paid usage, external transfer, deployment or production activation is authorized by this brief. It does not close #521, #1358 or #455.
+
+**Disposition: RECOMMENDATIONS FOR OWNER REVIEW ONLY — NOT SELECTED / NOT ACCEPTED.**

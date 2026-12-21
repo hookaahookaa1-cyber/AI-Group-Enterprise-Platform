@@ -22,7 +22,7 @@ from tia.provider_registry import ProviderKind, TIAProviderRegistry
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.tool_broker import ToolBroker
 from tia.provider_tool_adapters import provider_tool_id, serialize_website_url
-from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval
 
 
 class WebsiteInspectionError(ValueError):
@@ -35,7 +35,7 @@ class WebsiteInspectionService:
     def __init__(
         self, evidence_repository: TIAEvidenceRepository, *,
         fetcher: PinnedWebsiteHTTPFetcher | None = None,
-        retrieval_authorizer: Callable[[CounterpartyProfile, object], RetrievalAuthorizationDisposition] | None = None,
+        retrieval_authorizer: Callable[[CounterpartyProfile, object], AuthorizedHTTPRetrieval] | None = None,
     ) -> None:
         if fetcher is not None and type(fetcher) is not PinnedWebsiteHTTPFetcher:
             raise TypeError("fetcher must be a PinnedWebsiteHTTPFetcher")
@@ -46,7 +46,7 @@ class WebsiteInspectionService:
         self.retrieval_authorizer = retrieval_authorizer
 
 
-    def _require_retrieval_authorization(self, counterparty: CounterpartyProfile, authorization_context: object, authorizer=None) -> None:
+    def _require_retrieval_authorization(self, counterparty: CounterpartyProfile, authorization_context: object, authorizer=None) -> AuthorizedHTTPRetrieval:
         """Fail closed unless an explicitly injected D03 grant evaluator authorizes this fetch."""
         selected_authorizer = authorizer if authorizer is not None else self.retrieval_authorizer
         if selected_authorizer is None:
@@ -56,16 +56,26 @@ class WebsiteInspectionService:
         if not callable(selected_authorizer):
             raise WebsiteInspectionError("D03 source-specific retrieval authorizer is invalid")
         try:
-            disposition = selected_authorizer(counterparty, authorization_context)
-            disposition = RetrievalAuthorizationDisposition(disposition)
+            authorization = selected_authorizer(counterparty, authorization_context)
         except Exception as exc:
             raise WebsiteInspectionError(
                 "D03 source-specific retrieval authorization could not be verified"
             ) from exc
-        if disposition is not RetrievalAuthorizationDisposition.AUTHORIZED:
+        if not isinstance(authorization, AuthorizedHTTPRetrieval):
             raise WebsiteInspectionError(
-                f"D03 source-specific retrieval authorization is {disposition.value}"
+                "D03 authorizer must return typed, transport-enforceable HTTP authorization"
             )
+        if not authorization.allows_url(counterparty.website_url):
+            raise WebsiteInspectionError(
+                "D03 authorized origin/path does not match the counterparty website URL"
+            )
+        if (
+            authorization.scope.group_id != counterparty.scope.group_id
+            or authorization.scope.company_id != counterparty.scope.company_id
+            or authorization.scope.business_id != counterparty.scope.business_id
+        ):
+            raise WebsiteInspectionError("D03 authorization scope does not match the counterparty scope")
+        return authorization
 
     async def inspect_with_provider(
         self, counterparty: CounterpartyProfile, registry: TIAProviderRegistry, *,
@@ -104,7 +114,7 @@ class WebsiteInspectionService:
         declared_counterparty = context.task.input_payload.get("counterparty_id")
         if declared_counterparty is not None and declared_counterparty != counterparty.counterparty_id:
             raise WebsiteInspectionError("Task counterparty identity does not match the inspection target")
-        self._require_retrieval_authorization(counterparty, context, retrieval_authorizer)
+        retrieval_authorization = self._require_retrieval_authorization(counterparty, context, retrieval_authorizer)
         registration = registry.resolve(
             kind=ProviderKind.WEBSITE_INSPECTION, provider_id=provider_id,
             contract_version=contract_version, required_capabilities=required_capabilities,
@@ -115,7 +125,7 @@ class WebsiteInspectionService:
             f"{provider_id}|{contract_version}|{counterparty.counterparty_id}|{counterparty.website_url}".encode()
         ).hexdigest()[:24]
         result = await broker.invoke(
-            context, tool_id, serialize_website_url(counterparty.website_url),
+            context, tool_id, serialize_website_url(counterparty.website_url, retrieval_authorization),
             idempotency_key=f"{context.task.idempotency_key}:website:{suffix}",
         )
         if result.tool_id != tool_id or result.output_contract != "TIA.WebsiteInspectionResult.v1":
@@ -155,7 +165,9 @@ class WebsiteInspectionService:
             raise TypeError("counterparty must be a CounterpartyProfile")
         if not counterparty.website_url:
             raise WebsiteInspectionError("Counterparty has no registered website URL")
-        self._require_retrieval_authorization(counterparty, authorization_context, retrieval_authorizer)
+        retrieval_authorization = self._require_retrieval_authorization(
+            counterparty, authorization_context, retrieval_authorizer,
+        )
         adapter = adapter or BasicHTMLWebsiteInspectionAdapter()
         if callable(getattr(adapter, "inspect", None)) or not callable(
             getattr(adapter, "inspect_document", None)
@@ -163,7 +175,9 @@ class WebsiteInspectionService:
             raise WebsiteInspectionError(
                 "URL-fetching adapters are unsupported; a parser-only inspect_document adapter is required"
             )
-        fetched = self.fetcher.fetch(counterparty.website_url)
+        fetched = self.fetcher.fetch(
+            counterparty.website_url, authorization=retrieval_authorization,
+        )
         content = adapter.inspect_document(
             WebsitePageDocument(fetched.content_type, fetched.body)
         )

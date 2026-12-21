@@ -306,10 +306,13 @@ def test_service():
         # PostgreSQL TIA journey, adding one legitimate test-side candidate.
         # 201 -> 203: PR #1907 adds the trusted IncidentApplicationService and
         # InternalNotificationService construction fixtures for the D01 create path.
-        # Source-side calls/classes and authorization boundaries remain unchanged.
+        # 203 -> 206: PR #1910 adds the trusted TIA reconciliation incident projection
+        # tests, including one incident-service and two notification-service fixtures.
+        # These are test/reference candidates; source-side calls/classes and
+        # authorization boundaries remain unchanged.
         # No automatic baseline increments are permitted; each future delta
         # must be inspected and explained.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 203)
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 206)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

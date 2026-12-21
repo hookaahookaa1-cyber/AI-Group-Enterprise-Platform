@@ -18698,3 +18698,14 @@
 - `271be6bcfa01` docs(tia): checkpoint PR 1829 and EC-08 source mapping
 
 <!-- activity-event:push:271be6bcfa01473117e1c28656cdd9d4d0800607 -->
+
+## 2026-12-21T05:08:07.484Z — PR #1830 opened: docs(tia): map Owner-selected EC-08 D02 transitions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 271be6bcfa01473117e1c28656cdd9d4d0800607
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5945527442:271be6bcfa01473117e1c28656cdd9d4d0800607 -->

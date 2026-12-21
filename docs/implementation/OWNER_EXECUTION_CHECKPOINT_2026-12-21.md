@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1822 merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1832 merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `cc76556d24e7eecbe089c4d8b2d404988b2e5cfd`  
+**Verified main HEAD:** `19e492ad0bd2efea012104eff002d2ca5f299d85`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -205,14 +205,7 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - No new event identity algorithm, schema, adapter, runtime gate, permission, provider, credential, retention, export, production deployment or activation is approved. #521, #1358 and #455 remain OPEN / gated.
 
 
-## 18. PR #1830 merge and cross-domain acceptance continuation — 21 December 2026
 
-- **PR #1830 merged** as `baffda7fe0cf97af8aaaea8055ffbc88fd541aec`; exact-head Enterprise Batch Acceptance run `50732879100` and Project Activity Ledger run `50732879093` both succeeded before merge.
-- The EC-08 source map now records the eight Owner-selected immutable ToolBroker semantic rows and explicitly defers generic pre-entry validation and invocation claim-conflict/reconciliation branches. No runtime behavior changed.
-- Created the cross-domain acceptance package at `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`. It consolidates existing D04 conditional minimization decisions, D05 actor/effect decisions, outstanding D01 UNKNOWN operational decisions and the Foundation + Architecture/Security PostgreSQL acceptance checklist.
-- Existing D04 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 disposition is APPROVE-WITH-CONDITIONS for exact actor/effect rows. Neither is generalized to schema/API/production acceptance.
-- D01 UNKNOWN operational ownership/queue/escalation/recovery remains unaccepted. Foundation has a provider-neutral typed contract but no PostgreSQL implementation of `FoundationAuditAppendPort`; the legacy TIA sink remains non-conformant.
-- **Next:** submit the package for accountable D04/D05/D01 and Foundation/Architecture-Security review. Until those gates are accepted, do not implement an adapter, schema or runtime gate. #521, #1358 and #455 remain OPEN / gated.
 
 
 ## 18. PR #1830 merge and cross-domain acceptance continuation — 21 December 2026
@@ -234,3 +227,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - **Current hard gate:** do not implement EC-08 Foundation adapter, schema or ToolBroker runtime gate until the required domain owners accept their respective items and Foundation + Architecture/Security accept the concrete PostgreSQL contract. No parallel audit journal/table.
 - No live provider, credential, paid usage, external transfer, deployment, production activation or production readiness is authorized. #521, #1358 and #455 remain OPEN / gated.
 - **Next execution:** use the package as the agenda for explicit domain-owner acceptance. Once those decisions are recorded, translate only accepted decisions into a single Foundation-backed PostgreSQL implementation and its failure/recovery conformance suite.
+
+
+## 20. PR #1832 merged — canonical checkpoint continuity — 21 December 2026
+
+- **PR #1832 merged** as `19e492ad0bd2efea012104eff002d2ca5f299d85`. Exact-head Final Enterprise Batch Acceptance run `50733393428` and Project Activity Ledger run `50733393377` both completed successfully.
+- Canonical checkpoint header now identifies this merge as the verified main baseline. The duplicate PR #1830 continuation entry was consolidated; the PR #1831 and #1832 merge records remain distinct.
+- Current Agent Runtime gap remains source-confirmed: `build_tia_agent_runtime` is SQLite-bound and constructs the SQLite model-usage relay; PostgreSQL task store, invocation ledgers, usage guard, reconciliation and model-usage relay adapters exist, but there is no equivalent PostgreSQL Agent Runtime composition root.
+- EC-08 remains a separate hard dependency for the ToolBroker/Foundation audit path. The existing legacy TIA ToolAuditSink does not satisfy the typed Foundation append/receipt/read-back contract. Do not route ToolBroker production execution through a speculative adapter or parallel audit store.
+- **Next safe work:** continue source-grounded PostgreSQL runtime composition design only where it does not assume the unaccepted Foundation audit API, D01 operational ownership, D04 field policy or D05 actor/witness semantics. Keep any candidate composition non-activatable and test-only until those gates are accepted.
+- No live retrieval/provider, external transfer, credentials, paid usage, deployment, production activation or production-readiness claim is authorized. #521, #1358, #455, #510 and #417 remain open/gated as applicable.

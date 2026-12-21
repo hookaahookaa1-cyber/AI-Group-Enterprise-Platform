@@ -23038,3 +23038,14 @@
 - `23eb2e068df4` docs(tia): clarify cleanup failure precedence
 
 <!-- activity-event:push:23eb2e068df4748f77571628f4da2a2d6a7512c4 -->
+
+## 2026-12-21T17:26:48.191Z — PR #1886 opened: docs(tia): record worker cleanup error precedence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d01861488f9c6379b382df21d55e9a7cd83a82db
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957249978:d01861488f9c6379b382df21d55e9a7cd83a82db -->
